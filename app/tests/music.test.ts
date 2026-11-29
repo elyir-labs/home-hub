@@ -7,7 +7,7 @@
    would pass everything else in the suite. */
 import { describe, expect, it } from 'vitest'
 import type { Device, Room } from '../src/api'
-import { cardFor, inStep, paneRooms, sections, unanswered, type MusicItem } from '../src/music'
+import { cardFor, inStep, leadOf, paneRooms, sections, toAsk, unanswered, type MusicItem } from '../src/music'
 
 const dev = (id: string, room: string, state: string, attrs: Record<string, unknown> = {}): Device =>
   ({ id, name: id, room_id: room, capability: 'media', state, attrs })
@@ -82,9 +82,15 @@ describe('two speakers on one song (design/speaker-pair/, B with C)', () => {
     const r = room('living', 'Living room', [left, right, tv])
     expect(r.devices.flatMap(d => unanswered(d, r))).toEqual([])
   })
-  it('a third speaker nobody has answered for is still asked about', () => {
-    const left = on('left', { pair: 'right' }), right = on('right', { pair: 'left' }), tv = on('tv')
-    const r = room('living', 'Living room', [left, right, tv])
-    expect(unanswered(left, r).map(d => d.id)).toEqual(['tv'])
+  it('a pair is two: an Apple TV playing to a pair is a line under the lead and never a question', () => {
+    const left = on('left', { pair: 'right' }), right = on('right', { pair: 'left' }), atv = on('atv')
+    const r = room('living', 'Living room', [atv, left, right])
+    expect(leadOf(left, r).id).toBe('atv')
+    expect(unanswered(atv, r).map(d => d.id)).toEqual(['left', 'right'])
+    expect(r.devices.flatMap(d => toAsk(d, r))).toEqual([])
+  })
+  it('two that nobody has answered for are still asked about', () => {
+    const r = room('living', 'Living room', [on('left'), on('tv')])
+    expect(toAsk(r.devices[0], r).map(d => d.id)).toEqual(['tv'])
   })
 })
