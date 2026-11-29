@@ -44,7 +44,9 @@ log = logging.getLogger("hub.roofline")
 # AGENTS.md section 4: an LED gives the eye no reference, so a pastel reads as white. These are the
 # boards' own (design/roofline/OwnsA.dc.html, `LED`): what the strip is asked for, not what a screen
 # shows. A color word in a said look is one of these names and nothing else.
-LED = {"red": (255, 45, 36), "green": (20, 216, 96), "orange": (255, 116, 16), "purple": (154, 69, 255),
+# Green is not the boards' #14d860: that leaned blue, and with a strip's own green already on the blue
+# side it came out teal on a real roof (28 November 2026). This one carries no blue and a little red.
+LED = {"red": (255, 45, 36), "green": (56, 216, 28), "orange": (255, 116, 16), "purple": (154, 69, 255),
        "white": (255, 241, 220), "blue": (42, 99, 255), "warm": (255, 199, 117), "pink": (255, 127, 192),
        "mint": (95, 240, 184), "lilac": (169, 140, 255), "gold": (255, 178, 30)}
 
