@@ -247,7 +247,7 @@ class TheWayRound(unittest.TestCase):
         self.assertTrue(y["all"])
         sent = self.h.looks()
         self.assertEqual(sent["a"]["motion"], "head")
-        self.assertEqual(sent["b"]["runs"][1]["rgb"], list(R.LED["green"]))
+        self.assertEqual(sent["b"]["runs"][1]["rgb"], R.emit(R.LED["green"]))
 
     def test_tapped_again_turns_one_round(self):
         run(self.h.roofline.yard_begin())
@@ -399,7 +399,7 @@ class ALookSaid(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(out["kind"], "look")
         self.assertEqual((out["occasion"], out["motion"], out["words"]), ("christmas", "twinkle", "Red and white, twinkling slowly"))
         sent = self.h.looks()["a"]
-        self.assertEqual((sent["motion"], sent["colors"]), ("twinkle", [list(R.LED["red"]), list(R.LED["white"])]))
+        self.assertEqual((sent["motion"], sent["colors"]), ("twinkle", [R.emit(R.LED["red"]), R.emit(R.LED["white"])]))
         self.assertEqual(self.h.roofline.data.get("looks"), {})
         self.h.roofline.keep_draft()
         self.assertEqual(self.h.roofline.data["looks"]["christmas"]["motion"], "twinkle")
@@ -482,3 +482,17 @@ class TheLastBeatsOutside(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EmitTests(unittest.TestCase):
+    def test_a_box_is_sent_the_light_a_drawn_color_stands_for(self):
+        """The drawn red went out as drawn and a real roof showed it pink, the green a minty white
+        (28 November 2026). What a box is sent keeps the color's strongest channel and quiets the rest."""
+        red, green = R.emit(R.LED["red"]), R.emit(R.LED["green"])
+        self.assertEqual(red[0], 255)
+        self.assertLess(max(red[1:]), 10)
+        self.assertEqual(green[1], 216)
+        self.assertLess(max(green[0], green[2]), 40)
+        body = R.emitted({"colors": [list(R.LED["red"])], "runs": [{"at": 0, "dir": 1, "rgb": list(R.LED["green"])}, {"at": 3, "dir": 1}]})
+        self.assertEqual(body["colors"], [red])
+        self.assertEqual(body["runs"], [{"at": 0, "dir": 1, "rgb": green}, {"at": 3, "dir": 1}])
