@@ -146,7 +146,11 @@ export const roofMeters = (lights: number) => `${lights} lights`
 export function previewRoofline(kind: string): Roofline {
   const dark = kind === 'dark'
   const occ = kind === 'halloween' ? ['halloween', 'Halloween', 'Orange and purple, unsteady like embers', 'flicker']
-    : kind === 'none' ? [null, null, null, 'off'] : ['christmas', 'Christmas', 'Red and green, chasing each other slowly', 'chase']
+    : kind === 'none' || kind === 'offer' ? [null, null, null, 'off'] : ['christmas', 'Christmas', 'Red and green, chasing each other slowly', 'chase']
+  /* design/roofline-early/: on Nov 28 Christmas is offered; `started` was tapped just now, `early` the day
+     before, and `hand` is that with red, white and gold tapped on the swatch row. */
+  const early = kind === 'started' || kind === 'early' || kind === 'hand'
+  const hand = kind === 'hand'
   const yard: Yard | null = kind === 'yard' || kind === 'done' ? {
     step: kind === 'done' ? 'done' : 'tapping', all: kind === 'done',
     rows: [
@@ -158,6 +162,7 @@ export function previewRoofline(kind: string): Roofline {
   } : null
   /* The look as the brain gives it (roofline.py `look_of`): emitter colors, motion, block and pace. */
   const look = occ[0] === 'halloween' ? { colors: [LED.orange, LED.orange, LED.purple], block: 1, ms: 1600 }
+    : hand ? { colors: [LED.red, LED.white, LED.gold], block: 3, ms: 2800 }
     : occ[0] ? { colors: [LED.red, LED.green], block: 4, ms: 2800 } : { colors: [LED.warm], block: 1, ms: 0 }
   /* The way round as the board draws it: two runs turned against it, each run its own length. */
   const order = [{ chip: 'a', run: 1, dir: 1 }, { chip: 'b', run: 1, dir: -1 }, { chip: 'b', run: 2, dir: 1 }, { chip: 'c', run: 1, dir: -1 }]
@@ -173,9 +178,15 @@ export function previewRoofline(kind: string): Roofline {
     ],
     evenings: 'every', evenings_words: 'Every evening', until: '23:00', until_words: '11 PM', dusk: null,
     still: kind === 'still', occasion: occ[0], occasion_name: occ[1],
-    words: kind === 'still' ? 'Red and green, held still' : occ[2],
-    look: kind === 'still' ? { motion: 'still', ...look, block: 4 } : { motion: occ[3] as string, ...look }, kept: [], draft: null,
-    why: occ[1] ? `On at dusk because it keeps evenings. ${occ[1]} is on in the house, so that is how it looks.`
+    occasion_dates: kind === 'started' ? 'Now – Jan 6' : early ? 'until Jan 6' : undefined,
+    words: kind === 'still' ? 'Red and green, held still' : hand ? 'Red, white and gold, chasing slowly' : occ[2],
+    offer: kind === 'offer' ? { occasion: 'christmas', name: 'Christmas', starts: 'Dec 1', swatch: [LED.red, LED.green] } : null,
+    early: early ? { occasion: 'christmas', on: 'Nov 28', today: kind === 'started', at: null } : null,
+    colors: hand ? ['red', 'white', 'gold'] : occ[0] === 'halloween' ? ['orange', 'purple'] : occ[0] ? ['red', 'green'] : ['warm'],
+    hand,
+    look: kind === 'still' ? { motion: 'still', ...look, block: 4 } : { motion: occ[3] as string, ...look }, kept: hand ? ['christmas'] : [], draft: null,
+    why: early ? 'On at dusk because it keeps evenings. Christmas started early, so that is how it looks.'
+      : occ[1] ? `On at dusk because it keeps evenings. ${occ[1]} is on in the house, so that is how it looks.`
       : 'On at dusk because it keeps evenings, in its everyday warm white. No occasion, no colors.',
     came_on: null,
   }

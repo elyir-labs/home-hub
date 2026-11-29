@@ -257,6 +257,14 @@ Do not reopen these, and do not propose around them.
   still. A household changes a look by saying it in the command box (a fixed grammar, five words of
   motion, no model), and it plays on the roof before it is kept. The way round is asked in the yard only
   once a chase is wanted. `brain/hub/roofline.py`, pinned by `brain/tests/test_roofline.py`.
+  **Dates decide unless the household says otherwise** (28 November, `design/roofline-early/`, A with B's
+  colors and C's sentences). In the four weeks before an occasion its look card offers Start it now; started,
+  it is kept, ends on its own day, and Only for occasions counts it, with Back to the dates as the way back.
+  The roof's eleven colors are a row on the same card, kept for the occasion showing (or every day) with the
+  occasion's motion; Hold it still is still the only motion control, and Back to ours undoes them. "start
+  Christmas", "no more Christmas" and "back to the dates" are in the fixed grammar. Pinned by `StartedEarly`
+  and `ColorsByHand` in `brain/tests/test_roofline.py`, `app/tests/roof.test.ts` and
+  `app/e2e/roofline-early.spec.ts`.
 - **Every Elyir product with a screen starts the same way** (7 October, `design/boot/`, J). *elyir* is
   written by hand, the dot of the i lights like a lamp and breathes, slowly, then glides into the
   product's own mark (the hub's is the house) and breathes there until the product is ready. No logo
