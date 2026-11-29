@@ -494,6 +494,11 @@ export type Roofline = { exists: false } | {
   look: { motion: string; colors?: number[][]; block?: number; ms?: number }; kept: string[]
   draft: { occasion: string | null; words: string } | null
   why: string; came_on: { at: number; text: string } | null
+  /* design/roofline-early/: the coming occasion offered in the four weeks before it, one started early, and
+     the colors showing by name, kept by hand or ours. A hub from before says none of these. */
+  offer?: { occasion: string; name: string; starts: string; swatch: number[][] } | null
+  early?: { occasion: string; on: string; today: boolean; at: number | null } | null
+  colors?: string[]; hand?: boolean
 }
 export async function getRoofline(): Promise<Roofline> { const r = await request('/roofline'); if (!r.ok) await fail(r); return r.json() }
 export const setEvenings = (mode: Evenings, until?: string) => post<Roofline>('/roofline/evenings', { mode, ...(until ? { until } : {}) })
@@ -506,6 +511,10 @@ export const yardKeep = () => post<Roofline>('/roofline/yard/keep')
 export const yardLeave = () => post<Roofline>('/roofline/yard/leave')
 export const keepLook = () => post<Roofline>('/roofline/look/keep')
 export const dropLook = () => post<Roofline>('/roofline/look/drop')
+export const startEarly = (occasion?: string) => post<Roofline>('/roofline/early', occasion ? { occasion } : {})
+export const backToDates = () => post<Roofline>('/roofline/dates')
+export const setRoofColors = (colors: string[]) => post<Roofline>('/roofline/colors', { colors })
+export const forgetLook = (occasion: string) => post<Roofline>('/roofline/look/forget', { occasion })
 /*
  * 3D PRINTERS, as the brain follows them (brain/hub/printers.py, docs/printers.md). Every sentence in a
  * view is the printer's own -- the headline, the detail, the labels on its actions -- or the brain's

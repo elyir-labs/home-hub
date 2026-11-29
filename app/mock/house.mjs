@@ -721,6 +721,9 @@ export function createHouse({ env = {}, qr = null } = {}) {
     /* the roofline (brain/hub/roofline.py): this house has none, which is what a hub that predates it says
        too; ?roofline= previews one on the panel side */
     if (p === '/roofline' && req.method === 'GET') return json(res, { exists: false })
+    /* starting the coming occasion early, back to the dates, and colors by hand (design/roofline-early/): the
+       panel's ?roofline= preview holds the pane still, so these only have to answer */
+    if (['/roofline/early', '/roofline/dates', '/roofline/colors', '/roofline/look/forget'].includes(p) && req.method === 'POST') return json(res, { exists: false })
     if (p === '/strip/list') return json(res, { strips: strips.map(({ was: _was, ...row }) => row) })
     if (p.startsWith('/strip/tune') && req.method === 'POST') { let raw = ''; req.on('data', c => (raw += c)); return req.on('end', () => {
       let b = {}; try { b = JSON.parse(raw) } catch {}
@@ -1218,6 +1221,10 @@ export function createHouse({ env = {}, qr = null } = {}) {
     }
     if (p === '/say' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => { let t = ''; try { t = JSON.parse(b).text || '' } catch {}
       if (/^(is|are|what|who|how)\b/i.test(t)) return json(res, { kind: 'answer', text: 'Front door is locked.', said: t })
+      /* C's sentences (design/roofline-early/): start the coming occasion, end it, or back to the dates */
+      if (/^(start (the )?christmas|christmas (now|early))$/i.test(t.trim())) return json(res, { kind: 'done', text: 'Christmas has started on the roofline, until Jan 6.', said: t })
+      if (/^no more christmas$/i.test(t.trim())) return json(res, { kind: 'done', text: 'No more Christmas on the roofline. Say “back to the dates” to bring it back.', said: t })
+      if (/^back to the dates$/i.test(t.trim())) return json(res, { kind: 'done', text: 'The roofline is going by the dates again.', said: t })
       /* a look for the roofline, said (design/roofline/SaidC.dc.html): the brain's grammar is fixed, and this
          answers the shape it gives back so the draft card can be looked at */
       const lk = t.match(/(still|drifting|flickering|chasing|twinkling)( slowly| quickly)?/i)
