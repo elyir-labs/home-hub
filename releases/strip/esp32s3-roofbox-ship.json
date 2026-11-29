@@ -1,2 +1,2 @@
-{"env": "strip-roofbox", "board": "roofbox", "chip": "esp32s3", "fw": "0.4.1", "offset": 0, "flash_mode": "dio", "flash_freq": "80m", "flash_size": "8MB",
- "sha256": "21bac080300db9912144cd1b5853447b5bb0f8888251b40784631719b465618e", "built": "2026-11-23T16:06:41Z", "commit": "2402c2d0"}
+{"env": "strip-roofbox", "board": "roofbox", "chip": "esp32s3", "fw": "0.4.2", "offset": 0, "flash_mode": "dio", "flash_freq": "80m", "flash_size": "8MB",
+ "sha256": "e6263ff3de94ebbee101ced97b51c55d5c6d2638b92ba9b907e0e9ff83935bc5", "built": "2026-11-29T00:34:41Z", "commit": "6d5ba512"}
