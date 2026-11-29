@@ -44,9 +44,30 @@ log = logging.getLogger("hub.roofline")
 # AGENTS.md section 4: an LED gives the eye no reference, so a pastel reads as white. These are the
 # boards' own (design/roofline/OwnsA.dc.html, `LED`): what the strip is asked for, not what a screen
 # shows. A color word in a said look is one of these names and nothing else.
-LED = {"red": (255, 45, 36), "green": (20, 216, 96), "orange": (255, 116, 16), "purple": (154, 69, 255),
+# Green is not the boards' #14d860: that leaned blue, and with a strip's own green already on the blue
+# side it came out teal on a real roof (28 November 2026). This one carries no blue and a little red.
+LED = {"red": (255, 45, 36), "green": (56, 216, 28), "orange": (255, 116, 16), "purple": (154, 69, 255),
        "white": (255, 241, 220), "blue": (42, 99, 255), "warm": (255, 199, 117), "pink": (255, 127, 192),
        "mint": (95, 240, 184), "lilac": (169, 140, 255), "gold": (255, 178, 30)}
+
+
+def emit(rgb) -> list[int]:
+    """What a box is asked for, from a color as the boards draw it. An LED's light is in proportion to its
+    byte and a screen's is not, so a byte sent as drawn shows its quiet channels far louder than drawn: the
+    drawn red (255, 45, 36) came out pink on a real roof and the green a minty white (28 November 2026).
+    Each channel is taken out of the screen's curve (sRGB) to the light it stands for, then lifted so the
+    brightest channel is as bright as drawn: the same color, at the same strength."""
+    lin = [(c / 255 / 12.92) if c <= 10 else (((c / 255) + 0.055) / 1.055) ** 2.4 for c in rgb]
+    top, hi = max(rgb), max(lin)
+    return [round(v / hi * top) if hi else 0 for v in lin]
+
+
+def emitted(body: dict) -> dict:
+    out = dict(body)
+    if "colors" in out: out["colors"] = [emit(c) for c in out["colors"]]
+    if "runs" in out: out["runs"] = [{**r, "rgb": emit(r["rgb"])} if "rgb" in r else r for r in out["runs"]]
+    return out
+
 
 # THE FIVE WORDS OF MOTION, and nothing else (design/roofline/SaidC.dc.html). The three ambient motions
 # under plainer names, plus chasing and twinkling. Asked for "meteor" or "rainbow", the house answers
@@ -604,7 +625,7 @@ class Roofline:
         if strip is None: return
         now_ms = int(time.time() * 1000)
         import json
-        await strip._tell(chip, "look/set", json.dumps({**body, "now": now_ms, "t0": 0}, separators=(",", ":")))
+        await strip._tell(chip, "look/set", json.dumps({**emitted(body), "now": now_ms, "t0": 0}, separators=(",", ":")))
 
     def heard_online(self, chip: str) -> None:
         """A box that just arrived has forgotten its look: it is kept in memory, never in its storage."""

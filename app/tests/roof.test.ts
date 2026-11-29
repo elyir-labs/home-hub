@@ -149,7 +149,7 @@ describe('the lights on it', () => {
     const a1 = dots[1]
     expect(a1).toHaveLength(55)
     expect(a1[0].c1).toBe('rgb(255,45,36)')
-    expect(a1[2].c1).toBe('rgb(20,216,96)')
+    expect(a1[2].c1).toBe('rgb(56,216,28)')
     expect(a1[0].motion).toBe('chase')
   })
 
