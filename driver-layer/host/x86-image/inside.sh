@@ -38,7 +38,7 @@ KERNEL=linux-image-generic-hwe-24.04
 apt-get update
 apt-get install -y --no-install-recommends "$KERNEL" linux-firmware wireless-regdb network-manager wpasupplicant \
   iw dnsmasq-base avahi-daemon git curl ca-certificates python3 cloud-guest-utils efibootmgr dosfstools uuid-runtime rsync e2fsprogs \
-  snapd cage wlr-randr xwayland
+  snapd cage wlr-randr xwayland bluez
 # What a screen on the hub shows the panel with, carried rather than downloaded, so a first start with no internet
 # (its own Wi-Fi, a cable into the modem) still shows the house on the TV: cage and its tools above, and Chromium as a
 # seeded snap, installed by snapd on the first start. Its base and content snaps are named, as prepare-image wants.
