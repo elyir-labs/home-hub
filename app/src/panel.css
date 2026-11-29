@@ -128,7 +128,7 @@
 }
 /* A sheet, and what the command box says above itself, were drawn as dark glass for a dark page;
    with the ink turned dark they hid their own words. */
-:root[data-shade='light'] :is(.sheet, .bottombar .say-hint, .bottombar .say-note, .bottombar .say-answer, .bottombar .drafts) {
+:root[data-shade='light'] :is(.sheet, .bottombar .say-hint, .bottombar .say-note, .bottombar .say-answer, .bottombar .drafts, .bottombar .say-look) {
   background: rgba(var(--surface-rgb), 0.94);
   box-shadow: 0 40px 100px -30px rgba(var(--wash-rgb), 0.35);
 }
@@ -501,6 +501,7 @@ input:focus-visible {
 [data-face='glass'] .bottombar .say-hint::after,
 [data-face='glass'] .bottombar .say-note::after,
 [data-face='glass'] .bottombar .say-answer::after,
+[data-face='glass'] .bottombar .say-look::after,
 [data-face='glass'] .wall-stage .tile.media .media-foot::after,
 [data-face='glass'] .wall-stage .tile.media .media-which::after,
 [data-face='glass'] .bottombar .drafts::after {
@@ -10442,7 +10443,8 @@ select.input {
 .bottombar .say-hint,
 .bottombar .say-note,
 .bottombar .say-answer,
-.bottombar .drafts {
+.bottombar .drafts,
+.bottombar .say-look {
   position: absolute;
   left: 0;
   bottom: calc(100% + 10px);
@@ -10451,6 +10453,12 @@ select.input {
   background: rgba(22, 24, 30, 0.94);
   border: 1px solid var(--edge-hi);
   box-shadow: 0 14px 40px -12px rgba(0, 0, 0, 0.7);
+}
+/* What the box says back reaches up over the stage, whose bento sits at z-index 1; a bar left in the
+   page's flow drew under it, so a tall card (a look, a draft) had its top half under the tiles. */
+.bottombar:has(.say-look, .drafts, .say-answer, .say-note) {
+  position: relative;
+  z-index: 2;
 }
 .bottombar .say-hint {
   display: none;
@@ -10476,7 +10484,8 @@ select.input {
 .bottombar .say-answer {
   width: max-content;
 }
-.bottombar .drafts {
+.bottombar .drafts,
+.bottombar .say-look {
   width: 460px;
   max-width: 80vw;
 }
@@ -10491,7 +10500,8 @@ select.input {
 [data-face='glass'] .bottombar .say-hint,
 [data-face='glass'] .bottombar .say-note,
 [data-face='glass'] .bottombar .say-answer,
-[data-face='glass'] .bottombar .drafts {
+[data-face='glass'] .bottombar .drafts,
+[data-face='glass'] .bottombar .say-look {
   background-color: transparent;
   background-image: var(--glass-sweep), var(--glass);
   border-color: transparent;
@@ -10502,8 +10512,23 @@ select.input {
 [data-face='glass'][data-flat] .bottombar .say-hint,
 [data-face='glass'][data-flat] .bottombar .say-note,
 [data-face='glass'][data-flat] .bottombar .say-answer,
-[data-face='glass'][data-flat] .bottombar .drafts {
+[data-face='glass'][data-flat] .bottombar .drafts,
+[data-face='glass'][data-flat] .bottombar .say-look {
   background-image: var(--glass-sweep), var(--glass-flat);
+  backdrop-filter: none;
+}
+/* The bar's own glass is a backdrop root, so a sheet inside it blurs only the bar and not the tiles it
+   reaches up over: a short answer sits over empty sky, but a look or a draft lies across the bento and
+   its words were read through the tiles. Those two get a backing under the glass. */
+[data-face='glass'] .bottombar :is(.say-look, .drafts) {
+  background-color: rgba(var(--surface-rgb), 0.94);
+}
+:root[data-shade='light'] .bottombar :is(.say-look, .drafts) {
+  background-color: rgba(var(--surface-rgb), 0.985);
+}
+/* And while one is open the bar sets its own blur down: under it, the parts of the card that hang
+   out of the bar still showed the rows behind them, whatever the card's own backing. */
+[data-face='glass'] .dock-body:has(.say-look, .drafts) {
   backdrop-filter: none;
 }
 
