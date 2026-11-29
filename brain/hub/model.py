@@ -300,13 +300,7 @@ class Home:
         if eid in self.eyes: out["motion"] = self.eyes[eid]
         out.update(self.fixtures.get(eid, {}))
         out.update(self.reports.get(eid, {}))
-        if cap == "media" and eid in self.stereo: out["pair"] = self.stereo[eid]   # the speakers' own word; no answer here overrides it
-        elif cap == "media":
-            for p in self.speaker_pairs:
-                if eid in p["speakers"]:
-                    other = next(x for x in p["speakers"] if x != eid)
-                    if p["pair"]: out["pair"] = other
-                    else: out.setdefault("apart", []).append(other)
+        if cap == "media": out.update(self._paired(eid))
         out.update(self.told.get(eid, {}))
         if extra.get("fan_until", 0) > time.time(): out["fan_mode"] = "on"
         if cap.split(".")[0] == "light" and eid in self.color_pinned: out["color_pinned"] = True
@@ -547,12 +541,38 @@ class Home:
         da, db = self.devices.get(a), self.devices.get(b)
         if not da or not db or a == b or da.capability != "media" or db.capability != "media": raise KeyError("No such speakers.")
         if da.room_id != db.room_id: raise ValueError("Only two speakers in the same room can be a pair.")
-        both = sorted((a, b))
-        self.speaker_pairs = [p for p in self.speaker_pairs if not ({a, b} & set(p["speakers"]))] + [{"speakers": both, "pair": pair}]
-        for d in (da, db):
+        # An answer replaces the one about the same two, and a new pair ends an older pair either was in. Every other
+        # answer stays: dropping them asked a room with three speakers on one song the same question without end.
+        stale = lambda p: set(p["speakers"]) == {a, b} or (pair and p["pair"] and {a, b} & set(p["speakers"]))
+        self.speaker_pairs = [p for p in self.speaker_pairs if not stale(p)] + [{"speakers": sorted((a, b)), "pair": pair}]
+        return self._repair(d for d in self.devices.values() if d.capability == "media" and d.room_id == da.room_id)
+
+    def _half(self, eid) -> str | None:
+        """A speaker's other half: the speakers' own word first, then the household's."""
+        if eid in self.stereo: return self.stereo[eid]
+        for p in self.speaker_pairs:
+            if p["pair"] and eid in p["speakers"]:
+                other = next(x for x in p["speakers"] if x != eid)
+                if other not in self.stereo: return other
+        return None
+
+    def _paired(self, eid) -> dict:
+        """What a speaker's card is told: its other half, and the speakers called apart from it or from that half."""
+        half = self._half(eid)
+        mine = {eid, half} - {None}
+        said = [x for p in self.speaker_pairs if not p["pair"] and mine & set(p["speakers"]) for x in p["speakers"] if x not in mine]
+        apart = [y for x in said for y in (x, self._half(x)) if y and y not in mine]
+        return {**({"pair": half} if half else {}), **({"apart": list(dict.fromkeys(apart))} if apart else {})}
+
+    def _repair(self, devices) -> list[Device]:
+        changed = []
+        for d in devices:
+            was, now = {k: d.attrs[k] for k in ("pair", "apart") if k in d.attrs}, self._paired(d.id)
+            if was == now: continue
             d.attrs.pop("pair", None); d.attrs.pop("apart", None)
-            d.attrs.update({k: v for k, v in self.attrs_for(d.id, d.capability, {}).items() if k in ("pair", "apart")})
-        return [da, db]
+            d.attrs.update(now)
+            changed.append(d)
+        return changed
 
     def _told(self) -> dict[str, str]:
         out = {}
@@ -564,15 +584,8 @@ class Home:
     def set_stereo(self, pairs) -> list[Device]:
         """The pairs the speakers announce (stereo.py). Returns the speakers whose card changed, for the panel."""
         self.stereo_ids = set(pairs)
-        was, self.stereo = self.stereo, self._told()
-        changed = []
-        for eid in sorted(set(was) | set(self.stereo)):
-            d = self.devices.get(eid)
-            if not d or was.get(eid) == self.stereo.get(eid): continue
-            d.attrs.pop("pair", None); d.attrs.pop("apart", None)
-            d.attrs.update({k: v for k, v in self.attrs_for(d.id, d.capability, {}).items() if k in ("pair", "apart")})
-            changed.append(d)
-        return changed
+        self.stereo = self._told()
+        return self._repair(d for _, d in sorted(self.devices.items()) if d.capability == "media")
 
     def apply_state(self, entity_id, new_state) -> Device | None:
         if entity_id in self._engine or entity_id in self.twins:
