@@ -391,6 +391,10 @@ class SpeakerPairs(unittest.TestCase):
         h = Home(); h.speaker_pairs = list(pairs)
         return h.build(self.AREAS, [], self.ENTS, self.STATES)
 
+    def three(self):
+        return Home().build(self.AREAS, [], self.ENTS + [ent("media_player.tv", "apple_tv", "T", area_id="living")],
+                            self.STATES + [st("media_player.tv", "playing", media_title="Drowning")])
+
     def test_a_pair_is_told_to_both_and_kept_through_a_rebuild(self):
         h = self.home()
         h.set_pair("media_player.right", "media_player.left", True)
@@ -405,6 +409,30 @@ class SpeakerPairs(unittest.TestCase):
         self.assertNotIn("pair", h.devices["media_player.left"].attrs)
         self.assertEqual(h.devices["media_player.left"].attrs["apart"], ["media_player.right"])
         self.assertEqual(len(h.speaker_pairs), 1)
+
+    def test_an_answer_about_a_third_speaker_keeps_the_first(self):
+        h = self.three()
+        h.set_pair("media_player.left", "media_player.right", False)
+        h.set_pair("media_player.left", "media_player.tv", False)
+        self.assertEqual(h.devices["media_player.left"].attrs["apart"], ["media_player.right", "media_player.tv"])
+        self.assertEqual(h.devices["media_player.right"].attrs["apart"], ["media_player.left"])
+        self.assertEqual(len(h.speaker_pairs), 2)
+
+    def test_what_is_apart_from_one_half_of_a_pair_is_apart_from_the_other(self):
+        h = self.three()
+        h.set_pair("media_player.left", "media_player.right", True)
+        changed = h.set_pair("media_player.left", "media_player.tv", False)
+        self.assertEqual(h.devices["media_player.left"].attrs["pair"], "media_player.right")
+        self.assertEqual(h.devices["media_player.right"].attrs["apart"], ["media_player.tv"])
+        self.assertEqual(sorted(h.devices["media_player.tv"].attrs["apart"]), ["media_player.left", "media_player.right"])
+        self.assertIn("media_player.right", [d.id for d in changed])
+
+    def test_a_speaker_has_one_other_half(self):
+        h = self.three()
+        h.set_pair("media_player.left", "media_player.right", True)
+        h.set_pair("media_player.left", "media_player.tv", True)
+        self.assertEqual(h.devices["media_player.left"].attrs["pair"], "media_player.tv")
+        self.assertNotIn("pair", h.devices["media_player.right"].attrs)
 
     def test_only_two_speakers_in_one_room(self):
         h = self.home()
