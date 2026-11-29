@@ -1926,6 +1926,30 @@ async def roofline_look_drop():
     return out
 
 
+@app.post("/roofline/early")
+async def roofline_early(body: dict):
+    """Start the coming occasion now (design/roofline-early/, A)."""
+    out = _roofline(lambda: hub.roofline.start_early(body.get("occasion") or None))
+    await hub.roofline.send_looks()
+    return out
+
+
+@app.post("/roofline/dates")
+async def roofline_dates():
+    """Back to the dates: an early start, or an occasion ended early, undone."""
+    out = _roofline(hub.roofline.back_to_dates)
+    await hub.roofline.send_looks()
+    return out
+
+
+@app.post("/roofline/colors")
+async def roofline_colors(body: dict):
+    """The roof's colors, tapped on its pane (design/roofline-early/, B's row)."""
+    out = _roofline(lambda: hub.roofline.set_colors(list(body.get("colors") or [])))
+    await hub.roofline.send_looks()
+    return out
+
+
 @app.post("/roofline/look/forget")
 async def roofline_look_forget(body: dict):
     out = _roofline(lambda: hub.roofline.forget_look(str(body.get("occasion") or "")))
