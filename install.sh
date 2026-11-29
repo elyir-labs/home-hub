@@ -208,6 +208,12 @@ systemctl enable --now avahi-daemon >/dev/null 2>&1 || true
 # saying elyir.local after it had become hub (19 November 2026).
 if [ -n "$RENAMED" ]; then systemctl restart avahi-daemon >/dev/null 2>&1 || true
 else systemctl reload-or-restart avahi-daemon >/dev/null 2>&1 || true; fi
+# Bluetooth's own service, which the brain and the home engine reach over the system bus. Raspberry Pi OS
+# ships it and Ubuntu's server image does not: a mini PC then has a radio nothing can use, and a light
+# strip asking to be set up is never heard (28 November 2026). Here as well as in the images, so a hub
+# already in a house gets it at its next update.
+systemctl cat bluetooth.service >/dev/null 2>&1 || pkg bluez 2>/dev/null || true
+systemctl enable --now bluetooth >/dev/null 2>&1 || true
 # A Wi-Fi of its own, for a hub with no cable and nobody to type its Wi-Fi in (docs/network.md, piece 5).
 # host/network.sh starts it only while the hub is on nothing. Its name and password are this hub's
 # alone and go on its label; a flashed unit has them written in before it ships, and anything else gets

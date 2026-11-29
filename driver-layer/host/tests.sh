@@ -301,6 +301,22 @@ radios() {
 }
 
 
+# ------------------------------------------------------- a hub that can hear a strip asking to be set up
+# A mini PC hub ran for a week with a Bluetooth radio and no Bluetooth service: Ubuntu's image has none, nothing
+# of ours installed one, and the brain's scan failed once a minute where only a log could see it. Every way a
+# hub is made has to bring the service, and the brain has to be let through to it.
+hearing() {
+  group "a hub can hear a strip asking to be set up"
+  local host="$HERE" compose="$HERE/../docker-compose.yml"
+  has() { grep -q -E "$2" "$1" && echo yes || echo no; }
+  is "the mini PC image carries the Bluetooth service" "$(has "$host/x86-image/inside.sh" '^ .*[[:space:]]bluez([[:space:]]|$)')" yes
+  is "...and so does the Pi's" "$(has "$host/pi-image/stage-hub/00-home-hub/00-packages" '^bluez$')" yes
+  is "...and the installer adds it to a hub that has none, at any update" "$(has "$host/../../install.sh" '\|\| pkg bluez')" yes
+  is "...and starts it" "$(has "$host/../../install.sh" 'systemctl enable --now bluetooth')" yes
+  is "the brain and the home engine are both let through to it" "$(grep -c 'apparmor=unconfined' "$compose" | awk '{print ($1 >= 3) ? "yes" : "no"}')" yes
+}
+
+
 # ------------------------------------------------------- a part left stopped after the plug was pulled
 # The broker came back from a power cut marked exited and nothing started it; the brain kept answering,
 # so the watchdog, which only asked the brain, saw a healthy house while every puck was locked out.
@@ -2142,6 +2158,6 @@ zigbee_kept() {
 for need in git openssl curl python3; do
   command -v "$need" >/dev/null 2>&1 || { echo "these tests need $need"; exit 2; }
 done
-signatures; holds; undo; radios; tiers; watchdog; away; finding; becoming; changing; usb_first; following; developing; reporting; catching_up; keeping; speaking; remote; sizing; guessing; awake; setting_up; offering; moving_in; asking_first; starting_next; moving; trying; stick_root; growing; describing; starting_over; shutting; zigbee_kept
+signatures; holds; undo; radios; hearing; tiers; watchdog; away; finding; becoming; changing; usb_first; following; developing; reporting; catching_up; keeping; speaking; remote; sizing; guessing; awake; setting_up; offering; moving_in; asking_first; starting_next; moving; trying; stick_root; growing; describing; starting_over; shutting; zigbee_kept
 printf '\n%s passed, %s failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
