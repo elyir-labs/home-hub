@@ -94,7 +94,7 @@ class TheOccasions(unittest.TestCase):
         """Christmas chases red and green; Halloween is unsteady like embers; Easter drifts; July 4th
         twinkles. The colors are the boards' LED values, never the panel's pastels."""
         self.assertEqual(R.look_of("christmas")["motion"], "chase")
-        self.assertEqual(R.look_of("christmas")["colors"], [[255, 45, 36], [20, 216, 96]])
+        self.assertEqual(R.look_of("christmas")["colors"], [[255, 45, 36], [56, 216, 28]])
         self.assertEqual(R.look_of("halloween")["motion"], "flicker")
         self.assertEqual(R.look_of("halloween")["colors"], [[255, 116, 16], [255, 116, 16], [154, 69, 255]])
         self.assertEqual(R.look_of("easter")["motion"], "drift")

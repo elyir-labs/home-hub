@@ -100,7 +100,7 @@ export const previewHeldNote = (reason: string, room = 'Kitchen', id = 'k2') => 
 /* Emitter colors by name, the boards' own (design/roofline/OwnsA.dc.html `LED`). The panel draws them
    as what the roof is ASKED for, never as its own palette. */
 export const LED: Record<string, [number, number, number]> = {
-  red: [255, 45, 36], green: [20, 216, 96], orange: [255, 116, 16], purple: [154, 69, 255], white: [255, 241, 220],
+  red: [255, 45, 36], green: [56, 216, 28], orange: [255, 116, 16], purple: [154, 69, 255], white: [255, 241, 220],
   blue: [42, 99, 255], warm: [255, 199, 117], pink: [255, 127, 192], mint: [95, 240, 184], lilac: [169, 140, 255], gold: [255, 178, 30],
 }
 
