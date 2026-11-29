@@ -22,7 +22,7 @@ import SortView from '../SortView.vue'
 import { machinesOf } from '../machines'
 import { isCarried, onATile, sensorName } from '../units'
 import { heldIn, heldOf } from '../controller'
-import { canStart, follows, leadOf, unanswered } from '../music'
+import { canStart, follows, leadOf, toAsk, unanswered } from '../music'
 import PairAsk from '../PairAsk.vue'
 import { shortName } from '../store'
 
@@ -46,7 +46,7 @@ const devices = computed(() => grouped.value.rest.filter(d => cap(d) !== 'media'
 const withs = computed(() => devices.value.filter(d => cap(d) === 'media').flatMap(lead => unanswered(lead, props.room).map(other => ({ lead, other }))))
 const asked = new Set<string>()   // asked on this visit and not answered: not again until the room is come back to
 const ask = ref<{ lead: Device; other: Device } | null>(null)
-watch(withs, (w) => { if (!ask.value) ask.value = w.find(x => !asked.has(`${x.lead.id}|${x.other.id}`)) ?? null }, { immediate: true })
+watch(withs, (w) => { if (!ask.value) ask.value = w.find(x => toAsk(x.lead, props.room).includes(x.other) && !asked.has(`${x.lead.id}|${x.other.id}`)) ?? null }, { immediate: true })
 function asked_(x: { lead: Device; other: Device }) { asked.add(`${x.lead.id}|${x.other.id}`); ask.value = null }
 const machines = computed(() => grouped.value.machines)
 const machineByKey = computed(() => new Map(machines.value.map(m => [m.key, m])))

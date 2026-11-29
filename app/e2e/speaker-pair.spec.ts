@@ -11,7 +11,7 @@ test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile
 
 let speak: (m: unknown) => void = () => {}
 const pods: Record<string, any> = {}
-async function twoPods(page: Page, attrs: (id: string) => Record<string, unknown> = () => ({})) {
+async function twoPods(page: Page, attrs: (id: string) => Record<string, unknown> = () => ({}), third?: string) {
   await page.routeWebSocket('**/stream', ws => { ws.connectToServer(); speak = m => ws.send(JSON.stringify(m)) })
   await page.route('**/home', async r => {
     const res = await r.fetch(), home = await res.json()
@@ -20,6 +20,7 @@ async function twoPods(page: Page, attrs: (id: string) => Record<string, unknown
     Object.assign(s1, { state: 'playing', name: 'Left Pod' }); s1.attrs = { ...s1.attrs, media_title: 'Drowning', media_artist: 'The Larkins', ...attrs('s1') }
     living.devices.push({ ...s1, id: 's2', name: 'Right Pod', attrs: { ...s1.attrs, ...attrs('s2') } })
     for (const d of living.devices) if (d.id === 'm1') d.state = 'off'
+    if (third) living.devices.push({ ...s1, id: 's0', name: third, attrs: { ...s1.attrs, pair: undefined } })
     pods.s1 = s1; pods.s2 = living.devices.find((d: any) => d.id === 's2')
     await r.fulfill({ response: res, json: home })
   })
@@ -61,6 +62,15 @@ test('One pair makes them one card, named for both, whose pause works both', asy
   await expect(card.locator('.tile-name')).toHaveText('Left Pod and Right Pod')
   await card.getByRole('button', { name: 'Pause' }).click()
   await expect.poll(() => acted.filter(a => a.endsWith('/pause')).sort()).toEqual(['/devices/s1/pause', '/devices/s2/pause'])
+})
+
+test('an Apple TV playing to a pair is a line each under it, and the room does not ask: a pair is two', async ({ page }) => {
+  await twoPods(page, id => ({ pair: id === 's1' ? 's2' : 's1' }), 'ATV')
+  await page.goto('/?at=10:10&room=living', { waitUntil: 'networkidle' })
+  await expect(page.locator('.tile.media').filter({ hasText: 'Drowning' })).toHaveCount(1)
+  await expect(page.locator('.with-tile')).toHaveCount(2)
+  await expect(page.locator('.with-tile').first()).toContainText('Playing with the ATV')
+  await expect(page.locator('.pair-ask')).toHaveCount(0)
 })
 
 test('Two speakers keeps two cards, and the room does not ask again', async ({ page }) => {
