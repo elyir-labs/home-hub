@@ -46,6 +46,7 @@ SETUP="$DATA/network.setup"; JOINED="$DATA/network.joined"; OFFLINE="$DATA/netwo
 # file of its own because network.setup is copied whole into network.json, which anything can read; this
 # one is root's alone, and exists only while that Wi-Fi does.
 KEY="$DATA/network.setup-key"
+FAILED="$DATA/network.setup-failed"   # no Wi-Fi of its own could be made: the first start says plug it in instead
 # How long a hub is on nothing before it offers its own Wi-Fi. Short on a hub that has never had a
 # Wi-Fi, because somebody is standing there with the box; long on one that had one, because a router
 # rebooting is not a reason to start broadcasting.
@@ -118,6 +119,8 @@ write_state() {
     [ -f "$DATA/network.reverted-why" ] && printf ', "reverted_why": %s' "$(json_str "$(cat "$DATA/network.reverted-why")")"
     [ -f "$SETUP" ] && printf ', "setup": %s, "setup_phones": %s' "$(cat "$SETUP")" "$(setup_phones)"
     [ -f "$JOINED" ] && printf ', "joined": %s' "$(cat "$JOINED")"
+    local m; m="$(modem | paste -sd, -)"
+    [ -n "$m" ] && printf ', "modem": %s' "$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1].split(",")))' "$m")"
     printf '}\n'
   } > "$tmp" 2>/dev/null && mv "$tmp" "$STATE"
 }
@@ -187,6 +190,14 @@ wifi_dev() { nmcli -t -f DEVICE,TYPE device 2>/dev/null | awk -F: -v s="$SETUP_I
 # Online is a default route out of the house through anything but the setup Wi-Fi -- which never has
 # one -- so a cable NetworkManager does not manage counts as much as a Wi-Fi it does.
 online() { ip route show default 2>/dev/null | grep -v "dev $SETUP_IF" | grep -q .; }
+# On the house's network is that, through a link that is not on the open internet. A cable into the modem is online
+# (it finishes an install and fetches updates) but no phone in the house can reach the hub there, so it still gets
+# its own Wi-Fi to be set up from (design/modem-cable/, C).
+at_home() {
+  ip route show default 2>/dev/null | awk '{for (i = 1; i < NF; i++) if ($i == "dev") print $(i + 1)}' | grep -vx "$SETUP_IF" \
+    | grep -vxFf <(printf '%s\n' "$(modem)") | grep -q .
+}
+modem() { "$(dirname "$0")/public.sh" links 2>/dev/null; }
 
 # Can this card hold the setup Wi-Fi and join another at the same time? The kernel lists what each card
 # can run at once; both modes have to be in the same combination. Without `iw` there is no asking, and
@@ -209,7 +220,7 @@ setup_up() {
   # Raspberry Pi OS starts with Wi-Fi switched off until a country is set, which left a hub on nothing with no way on.
   nmcli radio wifi on >/dev/null 2>&1
   dev="$(wifi_dev)"
-  [ -n "$dev" ] || return 1
+  [ -n "$dev" ] || { touch "$FAILED"; return 1; }
   scan                       # before the radio is busy: a card hosting a network may not scan at all
   # The strongest 2.4 GHz channel nearby is most likely the house's own, which is the channel the hub
   # will have to be on to try it without dropping the phone.
@@ -223,23 +234,33 @@ print(c[0] if c else 6)' "$DATA/network.scan" 2>/dev/null || echo 6)"
       nmcli device set "$SETUP_IF" managed yes >/dev/null 2>&1; ifname="$SETUP_IF"; both=true
     fi
   fi
+  if ! setup_on "$ifname" "$chan"; then
+    [ "$ifname" = "$SETUP_IF" ] || { touch "$FAILED"; return 1; }
+    # A card can list both at once and still refuse the second interface: the RTL8852BE in a NUC (rtw89, 21 November
+    # 2026) answered "Device or resource busy" every minute. Its own interface hosts it fine, one thing at a time.
+    say "setup: $SETUP_IF would not start; using $dev alone"
+    iw dev "$SETUP_IF" del >/dev/null 2>&1
+    ifname="$dev"; both=false
+    setup_on "$ifname" "$chan" || { touch "$FAILED"; return 1; }
+  fi
+  rm -f "$FAILED"
+  printf '{"ssid": %s, "both": %s, "since": %s, "chan": "%s"}' "$(json_str "$SETUP_SSID")" "$both" "$(date +%s)" "$chan" > "$SETUP"
+  (umask 077; printf '%s' "$SETUP_PASS" > "$KEY")
+  say "setup: $SETUP_SSID up on $ifname, channel $chan (both at once: $both)"
+}
+
+setup_on() {  # interface, channel
   nmcli connection delete "$SETUP_CON" >/dev/null 2>&1
   # The password reaches nmcli as one argument, as the house's own does in join().
-  nmcli connection add type wifi ifname "$ifname" con-name "$SETUP_CON" autoconnect no ssid "$SETUP_SSID" \
-    802-11-wireless.mode ap 802-11-wireless.band bg 802-11-wireless.channel "$chan" \
+  nmcli connection add type wifi ifname "$1" con-name "$SETUP_CON" autoconnect no ssid "$SETUP_SSID" \
+    802-11-wireless.mode ap 802-11-wireless.band bg 802-11-wireless.channel "$2" \
     ipv4.method shared ipv4.addresses "$SETUP_ADDR/24" ipv6.method disabled \
     wifi-sec.key-mgmt wpa-psk wifi-sec.proto rsn wifi-sec.pairwise ccmp wifi-sec.group ccmp wifi-sec.pmf disable \
     wifi-sec.psk "$SETUP_PASS" >/dev/null 2>&1
-  if nmcli connection up "$SETUP_CON" >/dev/null 2>&1; then
-    printf '{"ssid": %s, "both": %s, "since": %s, "chan": "%s"}' "$(json_str "$SETUP_SSID")" "$both" "$(date +%s)" "$chan" > "$SETUP"
-    (umask 077; printf '%s' "$SETUP_PASS" > "$KEY")
-    say "setup: $SETUP_SSID up on $ifname, channel $chan (both at once: $both)"
-  else
-    say "setup: $SETUP_SSID would not start on $ifname"
-    nmcli connection delete "$SETUP_CON" >/dev/null 2>&1
-    [ "$ifname" = "$SETUP_IF" ] && iw dev "$SETUP_IF" del >/dev/null 2>&1
-    return 1
-  fi
+  nmcli connection up "$SETUP_CON" >/dev/null 2>&1 && return 0
+  say "setup: $SETUP_SSID would not start on $1"
+  nmcli connection delete "$SETUP_CON" >/dev/null 2>&1
+  return 1
 }
 
 setup_down() {
@@ -264,7 +285,7 @@ setup_tick() {
     return
   fi
   local now; now=$(date +%s)
-  if online; then
+  if at_home; then
     rm -f "$OFFLINE"
     if [ -f "$SETUP" ]; then
       local at; at="$(python3 -c 'import json,sys; print(int(json.load(open(sys.argv[1]))["at"]))' "$JOINED" 2>/dev/null || echo 0)"
@@ -299,6 +320,24 @@ finish_install() {
   say "online: finishing the install that started without internet"
   have systemd-run && systemd-run --no-block --collect --unit=home-hub-finish \
     -E HOME_HUB_DIR="$DIR" -E HOME_HUB_CHANNEL="${channel:-release}" "$DIR/install.sh" >/dev/null 2>&1
+}
+
+# A unit with a screen looked for the house's hub at its first start, on no network, and found none
+# (firstboot.sh). The first time it is online it looks once more, and if the house has a hub it asks to
+# be that hub's screen the way This screen does: one word left for startup/role.sh. Never once somebody
+# has finished setting a house up here, and never while first boot is still at work. Says no (1) only
+# when it asked, so nothing else is started on a unit about to stop being a hub.
+LOOK="${HUB_LOOK_AGAIN:-/var/lib/home-hub/look-again}"
+ROLE_REQ="${ELYIR_ROLE_REQUEST:-/var/lib/elyir-screen/role.request}"
+look_again() {
+  [ -f "$LOOK" ] && [ -f "${HUB_FIRSTBOOT_MARK:-/var/lib/home-hub/firstboot.done}" ] && at_home || return 0
+  rm -f "$LOOK"
+  grep -qs '"setup_done": *true' "$DATA/settings.json" && return 0
+  local hub; hub="$(FIND_FOR="${HOME_HUB_LOOK_FOR:-15}" "$DIR/startup/find-hub.sh" 2>/dev/null)" || { say "online: no other hub on this network, so this one runs the house"; return 0; }
+  [ -d "$(dirname "$ROLE_REQ")" ] || return 0
+  say "online: this house already has a hub at $hub, so this unit becomes its screen"
+  printf screen > "$ROLE_REQ"
+  return 1
 }
 
 saved_wifi() { nmcli -t -f NAME,TYPE connection show 2>/dev/null | grep ':802-11-wireless$' | grep -qv "^$SETUP_CON:"; }
@@ -393,6 +432,9 @@ forget() {
 
 # ---------------------------------------------------------------- the one thing being asked
 
+# First, and on a hub NetworkManager does not run too.
+shut="$("$(dirname "$0")/public.sh" 2>&1)"; [ -n "$shut" ] && say "$shut"
+
 if ! have nmcli; then
   # Not a failure worth a log line every minute: it is a permanent property of this machine, and the
   # brain reads the absence of network.json as "nobody can change this from here" and says so.
@@ -406,14 +448,14 @@ if [ -f "$REQ" ]; then
   rm -f "$REQ"
   case "$DO" in
     scan)   scan ;;
-    join)   join "$SSID" "$PASS" ;;
+    join)   join "$SSID" "$PASS"; look_again || true ;;
     forget) forget "$SSID" ;;
     off)    nmcli radio wifi off >/dev/null 2>&1; say "radio off" ;;
     *)      say "not a thing this hub knows how to do: ${DO:-<nothing>} -- nothing done" ;;
   esac
 else
   setup_tick
-  finish_install
+  look_again && finish_install
 fi
 
 write_state

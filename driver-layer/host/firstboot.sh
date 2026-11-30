@@ -10,21 +10,24 @@
 #      bring the bootloader current and make sure PCIe is on, so an NVMe on any base works.
 #   2. On a Pi 5 that booted from SD with an empty NVMe attached: copy itself to the NVMe and reboot
 #      from it (HUB_AUTO_NVME=0 in /etc/home-hub.conf turns this off).
-#   3. On a unit with its own screen (the wall's DSI panel, or on a Pi any screen at all), in a house
+#   3. On a unit with its own screen (the wall's DSI panel, a Pi's monitor, a mini PC's TV), in a house
 #      that already has a hub: become that hub's screen and stop there -- no second house
 #      (design/companion/, C). HUB_ROLE=hub in /etc/home-hub.conf skips the look. HUB_ROLE=screen makes any display the screen (an HDMI monitor too), looks for ten
 #      minutes instead of twenty seconds, and never installs a hub: finding none, it tries again at
-#      the next start.
+#      the next start. A unit that looked while on no network looks once more when it first has one
+#      (network.sh), since a look from nowhere proves nothing.
 #   4. Run install.sh, which does everything a hand install would.
 #   5. On a unit with its own screen: startup/install.sh, the splash and the panel full screen, started
 #      now rather than at the next boot.
 #
 # The x86 image (x86-image/) is written to a USB stick and booted on the NUC. Moving off the stick onto
 # the computer's drive happens before this runs (host/move-early.sh, at the start of the boot); by the
-# time first boot gets here the hub is wherever it is staying, and its root filesystem is grown to fill
-# that disk.
+# time first boot gets here the hub is wherever it is staying. On a drive its root filesystem is grown to fill
+# the disk; on the stick it is not, because the stick's system stays as flashed and its free space is the try's.
 set -euo pipefail
 MARK=${HUB_FIRSTBOOT_MARK:-/var/lib/home-hub/firstboot.done}
+# A screen whose startup could not be set up, most often for want of internet: install.sh sets it up once online.
+SCREEN_PENDING=${HUB_SCREEN_PENDING:-/var/lib/home-hub/screen-pending}
 CONF=${HUB_CONF:-/etc/home-hub.conf}
 DIR="${HOME_HUB_DIR:-/opt/home-hub}"
 # shellcheck disable=SC1090
@@ -91,7 +94,9 @@ else
   usb_first
 fi
 
-if [ "${HUB_IMAGE:-}" = x86 ]; then
+if [ "${HUB_IMAGE:-}" = x86 ] && [ -e "${HUB_TRY_RUN:-/run/home-hub-try}/state" ]; then
+  log "running from the USB stick: its system is left as it was flashed"
+elif [ "${HUB_IMAGE:-}" = x86 ]; then
   SYS_BLOCK="${HUB_SYS_BLOCK:-/sys/block}"
   ROOT_PART="$(findmnt -no SOURCE /)"
   ROOT_DISK="$(lsblk -no PKNAME "$ROOT_PART" | head -1)"
@@ -102,14 +107,11 @@ if [ "${HUB_IMAGE:-}" = x86 ]; then
   fi
 fi
 
-# The wall, on its DSI connector. A monitor on a NUC is somebody's desk, not the product's face --
-# unless this unit was told it is a screen. A Pi with any screen plugged in at its first boot is the
-# wall: the Pi image has no desktop, so a screen on one is there to show the house.
-is_pi() { grep -qs "Raspberry Pi" "$MODEL"; }
+# Any screen plugged in at first boot is there to show the house: neither image has a desktop, and a mini PC's
+# HDMI is most often the living room TV (design/living-room/). This screen can say otherwise later.
 screen_here() {
   local drm="${HUB_DRM:-/sys/class/drm}"
-  { [ "${HUB_ROLE:-}" = screen ] || grep -qsx connected "$drm"/card*-DSI-*/status \
-      || { is_pi && grep -qsx connected "$drm"/card*-*/status; }; } && [ -x "$DIR/startup/install.sh" ]
+  { [ "${HUB_ROLE:-}" = screen ] || grep -qsx connected "$drm"/card*-*/status; } && [ -x "$DIR/startup/install.sh" ]
 }
 # The panel now, not at the next boot: on the image the splash is still up and the wall takes over from it.
 wall_now() { systemctl start --no-block elyir-wall.service >/dev/null 2>&1 || true; }
@@ -151,6 +153,13 @@ if screen_here && [ "${HUB_ROLE:-}" != hub ]; then
     exit 1
   fi
   log "no hub found: this unit will run the house"
+  # On nothing yet, the look found no hub because it could see no house. A unit waiting to be told its
+  # Wi-Fi on its own screen always starts this way, so it looks once more when it first gets onto a
+  # network (network.sh, look_again), before anybody has made a house on it.
+  if ! ip -4 route show default 2>/dev/null | grep -q .; then
+    : > "${HUB_LOOK_AGAIN:-/var/lib/home-hub/look-again}"
+    log "...it is on no network yet, so it will look once more when it is"
+  fi
 fi
 
 # The containers a flashed image carries (pi-image/, x86-image/): enough to serve the Wi-Fi step before
@@ -160,6 +169,7 @@ PRELOAD="${HUB_PRELOAD:-/var/lib/home-hub/preload}"
 if ls "$PRELOAD"/*.tar >/dev/null 2>&1 && command -v docker >/dev/null 2>&1; then
   systemctl start docker >/dev/null 2>&1 || true
   log "loading the containers this image carries, so it can start before it has internet"
+  [ -x "$DIR/startup/say.sh" ] && "$DIR/startup/say.sh" step unpacking
   for t in "$PRELOAD"/*.tar; do docker load -i "$t" >/dev/null 2>&1 && rm -f "$t"; done
 fi
 
@@ -172,7 +182,8 @@ fi
 # A unit with a screen of its own starts the way every Elyir product does.
 if screen_here; then
   log "a screen of its own: Elyir's startup"
-  HOME_HUB_DIR="$DIR" "$DIR/startup/install.sh" && wall_now || log "could not set up the screen's startup; the hub is unaffected"
+  if HOME_HUB_DIR="$DIR" "$DIR/startup/install.sh"; then wall_now
+  else touch "$SCREEN_PENDING"; log "could not set up the screen's startup; the hub is unaffected, and tries again once it is online"; fi
 fi
 touch "$MARK"
 log "done"

@@ -20,6 +20,7 @@
    Nothing here talks to a real device. */
 import { printerNotes, printersAsked, printersRoute } from './printers.mjs'
 import { powerRoute } from './power.mjs'
+import { photosRoute } from './photos.mjs'
 import { developerRoute, developerStatus } from './developer.mjs'
 
 export function createHouse({ env = {}, qr = null } = {}) {
@@ -40,8 +41,11 @@ export function createHouse({ env = {}, qr = null } = {}) {
       dev('l2', 'Floor lamp', 'living', 'light', 'on', { brightness: 60, supported_color_modes: ['brightness'] }),
       dev('l3', 'Reading lamp', 'living', 'light', 'off', { supported_color_modes: ['onoff'] }),
 
-      dev('m1', 'Living room TV', 'living', 'media', 'playing', { media_title: 'The Bear', media_artist: 'Season 3, Episode 4', app_name: 'Disney+', volume_level: 0.35, entity_picture: '/x.jpg', media_position: 1421, media_duration: 3740 }),
-      dev('s1', 'Sonos', 'living', 'media', env.MUSIC === 'quiet' ? 'idle' : 'paused', { ...(env.MUSIC === 'quiet' ? {} : { media_title: 'Blue in Green', media_artist: 'Miles Davis' }), volume_level: 0.2, music: true }),
+      dev('m1', 'Living room TV', 'living', 'media', 'playing', { media_title: 'The Bear', media_artist: 'Season 3, Episode 4', app_name: 'Disney+', volume_level: 0.35, entity_picture: '/x.jpg', media_position: 1421, media_duration: 3740,
+        // a TV with apps of its own, which the brain counts as a streaming box (hub/boxes.py, design/tv-box/)
+        box: true, apps: ['Netflix', 'Disney+', 'YouTube', 'Prime Video', 'Max', 'Apple TV', 'Hulu', 'Peacock', 'Paramount+', 'Spotify', 'Twitch', 'Plex'],
+        used_apps: ['Disney+', 'Netflix'], last_on: { title: 'The Bear', app: 'Disney+', at: Math.floor(Date.now() / 1000) - 600 } }),
+      dev('s1', 'Sonos', 'living', 'media', env.MUSIC === 'quiet' ? 'idle' : env.MUSIC === 'playing' ? 'playing' : 'paused', { ...(env.MUSIC === 'quiet' ? {} : { media_title: 'Blue in Green', media_artist: 'Miles Davis' }), ...(env.MUSIC === 'playing' ? { entity_picture: '/s1.jpg', media_position: 135, media_duration: 337, media_position_updated_at: new Date().toISOString() } : {}), volume_level: 0.2, music: true }),
       dev('c1', 'Blinds', 'living', 'cover', 'open', { current_position: 70 }, 'IKEA'),
       dev('t1', 'Thermostat', 'living', 'climate', 'cool', { current_temperature: 74, temperature: 71, hvac_action: 'cooling', hvac_modes: ['heat', 'cool', 'heat_cool', 'off'], fan_modes: ['on', 'auto'], fan_mode: 'auto', current_humidity: 48 }),
       dev('mo1', 'Motion', 'living', 'motion', 'on', {}),
@@ -149,7 +153,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     ask: `Remove ${t.name} from the house? ${tail}`, yes: `Yes, remove ${t.name}`, no: 'Keep it' })
   const status = { driver: env.ENGINE === 'down' ? 'down' : 'ready', reason: env.ENGINE === 'down' ? "The hub's engine is not answering yet." : '',
     version: 'v0.3.0',   // the build this mock is: the panel reloads itself when a status answers with another (store.ts, newBuild)
-    setup_done: env.FRESH !== '1', owner: 'Jordan', home: "Jordan's house", location: true, rooms: 8, devices: 30, locked: env.LOCKED === '1',
+    screens: 2, setup_done: env.FRESH !== '1', owner: 'Jordan', home: "Jordan's house", location: true, rooms: 8, devices: 30, locked: env.LOCKED === '1',
     drivers: [
       { id: 'mqtt', name: 'Device messages', state: 'ready', text: 'Working', port: 1883 },
       { id: 'zigbee', name: 'Zigbee radio', state: 'ready', text: 'Plugged in', port: 8080 },
@@ -396,7 +400,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
 
   // A picture for cameras and album art: a soft gradient, so tiles look occupied.
   const pic = (a, b) => `<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient></defs><rect width='640' height='360' fill='url(#g)'/><ellipse cx='420' cy='300' rx='300' ry='90' fill='rgba(0,0,0,.25)'/></svg>`
-  const PICS = { f2: pic('#3b4a5c', '#1b2230'), g1: pic('#2f2a26', '#14110f'), y1: pic('#2c4a2f', '#111a12'), m1: pic('#7a3b2a', '#2a1410') }
+  const PICS = { f2: pic('#3b4a5c', '#1b2230'), g1: pic('#2f2a26', '#14110f'), y1: pic('#2c4a2f', '#111a12'), m1: pic('#7a3b2a', '#2a1410'), s1: pic('#5b97c4', '#1b3550') }
 
   const started = Date.now()      // the mock's frames are as old as the mock, bar the one that is deliberately stale
 
@@ -482,6 +486,15 @@ export function createHouse({ env = {}, qr = null } = {}) {
   /* BRIDGES=1 is a house that already HAS a bridge and is not busy -- which is the normal case, and the
      one that puts the Wall switch door on the Add screen. WAITING=1 is a new switch sitting there
      unprovisioned, which is what that door then has something to say about. */
+  /* The switches the pretend house lets in, by address: the first waiting one is 0020 and starts everything over;
+     the next one let in while it is being set up (the other end of a pair) is 0021. */
+  const SWITCHES = new Map(), joinedUuids = new Set()
+  const freshSwitch = () => ({ light: null, dims: null, can_dim: null, partner: null, walkin: 'nothing' })
+  const switchAt = addr => {
+    if (!SWITCHES.has(addr)) SWITCHES.set(addr, { id: addr === '0020' ? 'mesh-new' : `mesh-new-${addr}`, st: freshSwitch() })
+    return SWITCHES.get(addr)
+  }
+  const deviceOf = id => rooms.flatMap(r => r.devices).find(x => x.id === id)
   const HAVE = { bridges: Number(env.BRIDGES || (env.BRIDGE ? 1 : 0)), waiting: Number(env.WAITING || 0) }
   let bridgeAt = 0                      // when "yes, that's mine" was pressed; 0 = still knocking
   let bridgePinned = null               // set by dismiss/placed, or by a pinned BRIDGE value
@@ -600,6 +613,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     }
     if (printersRoute(req, res, p, env)) return    // 3D printers, only for a page that asked for them: mock/printers.mjs
     if (powerRoute(req, res, p, env)) return       // a Tesla gateway, the same way: mock/power.mjs
+    if (photosRoute(req, res, p, env)) return      // the photos a resting TV shows: mock/photos.mjs
     if (developerRoute(req, res, p)) return        // For working on the hub, ?dev= on the page: mock/developer.mjs
     if (p === '/setup/status') return json(res, developerStatus(req, status))
     if (p === '/update/notes') return json(res, { notes: releaseNotes[0], history: releaseNotes })
@@ -657,6 +671,14 @@ export function createHouse({ env = {}, qr = null } = {}) {
       })
     }
     if (p === '/restart' && req.method === 'POST') return json(res, { rung: 'hub', seconds: 30, how_long: 'about 30 seconds' })
+    // the household's answer to whether two speakers are one pair (design/speaker-pair/, B), kept on both as the brain does
+    if (p === '/speakers/pair' && req.method === 'POST') { let raw = ''; req.on('data', c => (raw += c)); return req.on('end', () => {
+      let b = {}; try { b = JSON.parse(raw) } catch {}
+      const [x, y] = (b.speakers || []).map(id => home.rooms.flatMap(r => r.devices).find(d => d.id === id))
+      if (!x || !y) return json(res, { detail: 'No such speakers.' }, 404)
+      for (const [d, o] of [[x, y], [y, x]]) { delete d.attrs.pair; delete d.attrs.apart; if (b.pair) d.attrs.pair = o.id; else d.attrs.apart = [o.id]; push({ type: 'device', device: d }) }
+      return json(res, { pairs: [] })
+    }) }
     if (p === '/home') return json(res, home)
     if (p === '/ambient') return json(res, ambient)
     if (p === '/geo/search') {
@@ -713,6 +735,9 @@ export function createHouse({ env = {}, qr = null } = {}) {
     /* the roofline (brain/hub/roofline.py): this house has none, which is what a hub that predates it says
        too; ?roofline= previews one on the panel side */
     if (p === '/roofline' && req.method === 'GET') return json(res, { exists: false })
+    /* starting the coming occasion early, back to the dates, and colors by hand (design/roofline-early/): the
+       panel's ?roofline= preview holds the pane still, so these only have to answer */
+    if (['/roofline/early', '/roofline/dates', '/roofline/colors', '/roofline/look/forget'].includes(p) && req.method === 'POST') return json(res, { exists: false })
     if (p === '/strip/list') return json(res, { strips: strips.map(({ was: _was, ...row }) => row) })
     if (p.startsWith('/strip/tune') && req.method === 'POST') { let raw = ''; req.on('data', c => (raw += c)); return req.on('end', () => {
       let b = {}; try { b = JSON.parse(raw) } catch {}
@@ -805,7 +830,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     })
     /* Music in every room (hub/music.py, design/music/): a fixed shelf, the way /sounds is. Each room's last plays, a few
        stations, and none of the household's own -- the mock house has no drive of music. MUSIC=quiet puts the Sonos at
-       rest, so the living room's card shows Play something. */
+       rest, so the living room's card shows Play something; MUSIC=playing has it playing, for a resting TV's music (design/rest-tv/, B). */
     if (p === '/music' || p === '/music/find') {
       const shelf = MUSIC_SHELF, q = (url.searchParams.get('q') || '').toLowerCase()
       if (p === '/music/find') return json(res, { items: q.length < 2 ? [] : [...shelf.radio, ...shelf.again].filter(i => i.name.toLowerCase().includes(q)) })
@@ -890,7 +915,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
       const free = Number(env.NEARBY ?? 2), spoken = Number(env.SPOKEN ?? 0)
       const one = (i, st) => ({ state: st, rssi: -45 - i * 12, addr: `AA:BB:${10 + i}`,
                                 ...(st === 'unclaimed' ? { uuid: String(i).repeat(32).slice(0, 32) } : { net: 'ab'.repeat(8) }) })
-      const waiting = Array.from({ length: free }, (_, i) => one(i, 'unclaimed'))
+      const waiting = Array.from({ length: free }, (_, i) => one(i, 'unclaimed')).filter(w => !joinedUuids.has(w.uuid))
       const other = Array.from({ length: spoken }, (_, i) => one(free + i, 'other'))
       const text = free === 1 ? 'One switch is waiting to be added.'
         : free > 1 ? `${free} switches are waiting to be added.`
@@ -908,12 +933,95 @@ export function createHouse({ env = {}, qr = null } = {}) {
     }
     /* Letting a new switch in: the phone sends whatever its camera read, whole, or a bare uuid when
        the code is behind the plate. */
+    // the tests' way to start the pretend house's switches over, so each walk begins with the same two waiting
+    if (p === '/bridge/switches/start-over' && req.method === 'POST') {
+      for (const r of rooms) r.devices = r.devices.filter(x => !String(x.id).startsWith('mesh-new'))
+      SWITCHES.clear(); joinedUuids.clear()
+      return json(res, { ok: true })
+    }
     if (p === '/bridge/switches' && req.method === 'POST') {
-      HAVE.waiting = Math.max(0, HAVE.waiting - 1)
-      const d = dev('mesh-new', 'Brilliant switch 0019', 'unassigned', 'light', 'off', { brightness: 0, has_motion: true })
-      unassigned.devices.push(d)
-      push({ type: 'device', device: d })
-      return json(res, { state: 'done', device_id: d.id, name: d.name, text: 'A light that dims, and a motion sensor.' })
+      let raw = ''; req.on('data', c => (raw += c))
+      return req.on('end', () => {
+        let b = {}; try { b = JSON.parse(raw || '{}') } catch {}
+        const uuid = String(b.uuid || b.code || '0').slice(0, 32), i = Number(uuid[0]) || 0
+        if (i === 0) {   // the first switch again: everything the pretend house let in is started over
+          for (const r of rooms) r.devices = r.devices.filter(x => !String(x.id).startsWith('mesh-new'))
+          SWITCHES.clear(); joinedUuids.clear()
+        }
+        joinedUuids.add(uuid)
+        HAVE.waiting = Math.max(0, HAVE.waiting - 1)
+        const addr = (0x20 + i).toString(16).padStart(4, '0'), sw = switchAt(addr)
+        const d = dev(sw.id, i === 0 ? 'Brilliant switch 0019' : `Brilliant switch ${addr}`, 'unassigned', 'light', 'off', { brightness: 0, has_motion: true })
+        unassigned.devices.push(d)
+        push({ type: 'device', device: d })
+        json(res, { state: 'done', device_id: d.id, name: d.name, switch: addr, setup: true })
+      })
+    }
+    /* Setting a switch up on its light (design/switch-setup/, C). LISTEN=none is nobody pressing the
+       other switch; otherwise one is heard a moment after the house starts listening. */
+    // a room made from the switch's room step (design/switch-setup/, room A), there for the next screen to see
+    if (p === '/rooms' && req.method === 'POST' && status.setup_done && !PRETEND) {
+      let raw = ''; req.on('data', c => (raw += c))
+      return req.on('end', () => {
+        let b = {}; try { b = JSON.parse(raw || '{}') } catch {}
+        const name = String(b.name || '').trim(), id = name.toLowerCase().replace(/[^a-z0-9]+/g, '_')
+        if (!name) return json(res, { detail: 'A room needs a name.' })
+        let r = rooms.find(x => x.id === id)
+        if (!r) { r = { id, name, intent: 'unknown', set_by: null, hold_until: null, devices: [] }; rooms.splice(rooms.indexOf(unassigned), 0, r); push({ type: 'home', home }) }
+        json(res, { id: r.id, name: r.name })
+      })
+    }
+    // the switch's light really moves and takes its name, so its own screen can be opened in its room afterward
+    const placing = p.match(/^\/devices\/(mesh-new[^/]*)\/(move|rename)$/)
+    if (placing && req.method === 'POST' && !PRETEND) {
+      let raw = ''; req.on('data', c => (raw += c))
+      return req.on('end', () => {
+        let b = {}; try { b = JSON.parse(raw || '{}') } catch {}
+        const id = decodeURIComponent(placing[1])
+        const from = rooms.find(r => r.devices.some(x => x.id === id)), d = from?.devices.find(x => x.id === id)
+        if (d && placing[2] === 'rename' && b.name) d.name = String(b.name)
+        const to = rooms.find(r => r.id === b.room_id)
+        if (d && placing[2] === 'move' && to && to !== from) { from.devices.splice(from.devices.indexOf(d), 1); to.devices.push(d); d.room_id = to.id }
+        if (d) push({ type: 'home', home })
+        json(res, { ok: true })
+      })
+    }
+    // the wall switch behind a light: only the ones the pretend house let in have one
+    const behind = p.match(/^\/devices\/([^/]+)\/switch$/)
+    if (behind && req.method === 'GET') {
+      const id = decodeURIComponent(behind[1]), hit = [...SWITCHES.entries()].find(([, v]) => v.id === id && v.st.light != null)
+      if (!hit) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'This light has no wall switch the house set up.' })) }
+      return json(res, { switch: hit[0], ...hit[1].st, finished: true, device_id: id, name: deviceOf(id)?.name ?? null })
+    }
+    const sw = p.match(/^\/bridge\/switches\/([0-9a-f]{4})(?:\/([a-z]+))?$/)
+    if (sw) {
+      const one = switchAt(sw[1]), id = one.id, st = one.st
+      const summary = () => ({ switch: sw[1], ...st, finished: true, device_id: id, name: deviceOf(id)?.name ?? null })
+      if (req.method === 'GET') return json(res, summary())
+      let raw = ''; req.on('data', c => (raw += c))
+      return req.on('end', () => {
+      let body = {}; try { body = JSON.parse(raw || '{}') } catch {}
+      if (sw[2] === 'show') {
+        if (body.what !== 'dim') return json(res, { state: 'showing', seconds: 8 })
+        const way = [100, 75, 50, 30, 15, 6, 2, 6, 15, 30, 50, 75, 100], levels = [...way, ...way.slice(1)]
+        return json(res, { state: 'showing', seconds: Math.round(levels.length * 0.7), every: 0.7, levels })
+      }
+      if (sw[2] === 'light') { st.light = !!body.light; return json(res, summary()) }
+      if (sw[2] === 'dims') {
+        if (body.found !== undefined) st.can_dim = !!body.found
+        if (body.dims && st.can_dim === false) return json(res, { state: 'failed', text: 'Its bulbs can’t dim, so it stays on and off.' })
+        st.dims = !!body.dims; return json(res, { state: 'done', restart: true })
+      }
+      if (sw[2] === 'listen') {
+        if (env.LISTEN === 'none') return setTimeout(() => json(res, { heard: null }), 1500)
+        return setTimeout(() => json(res, { heard: { switch: '0021', device_id: null, name: 'the switch at the top of the stairs' } }), 1500)
+      }
+      if (sw[2] === 'pair') { const w = String(body.with); st.partner = w; switchAt(w).st.partner = sw[1]; return json(res, { state: 'done' }) }
+      if (sw[2] === 'unpair') { if (st.partner) switchAt(st.partner).st.partner = null; st.partner = null; return json(res, { state: 'done' }) }
+      if (sw[2] === 'walkin') { st.walkin = body.mode; return json(res, summary()) }
+      if (sw[2] === 'finish') return json(res, { state: 'done', switch: sw[1], device_id: id, setup: true })
+      json(res, { state: 'failed', text: 'unknown step' })
+      })
     }
     if (p.startsWith('/bridge/') && req.method === 'POST') {
       const what = p.split('/')[2]
@@ -1027,7 +1135,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
       if (ph) ph.remote = on
       json(res, ph ?? {})
     }) }
-    if (p === '/phones') return json(res, phones)
+    // the screen asking is seen as it asks, as on a hub, rather than when the mock started
+    if (p === '/phones') return json(res, { ...phones, phones: phones.phones.map(x => x.me ? { ...x, last_seen: Math.floor(Date.now() / 1000) } : x) })
     /* What this house has: one door holding everything, grouped by what brought it. Derived from the
        mock house rather than written out, so the page cannot drift from the rooms beside it -- and so
        that SWITCHES=11 fills the bridge group the way a real bridge does. brain/hub/things.py is the
@@ -1126,6 +1235,10 @@ export function createHouse({ env = {}, qr = null } = {}) {
     }
     if (p === '/say' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => { let t = ''; try { t = JSON.parse(b).text || '' } catch {}
       if (/^(is|are|what|who|how)\b/i.test(t)) return json(res, { kind: 'answer', text: 'Front door is locked.', said: t })
+      /* C's sentences (design/roofline-early/): start the coming occasion, end it, or back to the dates */
+      if (/^(start (the )?christmas|christmas (now|early))$/i.test(t.trim())) return json(res, { kind: 'done', text: 'Christmas has started on the roofline, until Jan 6.', said: t })
+      if (/^no more christmas$/i.test(t.trim())) return json(res, { kind: 'done', text: 'No more Christmas on the roofline. Say “back to the dates” to bring it back.', said: t })
+      if (/^back to the dates$/i.test(t.trim())) return json(res, { kind: 'done', text: 'The roofline is going by the dates again.', said: t })
       /* a look for the roofline, said (design/roofline/SaidC.dc.html): the brain's grammar is fixed, and this
          answers the shape it gives back so the draft card can be looked at */
       const lk = t.match(/(still|drifting|flickering|chasing|twinkling)( slowly| quickly)?/i)
@@ -1240,6 +1353,10 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (action === 'sound_off') { a.sound = null; a.sound_until = null }
     if (action === 'open' || action === 'close') a.current_position = action === 'open' ? 100 : 0
     if (action === 'set' && data.position != null) { a.current_position = data.position; d.state = data.position > 0 ? 'open' : 'closed' }
+    if (action === 'app' && a.apps?.includes(data.source)) {
+      Object.assign(a, { app_name: data.source, media_title: null, media_artist: null, used_apps: [data.source, ...(a.used_apps ?? []).filter(x => x !== data.source)] })
+      d.state = 'on'
+    }
     push({ type: 'device', device: d })
   }
   function intend(room, intent) {

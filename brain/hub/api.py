@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import asyncio, json, logging, re, shutil, time, urllib.parse, urllib.request
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import date, datetime
 from zoneinfo import ZoneInfo
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
@@ -11,6 +11,7 @@ from fastapi.responses import Response, JSONResponse, FileResponse, StreamingRes
 from starlette.background import BackgroundTask
 from fastapi import Request
 from . import ha_setup
+from . import boxes, doorbell
 from .ha_adapter import HAAdapter, AuthError
 from . import forecast as forecast_of
 from .model import CONTROLS, Home, kinds_for, kind_of, default_kind
@@ -37,6 +38,7 @@ from .restart import Restart
 from .developer import Developer
 from .sounds import Sounds, DIR as SOUNDS_DIR
 from .music import Music, MusicError
+from .stereo import Stereo
 from .commands import Commands, NotUnderstood, refusal_aloud
 from .voice import Voice
 from .suggest import Suggestions
@@ -46,7 +48,14 @@ from .pairing import Pairing
 from .bridge import Bridges
 from .strip import Strips, StripError
 from .roofline import Roofline
+from .glow import Glow, GlowError
+from . import glow as glow_mod
 from .printers import Printers
+from .photos import Photos
+from .screens import Screens
+from .art import Art
+from .board import Board
+from . import words
 from .power import Power
 from .signals import Signals
 from . import things
@@ -55,6 +64,7 @@ from .share import Share
 from .nightlight import Nightlight
 from .ears import Ears
 from .relay import Relay
+from .wallswitch import WallSwitches
 from .phones import Phones, COOKIE, holds_keys, open_to_strangers, from_away, from_setup, from_screen, SETUP_OPEN, away_refused, away_refusal
 from .pusher import NEEDS_ADDRESS as PUSH_NEEDS_ADDRESS, Pusher, checked as push_checked
 from . import camera
@@ -98,6 +108,12 @@ def qr_svg_bytes(text: str) -> bytes:
     return b.getvalue()
 
 
+
+def tell_host_zone(zone: str) -> None:
+    """The house's time zone, for the computer's own clock: a screen on the hub draws the time in it (host/zone.sh)."""
+    try: (DATA / "zone.request").write_text(json.dumps({"zone": str(zone)}))
+    except OSError as e: log.warning("could not tell the host the time zone: %s", e)
+
 class Hub:
     """Keeps the house model alive whatever the driver layer is doing.
 
@@ -112,7 +128,10 @@ class Hub:
         self.home = Home()
         self.home.kinds = dict(self.settings.get("kinds") or {})   # what the owner said things are; kept in settings so a restore brings it back with the rest of the house
         self.home.color_pinned = set(self.settings.get("color_pinned") or [])   # and which lights somebody chose a color for, rather than leaving to the house
+        self.home.watched = boxes.Watched(self.settings)
+        self.pressed = boxes.Pressed(self.settings)
         self.home.room_colors = {k: list(v) for k, v in (self.settings.get("room_colors") or {}).items()}
+        self.home.speaker_pairs = list(self.settings.get("speaker_pairs") or [])
         self.home.off_home = set(self.settings.get("off_home") or [])   # what is never on Home, on any screen (design/home-keep/)
         self.home.leads = dict(self.settings.get("leads") or {})   # which part of a fan-with-a-light is the tile, where the owner has said (docs/units.md)
         self.log = EventLog(DATA / "events.db")
@@ -139,8 +158,13 @@ class Hub:
         self.errand = None                 # the one errand a bridge is running for us, if any: hub/errand.py
         self.bridge = Bridges(self)        # a puck on the cable, and the ones the house has
         self.strip = Strips(self)          # a light strip knocking over Bluetooth: hub/strip.py
+        self.glow = Glow(self)             # the light behind the TV, following the picture (design/tv-glow/)
         self.roofline = Roofline(self)     # several strip controllers as one light outside, its evenings and its holidays
         self.printers = Printers(self)     # 3D printers on the Wi-Fi, let in at the printer and followed: hub/printers.py
+        self.photos = Photos()             # the household's own photos, for a TV at rest: design/rest-tv/
+        self.screens = Screens()           # the house's screens, which are TVs and which show photos: design/which-tv/
+        self.board = Board()               # notes and countdowns the household leaves for its screens: design/tv-moments/
+        self.art = Art(arrived=self.rest_changed)   # paintings between the photos, or all day: design/tv-art/
         self.power = Power()               # the sun on the roof, the battery and the grid: hub/power.py
         self._power_sent: tuple[float, tuple | None] = (0.0, None)
         self.net = Network(self)           # how this hub is connected, and what it hands out: docs/network.md
@@ -148,6 +172,7 @@ class Hub:
         self.share = Share(self)           # what this house lets a Matter bridge publish: docs/matter.md
         self.share_status: dict = {}       # what the bridge last said about itself (pairing codes, who holds it)
         self.relay = Relay(self)           # two switches on one light: the hub carries the press across
+        self.wallswitch = WallSwitches(self, self.bridge)   # a switch that joined, set up by trying it on the light
         self.nightlight = Nightlight(self)  # a bridge's own light, lifted when somebody walks past it
         self.phones = Phones(self)                     # which phones belong to the house, once it has a code
         self.pusher = Pusher(self)                     # what needs a look, told once to the phones that can act on it
@@ -167,6 +192,7 @@ class Hub:
         self.developer = Developer(self)               # for working on the hub: what it follows, SSH, the screens (design/developer/)
         self.sounds = Sounds(self)                     # noise and rain on a speaker, looped here, with a sleep timer
         self.music = Music(self)                       # radio and the household's own music, on any speaker the engine reaches
+        self.stereo = Stereo(self._stereo_changed)     # speakers that say they are one pair
         self.commands = Commands(self)                 # plain words into moves, by a fixed grammar first and the assistant after
         self.voice = Voice(self)                       # the same answers, said out loud -- inert until a hub has an engine
         self.suggest = Suggestions(self)               # names and rooms for things not placed yet; proposes, never moves
@@ -179,6 +205,7 @@ class Hub:
         self._wake = asyncio.Event()
         self._rebuild_task = None
         self._music_task = None
+        self._stereo_task = None
         self._loop_task = None
         self._loop: asyncio.AbstractEventLoop | None = None   # the server's loop, for broadcasts from worker threads
         self.roofline._fold()                          # the boxes folded into the roofline's one tile, before the first build
@@ -218,7 +245,8 @@ class Hub:
                 "location": bool(self.location), "rooms": sum(1 for r in self.home.rooms.values() if r.id != "unassigned"),
                 "devices": len(self.home.devices), "drivers": self.provision.summary(), "problems": self.provision.problems,
                 "locked": self.lock.locked, "version": self.updates.version, "update": self.updates.summary(),
-                "language": self.language, "handed_over": bool(self.settings.get("handed_over")) and not self.settings.get("setup_done")}
+                "language": self.language, "handed_over": bool(self.settings.get("handed_over")) and not self.settings.get("setup_done"),
+                "screens": len(self.screens.listed())}
 
     def _set(self, driver, reason=""):
         if (driver, reason) == (self.driver, self.reason): return
@@ -269,7 +297,7 @@ class Hub:
         cfg = await self.ha.send("get_config")
         self.temp_unit = (cfg.get("unit_system") or {}).get("temperature", "°F")
         if cfg.get("time_zone"):
-            try: self.tz = ZoneInfo(cfg["time_zone"])
+            try: self.tz = ZoneInfo(cfg["time_zone"]); tell_host_zone(cfg["time_zone"])
             except Exception: log.warning("unknown time zone %r; using the host's", cfg["time_zone"])
         lat, lon = cfg.get("latitude") or 0, cfg.get("longitude") or 0
         if self.settings.get("location"): self.location = self.settings.get("location")
@@ -289,6 +317,7 @@ class Hub:
         asyncio.create_task(self.provision.refresh())   # look at the driver layer now, not at the next half-minute
         asyncio.create_task(self.sounds.ensure())        # the generated noises, once
         if not self._music_task or self._music_task.done(): self._music_task = asyncio.create_task(self._keep_music())   # the music engine, set up unseen
+        if not self._stereo_task or self._stereo_task.done(): self._stereo_task = asyncio.create_task(self.stereo.watch())
         asyncio.create_task(self.bridge.watch())         # what appears on the USB from now on
         asyncio.create_task(self.bridge.firmware.watch())   # a build parked by tools/dev.sh puck
         asyncio.create_task(self.strip.listen())         # the strips the house already has
@@ -449,6 +478,7 @@ class Hub:
         core = {"latitude": place["lat"], "longitude": place["lon"], "location_name": place["name"]}
         if place.get("tz"):
             core["time_zone"] = place["tz"]
+            tell_host_zone(place["tz"])
             core["unit_system"] = unit_system_for(place["tz"])   # a house in the US reads in °F; everyone else in °C
         weather = None
         if self.driver == "ready":
@@ -490,6 +520,15 @@ class Hub:
         except RuntimeError:
             if self._loop: asyncio.run_coroutine_threadsafe(fan_out(), self._loop)
 
+    def _stereo_changed(self, pairs):
+        for d in self.home.set_stereo(pairs): self._broadcast(json.dumps({"type": "device", "device": d.__dict__}))
+
+    def rest_changed(self):
+        """Photos, the board, the paintings or what a screen shows changed. A screen already resting would otherwise
+        keep what it had until it next woke and rested, so each is nudged to ask again; like the phones' nudge, it
+        carries nothing, since what a screen shows depends on which screen it is."""
+        self._broadcast(json.dumps({"type": "rest"}))
+
     def _on_event(self, ev):
         if ev["event_type"] == "state_changed":
             return self._on_state(ev)
@@ -518,6 +557,11 @@ class Hub:
         self._broadcast(json.dumps({"type": "home", "home": self.home_dict()}))
         log.info("home rebuilt: %d rooms, %d devices", len(self.home.rooms), len(self.home.devices))
 
+    def ring(self, camera: str):
+        """Somebody pressed a doorbell: every screen shows that door (design/tv-doorbell/, A)."""
+        self.log.add("camera", camera, None, "rang", source="device")
+        self._broadcast(json.dumps({"type": "ring", "ring": {"camera": camera, "at": time.time()}}))
+
     POWER_EVERY = 10.0   # the gateway reports every few seconds; the panel is told at most this often unless the band changes
 
     def power_changed(self, force=False):
@@ -544,6 +588,10 @@ class Hub:
                 self._broadcast(json.dumps({"type": "presence", "presence": self.presence.as_dict()}))
                 self.engine.on_presence()
             return
+        if d["entity_id"] in self.home.bells:
+            # The doorbell's button is not a thing of its own: a press brings its camera up on the screens.
+            if doorbell.rang(d["entity_id"], d.get("old_state"), d.get("new_state")): self.ring(self.home.bells[d["entity_id"]])
+            return
         if d["entity_id"] in self.home.companions:
             # Away, Sleep or the air, said beside a thermostat: news for the pane, and not a change in the
             # thermostat's own state for the log or the rules to read as one.
@@ -556,6 +604,8 @@ class Hub:
         if part and before: old_attrs, old = dict(before.attrs), before.state
         else: old_attrs, old = (self.home._keep_attrs(before.capability, old_state.get("attributes", {})) if before else None), old_state.get("state")
         dev = self.home.apply_state(d["entity_id"], d.get("new_state"))
+        if dev and dev.attrs.get("box") and self.home.watched.seen(dev.id, dev.state, (d.get("new_state") or {}).get("attributes") or {}, dev.attrs.get("apps") or []):
+            dev.attrs.update(self.home.watched.attrs(dev.id))
         if not dev:
             # A thing's first reading. The registry's own event set off a rebuild a second ago, and when the
             # reading lands after it the thing was not in the house yet and this state had nowhere to go: a
@@ -689,6 +739,18 @@ class Hub:
         data = dict(data or {})
         if action == "set" and dev.capability == "climate" and self.comfort.sensing(dev.id) and data.get("temperature") is not None:
             await self.comfort.want(dev, float(data["temperature"]))     # while sensing from elsewhere, the number is what the other room should reach
+        elif action == "app":
+            # A box opening one of its apps: woken first, because a sleeping box does not take a source.
+            app = str(data.get("source") or "")
+            if dev.id not in self.home.boxes or app not in (dev.attrs.get("apps") or []): raise ValueError(f"{dev.name} has no app called {app}.")
+            if dev.state in ("off", "standby"): await self.ha.call("media_player", "turn_on", dev.id)
+            await self.ha.call("media_player", "select_source", dev.id, source=app)
+            self.home.watched.opened(dev.id, app)
+            # Said to every screen at once, so the TV's own switches over to a box that was already awake when the app
+            # was opened from the wall or a phone (design/box-card/, B).
+            dev.attrs.update(self.home.watched.attrs(dev.id), opened={"app": app, "at": time.time()})
+            self._broadcast(json.dumps({"type": "device", "device": dev.__dict__}))
+            self.log.add("action", dev.id, None, action, source=source, detail={"source": app})
         elif action in ("sound", "sound_off"):
             if action == "sound": await self.sounds.play(dev, str(data.get("sound", "")), data.get("minutes"), data.get("volume"), source=source)
             else: await self.sounds.stop(dev, source=source)
@@ -721,6 +783,14 @@ class Hub:
                 except Exception as e: log.warning("roofline: %s did not take %s (%s)", part.id, action, e)
             self.log.add("action", dev.id, None, action, source=source, detail={**data, **({"said": said} if said else {})} or None)
         if dev.capability != "camera" and dev.room_id in self.home.rooms: self.hold(self.home.rooms[dev.room_id])
+
+    async def press(self, dev, key: str):
+        """A key from a remote plugged into the hub, passed on to the box the TV is showing. Not logged and no hold on
+        the room: it is somebody finding their way around an app, not doing something to the house."""
+        remote = dev.attrs.get("keys") and self.home.box_remotes.get(dev.id)
+        command = remote and boxes.command_for(self.home.box_platform.get(dev.id, ""), key)
+        if not command: raise ValueError(f"{dev.name} doesn't take {key} from here.")
+        await self.ha.call("remote", "send_command", remote, command=command)
 
     async def rename_unit(self, dev, name: str):
         """Name the hardware a device is part of, and carry its parts along.
@@ -786,9 +856,10 @@ async def lifespan(app):
     hub._roofline_task = asyncio.create_task(hub._roofline_loop())
     hub._address_task = asyncio.create_task(hub._address_loop())
     hub._printers_task = asyncio.create_task(hub.printers.run())   # needs no engine: a printer is its own
+    hub._art_task = asyncio.create_task(hub.art.run(hub.screens.want_art))
     yield
     for t in (hub._loop_task, hub._tick_task, hub._signals_task, hub._drivers_task, hub._comfort_task, hub._update_task,
-              hub._suggest_task, hub._prune_task, hub._roofline_task, hub._printers_task): t.cancel()
+              hub._suggest_task, hub._prune_task, hub._roofline_task, hub._printers_task, hub._art_task): t.cancel()
     if hub.ha: await hub.ha.close()
 
 
@@ -1855,6 +1926,30 @@ async def roofline_look_drop():
     return out
 
 
+@app.post("/roofline/early")
+async def roofline_early(body: dict):
+    """Start the coming occasion now (design/roofline-early/, A)."""
+    out = _roofline(lambda: hub.roofline.start_early(body.get("occasion") or None))
+    await hub.roofline.send_looks()
+    return out
+
+
+@app.post("/roofline/dates")
+async def roofline_dates():
+    """Back to the dates: an early start, or an occasion ended early, undone."""
+    out = _roofline(hub.roofline.back_to_dates)
+    await hub.roofline.send_looks()
+    return out
+
+
+@app.post("/roofline/colors")
+async def roofline_colors(body: dict):
+    """The roof's colors, tapped on its pane (design/roofline-early/, B's row)."""
+    out = _roofline(lambda: hub.roofline.set_colors(list(body.get("colors") or [])))
+    await hub.roofline.send_looks()
+    return out
+
+
 @app.post("/roofline/look/forget")
 async def roofline_look_forget(body: dict):
     out = _roofline(lambda: hub.roofline.forget_look(str(body.get("occasion") or "")))
@@ -2063,9 +2158,55 @@ async def bridge_switch(body: dict):
     if len(uuid) != 32 or any(c not in "0123456789abcdef" for c in uuid):
         raise HTTPException(400, "No switch was named.")
     try:
-        return await hub.bridge.let_in(uuid, oob)
+        return await hub.wallswitch.let_in(uuid, oob)
     except ValueError as e:
         raise HTTPException(409, str(e))
+
+
+def _switch_addr(addr: str) -> str:
+    a = addr.strip().lower()
+    if len(a) != 4 or any(c not in "0123456789abcdef" for c in a): raise HTTPException(400, "No switch was named.")
+    return a
+
+
+@app.get("/bridge/switches/{addr}")
+async def bridge_switch_setup(addr: str):
+    """What the house knows about one wall switch: has a light, dims, its partner, walking in."""
+    hub.ready()
+    a = _switch_addr(addr)
+    dev = await hub.wallswitch.device_of(a)
+    return {**hub.wallswitch.summary(a), "device_id": dev.id if dev else None, "name": dev.name if dev else None}
+
+
+@app.get("/devices/{device_id}/switch")
+async def device_wall_switch(device_id: str):
+    """The wall switch behind a light, if there is one: how it is set up, for the light's own screen."""
+    hub.ready()
+    a = await hub.wallswitch.of_device(device_id)
+    if not a: raise HTTPException(404, "This light has no wall switch the house set up.")
+    dev = await hub.wallswitch.device_of(a)
+    return {**hub.wallswitch.summary(a), "device_id": device_id, "name": dev.name if dev else None}
+
+
+@app.post("/bridge/switches/{addr}/{step}")
+async def bridge_switch_step(addr: str, step: str, body: dict | None = None):
+    """One step of setting a switch up on the light itself (design/switch-setup/, C)."""
+    hub.ready()
+    a, body = _switch_addr(addr), body or {}
+    ws = hub.wallswitch
+    try:
+        if step == "finish": return await ws.finish(a)
+        if step == "show": return await ws.show(a, str(body.get("what") or ""))
+        if step == "light": return await ws.has_light(a, bool(body.get("light")))
+        if step == "dims": return await ws.dims(a, bool(body.get("dims")), None if body.get("found") is None else bool(body["found"]),
+                                                  alone=bool(body.get("alone")))
+        if step == "listen": return await ws.listen(a)
+        if step == "pair": return await ws.pair(a, _switch_addr(str(body.get("with") or "")))
+        if step == "unpair": return await ws.unpair(a)
+        if step == "walkin": return await ws.walkin(a, str(body.get("mode") or ""))
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+    raise HTTPException(404, "unknown step")
 
 
 @app.get("/bridge/nearby")
@@ -2485,6 +2626,31 @@ async def device_sense(device_id: str, body: dict | None = None):
     return {"ok": True, **hub.comfort.describe(dev.id)}
 
 
+@app.post("/devices/{device_id}/key")
+async def device_key(device_id: str, body: dict | None = None):
+    """A remote's key for the streaming box on the TV: {"key": "up"}. The words are the panel's (hub/boxes.py KEYS)."""
+    hub.ready()
+    dev = hub.home.devices.get(device_id)
+    if not dev: raise HTTPException(404, "unknown device")
+    try: await hub.press(dev, str((body or {}).get("key") or ""))
+    except ValueError as e: raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.post("/remote/pressed")
+async def remote_pressed(body: dict | None = None):
+    """A key pressed on a remote plugged into the hub, counted: {"key": "ArrowUp", "on": "box" | "house"}."""
+    try: hub.pressed.count(str((body or {}).get("key") or ""), str((body or {}).get("on") or ""))
+    except ValueError as e: raise HTTPException(400, str(e))
+    return {"ok": True}
+
+
+@app.get("/remote/pressed")
+async def remote_pressed_counts():
+    """Which keys of a remote plugged into the hub get pressed: totals, most pressed first, and each day's."""
+    return hub.pressed.summary()
+
+
 @app.post("/devices/{device_id}/{action}")
 async def device_action(device_id: str, action: str, data: dict | None = None):
     hub.ready()
@@ -2585,7 +2751,7 @@ def phones_me(request: Request):
     me = hub.phones._public(phone) if phone else None
     if me and ((phone.get("push") or {}).get("apns")) and not hub.address.secret(): me["push_note"] = PUSH_NEEDS_ADDRESS
     return {"locked": hub.lock.locked, "paired": paired, "home": hub.settings.get("home_name") or "Home",
-            "phone": me, "away": request.state.away,
+            "phone": me, "away": request.state.away, "plugged_in": request.state.screen,
             "lan": hub.address.lan_name() if paired else None, "address": hub.address.public_origin() if paired else None}
 
 
@@ -2689,6 +2855,75 @@ def phones_code(body: dict, request: Request):
     if wait > 0: raise HTTPException(429, f"Too many tries. Wait {int(wait) + 1} seconds.")
     if not hub.lock.check(str(body.get("code") or ""), who): raise HTTPException(401, "That wasn't it.")
     phone, token = hub.phones.with_code(str(body.get("name") or ""), _device_kind(request, body))
+    return _with_cookie({"ok": True, "phone": hub.phones._public(phone)}, request, phone, token)
+
+
+@app.get("/glow")
+def glow_get(room: str | None = None):
+    """The light behind the TV: which strip follows the picture, the strips in `room` that could, and where the host
+    sends its frames. The target carries the strip's key: only the house's own screens get this far."""
+    return {"glow": {k: v for k, v in hub.glow.state().items() if k != "key"}, "choices": hub.glow.choices(room),
+            "target": hub.glow.target()}
+
+
+@app.get("/glow/still")
+def glow_still():
+    """What the hub's camera sees, for marking where the TV is on a phone (design/tv-glow/, B). Only the house's own
+    phones get this far, and nothing is kept: it is taken when asked and handed straight over."""
+    try: data, ctype = glow_mod.helper("/still")
+    except Exception: raise HTTPException(503, "The hub's camera isn't answering.")
+    return Response(content=data, media_type=ctype or "image/png", headers={"Cache-Control": "no-store"})
+
+
+@app.post("/glow/corners")
+def glow_corners(body: dict):
+    """{"corners": [[x, y] x4], "start"?, "first"?, "bottom"?}: where the TV is in the camera's view, and the way the
+    strip runs when it is said. From the TV finding itself (A) or a phone marking it (B)."""
+    try: return hub.glow.save(body.get("corners") or [], body.get("start"), body.get("first"), bool(body.get("bottom")))
+    except GlowError as e: raise HTTPException(409, str(e))
+    except ValueError as e: raise HTTPException(400, str(e))
+    except Exception: raise HTTPException(503, "The hub's camera isn't answering.")
+
+
+@app.post("/glow/chase")
+def glow_chase(body: dict):
+    """The strip runs a light from its start, so a phone can say which way it goes; {"stop": true} ends it."""
+    try: hub.glow.chase(bool(body.get("stop")))
+    except GlowError as e: raise HTTPException(409, str(e))
+    except Exception: raise HTTPException(503, "The hub's camera isn't answering.")
+    return {"ok": True}
+
+
+@app.post("/glow")
+async def glow_set(body: dict):
+    """{"strip": id, "run": 0 | 1} to follow the picture, or {"on": false} to stop (design/tv-glow/, A)."""
+    hub.ready()
+    if body.get("on") is False: return await hub.glow.stop()
+    try: return await hub.glow.follow(str(body.get("strip") or ""), int(body.get("run") or 0))
+    except GlowError as e: raise HTTPException(404, str(e))
+
+
+@app.post("/speakers/pair")
+def speakers_pair(body: dict):
+    """{"speakers": [a, b], "pair": true | false}: the household's answer, once, to whether two speakers playing the same
+    song in a room are one pair (design/speaker-pair/, B). A pair is one card that plays, pauses and turns up together."""
+    hub.ready()
+    ids = [str(x) for x in (body.get("speakers") or [])]
+    if len(ids) != 2: raise HTTPException(400, "Two speakers.")
+    try: changed = hub.home.set_pair(ids[0], ids[1], bool(body.get("pair")))
+    except KeyError as e: raise HTTPException(404, str(e.args[0]))
+    except ValueError as e: raise HTTPException(400, str(e))
+    hub.settings.set(speaker_pairs=hub.home.speaker_pairs)
+    for d in changed: hub._broadcast(json.dumps({"type": "device", "device": d.__dict__}))
+    return {"pairs": hub.home.speaker_pairs}
+
+
+@app.post("/phones/plugged-in")
+def phones_plugged_in(request: Request):
+    """The screen plugged into the hub joins without the passcode, and is asked only its room (design/tv-join/, C)."""
+    if not hub.lock.locked: raise HTTPException(409, "The house has no passcode.")
+    if not request.state.screen: raise HTTPException(403, "Only the screen plugged into the hub joins without the passcode.")
+    phone, token = hub.phones.plugged_in()
     return _with_cookie({"ok": True, "phone": hub.phones._public(phone)}, request, phone, token)
 
 
@@ -2797,6 +3032,135 @@ def _music_rooms(room: str | None) -> list[dict]:
     rooms = [hub.home.rooms[r] for r in hub.music.rooms() if r in hub.home.rooms]
     rooms.sort(key=lambda r: (r.id != room, r.name))
     return [{"id": r.id, "name": r.name, "here": r.id == room, "playing": playing.get(r.id)} for r in rooms]
+
+
+# ---------- the household's photos, for a TV at rest (design/rest-tv/, A) ----------
+def _for_screens(answer):
+    hub.rest_changed()
+    return answer
+
+
+@app.get("/photos")
+def photos_list():
+    return {"photos": hub.photos.list(), "screens": [_named(s) for s in hub.screens.listed()]}
+
+
+def _named(screen: dict) -> dict:
+    room = hub.home.rooms.get(screen["room"] or "")
+    return {**screen, "room_name": room.name if room else None}
+
+
+@app.post("/screens/me")
+def screens_me(body: dict):
+    """{"id", "room", "tv", "by"}: what a screen says about itself when it starts and when it rests, or, with by
+    "person", what somebody answered on This screen (design/which-tv/). Says back whether it shows photos at rest."""
+    try:
+        return _named(hub.screens.said(body.get("id"), room=body.get("room"), tv=body.get("tv"), by="person" if body.get("by") == "person" else "screen"))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+# ---------- the family board: notes and countdowns (design/tv-moments/, step 2) ----------
+@app.get("/board")
+def board_now():
+    return hub.board.current()
+
+
+@app.post("/board/notes")
+def board_note(body: dict, request: Request):
+    """{"text", "until"}: a note for the screens. `until` is when it comes down, in seconds, worked out by the phone in
+    its own day (tonight, tomorrow), or null to stay until somebody takes it down. Signed with the phone's name."""
+    phone = hub.phones.identify(_phone_token(request))
+    try: return _for_screens(hub.board.leave(body.get("text"), by=(phone or {}).get("name"), until=body.get("until")))
+    except ValueError as e: raise HTTPException(400, str(e))
+
+
+@app.post("/board/countdowns")
+def board_countdown(body: dict, request: Request):
+    """{"what", "date"}: a countdown to a day, "YYYY-MM-DD". A birthday or an anniversary comes round every year."""
+    phone = hub.phones.identify(_phone_token(request))
+    try: return _for_screens(hub.board.count_to(body.get("what"), body.get("date"), by=(phone or {}).get("name")))
+    except ValueError as e: raise HTTPException(400, str(e))
+
+
+@app.post("/board/mornings")
+def board_morning(body: dict, request: Request):
+    """{"text", "day"}: a line left for the morning of `day`, the phone's tomorrow. It greets the first screen to wake."""
+    phone = hub.phones.identify(_phone_token(request))
+    try: return _for_screens(hub.board.for_morning(body.get("text"), body.get("day"), by=(phone or {}).get("name")))
+    except ValueError as e: raise HTTPException(400, str(e))
+
+
+@app.get("/words/today")
+def words_today(day: str):
+    """The morning's line and the evening's for a screen's own day, "YYYY-MM-DD" (hub/words.py)."""
+    try: d = date.fromisoformat(day)
+    except ValueError: raise HTTPException(400, "That isn't a day.") from None
+    return {"day": d.isoformat(), "morning": words.of_the_day("morning", d), "evening": words.of_the_day("evening", d), **words.cards_of_the_day(d)}
+
+
+@app.delete("/board/{item_id}")
+def board_remove(item_id: str):
+    if not hub.board.remove(item_id): raise HTTPException(404, "Nothing like that is up.")
+    return _for_screens({"ok": True})
+
+
+@app.post("/photos/screens/{screen_id}")
+def photos_screen(screen_id: str, body: dict):
+    """{"on": bool, "play": "each" | "days"}: whether this screen shows the photos at rest (design/which-tv/, C), and
+    how they play, one after another or a day at a time (design/tv-moments/). Either may be left out."""
+    on = body.get("on") if isinstance(body.get("on"), bool) else None
+    notes = body.get("notes") if isinstance(body.get("notes"), bool) else None
+    said = body.get("lines") if isinstance(body.get("lines"), bool) else None
+    cards = {k: body[k] for k in ("today", "facts", "jokes", "quotes", "art") if isinstance(body.get(k), bool)}
+    screen = hub.screens.show(screen_id, on=on, play=body.get("play"), notes=notes, shows=body.get("shows"), lines=said, cards=cards)
+    if not screen: raise HTTPException(404, "No such screen.")
+    if "art" in cards or body.get("shows"): hub.art.poke()
+    return _for_screens(_named(screen))
+
+
+# ---------- paintings (design/tv-art/, C and a channel too) ----------
+@app.get("/art")
+def art_list():
+    """The paintings on this hub, and how getting them is going, for the screens and for the phone's switch."""
+    return {"paintings": hub.art.list(), **hub.art.state()}
+
+
+@app.get("/art/{painting_id}")
+def art_file(painting_id: str):
+    path = hub.art.file(painting_id)
+    if not path: raise HTTPException(404, "no such painting")
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
+@app.get("/photos/{photo_id}")
+def photos_file(photo_id: str):
+    found = hub.photos.file(photo_id)
+    if not found: raise HTTPException(404, "no such photo")
+    path, ctype = found
+    return FileResponse(path, media_type=ctype, headers={"Cache-Control": "private, max-age=31536000, immutable"})
+
+
+@app.post("/photos")
+async def photos_add(request: Request):
+    """The photo's bytes as the body, already redrawn by the phone. `X-Taken` is when it was taken, in seconds,
+    if the phone knew, and `X-Width` and `X-Height` its size. The phone's own name is who it came from."""
+    phone = hub.phones.identify(_phone_token(request))
+    try: taken = float(request.headers.get("x-taken") or "") or None
+    except ValueError: taken = None
+    try: size = (int(request.headers["x-width"]), int(request.headers["x-height"]))
+    except (KeyError, ValueError): size = None
+    try:
+        photo = hub.photos.add(await request.body(), by=(phone or {}).get("name"), taken=taken, size=size)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return _for_screens(photo)
+
+
+@app.delete("/photos/{photo_id}")
+def photos_remove(photo_id: str):
+    if not hub.photos.remove(photo_id): raise HTTPException(404, "no such photo")
+    return _for_screens({"ok": True})
 
 
 @app.get("/music")

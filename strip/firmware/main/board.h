@@ -43,6 +43,7 @@ struct Run {
 
 constexpr const char *NAME = "reva";
 constexpr int OUTPUTS = 2;
+constexpr int BOX_LIGHT = -1;
 
 // Module pin -> GPIO, read off gen_sch.py's U1 and the per-run loop (ESP32-S3-WROOM-1 pinout):
 //   19/20 -> 11/12 D1/C1     21/22 -> 13/14 D2/C2     23/24 -> 21/47 EN1/EN2
@@ -89,9 +90,20 @@ constexpr uint32_t PRESS_SHORTEST_MS = 30;
 //   Power: at 5 A a run the limiter is dimming long before a thousand lights are all lit anyway.
 #define PX_MOST 1000
 
-#else  // the devkit: today's board, unchanged
+#else  // the devkit: today's board, unchanged -- or the roofline's devkit box, which lights its own LED
 
+#if defined(STRIP_BOARD_ROOFBOX)
+// THE ROOFLINE'S DEVKIT BOX (home-hub-hardware, strip/devkit), until rev A is made: a devkit whose own
+// WS2812, on GPIO 48 as on most S3 devkits, shows through the lid what the roof's first light shows.
+// The strip's data goes out at the devkit's 3.3 V with no level shifter, which a 5 V strip usually
+// reads when its first light is close to the box. If the roof flickers or shows wrong colors, a
+// 74AHCT125 between GPIO 5 and the strip is the fix, and this board stays as it is.
+constexpr const char *NAME = "roofbox";
+constexpr int BOX_LIGHT = 48;
+#else
 constexpr const char *NAME = "devkit";
+constexpr int BOX_LIGHT = -1;
+#endif
 constexpr int OUTPUTS = 1;
 
 #ifndef DATA_PIN

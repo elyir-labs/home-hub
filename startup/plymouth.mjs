@@ -6,7 +6,7 @@
 // check what is committed without drawing anything; render.mjs draws the images and writes these.
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { SPACE, COLOR, NAME, HOUSE, TIME, BREATH, FIRST, GLYPHS, WORDS, SCAN } from './sequence.mjs'
+import { SPACE, COLOR, NAME, HOUSE, TIME, BREATH, FIRST_BREATH, FIRST, GLYPHS, WORDS, SCAN, ASK, ASK_AT, MODEM, ON_DRIVE } from './sequence.mjs'
 
 export const THEME = 'elyir'
 export const DIR = `/usr/share/plymouth/themes/${THEME}`
@@ -44,6 +44,14 @@ const n = (v) => +(+v).toFixed(4)
 export const glyphFile = (c) => `g-${c.charCodeAt(0)}.png`
 // The same letters, smaller, for the line under a code to scan.
 export const smallFile = (c) => `q-${c.charCodeAt(0)}.png`
+// The drive's own words on the question at the start (design/move-to-drive/, screen-asks), one set per place on it.
+export const DRIVE_SETS = { m: 'model', s: 'system', r: 'rest', w: 'warn', t: 'entry' }
+export const driveFile = (set, c) => `${set}-${c.charCodeAt(0)}.png`
+// An answer's card, highlighted (1) or not (0).
+export const optionFile = (kind, key, on) => `ask-${kind}-${key}-${on}.png`
+const KINDS = Object.keys(ASK.kinds)
+const A = ASK_AT
+const STEP = A.choices.height + A.choices.gap
 // Where startup/say.sh leaves this hub's code, reached from the theme's folder: Plymouth only opens images relative to it.
 export const CODE = '../../../../../run/elyir/code.png'
 const quote = (c) => (c === '"' || c === '\\' ? '\\' + c : c)
@@ -67,6 +75,7 @@ dotted = ${TIME.dotted}; lit_at = ${TIME.lit}; hold = ${TIME.hold}; name_out = $
 leave = ${TIME.leave}; house_in = ${TIME.houseIn}; land = ${TIME.land};
 ending = ${TIME.ending}; ready_after = ${TIME.readyAfter}; slow_after = ${TIME.slowAfter};
 breath_period = ${BREATH.period}; low = ${BREATH.low};
+first_period = ${FIRST_BREATH.period}; first_low = ${FIRST_BREATH.low}; first_blend = ${FIRST_BREATH.blend};
 panel_r = ${pr}; panel_g = ${pg}; panel_b = ${pb};
 pi = 3.14159265;
 
@@ -85,7 +94,7 @@ Window.SetBackgroundBottomColor(0, 0, 0);
 fun clamp01(v) { if (v < 0) { return 0; } if (v > 1) { return 1; } return v; }
 fun ramp(t, a, b) { return clamp01((t - a) / (b - a)); }
 fun ease(x) { return x * x * (3 - 2 * x); }
-fun breath(t) { return 0.5 + 0.5 * Math.Sin(t / breath_period * 2 * pi - pi / 2); }
+fun breath(t, period) { return 0.5 + 0.5 * Math.Sin(t / period * 2 * pi - pi / 2); }
 fun pad(i) { if (i < 10) { return "0" + i; } return "" + i; }
 fun fit(image) { if (r == 1) { return image; } return image.Scale(Math.Int(image.GetWidth() * r + 0.5), Math.Int(image.GetHeight() * r + 0.5)); }
 
@@ -124,8 +133,9 @@ slow.SetPosition(Math.Int((screen_w - slow_image.GetWidth()) / 2), Math.Int(oy +
 # the house becomes that step's, with a quieter line under it where there is something to know. elyir:hello ends a
 # first start on where to go next: elyir:addr, elyir:wifi or elyir:pass, then that hub's own words one character
 # at a time as elyir:c:<character>, drawn from the letters below. A first start never shows the slow sentence.
+once_image = fit(Image("quiet-once.png"));
 ${Object.entries(FIRST).map(([id, w]) => `global.step_line["${id}"] = fit(Image("step-${id}.png"));` +
-  (w.quiet ? ` global.step_quiet["${id}"] = fit(Image("quiet-${id}.png"));` : '')).join('\n')}
+  (w.quiet ? ` global.step_quiet["${id}"] = fit(Image("quiet-${id}.png"));` : ` global.step_quiet["${id}"] = once_image;`)).join('\n')}
 ${[...GLYPHS].map((c) => `global.glyph["${quote(c)}"] = fit(Image("${glyphFile(c)}")); global.small["${quote(c)}"] = fit(Image("${smallFile(c)}")); global.char_of["elyir:c:${quote(c)}"] = "${quote(c)}";`).join('\n')}
 ready_image = fit(Image("ready.png"));
 where_image["addr"] = fit(Image("where-cable.png"));
@@ -134,6 +144,10 @@ where_image["pass"] = fit(Image("where-password.png"));
 line = Sprite(); line.SetZ(30); line.SetOpacity(0);
 quiet = Sprite(); quiet.SetZ(30); quiet.SetOpacity(0);
 ready = Sprite(ready_image); ready.SetZ(30); ready.SetOpacity(0);
+# The first start of a hub just moved onto its drive, with the stick still in (after-move, C): elyir:stick:in and :out.
+on_drive_image = fit(Image("on-drive.png"));
+on_drive = Sprite(on_drive_image); on_drive.SetZ(30); on_drive.SetOpacity(0);
+on_drive.SetPosition(Math.Int((screen_w - on_drive_image.GetWidth()) / 2), Math.Int(oy + ${ON_DRIVE.top} * s), 30);
 ready.SetPosition(Math.Int((screen_w - ready_image.GetWidth()) / 2), Math.Int(oy + ${WORDS.ready.top} * s), 30);
 
 # Ready with a code to scan (E): elyir:code says startup/say.sh has left this hub's code where CODE points. The house
@@ -149,6 +163,51 @@ tile = Sprite(tile_image); tile.SetZ(29); tile.SetOpacity(0);
 tile.SetPosition(Math.Int(ox + ${SCAN.tile.left} * s), Math.Int(oy + ${SCAN.tile.top} * s), 29);
 code = Sprite(); code.SetZ(30); code.SetOpacity(0);
 scan_line = Sprite(); scan_line.SetZ(30); scan_line.SetOpacity(0);
+drive_ready_image = fit(Image("drive-ready.png"));
+
+# Ready on a cable into the modem (design/modem-cable/, C): elyir:modem lays Ready out as two answers, this hub's own
+# Wi-Fi to scan on the left and the cable's right place on the right; with no Wi-Fi to offer, the right half alone.
+modem_tile_image = fit(Image("modem-tile.png"));
+modem_ready_image = fit(Image("modem-ready.png"));
+modem_alone_image = fit(Image("modem-alone.png"));
+modem_scan_image = fit(Image("modem-scan.png"));
+or_image["join"] = fit(Image("modem-or-join.png"));
+modem_picture_image = fit(Image("modem-picture.png"));
+modem_split_image = fit(Image("modem-split.png"));
+modem_move_image = fit(Image("modem-move.png"));
+modem_alone_move_image = fit(Image("modem-alone-move.png"));
+no_wifi_image = fit(Image("no-wifi.png"));
+m_picture = Sprite(); m_picture.SetZ(30); m_picture.SetOpacity(0);
+m_split = Sprite(); m_split.SetZ(30); m_split.SetOpacity(0);
+m_move = Sprite(); m_move.SetZ(30); m_move.SetOpacity(0);
+drive_scan_image = fit(Image("drive-scan.png"));
+
+# Asked on the screen at the start (design/move-to-drive/: screen-asks, keys-2, stick-try). elyir:ask:<kind> puts a
+# question up: the house small at the top, a card, and the answers, added in order by elyir:opt:<kind>:<letter>.
+# elyir:pick:<n> moves the highlight and elyir:page:<choose|erase|over> turns to the box for erase or to starting over.
+# The card's words come as fields like the Wi-Fi's (elyir:dmodel, dsys, drest, then a character at a time), the erase
+# page's drive card as its own (emodel, esys, erest, dwarn), so turning to it redraws nothing, and so does what is typed
+# (elyir:dtyped): say.sh reads the keys (keys.py) and the splash only draws. elyir:ask:done ends it.
+${[...GLYPHS].map((c) => `global.cc["${quote(c)}"] = "${c.charCodeAt(0)}";`).join(' ')}
+global.dfield["dmodel"] = "m"; global.dfield["dsys"] = "s"; global.dfield["drest"] = "r"; global.dfield["dwarn"] = "w"; global.dfield["dtyped"] = "t";
+global.dfield["emodel"] = "m"; global.dfield["esys"] = "s"; global.dfield["erest"] = "r";
+drive_card_image = fit(Image("drive-card.png"));
+home_card_image = fit(Image("home-card.png"));
+${KINDS.map((k) => `ask_title["${k}"] = fit(Image("ask-${k}-title.png")); ask_foot["${k}"] = fit(Image("ask-${k}-foot.png")); ask_card["${k}"] = ${ASK.kinds[k].card === 'drive' ? 'drive_card_image' : 'home_card_image'};`).join('\n')}
+ask_hint_image = fit(Image("ask-hint.png"));
+drive_sure_image = fit(Image("drive-sure.png"));
+drive_type_image = fit(Image("drive-type.png"));
+drive_hold_image = fit(Image("drive-hold.png"));
+drive_undone_image = fit(Image("drive-undone.png"));
+drive_sure_keys_image = fit(Image("drive-sure-keys.png"));
+drive_back_key_image = fit(Image("drive-back-key.png"));
+drive_entry_image = fit(Image("drive-entry.png"));
+drive_caret_image = fit(Image("drive-caret.png"));
+over_title_image = fit(Image("over-title.png"));
+over_warn_image = fit(Image("over-warn.png"));
+over_keys_image = fit(Image("over-keys.png"));
+global.kind = "drive"; global.page = "choose"; global.optn = 0; global.pick = 0; global.n["dtyped"] = 0;
+global.dln = 0;
 
 global.frame = 0;
 global.name_shown = -1;
@@ -157,19 +216,147 @@ global.ending_at = -1;
 global.widths["none"] = 0;
 global.first = 0;
 global.step_at = -1;
+global.first_at = -1;
 global.hello_at = -1;
 global.field = "";
 global.n["addr"] = 0; global.n["wifi"] = 0; global.n["pass"] = 0;
 global.shown_n = 0;
 global.coded = 0;
+global.modem = 0;
+global.nowifi = 0;
+global.m_two = 0;
+
+fun at_center(sprite, image, cx, top) {
+  sprite.SetImage(image);
+  sprite.SetPosition(Math.Int(ox + cx * s - image.GetWidth() / 2), Math.Int(oy + top * s), 30);
+}
+
+fun at_left(sprite, image, left, top) {
+  sprite.SetImage(image);
+  sprite.SetPosition(Math.Int(ox + left * s), Math.Int(oy + top * s), 30);
+}
 
 fun centered(sprite, image, top) {
   sprite.SetImage(image);
   sprite.SetPosition(Math.Int((screen_w - image.GetWidth()) / 2), Math.Int(oy + top * s), 30);
 }
 
+fun dglyph(set, ch) {
+  key = set + ch;
+  if (!global.dg[key] && global.cc[ch]) { global.dg[key] = fit(Image(set + "-" + global.cc[ch] + ".png")); }
+  return global.dg[key];
+}
+
+fun dreg(sprite) {
+  sprite.SetOpacity(0);
+  global.dl[global.dln] = sprite; global.dw[global.dln] = 0; global.dln = global.dln + 1;
+  return global.dln - 1;
+}
+
+fun dat(i, image, left, top) {
+  global.dl[i].SetImage(image);
+  if (left < 0) { global.dl[i].SetPosition(Math.Int((screen_w - image.GetWidth()) / 2), Math.Int(oy + top * s), 32); }
+  else { global.dl[i].SetPosition(Math.Int(ox + left * s), Math.Int(oy + top * s), 32); }
+  global.dw[i] = 1;
+}
+
+# A row of letter pictures under one name, from the left edge given or centered (left < 0); returns its right edge.
+fun drow(row, left, top) {
+  w = 0; i = 0;
+  while (i < global.rpn) { w = w + global.rp[i].GetWidth(); i = i + 1; }
+  x = ox + left * s;
+  if (left < 0) { x = (screen_w - w) / 2; }
+  x = Math.Int(x); i = 0;
+  while (i < global.rpn) {
+    if (!global.rsi[row + i]) { global.rsi[row + i] = dreg(Sprite()) + 1; }
+    j = global.rsi[row + i] - 1;
+    global.dl[j].SetImage(global.rp[i]); global.dl[j].SetPosition(x, Math.Int(oy + top * s), 32); global.dw[j] = 1;
+    x = x + global.rp[i].GetWidth(); i = i + 1;
+  }
+  while (global.rsi[row + i]) { global.dw[global.rsi[row + i] - 1] = 0; i = i + 1; }
+  global.rpn = 0;
+  return x;
+}
+
+fun dadd(set, field) {
+  i = 0;
+  while (i < global.n[field]) {
+    g = dglyph(set, global.chars[field + "-" + i]);
+    if (g) { global.rp[global.rpn] = g; global.rpn = global.rpn + 1; }
+    i = i + 1;
+  }
+}
+
+# An answer's picture is loaded the first time it is shown.
+fun option_image(i, on) {
+  key = global.kind + "-" + global.opt[i] + "-" + on;
+  if (!global.oi[key]) { global.oi[key] = fit(Image("ask-" + key + ".png")); }
+  return global.oi[key];
+}
+
+fun ask_layout() {
+  if (!global.d_title) {
+    global.d_title = dreg(Sprite()) + 1; global.d_card = dreg(Sprite()) + 1; global.d_hint = dreg(Sprite()) + 1;
+    global.d_foot = dreg(Sprite()) + 1; global.d_type = dreg(Sprite()) + 1; global.d_entry = dreg(Sprite()) + 1;
+    global.d_hold = dreg(Sprite()) + 1; global.d_caret = dreg(Sprite()) + 1; global.d_undone = dreg(Sprite()) + 1;
+    global.d_keys = dreg(Sprite()) + 1;
+    i = 0; while (i < 4) { global.d_o[i] = dreg(Sprite()) + 1; i = i + 1; }
+  }
+  i = 0; while (i < global.dln) { global.dw[i] = 0; i = i + 1; }
+  card = ask_card[global.kind];
+  if (global.page == "erase") { card = drive_card_image; }
+  if (global.page == "over") { card = home_card_image; }
+  dat(global.d_card - 1, card, ${A.card.left}, ${A.card.top});
+  f = "d";
+  if (global.page == "erase") { f = "e"; }
+  global.rpn = 0; dadd("m", f + "model"); drow("model", ${A.model.left}, ${A.model.top});
+  global.rpn = 0; dadd("s", f + "sys"); dadd("r", f + "rest"); drow("system", ${A.system.left}, ${A.system.top});
+  if (global.page == "choose") {
+    dat(global.d_title - 1, ask_title[global.kind], -1, ${A.title.top});
+    i = 0;
+    while (i < global.optn) {
+      on = 0;
+      if (i == global.pick) { on = 1; }
+      dat(global.d_o[i] - 1, option_image(i, on), ${A.choices.left}, ${A.choices.top} + i * ${STEP});
+      i = i + 1;
+    }
+    dat(global.d_hint - 1, ask_hint_image, -1, ${A.choices.top + A.hint.below} + global.optn * ${STEP});
+    dat(global.d_foot - 1, ask_foot[global.kind], -1, ${A.foot.top});
+  }
+  if (global.page == "erase") {
+    dat(global.d_title - 1, drive_sure_image, -1, ${A.title.top});
+    dat(global.d_type - 1, drive_type_image, -1, ${A.type.top});
+    dat(global.d_entry - 1, drive_entry_image, ${A.entry.left}, ${A.entry.top});
+    e = ""; global.rpn = 0; i = 0;
+    while (i < global.n["dtyped"]) {
+      ch = global.chars["dtyped-" + i]; e = e + ch;
+      g = dglyph("t", ch);
+      if (g) { global.rp[global.rpn] = g; global.rpn = global.rpn + 1; }
+      i = i + 1;
+    }
+    right = drow("typed", -1, ${A.entry.text});
+    if (global.n["dtyped"] == 0) {
+      dat(global.d_hold - 1, drive_hold_image, -1, ${A.entry.text});
+      right = (screen_w - drive_hold_image.GetWidth()) / 2;
+    }
+    global.dl[global.d_caret - 1].SetImage(drive_caret_image);
+    global.dl[global.d_caret - 1].SetPosition(Math.Int(right + ${A.caret.gap} * s), Math.Int(oy + ${A.caret.top} * s), 32);
+    global.dw[global.d_caret - 1] = 1;
+    global.rpn = 0; dadd("w", "dwarn"); drow("warn", -1, ${A.warn.top});
+    dat(global.d_undone - 1, drive_undone_image, -1, ${n(A.warn.top + A.warn.step)});
+    if (e == "erase") { dat(global.d_keys - 1, drive_sure_keys_image, ${A.keys.left}, ${A.keys.top}); }
+    else { dat(global.d_keys - 1, drive_back_key_image, ${A.keys.left}, ${A.keys.top}); }
+  }
+  if (global.page == "over") {
+    dat(global.d_title - 1, over_title_image, -1, ${A.title.top});
+    dat(global.d_type - 1, over_warn_image, -1, ${A.overWarn.top});
+    dat(global.d_keys - 1, over_keys_image, ${A.overKeys.left}, ${A.overKeys.top});
+  }
+}
+
 fun step(id) {
   global.first = 1;
+  if (global.first_at < 0) { global.first_at = global.frame / 50; }
   global.step_at = global.frame / 50;
   centered(line, global.step_line[id], ${WORDS.line.top});
   global.quiet_on = 0;
@@ -185,29 +372,34 @@ fun piece(image) {
 fun letters(which) {
   i = 0;
   while (i < global.n[which]) {
-    if (global.coded) { piece(global.small[global.chars[which + "-" + i]]); }
+    if (global.coded || global.modem) { piece(global.small[global.chars[which + "-" + i]]); }
     else { piece(global.glyph[global.chars[which + "-" + i]]); }
     i = i + 1;
   }
 }
 
-# Where to go next, as one line: the words and this hub's own, side by side and centered together.
-fun where() {
-  global.piece_n = 0;
-  top = ${WORDS.where.top};
-  if (global.coded) {
-    top = ${WORDS.or.top};
-    if (global.n["wifi"] > 0) { piece(or_image["wifi"]); letters("wifi"); piece(or_image["pass"]); letters("pass"); centered(scan_line, scan_image["wifi"], ${WORDS.scan.top}); }
-    else { piece(or_image["addr"]); letters("addr"); piece(or_image["after"]); centered(scan_line, scan_image["addr"], ${WORDS.scan.top}); }
-    centered(ready, ready_image, ${WORDS.scanReady.top});
+# The code on its tile: in the middle (E), or in the left column on a cable into the modem (C).
+fun place_code() {
+  if (global.modem) {
+    at_left(tile, modem_tile_image, ${MODEM.tile.left}, ${MODEM.tile.top}); tile.SetZ(29);
+    size = ${MODEM.tile.size - 2 * MODEM.tile.pad}; left = ${MODEM.tile.left + MODEM.tile.pad}; top = ${MODEM.tile.top + MODEM.tile.pad};
   }
   else {
-    if (global.n["wifi"] > 0) { piece(where_image["wifi"]); letters("wifi"); piece(where_image["pass"]); letters("pass"); }
-    else { piece(where_image["addr"]); letters("addr"); }
+    at_left(tile, tile_image, ${SCAN.tile.left}, ${SCAN.tile.top}); tile.SetZ(29);
+    size = ${SCAN.tile.size - 2 * SCAN.tile.pad}; left = ${SCAN.tile.left + SCAN.tile.pad}; top = ${SCAN.tile.top + SCAN.tile.pad};
   }
+  if (global.made) {
+    w = Math.Int(size * s);
+    code.SetImage(global.made.Scale(w, w));
+    code.SetPosition(Math.Int(ox + left * s), Math.Int(oy + top * s), 30);
+  }
+}
+
+# Pieces side by side, centered together on a point across the boards' space.
+fun lay(cx, top) {
   w = 0; i = 0;
   while (i < global.piece_n) { w = w + global.pieces[i].GetWidth(); i = i + 1; }
-  x = Math.Int((screen_w - w) / 2); i = 0;
+  x = Math.Int(ox + cx * s - w / 2); i = 0;
   while (i < global.piece_n) {
     if (!global.where_sprite[i]) { global.where_sprite[i] = Sprite(); global.where_sprite[i].SetOpacity(0); }
     global.where_sprite[i].SetImage(global.pieces[i]);
@@ -218,6 +410,55 @@ fun where() {
   global.shown_n = global.piece_n;
 }
 
+fun modem_where() {
+  global.piece_n = 0;
+  if (global.n["wifi"] > 0) {
+    global.m_two = 1;
+    centered(ready, modem_ready_image, ${WORDS.scanReady.top});
+    at_center(scan_line, modem_scan_image, ${MODEM.code.center}, ${MODEM.code.top});
+    piece(or_image["join"]); letters("wifi"); piece(or_image["pass"]); letters("pass");
+    at_left(m_split, modem_split_image, ${MODEM.split.left}, ${MODEM.split.top});
+    at_left(m_picture, modem_picture_image, ${MODEM.picture.left}, ${MODEM.picture.top});
+    at_left(m_move, modem_move_image, ${MODEM.words.left}, ${MODEM.words.top});
+  }
+  else {
+    global.m_two = 0;
+    centered(ready, modem_alone_image, ${WORDS.scanReady.top});
+    at_left(m_picture, modem_picture_image, ${MODEM.alonePicture.left}, ${MODEM.alonePicture.top});
+    at_left(m_move, modem_alone_move_image, ${MODEM.aloneWords.left}, ${MODEM.aloneWords.top});
+    # On nothing, with no Wi-Fi of its own: no cable to move, so no picture of one (design/own-wifi/, A).
+    if (global.nowifi) { at_left(m_move, no_wifi_image, ${MODEM.noWifiWords.left}, ${MODEM.noWifiWords.top}); }
+  }
+  lay(${MODEM.code.center}, ${MODEM.or.top});
+}
+
+fun where() {
+  place_code();
+  if (global.modem) { modem_where(); return; }
+  plain_where();
+}
+
+# Where to go next, as one line: the words and this hub's own, side by side and centered together.
+fun plain_where() {
+  global.piece_n = 0;
+  top = ${WORDS.where.top};
+  if (global.coded) {
+    top = ${WORDS.or.top};
+    if (global.n["wifi"] > 0) { piece(or_image["wifi"]); letters("wifi"); piece(or_image["pass"]); letters("pass"); centered(scan_line, scan_image["wifi"], ${WORDS.scan.top}); }
+    else { piece(or_image["addr"]); letters("addr"); piece(or_image["after"]); centered(scan_line, scan_image["addr"], ${WORDS.scan.top}); }
+    centered(ready, ready_image, ${WORDS.scanReady.top});
+    # The phone still has the drive's question (B1): Ready says so, over the same code.
+    if (global.drive_q) { centered(ready, drive_ready_image, ${WORDS.scanReady.top}); centered(scan_line, drive_scan_image, ${WORDS.scan.top}); }
+  }
+  else {
+    centered(ready, ready_image, ${WORDS.ready.top});
+    if (global.drive_q) { centered(ready, drive_ready_image, ${WORDS.ready.top}); }
+    if (global.n["wifi"] > 0) { piece(where_image["wifi"]); letters("wifi"); piece(where_image["pass"]); letters("pass"); }
+    else { piece(where_image["addr"]); letters("addr"); }
+  }
+  lay(${SPACE.width / 2}, top);
+}
+
 fun status(text) {
   if (text == "elyir:ready" && global.ready_at < 0) { global.ready_at = global.frame / 50; }
 ${Object.keys(FIRST).map((id) => `  if (text == "elyir:step:${id}") { step("${id}"); }`).join('\n')}
@@ -225,13 +466,34 @@ ${Object.keys(FIRST).map((id) => `  if (text == "elyir:step:${id}") { step("${id
   if (text == "elyir:code") {
     made = Image("${CODE}");
     if (made && made.GetWidth() > 0) {
-      w = Math.Int(${SCAN.tile.size - 2 * SCAN.tile.pad} * s);
-      code.SetImage(made.Scale(w, w));
-      code.SetPosition(Math.Int(ox + ${SCAN.tile.left + SCAN.tile.pad} * s), Math.Int(oy + ${SCAN.tile.top + SCAN.tile.pad} * s), 30);
+      global.made = made;
       global.coded = 1;
       where();
     }
   }
+  # Ready redrawn for a network that changed under it (say.sh end): the old words go, and the code is replaced.
+  if (text == "elyir:clear") { global.field = ""; global.n["addr"] = 0; global.n["wifi"] = 0; global.n["pass"] = 0; where(); }
+  if (text == "elyir:nocode") { global.coded = 0; where(); }
+  if (text == "elyir:modem") { global.modem = 1; global.nowifi = 0; where(); }
+  if (text == "elyir:nowifi") { global.modem = 1; global.nowifi = 1; where(); }
+  if (text == "elyir:nomodem") { global.modem = 0; global.nowifi = 0; where(); }
+  if (text == "elyir:drive:phone") { global.drive_q = 1; where(); }
+  if (text == "elyir:drive:none") { global.drive_q = 0; where(); }
+  if (text == "elyir:stick:in") { global.stick_in = 1; }
+  if (text == "elyir:stick:out") { global.stick_in = 0; }
+${KINDS.map((k) => `  if (text == "elyir:ask:${k}") { global.kind = "${k}"; global.optn = 0; global.pick = 0; global.page = "choose"; global.n["dtyped"] = 0; global.first = 1; if (!global.asking) { global.asking = 1; global.ask_at = global.frame / 50; } ask_layout(); }`).join('\n')}
+${KINDS.flatMap((k) => ASK.kinds[k].options.map((o) => `  if (text == "elyir:opt:${k}:${o.key}") { global.opt[global.optn] = "${o.key}"; global.optn = global.optn + 1; ask_layout(); }`)).join('\n')}
+${[0, 1, 2, 3].map((i) => `  if (text == "elyir:pick:${i}") { global.pick = ${i}; ask_layout(); }`).join('\n')}
+${['choose', 'erase', 'over'].map((p) => `  if (text == "elyir:page:${p}") { global.page = "${p}"; ask_layout(); }`).join('\n')}
+  if (text == "elyir:ask:done") { global.asking = 0; global.done_at = global.frame / 50; }
+  if (text == "elyir:dtyped") { global.field = "dtyped"; global.n["dtyped"] = 0; ask_layout(); }
+  if (text == "elyir:dmodel") { global.field = "dmodel"; global.n["dmodel"] = 0; }
+  if (text == "elyir:dsys") { global.field = "dsys"; global.n["dsys"] = 0; }
+  if (text == "elyir:drest") { global.field = "drest"; global.n["drest"] = 0; }
+  if (text == "elyir:dwarn") { global.field = "dwarn"; global.n["dwarn"] = 0; }
+  if (text == "elyir:emodel") { global.field = "emodel"; global.n["emodel"] = 0; }
+  if (text == "elyir:esys") { global.field = "esys"; global.n["esys"] = 0; }
+  if (text == "elyir:erest") { global.field = "erest"; global.n["erest"] = 0; }
   if (text == "elyir:addr") { global.field = "addr"; global.n["addr"] = 0; }
   if (text == "elyir:wifi") { global.field = "wifi"; global.n["wifi"] = 0; }
   if (text == "elyir:pass") { global.field = "pass"; global.n["pass"] = 0; }
@@ -240,7 +502,7 @@ ${Object.keys(FIRST).map((id) => `  if (text == "elyir:step:${id}") { step("${id
   if (c && global.field != "") {
     global.chars[global.field + "-" + global.n[global.field]] = c;
     global.n[global.field] = global.n[global.field] + 1;
-    where();
+    if (global.dfield[global.field]) { ask_layout(); } else { where(); }
   }
 }
 
@@ -267,17 +529,32 @@ fun refresh() {
 
   inn = ease(ramp(t, house_in - 0.2, house_in + 0.8));
   grow = (0.96 + 0.04 * inn) * (1 + 0.18 * out);
-  # With a code, the house rises to the top and gets small (E); everything of it is moved by rise.
-  rise = hello * global.coded;
-  hs = 1 + (${n(SCAN.house.size / HOUSE.size)} - 1) * rise;
-  hy = house_cy + (oy + ${SCAN.house.center[1]} * s - house_cy) * rise;
+  # With a code, or on a cable into the modem, the house rises to the top and gets small (E, C).
+  lifted = global.coded;
+  if (global.modem) { lifted = 1; }
+  rise = hello * lifted;
+  askv = 0;
+  if (global.done_at > 0) { askv = 1 - ease(ramp(t, global.done_at, global.done_at + 0.6)); }
+  if (global.asking) { askv = ease(ramp(t, global.ask_at, global.ask_at + 0.6)); }
+  up = rise;
+  if (askv > up) { up = askv; }
+  hs = 1 + (${n(SCAN.house.size / HOUSE.size)} - 1) * up;
+  hy = house_cy + (oy + ${SCAN.house.center[1]} * s - house_cy) * up;
   house.SetOpacity(inn * (1 - out));
   if (inn > 0) { place("house", house, house_image, house_cx, hy, house_size * s * grow * hs); }
 
   appear = ease(ramp(t, dotted, dotted + 0.3)) * (1 - out);
-  k = ease(ramp(t, lit_at, lit_at + 0.8)) * (low + (1 - low) * breath(t));
+  # A first start pulses deeper and quicker (first-2, C's pulse), blended in so the change is never a jump.
+  calm = low + (1 - low) * breath(t, breath_period);
+  if (global.first_at >= 0) {
+    quick = first_low + (1 - first_low) * breath(t - global.first_at, first_period);
+    mix = ease(ramp(t, global.first_at, global.first_at + first_blend));
+    calm = calm + (quick - calm) * mix;
+  }
+  k = ease(ramp(t, lit_at, lit_at + 0.8)) * calm;
   if (global.ending_at >= 0) { k = 1; }
   k = k + (1 - k) * hello;
+  k = k + (1 - k) * askv;
   move = ease(ramp(t, leave, land));
   x = ox + (tittle_x + (lamp_x - tittle_x) * move) * s;
   y = oy + (tittle_y + (lamp_y - tittle_y) * move) * s;
@@ -309,12 +586,18 @@ fun refresh() {
   after_house = ease(ramp(t, land, land + 0.6));
   said = 0;
   if (global.step_at >= 0) { said = ease(ramp(t, global.step_at, global.step_at + 0.6)) * after_house * (1 - hello); }
-  line.SetOpacity(said);
-  quiet.SetOpacity(said * global.quiet_on);
+  line.SetOpacity(said * (1 - askv));
+  quiet.SetOpacity(said * global.quiet_on * (1 - askv));
+  i = 0;
+  while (i < global.dln) { global.dl[i].SetOpacity(global.dw[i] * askv * after_house); i = i + 1; }
   ready.SetOpacity(hello * after_house);
-  tile.SetOpacity(rise * after_house);
-  code.SetOpacity(rise * after_house);
-  scan_line.SetOpacity(rise * after_house);
+  on_drive.SetOpacity(global.stick_in * after_house * (1 - out));
+  tile.SetOpacity(hello * global.coded * after_house);
+  code.SetOpacity(hello * global.coded * after_house);
+  scan_line.SetOpacity(hello * global.coded * after_house);
+  m_picture.SetOpacity(hello * global.modem * (1 - global.nowifi) * after_house);
+  m_move.SetOpacity(hello * global.modem * after_house);
+  m_split.SetOpacity(hello * global.modem * global.m_two * after_house);
   i = 0;
   while (i < global.shown_n) { global.where_sprite[i].SetOpacity(hello * after_house); i = i + 1; }
 }

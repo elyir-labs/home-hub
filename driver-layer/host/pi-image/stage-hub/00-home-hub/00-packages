@@ -3,6 +3,7 @@ curl
 ca-certificates
 avahi-daemon
 iw
+bluez
 dnsmasq-base
 cage
 wlr-randr

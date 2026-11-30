@@ -26,6 +26,19 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   return out as T
 }
 
+/* Which input the TV shows, over HDMI (design/tv-box/, A): this screen, or the streaming box beside it. Nothing
+   answers on a screen without the helper, and then the box switches the TV itself when it wakes. */
+export async function showOnTv(show: 'house' | 'box'): Promise<boolean> {
+  try { await call('/tv', { show }); return true } catch { return false }
+}
+
+/* What the TV is showing, as this screen last heard it over HDMI, and whether a colored button brings the house back
+   from a streaming box. Null when nothing on this screen listens. */
+export type TvShowing = { showing: 'house' | 'elsewhere' | null; colors: boolean }
+export async function tvShowing(): Promise<TvShowing | null> {
+  try { return await call<TvShowing>('/tv') } catch { return null }
+}
+
 export async function ask(): Promise<Here | null> {
   try { here.value = await call<Here>('/this') } catch { here.value = null }
   return here.value
@@ -70,4 +83,10 @@ export const becomeRole = (to: Role) => call('/role', { to })
 export function doorHint(room: string | null, role: Role | null, home: string): string {
   const what = role === 'hub' ? 'runs the house' : role === 'screen' ? `shows ${home}` : ''
   return [room, what].filter(Boolean).join(' · ') || 'This screen'
+}
+
+/** The TV this screen is plugged into, sent to standby over HDMI (design/rest-tv/). A screen with no TV behind it has
+    nothing to say, and that is not a failure anybody needs to hear about. */
+export async function sleepTv(): Promise<boolean> {
+  try { await call('/sleep', {}); return true } catch { return false }
 }

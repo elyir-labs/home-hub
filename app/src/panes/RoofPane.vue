@@ -13,12 +13,19 @@
  * top as the bar a phone already draws every light's brightness as, so the look and its evenings can sit
  * side by side under it: the look with Moving or Hold it still, the one control over how an occasion
  * looks, and Say another look, which is the command box; and its evenings, like a porch light.
+ *
+ * SET BY HAND (design/roofline-early/, decided 28 November 2026: A with B's colors and C's sentences). In the
+ * four weeks before an occasion the look card offers to start it now; the chip a finger just tapped stays
+ * where it was, drained, as the undo, until the wall rests, and after that the card says when it was started
+ * with the way back to the dates. And the roof's own eleven colors sit on the card as a row, the ones in the
+ * look ringed in the order they go round: tapped, they are kept for the occasion showing (or every day), and
+ * Back to ours takes the place of Say another look. The motion stays the occasion's.
  */
 import { computed, ref } from 'vue'
 import type { Device, Evenings } from '../api'
-import { holdStill, setEvenings } from '../api'
-import { guessNow, isDead, loadRoofline, notify, perform, store } from '../store'
-import { evenOf, lookDates } from '../roof'
+import { backToDates, forgetLook, holdStill, setEvenings, setRoofColors, startEarly } from '../api'
+import { done, guessNow, isDead, keepDone, loadRoofline, notify, perform, store } from '../store'
+import { evenOf, lookCard, SWATCHES, swatchOf } from '../roof'
 import Icon from '../Icon.vue'
 import { useSlide } from './slide'
 
@@ -55,7 +62,26 @@ async function act(id: string, fn: () => Promise<unknown>) {
 const evenings = (m: Evenings) => act(m, () => setEvenings(m))
 const still = (v: boolean) => act(v ? 'still' : 'moving', () => holdStill(v))
 const even = computed(() => roof.value ? evenOf(roof.value) : null)
-const dates = computed(() => roof.value ? lookDates(roof.value) : '')
+
+const STARTED = 'roofline:early'
+const started = computed(() => done[STARTED])
+const startedAt = computed(() => started.value ? new Date(started.value.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '')
+const start = () => act('start', async () => {
+  const occ = roof.value?.offer?.occasion
+  await startEarly(occ)
+  keepDone(STARTED, occ ?? 'early')
+})
+const undo = () => act('dates', async () => { await backToDates(); delete done[STARTED] })
+const dates = () => act('dates', () => backToDates())
+
+/* The swatch row: tapping a color in the look takes it out, any other adds it at the end. */
+const colors = computed(() => roof.value?.colors ?? [])
+const tap = (name: string) => {
+  const now = colors.value.includes(name) ? colors.value.filter(c => c !== name) : [...colors.value, name]
+  if (now.length) act(`color:${name}`, () => setRoofColors(now))
+}
+const ours = () => act('ours', () => forgetLook(roof.value?.occasion ?? 'everyday'))
+const card = computed(() => roof.value ? lookCard(roof.value, !!started.value) : null)
 
 /* SAY ANOTHER LOOK. A look is said, not picked (design/roofline/SaidC.dc.html): the pane gets out of the
    way and the command box opens with the occasion already said, so what is typed next is the look. */
@@ -79,18 +105,27 @@ function sayAnother() {
     </div>
 
     <div class="roof-cards">
-      <div class="roof-card roof-look">
+      <div class="roof-card roof-look" v-if="card">
         <div class="roof-card-head">
-          <span class="roof-card-name">{{ roof.occasion_name ?? 'Its everyday light' }}</span>
-          <span class="roof-card-when" v-if="dates">{{ dates }}</span>
+          <span class="roof-card-name">{{ card.name }}</span>
+          <span class="roof-card-when" v-if="card.when">{{ card.when }}</span>
         </div>
-        <span class="roof-card-sub">{{ roof.words ?? 'Warm white. No occasion, no colors.' }}</span>
+        <span class="roof-card-sub">{{ card.words }}</span>
+        <span class="roof-since" v-if="card.since">{{ card.since }} · <button class="roof-link" @click="dates">Back to the dates</button></span>
+        <div class="roof-sws" v-if="roof.colors" role="group" aria-label="Its colors">
+          <button v-for="s in SWATCHES" :key="s" class="roof-sw" :class="{ on: colors.includes(s) }" :style="{ '--c': swatchOf(s) }"
+                  :aria-pressed="colors.includes(s)" :aria-label="s" :title="s" @click="tap(s)"><b v-if="colors.includes(s)">{{ colors.indexOf(s) + 1 }}</b></button>
+        </div>
         <div class="roof-card-foot">
-          <div class="roof-chips" v-if="roof.occasion">
+          <button class="chip-btn roof-start" v-if="card.foot === 'started'" :class="{ busy: busy === 'dates' }" @click="undo">Started {{ startedAt }} · <u>Undo</u></button>
+          <button class="chip-btn roof-start" v-else-if="card.foot === 'offer' && roof.offer" :class="{ busy: busy === 'start' }" @click="start">
+            <span class="roof-dots" aria-hidden="true"><i v-for="(c, i) in roof.offer.swatch.slice(0, 2)" :key="i" :style="{ '--c': `rgb(${c.join(',')})` }"></i></span>Start {{ roof.offer.name }} now</button>
+          <div class="roof-chips" v-else-if="card.foot === 'motion'">
             <button class="chip-btn" :class="{ on: !roof.still, busy: busy === 'moving' }" :aria-pressed="!roof.still" @click="still(false)">Moving</button>
             <button class="chip-btn" :class="{ on: roof.still, busy: busy === 'still' }" :aria-pressed="roof.still" @click="still(true)">Hold it still</button>
           </div>
-          <button class="roof-say" @click="sayAnother">Say another look</button>
+          <button class="roof-say" v-if="card.link === 'ours'" @click="ours">Back to ours</button>
+          <button class="roof-say" v-else @click="sayAnother">Say another look</button>
         </div>
       </div>
 
@@ -244,6 +279,113 @@ function sayAnother() {
 .roof-say:hover {
   color: var(--ink);
 }
+/* "Started early, on Nov 28 · Back to the dates", under the look's words */
+.roof-since {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 19.6px;
+  color: var(--muted);
+}
+.roof-link {
+  padding: 0 0 1px;
+  border: 0;
+  border-bottom: 1px solid rgba(var(--wash-rgb), 0.18);
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  cursor: pointer;
+}
+/* the roof's own eleven colors, as dots of the emitter color; ringed, with their place, when in the look */
+.roof-sws {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
+.roof-sw {
+  position: relative;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 -2px 5px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+.roof-sw.on {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 3.5px var(--ink),
+    0 0 8px 1px var(--c);
+}
+.roof-sw b {
+  position: absolute;
+  right: -5px;
+  top: -7px;
+  min-width: 13px;
+  height: 13px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 9.5px;
+  line-height: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+.roof-sws + .roof-card-foot {
+  padding-top: 12px;
+}
+/* the drained chip carries a time, so it sits closer to its link and the two keep one line */
+.roof-card-foot:has(.roof-start u) {
+  column-gap: 8px;
+}
+.roof-card-foot .chip-btn.roof-start:has(u) {
+  padding: 0 13px;
+}
+.roof-card-foot .chip-btn.roof-start {
+  height: 40px;
+  padding: 0 15px;
+  gap: 7px;
+  font-size: 14.5px;
+  white-space: nowrap;
+  color: var(--ink);
+  cursor: pointer;
+}
+.roof-start u {
+  text-decoration: none;
+  color: var(--ink);
+  border-bottom: 1px solid rgba(var(--wash-rgb), 0.3);
+}
+/* the drained chip, the one a finger just touched: it says what it now is and when, and is the undo */
+.roof-start:has(u) {
+  background: rgba(var(--wash-rgb), 0.035);
+  border-style: dashed;
+  border-color: rgba(var(--wash-rgb), 0.16);
+  color: var(--ink-2);
+}
+/* two lights of the coming occasion, its own colors as the roof is asked for them */
+.roof-dots {
+  position: relative;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 12px;
+}
+.roof-dots i {
+  position: absolute;
+  top: 2.5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 5px var(--c);
+}
+.roof-dots i + i {
+  left: 6px;
+}
 /* A SHORTER WALL (1280x800). The board is drawn at 1440x900; on a wall a hundred pixels shorter the bar,
    the cards and their chips give up a little height each so the roof still fits under them and nothing
    scrolls. Same arrangement, tighter. */
@@ -283,6 +425,14 @@ function sayAnother() {
   }
   .roof-card {
     min-height: 0;
+  }
+  /* the eleven colors keep one row at a phone's width */
+  .roof-sws {
+    gap: 5px;
+  }
+  .roof-sw {
+    width: 20px;
+    height: 20px;
   }
 }
 </style>

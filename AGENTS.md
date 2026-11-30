@@ -257,6 +257,14 @@ Do not reopen these, and do not propose around them.
   still. A household changes a look by saying it in the command box (a fixed grammar, five words of
   motion, no model), and it plays on the roof before it is kept. The way round is asked in the yard only
   once a chase is wanted. `brain/hub/roofline.py`, pinned by `brain/tests/test_roofline.py`.
+  **Dates decide unless the household says otherwise** (28 November, `design/roofline-early/`, A with B's
+  colors and C's sentences). In the four weeks before an occasion its look card offers Start it now; started,
+  it is kept, ends on its own day, and Only for occasions counts it, with Back to the dates as the way back.
+  The roof's eleven colors are a row on the same card, kept for the occasion showing (or every day) with the
+  occasion's motion; Hold it still is still the only motion control, and Back to ours undoes them. "start
+  Christmas", "no more Christmas" and "back to the dates" are in the fixed grammar. Pinned by `StartedEarly`
+  and `ColorsByHand` in `brain/tests/test_roofline.py`, `app/tests/roof.test.ts` and
+  `app/e2e/roofline-early.spec.ts`.
 - **Every Elyir product with a screen starts the same way** (7 October, `design/boot/`, J). *elyir* is
   written by hand, the dot of the i lights like a lamp and breathes, slowly, then glides into the
   product's own mark (the hub's is the house) and breathes there until the product is ready. No logo
@@ -324,6 +332,11 @@ Do not reopen these, and do not propose around them.
   give the hub a Wi-Fi and nothing else. B (the same over Bluetooth, no network switch) waits for an app, because
   Safari has no Bluetooth. Pinned by `app/tests/wifi.test.ts`, `app/e2e/setup-wifi.spec.ts`, `brain/tests/test_setup_wifi.py` and the
   `setting_up` group in `driver-layer/host/tests.sh`; the host's half is `host/network.sh`.
+  **A way in is on the screen only once it works** (21 November, `design/own-wifi/`, A). The first start offers the
+  hub's own Wi-Fi only when `network.sh` has it up: in the modem, the cable alone until then; on nothing, the first
+  start's own line until then, and "Plug the hub into your router" if the card couldn't make one. A card that lists
+  hosting and joining at once and refuses the second interface hosts on its own. Pinned by the `offering` and
+  `setting_up` groups and `startup/startup.test.mjs`.
 - **A hub with a screen and no network asks which Wi-Fi on that screen** (22 October, `design/screen-wifi/`, C). The
   question is the phone's, before Welcome home, with the hub's own Wi-Fi as a code beside it; whichever is started
   first wins, and a phone on the hub's Wi-Fi gets the screen to step aside. A screen nobody can touch or point at shows
@@ -338,6 +351,19 @@ Do not reopen these, and do not propose around them.
   the one the screen showed, and the stick is never written, so one stick sets up hub after hub. Pinned by
   `app/tests/drive.test.ts`, `app/e2e/move-to-drive.spec.ts`, `brain/tests/test_drive.py` and the `moving_in`,
   `moving` and `describing` groups in `driver-layer/host/tests.sh`.
+  **The stick is never a hub, and the keys choose** (19 November, `design/move-to-drive/`, keys-2 A and C, stick-try A).
+  The stick sets hubs up or holds one try. Every question on it lists its answers as cards, each with its own letter;
+  the safe one starts highlighted, Up, Down, Tab or the wheel move the highlight, and Enter or the letter picks. Erase
+  still goes to the box where Enter erases only once *erase* is typed. Beside a drive with something on it and nobody
+  answering, a start becomes a try and restarts onto it. A try runs on an overlay over the stick's system, whose device
+  is read-only before anything mounts it (`x86-image/try-premount.sh`, `try-root.sh`, `host/try.sh`); a move takes the
+  try along and empties it. Pinned by the `trying`, `stick_root` and `growing` groups and by `x86-image/stick-e2e.sh`,
+  which starts the image as a USB stick beside a drive on every change to it.
+  **Done is said by the drive; a failed move says so** (21 November, `design/move-to-drive/`, after-move: C, and B).
+  A hub just moved onto its drive starts there even with the stick left in, and its first start says the stick can
+  come out while it is still plugged in. A move that stops asks whoever typed erase to try again or carry on from the
+  stick, never saying the drive is unchanged, and keeps what the copy said with the try. Pinned by
+  `startup/startup.test.mjs`, the `moving_in` group and the stick e2e's D.
 - **Restart picks how deep, and believes the person sooner** (9 November, `design/restart/`, A with C's card). The
   door on The hub is one Restart and the hub chooses: the smallest, unless somebody asked for one in the past half
   hour and is back, when the next comes first with the one they tried beside it ("Full restart again"). A change the
@@ -388,6 +414,107 @@ Do not reopen these, and do not propose around them.
   to every phone that can change things -- and handing the house over when somebody moves out. A person in a house is
   still a phone: phones at home and the wall never sign in, and the Houses app keeps its list without an account. On
   the wall it is never called "Account", which is already the page for the services the house signed into. Not built yet.
+- **A TV is worked from the sofa with a remote: rows on its own room, and the room as a band over the picture**
+  (19 November, `design/living-room/`, B with C's band). A screen for the hub that nobody can touch is a TV (`onTV` in
+  `tv.ts`; `?tv=1` previews it). It opens on its room in rows -- this room's things, its scenes, the other rooms, the
+  cameras -- the arrows move a lamp-colored highlight, OK is a tap, holding OK is a hold, Back goes back. Resting (and,
+  once films are built, playing one) OK raises the room as one band along the foot, where Up and Down are the level and
+  the colored buttons are always the same four scenes. OK never unlocks a door. Nothing a person must read is under
+  22px. Any screen plugged into a hub at its first start shows the panel, a mini PC's TV included (said 20 November). The
+  TV's own remote arrives over HDMI-CEC as the same keys, through a Pulse-Eight USB adapter where the HDMI carries
+  none (`startup/cec.sh`, `cec-keys.toml`). `app/src/tv.ts`, `levels.ts`, `views/TvView.vue`, `TvBand.vue`; pinned by
+  `app/tests/tv.test.ts`, `app/e2e/tv.spec.ts` and the `becoming`, `speaking` and `remote` groups in
+  `driver-layer/host/tests.sh`.
+- **The screen plugged into the hub is already in the house; a TV on another box asks the phones and takes the
+  passcode from its remote** (20 November, `design/tv-join/`, C with A's numbers and B's pad). The hub knows its own
+  screen (`from_screen`), so it joins without the passcode, holds no keys, and is asked only its room; on a TV the rooms are one row that slides sideways, however many, and OK on a
+  room is the answer. A TV on another box asks every phone as it comes up, and meanwhile the passcode goes in with the
+  remote's numbers or a pad the arrows move on. The digits are never a press anywhere else, so the colors are F1 to F4
+  over CEC. A TV never shows the upside-down pill. `Join.vue`, `ScreenRoom.vue`, `/phones/plugged-in`; pinned by
+  `app/e2e/tv-join.spec.ts`, `app/tests/tv.test.ts` and `brain/tests/test_api_screens.py`.
+- **Somebody at the door shows on the TV in a corner, and music in the TV's room is on its screen** (20 November,
+  `design/tv-doorbell/`, A; `design/tv-music/`, A and B). A doorbell press (an `event` of class doorbell, or ring-mqtt's
+  Ding) brings the camera in the same unit up in the corner over whatever is on, awake or resting: OK is the whole
+  screen, Back lets it go, and it goes after a minute. Nothing on it opens the door. Music stays on the room's own
+  speakers -- the hub never plays through the TV -- and the TV is its screen: awake, a Playing here row leads the room
+  (OK plays or pauses, Up and Down are the volume, Hold OK opens the music pane); at rest, a room that plays shows the
+  record, and OK raises Pause, Next and the volume. `brain/hub/doorbell.py`, `DoorCorner.vue`, `TvRecord.vue`,
+  `musicIn` in `tv.ts`; pinned by `brain/tests/test_doorbell.py`, `app/tests/tv.test.ts` and `app/e2e/tv-door-music.spec.ts`.
+- **The hub drives a streaming box; it never plays the services itself** (20 November, `design/tv-box/`, A). Netflix,
+  Apple TV+, Disney+ and the rest stream in full only on devices they certify, so they stay on an Apple TV, Google TV,
+  Roku or Fire TV beside the hub (or a TV with apps built in). With one in the TV's room, a Watch row comes above the room:
+  what the box last had on, then its apps by name on a quiet tint, never a logo, the ones the house has seen used first.
+  OK opens the app on the box and the TV switches over, after two seconds that say how to come back. **Coming back**
+  (20 November, B falling back to A): an Apple TV doesn't say when Home is pressed, so a colored button on the TV's
+  remote brings the house back where the screen's adapter hears a press meant for the box (`startup/cec-watch.py`),
+  Input on the TV's remote where it can't, and the box going to sleep always; the app is then still lit, saying Just now. Music playing in the room still leads,
+  Watch under it; a TV with no box opens on its room. Which integrations are boxes is the brain's (`BOXES` in
+  `brain/hub/boxes.py`); the panel only sees a player with apps. The input is switched by the screen's helper over CEC
+  (`/tv` in `startup/screen-helper.py`, `cec.sh tv show|box`, `cec-watch.py`). On the wall and the phone (20 November, `design/box-card/`, B) a
+  sleeping box's card says Asleep, what was last on and Watch, in the TV card's own place; Watch opens its pane, the same
+  choice as the TV's row (`panes/BoxWatch.vue`, `app/src/boxes.ts`), and the TV's screen follows an app opened there. Pinned by `brain/tests/test_boxes.py`,
+  `app/tests/tv.test.ts`, `app/tests/boxes.test.ts`, `app/e2e/tv-box.spec.ts`, `app/e2e/box-card.spec.ts` and the `remote` and `changing` groups in `driver-layer/host/tests.sh`.
+- **A TV at rest shows the household's photos, and the household picks which screens show them** (20 November,
+  `design/rest-tv/`, A with C, B and E; `design/tv-photos/`, A with C; `design/which-tv/`, A with B's row, C's screens
+  and Wall A). Resting, a TV shows the photos sent from phones on Photos (This house, under Every day), the sky with a
+  code that opens Photos while there are none, the music while a speaker elsewhere plays (music in its own room is
+  the record above), and Bedtime from 10:30 PM while anything is still on. Nothing holds still, and after 20 minutes
+  it goes to standby over HDMI. Photos stay on the hub's drive and go with Moving out. A screen says whether it is a
+  TV, This screen's What it is beats the guess, and each screen has a switch on Photos: a TV starts on, a wall screen
+  off, and a wall switched on rests on the TV's photo face at its own size. `TvRest.vue`, `restTv.ts`, `PhotosPage.vue`,
+  `photos.ts`, `brain/hub/photos.py`, `brain/hub/screens.py`, `screen-helper.py`'s `/sleep`; pinned by
+  `app/tests/restTv.test.ts`, `app/tests/photos.test.ts`, `app/e2e/rest-tv.spec.ts`, `app/e2e/photos.spec.ts`,
+  `app/e2e/which-tv.spec.ts`, `brain/tests/test_photos.py` and `brain/tests/test_screens.py`.
+- **Between the photos, the house's own moments, each a switch per screen** (20 November, `design/tv-moments/`: photos A and
+  B chosen per screen, cards A with the family board per screen, the morning card A, each screen's own list). Photos move
+  each their own way, one after another or a day at a time after its title, with one from this day in an earlier year
+  first. A note, a countdown, the house today, a fact or a trivia question (OK for the answer), a joke or a quote takes a
+  turn after every fifth photo; a screen can rest on the family board instead. The first rest after first light is the
+  morning card; Bedtime carries the evening's line and ends on it. The words are plain files in `brain/hub/words/`,
+  read by a person before they ship, never fetched and never written by a model. Your screens on the phone holds it all.
+  `restTv.ts`, `TvRest.vue`, `PhotosPage.vue`, `brain/hub/board.py`, `brain/hub/words.py`; pinned by `app/tests/restTv.test.ts`,
+  `app/e2e/board.spec.ts`, `mornings.spec.ts`, `cards.spec.ts` and `brain/tests/test_board.py`.
+- **A painting is a close look, then the whole, then what it is; and a screen can show nothing but paintings** (20 November,
+  `design/tv-art/`, C and a channel too). Art is a switch beside the other cards, off to start, and What it shows gains Art,
+  one painting at a time all day. Never cropped. The set is chosen by hand from museums' public-domain collections, each
+  with one true line, listed in `brain/hub/paintings.json`; the pictures are on Elyir's own host (`site/terraform/art.tf`,
+  filled by `tools/art/prepare.py --publish`), never in this repository and never fetched from a museum by a hub. A hub
+  downloads them once when a screen turns art on, refuses bytes that are not the hash named, and frees them when no screen
+  wants art. `brain/hub/art.py`, `TvPainting.vue`; pinned by `app/tests/restTv.test.ts`, `app/e2e/art.spec.ts` and
+  `brain/tests/test_art.py`.
+- **A hub on a cable into the modem answers nobody on the internet, and its Ready offers two ways in** (19 November,
+  `design/modem-cable/`, C). A link with a public address takes no new connections (`driver-layer/host/public.sh`), and
+  counts as online but never as the house's network, so the hub still makes its own Wi-Fi. Ready puts that Wi-Fi's code
+  beside a picture of moving the cable to the router; whichever happens first wins. Pinned by `startup/startup.test.mjs`,
+  `startup/look.sh` and the `shutting` and `setting_up` groups in `driver-layer/host/tests.sh`.
+- **Words on the sky are measured, not judged, and a song is shown on its own cover** (20 November, `design/readable-rest/`,
+  C and D; `design/speaker-card/`, A). At rest, words stand on a soft wash in the dark look, and the TV's record stands
+  on its own cover, blurred and dimmed; a room's playing speaker is its cover beside the words on the same cover blurred,
+  with the transport and the volume, and the sounds only on a quiet speaker. `app/e2e/readable.ts` reads every word
+  against the pixels behind it (WCAG: 4.5, or 3 for large text) and `readable.spec.ts` holds the resting screens at four
+  hours, both looks and a bright and a dark cover; use it for any screen whose words sit on a picture or the sky.
+- **Two speakers in a room playing one song are asked once whether they are a pair** (20 November,
+  `design/speaker-pair/`, B with C). Until answered, the first leads and the other is a line under it; One pair is one
+  card for good whose buttons work both, Two speakers keeps two cards. Home says the song once. The answer is the
+  brain's (`speaker_pairs`, `/speakers/pair`), the grouping `groupOf` in `app/src/music.ts`; pinned by
+  `app/e2e/speaker-pair.spec.ts` and `brain/tests/test_music.py`. **Speakers that say they are a stereo pair are never
+  asked** (22 November, the same collection's "told" page, A): two AirPlay speakers announcing one pair id are one card
+  from the start, and their word outranks an earlier Two speakers. `brain/hub/stereo.py`, pinned by
+  `brain/tests/test_stereo.py`.
+- **A wall switch that joins is set up on its light, never just "Added."** (22 November, `design/switch-setup/`, C ending
+  on B's page). The bridge finishes a switch it lets in, and the hub keeps the switch's own key beside the mesh keys, never
+  on a screen. Then every question is what the person saw: a light came on or not; the house takes it slowly to almost
+  off and back, because bulbs that can't dim only show it near the bottom, and every answer to that is final -- nobody is
+  sent to the tab midway (dim test A, same day); and the other switch for the same light is found by pressing it. Walking in, the room and
+  the name are the only things asked in words. The end is the switch's settings page, and a light with a wall switch opens
+  the same page from its own screen. What the bulbs can do (found) is kept apart from what the switch does (chosen): a
+  light that can dim may still be on and off only (dimming is your choice, A, same day). The other switch for a light is
+  added from inside that step when it isn't on the house yet, from whichever end somebody starts at -- the one without a
+  light is told its partner, and the setup carries on as the one with the light (two switches, B); both ends are set to dim
+  or not together, because the far end's slider only reaches the light when it is set to dim too -- and a room that isn't
+  on the house yet is made from the room step (New room, A). The hub speaks to the bridge in plain
+  words (`setup`, `dims`, `pair`, `unpair`) and never knows a maker's settings. Pinned by `app/tests/switchSetup.test.ts`,
+  `app/e2e/switch-setup.spec.ts` and `brain/tests/test_wallswitch.py`; the hub's half is `brain/hub/wallswitch.py`.
 - **A hub being worked on has a page for it, and a hub in a house does not show one** (22 October, `design/developer/`,
   B with C's rule). For working on the hub is a page on This house's list, there from the start on a hub following
   development, main or a branch, and on a release hub only after seven taps on the version and the passcode; Take this
