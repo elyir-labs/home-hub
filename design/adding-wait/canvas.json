@@ -1,0 +1,143 @@
+{
+ "name": "Waiting while something is added",
+ "areas": [
+  "Adding things",
+  "Light switches"
+ ],
+ "pages": [
+  {
+   "id": "wait",
+   "name": "Waiting while something is added"
+  }
+ ],
+ "artboards": [
+  {
+   "file": "Today.dc.html",
+   "page": "wait",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today \u00b7 a bar that never moves, and one sentence"
+  },
+  {
+   "file": "LineA.dc.html",
+   "page": "wait",
+   "x": 1580,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A \u00b7 the bar moves, and one line says what is happening"
+  },
+  {
+   "file": "StepsB.dc.html",
+   "page": "wait",
+   "x": 3160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "B \u00b7 the steps, ticked off as they happen"
+  },
+  {
+   "file": "StepsB-slow.dc.html",
+   "page": "wait",
+   "x": 4740,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "B \u00b7 a step that is taking longer says so"
+  },
+  {
+   "file": "StepsB-stopped.dc.html",
+   "page": "wait",
+   "x": 6320,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "B \u00b7 it stopped, and the list shows where"
+  },
+  {
+   "file": "RunC.dc.html",
+   "page": "wait",
+   "x": 7900,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "C \u00b7 a bar with no end, and the honest range"
+  }
+ ],
+ "annotations": [
+  {
+   "id": "why",
+   "page": "wait",
+   "x": -760,
+   "y": 0,
+   "w": 640,
+   "text": "WHY THIS EXISTS\n\n30 November 2026, from a real house: a wall switch was being added and the screen sat on Adding it\u2026 for minutes. Nothing on it moved, so it read as stuck, though the house was working the whole time.\n\nThe bar on that screen is drawn at 52% and never changes. The sentence under it says half a minute whether the job takes twenty seconds or three minutes.\n\nThe same day, when adding did fail, the screen said only It wasn\u2019t added, though the switch had joined and only the last part was left."
+  },
+  {
+   "id": "same",
+   "page": "wait",
+   "x": -760,
+   "y": 560,
+   "w": 640,
+   "text": "IN EVERY DIRECTION\n\nThe heading stays Adding it\u2026 and Not now stays where it is.\n\nWhat the screen says is what the house is doing: found, joined, being set up, its light being looked for. The hub knows which of these it is on and tells the screen.\n\nNo field names, no percentages, no word for the bridge or the mesh.\n\nThis is the shell\u2019s third beat, so whichever is picked is what every kind of thing shows while it is added; a thing with fewer stages shows fewer."
+  },
+  {
+   "id": "today",
+   "page": "wait",
+   "x": 0,
+   "y": 980,
+   "w": 640,
+   "text": "TODAY\n\nA bar stopped at half way, and one sentence. After half a minute the sentence is no longer true and nothing on the screen has changed, so the only thing left to believe is that it is stuck."
+  },
+  {
+   "id": "a",
+   "page": "wait",
+   "x": 1580,
+   "y": 980,
+   "w": 640,
+   "text": "A: THE BAR MOVES, AND ONE LINE SAYS WHAT IS HAPPENING\n\nThe bar fills as each part finishes and creeps slowly inside a part, and the line under it changes: Letting it onto the house\u2026, It\u2019s on the house. Setting it up to work its light\u2026, Finding its light\u2026\n\nFOR: the smallest change, and the screen keeps its calm shape.\n\nAGAINST: a bar promises an end at a known distance, and the long part (setting it up) is the one whose length nobody knows, so the bar slows exactly when somebody is watching it. What has already been done is not on the screen, and when it fails there is nowhere to show where."
+  },
+  {
+   "id": "b",
+   "page": "wait",
+   "x": 3160,
+   "y": 980,
+   "w": 640,
+   "text": "B: THE STEPS, TICKED OFF AS THEY HAPPEN\n\nFour lines: Found your switch, It joined the house, Setting it up to work its light, Finding its light. Each gets its tick when it is done; the one being worked on has the breathing dot.\n\nFOR: something visibly changes four times, what is done stays done on the screen, and it is the same list the bridge\u2019s own setup already uses. A step that runs long says so on its own line (next board), and a failure shows which step (the board after), which is also what makes Try again believable: the ticks above it stay.\n\nAGAINST: more on the screen than a bar, for a job that often takes twenty seconds."
+  },
+  {
+   "id": "b-slow",
+   "page": "wait",
+   "x": 4740,
+   "y": 980,
+   "w": 640,
+   "text": "B, WHEN A STEP RUNS LONG\n\nAfter about forty seconds on one step, that step says it is taking longer than usual and that nothing is needed. The sentence at the foot stops saying half a minute."
+  },
+  {
+   "id": "b-stopped",
+   "page": "wait",
+   "x": 6320,
+   "y": 980,
+   "w": 640,
+   "text": "B, WHEN IT STOPS\n\nThe heading says what is true: it joined, but it isn\u2019t set up yet. The step it stopped at says why in one short sentence, and the line under the list says what Try again does. Today this is It wasn\u2019t added, over a switch that has in fact joined."
+  },
+  {
+   "id": "c",
+   "page": "wait",
+   "x": 7900,
+   "y": 980,
+   "w": 640,
+   "text": "C: A BAR WITH NO END, AND THE HONEST RANGE\n\nThe bar becomes a light that runs along it for as long as the house is working, with the same changing line as A, and under it the real range: between twenty seconds and two minutes.\n\nFOR: it never lies about how far along it is, and it always moves.\n\nAGAINST: movement that never changes stops being believed after a minute, which is the complaint this started from. Nothing says what is done."
+  },
+  {
+   "id": "recommended",
+   "page": "wait",
+   "x": 3160,
+   "y": 1500,
+   "w": 640,
+   "text": "RECOMMENDED: B\n\nIt is the only one where the screen changes because something happened, and the only one with a place to say this part is slow or it stopped here. A and C make the wait look alive; B says what the wait is."
+  }
+ ]
+}
