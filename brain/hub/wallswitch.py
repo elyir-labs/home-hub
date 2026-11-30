@@ -32,6 +32,12 @@ DIM_EVERY = 0.7          # seconds per level: about five seconds each way
 WALKIN = ("nothing", "on", "on_off")
 
 
+def said(r: dict, otherwise: str) -> str:
+    """The bridge's reason, as a sentence somebody reads on a screen."""
+    why = str(r.get("why") or otherwise).strip().rstrip(".")
+    return why[:1].upper() + why[1:] + "."
+
+
 class WallSwitches:
     def __init__(self, hub, bridge):
         self.hub, self.bridge = hub, bridge
@@ -160,8 +166,8 @@ class WallSwitches:
                 await asyncio.sleep(LINK_WAIT)
             if not r.get("ok"):
                 log.warning("wallswitch: %s joined and was not finished (%s): %s", addr, r.get("step") or "no answer", r.get("why"))
-                why = str(r.get("why") or "The switch didn't finish setting up").strip().rstrip(".")
-                return {"state": "failed", "switch": addr, "retry": True, "stopped": "setup", "text": why[:1].upper() + why[1:] + "."}
+                return {"state": "failed", "switch": addr, "retry": True, "stopped": "setup",
+                        "text": said(r, "The switch didn't finish setting up")}
             # 1 is passing messages on for the other switches, 0 is not, 2 is a switch that can't, -1 is no answer.
             relays = {k: r[k] for k in ("relay", "relay_was", "absent") if k in r}
             log.info("wallswitch: %s finished %s", addr, relays or "")
@@ -238,7 +244,7 @@ class WallSwitches:
         if found is None or self.get(addr).get("dims") != bool(yes):
             r = await self._config(f"dims {addr} {'yes' if yes else 'no'}")
             if not r.get("ok"):
-                return {"state": "failed", "text": r.get("why") or "The switch didn't take that."}
+                return {"state": "failed", "text": said(r, "The switch didn't take that")}
             self.remember(addr, dims=bool(yes))
             restart = bool(r.get("restart", True))
         if not alone:
@@ -290,7 +296,7 @@ class WallSwitches:
         companion, main = (a, b) if self.get(a).get("light") is False else (b, a)
         r = await self._config(f"pair {companion} {main}")
         if not r.get("ok"):
-            return {"state": "failed", "text": r.get("why") or "The two switches weren't paired."}
+            return {"state": "failed", "text": said(r, "The two switches weren't paired")}
         self.remember(companion, partner=main, light=False)
         self.remember(main, partner=companion)
         restart = await self._same_on_partner(main, bool(self.get(main).get("dims")))
@@ -306,7 +312,7 @@ class WallSwitches:
         companion = addr.lower() if me.get("light") is False else partner
         r = await self._config(f"unpair {companion}")
         if not r.get("ok"):
-            return {"state": "failed", "text": r.get("why") or "The two switches weren't separated."}
+            return {"state": "failed", "text": said(r, "The two switches weren't separated")}
         self.remember(addr, partner=None)
         self.remember(partner, partner=None)
         self.fold()
