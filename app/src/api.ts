@@ -6,7 +6,7 @@ import { apiUrl, withToken, wsProtocols, wsUrl } from './door'
 /* `capability` is the driver's word for what this is and it picks the Home Assistant service; `kind` is
    the owner's, where they have given one. Read the two together through cap() in store.ts, never the raw
    field: a lamp on a smart plug is a switch to the driver and a light to everybody who lives there. */
-export type Device = { id: string; name: string; room_id: string; capability: string; state: string; attrs: Record<string, any>; hw?: string | null; own_room?: boolean; maker?: string | null; model?: string | null; entry?: string | null; kind?: string | null; guess?: string | null; hw_name?: string | null; named_by_unit?: boolean }
+export type Device = { id: string; name: string; room_id: string; capability: string; state: string; attrs: Record<string, any>; hw?: string | null; own_room?: boolean; maker?: string | null; model?: string | null; entry?: string | null; kind?: string | null; guess?: string | null; hw_name?: string | null; named_by_unit?: boolean; since?: number }   // since: when it entered the state it is in, in seconds
 export type Room = { id: string; name: string; devices: Device[]; intent: string; set_by?: string | null; hold_until?: number | null; motion_at?: number | null; colors?: number[][] }   // colors: kept per room, [[hue, amount], …]
 export type Intent = { room: string; intent: string; set_by: string | null; hold_until: number | null }
 export type Home = { name?: string | null; temp_unit?: string; entry?: string[]; rooms: Room[] }   // entry: the rooms people come in through
@@ -39,7 +39,7 @@ export type UpdateProgress = {
   moving: string[] | null   // which containers this update really recreates, once the host has looked
   notices: string[]         // ...and what a household would notice about that, where there is anything
 }
-export type Status = { driver: Driver; reason: string; setup_done: boolean; locked?: boolean; handed_over?: boolean; owner: string | null; home: string | null; location: boolean; rooms: number; devices: number; drivers: Part[]; problems?: Problem[]; version?: string; update?: Update; language?: string }
+export type Status = { screens?: number; driver: Driver; reason: string; setup_done: boolean; locked?: boolean; handed_over?: boolean; owner: string | null; home: string | null; location: boolean; rooms: number; devices: number; drivers: Part[]; problems?: Problem[]; version?: string; update?: Update; language?: string }
 /* One job on Needs a look. The brain writes every word of it, including the words on the buttons: the
    panel does not know what it is looking at, so it draws `acts` and invents nothing. `with` is what went
    quiet behind this one fault -- fix the fault and they all come back, which is why they are not lines of
@@ -242,7 +242,8 @@ export const networkDone = () => post<Bridge>('/network/done')
    route has to prove that another way: ask the house what is waiting, make one of them announce itself,
    and let a person say whether the blinking one is the switch they just touched. No camera in any of it,
    so the wall can run the whole job on its own (design/puck/Held.dc.html and Waiting.dc.html). */
-export type Letting = { state: 'working' | 'done' | 'failed'; text?: string; device_id?: string; name?: string }
+export type Letting = { state: 'working' | 'done' | 'failed'; text?: string; device_id?: string; name?: string
+                        switch?: string; setup?: boolean; retry?: boolean }
 export const addSwitch = (code: string) => post<Letting>('/bridge/switches', { code })
 export const letSwitchIn = (uuid: string) => post<Letting>('/bridge/switches', { uuid })
 
@@ -259,6 +260,29 @@ export async function nearbySwitches(): Promise<Nearby> {
    touched from any other unclaimed one in radio range, so a failure here is not cosmetic: it means
    the next question cannot honestly be asked. */
 export const blinkSwitch = (uuid: string, seconds = 5) => post<{ state: string; text?: string }>('/bridge/blink', { uuid, seconds })
+/* A wall switch after it joins, set up by trying it on the light (design/switch-setup/, C). The switch is
+   named by the address the house gave it; the bridge keeps what each answer means on the switch. */
+export type SwitchSetup = { switch: string; light: boolean | null; dims: boolean | null; can_dim?: boolean | null; partner: string | null
+                            walkin: 'nothing' | 'on' | 'on_off'; finished: boolean; device_id?: string | null; name?: string | null }
+/** The wall switch behind a light, or null for a light that has none. */
+export async function switchOfDevice(id: string): Promise<SwitchSetup | null> {
+  const r = await request(`/devices/${encodeURIComponent(id)}/switch`)
+  if (r.status === 404) return null
+  if (!r.ok) await fail(r)
+  return r.json()
+}
+export async function switchSetup(addr: string): Promise<SwitchSetup> {
+  const r = await request(`/bridge/switches/${addr}`); if (!r.ok) await fail(r); return r.json()
+}
+export const finishSwitch = (addr: string) => post<Letting>(`/bridge/switches/${addr}/finish`, {})
+export const showOnSwitch = (addr: string, what: 'light' | 'dim') => post<{ state: string; seconds: number; every?: number; levels?: number[] }>(`/bridge/switches/${addr}/show`, { what })
+export const switchHasLight = (addr: string, light: boolean) => post<SwitchSetup>(`/bridge/switches/${addr}/light`, { light })
+export const switchDims = (addr: string, dims: boolean, found?: boolean, alone?: boolean) =>
+  post<{ state: string; text?: string; restart?: boolean }>(`/bridge/switches/${addr}/dims`, { dims, ...(found === undefined ? {} : { found }), ...(alone ? { alone } : {}) })
+export const listenForSwitch = (addr: string) => post<{ heard: { switch: string; device_id: string | null; name: string } | null }>(`/bridge/switches/${addr}/listen`, {})
+export const pairSwitch = (addr: string, other: string) => post<{ state: string; text?: string; restart?: boolean }>(`/bridge/switches/${addr}/pair`, { with: other })
+export const unpairSwitch = (addr: string) => post<{ state: string; text?: string }>(`/bridge/switches/${addr}/unpair`, {})
+export const switchWalkIn = (addr: string, mode: 'nothing' | 'on' | 'on_off') => post<SwitchSetup>(`/bridge/switches/${addr}/walkin`, { mode })
 export const BRIDGE_STEPS = ['software', 'wifi', 'keys'] as const
 /* The states that have nothing left to say once somebody has read them.
  *
@@ -470,6 +494,11 @@ export type Roofline = { exists: false } | {
   look: { motion: string; colors?: number[][]; block?: number; ms?: number }; kept: string[]
   draft: { occasion: string | null; words: string } | null
   why: string; came_on: { at: number; text: string } | null
+  /* design/roofline-early/: the coming occasion offered in the four weeks before it, one started early, and
+     the colors showing by name, kept by hand or ours. A hub from before says none of these. */
+  offer?: { occasion: string; name: string; starts: string; swatch: number[][] } | null
+  early?: { occasion: string; on: string; today: boolean; at: number | null } | null
+  colors?: string[]; hand?: boolean
 }
 export async function getRoofline(): Promise<Roofline> { const r = await request('/roofline'); if (!r.ok) await fail(r); return r.json() }
 export const setEvenings = (mode: Evenings, until?: string) => post<Roofline>('/roofline/evenings', { mode, ...(until ? { until } : {}) })
@@ -482,6 +511,10 @@ export const yardKeep = () => post<Roofline>('/roofline/yard/keep')
 export const yardLeave = () => post<Roofline>('/roofline/yard/leave')
 export const keepLook = () => post<Roofline>('/roofline/look/keep')
 export const dropLook = () => post<Roofline>('/roofline/look/drop')
+export const startEarly = (occasion?: string) => post<Roofline>('/roofline/early', occasion ? { occasion } : {})
+export const backToDates = () => post<Roofline>('/roofline/dates')
+export const setRoofColors = (colors: string[]) => post<Roofline>('/roofline/colors', { colors })
+export const forgetLook = (occasion: string) => post<Roofline>('/roofline/look/forget', { occasion })
 /*
  * 3D PRINTERS, as the brain follows them (brain/hub/printers.py, docs/printers.md). Every sentence in a
  * view is the printer's own -- the headline, the detail, the labels on its actions -- or the brain's
@@ -561,7 +594,19 @@ export const placedBridge = (night?: boolean) =>
 export const retryEntry = (entry_id: string) => post<Status>(`/setup/retry/${encodeURIComponent(entry_id)}`)
 export const setCredentials = (handler: string, client_id: string, client_secret: string, hints?: Record<string, string>) => post<Step>('/credentials', { handler, client_id, client_secret, hints })
 export const addRoom = (name: string) => post<{ id: string; name: string }>('/rooms', { name })
-export const renameRoom = (id: string, name: string) => post(`/rooms/${encodeURIComponent(id)}/rename`, { name })
+export const renameRoom = (id: string, name: string) => post<{ id: string; name: string }>(`/rooms/${encodeURIComponent(id)}/rename`, { name })
+/* Taking a room away (design/room-edit/, A): what it would touch, asked before; then the act, with where its
+   things go (none: they wait in New devices); then Bring it back, while the drained card is still up. */
+export type Removing = { id: string; name: string; things: number; screens: string[]; routines_going: string[]; routines_trimmed: string[] }
+export async function removingRoom(id: string): Promise<Removing> {
+  const r = await request(`/rooms/${encodeURIComponent(id)}/removing`); if (!r.ok) await fail(r); return r.json()
+}
+export type Removed = { id: string; name: string; things: number; to: string | null; to_name: string | null; routines_going: string[] }
+export async function removeRoom(id: string, to: string | null): Promise<Removed> {
+  const q = to ? `?to=${encodeURIComponent(to)}` : ''
+  const r = await request(`/rooms/${encodeURIComponent(id)}${q}`, { method: 'DELETE' }); if (!r.ok) await fail(r); return r.json()
+}
+export const bringRoomBack = (id: string) => post<{ id: string; name: string }>(`/rooms/${encodeURIComponent(id)}/back`)
 export const moveDevice = (id: string, room_id: string | null) => post(`/devices/${encodeURIComponent(id)}/move`, { room_id })
 /** `unit` names the hardware this is part of, and its parts follow (docs/units.md). */
 export const renameDevice = (id: string, name: string, unit = false) => post(`/devices/${encodeURIComponent(id)}/rename`, unit ? { name, unit } : { name })
@@ -686,14 +731,20 @@ export type RestartAsk = {
   busy: boolean          // one is already going
   lately: number         // how many restarts somebody has asked for in the past hour
   harder: Rung | null    // the next rung up, once this one has stopped being the answer
+  again: string | null   // somebody is back within half an hour of the last restart they asked for, and the hub stepped up (design/restart/, A)
+  smaller: { rung: Rung; yes: string } | null   // ...and the one they tried, beside it, as "Quick restart again"
+  owed: Owed | null      // the machine has a change waiting for it to start again
   weary: string | null
   warn: string | null    // away, and about to restart the machine nobody is there to unplug
   may: boolean           // whether THIS phone may go through with it
 }
+/** What the Restart row says in place of its own line while a change waits for the machine to start again. */
+export type Owed = { why: 'update' | 'change'; text: string; more: string }
 /** What a restart at this rung would cost, in this house, right now. Open: a sheet that wanted the
-    code before it would say what the button does is a sheet nobody reads. */
-export async function askRestart(rung: Rung = 'hub'): Promise<RestartAsk> {
-  const r = await request(`/restart?rung=${rung}`); if (!r.ok) await fail(r); return r.json()
+    code before it would say what the button does is a sheet nobody reads. No rung is the door, and the
+    hub picks which. */
+export async function askRestart(rung?: Rung): Promise<RestartAsk> {
+  const r = await request(rung ? `/restart?rung=${rung}` : '/restart'); if (!r.ok) await fail(r); return r.json()
 }
 /** Go. `understood` answers the one extra question an away phone is asked before the machine. */
 export const doRestart = (rung: Rung, understood = false) =>
@@ -802,6 +853,62 @@ export async function getSounds(): Promise<{ sounds: Sound[]; folder: string }> 
 /* Music in every room (hub/music.py, design/music/). */
 export type MusicRoom = { id: string; name: string; here: boolean; playing: string | null }
 export type MusicCatalog = { ready: boolean; again: MusicItem[]; radio: MusicItem[]; own: MusicItem[]; rooms: MusicRoom[]; again_by_room: Record<string, MusicItem[]> }
+/** The household's photos for a TV at rest, newest first (hub/photos.py, design/rest-tv/, A). */
+export async function getPhotos(): Promise<import('./restTv').Photo[]> {
+  const r = await request('/photos'); if (!r.ok) await fail(r); return (await r.json()).photos
+}
+export const photoUrl = (id: string) => apiUrl(`/photos/${encodeURIComponent(id)}`)
+/** A painting from the hub's set (hub/art.py, design/tv-art/): `focus` is where the close look opens, as fractions. */
+export type Painting = { id: string; title: string; painter: string; year: string; museum: string; line: string; w: number; h: number; focus: [number, number] | null }
+export type ArtState = { paintings: Painting[]; have: number; of: number; bytes: number; getting: boolean; failed: boolean }
+export async function getArt(): Promise<ArtState> {
+  const r = await request('/art'); if (!r.ok) await fail(r); return r.json()
+}
+export const paintingUrl = (id: string) => apiUrl(`/art/${encodeURIComponent(id)}`)
+/** The family board: notes and countdowns left for the screens (hub/board.py, design/tv-moments/). */
+export type BoardNote = { id: string; text: string; by: string | null; added: number; until: number | null }
+export type Countdown = { id: string; what: string; date: string; next: string; yearly: boolean; by: string | null; added: number }
+export async function getBoard(): Promise<{ notes: BoardNote[]; countdowns: Countdown[]; mornings?: MorningLine[] }> {
+  const r = await request('/board'); if (!r.ok) await fail(r); return r.json()
+}
+export async function leaveNote(text: string, until: number | null): Promise<BoardNote> {
+  const r = await request('/board/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, until }) }); if (!r.ok) await fail(r); return r.json()
+}
+export async function addCountdown(what: string, date: string): Promise<Countdown> {
+  const r = await request('/board/countdowns', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ what, date }) }); if (!r.ok) await fail(r); return r.json()
+}
+export type MorningLine = { id: string; text: string; day: string; by: string | null; added: number }
+export async function leaveMorning(text: string, day: string): Promise<MorningLine> {
+  const r = await request('/board/mornings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, day }) }); if (!r.ok) await fail(r); return r.json()
+}
+/** The morning's line and the evening's for a screen's own day (hub/words.py). */
+export type DayWords = { day: string; morning: string | null; evening: string | null; facts?: string[][]; trivia?: string[][]; jokes?: string[][]; quotes?: string[][] }
+export async function getWords(day: string): Promise<DayWords> {
+  const r = await request(`/words/today?day=${encodeURIComponent(day)}`); if (!r.ok) await fail(r); return r.json()
+}
+export async function takeDown(id: string) {
+  const r = await request(`/board/${encodeURIComponent(id)}`, { method: 'DELETE' }); if (!r.ok) await fail(r)
+}
+/** One of the house's screens, as it said what it is (hub/screens.py, design/which-tv/). */
+export type ShownScreen = { id: string; room: string | null; room_name?: string | null; tv: boolean; by: 'screen' | 'person' | null; photos: boolean; play?: 'each' | 'days'; shows?: 'photos' | 'board' | 'art'; notes?: boolean; lines?: boolean; today?: boolean; facts?: boolean; jokes?: boolean; quotes?: boolean; art?: boolean }
+export async function getPhotosPage(): Promise<{ photos: import('./restTv').Photo[]; screens: ShownScreen[] }> {
+  const r = await request('/photos'); if (!r.ok) await fail(r); return r.json()
+}
+export async function sayScreen(body: { id: string; room: string | null; tv: boolean; by: 'screen' | 'person' }): Promise<ShownScreen> {
+  const r = await request('/screens/me', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) await fail(r); return r.json()
+}
+export async function showOnScreen(id: string, set: { on?: boolean; play?: 'each' | 'days'; shows?: 'photos' | 'board' | 'art'; notes?: boolean; lines?: boolean; today?: boolean; facts?: boolean; jokes?: boolean; quotes?: boolean; art?: boolean }): Promise<ShownScreen> {
+  const r = await request(`/photos/screens/${encodeURIComponent(id)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(set) }); if (!r.ok) await fail(r); return r.json()
+}
+/** One photo, already redrawn on the phone (photos.ts): its size and when it was taken travel beside it. */
+export async function sendPhoto(p: { blob: Blob; w: number; h: number; taken: number | null }): Promise<import('./restTv').Photo> {
+  const headers: Record<string, string> = { 'Content-Type': 'image/jpeg', 'X-Width': String(p.w), 'X-Height': String(p.h) }
+  if (p.taken) headers['X-Taken'] = String(Math.round(p.taken))
+  const r = await request('/photos', { method: 'POST', headers, body: p.blob }); if (!r.ok) await fail(r); return r.json()
+}
+export async function removePhoto(id: string) {
+  const r = await request(`/photos/${encodeURIComponent(id)}`, { method: 'DELETE' }); if (!r.ok) await fail(r)
+}
 export async function getMusic(room?: string | null): Promise<MusicCatalog> {
   const r = await request(`/music${room ? `?room=${encodeURIComponent(room)}` : ''}`); if (!r.ok) await fail(r); return r.json()
 }
@@ -819,6 +926,16 @@ export async function discardDraft(id: string) {
 export const explainRoom = (roomId: string, question: string) => post<{ question: string; answer: string }>(`/rooms/${encodeURIComponent(roomId)}/explain`, { question })
 export async function act(id: string, action: string, data?: Record<string, unknown>) {
   const r = await request(`/devices/${encodeURIComponent(id)}/${action}`, { method: 'POST', headers: json, body: data ? JSON.stringify(data) : undefined })
+  if (!r.ok) await fail(r)
+}
+/** A key pressed on a remote plugged into the hub, counted to learn which keys get used (brain/hub/boxes.py Pressed).
+    A count that does not arrive is not worth anybody's attention. */
+export function countPress(key: string, on: 'box' | 'house') {
+  request('/remote/pressed', { method: 'POST', headers: json, body: JSON.stringify({ key, on }) }).catch(() => {})
+}
+/** A remote's key for the streaming box on the TV (brain/hub/boxes.py KEYS). */
+export async function pressKey(id: string, key: string) {
+  const r = await request(`/devices/${encodeURIComponent(id)}/key`, { method: 'POST', headers: json, body: JSON.stringify({ key }) })
   if (!r.ok) await fail(r)
 }
 /* A color somebody matched against this room's own lamps, kept so it is one tap next time.
@@ -839,12 +956,15 @@ export async function setHomeIntent(state: string) {
 }
 export const imageUrl = (id: string) => `/devices/${encodeURIComponent(id)}/image?t=${Date.now()}`
 
+/** A doorbell pressed: the camera in the same unit, and when, in the hub's seconds. */
+export type Ring = { camera: string; at: number }
+
 let live: WebSocket | null = null
 /** Drop the live link so it reconnects through whichever door is right now (door.ts): home, or the relay. */
 export function kickStream() { live?.close() }
 
 /** Live updates from the brain. Reconnects with backoff; reports link state. */
-export function connect(on: { device: (d: Device) => void; home: (h: Home) => void; ambient: (a: Ambient) => void; status: (s: Status) => void; intent: (i: Intent) => void; drafts: (d: Routine[]) => void; presence: (p: Presence) => void; phones: () => void; share: () => void; signals: (t: TryBrief | null) => void; roofline?: (r: Roofline) => void; printers?: (p: Printers) => void; power?: (p: Power | null) => void; note?: (m: Message) => void; link: (up: boolean) => void }) {
+export function connect(on: { device: (d: Device) => void; home: (h: Home) => void; ambient: (a: Ambient) => void; status: (s: Status) => void; intent: (i: Intent) => void; drafts: (d: Routine[]) => void; presence: (p: Presence) => void; phones: () => void; share: () => void; rest?: () => void; signals: (t: TryBrief | null) => void; roofline?: (r: Roofline) => void; printers?: (p: Printers) => void; power?: (p: Power | null) => void; note?: (m: Message) => void; ring?: (r: Ring) => void; link: (up: boolean) => void }) {
   let delay = 1000, ws: WebSocket | null = null, closed = false
   const open = () => {
     ws = live = new WebSocket(wsUrl('/stream'), wsProtocols())   // the token rides as a subprotocol, never in the URL (door.ts)
@@ -860,9 +980,11 @@ export function connect(on: { device: (d: Device) => void; home: (h: Home) => vo
       else if (m.type === 'presence') on.presence(m.presence)
       else if (m.type === 'phones') on.phones()   // a nudge, not the roster: what this phone may see is /phones' answer to ask for
       else if (m.type === 'share') on.share()    // the same shape: what is shared, and who holds it, is /share's answer to give
+      else if (m.type === 'rest') on.rest?.()    // photos, the board, the paintings or what a screen shows: each screen asks for its own
       else if (m.type === 'signals') on.signals(m.trying ?? null)   // a try moved on, or a row was switched; the brief is for the band
       else if (m.type === 'roofline') on.roofline?.(m.roofline)   // its evenings, its look, the way round, a box gone dark
       else if (m.type === 'printers') on.printers?.(m.printers)   // the whole printer status: what each is doing, found, asking
+      else if (m.type === 'ring') on.ring?.(m.ring)   // somebody pressed a doorbell: its camera, and when (design/tv-doorbell/, A)
       else if (m.type === 'power') on.power?.(m.power)   // the sun, the battery and the grid: at once when the band changes, else every ten seconds
       else if (m.type === 'message' && m.class === 'house') on.note?.(m)   // a rule's note, for now; the band's classes come with docs/messages.md step 3
     }
@@ -905,9 +1027,10 @@ export const qrUrl = (text: string) => `/qr.svg?text=${encodeURIComponent(text)}
 
 /* The phones that belong to the house, once it has a code. A phone gets in by typing the code, or by asking and being
    allowed from a screen that is already in; the hub keeps a hash and the phone a cookie, so removing one is instant. */
-export type Phone = { id: string; name: string; kind: 'wall' | 'phone' | 'screen' | null; joined: number; expires: number | null; remote: boolean; last_seen: number | null; how: 'code' | 'wall' | 'setup'; me: boolean; moved?: boolean; in_app?: boolean; room?: string | null; push?: boolean }
+export type Phone = { id: string; name: string; kind: 'wall' | 'phone' | 'screen' | null; joined: number; expires: number | null; remote: boolean; last_seen: number | null; how: 'code' | 'wall' | 'setup' | 'plugged in'; me: boolean; moved?: boolean; in_app?: boolean; room?: string | null; push?: boolean }
 export type Ask = { id: string; name: string; kind: string | null; asked: number }
-export type Me = { locked: boolean; paired: boolean; home: string; phone: Phone | null; away?: boolean; lan?: string | null; address?: string | null }
+export type Me = { locked: boolean; paired: boolean; home: string; phone: Phone | null; away?: boolean; lan?: string | null; address?: string | null
+  plugged_in?: boolean }   // this is the screen plugged into the hub itself
 export async function getMe(): Promise<Me> { const r = await fetch(apiUrl('/phones/me'), { headers: withToken(new Headers()) }); if (!r.ok) await fail(r); return r.json() }
 /** Moving this phone to the house's own name (design/away/, C): a one-time code minted here, at home. */
 export const startMove = () => post<{ code: string; url: string; ttl: number }>('/phones/move')
@@ -919,7 +1042,23 @@ export const letOut = (id: string, remote: boolean) => post<Phone>(`/phones/${en
 export async function getPhones(): Promise<{ phones: Phone[]; asks: Ask[] }> { const r = await request('/phones'); if (!r.ok) await fail(r); return r.json() }
 export const askToJoin = (name: string, kind?: 'screen') => post<Ask>('/phones/ask', { name, kind })
 export async function claimJoin(id: string): Promise<{ state: 'waiting' | 'allowed' | 'gone'; phone?: Phone }> { const r = await fetch(`/phones/claim/${encodeURIComponent(id)}`); if (!r.ok) await fail(r); return r.json() }
+/** The screen plugged into the hub joins without the passcode (design/tv-join/, C). */
+export const joinPluggedIn = () => post<{ ok: boolean; phone: Phone }>('/phones/plugged-in')
 export const joinWithCode = (code: string, name: string, kind?: 'screen') => post<{ ok: boolean; phone: Phone }>('/phones/code', { code, name, kind })
+/** The household's answer: two speakers playing the same song in a room are one pair, or two (design/speaker-pair/, B). */
+/** The light behind the TV (design/tv-glow/, A): the strips in a room that could follow the picture, and telling one to. */
+export type GlowTarget = { host: string; port: number; key: string; run: number }
+export type GlowChoice = { strip: string; run: number; light: string; name: string; lights: number; reachable: boolean }
+export async function getGlow(room?: string | null): Promise<{ glow: Record<string, unknown>; choices: GlowChoice[]; target: GlowTarget | null }> {
+  const r = await request(`/glow${room ? `?room=${encodeURIComponent(room)}` : ''}`); if (!r.ok) await fail(r); return r.json()
+}
+export const stopFollowing = () => post<{ glow: Record<string, unknown> }>('/glow', { on: false })
+/** Where the TV is in the camera's view, and the way the strip runs when it is said (the TV finding itself, or a phone marking it). */
+export const glowCorners = (body: { corners: number[][]; start?: string; first?: string; bottom?: boolean }) => post<{ path: string[] }>('/glow/corners', body)
+export const glowChase = (stop = false) => post<{ ok: boolean }>('/glow/chase', stop ? { stop: true } : {})
+export const glowStill = () => `/glow/still?t=${Date.now()}`
+export const followTV = (strip: string, run: number) => post<{ glow: Record<string, unknown>; target: GlowTarget | null }>('/glow', { strip, run })
+export const pairSpeakers = (speakers: [string, string], pair: boolean) => post<{ pairs: unknown[] }>('/speakers/pair', { speakers, pair })
 export const placeScreen = (room: string) => post<{ room: string; phone: Phone | null }>('/phones/me/room', { room })
 export const allowPhone = (id: string, span: 'day' | 'weekend' | 'keep') => post<Phone>(`/phones/asks/${encodeURIComponent(id)}/allow`, { span })
 export async function denyPhone(id: string) { const r = await request(`/phones/asks/${encodeURIComponent(id)}`, { method: 'DELETE' }); if (!r.ok) await fail(r) }
@@ -998,7 +1137,12 @@ export type DevScreen = { id: string; name: string; host: string; ip: string; ve
   landed: boolean; current: boolean | null; seen: number | null; updating: boolean }
 export type Developer = { shown: boolean; channel: string; version: string; commit: string; landed: string | null; behind: number | null
   ssh: { on: boolean; user: string; host: string; ip: string; keys: DevKey[]; pending: boolean }
-  screens: DevScreen[]; requested: { channel: string | null } }
+  screens: DevScreen[]; requested: { channel: string | null }
+  restart?: DevRestart }
+/** For the Restart card (design/restart/, C). `up_since` is when the machine started; `last` is the last restart
+    anybody asked for, the hub itself included; `how_long` is each rung as this hub has measured it. */
+export type DevRestart = { up_since: number | null; last: { at: number; rung: Rung; source: string; who: string | null } | null
+  how_long: Record<Rung, string> }
 export type GithubKey = { line: string; type: string; fingerprint: string; name: string }
 export async function getDeveloper(): Promise<Developer | null> {
   const r = await request('/developer'); if (r.status === 404) return null; if (!r.ok) await fail(r); return r.json()

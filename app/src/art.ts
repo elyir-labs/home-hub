@@ -205,10 +205,10 @@ export type Art = {
 
 export type Kind =
   | 'floor-lamp' | 'table-lamp' | 'ceiling' | 'strip' | 'bulb' | 'pendant'
-  | 'camera' | 'doorbell' | 'thermostat' | 'speaker' | 'tv' | 'lock' | 'plug' | 'fan' | 'blind' | 'vacuum' | 'charger'
+  | 'camera' | 'doorbell' | 'thermostat' | 'speaker' | 'tv' | 'lock' | 'plug' | 'fan' | 'blind' | 'garage' | 'vacuum' | 'charger'
 export const LIGHT_KINDS: Kind[] = ['floor-lamp', 'table-lamp', 'ceiling', 'strip', 'bulb', 'pendant']
 export const KINDS: Kind[] = [...LIGHT_KINDS,
-  'camera', 'doorbell', 'thermostat', 'speaker', 'tv', 'lock', 'plug', 'fan', 'blind', 'vacuum', 'charger']
+  'camera', 'doorbell', 'thermostat', 'speaker', 'tv', 'lock', 'plug', 'fan', 'blind', 'garage', 'vacuum', 'charger']
 
 /* How much light is coming out, 0..1. Off is off: no pool, no cone, no glow, no
    exceptions. An "off" tile that still emits was a real bug on the first pass of
@@ -518,6 +518,30 @@ function thing(kind: Kind, s: ArtState, m: Materials): Art {
     }
   }
 
+  if (kind === 'garage') {
+    /* A sectional door in its opening. Shut is four panels down to the floor; open is the last of
+       them still showing under the lintel, over the dark of the garage and a little of its floor,
+       so that an open door does not read as a door that is missing. Nothing here emits. */
+    const up = Math.max(0, Math.min(1, s.position ?? 0)) * 86
+    const panels = [0, 1, 2, 3].flatMap(k => {
+      const y = 14 + k * 25 - up
+      if (y + 24 <= 14) return []
+      const top = Math.max(y + 1, 14), h = y + 24 - top
+      const insets = y + 6 >= 14 ? [22, 62, 102].map(x => rect(x, y + 6, 26, 13, 'none', { rx: 1.5, stroke: m.darkHi, 'stroke-width': 1.2, opacity: 0.3 })) : []
+      return [rect(14, top, 122, h, PLATE, { rx: 1.5, opacity: 0.92 }), ...insets]
+    })
+    return {
+      ...none,
+      marks: [
+        rect(14, 14, 122, 100, m.darkLo, { opacity: 0.6 }),
+        pathOf('M14 114L40 92h70l26 22z', m.matteLo, { opacity: 0.14 }),
+        ...panels,
+        pathOf('M6 116V10h138v106', 'none', { stroke: m.metalMid, 'stroke-width': 5, 'stroke-linejoin': 'round', opacity: 0.6 }),
+        rect(2, 116, 146, 4, PLATE, { rx: 1.5 }),
+      ],
+    }
+  }
+
   if (kind === 'charger') {
     /* A wall connector and its cable. Its strip of light is the only thing that emits, and only while the
        car charges -- in the panel's green, because charging the car is not a light being on. */
@@ -581,6 +605,7 @@ export function kindFor(capability: string, name: string): Kind | null {
     case 'switch': return 'plug'
     case 'fan': return 'fan'
     case 'cover': return 'blind'
+    case 'garage': return 'garage'   // a cover the caller knows is a garage door (garage.ts)
     case 'vacuum': return 'vacuum'
     case 'charger': return 'charger'
     case 'climate': return 'thermostat'

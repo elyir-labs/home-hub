@@ -169,6 +169,8 @@ export function roofSentence(d: Device, r: Roof): Said {
   const dark = darkOf(r)
   if (dark) return d.state === 'on' ? { text: `On, but the ${placeIn(dark)} is dark.`, wrong: true }
     : { text: `Off. The ${placeIn(dark)} would stay dark.`, wrong: true }
+  /* started early, the second sentence is the news: "Christmas started early, so that is how it looks." */
+  if (r.early) return { text: r.why, wrong: false }
   return { text: (r.why.match(/^.*?[.?!](?=\s|$)/)?.[0] ?? r.why), wrong: false }
 }
 
@@ -189,6 +191,29 @@ export function roofNext(r: Roof): Said {
 /* Dates decide which occasion is showing (brain/hub/roofline.py `occasion_on`). Easter moves, so the
    brain says its dates; these are the three that do not, for a hub from before it did. */
 const DATES: Record<string, string> = { christmas: 'Dec 1 – Jan 6', halloween: 'Oct 24 – Nov 1', july4: 'Jul 3 – 5' }
+/* The swatch row's order (design/roofline-early/): every color the roof can be asked for, by roofline.py's
+   names, the same words the command box takes. Drawn as the emitter color, never the panel's pastels. */
+export const SWATCHES = ['red', 'green', 'white', 'warm', 'gold', 'orange', 'pink', 'purple', 'lilac', 'blue', 'mint']
+export const swatchOf = (name: string) => `rgb(${(LED[name] ?? LED.warm).join(',')})`
+
+const andOf = (w: string[]) => { const s = w.length < 2 ? w[0] ?? '' : `${w.slice(0, -1).join(', ')} and ${w[w.length - 1]}`; return s.charAt(0).toUpperCase() + s.slice(1) }
+export type LookCard = { name: string; when: string; words: string; since: string | null
+  foot: 'offer' | 'started' | 'motion' | null; link: 'ours' | 'say' }
+/** The look card on the Roofline's pane, in the states design/roofline-early/OfferAHandB draws: the everyday
+ *  light offering the coming occasion; the chip just tapped (`started`, until the wall rests); an occasion,
+ *  started early or not; and colors kept by hand, which Back to ours undoes. */
+export function lookCard(r: Roof, started: boolean): LookCard {
+  const everyday = r.hand && !r.occasion ? andOf(r.colors ?? []) : 'Warm white'
+  const words = r.offer ? `${everyday} until ${r.offer.name} starts on ${r.offer.starts}.`
+    : r.words ?? (r.hand ? everyday : 'Warm white. No occasion, no colors.')
+  return {
+    name: r.occasion_name ?? 'Its everyday light', when: lookDates(r), words,
+    since: r.early && !started ? `Started early, on ${r.early.on}` : null,
+    foot: started ? 'started' : r.offer ? 'offer' : r.occasion ? 'motion' : null,
+    link: r.hand ? 'ours' : 'say',
+  }
+}
+
 export const lookDates = (r: Roof) => r.occasion_dates ?? (r.occasion ? DATES[r.occasion] ?? '' : '')
 
 /** Its evenings, as the card heads them: when, and how often, like a porch light. */

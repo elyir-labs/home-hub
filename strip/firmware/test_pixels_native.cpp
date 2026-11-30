@@ -312,6 +312,46 @@ static void the_largest_frame_fits_its_copy() {
     CHECK(px::two_wire(p, 256, wire) <= px::wire_most(PX_MOST), "two-wire at PX_MOST is larger than its copy");
 }
 
+// ---- the roof box's own light (board::BOX_LIGHT, pixels.h box_light) ----
+
+static void the_box_light_leaves_the_roofs_picture_alone() {
+    printf("the roof's picture goes out byte for byte, with nothing ahead of it\n");
+    px::Pixels p; p.set_count(30);
+    for (size_t i = 0; i < p.bytes_used(); i++) p.buf[i] = (uint8_t)(i * 29 + 7);
+    static uint8_t wire[256];
+    const size_t n = px::one_wire(p, 256, wire);
+    CHECK(n == p.bytes_used(), "the copy is %zu bytes, want %zu", n, p.bytes_used());
+    CHECK(memcmp(wire, p.buf, p.bytes_used()) == 0, "the roof's picture changed on its way out");
+}
+
+static void the_box_light_is_the_roofs_first_light_in_its_own_order() {
+    printf("the box shows the roof's first light, in its own green-red-blue, whatever the strip's order\n");
+    for (int o = 0; o < 6; o++) {
+        px::Pixels p; p.set_count(5);
+        CHECK(p.order.set(ORDERS[o]), "%s", ORDERS[o]);
+        p.solid(200, 100, 50);
+        uint8_t c[3];
+        px::box_light(p, 256, c);
+        CHECK(c[0] == 100 && c[1] == 200 && c[2] == 50,
+              "on a %s strip the box is %d,%d,%d, want grb 100,200,50", ORDERS[o], c[0], c[1], c[2]);
+    }
+}
+
+static void the_box_light_dims_with_the_roof_and_keeps_a_white() {
+    printf("the box dims with the roof, and a strip's white is folded into it, not lost\n");
+    px::Pixels p; p.set_count(4);
+    p.solid(200, 0, 0);
+    uint8_t c[3];
+    px::box_light(p, 128, c);
+    CHECK(c[1] == 100 && c[0] == 0, "red 200 at half should be 100 on the box, got r %d g %d", c[1], c[0]);
+    px::box_light(p, 0, c);
+    CHECK(!c[0] && !c[1] && !c[2], "a dark roof should leave the box dark");
+    p.order.white = true;
+    p.solid(0, 0, 0, 180);
+    px::box_light(p, 256, c);
+    CHECK(c[0] == 180 && c[1] == 180 && c[2] == 180, "a white-only roof should light the box white, got %d,%d,%d", c[0], c[1], c[2]);
+}
+
 int main() {
     printf("board %s, %d output%s, at most %d lights each\n", board::NAME, board::OUTPUTS,
            board::OUTPUTS == 1 ? "" : "s", PX_MOST);
@@ -331,6 +371,9 @@ int main() {
     two_wire_is_an_apa102_frame_an_sk9822_also_reads();
     two_wire_skips_a_white_it_cannot_carry();
     the_largest_frame_fits_its_copy();
+    the_box_light_leaves_the_roofs_picture_alone();
+    the_box_light_is_the_roofs_first_light_in_its_own_order();
+    the_box_light_dims_with_the_roof_and_keeps_a_white();
     printf(failures ? "\n%d failed\n" : "\nall good\n", failures);
     return failures ? 1 : 0;
 }

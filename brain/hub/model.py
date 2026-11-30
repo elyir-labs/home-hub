@@ -9,6 +9,8 @@ import re, time
 from dataclasses import dataclass, field, asdict
 from datetime import datetime
 
+from . import boxes, doorbell
+
 # Things we make answer to the maker's name, whatever older firmware still calls itself. A bridge
 # puck flashed before September announces its maker as the project's working name; the house should
 # not have to wait for a reflash to stop reading it.
@@ -248,7 +250,12 @@ class Home:
         # What the household said never to show on Home (design/home-keep/, B). The house's answer rather than
         # a screen's, because a plug that is noise on the wall is noise on every phone. Kept in settings.
         self.off_home: set[str] = set()
+        self.speaker_pairs: list[dict] = []    # {"speakers": [a, b], "pair": bool}: the household's answer (design/speaker-pair/, B)
+        self.stereo_ids: set[frozenset] = set()   # the pairs speakers announce, by network address (stereo.py)
+        self.stereo: dict[str, str] = {}          # speaker id -> its other half, from those
+        self._airplay: dict[str, str] = {}        # network address -> speaker id
         self.room_colors: dict[str, list] = {}   # kept per room, from settings, so a restore brings them back
+        self.bells: dict[str, str] = {}    # a doorbell's button entity -> the camera in the same unit (doorbell.py)
         self.lamps: dict[str, str] = {}    # camera id -> the light built into the same unit (Ring floodlight and spotlight cams)
         self.eyes: dict[str, str] = {}     # light/switch/fan id -> the motion sensor built into the same unit (a Brilliant switch, a Ring pathlight): docs/units.md
         self.part_of: dict[str, str] = {}   # a car charger's reading -> the charger it belongs to (the plug's id)
@@ -263,6 +270,10 @@ class Home:
         # timer's: device id -> {"strip": {...}}. Written by hub/strip.py.
         self.reports: dict[str, dict] = {}
         self.companions: dict[str, tuple[str, str]] = {}   # entity id -> (thermostat id, "comfort" | "air")
+        self.boxes: set[str] = set()       # media players that are a streaming box, with apps to open (hub/boxes.py)
+        self.box_remotes: dict[str, str] = {}   # a box that takes keys, and its remote
+        self.box_platform: dict[str, str] = {}
+        self.watched: boxes.Watched | None = None   # what each box last had on; the hub gives it settings
         self.told: dict[str, dict] = {}                    # thermostat id -> what its companions and room sensors say
         # LIGHTS FOLDED INTO ANOTHER LIGHT'S TILE: a roofline of several boxes is ONE light on the wall
         # (design/roofline/OneLight.dc.html). Hardware id of a box -> hardware id of the box whose light is
@@ -289,10 +300,15 @@ class Home:
         if eid in self.eyes: out["motion"] = self.eyes[eid]
         out.update(self.fixtures.get(eid, {}))
         out.update(self.reports.get(eid, {}))
+        if cap == "media": out.update(self._paired(eid))
         out.update(self.told.get(eid, {}))
         if extra.get("fan_until", 0) > time.time(): out["fan_mode"] = "on"
         if cap.split(".")[0] == "light" and eid in self.color_pinned: out["color_pinned"] = True
         if eid in self.off_home: out["off_home"] = True
+        # A HomePod comes through the same integration as an Apple TV, with no apps: it is a speaker, not a box.
+        if eid in self.boxes and (apps := boxes.apps_of(a)):
+            out.update(box=True, apps=apps, **(self.watched.attrs(eid) if self.watched else {}))
+            if eid in self.box_remotes: out["keys"] = True
         return out
 
     @staticmethod
@@ -323,10 +339,14 @@ class Home:
         others = {e.get("unique_id"): e["entity_id"] for e in entities
                   if e.get("platform") != "music_assistant" and e["entity_id"].startswith("media_player.") and e.get("unique_id")}
         ids = {e["entity_id"] for e in entities}
+        # An AirPlay speaker the driver layer also has (a HomePod through the Apple TV integration) is named by its
+        # network address there, "92:20:1C:13:8D:59", and by the engine as "ap" and the same address bare.
+        macs = {re.sub(r"[^0-9a-f]", "", uid.lower()): eid for uid, eid in others.items() if re.fullmatch(r"([0-9A-Fa-f]{2}[:-]?){5}[0-9A-Fa-f]{2}", uid)}
         out = {}
         for eid, e in mine.items():
             uid = str(e.get("unique_id") or "")
-            out[eid] = others.get(uid) or (uid if uid in ids and uid not in mine else eid)
+            air = re.fullmatch(r"ap([0-9a-f]{12})", uid.lower())
+            out[eid] = others.get(uid) or (uid if uid in ids and uid not in mine else None) or (air and macs.get(air.group(1))) or eid
         return out
 
     def build(self, areas, ha_devices, entities, states):
@@ -345,9 +365,17 @@ class Home:
         self.hardware = {d["id"]: {"name": d.get("name_by_user") or d.get("name") or "", "manufacturer": OUR_OLD_NAMES.get(d.get("manufacturer") or "", d.get("manufacturer") or ""), "model": d.get("model") or ""} for d in ha_devices}
         reg = {e["entity_id"]: e for e in entities}
         st = {s["entity_id"]: s for s in states}
+        self.boxes = {eid for eid, e in reg.items() if boxes.is_box(e)}
+        self.box_remotes = boxes.remotes_of(entities)
+        self.box_platform = {eid: reg[eid].get("platform") for eid in self.boxes}
         camera_devices = {e["device_id"] for e in entities if e["entity_id"].startswith("camera.") and e.get("device_id")}
         self.devices = {}
         self.twins = {e: own for e, own in self.engine_players(entities).items() if own != e}
+        self._airplay = {}
+        for e in entities:
+            m = e.get("platform") == "music_assistant" and re.fullmatch(r"ap([0-9a-f]{12})", str(e.get("unique_id") or "").lower())
+            if m: self._airplay[m.group(1)] = self.twins.get(e["entity_id"], e["entity_id"])
+        self.stereo = self._told()
         self._engine = {e: st[e] for e in self.engine_players(entities) if e in st}
         self._own = {own: st[own] for own in self.twins.values() if own in st}
         units = chargers(entities, st)
@@ -404,6 +432,8 @@ class Home:
             if d.capability == "light" and d.hw: lights.setdefault(d.hw, d.id)
         self.lamps = {d.id: lights[d.hw] for d in self.devices.values() if d.capability == "camera" and d.hw in lights}
         for cid, lid in self.lamps.items(): self.devices[cid].attrs["light"] = lid
+        # A doorbell's button, beside the camera in the same unit, so a ring can bring that picture up (doorbell.py).
+        self.bells = doorbell.buttons(entities, states, {d.hw: d.id for d in self.devices.values() if d.capability == "camera" and d.hw})
         # A switch with a motion sensor built in -- a Brilliant dimmer, a Ring pathlight, a motion switch --
         # is one thing on the wall, and its tile is where its motion belongs. The sensor stays a device of
         # its own as well, so rules and the room's line read it as they always did. docs/units.md.
@@ -505,6 +535,57 @@ class Home:
             d.attrs["together"] = [m for m in mates if m != d.id]
         else:
             self.together.pop(d.id, None)
+
+    def set_pair(self, a: str, b: str, pair: bool) -> list[Device]:
+        """Two speakers in one room are one pair, or two speakers: asked once, the first time they play the same song."""
+        da, db = self.devices.get(a), self.devices.get(b)
+        if not da or not db or a == b or da.capability != "media" or db.capability != "media": raise KeyError("No such speakers.")
+        if da.room_id != db.room_id: raise ValueError("Only two speakers in the same room can be a pair.")
+        # An answer replaces the one about the same two, and a new pair ends an older pair either was in. Every other
+        # answer stays: dropping them asked a room with three speakers on one song the same question without end.
+        stale = lambda p: set(p["speakers"]) == {a, b} or (pair and p["pair"] and {a, b} & set(p["speakers"]))
+        self.speaker_pairs = [p for p in self.speaker_pairs if not stale(p)] + [{"speakers": sorted((a, b)), "pair": pair}]
+        return self._repair(d for d in self.devices.values() if d.capability == "media" and d.room_id == da.room_id)
+
+    def _half(self, eid) -> str | None:
+        """A speaker's other half: the speakers' own word first, then the household's."""
+        if eid in self.stereo: return self.stereo[eid]
+        for p in self.speaker_pairs:
+            if p["pair"] and eid in p["speakers"]:
+                other = next(x for x in p["speakers"] if x != eid)
+                if other not in self.stereo: return other
+        return None
+
+    def _paired(self, eid) -> dict:
+        """What a speaker's card is told: its other half, and the speakers called apart from it or from that half."""
+        half = self._half(eid)
+        mine = {eid, half} - {None}
+        said = [x for p in self.speaker_pairs if not p["pair"] and mine & set(p["speakers"]) for x in p["speakers"] if x not in mine]
+        apart = [y for x in said for y in (x, self._half(x)) if y and y not in mine]
+        return {**({"pair": half} if half else {}), **({"apart": list(dict.fromkeys(apart))} if apart else {})}
+
+    def _repair(self, devices) -> list[Device]:
+        changed = []
+        for d in devices:
+            was, now = {k: d.attrs[k] for k in ("pair", "apart") if k in d.attrs}, self._paired(d.id)
+            if was == now: continue
+            d.attrs.pop("pair", None); d.attrs.pop("apart", None)
+            d.attrs.update(now)
+            changed.append(d)
+        return changed
+
+    def _told(self) -> dict[str, str]:
+        out = {}
+        for pair in self.stereo_ids:
+            a, b = (self._airplay.get(x) for x in sorted(pair))
+            if a and b and a != b: out[a], out[b] = b, a
+        return out
+
+    def set_stereo(self, pairs) -> list[Device]:
+        """The pairs the speakers announce (stereo.py). Returns the speakers whose card changed, for the panel."""
+        self.stereo_ids = set(pairs)
+        self.stereo = self._told()
+        return self._repair(d for _, d in sorted(self.devices.items()) if d.capability == "media")
 
     def apply_state(self, entity_id, new_state) -> Device | None:
         if entity_id in self._engine or entity_id in self.twins:

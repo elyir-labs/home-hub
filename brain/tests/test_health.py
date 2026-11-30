@@ -46,6 +46,12 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(len(notes), 8)
         self.assertFalse(any("more things are offline" in t for t in notes))
 
+    def test_a_garage_door_is_not_called_a_blind(self):
+        """It reaches the house as a cover like any shade, and it is a way in, not a shade."""
+        for cls, word in (("garage", "a garage door"), ("blind", "a blind"), (None, "a blind")):
+            d = Device("cover.x", "Left door", "hall", "cover", "unavailable", {"device_class": cls} if cls else {})
+            self.assertEqual(self.h.where(d), f"Hallway · {word}")
+
     def test_an_offline_thing_says_where_it_is_and_how_to_be_rid_of_it(self):
         self.hub.light.state = "unavailable"
         n = self.h.notes()[0]

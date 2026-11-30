@@ -370,6 +370,19 @@ namespace px
         return n;
     }
 
+    // THE BOX'S OWN LIGHT (board::BOX_LIGHT), on a wire of its own: the roof's first light, so the box
+    // glows what the run starts with, a setup question included. It is the devkit's WS2812, so it takes
+    // its own green-red-blue whatever order the strip wants, and a strip's white is folded into it
+    // rather than lost.
+    static inline void box_light(const Pixels &p, uint16_t scale, uint8_t out[3])
+    {
+        const uint8_t w = p.order.white ? p.buf[3] : 0;
+        const auto plus = [w](uint8_t c) { return (uint8_t)(c + w > 255 ? 255 : c + w); };
+        out[0] = dim(plus(p.buf[p.order.at[1]]), scale);
+        out[1] = dim(plus(p.buf[p.order.at[0]]), scale);
+        out[2] = dim(plus(p.buf[p.order.at[2]]), scale);
+    }
+
     // Two-wire, which is the APA102 frame and also the SK9822's, because the SK9822 differs in one
     // place and this covers both:
     //   four bytes of zeros                    the start of a frame

@@ -8,7 +8,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Device, Roofline } from '../src/api'
 import { previewRoofline } from '../src/controller'
-import { dotPitch, evenOf, lookDates, roofDots, roofDrawing, roofNext, roofSentence, type Pos } from '../src/roof'
+import { dotPitch, evenOf, lookCard, lookDates, roofDots, roofDrawing, roofNext, roofSentence, SWATCHES, swatchOf, type Pos } from '../src/roof'
+import { LED } from '../src/controller'
 
 type Roof = Extract<Roofline, { exists: true }>
 const roof = (kind: string) => previewRoofline(kind) as Roof
@@ -149,7 +150,7 @@ describe('the lights on it', () => {
     const a1 = dots[1]
     expect(a1).toHaveLength(55)
     expect(a1[0].c1).toBe('rgb(255,45,36)')
-    expect(a1[2].c1).toBe('rgb(20,216,96)')
+    expect(a1[2].c1).toBe('rgb(56,216,28)')
     expect(a1[0].motion).toBe('chase')
   })
 
@@ -172,5 +173,36 @@ describe('the lights on it', () => {
   it('every light dark while the roof is off', () => {
     const r = roof('christmas')
     expect(roofDots(roofDrawing(r), r, 6, false).flat().every(x => x.off)).toBe(true)
+  })
+})
+
+/* design/roofline-early/, decided 28 November 2026: A with B's colors and C's sentences. The look card's
+   states as OfferAHandB draws them; a change here is a change to the board first. */
+describe('the look card, set by hand', () => {
+  const r = (kind: string) => previewRoofline(kind) as Extract<Roofline, { exists: true }>
+  it('offers the coming occasion, with its everyday light, before it starts', () => {
+    expect(lookCard(r('offer'), false)).toEqual({ name: 'Its everyday light', when: '', words: 'Warm white until Christmas starts on Dec 1.',
+      since: null, foot: 'offer', link: 'say' })
+  })
+  it('keeps the chip a finger just tapped, as the undo, until the wall rests', () => {
+    expect(lookCard(r('started'), true)).toMatchObject({ name: 'Christmas', when: 'Now – Jan 6', since: null, foot: 'started' })
+  })
+  it('then says when it was started, with the way back, and its motion comes back', () => {
+    expect(lookCard(r('early'), false)).toEqual({ name: 'Christmas', when: 'until Jan 6', words: 'Red and green, chasing each other slowly',
+      since: 'Started early, on Nov 28', foot: 'motion', link: 'say' })
+    expect(roofSentence(light(), r('early')).text).toBe('On at dusk because it keeps evenings. Christmas started early, so that is how it looks.')
+  })
+  it('colors by hand read back in the command box’s words, and Back to ours undoes them', () => {
+    expect(lookCard(r('hand'), false)).toMatchObject({ words: 'Red, white and gold, chasing slowly', foot: 'motion', link: 'ours' })
+    expect(r('hand').colors).toEqual(['red', 'white', 'gold'])
+  })
+  it('an occasion by the dates is as it was', () => {
+    expect(lookCard(r('christmas'), false)).toEqual({ name: 'Christmas', when: 'Dec 1 – Jan 6', words: 'Red and green, chasing each other slowly',
+      since: null, foot: 'motion', link: 'say' })
+    expect(lookCard(r('none'), false)).toMatchObject({ words: 'Warm white. No occasion, no colors.', foot: null })
+  })
+  it('the swatch row is the roof’s own eleven, as the emitter colors', () => {
+    expect(SWATCHES).toEqual(['red', 'green', 'white', 'warm', 'gold', 'orange', 'pink', 'purple', 'lilac', 'blue', 'mint'])
+    for (const s of SWATCHES) expect(swatchOf(s)).toBe(`rgb(${LED[s].join(',')})`)
   })
 })
