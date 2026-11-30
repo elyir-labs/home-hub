@@ -32,12 +32,19 @@ DIM_EVERY = 0.7          # seconds per level: about five seconds each way
 WALKIN = ("nothing", "on", "on_off")
 
 
+def said(r: dict, otherwise: str) -> str:
+    """The bridge's reason, as a sentence somebody reads on a screen."""
+    why = str(r.get("why") or otherwise).strip().rstrip(".")
+    return why[:1].upper() + why[1:] + "."
+
+
 class WallSwitches:
     def __init__(self, hub, bridge):
         self.hub, self.bridge = hub, bridge
         self._listeners: list[tuple[str, asyncio.Future]] = []
         self._shows: dict[str, asyncio.Task] = {}
         self._one_at_a_time = asyncio.Lock()
+        self.adding: dict | None = None   # the switch being added and the part the house is on, for the screen that waits
 
     # ---- what the house keeps about each switch ----
     def _path(self):
@@ -73,14 +80,25 @@ class WallSwitches:
         rebuild = getattr(self.hub, "rebuild_soon", None)
         if rebuild: rebuild()
 
+    def main_of(self, addr: str) -> str:
+        """The switch with the light, asked from any switch that works it."""
+        a, row = addr.lower(), self.get(addr)
+        return row["partner"] if row.get("light") is False and row.get("partner") else a
+
+    def ends(self, main: str) -> list[str]:
+        """Every switch with no light of its own that works this one's light. A light can have several:
+        each is told the switch with the light, and that switch is told nothing."""
+        main = main.lower()
+        return sorted(a for a, r in self.all().items() if r.get("light") is False and r.get("partner") == main)
+
     async def switches(self, addr: str) -> list[dict]:
-        """Both switches of a pair for the light's own screen, the one with the light first: what each is
+        """Every switch of one light for the light's own screen, the one with the light first: what each is
         called and what its sensor last saw. Nothing for a light with one switch."""
-        me = self.get(addr)
-        partner = me.get("partner")
-        if not partner: return []
+        main = self.main_of(addr)
+        ends = self.ends(main)
+        if not ends: return []
         out = []
-        for a in sorted((addr.lower(), partner), key=lambda x: self.get(x).get("light") is False):
+        for a in [main, *ends]:
             row, dev = self.get(a), await self.device_of(a)
             eye = next((d for d in self.hub.home.devices.values()
                         if dev and d.hw == dev.hw and d.capability == "motion"), None)
@@ -120,44 +138,56 @@ class WallSwitches:
         return {"ok": False, "why": "The bridge is still busy with another switch. Try again in a minute."}
 
     # ---- joining, finished ----
+    def _at(self, part: str | None, addr: str | None = None) -> None:
+        """Which part of adding a switch the house is on (design/adding-wait/, B): join, setup, find."""
+        self.adding = {"at": part, "switch": addr, "since": time.time()} if part else None
+
     async def let_in(self, uuid: str, oob: str | None = None) -> dict:
-        r = await self.bridge.let_in(uuid, oob)
-        if r.get("state") != "done": return r
-        addr = str(r.get("unicast") or "").lower()
-        if not addr:
-            return {"state": "failed", "text": "The bridge didn't say where the switch joined. Try adding it again."}
-        return await self.finish(addr)
+        self._at("join")
+        try:
+            r = await self.bridge.let_in(uuid, oob)
+            if r.get("state") != "done": return {**r, "stopped": "join"}
+            addr = str(r.get("unicast") or "").lower()
+            if not addr:
+                return {"state": "failed", "stopped": "join",
+                        "text": "The bridge didn't say where the switch joined. Try adding it again."}
+            return await self.finish(addr)
+        finally: self._at(None)
 
     async def finish(self, addr: str) -> dict:
         """The bridge's half: the key to take commands with, its controls, and telling the house when it is
         pressed. Safe to run again on a switch that is already finished."""
         row = self.get(addr)
         if not row.get("devkey"):
-            return {"state": "failed", "switch": addr,
+            return {"state": "failed", "switch": addr, "stopped": "setup",
                     "text": "The house doesn't have this switch's key, so it can't finish it. Start the switch over "
                             "(pull its tab out and back in, then hold a finger on it until it blinks) and add it again."}
         if not self.can_setup():
             # A bridge from before setup could be finished cannot do it, and saying "added" over a switch
             # nobody can use is the thing this file exists to stop.
-            return {"state": "failed", "switch": addr, "retry": True,
+            return {"state": "failed", "switch": addr, "retry": True, "stopped": "setup",
                     "text": "The switch joined, but the bridge needs an update before it can finish setting it up. "
                             "It updates on its own; try again once it has."}
-        for left in range(LINK_TRIES, 0, -1):
-            r = await self._config(f"setup {addr} {row['devkey']}")
-            if r.get("ok") or r.get("step") != "link" or left == 1: break
-            log.info("wallswitch: the bridge had no link to finish %s; asking again", addr)
-            await asyncio.sleep(LINK_WAIT)
-        if not r.get("ok"):
-            log.warning("wallswitch: %s joined and was not finished (%s): %s", addr, r.get("step") or "no answer", r.get("why"))
-            return {"state": "failed", "switch": addr, "retry": True,
-                    "text": r.get("why") or "The switch didn't finish setting up."}
-        # 1 is passing messages on for the other switches, 0 is not, 2 is a switch that can't, -1 is no answer.
-        relays = {k: r[k] for k in ("relay", "relay_was") if k in r}
-        log.info("wallswitch: %s finished %s", addr, relays or "")
-        self.remember(addr, finished=time.time(), **relays)
-        dev = await self.appears(addr)
-        return {"state": "done", "switch": addr, "device_id": dev.id if dev else None,
-                "name": dev.name if dev else None, "setup": True}
+        self._at("setup", addr)
+        try:
+            for left in range(LINK_TRIES, 0, -1):
+                r = await self._config(f"setup {addr} {row['devkey']}")
+                if r.get("ok") or r.get("step") != "link" or left == 1: break
+                log.info("wallswitch: the bridge had no link to finish %s; asking again", addr)
+                await asyncio.sleep(LINK_WAIT)
+            if not r.get("ok"):
+                log.warning("wallswitch: %s joined and was not finished (%s): %s", addr, r.get("step") or "no answer", r.get("why"))
+                return {"state": "failed", "switch": addr, "retry": True, "stopped": "setup",
+                        "text": said(r, "The switch didn't finish setting up")}
+            # 1 is passing messages on for the other switches, 0 is not, 2 is a switch that can't, -1 is no answer.
+            relays = {k: r[k] for k in ("relay", "relay_was", "absent") if k in r}
+            log.info("wallswitch: %s finished %s", addr, relays or "")
+            self.remember(addr, finished=time.time(), **relays)
+            self._at("find", addr)
+            dev = await self.appears(addr)
+            return {"state": "done", "switch": addr, "device_id": dev.id if dev else None,
+                    "name": dev.name if dev else None, "setup": True}
+        finally: self._at(None)
 
     async def device_of(self, addr: str):
         net = self.net()
@@ -225,7 +255,7 @@ class WallSwitches:
         if found is None or self.get(addr).get("dims") != bool(yes):
             r = await self._config(f"dims {addr} {'yes' if yes else 'no'}")
             if not r.get("ok"):
-                return {"state": "failed", "text": r.get("why") or "The switch didn't take that."}
+                return {"state": "failed", "text": said(r, "The switch didn't take that")}
             self.remember(addr, dims=bool(yes))
             restart = bool(r.get("restart", True))
         if not alone:
@@ -238,12 +268,15 @@ class WallSwitches:
     async def _same_on_partner(self, addr: str, yes: bool) -> bool | None:
         """True when the partner was changed and needs restarting, False when it had nothing to change, None when
         it refused. A partner never told either way is still as a reset left it: on and off."""
-        partner = self.get(addr).get("partner")
-        if not partner or bool(self.get(partner).get("dims")) == yes: return False
-        r = await self._config(f"dims {partner} {'yes' if yes else 'no'}")
-        if not r.get("ok"): return None
-        self.remember(partner, dims=yes)
-        return bool(r.get("restart", True))
+        main = self.main_of(addr)
+        restart = False
+        for other in [a for a in (main, *self.ends(main)) if a != addr.lower()]:
+            if bool(self.get(other).get("dims")) == yes: continue
+            r = await self._config(f"dims {other} {'yes' if yes else 'no'}")
+            if not r.get("ok"): return None
+            self.remember(other, dims=yes)
+            restart = restart or bool(r.get("restart", True))
+        return restart
 
     # ---- the other switch for the same light ----
     def heard(self, net: str, addr: str, leaf: str, retained: bool) -> None:
@@ -275,9 +308,16 @@ class WallSwitches:
         a, b = addr.lower(), other.lower()
         if a == b: raise ValueError("A switch can't be paired with itself.")
         companion, main = (a, b) if self.get(a).get("light") is False else (b, a)
+        # A third switch for the same light is added by pressing "the other one", and the one pressed may
+        # be a switch that has no light either. It is told the switch that does, like the one before it.
+        if self.get(main).get("light") is False and self.get(main).get("partner"):
+            main = self.get(main)["partner"]
+        elif self.get(companion).get("partner") and self.get(main).get("light") is False:
+            companion, main = main, self.get(companion)["partner"]
+        if companion == main: raise ValueError("Those two already work the same light.")
         r = await self._config(f"pair {companion} {main}")
         if not r.get("ok"):
-            return {"state": "failed", "text": r.get("why") or "The two switches weren't paired."}
+            return {"state": "failed", "text": said(r, "The two switches weren't paired")}
         self.remember(companion, partner=main, light=False)
         self.remember(main, partner=companion)
         restart = await self._same_on_partner(main, bool(self.get(main).get("dims")))
@@ -287,15 +327,20 @@ class WallSwitches:
         return {"state": "done", "companion": companion, "main": main, "restart": restart}
 
     async def unpair(self, addr: str) -> dict:
-        me = self.get(addr)
-        partner = me.get("partner")
-        if not partner: return {"state": "done"}
-        companion = addr.lower() if me.get("light") is False else partner
-        r = await self._config(f"unpair {companion}")
-        if not r.get("ok"):
-            return {"state": "failed", "text": r.get("why") or "The two switches weren't separated."}
-        self.remember(addr, partner=None)
-        self.remember(partner, partner=None)
+        """Asked of a switch with no light, it alone lets go. Asked of the switch with the light, every
+        switch that worked it does."""
+        a, me = addr.lower(), self.get(addr)
+        main = self.main_of(a)
+        going = [a] if me.get("light") is False and me.get("partner") else self.ends(main)
+        if not going and not me.get("partner"): return {"state": "done"}
+        for companion in going:
+            r = await self._config(f"unpair {companion}")
+            if not r.get("ok"):
+                self.fold()
+                return {"state": "failed", "text": said(r, "The two switches weren't separated")}
+            self.remember(companion, partner=None)
+        left = self.ends(main)
+        self.remember(main, partner=left[-1] if left else None)
         self.fold()
         return {"state": "done"}
 

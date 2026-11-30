@@ -3,7 +3,7 @@
 import { describe, expect, it, beforeEach } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import type { Device } from '../src/api'
-import { SHOUTS_FOR, asThing, caughtFrom, doors, kindOf, stripSheetOpen, stripWaiting, waitingBand } from '../src/adding'
+import { SHOUTS_FOR, SLOW_LINE, SWITCH_AT, SWITCH_STAGES, asThing, caughtFrom, doors, kindOf, stagesOf, stripSheetOpen, stripWaiting, waitingBand } from '../src/adding'
 import { store } from '../src/store'
 
 /* The vocabulary of adding, pinned. Five screens used to say the same thing five ways -- six words
@@ -390,5 +390,27 @@ describe('what arrived', () => {
 
   it('is nothing to place when nothing has turned up yet', () => {
     expect(caughtFrom([], 'Kitchen lights')).toEqual({ many: true, from: 'Kitchen lights' })
+  })
+})
+
+/* The waiting screen, as design/adding-wait/StepsB.dc.html draws it (B, picked 30 November 2026). Reported
+   from a real house: the screen sat on a bar stopped at half way for minutes, and a switch that had joined
+   was said not to have been added. This fails on purpose if the parts or their words drift. */
+describe('waiting while a switch is added', () => {
+  it('names four parts, in the order the house does them', () => {
+    expect(SWITCH_STAGES).toEqual(['Found your switch', 'It joined the house', 'Setting it up to work its light', 'Finding its light'])
+    expect([SWITCH_AT.join, SWITCH_AT.setup, SWITCH_AT.find]).toEqual([1, 2, 3])
+  })
+  it('keeps what is done ticked, and has one part being worked on', () => {
+    expect(stagesOf(SWITCH_STAGES, 2).map(s => s.state)).toEqual(['done', 'done', 'live', 'waiting'])
+    expect(stagesOf(SWITCH_STAGES, 2).some(s => s.sub)).toBe(false)
+  })
+  it('says so on the part that runs long, and nowhere else', () => {
+    expect(stagesOf(SWITCH_STAGES, 2, { slow: true }).map(s => s.sub)).toEqual([undefined, undefined, SLOW_LINE, undefined])
+  })
+  it('shows where it stopped and why, with the parts before it still done', () => {
+    const s = stagesOf(SWITCH_STAGES, 2, { stopped: 'The switch stopped answering.' })
+    expect(s.map(x => x.state)).toEqual(['done', 'done', 'stopped', 'waiting'])
+    expect(s[2].sub).toBe('The switch stopped answering.')
   })
 })

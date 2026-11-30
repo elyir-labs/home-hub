@@ -8,7 +8,8 @@ import { addSwitch, startPair, getPair, stopPair, qrUrl } from '../api'
 import { codeReader, phoneOpens, readPicture, type Reader } from '../scan'
 import { store } from '../store'
 import Icon from '../Icon.vue'
-import { asThing, everyDevice, whatArrived, type Act, type Caught, type Working } from '../adding'
+import { asThing, everyDevice, whatArrived, type Act, type Caught, type Stopped, type Working } from '../adding'
+import { switchStopped, switchWaiting } from '../addingSwitch'
 
 /*
  * READ ITS CODE. Beat two for anything whose proof is printed on it.
@@ -32,7 +33,7 @@ import { asThing, everyDevice, whatArrived, type Act, type Caught, type Working 
  * design/adding/Proving.dc.html, and design/puck/Scan.dc.html before it.
  */
 const props = defineProps<{ on?: string | null }>()
-const emit = defineEmits<{ working: [Working], caught: [Caught], wrong: [string, boolean?, string?], acts: [Act[]], proof: [string, string?] }>()
+const emit = defineEmits<{ working: [Working], caught: [Caught], wrong: [string, boolean?, Stopped?], acts: [Act[]], proof: [string, string?] }>()
 const matter = props.on === 'matter'
 
 /* ---- the Matter half: a code short enough to be read out and typed ---- */
@@ -107,10 +108,10 @@ function hunt() {
 }
 async function letIn(code: string) {
   stop()
-  emit('working', { text: 'Adding it…', how_long: 'Around half a minute. You can put your phone down.' })
+  emit('working', switchWaiting())
   try {
     const r = await addSwitch(code)
-    if (r.state === 'failed') return emit('wrong', r.text ?? 'That code was not one this house could use.', true, r.switch)
+    if (r.state === 'failed') return emit('wrong', r.text ?? 'That code was not one this house could use.', true, switchStopped(r))
     emit('caught', { device_id: r.device_id, name: r.name, switch: r.setup ? r.switch : undefined, what: asThing(r.text) || 'a light that dims, and a motion sensor' })
   } catch (e: any) { emit('wrong', e.message, true) }
 }

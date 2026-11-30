@@ -84,6 +84,8 @@ class Setting(unittest.TestCase):
         self.hub.home.devices[dev.id] = dev
         return dev
 
+    def sent(self): return [m for _, m in self.hub.ha.published if str(m).split(" ")[0] in ("dims", "pair", "unpair")]
+
     def asked(self, verb): return sum(1 for _, m in self.hub.ha.published if str(m).split(" ")[0] == verb)
 
     def joins(self, addr="0020"):
@@ -146,6 +148,26 @@ class JoiningIsNotTheEnd(Setting):
         self.hub.ha.answers["setup"] = ("configured", {"op": "setup", "addr": "0020", "ok": True})
         self.assertEqual(run(self.ws.finish("0020"))["state"], "done")
         self.assertEqual(self.asked("add"), 1)
+
+    def test_the_house_says_which_part_it_is_on_and_where_it_stopped(self):
+        # design/adding-wait/, B: the waiting screen ticks off what is done, and a failure shows which part.
+        seen = []
+        self.joins(); self.a_light()
+        def answer(_cmd):
+            seen.append(dict(self.ws.adding))
+            return ("configured", {"op": "setup", "addr": "0020", "ok": True})
+        self.hub.ha.answers["setup"] = answer
+        self.assertIsNone(self.ws.adding)
+        self.assertEqual(run(self.ws.let_in("aa" * 16))["state"], "done")
+        self.assertEqual((seen[0]["at"], seen[0]["switch"]), ("setup", "0020"))
+        self.assertIsNone(self.ws.adding)
+        self.hub.ha.answers["setup"] = ("configured", {"op": "setup", "addr": "0020", "ok": False, "step": "read",
+                                                       "why": "the switch did not say how it is set up"})
+        out = run(self.ws.finish("0020"))
+        self.assertEqual((out["stopped"], out["text"]), ("setup", "The switch did not say how it is set up."))
+        self.hub.ha.answers["add"] = ("claimed", {"ok": False, "why": "it stopped answering"})
+        self.assertEqual(run(self.ws.let_in("bb" * 16))["stopped"], "join")
+        self.assertIsNone(self.ws.adding)
 
     def test_an_answer_about_another_switch_is_not_this_ones(self):
         self.joins()
@@ -211,6 +233,38 @@ class TheOtherSwitch(Setting):
         named = run(self.ws.name("0021", "  Top of   the stairs "))
         self.assertEqual(named["switches"][1]["name"], "Top of the stairs")
         self.assertEqual(run(self.ws.switches("0020"))[1]["name"], "Top of the stairs")
+
+    def three(self):
+        """A light worked from three places: 0020 has it, 0021 and 0022 do not."""
+        self.hub.ha.answers["pair"] = lambda cmd: ("configured", {"op": "pair", "addr": cmd.split()[1], "ok": True})
+        self.hub.ha.answers["unpair"] = lambda cmd: ("configured", {"op": "unpair", "addr": cmd.split()[1], "ok": True})
+        self.ws.remember("0020", light=True)
+        self.ws.remember("0021", light=False)
+        self.ws.remember("0022", light=False)
+        self.assertEqual(run(self.ws.pair("0021", "0020"))["state"], "done")
+
+    def test_a_third_switch_is_told_the_one_with_the_light_whichever_was_pressed(self):
+        # Reported from a real house, 30 November: two switches worked one light and the third had nowhere to go.
+        self.three()
+        out = run(self.ws.pair("0022", "0021"))          # the one pressed has no light either
+        self.assertEqual((out["state"], out["companion"], out["main"]), ("done", "0022", "0020"))
+        self.assertEqual(self.sent()[-1], "pair 0022 0020")
+        self.assertEqual(self.ws.ends("0020"), ["0021", "0022"])
+        for a in ("0020", "0021", "0022"): self.a_light(a)
+        self.assertEqual([s["switch"] for s in run(self.ws.switches("0022"))], ["0020", "0021", "0022"])
+
+    def test_one_far_switch_lets_go_and_the_other_keeps_working_the_light(self):
+        self.three(); run(self.ws.pair("0022", "0020"))
+        self.assertEqual(run(self.ws.unpair("0022"))["state"], "done")
+        self.assertEqual(self.sent()[-1], "unpair 0022")
+        self.assertEqual(self.ws.ends("0020"), ["0021"])
+        self.assertEqual(self.ws.get("0020")["partner"], "0021")
+
+    def test_the_switch_with_the_light_alone_again_lets_every_other_go(self):
+        self.three(); run(self.ws.pair("0022", "0020"))
+        self.assertEqual(run(self.ws.unpair("0020"))["state"], "done")
+        self.assertEqual(self.ws.ends("0020"), [])
+        self.assertIsNone(self.ws.get("0020").get("partner"))
 
     def test_a_light_with_one_switch_lists_none(self):
         self.a_light("0020"); self.ws.remember("0020", light=True)
@@ -300,7 +354,6 @@ class DimmingIsAChoice(Setting):
         self.hub.ha.answers["dims"] = lambda cmd: ("configured", {"op": "dims", "addr": cmd.split()[1], "ok": True, "restart": True})
         self.hub.ha.answers["pair"] = lambda cmd: ("configured", {"op": "pair", "addr": cmd.split()[1], "ok": True})
 
-    def sent(self): return [m for _, m in self.hub.ha.published if m.split()[0] in ("dims", "pair")]
 
     def test_the_other_end_of_a_pair_is_set_the_same_or_its_slider_does_nothing(self):
         self.echo_dims()
