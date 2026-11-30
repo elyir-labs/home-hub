@@ -65,6 +65,32 @@ test('a switch that joins is set up on its light, then named after its room', as
   ])
 })
 
+test('a switch that joined and was not finished is finished by Try again, not looked for again', async ({ page }) => {
+  // Reported from a real house, four times running: the switch joined, finishing it failed, and Try again
+  // went looking for a blinking switch that had stopped blinking the moment it joined.
+  const asked: string[] = []
+  page.on('request', r => { if (r.method() === 'POST' || r.url().includes('/bridge/nearby')) asked.push(new URL(r.url()).pathname) })
+  await page.route('**/bridge', route => route.fulfill({ json: { state: 'none', bridges: 1, waiting: 1 } }))
+  await page.route('**/bridge/switches', async route => {
+    const joined = await (await route.fetch()).json()
+    await route.fulfill({ json: { state: 'failed', switch: joined.switch, retry: true, text: 'The bridge could not reach the wall switches.' } })
+  })
+  await page.goto('/?sheet=add')
+  await page.getByRole('button', { name: /A switch on the wall/ }).click()
+  await page.getByRole('button', { name: 'That’s the one' }).click()
+
+  await expect(page.getByText('It wasn’t added.')).toBeVisible()
+  await expect(page.getByText('The bridge could not reach the wall switches.')).toBeVisible()
+  const before = asked.length
+  await page.getByRole('button', { name: 'Try again' }).click()
+
+  await expect(page.getByText('Did a light come on?')).toBeVisible()
+  const after = asked.slice(before)
+  expect(after[0]).toMatch(/^\/bridge\/switches\/[0-9a-f]{4}\/finish$/)
+  expect(after).not.toContain('/bridge/nearby')
+  expect(after).not.toContain('/bridge/switches')
+})
+
 test('a bulb that stays bright and then goes off is on and off only, and nobody is sent to the tab midway', async ({ page }) => {
   await page.route('**/bridge', route => route.fulfill({ json: { state: 'none', bridges: 1, waiting: 1 } }))
   await page.goto('/?sheet=add')

@@ -4,7 +4,7 @@
 -->
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { getSuggestions, moveDevice, renameDevice, type Device } from './api'
+import { finishSwitch, getSuggestions, moveDevice, renameDevice, type Device } from './api'
 import { store, cap, notify, refreshFound, loadHealth, keepLooking, foundCount, deviceById } from './store'
 import { doors, FITS, stripWaiting, unitKind, type Act, type Caught, type Door, type Proof, type Working } from './adding'
 import { partWord, unitsOf, type UnitRow } from './units'
@@ -51,7 +51,7 @@ const proof = ref<Proof | null>(null)
 const hint = ref<string | null>(null)      // a flow id or a code mode the piece is opened on
 const work = ref<Working | null>(null)
 const got = ref<Caught | null>(null)
-const wrong = ref<{ text: string; retry: boolean } | null>(null)
+const wrong = ref<{ text: string; retry: boolean; joined?: string } | null>(null)
 const attempt = ref(0)                     // bumping this remounts the piece, which is what Try again means
 /* What the piece wants offering besides leaving. It says what it needs; this screen says it in the
    house's words, in the house's order, with "Not now" after it. */
@@ -104,7 +104,7 @@ function caught(c: Caught) {
   refreshFound(); loadHealth()
   if (several.value.length) guess()
 }
-const failed = (text: string, retry = true) => { acts.value = []; wrong.value = { text, retry }; beat.value = 'wrong' }
+const failed = (text: string, retry = true, joined?: string) => { acts.value = []; wrong.value = { text, retry, joined }; beat.value = 'wrong' }
 
 /* ---- leaving, which is the same word and the same place on every screen ---- */
 function notNow() {
@@ -113,7 +113,18 @@ function notNow() {
   beat.value = 'choose'
   refreshFound()
 }
-function again() { attempt.value++; clear(); beat.value = 'prove' }
+/* A switch that joined and was not finished has stopped blinking and answers no search, so looking for
+   it again finds nothing. Try again picks up that same switch where it stopped. */
+async function again() {
+  const joined = wrong.value?.joined
+  if (!joined) { attempt.value++; clear(); beat.value = 'prove'; return }
+  working({ text: 'Finishing it…', how_long: 'Around a minute. You can put your phone down.' })
+  try {
+    const r = await finishSwitch(joined)
+    if (r.state === 'failed') return failed(r.text ?? 'The switch didn’t finish setting up.', true, joined)
+    caught({ device_id: r.device_id, name: r.name, switch: joined })
+  } catch (e: any) { failed(e.message, true, joined) }
+}
 
 /* ---- beat four ---- */
 const rooms = computed(() => store.rooms.filter(r => r.id !== 'unassigned'))

@@ -84,6 +84,8 @@ class Setting(unittest.TestCase):
         self.hub.home.devices[dev.id] = dev
         return dev
 
+    def asked(self, verb): return sum(1 for _, m in self.hub.ha.published if str(m).split(" ")[0] == verb)
+
     def joins(self, addr="0020"):
         self.hub.ha.answers["add"] = ("claimed", {"ok": True, "unicast": addr, "elements": 1, "devkey": "cd" * 16})
 
@@ -96,6 +98,13 @@ class JoiningIsNotTheEnd(Setting):
         self.assertEqual(out["state"], "done")
         self.assertEqual(out["device_id"], "light.switch_0020")
         self.assertEqual(self.hub.ha.published[-1], ("mesh/bridge/c8ebba/config", f"setup 0020 {'cd' * 16}"))
+
+    def test_whether_a_switch_passes_messages_on_is_kept_with_it(self):
+        self.joins(); self.a_light()
+        self.hub.ha.answers["setup"] = ("configured", {"op": "setup", "addr": "0020", "ok": True, "relay": 1, "relay_was": 0})
+        out = run(self.ws.let_in("aa" * 16))
+        self.assertEqual(out["state"], "done")
+        self.assertEqual((self.ws.get("0020")["relay"], self.ws.get("0020")["relay_was"]), (1, 0))
 
     def test_its_own_key_is_kept_and_never_handed_to_the_screen(self):
         self.joins()
@@ -111,7 +120,32 @@ class JoiningIsNotTheEnd(Setting):
         out = run(self.ws.let_in("aa" * 16))
         self.assertEqual(out["state"], "failed")
         self.assertIn("needs an update", out["text"])
+        self.assertEqual((out["switch"], out["retry"]), ("0020", True))
         self.assertEqual(self.ws.get("0020")["devkey"], "cd" * 16)
+
+    def test_a_bridge_whose_link_was_not_back_yet_is_asked_again(self):
+        # Seen in a real house, four times running: the bridge drops its link to let a switch in, was asked
+        # to finish it before the link was back, and the person was told it had failed.
+        self.joins(); self.a_light()
+        late = {"op": "setup", "addr": "0020", "ok": False, "step": "link", "why": "the bridge could not reach the wall switches"}
+        self.hub.ha.answers["setup"] = [("configured", late), ("configured", {"op": "setup", "addr": "0020", "ok": True})]
+        waited, ws_mod.LINK_WAIT = ws_mod.LINK_WAIT, 0.01
+        try: out = run(self.ws.let_in("aa" * 16))
+        finally: ws_mod.LINK_WAIT = waited
+        self.assertEqual(out["state"], "done")
+        self.assertEqual(self.asked("setup"), 2)
+
+    def test_a_switch_that_joined_and_was_not_finished_is_named_so_it_can_be_finished(self):
+        self.joins()
+        refused = {"op": "setup", "addr": "0020", "ok": False, "step": "key", "why": "the switch stopped answering"}
+        self.hub.ha.answers["setup"] = ("configured", refused)
+        out = run(self.ws.let_in("aa" * 16))
+        self.assertEqual((out["state"], out["switch"], out["retry"]), ("failed", "0020", True))
+        self.assertEqual(self.asked("setup"), 1)   # only a missing link is asked again
+        self.a_light()
+        self.hub.ha.answers["setup"] = ("configured", {"op": "setup", "addr": "0020", "ok": True})
+        self.assertEqual(run(self.ws.finish("0020"))["state"], "done")
+        self.assertEqual(self.asked("add"), 1)
 
     def test_an_answer_about_another_switch_is_not_this_ones(self):
         self.joins()

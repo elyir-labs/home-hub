@@ -20,7 +20,10 @@ import asyncio, json, logging, os, time
 log = logging.getLogger("hub.wallswitch")
 
 BUSY_TRIES, BUSY_WAIT = 12, 5
-CONFIG_WAIT = 200         # a `setup` is seven acknowledged exchanges and ten reads, each retried, over a link that may be weak
+CONFIG_WAIT = 300         # a `setup` waits for the bridge's link, then nine acknowledged exchanges and ten reads, each retried
+# A bridge that has just let a switch in has dropped its link to do it, and answers "link" when the link
+# is not back in time. That says nothing about the switch, so the house asks again before telling anybody.
+LINK_TRIES, LINK_WAIT = 3, 10
 APPEAR_WAIT = 25          # from finished to a light the panel can name
 LISTEN_WAIT = 30          # how long somebody gets to walk to the other switch
 LEAVE_AFTER = 600         # On, then off: off after ten minutes with nobody in the room
@@ -123,12 +126,6 @@ class WallSwitches:
         addr = str(r.get("unicast") or "").lower()
         if not addr:
             return {"state": "failed", "text": "The bridge didn't say where the switch joined. Try adding it again."}
-        if not self.can_setup():
-            # A bridge from before setup could be finished cannot do it, and saying "added" over a switch
-            # nobody can use is the thing this file exists to stop.
-            return {"state": "failed", "switch": addr,
-                    "text": "The switch joined, but the bridge needs an update before it can finish setting it up. "
-                            "It updates on its own; try again once it has."}
         return await self.finish(addr)
 
     async def finish(self, addr: str) -> dict:
@@ -139,11 +136,25 @@ class WallSwitches:
             return {"state": "failed", "switch": addr,
                     "text": "The house doesn't have this switch's key, so it can't finish it. Start the switch over "
                             "(pull its tab out and back in, then hold a finger on it until it blinks) and add it again."}
-        r = await self._config(f"setup {addr} {row['devkey']}")
+        if not self.can_setup():
+            # A bridge from before setup could be finished cannot do it, and saying "added" over a switch
+            # nobody can use is the thing this file exists to stop.
+            return {"state": "failed", "switch": addr, "retry": True,
+                    "text": "The switch joined, but the bridge needs an update before it can finish setting it up. "
+                            "It updates on its own; try again once it has."}
+        for left in range(LINK_TRIES, 0, -1):
+            r = await self._config(f"setup {addr} {row['devkey']}")
+            if r.get("ok") or r.get("step") != "link" or left == 1: break
+            log.info("wallswitch: the bridge had no link to finish %s; asking again", addr)
+            await asyncio.sleep(LINK_WAIT)
         if not r.get("ok"):
+            log.warning("wallswitch: %s joined and was not finished (%s): %s", addr, r.get("step") or "no answer", r.get("why"))
             return {"state": "failed", "switch": addr, "retry": True,
                     "text": r.get("why") or "The switch didn't finish setting up."}
-        self.remember(addr, finished=time.time())
+        # 1 is passing messages on for the other switches, 0 is not, 2 is a switch that can't, -1 is no answer.
+        relays = {k: r[k] for k in ("relay", "relay_was") if k in r}
+        log.info("wallswitch: %s finished %s", addr, relays or "")
+        self.remember(addr, finished=time.time(), **relays)
         dev = await self.appears(addr)
         return {"state": "done", "switch": addr, "device_id": dev.id if dev else None,
                 "name": dev.name if dev else None, "setup": True}
