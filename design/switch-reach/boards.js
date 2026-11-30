@@ -127,7 +127,7 @@ const KEY = `<ul class="sr-key">
   <li>${glyph(2)}<span><b>Two switches pass it on</b></span><span>3</span></li></ul>`
 const HOW = '<p class="sr-how">Switches pass messages along to each other, so one far from the bridge still reaches the hub. The nearer the middle, the fewer hands a message goes through.</p>'
 const garage = (cls = '') => `<div class="sr-card bad ${cls}"><h3>Garage · Ceiling isn’t reaching the hub</h3>
-  <p>No answer since Tuesday, 6:10 pm. It still works on the wall.</p>
+  <p>No answer since Tuesday.</p>
   <p>It may have no power, or be too far from the other switches for them to pass its messages on. If its light works from the wall, a bridge nearer the garage would bring it in.</p></div>`
 
 const BOARDS = {
@@ -163,9 +163,9 @@ const BOARDS = {
       <p class="sr-say"><i></i>8 of 9 switches are reaching the hub.</p>
       <div class="sr-card"><h3>Front door · Porch</h3>
         <p>It gets through, but not every time.</p>
-        <dl><dt>Last answered</dt><dd>4 minutes ago, on the third try</dd>
+        <dl><dt>Last answered</dt><dd>just now, on the third try</dd>
           <dt>Reaches the hub</dt><dd>through two other switches</dd></dl>
-        <p>It is at the edge of reach. Moving the bridge one room nearer the front door would steady it.</p></div>
+        <p>It is at the edge of reach. A bridge nearer the front door would steady it.</p></div>
       ${KEY}
       <div class="sr-foot"><button class="button small">Check this one</button><button class="button small ghost">Back to all</button></div></div></div>`, true)
   },
