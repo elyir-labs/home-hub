@@ -31,11 +31,14 @@ export const ARM_FOR = 3000
 const ASKS: Record<string, { action: string; armed: string }> = {
   lock: { action: 'unlock', armed: 'Tap again to unlock' },     // a door opens on the second tap, never the first
   alarm: { action: 'on', armed: 'Tap again to sound' },
+  garage: { action: 'open', armed: 'Tap again to open' },      // a bigger way in than a lock (garage.ts); a blind is still one tap
 }
 
 /** The words an armed control shows, or null where this one just does it.
     `kind` is what the thing is SHOWN as (store.cap), never the driver's word:
-    a siren is a `switch` entity, and being told it is an alarm is the whole point. */
+    a siren is a `switch` entity, and being told it is an alarm is the whole point.
+    A garage door is the one that is not a kind of its own: it is a cover, and the
+    caller says 'garage' for it (garage.ts, isGarage). */
 export function asksTwice(kind: string, action: string): string | null {
   const ask = ASKS[kind]
   return ask && ask.action === action ? ask.armed : null

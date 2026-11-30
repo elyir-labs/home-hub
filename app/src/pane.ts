@@ -14,6 +14,7 @@
  * and no protocol, so its pane does not have a row for them. Empty rows are
  * how a detail screen starts looking like a form.
  */
+import { howLong } from './garage'
 import type { Device, Event, Room } from './api'
 import { cap, isDead, shortName, deviceById, LABELS } from './store'
 import { partsOfMachine } from './machines'
@@ -39,6 +40,7 @@ const bright = (d: Device) => d.attrs.brightness != null ? Math.round((d.attrs.b
     verb, so what they are owed is the day they have had. */
 export function paneKind(d: Device): string {
   const k = cap(d)
+  if (k === 'cover' && d.attrs.device_class === 'garage') return 'garage'   // garage.ts: a way into the house, not a shade
   return k === 'sensor' || k === 'motion' || k === 'contact' || k === 'charger' ? 'sense' : k
 }
 
@@ -121,6 +123,7 @@ export function facts(d: Device, room?: Room | null, unit = '°', events: Event[
   }
   if (k === 'fan') add('Speed', a.percentage != null ? pct(a.percentage) : null)
   if (k === 'cover') add('Open', a.current_position != null ? pct(a.current_position) : null)
+  if (k === 'cover' && a.device_class === 'garage' && d.state === 'open') add('Open for', howLong(d.since) || null)
   if (k === 'camera' && a.light) add('Floodlight', deviceById(String(a.light))?.state === 'on' ? 'On' : 'Off')
   if (a.motion) add('Motion sensor', deviceById(String(a.motion))?.state === 'on' ? 'Seeing motion' : 'No motion')   // built into the unit (units.ts)
   /* a machine's features are its instrument, and the rows there already say On and Off: not again here */
