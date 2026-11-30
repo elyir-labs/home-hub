@@ -1,0 +1,126 @@
+{
+ "name": "A door sensor of our own: adding it",
+ "areas": [
+  "Adding things"
+ ],
+ "pages": [
+  {
+   "id": "add",
+   "name": "Adding a door sensor",
+   "decided": {
+    "on": "2026-11-30",
+    "chose": "B, ending on its one line",
+    "board": "ShutB.dc.html"
+   }
+  },
+  {
+   "id": "add-lost",
+   "name": "Adding a door sensor: not chosen"
+  }
+ ],
+ "artboards": [
+  {
+   "file": "Today.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today — no way in for a sensor of ours",
+   "page": "add"
+  },
+  {
+   "file": "PressA.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A — the four beats and nothing more",
+   "page": "add-lost"
+  },
+  {
+   "file": "ShutB.dc.html",
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "B — it is not done until the door has shut",
+   "page": "add"
+  },
+  {
+   "file": "AtTheDoor.dc.html",
+   "x": 3120,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B on a phone, at the door",
+   "page": "add"
+  },
+  {
+   "file": "ForC.dc.html",
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "C — and then what it is for",
+   "page": "add-lost"
+  }
+ ],
+ "annotations": [
+  {
+   "id": "decided",
+   "page": "add",
+   "x": -620,
+   "y": -420,
+   "w": 500,
+   "text": "DECIDED 30 NOVEMBER 2026\n\nB, ending on its one line. One press, then which door, then the door seen open and shut before the page says Done, on a phone at the door. Finish later keeps the sensor in its room saying Not on a door yet. The last screen points at What the lights tell you and switches nothing on.\n\nNot built yet: there is no sensor to add until the hardware and its way of reaching the hub exist."
+  },
+  {
+   "id": "why",
+   "x": -620,
+   "y": 0,
+   "w": 500,
+   "text": "WHY THIS EXISTS\n\n30 November 2026: what would it take to make our own door sensor, working with the hub? The house's half is mostly there. Any door sensor that reaches it already has a room, reads Open or Shut, and feeds a door left open, arriving and leaving.\n\nWhat is missing is the way in for one we make, and that is a screen question before it is a radio question. These boards are the same whichever way the sensor talks to the hub.\n\nTWO THINGS ARE TAKEN AS GIVEN. The proof is a press on the thing (the September decision for everything we make), so no board offers a code or a count of flashes. And an arrival is a row under Found nearby and a line in the band, never a screen of its own (design/knock/).\n\nONE THING IS ASSUMED ABOUT THE OBJECT: it has one button on its face and a battery tab, and starts asking when the tab is pulled.",
+   "page": "add"
+  },
+  {
+   "id": "today",
+   "x": 0,
+   "y": 960,
+   "w": 680,
+   "text": "TODAY — DRAWN FROM THE SHIPPED PANEL\n\nThe picture is the panel on 30 November with no Zigbee or Z-Wave stick: no choice on the page is a sensor. The card beside it is what a house with a stick sees for somebody else's sensor, word for word from prove/Press.vue and Adding.vue.\n\nThat route ends at the room. It never asks which door, and never sees the door move.",
+   "page": "add"
+  },
+  {
+   "id": "a",
+   "x": 0,
+   "y": 960,
+   "w": 680,
+   "text": "A — THE FOUR BEATS AND NOTHING MORE\n\nFOR: the cheapest to build and the quickest to use. One new row and the press piece that exists.\n\nAGAINST: a door sensor is the one thing we make that can be let in perfectly and still not work, because its job depends on how two pieces sit on a door. A stops before that. Its name is also a text field, and \"Hall door sensor\" reads badly in every sentence the house later says about it.",
+   "page": "add-lost"
+  },
+  {
+   "id": "b",
+   "x": 1560,
+   "y": 960,
+   "w": 680,
+   "text": "B — IT IS NOT DONE UNTIL THE DOOR HAS SHUT\n\nFOR: the house watches the door open and shut once, and says how well it hears the sensor from there, while the person who can fix either is standing at it. Asking the door gives the name every later sentence wants.\n\nAGAINST: two more screens. Finish later has to be honest: the sensor keeps its place in the room saying Not on a door yet, and nothing nags.\n\nThe last screen carries one line from C: where a door sensor is put to use, as a row to tap, with nothing switched on by this page.",
+   "page": "add"
+  },
+  {
+   "id": "phone",
+   "x": 3120,
+   "y": 960,
+   "w": 390,
+   "text": "B ON A PHONE, AT THE DOOR\n\nThe wall is rarely beside the door being fitted. The test screen is the one that travels: the word is large enough to read at arm's length with a screwdriver in the other hand, and it changes as the door moves.",
+   "page": "add"
+  },
+  {
+   "id": "c",
+   "x": 1560,
+   "y": 960,
+   "w": 680,
+   "text": "C — AND THEN WHAT IT IS FOR\n\nFOR: a door sensor does nothing visible by itself, and this is the moment somebody is thinking about why they bought it.\n\nAGAINST: the three rows already live on What the lights tell you, so they would be in two places. Defaults switched on from Add make a light breathe that nobody remembers asking for. And Add was decided as a thing you do, not a place where the house is configured.",
+   "page": "add-lost"
+  }
+ ]
+}

@@ -528,6 +528,11 @@ Do not reopen these, and do not propose around them.
   and a routine that can't run without it goes with it, so rules.json always saves. The room's card stays on the Rooms
   tab, drained, as Bring it back, until the wall rests. `brain/hub/rooms.py`, `app/src/roomEdit.ts`; pinned by
   `brain/tests/test_rooms.py`, `app/tests/roomEdit.test.ts` and `app/e2e/room-edit.spec.ts`.
+- **A door sensor we make is not added until its door has been seen open and shut** (30 November 2026,
+  `design/door-sensor/`, B ending on its one line). It shows under Found nearby, one press on its button lets it in,
+  the house asks which door rather than a name, and the last screen is the door itself, live, on a phone at the door.
+  Finish later keeps it in its room saying Not on a door yet. The page ends by pointing at What the lights tell you
+  and switches nothing on. Not built yet: there is no sensor to add.
 - **A hub being worked on has a page for it, and a hub in a house does not show one** (22 October, `design/developer/`,
   B with C's rule). For working on the hub is a page on This house's list, there from the start on a hub following
   development, main or a branch, and on a release hub only after seven taps on the version and the passcode; Take this
