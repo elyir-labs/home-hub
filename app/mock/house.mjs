@@ -95,7 +95,13 @@ export function createHouse({ env = {}, qr = null } = {}) {
     ] },
     { id: 'garage', name: 'Garage', intent: 'occupied', set_by: null, hold_until: null, devices: [
       dev('g1', 'Garage View', 'garage', 'camera', 'idle', {}),
-      dev('g2', 'Garage door', 'garage', 'cover', 'closed', {}),
+      /* DOORS=3 is the house the garage door was drawn for (design/garage-door/): three on one garage, two of
+         them open, so the room's Close every door line has something to say. `since` is when each entered its state. */
+      ...(env.DOORS === '3' ? [
+        dev('g2', 'Left door', 'garage', 'cover', 'closed', { device_class: 'garage' }, null, { since: Date.now() / 1000 - 9 * 3600 }),
+        dev('g3', 'Middle door', 'garage', 'cover', 'open', { device_class: 'garage' }, null, { since: Date.now() / 1000 - 25 * 60 }),
+        dev('g4', 'Right door', 'garage', 'cover', env.CLOSING ? 'closing' : 'open', { device_class: 'garage' }, null, { since: Date.now() / 1000 - 3 * 60 }),
+      ] : [dev('g2', 'Garage door', 'garage', 'cover', 'closed', { device_class: 'garage' }, null, { since: Date.now() / 1000 - 9 * 3600 })]),
       /* a car charger (design/charger/): one device made from a wall connector's readings. CHARGING=1 to see it charge */
       dev('g9', 'Car charger', 'garage', 'charger', env.CHARGING ? 'charging' : 'plugged', { power: env.CHARGING ? 7.2 : null }, 'Tesla', { kind: 'charger', hw: 'hw-twc', hw_name: 'Tesla Wall Connector', model: 'Wall Connector' }),
     ] },
@@ -1387,7 +1393,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (data.hs_color) a.color_mode = 'hs'
     if (data.color_temp_kelvin) a.color_mode = 'color_temp'
     if (action === 'sound_off') { a.sound = null; a.sound_until = null }
-    if (action === 'open' || action === 'close') a.current_position = action === 'open' ? 100 : 0
+    if ((action === 'open' || action === 'close') && a.device_class !== 'garage') a.current_position = action === 'open' ? 100 : 0
+    if (a.device_class === 'garage') { if (action === 'stop') d.state = 'open'; d.since = Date.now() / 1000 }   // a door that was stopped is open, part way
     if (action === 'set' && data.position != null) { a.current_position = data.position; d.state = data.position > 0 ? 'open' : 'closed' }
     if (action === 'app' && a.apps?.includes(data.source)) {
       Object.assign(a, { app_name: data.source, media_title: null, media_artist: null, used_apps: [data.source, ...(a.used_apps ?? []).filter(x => x !== data.source)] })

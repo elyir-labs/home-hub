@@ -17286,3 +17286,13 @@ html[data-wall] [data-moving] *::after {
     gap: 8px;
   }
 }
+
+/* ---------- a garage door (design/garage-door/, garage.ts) ----------
+   An open one is lit the way a lamp left on is: it is the thing in the room somebody will want to
+   know about from the doorway. The edge is the one a tile wears while it waits for a second tap. */
+.tile.garage.on {
+  border-color: rgba(var(--lamp-rgb), 0.5);
+}
+.tile.garage.on .tile-state {
+  color: var(--lamp-text);
+}

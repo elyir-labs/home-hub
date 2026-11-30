@@ -55,6 +55,7 @@ import { heldOf, quietOf } from './controller'
 import MediaPane from './panes/MediaPane.vue'
 import ClimatePane from './panes/ClimatePane.vue'
 import CoverPane from './panes/CoverPane.vue'
+import GaragePane from './panes/GaragePane.vue'
 import LockPane from './panes/LockPane.vue'
 import CameraPane from './panes/CameraPane.vue'
 import SimplePane from './panes/SimplePane.vue'
@@ -117,7 +118,7 @@ const shown = ref(false)              // flipped a frame after mount, so the tra
 const dead = computed(() => !!dev.value && isDead(dev.value))
 
 const INSTRUMENTS: Record<string, any> = {
-  light: LightPane, media: MediaPane, climate: ClimatePane, cover: CoverPane,
+  light: LightPane, media: MediaPane, climate: ClimatePane, cover: CoverPane, garage: GaragePane,
   lock: LockPane, camera: CameraPane, fan: SimplePane, switch: SimplePane, alarm: SimplePane, appliance: SimplePane, vacuum: SimplePane, sense: SensePane, machine: MachinePane,
 }
 /* THE ROOFLINE'S OWN PANE (design/roofline/DrawnC.dc.html, chosen 1 October 2026). One light on the wall

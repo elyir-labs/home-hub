@@ -15,6 +15,7 @@ import { useArm } from '../twice'
 import { leadsFixture, partnerOf, seeing } from '../units'
 import { makerWord } from '../telling'
 import { reach, stillLine } from '../reach'
+import { isGarage, moving, nextFor, raised, tileWords } from '../garage'
 
 const props = defineProps<{ device: Device; always?: boolean }>()
 const kind = computed(() => cap(props.device))
@@ -28,10 +29,12 @@ const name = computed(() => shortName(props.device, roomOf(props.device)))
 /* null for the passive ones -- a sensor, a motion detector, a door contact. They
    keep the oversized faint icon, which is rung four of the ladder and where most
    of a real house will always sit. */
-const shape = computed(() => kindFor(kind.value, props.device.name || name.value))
+const door = computed(() => isGarage(props.device))   // a cover that is a way into the house (garage.ts)
+const shape = computed(() => kindFor(door.value ? 'garage' : kind.value, props.device.name || name.value))
 const artState = computed<ArtState>(() => {
   const d = props.device
   if (kind.value === 'lock') return { locked: d.state !== 'unlocked' }
+  if (door.value) return { position: raised(d) }
   if (kind.value === 'cover') {
     const pos = d.attrs.current_position
     return { position: pos != null ? pos / 100 : d.state === 'open' ? 1 : 0 }
@@ -47,6 +50,7 @@ const label = computed(() => {
   if (armed.value) return armed.value
   if (k === 'lock') return d.state === 'locked' ? 'Locked' : d.state === 'unlocked' ? 'Unlocked' : d.state
   if (k === 'alarm') return d.state === 'on' ? 'Sounding' : 'Silent'
+  if (door.value) return tileWords(d)
   if (k === 'cover') return d.attrs.current_position != null && d.state === 'open' ? `${d.attrs.current_position}% open` : d.state === 'open' ? 'Open' : 'Closed'
   if (k === 'fan') return d.state === 'on' ? (d.attrs.percentage ? `${d.attrs.percentage}%` : 'On') : 'Off'
   if (k === 'vacuum') return d.state === 'cleaning' ? 'Cleaning' : d.state === 'docked' ? 'At its dock' : d.state
@@ -62,6 +66,7 @@ function tapCarried() {
 }
 const next = computed<[string, string]>(() => {
   const d = props.device, k = kind.value
+  if (door.value) { const n = nextFor(d); return [n.action, n.state] }
   if (k === 'cover') return d.state === 'open' ? ['close', 'closed'] : ['open', 'open']
   if (k === 'lock') return d.state === 'locked' ? ['unlock', 'unlocked'] : ['lock', 'locked']
   return d.state === 'on' ? ['off', 'off'] : ['on', 'on']
@@ -69,16 +74,16 @@ const next = computed<[string, string]>(() => {
 /* The two that are not one tap -- unlocking a door, sounding an alarm -- and the words
    they wear while they wait. twice.ts says which, and is the only place that says it. */
 const { armed, tap: armedTap } = useArm()
-const arming = computed(() => !!armed.value)
+const arming = computed(() => !!armed.value || door.value && moving(props.device))   // a door on its way wears the same edge: the next tap stops it
 function tap() {
   if (passive.value || dead.value) return
   const [action, state] = next.value
-  armedTap(kind.value, action, () => perform(props.device, action, undefined, { state }))
+  armedTap(door.value ? 'garage' : kind.value, action, () => perform(props.device, action, undefined, { state }))
 }
 </script>
 
 <template>
-  <button class="tile plain" :class="[kind, { on, dead, passive, pending, arming, seeing: eye, unreached: !!still }]" :disabled="passive || dead" @click="tap" :aria-pressed="passive ? undefined : on">
+  <button class="tile plain" :class="[kind, { on, dead, passive, pending, arming, garage: door, seeing: eye, unreached: !!still }]" :disabled="passive || dead" @click="tap" :aria-pressed="passive ? undefined : on">
     <!-- no artwork of its own, so the icon, oversized and faint, is the art: a shelf of no-name plugs reads composed rather than empty -->
     <DeviceArt v-if="shape" :kind="shape" :state="artState" />
     <!-- rung four: nothing drawn for this one, so the icon goes oversized and faint and becomes the art -->

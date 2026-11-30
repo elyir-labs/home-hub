@@ -1,0 +1,66 @@
+// SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/*
+ * A garage door, which the house hears about as a thing that opens and closes and so used to draw
+ * as a window blind called Door (design/garage-door/, A with C's Close every door, 29 November 2026).
+ *
+ * It is a blind's opposite in the one way that matters: it is a way into the house. So the rules
+ * here are a lock's and not a shade's. Opening asks twice (twice.ts). Closing never asks. A tap on
+ * a door that is moving stops it, because the tile somebody just touched is the undo. And there is
+ * no "every door open": several are closed together, and opened one at a time.
+ *
+ * What a door is drawn from is only what the brain already sends: its state, and when it entered
+ * it. The countdown before a close, "something is in the way", the opener's light and locking out
+ * the remotes are on the board and not here, because nothing reports them yet.
+ */
+import type { Device, Room } from './api'
+import { cap, isDead } from './store'
+
+export const isGarage = (d: Device) => cap(d) === 'cover' && d.attrs.device_class === 'garage'
+export const moving = (d: Device) => d.state === 'opening' || d.state === 'closing'
+
+export type Next = { action: 'open' | 'close' | 'stop'; state: string; word: string }
+
+/** What the one button does now, and the state the panel shows until the house answers. */
+export function nextFor(d: Device): Next {
+  if (moving(d)) return { action: 'stop', state: 'open', word: 'Stop' }
+  return d.state === 'closed' ? { action: 'open', state: 'opening', word: 'Open' } : { action: 'close', state: 'closing', word: 'Close' }
+}
+
+/** How long, in the fewest words: "25 min", "2 hr", "3 days". Nothing under a minute. */
+export function howLong(since: number | null | undefined, now = Date.now()): string {
+  if (!since) return ''
+  const min = Math.floor((now / 1000 - since) / 60)
+  if (min < 1) return ''
+  if (min < 60) return `${min} min`
+  const hr = Math.floor(min / 60)
+  if (hr < 24) return `${hr} hr`
+  const days = Math.floor(hr / 24)
+  return days === 1 ? '1 day' : `${days} days`
+}
+
+/** The tile's one line. */
+export function tileWords(d: Device, now = Date.now()): string {
+  if (d.state === 'opening') return 'Opening · Tap to stop'
+  if (d.state === 'closing') return 'Closing · Tap to stop'
+  if (d.state === 'closed') return 'Closed'
+  const long = howLong(d.since, now)
+  return long ? `Open · ${long}` : 'Open'
+}
+
+/** How far up the door is drawn, 0 shut to 1 right up. A door that does not say is drawn part way while it moves. */
+export function raised(d: Device): number {
+  const p = d.attrs.current_position
+  if (p != null) return Math.max(0, Math.min(1, Number(p) / 100))
+  return d.state === 'closed' ? 0 : moving(d) ? 0.45 : 1
+}
+
+/** The doors in a room that Close every door would close: answering, and neither shut nor already closing. */
+export const openDoors = (room: Room) => room.devices.filter(d => isGarage(d) && !isDead(d) && d.state !== 'closed' && d.state !== 'closing')
+
+const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six']
+/** The room's line, only when there is more than one to close: one open door is its own tile's job. */
+export function closeAllLine(room: Room): string | null {
+  const n = openDoors(room).length
+  return n > 1 ? `${COUNT[n] ?? n} doors open` : null
+}

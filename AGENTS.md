@@ -522,6 +522,13 @@ Do not reopen these, and do not propose around them.
   it lands in development, then development (`driver-layer/host/landed.sh`). The image still ships with SSH off. Pinned by
   `app/tests/developer.test.ts`, `app/e2e/developer.spec.ts`, `brain/tests/test_developer.py` and the `developing` and
   `reporting` groups in `driver-layer/host/tests.sh`.
+- **A garage door is a way into the house, not a blind** (29 November 2026, `design/garage-door/`, A with C's Close every
+  door). It is a cover whose driver says it is a garage door, and only that: never guessed from a name. It is drawn as
+  a door, called a door, and has one button whose word is the next thing (Open, Close, Stop). Opening asks for a second
+  tap, as unlocking does; closing and stopping never ask. Several open doors in a room are closed together from the
+  room's line, and there is no opening them together. Its countdown before a close, "Something is in the way", the
+  opener's light and locking out the remotes wait for the garage door board (`garage/`) and are not to be faked from
+  the panel. The rules are `app/src/garage.ts`; pinned by `app/tests/garage.test.ts` and `app/e2e/garage.spec.ts`.
 
 ---
 
