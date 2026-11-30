@@ -1,0 +1,136 @@
+{
+ "name": "Two switches, one light, in its room",
+ "areas": [
+  "Light switches",
+  "Wall screens"
+ ],
+ "pages": [
+  {
+   "id": "pair",
+   "name": "Two switches, one light, in its room"
+  }
+ ],
+ "launch": {
+  "view": "canvas",
+  "page": "pair"
+ },
+ "artboards": [
+  {
+   "file": "Today.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today · a paired stairway is two lights, and one of them does nothing",
+   "page": "pair"
+  },
+  {
+   "file": "OneLightA.dc.html",
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A · One light. The other switch is not a thing in the room",
+   "page": "pair"
+  },
+  {
+   "file": "OneLightA-light.dc.html",
+   "x": 1560,
+   "y": 1400,
+   "w": 1440,
+   "h": 900,
+   "title": "A · The light's own screen counts its switches in one line",
+   "page": "pair"
+  },
+  {
+   "file": "SwitchesB-light.dc.html",
+   "x": 3120,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "B · A's room, and the light's own screen lists its switches",
+   "page": "pair"
+  },
+  {
+   "file": "OwnTileC.dc.html",
+   "x": 4680,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "C · The other switch keeps a tile, as a switch",
+   "page": "pair"
+  }
+ ],
+ "annotations": [
+  {
+   "id": "why",
+   "x": -640,
+   "y": 0,
+   "w": 540,
+   "page": "pair",
+   "text": "THE QUESTION, 30 NOVEMBER 2026: \"WHY IS THE STAIRWAY STILL SHOWING TWO LIGHTS?\"\n\nThe stairway has two wall switches for one light, paired during setup so that they work each other with the hub switched off. The room still shows two lights. Asked with it: are the sensors on both switches used to decide whether the light should be on?\n\nBoth sensors are used already, because both switches are in the Stairway and walking in is a room's routine. Nothing on screen says so, which is why it had to be asked.\n\nThe second light is the switch with no light wired to it. The bridge announces every switch as a light, and setup's own answer (\"it's the other switch for a light\") is kept beside the house's keys and read by nothing that builds a room."
+  },
+  {
+   "id": "today",
+   "x": 0,
+   "y": 960,
+   "w": 700,
+   "page": "pair",
+   "text": "TODAY -- FROM THE SHIPPED PANEL\n\nThe pretend house, given a stairway the way the real one is: Stairway light, and a second light still called by the name it joined with. The second tile is ringed.\n\nIt reads Off while the stairs are lit. Tapping it turns nothing on. All off counts it. \"1 light on\" is right only because the second one never comes on.\n\nThe basement pair is drawn the same way in the same house."
+  },
+  {
+   "id": "a",
+   "x": 1560,
+   "y": 960,
+   "w": 700,
+   "page": "pair",
+   "text": "A -- ONE LIGHT, AND NOTHING ELSE\n\nThe switch with no light is not a thing in the room: no tile, nothing to name, nothing All off has to skip. Its sensor is the light's. The tile says Motion when either switch sees somebody, and walking in and leaving count both wherever the far switch is, because it serves this light and not the room it happens to hang in.\n\nThe light's own screen (below) says \"2 wall switches\" where it says \"Wall switch\" today, and Change opens the page setup ended on.\n\nThe case against: the far switch has nowhere to be seen. If it stops answering, or its sensor never sees anybody, the one line cannot say which of the two it is."
+  },
+  {
+   "id": "b",
+   "x": 3120,
+   "y": 960,
+   "w": 700,
+   "page": "pair",
+   "text": "B -- A'S ROOM, AND THE LIGHT LISTS ITS SWITCHES\n\nThe room is A's, unchanged. On the light's own screen each switch gets a row: which one it is, and what its sensor last saw. The question that started this is answered by looking: both rows are there, and each says when it last saw somebody.\n\nA row is named with the pencil (\"Top of the stairs\"); until then they are told apart by the one thing the house knows, which has the light. A switch that has stopped answering says so on its own row.\n\nThe case against: more on a screen that was one line, and a second name per light that most houses will never type."
+  },
+  {
+   "id": "c",
+   "x": 4680,
+   "y": 960,
+   "w": 700,
+   "page": "pair",
+   "text": "C -- THE OTHER SWITCH KEEPS A TILE, AS A SWITCH\n\nThe second tile stays and stops pretending to be a light: a switch plate, its name, and which light it works. Tapping it works that light. It can be put in the room it is really in (the upstairs hall, for a stairway), and its sensor then counts there.\n\nThe case against: it is still two things on the wall for one light, which is the complaint. A tile that changes another tile is new here. And moving it to another room takes its sensor away from the light it works, which is the opposite of what was asked."
+  },
+  {
+   "id": "recommended",
+   "x": 6240,
+   "y": 0,
+   "w": 520,
+   "page": "pair",
+   "text": "RECOMMENDED: B\n\nB is A with the far switch given somewhere to be seen. The room is the same one tile either way; the difference is one line or two rows on a screen people open rarely, and the rows are what make \"are both sensors used?\" a thing you can read instead of ask.\n\nC is the only one that leaves two things in the room, and it lets the sensor wander off from its light.\n\nSomething else is a real answer too: describe it and it gets drawn."
+  },
+  {
+   "id": "built",
+   "x": 6240,
+   "y": 520,
+   "w": 520,
+   "page": "pair",
+   "text": "WHAT IS BUILT WHICHEVER IS CHOSEN\n\n1. The switch with no light stops being a light in the room, All off and the room's count.\n\n2. Its sensor is its light's: Motion on the tile, walking in and leaving, from either end.\n\n3. Pairs made before this (the stairway, the basement) are put right on the next start, from what setup already recorded. Nobody sets them up again.\n\nAlready changed, separately: a light that goes off after the room empties now waits until every sensor there has stopped seeing somebody."
+  }
+ ],
+ "reading": [
+  "why",
+  "Today.dc.html",
+  "today",
+  "OneLightA.dc.html",
+  "OneLightA-light.dc.html",
+  "a",
+  "SwitchesB-light.dc.html",
+  "b",
+  "OwnTileC.dc.html",
+  "c",
+  "recommended",
+  "built"
+ ]
+}
