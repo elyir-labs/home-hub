@@ -38,6 +38,7 @@ class WallSwitches:
         self._listeners: list[tuple[str, asyncio.Future]] = []
         self._shows: dict[str, asyncio.Task] = {}
         self._one_at_a_time = asyncio.Lock()
+        self.adding: dict | None = None   # the switch being added and the part the house is on, for the screen that waits
 
     # ---- what the house keeps about each switch ----
     def _path(self):
@@ -120,44 +121,56 @@ class WallSwitches:
         return {"ok": False, "why": "The bridge is still busy with another switch. Try again in a minute."}
 
     # ---- joining, finished ----
+    def _at(self, part: str | None, addr: str | None = None) -> None:
+        """Which part of adding a switch the house is on (design/adding-wait/, B): join, setup, find."""
+        self.adding = {"at": part, "switch": addr, "since": time.time()} if part else None
+
     async def let_in(self, uuid: str, oob: str | None = None) -> dict:
-        r = await self.bridge.let_in(uuid, oob)
-        if r.get("state") != "done": return r
-        addr = str(r.get("unicast") or "").lower()
-        if not addr:
-            return {"state": "failed", "text": "The bridge didn't say where the switch joined. Try adding it again."}
-        return await self.finish(addr)
+        self._at("join")
+        try:
+            r = await self.bridge.let_in(uuid, oob)
+            if r.get("state") != "done": return {**r, "stopped": "join"}
+            addr = str(r.get("unicast") or "").lower()
+            if not addr:
+                return {"state": "failed", "stopped": "join",
+                        "text": "The bridge didn't say where the switch joined. Try adding it again."}
+            return await self.finish(addr)
+        finally: self._at(None)
 
     async def finish(self, addr: str) -> dict:
         """The bridge's half: the key to take commands with, its controls, and telling the house when it is
         pressed. Safe to run again on a switch that is already finished."""
         row = self.get(addr)
         if not row.get("devkey"):
-            return {"state": "failed", "switch": addr,
+            return {"state": "failed", "switch": addr, "stopped": "setup",
                     "text": "The house doesn't have this switch's key, so it can't finish it. Start the switch over "
                             "(pull its tab out and back in, then hold a finger on it until it blinks) and add it again."}
         if not self.can_setup():
             # A bridge from before setup could be finished cannot do it, and saying "added" over a switch
             # nobody can use is the thing this file exists to stop.
-            return {"state": "failed", "switch": addr, "retry": True,
+            return {"state": "failed", "switch": addr, "retry": True, "stopped": "setup",
                     "text": "The switch joined, but the bridge needs an update before it can finish setting it up. "
                             "It updates on its own; try again once it has."}
-        for left in range(LINK_TRIES, 0, -1):
-            r = await self._config(f"setup {addr} {row['devkey']}")
-            if r.get("ok") or r.get("step") != "link" or left == 1: break
-            log.info("wallswitch: the bridge had no link to finish %s; asking again", addr)
-            await asyncio.sleep(LINK_WAIT)
-        if not r.get("ok"):
-            log.warning("wallswitch: %s joined and was not finished (%s): %s", addr, r.get("step") or "no answer", r.get("why"))
-            return {"state": "failed", "switch": addr, "retry": True,
-                    "text": r.get("why") or "The switch didn't finish setting up."}
-        # 1 is passing messages on for the other switches, 0 is not, 2 is a switch that can't, -1 is no answer.
-        relays = {k: r[k] for k in ("relay", "relay_was") if k in r}
-        log.info("wallswitch: %s finished %s", addr, relays or "")
-        self.remember(addr, finished=time.time(), **relays)
-        dev = await self.appears(addr)
-        return {"state": "done", "switch": addr, "device_id": dev.id if dev else None,
-                "name": dev.name if dev else None, "setup": True}
+        self._at("setup", addr)
+        try:
+            for left in range(LINK_TRIES, 0, -1):
+                r = await self._config(f"setup {addr} {row['devkey']}")
+                if r.get("ok") or r.get("step") != "link" or left == 1: break
+                log.info("wallswitch: the bridge had no link to finish %s; asking again", addr)
+                await asyncio.sleep(LINK_WAIT)
+            if not r.get("ok"):
+                log.warning("wallswitch: %s joined and was not finished (%s): %s", addr, r.get("step") or "no answer", r.get("why"))
+                why = str(r.get("why") or "The switch didn't finish setting up").strip().rstrip(".")
+                return {"state": "failed", "switch": addr, "retry": True, "stopped": "setup", "text": why[:1].upper() + why[1:] + "."}
+            # 1 is passing messages on for the other switches, 0 is not, 2 is a switch that can't, -1 is no answer.
+            relays = {k: r[k] for k in ("relay", "relay_was", "absent") if k in r}
+            log.info("wallswitch: %s finished %s", addr, relays or "")
+            self.remember(addr, finished=time.time(), **relays)
+            self._at("find", addr)
+            dev = await self.appears(addr)
+            return {"state": "done", "switch": addr, "device_id": dev.id if dev else None,
+                    "name": dev.name if dev else None, "setup": True}
+        finally: self._at(None)
 
     async def device_of(self, addr: str):
         net = self.net()

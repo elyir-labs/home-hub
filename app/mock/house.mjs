@@ -963,6 +963,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
       SWITCHES.clear(); joinedUuids.clear()
       return json(res, { ok: true })
     }
+    if (p === '/bridge/adding') return json(res, { at: null, switch: null })   // the pretend house lets a switch in at once
     if (p === '/bridge/switches' && req.method === 'POST') {
       let raw = ''; req.on('data', c => (raw += c))
       return req.on('end', () => {

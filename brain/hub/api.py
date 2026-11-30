@@ -2176,6 +2176,14 @@ async def bridge_switch(body: dict):
         raise HTTPException(409, str(e))
 
 
+@app.get("/bridge/adding")
+async def bridge_adding():
+    """Which part of adding a wall switch the house is on, for the screen that is waiting on it."""
+    hub.ready()
+    a = hub.wallswitch.adding
+    return {"at": a["at"], "switch": a["switch"]} if a else {"at": None, "switch": None}
+
+
 def _switch_addr(addr: str) -> str:
     a = addr.strip().lower()
     if len(a) != 4 or any(c not in "0123456789abcdef" for c in a): raise HTTPException(400, "No switch was named.")

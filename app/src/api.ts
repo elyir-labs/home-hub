@@ -243,7 +243,7 @@ export const networkDone = () => post<Bridge>('/network/done')
    and let a person say whether the blinking one is the switch they just touched. No camera in any of it,
    so the wall can run the whole job on its own (design/puck/Held.dc.html and Waiting.dc.html). */
 export type Letting = { state: 'working' | 'done' | 'failed'; text?: string; device_id?: string; name?: string
-                        switch?: string; setup?: boolean; retry?: boolean }
+                        switch?: string; setup?: boolean; retry?: boolean; stopped?: string }
 export const addSwitch = (code: string) => post<Letting>('/bridge/switches', { code })
 export const letSwitchIn = (uuid: string) => post<Letting>('/bridge/switches', { uuid })
 
@@ -275,6 +275,11 @@ export async function switchOfDevice(id: string): Promise<SwitchSetup | null> {
 }
 export async function switchSetup(addr: string): Promise<SwitchSetup> {
   const r = await request(`/bridge/switches/${addr}`); if (!r.ok) await fail(r); return r.json()
+}
+/** Which part of adding a switch the hub is on: join, setup, find, or null when it is on none. */
+export async function addingSwitch(): Promise<string | null> {
+  const r = await request('/bridge/adding'); if (!r.ok) return null
+  return (await r.json()).at ?? null
 }
 export const finishSwitch = (addr: string) => post<Letting>(`/bridge/switches/${addr}/finish`, {})
 export const showOnSwitch = (addr: string, what: 'light' | 'dim') => post<{ state: string; seconds: number; every?: number; levels?: number[] }>(`/bridge/switches/${addr}/show`, { what })

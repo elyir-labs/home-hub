@@ -147,6 +147,26 @@ class JoiningIsNotTheEnd(Setting):
         self.assertEqual(run(self.ws.finish("0020"))["state"], "done")
         self.assertEqual(self.asked("add"), 1)
 
+    def test_the_house_says_which_part_it_is_on_and_where_it_stopped(self):
+        # design/adding-wait/, B: the waiting screen ticks off what is done, and a failure shows which part.
+        seen = []
+        self.joins(); self.a_light()
+        def answer(_cmd):
+            seen.append(dict(self.ws.adding))
+            return ("configured", {"op": "setup", "addr": "0020", "ok": True})
+        self.hub.ha.answers["setup"] = answer
+        self.assertIsNone(self.ws.adding)
+        self.assertEqual(run(self.ws.let_in("aa" * 16))["state"], "done")
+        self.assertEqual((seen[0]["at"], seen[0]["switch"]), ("setup", "0020"))
+        self.assertIsNone(self.ws.adding)
+        self.hub.ha.answers["setup"] = ("configured", {"op": "setup", "addr": "0020", "ok": False, "step": "read",
+                                                       "why": "the switch did not say how it is set up"})
+        out = run(self.ws.finish("0020"))
+        self.assertEqual((out["stopped"], out["text"]), ("setup", "The switch did not say how it is set up."))
+        self.hub.ha.answers["add"] = ("claimed", {"ok": False, "why": "it stopped answering"})
+        self.assertEqual(run(self.ws.let_in("bb" * 16))["stopped"], "join")
+        self.assertIsNone(self.ws.adding)
+
     def test_an_answer_about_another_switch_is_not_this_ones(self):
         self.joins()
         self.hub.ha.answers["setup"] = ("configured", {"op": "setup", "addr": "0099", "ok": True})

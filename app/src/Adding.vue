@@ -6,7 +6,8 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { finishSwitch, getSuggestions, moveDevice, renameDevice, type Device } from './api'
 import { store, cap, notify, refreshFound, loadHealth, keepLooking, foundCount, deviceById } from './store'
-import { doors, FITS, stripWaiting, unitKind, type Act, type Caught, type Door, type Proof, type Working } from './adding'
+import { doors, FITS, SLOW_AFTER, SLOW_HOW_LONG, stagesOf, stripWaiting, unitKind, type Act, type Caught, type Door, type Proof, type Stopped, type Working } from './adding'
+import { switchStopped, switchWaiting } from './addingSwitch'
 import { partWord, unitsOf, type UnitRow } from './units'
 import Icon from './Icon.vue'
 import Blink from './prove/Blink.vue'
@@ -51,7 +52,28 @@ const proof = ref<Proof | null>(null)
 const hint = ref<string | null>(null)      // a flow id or a code mode the piece is opened on
 const work = ref<Working | null>(null)
 const got = ref<Caught | null>(null)
-const wrong = ref<{ text: string; retry: boolean; joined?: string } | null>(null)
+const wrong = ref<{ text: string; retry: boolean } & Stopped | null>(null)
+/* The stage the house is on while beat three runs, asked for each second, and since when: a stage that
+   runs long says so on its own line (design/adding-wait/, B). */
+const at = ref(0), atSince = ref(0), now = ref(0)
+let watching = 0
+function unwatch() { clearInterval(watching); watching = 0 }
+function follow(w: Working) {
+  unwatch()
+  at.value = w.at ?? 0; atSince.value = now.value = Date.now()
+  if (!w.stages) return
+  const mine = watching = window.setInterval(async () => {
+    now.value = Date.now()
+    const where = await w.watch?.().catch(() => null)
+    if (watching === mine && where != null && where > at.value) { at.value = where; atSince.value = Date.now() }
+  }, 1000)
+}
+const slow = computed(() => now.value - atSince.value > SLOW_AFTER)
+const stages = computed(() =>
+  beat.value === 'working' && work.value?.stages ? stagesOf(work.value.stages, at.value, { slow: slow.value })
+  : beat.value === 'wrong' && wrong.value?.stages ? stagesOf(wrong.value.stages, wrong.value.at ?? 0, { stopped: wrong.value.text })
+  : null)
+onUnmounted(unwatch)
 const attempt = ref(0)                     // bumping this remounts the piece, which is what Try again means
 /* What the piece wants offering besides leaving. It says what it needs; this screen says it in the
    house's words, in the house's order, with "Not now" after it. */
@@ -70,7 +92,7 @@ const heading = computed(() => {
   if (beat.value === 'prove' && said.value) return said.value
   if (beat.value === 'in') return 'Added.'
   if (beat.value === 'switch') return said.value || where.value
-  if (beat.value === 'wrong') return 'It wasn’t added.'
+  if (beat.value === 'wrong') return wrong.value?.joined ? 'It joined, but it isn’t set up yet.' : 'It wasn’t added.'
   if (beat.value === 'working') return work.value?.text ?? 'Adding it…'
   return where.value || 'What are you adding?'
 })
@@ -93,7 +115,7 @@ function open_(p: Proof, on: string | null, title: string) {
 /* ---- what the pieces hand back ---- */
 /* Beat three has nothing to tap but the way out. Whatever the piece was offering while it asked --
    "That's the one", "Try the next one" -- is answered and gone the moment it starts working. */
-const working = (w: Working) => { acts.value = []; work.value = w; beat.value = 'working' }
+const working = (w: Working) => { acts.value = []; work.value = w; beat.value = 'working'; follow(w) }
 function caught(c: Caught) {
   acts.value = []
   got.value = c; name.value = c.name ?? ''; placed.value = ''
@@ -104,7 +126,7 @@ function caught(c: Caught) {
   refreshFound(); loadHealth()
   if (several.value.length) guess()
 }
-const failed = (text: string, retry = true, joined?: string) => { acts.value = []; wrong.value = { text, retry, joined }; beat.value = 'wrong' }
+const failed = (text: string, retry = true, stopped: Stopped = {}) => { unwatch(); acts.value = []; wrong.value = { text, retry, ...stopped }; beat.value = 'wrong' }
 
 /* ---- leaving, which is the same word and the same place on every screen ---- */
 function notNow() {
@@ -118,12 +140,12 @@ function notNow() {
 async function again() {
   const joined = wrong.value?.joined
   if (!joined) { attempt.value++; clear(); beat.value = 'prove'; return }
-  working({ text: 'Finishing it…', how_long: 'Around a minute. You can put your phone down.' })
+  working(switchWaiting(2))
   try {
     const r = await finishSwitch(joined)
-    if (r.state === 'failed') return failed(r.text ?? 'The switch didn’t finish setting up.', true, joined)
+    if (r.state === 'failed') return failed(r.text ?? 'The switch didn’t finish setting up.', true, switchStopped({ ...r, switch: joined }))
     caught({ device_id: r.device_id, name: r.name, switch: joined })
-  } catch (e: any) { failed(e.message, true, joined) }
+  } catch (e: any) { failed(e.message, true, { joined }) }
 }
 
 /* ---- beat four ---- */
@@ -322,8 +344,14 @@ if (props.resume) open_('signin', props.resume, store.resumeName || 'Sign in aga
 
       <!-- beat three -->
       <template v-if="beat === 'working'">
-        <div class="bridge-bar"><i style="width: 52%"></i></div>
-        <p class="sheet-status" v-if="work?.how_long">{{ work.how_long }}</p>
+        <ul class="bridge-steps add-steps" v-if="stages">
+          <li v-for="g in stages" :key="g.text" :class="g.state">
+            <span class="bridge-tick"><Icon v-if="g.state === 'done'" name="check" :size="13" /><span v-else-if="g.state === 'live'" class="pulse-dot"></span></span>
+            <span>{{ g.text }}<small v-if="g.sub">{{ g.sub }}</small></span>
+          </li>
+        </ul>
+        <div class="bridge-bar" v-else><i style="width: 52%"></i></div>
+        <p class="sheet-status" v-if="work?.how_long">{{ stages && slow ? SLOW_HOW_LONG : work.how_long }}</p>
       </template>
 
       <!-- beat four -->
@@ -373,7 +401,16 @@ if (props.resume) open_('signin', props.resume, store.resumeName || 'Sign in aga
 
       <!-- it did not work: one reason, one thing to try, and the way out -->
       <template v-else-if="beat === 'wrong'">
-        <p class="flow-desc">{{ wrong?.text }}</p>
+        <template v-if="stages">
+          <ul class="bridge-steps add-steps">
+            <li v-for="g in stages" :key="g.text" :class="g.state">
+              <span class="bridge-tick"><Icon v-if="g.state === 'done'" name="check" :size="13" /><template v-else-if="g.state === 'stopped'">!</template></span>
+              <span>{{ g.text }}<small v-if="g.sub">{{ g.sub }}</small></span>
+            </li>
+          </ul>
+          <p class="sheet-status" v-if="wrong?.joined && wrong.retry">Nothing is lost. Try again carries on from here; the switch doesn’t need to blink again.</p>
+        </template>
+        <p class="flow-desc" v-else>{{ wrong?.text }}</p>
       </template>
 
       <div class="flow-actions">
