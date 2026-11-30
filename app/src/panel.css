@@ -12480,6 +12480,71 @@ select.input {
 .pane-why.roof-wrong {
   color: var(--danger-text);
 }
+/* TWO SWITCHES FOR ONE LIGHT (design/switch-pair/SwitchesB-light.dc.html, chosen 30 November 2026): the
+   light's own screen lists them, each with what its sensor last saw, above the line about the wall. */
+.pane-pair {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.pane-pair-head {
+  font-size: 12.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.pane-pair-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 0 6px 0 12px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, .045);
+  border: 1px solid var(--edge);
+}
+.pane-pair-says {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.pane-pair-name {
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--ink);
+}
+.pane-pair-saw {
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.pane-pair-saw.now {
+  color: var(--lamp);
+}
+.pane-pair-field {
+  font: inherit;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--lamp);
+  outline: none;
+  padding: 0;
+  min-width: 0;
+}
+.pane-pair-pen {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: var(--r-sm);
+}
 @media (max-height: 860px) and (min-width: 861px) {
   .pane-body.pane-roof {
     row-gap: 16px;

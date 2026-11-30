@@ -502,6 +502,23 @@ export function createHouse({ env = {}, qr = null } = {}) {
     return SWITCHES.get(addr)
   }
   const deviceOf = id => rooms.flatMap(r => r.devices).find(x => x.id === id)
+  /* Two switches for one light are one light (design/switch-pair/, B), as hub/model.py does it: the end
+     with no light leaves its room, and the light's own screen lists both with what each last saw. */
+  const foldPairs = () => {
+    for (const [, v] of SWITCHES) {
+      if (v.st.light !== false || !v.st.partner) continue
+      const from = rooms.find(r => r.devices.some(x => x.id === v.id))
+      if (from) { from.devices.splice(from.devices.findIndex(x => x.id === v.id), 1); push({ type: 'home', home }) }
+    }
+  }
+  const pairRows = addr => {
+    const st = switchAt(addr).st
+    if (!st.partner) return []
+    return [addr, st.partner].sort((a, b) => (switchAt(a).st.light === false) - (switchAt(b).st.light === false)).map(a => {
+      const light = switchAt(a).st.light !== false
+      return { switch: a, light, name: switchAt(a).st.name ?? null, sees: light ? 'now' : 'before', since: light ? Date.now() / 1000 - 40 : Date.now() / 1000 - 38 * 60 }
+    })
+  }
   const HAVE = { bridges: Number(env.BRIDGES || (env.BRIDGE ? 1 : 0)), waiting: Number(env.WAITING || 0) }
   let bridgeAt = 0                      // when "yes, that's mine" was pressed; 0 = still knocking
   let bridgePinned = null               // set by dismiss/placed, or by a pinned BRIDGE value
@@ -1047,7 +1064,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (behind && req.method === 'GET') {
       const id = decodeURIComponent(behind[1]), hit = [...SWITCHES.entries()].find(([, v]) => v.id === id && v.st.light != null)
       if (!hit) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'This light has no wall switch the house set up.' })) }
-      return json(res, { switch: hit[0], ...hit[1].st, finished: true, device_id: id, name: deviceOf(id)?.name ?? null })
+      return json(res, { switch: hit[0], ...hit[1].st, finished: true, device_id: id, name: deviceOf(id)?.name ?? null, switches: pairRows(hit[0]) })
     }
     const sw = p.match(/^\/bridge\/switches\/([0-9a-f]{4})(?:\/([a-z]+))?$/)
     if (sw) {
@@ -1062,7 +1079,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
         const way = [100, 75, 50, 30, 15, 6, 2, 6, 15, 30, 50, 75, 100], levels = [...way, ...way.slice(1)]
         return json(res, { state: 'showing', seconds: Math.round(levels.length * 0.7), every: 0.7, levels })
       }
-      if (sw[2] === 'light') { st.light = !!body.light; return json(res, summary()) }
+      if (sw[2] === 'light') { st.light = !!body.light; foldPairs(); return json(res, summary()) }
+      if (sw[2] === 'name') { st.name = String(body.name || '').trim().slice(0, 40) || null; return json(res, { state: 'done', switches: pairRows(sw[1]) }) }
       if (sw[2] === 'dims') {
         if (body.found !== undefined) st.can_dim = !!body.found
         if (body.dims && st.can_dim === false) return json(res, { state: 'failed', text: 'Its bulbs can’t dim, so it stays on and off.' })
@@ -1072,7 +1090,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
         if (env.LISTEN === 'none') return setTimeout(() => json(res, { heard: null }), 1500)
         return setTimeout(() => json(res, { heard: { switch: '0021', device_id: null, name: 'the switch at the top of the stairs' } }), 1500)
       }
-      if (sw[2] === 'pair') { const w = String(body.with); st.partner = w; switchAt(w).st.partner = sw[1]; return json(res, { state: 'done' }) }
+      if (sw[2] === 'pair') { const w = String(body.with); st.partner = w; switchAt(w).st.partner = sw[1]; foldPairs(); return json(res, { state: 'done' }) }
       if (sw[2] === 'unpair') { if (st.partner) switchAt(st.partner).st.partner = null; st.partner = null; return json(res, { state: 'done' }) }
       if (sw[2] === 'walkin') { st.walkin = body.mode; return json(res, summary()) }
       if (sw[2] === 'finish') return json(res, { state: 'done', switch: sw[1], device_id: id, setup: true })

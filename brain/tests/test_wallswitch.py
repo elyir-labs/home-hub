@@ -161,6 +161,27 @@ class TheOtherSwitch(Setting):
         self.assertEqual(self.hub.ha.published[-1][1], "pair 0021 0020")
         self.assertEqual(self.ws.get("0020")["partner"], "0021")
 
+    def test_a_pair_is_one_light_and_says_what_each_switch_last_saw(self):
+        """design/switch-pair/, B. The house is told which end has no light, from what setup recorded."""
+        self.hub.home.far_ends = {}
+        main, far = self.a_light("0020"), self.a_light("0021")
+        for dev, state in ((main, "on"), (far, "off")):
+            eye = SimpleNamespace(id=dev.id + "_occupancy", hw=dev.hw, capability="motion", state=state, since=1000.0)
+            self.hub.home.devices[eye.id] = eye
+        self.ws.remember("0020", light=True, partner="0021")
+        self.ws.remember("0021", light=False, partner="0020")
+        self.ws.fold()
+        self.assertEqual(self.hub.home.far_ends, {"0021": "0020"})
+        rows = run(self.ws.switches("0021"))
+        self.assertEqual([(r["switch"], r["light"], r["sees"]) for r in rows], [("0020", True, "now"), ("0021", False, "before")])
+        named = run(self.ws.name("0021", "  Top of   the stairs "))
+        self.assertEqual(named["switches"][1]["name"], "Top of the stairs")
+        self.assertEqual(run(self.ws.switches("0020"))[1]["name"], "Top of the stairs")
+
+    def test_a_light_with_one_switch_lists_none(self):
+        self.a_light("0020"); self.ws.remember("0020", light=True)
+        self.assertEqual(run(self.ws.switches("0020")), [])
+
     def test_a_busy_bridge_is_waited_for_rather_than_passed_on(self):
         self.ws.remember("0020", light=True)
         self.ws.remember("0021", light=False)

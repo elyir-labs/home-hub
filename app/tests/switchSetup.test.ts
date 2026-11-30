@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { foundLine, nameFor, next, progress, said, steps, switchLine } from '../src/switchSetup'
+import { foundLine, nameFor, next, progress, said, steps, switchLine, switchName, switchSaw, type SwitchRow } from '../src/switchSetup'
 
 /* Setting a wall switch up on its light, pinned to the board that was picked (design/switch-setup/, C).
    The order is the argument: what can be seen first, what has to be said last. */
@@ -84,5 +84,35 @@ describe('the board it was built from', () => {
     const vue = readFileSync('src/SwitchSetup.vue', 'utf8')
     expect(vue).not.toContain('Watch again')
     expect(vue).not.toContain('It didn’t change')
+  })
+})
+
+/* Two switches for one light, on the light's own screen (design/switch-pair/, B, picked 30 November). */
+describe('a light with two switches', () => {
+  const noon = new Date(2026, 10, 30, 12, 0).getTime()
+  const row = (over: Partial<SwitchRow> = {}): SwitchRow => ({ switch: '0030', light: true, name: null, sees: 'now', since: noon / 1000, ...over })
+
+  it('tells them apart by which has the light, until somebody names one', () => {
+    expect(switchName(row())).toBe('Switch with the light')
+    expect(switchName(row({ light: false }))).toBe('Other switch')
+    expect(switchName(row({ light: false, name: 'Top of the stairs' }))).toBe('Top of the stairs')
+  })
+
+  it('says what each sensor last saw', () => {
+    expect(switchSaw(row(), noon)).toBe('Sees someone now')
+    expect(switchSaw(row({ sees: 'before', since: new Date(2026, 10, 30, 6, 52).getTime() / 1000 }), noon)).toMatch(/^Last saw someone at 6:52/)
+    expect(switchSaw(row({ sees: 'before', since: new Date(2026, 10, 29, 18, 52).getTime() / 1000 }), noon)).toMatch(/^Last saw someone yesterday, 6:52/)
+    expect(switchSaw(row({ sees: 'silent' }), noon)).toBe('Not answering')
+    expect(switchSaw(row({ sees: 'none', since: null }), noon)).toBe('')
+  })
+
+  it('leaves "Wall switch" off the line under them, which the rows have said', () => {
+    expect(switchLine({ light: true, dims: false, walkin: 'on_off' }, true)).toBe('On and off only · comes on when someone walks in')
+    expect(switchLine({ light: true, dims: true, walkin: 'nothing' }, true)).toBe('Dims')
+  })
+
+  it('was built from the board that was picked', () => {
+    const canvas = JSON.parse(readFileSync('../design/switch-pair/canvas.json', 'utf8'))
+    expect(canvas.pages[0].decided.chose).toMatch(/^B/)
   })
 })
