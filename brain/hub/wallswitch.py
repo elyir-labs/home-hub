@@ -80,14 +80,25 @@ class WallSwitches:
         rebuild = getattr(self.hub, "rebuild_soon", None)
         if rebuild: rebuild()
 
+    def main_of(self, addr: str) -> str:
+        """The switch with the light, asked from any switch that works it."""
+        a, row = addr.lower(), self.get(addr)
+        return row["partner"] if row.get("light") is False and row.get("partner") else a
+
+    def ends(self, main: str) -> list[str]:
+        """Every switch with no light of its own that works this one's light. A light can have several:
+        each is told the switch with the light, and that switch is told nothing."""
+        main = main.lower()
+        return sorted(a for a, r in self.all().items() if r.get("light") is False and r.get("partner") == main)
+
     async def switches(self, addr: str) -> list[dict]:
-        """Both switches of a pair for the light's own screen, the one with the light first: what each is
+        """Every switch of one light for the light's own screen, the one with the light first: what each is
         called and what its sensor last saw. Nothing for a light with one switch."""
-        me = self.get(addr)
-        partner = me.get("partner")
-        if not partner: return []
+        main = self.main_of(addr)
+        ends = self.ends(main)
+        if not ends: return []
         out = []
-        for a in sorted((addr.lower(), partner), key=lambda x: self.get(x).get("light") is False):
+        for a in [main, *ends]:
             row, dev = self.get(a), await self.device_of(a)
             eye = next((d for d in self.hub.home.devices.values()
                         if dev and d.hw == dev.hw and d.capability == "motion"), None)
@@ -257,12 +268,15 @@ class WallSwitches:
     async def _same_on_partner(self, addr: str, yes: bool) -> bool | None:
         """True when the partner was changed and needs restarting, False when it had nothing to change, None when
         it refused. A partner never told either way is still as a reset left it: on and off."""
-        partner = self.get(addr).get("partner")
-        if not partner or bool(self.get(partner).get("dims")) == yes: return False
-        r = await self._config(f"dims {partner} {'yes' if yes else 'no'}")
-        if not r.get("ok"): return None
-        self.remember(partner, dims=yes)
-        return bool(r.get("restart", True))
+        main = self.main_of(addr)
+        restart = False
+        for other in [a for a in (main, *self.ends(main)) if a != addr.lower()]:
+            if bool(self.get(other).get("dims")) == yes: continue
+            r = await self._config(f"dims {other} {'yes' if yes else 'no'}")
+            if not r.get("ok"): return None
+            self.remember(other, dims=yes)
+            restart = restart or bool(r.get("restart", True))
+        return restart
 
     # ---- the other switch for the same light ----
     def heard(self, net: str, addr: str, leaf: str, retained: bool) -> None:
@@ -294,6 +308,13 @@ class WallSwitches:
         a, b = addr.lower(), other.lower()
         if a == b: raise ValueError("A switch can't be paired with itself.")
         companion, main = (a, b) if self.get(a).get("light") is False else (b, a)
+        # A third switch for the same light is added by pressing "the other one", and the one pressed may
+        # be a switch that has no light either. It is told the switch that does, like the one before it.
+        if self.get(main).get("light") is False and self.get(main).get("partner"):
+            main = self.get(main)["partner"]
+        elif self.get(companion).get("partner") and self.get(main).get("light") is False:
+            companion, main = main, self.get(companion)["partner"]
+        if companion == main: raise ValueError("Those two already work the same light.")
         r = await self._config(f"pair {companion} {main}")
         if not r.get("ok"):
             return {"state": "failed", "text": said(r, "The two switches weren't paired")}
@@ -306,15 +327,20 @@ class WallSwitches:
         return {"state": "done", "companion": companion, "main": main, "restart": restart}
 
     async def unpair(self, addr: str) -> dict:
-        me = self.get(addr)
-        partner = me.get("partner")
-        if not partner: return {"state": "done"}
-        companion = addr.lower() if me.get("light") is False else partner
-        r = await self._config(f"unpair {companion}")
-        if not r.get("ok"):
-            return {"state": "failed", "text": said(r, "The two switches weren't separated")}
-        self.remember(addr, partner=None)
-        self.remember(partner, partner=None)
+        """Asked of a switch with no light, it alone lets go. Asked of the switch with the light, every
+        switch that worked it does."""
+        a, me = addr.lower(), self.get(addr)
+        main = self.main_of(a)
+        going = [a] if me.get("light") is False and me.get("partner") else self.ends(main)
+        if not going and not me.get("partner"): return {"state": "done"}
+        for companion in going:
+            r = await self._config(f"unpair {companion}")
+            if not r.get("ok"):
+                self.fold()
+                return {"state": "failed", "text": said(r, "The two switches weren't separated")}
+            self.remember(companion, partner=None)
+        left = self.ends(main)
+        self.remember(main, partner=left[-1] if left else None)
         self.fold()
         return {"state": "done"}
 
