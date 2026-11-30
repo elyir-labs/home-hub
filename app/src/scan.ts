@@ -1,0 +1,49 @@
+// SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/*
+ * Reading the square of dots on a switch, on whatever phone was picked up.
+ *
+ * Chrome on Android reads one itself. Safari does not, and neither does the web view inside the
+ * iPhone app, so a phone that had a camera and every permission was once sent back to the wall's
+ * "this screen has no camera". Where the browser cannot read a code, the panel brings its own
+ * reader, fetched only then.
+ */
+export type Reader = (from: HTMLVideoElement) => Promise<string | null>
+
+async function builtIn(): Promise<Reader | null> {
+  const BD = (globalThis as any).BarcodeDetector
+  if (!BD) return null
+  try {
+    const kinds: string[] = await BD.getSupportedFormats()
+    if (!kinds.includes('qr_code')) return null
+    const detector = new BD({ formats: ['qr_code'] })
+    return async from => (await detector.detect(from))[0]?.rawValue || null
+  } catch { return null }
+}
+
+/* Widest side of the frame handed to our own reader: a phone's full frame takes it longer than the
+   gap between looks, and the code fills most of the picture anyway. */
+const WIDEST = 720
+
+async function ours(): Promise<Reader | null> {
+  try {
+    const { default: jsQR } = await import('jsqr')
+    const canvas = document.createElement('canvas')
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    if (!ctx) return null
+    return async from => {
+      const w = from.videoWidth, h = from.videoHeight
+      if (!w || !h) return null
+      const scale = Math.min(1, WIDEST / Math.max(w, h))
+      canvas.width = Math.round(w * scale); canvas.height = Math.round(h * scale)
+      ctx.drawImage(from, 0, 0, canvas.width, canvas.height)
+      const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height)
+      return jsQR(data, canvas.width, canvas.height)?.data || null
+    }
+  } catch { return null }
+}
+
+export async function codeReader(): Promise<Reader | null> {
+  if (!navigator.mediaDevices?.getUserMedia) return null
+  return await builtIn() ?? await ours()
+}

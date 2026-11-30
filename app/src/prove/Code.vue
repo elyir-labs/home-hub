@@ -5,6 +5,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { addSwitch, startPair, getPair, stopPair, qrUrl } from '../api'
+import { codeReader, type Reader } from '../scan'
 import { asThing, everyDevice, whatArrived, type Act, type Caught, type Working } from '../adding'
 
 /*
@@ -53,19 +54,12 @@ async function arrived() { clearTimeout(poll); joining.value = false; emit('caug
 
 /* ---- the switch half: a camera, or the phone that has one ---- */
 const canScan = ref(false)
-const decoder = ref<any>(null)
+let read: Reader | null = null
 const handheld = matchMedia('(max-width: 860px)').matches || new URLSearchParams(location.search).get('add') === 'switch'
 async function ableToScan() {
   if (matter || !handheld) return false
-  if (!navigator.mediaDevices?.getUserMedia) return false
-  const BD = (window as any).BarcodeDetector
-  if (!BD) return false
-  try {
-    const kinds: string[] = await BD.getSupportedFormats()
-    if (!kinds.includes('qr_code')) return false
-    decoder.value = new BD({ formats: ['qr_code'] })
-    return true
-  } catch { return false }
+  read = await codeReader()
+  return !!read
 }
 /* the address the phone should open, and the step it should land on */
 const here = location.hostname.endsWith('.local') || /^\d+\.\d+\.\d+\.\d+$/.test(location.hostname)
@@ -88,10 +82,10 @@ async function look() {
 }
 function hunt() {
   hunting = window.setTimeout(async () => {
-    if (!video.value || !decoder.value) return
+    if (!video.value || !read) return
     try {
-      const found = await decoder.value.detect(video.value)
-      if (found[0]?.rawValue) return void letIn(found[0].rawValue)
+      const code = await read(video.value)
+      if (code) return void letIn(code)
     } catch {}
     hunt()
   }, 250)
