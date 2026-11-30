@@ -10,23 +10,26 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Today · one sentence for all the switches together"
+   "title": "Today · one sentence for all the switches together",
+   "page": "reach"
   },
   {
-   "file": "CheckA.dc.html",
+   "file": "ReachB.dc.html",
    "x": 1580,
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "A · a check you run, and each switch answers"
+   "title": "B · a picture: how far each switch is from the bridge",
+   "page": "reach"
   },
   {
-   "file": "ReachB.dc.html",
-   "x": 3160,
-   "y": 0,
+   "file": "ReachB-checking.dc.html",
    "w": 1440,
    "h": 900,
-   "title": "B · a picture: how far each switch is from the bridge"
+   "title": "B · while it checks, each switch fills in as it answers",
+   "page": "reach",
+   "x": 3160,
+   "y": 0
   },
   {
    "file": "ReachB-one.dc.html",
@@ -34,7 +37,8 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "B · one switch, tapped"
+   "title": "B · one switch, tapped",
+   "page": "reach"
   },
   {
    "file": "ReachB-phone.dc.html",
@@ -42,15 +46,26 @@
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "B · on a phone, the rings become groups"
+   "title": "B · on a phone, the rings become groups",
+   "page": "reach"
   },
   {
-   "file": "WeekC.dc.html",
+   "file": "CheckA.dc.html",
    "x": 6850,
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "C · the hub asks every hour and keeps the week"
+   "title": "A · a check you run (kept as B’s button)",
+   "page": "reach"
+  },
+  {
+   "file": "WeekC.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "C · the hub asks every hour and keeps the week",
+   "page": "reach-rejected"
   }
  ],
  "annotations": [
@@ -59,63 +74,87 @@
    "x": -640,
    "y": 0,
    "w": 540,
-   "text": "WHY THIS IS BEING DRAWN\n\n30 November: \"I still have no way of knowing how or if the mesh network is working properly.\"\n\nThat day a new switch failed to finish four times, and a bridge beside one switch did not seem to reach the rest. Working out what was wrong took the hub's log and a laptop talking to the switches directly. Nothing on the panel says which switches are getting through, and a household has neither a log nor a laptop.\n\nOn screen these are light switches and a bridge. \"Mesh\" is our word, not theirs."
-  },
-  {
-   "id": "recommended",
-   "x": -640,
-   "y": 420,
-   "w": 540,
-   "text": "RECOMMENDED\n\nB, with A's check as its button, and one line on Needs a look when a switch has not answered for a day.\n\nB is the only one that shows where the trouble is, which is what tells somebody where a bridge should go. A's check is how the picture gets filled in, so it comes along as the button. C's hourly asking is what keeps \"last answered\" true between visits, but its week of bars is a chart nobody on a wall will read; B keeps the one sentence from it, on the switch you tap."
+   "text": "WHY THIS IS BEING DRAWN\n\n30 November: \"I still have no way of knowing how or if the mesh network is working properly.\"\n\nThat day a new switch failed to finish four times, and a bridge beside one switch did not seem to reach the rest. Working out what was wrong took the hub's log and a laptop talking to the switches directly. Nothing on the panel says which switches are getting through, and a household has neither a log nor a laptop.\n\nOn screen these are light switches and a bridge. \"Mesh\" is our word, not theirs.",
+   "page": "reach"
   },
   {
    "id": "know",
    "x": -640,
-   "y": 820,
+   "y": 420,
    "w": 540,
-   "text": "WHAT THE HUB CAN ACTUALLY SAY\n\nHas today: whether each bridge answers, how strong its link is to the one switch it talks through, how many switches it has heard, and each switch's last on or off.\n\nNeeds only the hub: when each switch last answered, and whether it answers when asked (a read, so no light changes). That is all of A, and C.\n\nNeeds the bridge to report something new: how many switches passed a message on before the bridge heard it. Every message carries a counter that each switch lowers as it passes it on, so the bridge can count; it does not report the count yet. That is B's rings.\n\nWhat nobody can say: which switch passed it on. Switches repeat everything they hear to everybody, so there is no route to draw, and B draws none: rings, no lines. The rings are not a floor plan either, and where a switch sits around its ring means nothing."
+   "text": "WHAT THE HUB CAN ACTUALLY SAY\n\nHas today: whether each bridge answers, how strong its link is to the one switch it talks through, how many switches it has heard, and each switch's last on or off.\n\nNeeds only the hub: when each switch last answered, and whether it answers when asked (a read, so no light changes). That is all of A, and C.\n\nNeeds the bridge to report something new: how many switches passed a message on before the bridge heard it. Every message carries a counter that each switch lowers as it passes it on, so the bridge can count; it does not report the count yet. That is B's rings.\n\nThe inner ring holds one switch. A bridge talks to the switches through a single one of them, the nearest it found, so that one is the only switch it hears directly. Every other switch is counted from there.\n\nWhat nobody can say: which switch passed it on. Switches repeat everything they hear to everybody, so there is no route to draw, and B draws none: rings, no lines. The rings are not a floor plan either, and where a switch sits around its ring means nothing.",
+   "page": "reach"
   },
   {
    "id": "today",
    "x": 0,
    "y": 960,
    "w": 680,
-   "text": "TODAY · DRAWN FROM THE SHIPPED PANEL\n\nThe hub › Bridges › a bridge. One sentence covers every switch at once: \"Strong, and hears 9 switches.\" Strong is the link to the one switch the bridge talks through. Nine is how many have ever been heard, including one that went silent on Tuesday.\n\nA switch that stopped reaching the hub shows only as a light that does not respond when tapped."
+   "text": "TODAY · DRAWN FROM THE SHIPPED PANEL\n\nThe hub › Bridges › a bridge. One sentence covers every switch at once: \"Strong, and hears 9 switches.\" Strong is the link to the one switch the bridge talks through. Nine is how many have ever been heard, including one that went silent on Tuesday.\n\nA switch that stopped reaching the hub shows only as a light that does not respond when tapped.",
+   "page": "reach"
   },
   {
    "id": "a",
-   "x": 1580,
+   "x": 6850,
    "y": 960,
    "w": 680,
-   "text": "A · A CHECK YOU RUN\n\nThe hub › Light switches. The hub asks each switch in turn and the list ticks off as they answer, the way adding a switch ticks off its steps. One that needed three tries says so; one that never answered gets the card that says what to do.\n\nFOR: it is a test, so what it says is true as of now. It needs nothing new from the bridge and could be built first.\n\nAGAINST: it only knows when somebody asks. It says which switch is failing but nothing about why, so \"put a bridge nearer\" is a guess. Nine rows of Answered is a lot of screen for good news."
+   "text": "A · A CHECK YOU RUN\n\nKept as B's button: the same asking, shown on the picture instead of in a list.\n\nThe hub › Light switches. The hub asks each switch in turn and the list ticks off as they answer, the way adding a switch ticks off its steps. One that needed three tries says so; one that never answered gets the card that says what to do.\n\nFOR: it is a test, so what it says is true as of now. It needs nothing new from the bridge and could be built first.\n\nAGAINST: it only knows when somebody asks. It says which switch is failing but nothing about why, so \"put a bridge nearer\" is a guess. Nine rows of Answered is a lot of screen for good news.",
+   "page": "reach"
   },
   {
    "id": "b",
-   "x": 3160,
+   "x": 1580,
    "y": 960,
    "w": 680,
-   "text": "B · A PICTURE OF REACH\n\nThe bridge in the middle. Each switch sits as far out as the number of other switches that pass its messages on. Green answers, amber gets through but not every time, and a switch that is not reaching the hub sits outside the rings, dashed. The sentence and the card on the right say the same thing in words; the picture is never the only way to read it.\n\nFOR: one look says whether the house is fine and where it is thin. A switch alone on the outer ring is where the next bridge goes. It is the picture that was asked for.\n\nAGAINST: the rings need the bridge to count something it does not report yet. People will read it as a map of the house, and it is not one. With two bridges a switch is counted from the nearer; past about twenty switches the labels need another answer."
+   "text": "B · A PICTURE OF REACH\n\nThe bridge in the middle, then the one switch it talks to. Every other switch sits as far out as the number of other switches that pass its messages on. Green answers, amber gets through but not every time, and a switch that is not reaching the hub sits outside the rings, dashed. The sentence and the card on the right say the same thing in words; the picture is never the only way to read it.\n\nFOR: one look says whether the house is fine and where it is thin. A switch alone on the outer ring is where the next bridge goes. It is the picture that was asked for.\n\nAGAINST: the rings need the bridge to count something it does not report yet. People will read it as a map of the house, and it is not one. Why a switch went silent is not something the hub can know, so the card says both likely reasons. With two bridges a switch is counted from the nearer; past about twenty switches the labels need another answer.",
+   "page": "reach"
   },
   {
    "id": "b-one",
    "x": 4740,
    "y": 960,
    "w": 680,
-   "text": "B · ONE SWITCH\n\nTap a switch and the card is about it: when it last answered, how it reaches the hub, how the week went, and the one thing that would help. Check this one asks only that switch.\n\nThis is where C's week lives in B: one sentence, not a row of bars."
+   "text": "B · ONE SWITCH\n\nTap a switch and the card is about it: when it last answered, on which try, how it reaches the hub, and the one thing that would help. Check this one asks only that switch.\n\nAmber means the last check needed more than one try. A week of history (C) is not kept.",
+   "page": "reach"
   },
   {
    "id": "b-phone",
    "x": 6320,
    "y": 960,
    "w": 390,
-   "text": "B · ON A PHONE\n\nNo room for rings at 390 wide, so each ring becomes a heading and its switches a list. Same words, same order, same card on top."
+   "text": "B · ON A PHONE\n\nNo room for rings at 390 wide, so each ring becomes a heading and its switches a list. Same words, same order, same card on top.",
+   "page": "reach"
   },
   {
    "id": "c",
-   "x": 6850,
+   "x": 0,
    "y": 960,
    "w": 680,
-   "text": "C · THE HUB KEEPS WATCH\n\nNo button. The hub asks every switch once an hour and keeps a week. A switch that comes and goes shows as gaps, and the gaps show when: the porch drops at night.\n\nFOR: it catches the switch that works when you look and fails when you don't, which a check you run never will. Nothing to remember to do.\n\nAGAINST: it is a chart, and the panel has no other. Nobody standing at a wall reads 504 bars. It says when a switch fails and still not why. Nine switches asked every hour is small, but it is traffic the switches carry for no light's sake."
+   "text": "C · THE HUB KEEPS WATCH\n\nNo button. The hub asks every switch once an hour and keeps a week. A switch that comes and goes shows as gaps, and the gaps show when: the porch drops at night.\n\nFOR: it catches the switch that works when you look and fails when you don't, which a check you run never will. Nothing to remember to do.\n\nAGAINST: it is a chart, and the panel has no other. Nobody standing at a wall reads 504 bars. It says when a switch fails and still not why. Nine switches asked every hour is small, but it is traffic the switches carry for no light's sake.",
+   "page": "reach-rejected"
+  },
+  {
+   "id": "b-checking",
+   "x": 3160,
+   "y": 960,
+   "w": 680,
+   "page": "reach",
+   "text": "B · WHILE IT CHECKS\n\nCheck them now asks each switch in turn, up to three times. A switch not asked yet is hollow, and fills in as it answers, so the picture is the progress. No light changes: it is a question, not a command."
+  }
+ ],
+ "pages": [
+  {
+   "id": "reach",
+   "name": "Are the switches reaching the hub?",
+   "decided": {
+    "on": "2026-11-30",
+    "chose": "B, with A's check as its button",
+    "board": "ReachB.dc.html"
+   }
+  },
+  {
+   "id": "reach-rejected",
+   "name": "Are the switches reaching the hub?: not chosen"
   }
  ]
 }

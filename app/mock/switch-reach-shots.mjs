@@ -15,7 +15,7 @@ const BASE = `http://localhost:${PORT}`
 const DRAW = readFileSync(path.join(DIR, 'boards.js'), 'utf8')
 const WALL = { width: 1440, height: 900 }
 const PHONE = { width: 390, height: 844 }
-const BOARDS = [['today', WALL], ['a', WALL], ['b', WALL], ['b-one', WALL], ['b-phone', PHONE], ['c', WALL]]
+const BOARDS = [['today', WALL], ['a', WALL], ['b', WALL], ['b-checking', WALL], ['b-one', WALL], ['b-phone', PHONE], ['c', WALL]]
 const ONLY = process.argv[2]
 
 const bridge = (chip, where, signal, switches) =>
