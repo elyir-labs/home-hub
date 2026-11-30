@@ -210,6 +210,7 @@ class Hub:
         self._loop_task = None
         self._loop: asyncio.AbstractEventLoop | None = None   # the server's loop, for broadcasts from worker threads
         self.roofline._fold()                          # the boxes folded into the roofline's one tile, before the first build
+        self.wallswitch.fold()                         # and the switch with no light folded into the light it works
 
     def rebuild_soon(self):
         """Rebuild the house from the driver's registry, once, a moment from now -- the same debounce a
@@ -2197,7 +2198,8 @@ async def device_wall_switch(device_id: str):
     a = await hub.wallswitch.of_device(device_id)
     if not a: raise HTTPException(404, "This light has no wall switch the house set up.")
     dev = await hub.wallswitch.device_of(a)
-    return {**hub.wallswitch.summary(a), "device_id": device_id, "name": dev.name if dev else None}
+    return {**hub.wallswitch.summary(a), "device_id": device_id, "name": dev.name if dev else None,
+            "switches": await hub.wallswitch.switches(a)}
 
 
 @app.post("/bridge/switches/{addr}/{step}")
@@ -2216,6 +2218,7 @@ async def bridge_switch_step(addr: str, step: str, body: dict | None = None):
         if step == "pair": return await ws.pair(a, _switch_addr(str(body.get("with") or "")))
         if step == "unpair": return await ws.unpair(a)
         if step == "walkin": return await ws.walkin(a, str(body.get("mode") or ""))
+        if step == "name": return await ws.name(a, str(body.get("name") or ""))
     except ValueError as e:
         raise HTTPException(409, str(e))
     raise HTTPException(404, "unknown step")

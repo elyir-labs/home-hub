@@ -7,7 +7,16 @@
  "pages": [
   {
    "id": "pair",
-   "name": "Two switches, one light, in its room"
+   "name": "Two switches, one light, in its room",
+   "decided": {
+    "on": "2026-11-30",
+    "chose": "B",
+    "board": "SwitchesB-light.dc.html"
+   }
+  },
+  {
+   "id": "pair-rejected",
+   "name": "Two switches, one light, in its room: not chosen"
   }
  ],
  "launch": {
@@ -30,17 +39,17 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "A · One light. The other switch is not a thing in the room",
+   "title": "B · The room: one light. The other switch is not a thing in it",
    "page": "pair"
   },
   {
    "file": "OneLightA-light.dc.html",
-   "x": 1560,
-   "y": 1400,
+   "x": 0,
+   "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "A · The light's own screen counts its switches in one line",
-   "page": "pair"
+   "title": "A, not chosen · The light's own screen counts its switches in one line",
+   "page": "pair-rejected"
   },
   {
    "file": "SwitchesB-light.dc.html",
@@ -48,17 +57,17 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "B · A's room, and the light's own screen lists its switches",
+   "title": "B · The light's own screen lists its switches",
    "page": "pair"
   },
   {
    "file": "OwnTileC.dc.html",
-   "x": 4680,
+   "x": 1560,
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "C · The other switch keeps a tile, as a switch",
-   "page": "pair"
+   "title": "C, not chosen · The other switch keeps a tile, as a switch",
+   "page": "pair-rejected"
   }
  ],
  "annotations": [
@@ -80,57 +89,57 @@
   },
   {
    "id": "a",
-   "x": 1560,
+   "x": 0,
    "y": 960,
    "w": 700,
-   "page": "pair",
-   "text": "A -- ONE LIGHT, AND NOTHING ELSE\n\nThe switch with no light is not a thing in the room: no tile, nothing to name, nothing All off has to skip. Its sensor is the light's. The tile says Motion when either switch sees somebody, and walking in and leaving count both wherever the far switch is, because it serves this light and not the room it happens to hang in.\n\nThe light's own screen (below) says \"2 wall switches\" where it says \"Wall switch\" today, and Change opens the page setup ended on.\n\nThe case against: the far switch has nowhere to be seen. If it stops answering, or its sensor never sees anybody, the one line cannot say which of the two it is."
+   "page": "pair-rejected",
+   "text": "NOT CHOSEN, 30 November 2026. B was built: one light in the room, and its own screen lists its switches. Kept for the case it made.\n\nA -- ONE LIGHT, AND NOTHING ELSE\n\nThe switch with no light is not a thing in the room: no tile, nothing to name, nothing All off has to skip. Its sensor is the light's. The tile says Motion when either switch sees somebody, and walking in and leaving count both wherever the far switch is, because it serves this light and not the room it happens to hang in.\n\nThe light's own screen (below) says \"2 wall switches\" where it says \"Wall switch\" today, and Change opens the page setup ended on.\n\nThe case against: the far switch has nowhere to be seen. If it stops answering, or its sensor never sees anybody, the one line cannot say which of the two it is."
   },
   {
    "id": "b",
-   "x": 3120,
+   "x": 1560,
    "y": 960,
-   "w": 700,
+   "w": 1400,
    "page": "pair",
-   "text": "B -- A'S ROOM, AND THE LIGHT LISTS ITS SWITCHES\n\nThe room is A's, unchanged. On the light's own screen each switch gets a row: which one it is, and what its sensor last saw. The question that started this is answered by looking: both rows are there, and each says when it last saw somebody.\n\nA row is named with the pencil (\"Top of the stairs\"); until then they are told apart by the one thing the house knows, which has the light. A switch that has stopped answering says so on its own row.\n\nThe case against: more on a screen that was one line, and a second name per light that most houses will never type."
+   "text": "B -- ONE LIGHT IN THE ROOM, AND ITS OWN SCREEN LISTS ITS SWITCHES\n\nThe switch with no light is not a thing in the room: no tile, nothing All off has to skip. Its sensor is the light's, wherever the switch itself hangs, so the tile says Motion for either end and walking in and leaving count both. On the light's own screen each switch gets a row: which one it is, and what its sensor last saw. The question that started this is answered by looking: both rows are there, and each says when it last saw somebody.\n\nA row is named with the pencil (\"Top of the stairs\"); until then they are told apart by the one thing the house knows, which has the light. A switch that has stopped answering says so on its own row.\n\nThe case against: more on a screen that was one line, and a second name per light that most houses will never type."
   },
   {
    "id": "c",
-   "x": 4680,
+   "x": 1560,
    "y": 960,
    "w": 700,
-   "page": "pair",
-   "text": "C -- THE OTHER SWITCH KEEPS A TILE, AS A SWITCH\n\nThe second tile stays and stops pretending to be a light: a switch plate, its name, and which light it works. Tapping it works that light. It can be put in the room it is really in (the upstairs hall, for a stairway), and its sensor then counts there.\n\nThe case against: it is still two things on the wall for one light, which is the complaint. A tile that changes another tile is new here. And moving it to another room takes its sensor away from the light it works, which is the opposite of what was asked."
+   "page": "pair-rejected",
+   "text": "NOT CHOSEN, 30 November 2026. B was built: one light in the room, and its own screen lists its switches. Kept for the case it made.\n\nC -- THE OTHER SWITCH KEEPS A TILE, AS A SWITCH\n\nThe second tile stays and stops pretending to be a light: a switch plate, its name, and which light it works. Tapping it works that light. It can be put in the room it is really in (the upstairs hall, for a stairway), and its sensor then counts there.\n\nThe case against: it is still two things on the wall for one light, which is the complaint. A tile that changes another tile is new here. And moving it to another room takes its sensor away from the light it works, which is the opposite of what was asked."
   },
   {
    "id": "recommended",
-   "x": 6240,
+   "x": 4680,
    "y": 0,
    "w": 520,
    "page": "pair",
-   "text": "RECOMMENDED: B\n\nB is A with the far switch given somewhere to be seen. The room is the same one tile either way; the difference is one line or two rows on a screen people open rarely, and the rows are what make \"are both sensors used?\" a thing you can read instead of ask.\n\nC is the only one that leaves two things in the room, and it lets the sensor wander off from its light.\n\nSomething else is a real answer too: describe it and it gets drawn."
+   "text": "DECIDED 30 NOVEMBER 2026\n\nB. The switch with no light is left out of every room and its sensor moved to its light's (far_ends in brain/hub/model.py, written by fold() in brain/hub/wallswitch.py from what setup recorded, so the stairway and basement pairs are put right by a restart). The light's own screen lists both switches with what each sensor last saw, and the pencil names one (app/src/Opened.vue, switchName() and switchSaw() in app/src/switchSetup.ts). Pinned by brain/tests/test_model.py, brain/tests/test_wallswitch.py, app/tests/switchSetup.test.ts and app/e2e/switch-setup.spec.ts.\n\nWhy B over A: the rows are what make \"are both sensors used?\" a thing you can read instead of ask, and they give a switch that stops answering somewhere to say so. C left two things in the room for one light."
   },
   {
    "id": "built",
-   "x": 6240,
-   "y": 520,
+   "x": 4680,
+   "y": 620,
    "w": 520,
    "page": "pair",
-   "text": "WHAT IS BUILT WHICHEVER IS CHOSEN\n\n1. The switch with no light stops being a light in the room, All off and the room's count.\n\n2. Its sensor is its light's: Motion on the tile, walking in and leaving, from either end.\n\n3. Pairs made before this (the stairway, the basement) are put right on the next start, from what setup already recorded. Nobody sets them up again.\n\nAlready changed, separately: a light that goes off after the room empties now waits until every sensor there has stopped seeing somebody."
+   "text": "WHAT WAS BUILT WITH IT\n\n1. The switch with no light stops being a light in the room, All off and the room's count.\n\n2. Its sensor is its light's: Motion on the tile, walking in and leaving, from either end.\n\n3. Pairs made before this (the stairway, the basement) are put right on the next start, from what setup already recorded. Nobody sets them up again.\n\nAlready changed, separately: a light that goes off after the room empties now waits until every sensor there has stopped seeing somebody."
   }
  ],
  "reading": [
   "why",
   "Today.dc.html",
   "today",
+  "recommended",
   "OneLightA.dc.html",
-  "OneLightA-light.dc.html",
-  "a",
   "SwitchesB-light.dc.html",
   "b",
+  "built",
+  "OneLightA-light.dc.html",
+  "a",
   "OwnTileC.dc.html",
-  "c",
-  "recommended",
-  "built"
+  "c"
  ]
 }

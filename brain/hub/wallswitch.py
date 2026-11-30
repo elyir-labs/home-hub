@@ -57,6 +57,41 @@ class WallSwitches:
         p.write_text(json.dumps(k, indent=1)); os.chmod(p, 0o600)
         return row
 
+    # ---- one light in its room ----
+    def fold(self) -> None:
+        """Tell the house which switches have no light of their own and whose light they work, and rebuild.
+        Read from what setup recorded, so a pair made before the house knew to do this is put right by a
+        restart and nobody sets it up again."""
+        home = getattr(self.hub, "home", None)
+        if home is None or not hasattr(home, "far_ends"): return
+        rows = self.all()
+        home.far_ends = {a: r["partner"] for a, r in rows.items()
+                         if r.get("light") is False and r.get("partner") in rows}
+        rebuild = getattr(self.hub, "rebuild_soon", None)
+        if rebuild: rebuild()
+
+    async def switches(self, addr: str) -> list[dict]:
+        """Both switches of a pair for the light's own screen, the one with the light first: what each is
+        called and what its sensor last saw. Nothing for a light with one switch."""
+        me = self.get(addr)
+        partner = me.get("partner")
+        if not partner: return []
+        out = []
+        for a in sorted((addr.lower(), partner), key=lambda x: self.get(x).get("light") is False):
+            row, dev = self.get(a), await self.device_of(a)
+            eye = next((d for d in self.hub.home.devices.values()
+                        if dev and d.hw == dev.hw and d.capability == "motion"), None)
+            sees = "none" if not eye else "now" if eye.state == "on" else "before" if eye.state == "off" else "silent"
+            out.append({"switch": a, "light": row.get("light") is not False, "name": row.get("name") or None,
+                        "sees": sees, "since": eye.since if eye and sees in ("now", "before") else None})
+        return out
+
+    async def name(self, addr: str, name: str) -> dict:
+        """What a switch is called on its light's screen ("Top of the stairs"). Empty takes the name away."""
+        if addr.lower() not in self.all(): raise ValueError("The house doesn't know that switch.")
+        self.remember(addr, name=" ".join(name.split())[:40] or None)
+        return {"state": "done", "switches": await self.switches(addr)}
+
     # ---- talking to the bridge ----
     def can_setup(self) -> bool:
         chip = self.bridge._our_puck()
@@ -235,6 +270,7 @@ class WallSwitches:
         self.remember(companion, partner=main, light=False)
         self.remember(main, partner=companion)
         restart = await self._same_on_partner(main, bool(self.get(main).get("dims")))
+        self.fold()
         if restart is None:
             return {"state": "failed", "text": "The two switches work together, but the other end couldn't be set to dim. Try again."}
         return {"state": "done", "companion": companion, "main": main, "restart": restart}
@@ -249,6 +285,7 @@ class WallSwitches:
             return {"state": "failed", "text": r.get("why") or "The two switches weren't separated."}
         self.remember(addr, partner=None)
         self.remember(partner, partner=None)
+        self.fold()
         return {"state": "done"}
 
     # ---- walking in: the house's routine, kept beside the light ----
