@@ -4,7 +4,7 @@
    as its button. These fail on purpose if the arrangement drifts from ReachB.dc.html: the bridge in the middle, a ring
    per switch that passes a message on, the silent ones outside, and no card until there is something to say. */
 import { describe, expect, it } from 'vitest'
-import { MAP, groups, labelAt, outsiders, place, ringOf, ringTitles, shown, sideAt, word, type ReachState, type ReachSwitch } from '../src/switchReach'
+import { HUB, MAP, anyLinks, groups, labelAt, lines, lit, outsiders, place, ringOf, ringTitles, shown, sideAt, word, type ReachState, type ReachSwitch } from '../src/switchReach'
 
 const sw = (id: string, step: number | null, state: ReachState = 'ok'): ReachSwitch =>
   ({ switch: id, room: 'Kitchen', name: id, state, step, card: { title: id, text: [], rows: [] } })
@@ -80,5 +80,42 @@ describe('the card on show', () => {
   })
   it('says each state in a word', () => {
     expect(HOUSE.slice(-2).map(word)).toEqual(['Not every time', 'No answer'])
+  })
+})
+
+/* design/switch-links/, B, picked 30 November 2026: only the certain links at rest, one switch's lines when tapped. */
+describe('what each switch talks through', () => {
+  const linked = HOUSE.map((s) => ({ ...s, hears: [] as string[], way: [] as string[] }))
+  const by = (id: string) => linked.find((s) => s.switch === id)!
+  Object.assign(by('h'), { hears: ['e'], way: ['e', 'a'] })
+  Object.assign(by('e'), { hears: ['a', 'h'], way: ['a'] })
+  Object.assign(by('b'), { hears: ['a', 'c', 'f'], way: ['a'] })
+  const dots = place(linked)
+  const dot = (id: string) => dots.find((d) => d.s.switch === id)!
+  const ends = (l: { x1: number; y1: number; x2: number; y2: number }) => [[l.x1, l.y1], [l.x2, l.y2]]
+
+  it('draws only the hub, its Wi‑Fi and the bridge’s one switch when nothing is tapped', () => {
+    const got = lines(dots, null)
+    expect(got.map((l) => l.kind)).toEqual(['wifi', 'own'])
+    expect(ends(got[0])).toEqual([[HUB.x, HUB.y], [MAP.cx, MAP.cy]])
+    expect(ends(got[1])).toEqual([[MAP.cx, MAP.cy], [dot('a').x, dot('a').y]])
+    expect(lit(linked, null)).toBeNull()
+  })
+  it('draws a tapped switch’s way home end to end, and lights only the switches on it', () => {
+    const way = lines(dots, 'h').filter((l) => l.kind === 'way')
+    expect(way.map(ends)).toEqual([
+      [[MAP.cx, MAP.cy], [dot('a').x, dot('a').y]], [[dot('h').x, dot('h').y], [dot('e').x, dot('e').y]], [[dot('e').x, dot('e').y], [dot('a').x, dot('a').y]]])
+    expect(lines(dots, 'h').some((l) => l.kind === 'own')).toBe(false)
+    expect([...lit(linked, 'h')!].sort()).toEqual(['a', 'e', 'h'])
+  })
+  it('draws the other switches it hears thinner, and never anybody else’s lines', () => {
+    const got = lines(dots, 'b')
+    expect(got.filter((l) => l.kind === 'hears').map((l) => [l.x2, l.y2])).toEqual([[dot('c').x, dot('c').y], [dot('f').x, dot('f').y]])
+    expect(got).toHaveLength(1 + 1 + 2 + 1)
+  })
+  it('promises a tap nothing when no switch has said who it hears', () => {
+    expect(anyLinks(HOUSE)).toBe(false)
+    expect(anyLinks(linked)).toBe(true)
+    expect(lines(place(HOUSE), 'h').map((l) => l.kind)).toEqual(['wifi', 'own'])
   })
 })

@@ -59,3 +59,27 @@ test('on a phone the rings are a list', async ({ page }) => {
   await expect(sheet.locator('.sr-groups h3')).toHaveText(['The bridge talks to it directly', 'One switch passes it on', 'Two switches pass it on', 'Not reaching the hub'])
   await expect(sheet.locator('.sr-groups li')).toHaveCount(9)
 })
+
+/* What each switch talks through (design/switch-links/, B). */
+test('at rest only the certain links are drawn; a tapped switch shows who it hears and a way to the hub', async ({ page }) => {
+  await page.goto('/?at=20:30&sheet=hub')
+  await page.locator('.hub-switches').getByRole('button', { name: 'Look' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Light switches' })
+  await expect(sheet.locator('.sr-line')).toHaveCount(2 + 2)   // the two in the picture, and the two in its legend
+  await expect(sheet.locator('.sr-map .sr-line.wifi')).toHaveCount(1)
+  await expect(sheet.locator('.sr-map .sr-line.own')).toHaveCount(1)
+  await expect(sheet.locator('.sr-how')).toContainText('Tap a switch')
+
+  await sheet.locator('.sr-dot[data-switch="0027"]').click()
+  await expect(sheet.locator('.sr-map .sr-line.way')).toHaveCount(3)
+  await expect(sheet.locator('.sr-dot.on')).toHaveCount(3)
+  await expect(sheet.locator('.sr-card')).toContainText('Office · Ceiling, and no other switch')
+  await expect(sheet.locator('.sr-card')).toContainText('Office · Ceiling, then Living room · Ceiling, then the bridge')
+  await expect(sheet.locator('.sr-card')).toContainText('Everything from this switch goes through Office · Ceiling.')
+  const dim = await sheet.locator('.sr-dot[data-switch="0021"]').evaluate((e) => getComputedStyle(e).opacity)
+  expect(Number(dim)).toBeLessThan(0.5)
+
+  await sheet.getByRole('button', { name: 'Back to all' }).click()
+  await expect(sheet.locator('.sr-map .sr-line.way')).toHaveCount(0)
+  await expect(sheet.locator('.sr-dot.on')).toHaveCount(0)
+})

@@ -10,47 +10,53 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "Today · rings say how far, and nothing says through whom"
+   "title": "Today · rings say how far, and nothing says through whom",
+   "page": "links"
   },
   {
    "file": "WebA.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A · every line there is, all the time",
+   "page": "links-rejected"
+  },
+  {
+   "file": "WayB-all.dc.html",
    "x": 1580,
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "A · every line there is, all the time"
+   "title": "B · at rest, only the links that are certain",
+   "page": "links"
   },
   {
-   "file": "WayB-all.dc.html",
+   "file": "WayB.dc.html",
    "x": 3160,
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "B · at rest, only the links that are certain"
-  },
-  {
-   "file": "WayB.dc.html",
-   "x": 4740,
-   "y": 0,
-   "w": 1440,
-   "h": 900,
-   "title": "B · tap a switch: who it hears, and a way home"
+   "title": "B · tap a switch: who it hears, and a way home",
+   "page": "links"
   },
   {
    "file": "WayB-phone.dc.html",
-   "x": 6320,
+   "x": 4740,
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "B · on a phone, the same card in words"
+   "title": "B · on a phone, the same card in words",
+   "page": "links"
   },
   {
    "file": "ChainC.dc.html",
-   "x": 6850,
+   "x": 1580,
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "C · no rings: the house as a chain"
+   "title": "C · no rings: the house as a chain",
+   "page": "links-rejected"
   }
  ],
  "annotations": [
@@ -59,63 +65,79 @@
    "x": -640,
    "y": 0,
    "w": 540,
-   "text": "WHY THIS IS BEING DRAWN\n\n30 November, while the rings were being built: \"Is it possible to see a map of how the devices are connected to one another? Like device A connects to, talks through, the puck to device A.\"\n\nThe rings (design/switch-reach/) say how far each switch is from the bridge. They do not say through which switch, and that is the question a household has when one drops out: what does it depend on?"
-  },
-  {
-   "id": "recommended",
-   "x": -640,
-   "y": 330,
-   "w": 540,
-   "text": "RECOMMENDED\n\nB. The links that are certain are always drawn: the hub to the bridge, the bridge to its one switch. Everything else appears for one switch at a time, when it is tapped.\n\nIt answers the question as it was asked, about a device, and it is the only one that says the useful thing out loud: this switch hears only that one. A is the same facts shown all at once, which is a tangle at twelve switches. C reads well but draws every switch under one parent, which is not how they work."
+   "text": "WHY THIS IS BEING DRAWN\n\n30 November, while the rings were being built: \"Is it possible to see a map of how the devices are connected to one another? Like device A connects to, talks through, the puck to device A.\"\n\nThe rings (design/switch-reach/) say how far each switch is from the bridge. They do not say through which switch, and that is the question a household has when one drops out: what does it depend on?",
+   "page": "links"
   },
   {
    "id": "know",
    "x": -640,
-   "y": 700,
+   "y": 330,
    "w": 540,
-   "text": "WHAT IS TRUE, AND WHAT IT TAKES\n\nCertain today: the hub reaches the bridge over Wi‑Fi, and the bridge talks to exactly one switch, the nearest it found. The bridge already reports which.\n\nNot known today: which switches hear each other. It can be measured. Every switch can be told to call out on a timer, unrepeated, and every other switch can count the calls it hears; whoever hears it is a neighbor. That is a standard feature of these switches' radio, not something of ours.\n\nTwo cautions. It has NOT been tried on this house's switches, and the ones still on the software they shipped with have already ignored one standard request. And it is a setting written to every switch, not a question asked of it, so it is not something to try on a real house without saying so first.\n\nStill never true: a route. A message goes out along every line at once. \"A way to the hub\" is the shortest way there is, and the card says a way, never the way."
+   "text": "WHAT IS TRUE, AND WHAT IT TAKES\n\nCertain today: the hub reaches the bridge over Wi‑Fi, and the bridge talks to exactly one switch, the nearest it found. The bridge already reports which.\n\nNot known today: which switches hear each other. It can be measured. Every switch can be told to call out on a timer, unrepeated, and every other switch can count the calls it hears; whoever hears it is a neighbor. That is a standard feature of these switches' radio, not something of ours.\n\nTried on one switch of a real house, 30 November, the one still on the software it shipped with: it listened for sixteen seconds and counted three calls with how far they came, then called out four times, two seconds apart, and all four were heard. It was put back as found. Not yet tried: one switch calling unrepeated while another counts, which is the measurement itself and takes two switches. It is a setting written to every switch, timed so it ends on its own, and is not run on a house without saying so first.\n\nStill never true: a route. A message goes out along every line at once. \"A way to the hub\" is the shortest way there is, and the card says a way, never the way.",
+   "page": "links"
   },
   {
    "id": "today",
    "x": 0,
    "y": 960,
    "w": 680,
-   "text": "TODAY · THE SHEET AS BUILT\n\nThe hub › Light switches › Look. Front door · Porch is on the outer ring, so two switches pass its messages on. Which two, and whether there is any other way, the picture cannot say."
+   "text": "TODAY · THE SHEET AS BUILT\n\nThe hub › Light switches › Look. Front door · Porch is on the outer ring, so two switches pass its messages on. Which two, and whether there is any other way, the picture cannot say.",
+   "page": "links"
   },
   {
    "id": "a",
-   "x": 1580,
+   "x": 0,
    "y": 960,
    "w": 680,
-   "text": "A · EVERY LINE, ALL THE TIME\n\nThe hub and its Wi‑Fi to the bridge, the bridge's own link, and a line between every two switches that hear each other.\n\nFOR: the whole house in one look. A switch hanging by a single line is visible without tapping anything.\n\nAGAINST: ten lines for nine switches here; a real house has twelve to twenty switches and several times the lines, crossing the names. And lines read as wires: people will take each one for a route, which is the one thing it is not."
+   "text": "A · EVERY LINE, ALL THE TIME\n\nThe hub and its Wi‑Fi to the bridge, the bridge's own link, and a line between every two switches that hear each other.\n\nFOR: the whole house in one look. A switch hanging by a single line is visible without tapping anything.\n\nAGAINST: ten lines for nine switches here; a real house has twelve to twenty switches and several times the lines, crossing the names. And lines read as wires: people will take each one for a route, which is the one thing it is not.",
+   "page": "links-rejected"
   },
   {
    "id": "b-all",
-   "x": 3160,
+   "x": 1580,
    "y": 960,
    "w": 680,
-   "text": "B · AT REST\n\nOnly what is certain: the hub, its Wi‑Fi to the bridge, the bridge's link to its one switch. The rings do the rest, as they do today. One sentence says what tapping does."
+   "text": "B · AT REST\n\nOnly what is certain: the hub, its Wi‑Fi to the bridge, the bridge's link to its one switch. The rings do the rest, as they do today. One sentence says what tapping does.",
+   "page": "links"
   },
   {
    "id": "b",
-   "x": 4740,
+   "x": 3160,
    "y": 960,
    "w": 680,
-   "text": "B · ONE SWITCH, TAPPED\n\nThe rest of the house dims. The switch's own lines are drawn, and one way its messages get to the hub is drawn through them. The card says it in words: who it hears, a way home, and what that means.\n\nFOR: it is the question as asked, and the card can say the thing worth knowing: everything from this switch goes through Office · Ceiling. That is the dining-room problem (a switch that vanishes when another is switched off at the wall) said before it happens.\n\nAGAINST: a weak spot is only found by tapping the right switch. A line on the sheet's sentence (\"2 switches depend on one other\") would be needed to point at it."
+   "text": "B · ONE SWITCH, TAPPED\n\nThe rest of the house dims. The switch's own lines are drawn, and one way its messages get to the hub is drawn through them. The card says it in words: who it hears, a way home, and what that means.\n\nFOR: it is the question as asked, and the card can say the thing worth knowing: everything from this switch goes through Office · Ceiling. That is the dining-room problem (a switch that vanishes when another is switched off at the wall) said before it happens.\n\nAGAINST: a weak spot is only found by tapping the right switch. A line on the sheet's sentence (\"2 switches depend on one other\") would be needed to point at it.",
+   "page": "links"
   },
   {
    "id": "b-phone",
-   "x": 6320,
+   "x": 4740,
    "y": 960,
    "w": 390,
-   "text": "B · ON A PHONE\n\nNo picture at this width, and none needed: the card already says who it hears and a way home in words."
+   "text": "B · ON A PHONE\n\nNo picture at this width, and none needed: the card already says who it hears and a way home in words.",
+   "page": "links"
   },
   {
    "id": "c",
-   "x": 6850,
+   "x": 1580,
    "y": 960,
    "w": 680,
-   "text": "C · A CHAIN, NO RINGS\n\nThe hub, then the bridge, then each switch under the nearest switch that hears it.\n\nFOR: it reads top to bottom like a sentence, needs no legend, and is the same on a phone and a wall. \"Front door is under Office\" is plain.\n\nAGAINST: it is a family tree, and switches do not have one parent. Kitchen · Ceiling hears three switches and is drawn under one. The rings, which were picked this morning, go."
+   "text": "C · A CHAIN, NO RINGS\n\nThe hub, then the bridge, then each switch under the nearest switch that hears it.\n\nFOR: it reads top to bottom like a sentence, needs no legend, and is the same on a phone and a wall. \"Front door is under Office\" is plain.\n\nAGAINST: it is a family tree, and switches do not have one parent. Kitchen · Ceiling hears three switches and is drawn under one. The rings, which were picked this morning, go.",
+   "page": "links-rejected"
+  }
+ ],
+ "pages": [
+  {
+   "id": "links",
+   "name": "What each switch talks through",
+   "decided": {
+    "on": "2026-11-30",
+    "chose": "B",
+    "board": "WayB.dc.html"
+   }
+  },
+  {
+   "id": "links-rejected",
+   "name": "What each switch talks through: not chosen"
   }
  ]
 }

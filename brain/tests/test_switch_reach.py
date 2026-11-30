@@ -155,6 +155,29 @@ class Reaching(Setting):
         first = asyncio.run(go())
         self.assertEqual(next(x for x in first["switches"] if x["switch"] == "0040")["state"], "unset")
 
+    def hears(self, addr, who):
+        self.b._on_mqtt({"topic": f"mesh/{NET}/{addr}/hears", "payload": json.dumps(who)})
+
+    def test_a_way_to_the_hub_is_the_shortest_through_the_switches_that_hear_each_other(self):
+        self.says("0020", {"hops": 0}); self.says("0021", {"hops": 1}); self.says("0022", {"hops": 2})
+        self.hears("0021", ["0020"]); self.hears("0022", ["0021"])
+        far = self.of("0022")
+        self.assertEqual((far["hears"], far["way"]), (["0021"], ["0021", "0020"]))
+        self.assertEqual(far["card"]["rows"][-2:], [["Hears directly", "Hallway · Switch 0021, and no other switch"],
+                                                    ["A way to the hub", "Hallway · Switch 0021, then Hallway · Switch 0020, then the bridge"]])
+        self.assertIn("Everything from this switch goes through Hallway · Switch 0021.", far["card"]["after"])
+        # hearing goes both ways: the middle one never said it hears 0022, and is drawn hearing it
+        mid = self.of("0021")
+        self.assertEqual((mid["hears"], mid["way"]), (["0020", "0022"], ["0020"]))
+        self.assertNotIn("after", mid["card"])
+        self.assertEqual(self.of("0020")["way"], [])
+
+    def test_with_no_word_on_who_hears_whom_the_card_says_nothing_about_it(self):
+        self.says("0020", {"hops": 0}); self.says("0021", {"hops": 1})
+        s = self.of("0021")
+        self.assertEqual((s["hears"], s["way"]), ([], []))
+        self.assertEqual([k for k, _ in s["card"]["rows"]], ["Last answered", "Reaches the hub"])
+
     def test_what_was_heard_is_kept_across_a_restart(self):
         self.says("0020", {"hops": 1, "tries": 1})
         again = SwitchReach(self.hub, self.b, self.ws, now=lambda: self.t)

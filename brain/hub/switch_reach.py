@@ -27,6 +27,16 @@ ten minutes. And a switch that was added more than once has an address for every
 newest is the switch: the older ones are left out, and one that joined but was never finished is said as not
 set up, which is a different thing from not reaching.
 
+WHO HEARS WHOM (design/switch-links/, B). A switch can be told to call out, unrepeated, while the others
+count what they hear; whoever hears it is beside it. What comes of that arrives as
+
+    mesh/<net>/<addr>/hears   ["0024", "0031"]         the switches this one hears directly
+
+and is kept with the switch. Hearing goes both ways, so a line is drawn if either end said so. From the
+lines the house works out A way to the hub, the shortest there is, and says when a switch has only one
+switch to go through. Nothing here asks for the survey yet: tried on one switch of a real house on 30
+November (it listened, called out and counted, on the software it shipped with), not yet between two.
+
 WHAT THIS NEVER SAYS: which switch passed a message on, because switches repeat everything they hear to
 everybody and there is no route; and why a switch went silent, which is as likely a breaker as distance,
 so the card gives both.
@@ -83,9 +93,14 @@ class SwitchReach:
         return able
 
     def heard(self, net: str, addr: str, leaf: str, payload: str, retained: bool) -> None:
-        if retained or leaf != "reach" or net != self.wallswitch.net(): return
+        if retained or leaf not in ("reach", "hears") or net != self.wallswitch.net(): return
         try: body = json.loads(payload)
         except ValueError: return
+        if leaf == "hears":
+            if isinstance(body, list):
+                self.seen.setdefault(addr.lower(), {})["hears"] = sorted({str(a).lower() for a in body} - {addr.lower()})
+                self._save(force=True)
+            return
         if not isinstance(body, dict): return
         addr, now = addr.lower(), self.now()
         rec = self.seen.setdefault(addr, {})
@@ -156,7 +171,30 @@ class SwitchReach:
             out[a] = (room, f"{dev.name}, other switch" if other else dev.name)
         return out
 
-    def _card(self, label: str, room: str | None, state: str, rec: dict) -> dict:
+    def _lines(self, addrs: list[str]) -> dict[str, list[str]]:
+        """Who hears whom among the switches drawn. Either end saying so is enough."""
+        out: dict[str, set] = {a: set() for a in addrs}
+        for a in addrs:
+            for b in (self.seen.get(a) or {}).get("hears") or []:
+                if b in out and b != a: out[a].add(b); out[b].add(a)
+        return {a: sorted(v) for a, v in out.items()}
+
+    @staticmethod
+    def _way(start: str, lines: dict, home: set) -> list[str]:
+        """The switches a message from `start` passes on its shortest way to the one the bridge talks to."""
+        if start in home: return []
+        came, queue = {start: None}, [start]
+        while queue:
+            at = queue.pop(0)
+            if at in home:
+                path = []
+                while at != start: path.append(at); at = came[at]
+                return path[::-1]
+            for nxt in lines.get(at, []):
+                if nxt not in came: came[nxt] = at; queue.append(nxt)
+        return []
+
+    def _card(self, label: str, room: str | None, state: str, rec: dict, hears=(), way=(), called=None) -> dict:
         there = f"the {room.lower()}" if room else "it"
         rows = []
         if rec.get("at") and state in ("ok", "slow"):
@@ -170,10 +208,20 @@ class SwitchReach:
             return {"title": f"{label} isn’t reaching the hub", "bad": True, "rows": [], "text": [
                 since, "It may have no power, or be too far from the other switches for them to pass its messages on. "
                        f"If its light works from the wall, a bridge nearer {there} would bring it in."]}
+        leans = None
+        if hears and state in ("ok", "slow"):
+            names = [called(a) for a in hears]
+            rows.append(["Hears directly", f"{names[0]}, and no other switch" if len(names) == 1 else ", ".join(names)])
+            if way:
+                rows.append(["A way to the hub", ", then ".join([called(a) for a in way] + ["the bridge"])])
+                if len(hears) == 1:
+                    leans = (f"Everything from this switch goes through {names[0]}. If that one loses power, this one "
+                             f"drops out with it. A bridge nearer {there} would give it a second way.")
         if state == "slow":
             return {"title": label, "rows": rows, "text": ["It gets through, but not every time."],
-                    "after": f"It is at the edge of reach. A bridge nearer {there} would steady it."}
-        if state == "ok": return {"title": label, "rows": rows, "text": ["It is reaching the hub."]}
+                    "after": leans or f"It is at the edge of reach. A bridge nearer {there} would steady it."}
+        if state == "ok":
+            return {"title": label, "rows": rows, "text": ["It is reaching the hub."], **({"after": leans} if leans else {})}
         if state == "unset":
             return {"title": f"{label} isn’t set up yet", "rows": [], "text": [
                 "It joined the house, but setting it up did not finish, so it can’t answer the hub yet."]}
@@ -202,14 +250,17 @@ class SwitchReach:
     async def status(self) -> dict:
         addrs = self.addrs()
         names = await self._names(addrs)
-        out = []
+        out, lines = [], self._lines(addrs)
+        label = {a: (f"{names[a][0]} · {names[a][1]}" if names[a][0] else names[a][1]) for a in addrs}
+        home = {a for a in addrs if (self.seen.get(a) or {}).get("hops") == 0 and self.state(a) in ("ok", "slow")}
         for a in addrs:
             room, name = names[a]
             state, rec = self.state(a), self.seen.get(a) or {}
-            label = f"{room} · {name}" if room else name
+            way = self._way(a, lines, home) if home else []
             out.append({"switch": a, "room": room, "name": name, "state": state,
                         "step": rec.get("hops") if state not in ("none", "unset") else None,
-                        "card": self._card(label, room, state, rec)})
+                        "hears": lines[a], "way": way,
+                        "card": self._card(label[a], room, state, rec, lines[a], way, label.get)})
         out.sort(key=lambda s: (s["step"] is None, s["step"] or 0, (s["room"] or "~").lower(), s["name"].lower()))
         tone, say = self._say([s["state"] for s in out])
         return {"can": self.can(), "checking": bool(self.checking), "tone": tone, "say": say,

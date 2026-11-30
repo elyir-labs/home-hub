@@ -1,6 +1,7 @@
 /* The boards for design/switch-links/: the built Light switches sheet on the mock house (NAMES=plain), with each
    board's lines or list drawn in by design/switch-links/boards.js. `npm run build`, then
-   `node mock/switch-links-shots.mjs`. Writes design/switch-links/shots/. */
+   `node mock/switch-links-shots.mjs`. Writes design/switch-links/shots/.
+   These were drawn before B was built. The sheet now draws its own lines, so run this only from a tree without them. */
 import { chromium } from 'playwright'
 import { spawn } from 'node:child_process'
 import { readFileSync, mkdirSync } from 'node:fs'

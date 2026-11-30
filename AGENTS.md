@@ -560,6 +560,13 @@ Do not reopen these, and do not propose around them.
   week of history is kept. On screen they are light switches and a
   bridge, never a mesh. Pinned by `app/tests/switchReach.test.ts`, `app/e2e/switch-reach.spec.ts` and
   `brain/tests/test_switch_reach.py`; the words are `brain/hub/switch_reach.py`'s.
+- **What a switch talks through is shown for one switch at a time, never as a web** (30 November 2026,
+  `design/switch-links/`, B). At rest the Light switches picture draws only the links that are certain: the hub's Wi‑Fi
+  to the bridge, and the bridge's link to its one switch. A tapped switch shows the switches it hears and a way its
+  messages get to the hub, the rest of the house steps back, and its card says when everything from it goes through
+  one other switch. It is a way, never the way: messages go out along every line at once. Who hears whom comes from the
+  bridge (`hears`); until a house has that, a tap promises nothing. Pinned by `app/tests/switchReach.test.ts`,
+  `app/e2e/switch-reach.spec.ts` and `brain/tests/test_switch_reach.py`.
 
 ---
 

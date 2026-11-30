@@ -17713,3 +17713,54 @@ html[data-wall] [data-moving] *::after {
     display: block;
   }
 }
+
+/* What each switch talks through (design/switch-links/, B): the certain links at rest, one switch's lines when tapped. */
+.sr-line {
+  stroke: rgba(var(--wash-rgb), 0.3);
+  stroke-width: 1.5;
+}
+.sr-line.own {
+  stroke: var(--lamp);
+  stroke-width: 2.5;
+}
+.sr-line.way {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.sr-line.wifi {
+  stroke: var(--lamp);
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+.sr-hub {
+  fill: rgb(22, 24, 30);
+  stroke: var(--lamp);
+  stroke-width: 1.5;
+}
+.sr-map.quiet .sr-dot:not(.on) {
+  opacity: 0.35;
+}
+.sr-legend {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.sr-legend li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+.sr-legend svg {
+  display: block;
+}
+@media (max-width: 1100px) {
+  .sr-legend {
+    display: none;
+  }
+}

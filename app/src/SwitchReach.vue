@@ -6,7 +6,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { checkSwitches, getSwitchReach } from './api'
 import { notify } from './store'
-import { MAP, groups, labelAt, outsiders, place, shown, word, type Reach } from './switchReach'
+import { HUB, MAP, anyLinks, groups, labelAt, lines, lit, outsiders, place, shown, word, type Reach } from './switchReach'
 import Icon from './Icon.vue'
 
 /* Which wall switches are reaching the hub (design/switch-reach/, B with A's check as its button). The picture is
@@ -35,6 +35,8 @@ async function check(one: string | null) {
 const switches = computed(() => reach.value?.switches ?? [])
 const dots = computed(() => place(switches.value).map((d) => ({ ...d, label: labelAt(d) })))
 const rings = computed(() => groups(switches.value))
+const links = computed(() => lines(dots.value, picked.value))
+const on = computed(() => lit(switches.value, picked.value))
 const outside = computed(() => outsiders(switches.value))
 const card = computed(() => shown(switches.value, picked.value))
 const busy = computed(() => asking.value || !!reach.value?.checking)
@@ -54,11 +56,14 @@ onUnmounted(() => { window.clearTimeout(timer); window.removeEventListener('keyd
       </div>
       <div class="sheet-body" v-if="reach">
         <div class="sr-two">
-          <svg class="sr-map" :viewBox="`0 0 ${MAP.w} ${MAP.h}`" role="img" aria-label="How far each switch is from the bridge">
+          <svg class="sr-map" :class="{ quiet: on }" :viewBox="`0 0 ${MAP.w} ${MAP.h}`" role="img" aria-label="How far each switch is from the bridge">
             <circle v-for="(r, i) in [...MAP.radii].reverse()" :key="r" class="ring" :class="{ r1: i === MAP.radii.length - 1 }" :cx="MAP.cx" :cy="MAP.cy" :r="r" />
+            <line v-for="(l, i) in links" :key="i" class="sr-line" :class="l.kind" :x1="l.x1" :y1="l.y1" :x2="l.x2" :y2="l.y2" />
+            <rect class="sr-hub" :x="HUB.x - 13" :y="HUB.y - 13" width="26" height="26" rx="8" />
+            <text :x="HUB.x + 24" :y="HUB.y + 5">The hub</text>
             <circle class="hub" :cx="MAP.cx" :cy="MAP.cy" r="26" /><circle class="core" :cx="MAP.cx" :cy="MAP.cy" r="7" />
             <text :x="MAP.cx" :y="MAP.cy + 46" text-anchor="middle" class="sub">The bridge</text>
-            <g v-for="d in dots" :key="d.s.switch" class="sr-dot" :data-switch="d.s.switch" :data-state="d.s.state" @click="picked = d.s.switch">
+            <g v-for="d in dots" :key="d.s.switch" class="sr-dot" :class="{ on: on?.has(d.s.switch) }" :data-switch="d.s.switch" :data-state="d.s.state" @click="picked = d.s.switch">
               <circle class="hit" :cx="d.x" :cy="d.y" r="22" />
               <circle v-if="card?.switch === d.s.switch && picked" class="picked" :cx="d.x" :cy="d.y" r="15" />
               <circle :class="hollow(d.s.state)" :cx="d.x" :cy="d.y" r="8" />
@@ -74,7 +79,7 @@ onUnmounted(() => { window.clearTimeout(timer); window.removeEventListener('keyd
               <dl v-if="card.card.rows.length"><template v-for="[k, v] in card.card.rows" :key="k"><dt>{{ k }}</dt><dd>{{ v }}</dd></template></dl>
               <p v-if="card.card.after">{{ card.card.after }}</p>
             </div>
-            <ul class="sr-key">
+            <ul class="sr-key" v-if="!picked">
               <li v-for="g in rings" :key="g.ring">
                 <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
                   <circle v-for="(r, i) in [4, 8, 12]" :key="r" cx="13" cy="13" :r="r" :class="{ on: i === g.ring }" />
@@ -94,7 +99,14 @@ onUnmounted(() => { window.clearTimeout(timer); window.removeEventListener('keyd
                   <i></i><span><b>{{ s.room ?? s.name }}</b><em v-if="s.room"> · {{ s.name }}</em></span><small>{{ word(s) }}</small></li></ul>
               </template>
             </div>
-            <p class="sr-how" v-if="!picked">Switches pass messages along to each other, so one far from the bridge still reaches the hub. The nearer the middle, the fewer hands a message goes through.</p>
+            <template v-if="!picked">
+              <ul class="sr-legend">
+                <li><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><line class="sr-line wifi" x1="1" y1="5" x2="33" y2="5" /></svg>The hub reaches the bridge over Wi‑Fi</li>
+                <li><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><line class="sr-line own" x1="1" y1="5" x2="33" y2="5" /></svg>The bridge talks to this one switch</li>
+              </ul>
+              <p class="sr-how" v-if="anyLinks(switches)">Tap a switch to see which switches it hears, and a way its messages get to the hub.</p>
+              <p class="sr-how" v-else>Switches pass messages along to each other, so one far from the bridge still reaches the hub. The nearer the middle, the fewer hands a message goes through.</p>
+            </template>
             <div class="sr-foot" v-if="reach.can && switches.length">
               <template v-if="picked">
                 <button class="button small" :class="{ busy }" :disabled="busy" @click="check(picked)">{{ busy ? 'Checking' : 'Check this one' }}</button>
