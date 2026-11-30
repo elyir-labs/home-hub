@@ -549,6 +549,15 @@ Do not reopen these, and do not propose around them.
   room's line, and there is no opening them together. Its countdown before a close, "Something is in the way", the
   opener's light and locking out the remotes wait for the garage door board (`garage/`) and are not to be faked from
   the panel. The rules are `app/src/garage.ts`; pinned by `app/tests/garage.test.ts` and `app/e2e/garage.spec.ts`.
+- **Whether the switches are reaching the hub is a picture, and a check fills it in** (30 November 2026,
+  `design/switch-reach/`, B with A's check as its button). The hub › Light switches says how many are getting through;
+  Look opens the bridge in the middle and each switch as far out as the number of switches that pass its messages on,
+  the silent ones outside, and on a phone the rings are a list. A bridge talks through one switch, so the inner ring
+  holds one. No line is drawn between switches, because they repeat what they hear to everybody, and the rings are not
+  a floor plan. A switch is called reaching only on the bridge's own word (`reach`, never its republished state), and
+  one the hub cannot vouch for is drawn hollow. No week of history is kept. On screen they are light switches and a
+  bridge, never a mesh. Pinned by `app/tests/switchReach.test.ts`, `app/e2e/switch-reach.spec.ts` and
+  `brain/tests/test_switch_reach.py`; the words are `brain/hub/switch_reach.py`'s.
 
 ---
 

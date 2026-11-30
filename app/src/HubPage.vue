@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { store, notify, installUpdate, restartHub, loadDeveloper } from './store'
-import { askRestart, askUpdate, checkForUpdate, downloadBackup, getNetwork, getUpdateNotes, listBridges, markNotesRead, setAutoUpdate, setLanguage, type BridgeRow, type NetState, type Owed, type RestartAsk, type Rung, type UpdateAsk, type UpdateNotes } from './api'
+import { askRestart, askUpdate, checkForUpdate, downloadBackup, getNetwork, getUpdateNotes, listBridges, getSwitchReach, markNotesRead, setAutoUpdate, setLanguage, type BridgeRow, type NetState, type Owed, type RestartAsk, type Rung, type UpdateAsk, type UpdateNotes } from './api'
 import Restore from './Restore.vue'
 import AdvancedLink from './AdvancedLink.vue'
 import Drivers from './Drivers.vue'
@@ -16,7 +16,9 @@ import { getDrive, type DriveState } from './api'
 import { rowLine } from './drive'
 import { getAddress, turnAddress, type AddressState } from './api'
 import { outsideRow } from './address'
+import type { Reach } from './switchReach'
 import BridgeCard from './BridgeCard.vue'
+import SwitchReach from './SwitchReach.vue'
 import Icon from './Icon.vue'
 import { locale, languageName, LANGUAGES } from './lang'
 import { showDeveloper } from './api'
@@ -109,6 +111,12 @@ const behind = computed(() => store.bridge?.behind ?? [])
  * one that is fine, and so nowhere to turn its nightlight on (docs/puck-light.md). The list is read
  * when the page opens rather than polled: a bridge is a standing fact, not a moving one. */
 const bridges = ref<BridgeRow[]>([])
+/* The switches those bridges bring in, as one sentence; the picture is behind Look (design/switch-reach/). */
+const reach = ref<Reach | null>(null)
+const reachOpen = ref(false)
+async function loadReach() {
+  try { reach.value = await getSwitchReach() } catch { /* a hub that cannot say leaves the row out */ }
+}
 const open = ref<string | null>(null)
 const opened = computed(() => bridges.value.find(b => b.chip === open.value) ?? null)
 async function loadBridges() {
@@ -138,6 +146,7 @@ onMounted(async () => {
   loadNet()     // not awaited: the Network row is a fact the hub already holds, and nothing below needs it
   loadAddress()
   loadBridges()
+  loadReach()
   loadOwed()
   try { notes.value = await getUpdateNotes() } catch { /* an older hub, or no notes in this build */ }
   if (store.status?.update?.whats_new) { try { await markNotesRead() } catch { /* it will come back tomorrow */ } }
@@ -355,6 +364,11 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
         <span class="hub-v">{{ update?.auto ? 'Installed overnight, on their own.' : 'Installed when you tap, and not before.' }}<span class="hub-sub line">{{ update?.verified ? 'Only ones this hub can check, and it puts back any that won’t start.' : 'This hub can’t check an update yet, so it waits to be asked.' }}</span></span>
         <button class="toggle" role="switch" :aria-checked="!!update?.auto" aria-label="Install updates overnight" :class="{ on: update?.auto, busy: autoBusy }" @click="flipAuto"><span class="knob"></span></button>
       </li>
+      <li v-if="reach?.switches.length" class="hub-switches">
+        <span class="hub-k">Light switches</span>
+        <span class="hub-v">{{ reach.say }}</span>
+        <button class="button small" @click="reachOpen = true">Look</button>
+      </li>
       <li v-if="bridges.length || behind.length">
         <span class="hub-k">Bridges</span>
         <span class="hub-v">
@@ -435,6 +449,7 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
     <NetworkSheet v-if="netOpen" @close="closeNet" />
     <DriveSheet v-if="driveOpen && drive" :state="drive" @close="driveOpen = false" />
     <StartOverSheet v-if="startOverOpen" @close="startOverOpen = false" />
+    <SwitchReach v-if="reachOpen" @close="reachOpen = false; loadReach()" />
     <BridgeCard v-if="opened" :bridge="opened" @close="open = null; loadBridges()" @changed="changed" />
   </div>
 </template>

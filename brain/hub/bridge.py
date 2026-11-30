@@ -1344,6 +1344,8 @@ class Bridges:
                 relay.on_message(parts[1], parts[2], parts[3], payload, bool(m.get("retain")))
             if (ws := getattr(self.hub, "wallswitch", None)):
                 ws.heard(parts[1], parts[2], parts[3], bool(m.get("retain")))
+            if (reach := getattr(self.hub, "switch_reach", None)):
+                reach.heard(parts[1], parts[2], parts[3], payload, bool(m.get("retain")))
 
     # ---- letting a switch in ----
     #
