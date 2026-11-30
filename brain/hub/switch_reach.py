@@ -21,6 +21,12 @@ the switch.
 A check is the bridge's `check <addr>` (`check 0000` for all of them): a question to each switch, up to
 three times, that changes no light. Each answer arrives on `reach` as it comes, so the picture fills in.
 
+TWO THINGS A REAL HOUSE SHOWED (30 November). The same switch arrives by different ways from one minute to
+the next, so its count moves between two neighboring rings; it is held at the nearest it has been in the last
+ten minutes. And a switch that was added more than once has an address for every time, of which only the
+newest is the switch: the older ones are left out, and one that joined but was never finished is said as not
+set up, which is a different thing from not reaching.
+
 WHAT THIS NEVER SAYS: which switch passed a message on, because switches repeat everything they hear to
 everybody and there is no route; and why a switch went silent, which is as likely a breaker as distance,
 so the card gives both.
@@ -33,6 +39,7 @@ log = logging.getLogger("hub.switch_reach")
 
 SILENT = 300        # the bridge asks every switch every few seconds, so five minutes without a word is not a pause
 SAVE_EVERY = 60
+HOLD = 600          # a switch stays at the nearest it has been for this long, so it does not hop between rings
 NTH = {1: "first", 2: "second", 3: "third"}
 STEPS = {0: "the bridge talks to it directly", 1: "through one other switch", 2: "through two other switches"}
 
@@ -88,19 +95,36 @@ class SwitchReach:
             if self.checking: self.checking["left"].discard(addr)
         if not asked or rec["tries"]:
             rec["at"] = now
-            if isinstance(body.get("hops"), int): rec["hops"] = max(0, body["hops"])
+            if isinstance(body.get("hops"), int):
+                recent = [r for r in rec.get("recent") or [] if now - r[0] < HOLD] + [[now, max(0, body["hops"])]]
+                rec["recent"], rec["hops"] = recent, min(h for _, h in recent)
         self._save(force=asked)
 
     # ---- what the house makes of it ----
     def addrs(self) -> list[str]:
         net = self.wallswitch.net()
         known = {a.lower() for a in self.wallswitch.all()} | {a.lower() for (n, a) in self.bridge.switches if n == net}
-        return sorted(known)
+        return sorted(known - self._old())
+
+    def _old(self) -> set[str]:
+        """Addresses a switch had before it was added again. Only its newest is the switch."""
+        rows = {a.lower(): r for a, r in self.wallswitch.all().items() if r.get("uuid")}
+        newest: dict[str, str] = {}
+        for a, r in rows.items():
+            at = (r.get("since") or 0, int(a, 16))
+            b = newest.get(r["uuid"])
+            if not b or at > (rows[b].get("since") or 0, int(b, 16)): newest[r["uuid"]] = a
+        return {a for a, r in rows.items() if newest[r["uuid"]] != a}
+
+    def _unset(self, addr: str) -> bool:
+        row = self.wallswitch.all().get(addr)
+        return row is not None and not row.get("finished")
 
     def state(self, addr: str) -> str:
         """ok, slow (the last check took more than one try), none, waiting (a check has not got to it),
         or unknown: the hub has no way to say yet, which is never drawn as either answer."""
         if not self.can(): return "unknown"
+        if self._unset(addr) and not (self.seen.get(addr) or {}).get("at"): return "unset"
         if self.checking and addr in self.checking["left"]: return "waiting"
         rec, now = self.seen.get(addr) or {}, self.now()
         at, asked = rec.get("at"), rec.get("asked")
@@ -150,24 +174,30 @@ class SwitchReach:
             return {"title": label, "rows": rows, "text": ["It gets through, but not every time."],
                     "after": f"It is at the edge of reach. A bridge nearer {there} would steady it."}
         if state == "ok": return {"title": label, "rows": rows, "text": ["It is reaching the hub."]}
+        if state == "unset":
+            return {"title": f"{label} isn’t set up yet", "rows": [], "text": [
+                "It joined the house, but setting it up did not finish, so it can’t answer the hub yet."]}
         if state == "waiting": return {"title": label, "rows": [], "text": ["Asking it now."]}
         return {"title": label, "rows": [], "text": ["The hub can’t say yet."]}
 
     def _say(self, states: list[str]) -> tuple[str, str]:
+        unset = states.count("unset")
+        states = [s for s in states if s != "unset"]
         m, reaching = len(states), sum(s in ("ok", "slow") for s in states)
+        more = "" if not unset else " 1 more isn’t set up yet." if unset == 1 else f" {unset} more aren’t set up yet."
         if not self.bridge._our_puck():
             return "look", "No bridge of this house is answering, so the hub can’t see the light switches."
         if not self.can():
             return "look", "The bridge needs newer software before the hub can say which switches reach it."
-        if not m: return "ok", "No light switches yet."
+        if not m: return ("look", "No switch is set up yet.") if unset else ("ok", "No light switches yet.")
         if self.checking:
             done = m - len(self.checking["left"] & set(self.addrs()))
             return "busy", f"Asking each switch. {done} of {m} have answered." if m > 1 else "Asking the switch."
         if self.trouble: return "look", self.trouble
         if "unknown" in states: return "busy", f"Listening for the switches. {reaching} of {m} heard so far."
         if reaching == m:
-            return "ok", "Your switch is reaching the hub." if m == 1 else f"All {m} switches are reaching the hub."
-        return "look", f"{reaching} of {m} switches are reaching the hub."
+            return "ok", ("Your switch is reaching the hub." if m == 1 else f"All {m} switches are reaching the hub.") + more
+        return "look", f"{reaching} of {m} switches are reaching the hub." + more
 
     async def status(self) -> dict:
         addrs = self.addrs()
@@ -178,7 +208,7 @@ class SwitchReach:
             state, rec = self.state(a), self.seen.get(a) or {}
             label = f"{room} · {name}" if room else name
             out.append({"switch": a, "room": room, "name": name, "state": state,
-                        "step": rec.get("hops") if state != "none" else None,
+                        "step": rec.get("hops") if state not in ("none", "unset") else None,
                         "card": self._card(label, room, state, rec)})
         out.sort(key=lambda s: (s["step"] is None, s["step"] or 0, (s["room"] or "~").lower(), s["name"].lower()))
         tone, say = self._say([s["state"] for s in out])
@@ -189,7 +219,7 @@ class SwitchReach:
     async def check(self, addr: str | None = None) -> dict:
         if self.checking: return await self.status()
         if not self.can(): raise ValueError("The bridge needs newer software before it can check the switches.")
-        want = [addr.lower()] if addr else self.addrs()
+        want = [addr.lower()] if addr else [a for a in self.addrs() if self.state(a) != "unset"]
         if addr and want[0] not in self.addrs(): raise ValueError("That is not one of this house’s switches.")
         if not want: raise ValueError("There are no light switches to check yet.")
         self.checking, self.trouble = {"left": set(want)}, None

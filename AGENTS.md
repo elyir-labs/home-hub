@@ -555,7 +555,9 @@ Do not reopen these, and do not propose around them.
   the silent ones outside, and on a phone the rings are a list. A bridge talks through one switch, so the inner ring
   holds one. No line is drawn between switches, because they repeat what they hear to everybody, and the rings are not
   a floor plan. A switch is called reaching only on the bridge's own word (`reach`, never its republished state), and
-  one the hub cannot vouch for is drawn hollow. No week of history is kept. On screen they are light switches and a
+  one the hub cannot vouch for is drawn hollow. A switch is held at the nearest ring it has been on in ten minutes, an
+  address it had before being added again is left out, and one never finished is Not set up yet, not unreachable. No
+  week of history is kept. On screen they are light switches and a
   bridge, never a mesh. Pinned by `app/tests/switchReach.test.ts`, `app/e2e/switch-reach.spec.ts` and
   `brain/tests/test_switch_reach.py`; the words are `brain/hub/switch_reach.py`'s.
 

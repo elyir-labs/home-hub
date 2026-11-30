@@ -7,7 +7,7 @@ said with since when, and a hub that cannot know says so instead of drawing eith
 import asyncio, json, unittest
 
 from hub import wallswitch as ws_mod
-from hub.switch_reach import SILENT, SwitchReach
+from hub.switch_reach import HOLD, SILENT, SwitchReach
 from tests.test_wallswitch import NET, Setting
 
 
@@ -119,6 +119,41 @@ class Reaching(Setting):
         out = self.status()
         self.assertIn("stopped answering", out["say"])
         self.assertEqual(self.of("0020")["state"], "ok")
+
+    def test_a_switch_is_held_at_the_nearest_it_has_been_lately(self):
+        self.says("0020", {"hops": 1}); self.t += 60
+        self.says("0020", {"hops": 2}); self.t += 60
+        self.assertEqual(self.of("0020")["step"], 1)
+        self.t += HOLD
+        self.says("0020", {"hops": 2})
+        self.assertEqual(self.of("0020")["step"], 2)
+
+    def test_an_address_a_switch_had_before_it_was_added_again_is_left_out(self):
+        self.ws.remember("0020", uuid="aa", since=100.0)
+        self.ws.remember("0030", uuid="aa", since=200.0, finished=True)
+        self.ws.remember("0031", uuid="bb", since=300.0, finished=True)
+        got = [s["switch"] for s in self.status()["switches"]]
+        self.assertNotIn("0020", got)
+        self.assertTrue({"0030", "0031"} <= set(got))
+
+    def test_a_switch_that_joined_and_was_never_finished_is_not_called_unreachable(self):
+        self.ws.remember("0040", uuid="cc", since=400.0)
+        for a in ("0020", "0021", "0022"): self.says(a, {"hops": 1})
+        self.t += SILENT + 1
+        for a in ("0020", "0021", "0022"): self.says(a, {"hops": 1})
+        out = self.status()
+        s = next(x for x in out["switches"] if x["switch"] == "0040")
+        self.assertEqual((s["state"], s["step"]), ("unset", None))
+        self.assertIn("isn’t set up yet", s["card"]["title"])
+        self.assertEqual(out["say"], "All 3 switches are reaching the hub. 1 more isn’t set up yet.")
+
+        async def go():
+            self.hub.ha.answers["check"] = ("configured", {"op": "check", "addr": "0000", "ok": True})
+            first = await self.reach.check()
+            await self.reach._task
+            return first
+        first = asyncio.run(go())
+        self.assertEqual(next(x for x in first["switches"] if x["switch"] == "0040")["state"], "unset")
 
     def test_what_was_heard_is_kept_across_a_restart(self):
         self.says("0020", {"hops": 1, "tries": 1})

@@ -4,7 +4,7 @@
    as its button. These fail on purpose if the arrangement drifts from ReachB.dc.html: the bridge in the middle, a ring
    per switch that passes a message on, the silent ones outside, and no card until there is something to say. */
 import { describe, expect, it } from 'vitest'
-import { MAP, groups, labelAt, place, ringOf, ringTitles, shown, sideAt, word, type ReachState, type ReachSwitch } from '../src/switchReach'
+import { MAP, groups, labelAt, outsiders, place, ringOf, ringTitles, shown, sideAt, word, type ReachState, type ReachSwitch } from '../src/switchReach'
 
 const sw = (id: string, step: number | null, state: ReachState = 'ok'): ReachSwitch =>
   ({ switch: id, room: 'Kitchen', name: id, state, step, card: { title: id, text: [], rows: [] } })
@@ -59,6 +59,14 @@ describe('a name is written on the side away from the middle', () => {
 describe('the rings as a list', () => {
   it('counts each ring, and leaves the silent out of all of them', () => {
     expect(groups(HOUSE).map((g) => g.switches.length)).toEqual([1, 4, 3])
+  })
+})
+
+describe('outside the rings', () => {
+  it('keeps a switch that was never set up apart from one that went silent', () => {
+    const got = outsiders([...HOUSE, sw('u', null, 'unset')])
+    expect(got.map((g) => [g.title, g.switches.map((s) => s.switch)])).toEqual([['Not reaching the hub', ['z']], ['Not set up yet', ['u']]])
+    expect(shown([...HOUSE.slice(0, 8), sw('u', null, 'unset')], null)).toBeNull()
   })
 })
 

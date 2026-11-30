@@ -6,7 +6,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { checkSwitches, getSwitchReach } from './api'
 import { notify } from './store'
-import { MAP, groups, labelAt, place, shown, word, type Reach } from './switchReach'
+import { MAP, groups, labelAt, outsiders, place, shown, word, type Reach } from './switchReach'
 import Icon from './Icon.vue'
 
 /* Which wall switches are reaching the hub (design/switch-reach/, B with A's check as its button). The picture is
@@ -35,10 +35,10 @@ async function check(one: string | null) {
 const switches = computed(() => reach.value?.switches ?? [])
 const dots = computed(() => place(switches.value).map((d) => ({ ...d, label: labelAt(d) })))
 const rings = computed(() => groups(switches.value))
-const silent = computed(() => switches.value.filter((s) => s.step === null))
+const outside = computed(() => outsiders(switches.value))
 const card = computed(() => shown(switches.value, picked.value))
 const busy = computed(() => asking.value || !!reach.value?.checking)
-const hollow = (state: string) => (state === 'waiting' || state === 'unknown' ? 'wait' : state)
+const hollow = (state: string) => (state === 'waiting' || state === 'unknown' || state === 'unset' ? 'wait' : state)
 
 function key(e: KeyboardEvent) { if (e.key === 'Escape') emit('close') }
 onMounted(() => { load(); window.addEventListener('keydown', key) })
@@ -88,9 +88,9 @@ onUnmounted(() => { window.clearTimeout(timer); window.removeEventListener('keyd
                 <ul><li v-for="s in g.switches" :key="s.switch" :class="hollow(s.state)" @click="picked = s.switch">
                   <i></i><span><b>{{ s.room ?? s.name }}</b><em v-if="s.room"> · {{ s.name }}</em></span><small>{{ word(s) }}</small></li></ul>
               </template>
-              <template v-if="silent.length">
-                <h3>Not reaching the hub</h3>
-                <ul><li v-for="s in silent" :key="s.switch" :class="hollow(s.state)" @click="picked = s.switch">
+              <template v-for="g in outside" :key="g.title">
+                <h3>{{ g.title }}</h3>
+                <ul><li v-for="s in g.switches" :key="s.switch" :class="hollow(s.state)" @click="picked = s.switch">
                   <i></i><span><b>{{ s.room ?? s.name }}</b><em v-if="s.room"> · {{ s.name }}</em></span><small>{{ word(s) }}</small></li></ul>
               </template>
             </div>

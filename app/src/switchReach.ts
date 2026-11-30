@@ -6,7 +6,7 @@
    nothing, and no line is drawn between switches because they repeat what they hear to everybody. The words and each
    switch's state are the brain's (brain/hub/switch_reach.py); this only places them. */
 
-export type ReachState = 'ok' | 'slow' | 'none' | 'waiting' | 'unknown'
+export type ReachState = 'ok' | 'slow' | 'none' | 'unset' | 'waiting' | 'unknown'
 export type ReachCard = { title: string; text: string[]; rows: [string, string][]; after?: string; bad?: boolean }
 export type ReachSwitch = { switch: string; room: string | null; name: string; state: ReachState; step: number | null; card: ReachCard }
 export type Reach = { can: boolean; checking: boolean; tone: 'ok' | 'look' | 'busy'; say: string; checked: string | null; switches: ReachSwitch[] }
@@ -66,5 +66,12 @@ export function shown(switches: ReachSwitch[], picked: string | null): ReachSwit
   return switches.find((s) => s.switch === picked) ?? switches.find((s) => s.state === 'none') ?? null
 }
 
+/** Outside the rings for two different reasons, and never under one heading: set up and silent, or never set up. */
+export function outsiders(switches: ReachSwitch[]): { title: string; switches: ReachSwitch[] }[] {
+  const out = switches.filter((s) => s.step === null)
+  return [{ title: 'Not reaching the hub', switches: out.filter((s) => s.state !== 'unset') },
+    { title: 'Not set up yet', switches: out.filter((s) => s.state === 'unset') }].filter((g) => g.switches.length)
+}
+
 export const word = (s: ReachSwitch) =>
-  ({ ok: 'Answering', slow: 'Not every time', none: 'No answer', waiting: 'Asking', unknown: 'Not heard yet' })[s.state]
+  ({ ok: 'Answering', slow: 'Not every time', none: 'No answer', unset: 'Not set up yet', waiting: 'Asking', unknown: 'Not heard yet' })[s.state]
