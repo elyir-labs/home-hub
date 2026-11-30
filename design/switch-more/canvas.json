@@ -1,0 +1,145 @@
+{
+ "name": "More than two switches for one light",
+ "areas": [
+  "Adding things",
+  "Light switches"
+ ],
+ "pages": [
+  {
+   "id": "more",
+   "name": "More than two switches for one light"
+  }
+ ],
+ "artboards": [
+  {
+   "file": "Today-light.dc.html",
+   "page": "more",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today \u00b7 the light lists its two switches, and that is all it can have"
+  },
+  {
+   "file": "Today-setup.dc.html",
+   "page": "more",
+   "x": 1580,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today \u00b7 setting up asks about another switch once, and says Both"
+  },
+  {
+   "file": "LightA.dc.html",
+   "page": "more",
+   "x": 3160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A \u00b7 the light\u2019s own list has Add another switch"
+  },
+  {
+   "file": "LightA-add.dc.html",
+   "page": "more",
+   "x": 4740,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A \u00b7 it opens already knowing the light"
+  },
+  {
+   "file": "LightA-done.dc.html",
+   "page": "more",
+   "x": 6320,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A \u00b7 three switches, one light"
+  },
+  {
+   "file": "AskB.dc.html",
+   "page": "more",
+   "x": 7900,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "B \u00b7 setting up asks again after each one"
+  },
+  {
+   "file": "AskB-three.dc.html",
+   "page": "more",
+   "x": 9480,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "B \u00b7 and again, until that is all of them"
+  },
+  {
+   "file": "PickC.dc.html",
+   "page": "more",
+   "x": 11060,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "C \u00b7 the new switch is asked which light it works"
+  }
+ ],
+ "annotations": [
+  {
+   "id": "why",
+   "page": "more",
+   "x": -760,
+   "y": 0,
+   "w": 640,
+   "text": "WHY THIS EXISTS\n\n30 November 2026, from a real house: two switches were set up on one light and worked, and a third switch for the same light had nowhere to go. Kitchens, halls with three doors and stairs with a landing all have them.\n\nThe house was built for exactly two. Setting a switch up asks about another one once. The light\u2019s own screen lists its switches and offers nothing. The only way in is to add the third as a new switch, say nothing came on, and press the right one of the other two.\n\nThe hub\u2019s side is done (a light keeps any number of switches, #110). These boards are where a person asks for it."
+  },
+  {
+   "id": "same",
+   "page": "more",
+   "x": -760,
+   "y": 560,
+   "w": 640,
+   "text": "IN EVERY DIRECTION\n\nA light has one switch with the light and any number of others. They are one light in its room, as now.\n\nThe words stop saying two: no Both, no The other end. Switches are counted (Two, Three) and each is called by its own name.\n\nThe third joins the switch that has the light, whichever switch the person was standing at or pressed.\n\nThe list on the light\u2019s screen fits three rows on the wall as drawn. A fourth is rare and would need the pane to give up a line elsewhere; not drawn here."
+  },
+  {
+   "id": "today",
+   "page": "more",
+   "x": 0,
+   "y": 980,
+   "w": 640,
+   "text": "TODAY\n\nThe light\u2019s screen (left) lists two switches and has no way to add one. Setting a switch up (right) joins the other end and says Both switches work this light now, then moves on. A household with a third switch is told, in effect, that it has two."
+  },
+  {
+   "id": "a",
+   "page": "more",
+   "x": 3160,
+   "y": 980,
+   "w": 640,
+   "text": "A: THE LIGHT\u2019S OWN LIST HAS ADD ANOTHER SWITCH\n\nOn the heading line of Its switches, so the list costs the pane no more height. It opens adding already knowing the light: the heading says which light, the switch blinks, and when it joins it is on the list (third board).\n\nFOR: it is where somebody looks when a switch doesn\u2019t work its light, weeks after setup, and it asks nothing about lights or pressing. One place, always there. It also covers a light that started with one switch.\n\nAGAINST: nothing prompts for it while setting up, so a household has to think to look on the light."
+  },
+  {
+   "id": "b",
+   "page": "more",
+   "x": 7900,
+   "y": 980,
+   "w": 640,
+   "text": "B: SETTING UP ASKS AGAIN AFTER EACH ONE\n\nAfter a switch joins, the step counts them (Two switches work this light now.) and asks Is there one more for this light? Yes adds it from here; No, that\u2019s all of them moves on. After the third it asks once more.\n\nFOR: it catches every switch while the person is standing there with the bridge nearby, and never says Both.\n\nAGAINST: it is one more question on a walk that already has five steps, asked of every household for the sake of the few with three. And it does nothing for a switch found or bought later: setup is over."
+  },
+  {
+   "id": "c",
+   "page": "more",
+   "x": 11060,
+   "y": 980,
+   "w": 640,
+   "text": "C: THE NEW SWITCH IS ASKED WHICH LIGHT IT WORKS\n\nA switch that lit nothing is shown the house\u2019s lights that have a wall switch and asked to pick, instead of being told to go and press one. Pressing stays as the last choice.\n\nFOR: no walking, and it cannot join the wrong switch. It makes today\u2019s only route (add it as a new switch) an honest one.\n\nAGAINST: it starts from the wrong end. The person has to know that a switch which works nothing is added on its own and then pointed at a light, and has to recognize the light by its name. It does not help somebody looking at the light."
+  },
+  {
+   "id": "recommended",
+   "page": "more",
+   "x": 3160,
+   "y": 1560,
+   "w": 640,
+   "text": "RECOMMENDED: A, with B\u2019s counting words\n\nA is the only one that works the day after setup, which is when this was reported. From B, take the words (Two switches work this light now., each named) so setup stops saying Both, without the extra question. C is a good repair to the far-end step and could follow on its own."
+  }
+ ]
+}
