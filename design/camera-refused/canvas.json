@@ -7,7 +7,16 @@
   "pages": [
     {
       "id": "refused",
-      "name": "A phone whose camera says no"
+      "name": "A phone whose camera says no",
+      "decided": {
+        "on": "2026-11-30",
+        "chose": "C, with A's way back to the live camera",
+        "board": "PictureC.dc.html"
+      }
+    },
+    {
+      "id": "refused-rejected",
+      "name": "A phone whose camera says no: not chosen"
     }
   ],
   "artboards": [
@@ -22,7 +31,7 @@
     },
     {
       "file": "AskAgainA.dc.html",
-      "page": "refused",
+      "page": "refused-rejected",
       "x": 530,
       "y": 0,
       "w": 390,
@@ -31,7 +40,7 @@
     },
     {
       "file": "BlinkB.dc.html",
-      "page": "refused",
+      "page": "refused-rejected",
       "x": 1060,
       "y": 0,
       "w": 390,
@@ -84,7 +93,7 @@
     },
     {
       "id": "a",
-      "page": "refused",
+      "page": "refused-rejected",
       "x": 530,
       "y": 920,
       "w": 430,
@@ -92,7 +101,7 @@
     },
     {
       "id": "b",
-      "page": "refused",
+      "page": "refused-rejected",
       "x": 1060,
       "y": 920,
       "w": 430,
@@ -115,12 +124,25 @@
       "text": "C, WHEN THE PICTURE HAS NO CODE\n\nIt says so in the same place and offers another. Nothing was sent to the house, so nothing has failed there."
     },
     {
-      "id": "recommended",
+      "id": "decided",
       "page": "refused",
       "x": -560,
       "y": 980,
       "w": 460,
-      "text": "RECOMMENDED\n\nC, with A’s way back to the live camera as its quiet line (drawn). It is the only one that works for every reason a camera says no. B is still there for anybody, as No code on the back?.\n\nNothing is decided until Temi picks."
+      "text": "DECIDED 30 NOVEMBER 2026\n\nC, a picture of the code, with A’s way back to the live camera as its quiet line (as drawn).\n\nBuilt the same day: app/src/prove/Code.vue and scan.ts, pinned by app/e2e/scan.spec.ts. The quiet line is shown only where the phone has a live camera to allow.\n\nA and B are on the Not chosen page with their cases intact. B is still there for anybody, as No code on the back?."
+    },
+    {
+      "id": "lost",
+      "page": "refused-rejected",
+      "x": -560,
+      "y": 0,
+      "w": 460,
+      "text": "NOT CHOSEN\n\nA (it says the camera is off, and asks again) and B (the switch blinks instead) lost to C on 30 November 2026. A’s way back to the live camera was kept, as C’s quiet line."
     }
-  ]
+  ],
+  "decided": {
+    "on": "2026-11-30",
+    "chose": "C, with A's way back to the live camera",
+    "board": "PictureC.dc.html"
+  }
 }
