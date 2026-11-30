@@ -9,7 +9,7 @@ import { addRoom, listenForSwitch, moveDevice, pairSwitch, renameDevice, showOnS
 import { store, notify } from './store'
 import type { Act, Caught, Working } from './adding'
 import Blink from './prove/Blink.vue'
-import { foundLine, next, nameFor, progress, said as saidRows, WALKIN_WORDS, type Answers, type Step, type WalkIn } from './switchSetup'
+import { countWord, foundLine, next, nameFor, progress, said as saidRows, WALKIN_WORDS, type Answers, type Step, type WalkIn } from './switchSetup'
 import Icon from './Icon.vue'
 
 /*
@@ -19,7 +19,9 @@ import Icon from './Icon.vue'
  */
 /* `settings`: opened from the light's own screen, on the page setup ended on, with what the house already
    knows about the switch (design/switch-setup/, dimming is your choice, A). */
-const props = defineProps<{ addr: string; deviceId?: string | null; name?: string | null; settings?: boolean }>()
+/* `another`: opened from Add another switch on the light's own list, straight onto adding one that
+   joins this light (design/switch-more/, A). */
+const props = defineProps<{ addr: string; deviceId?: string | null; name?: string | null; settings?: boolean; another?: boolean }>()
 const emit = defineEmits<{ acts: [Act[]]; head: [string]; another: []; done: [] }>()
 
 const me = ref(props.addr)               // the switch being set up: becomes the one with the light when that joins second
@@ -48,6 +50,7 @@ const addingSays = ref('')
 const blinkActs = ref<Act[]>([])
 const blinkTry = ref(0)
 const otherDevice = ref<string | null>(null)
+const total = ref(2)                     // how many switches work this light, once another has joined
 const naming = ref(false), fresh = ref(''), madeRoom = ref('')
 let showTimer: number | undefined
 let showTick: number | undefined
@@ -132,7 +135,8 @@ async function pairHeard() {
   busy.value = true
   try {
     const r = await pairSwitch(me.value, heard.value.switch)
-    if (r.state === 'failed') { notify(r.text ?? 'The two switches weren’t paired.', 'error'); return }
+    if (r.state === 'failed') { notify(r.text ?? 'The switch wasn’t joined to this light.', 'error'); return }
+    total.value = r.count ?? 2
     partnerAddr.value = heard.value.switch
     a.value = { ...a.value, partner: heard.value.name, restartOwed: a.value.restartOwed || !!r.restart }
     go(next('other', a.value))
@@ -142,32 +146,32 @@ async function pairHeard() {
 function addTheOther() { adding.value = 'looking'; addingSays.value = ''; blinkTry.value++ }
 function addingWorks(w: Working) { adding.value = 'working'; addingSays.value = w.text }
 function addingFailed(text: string) { adding.value = 'wrong'; addingSays.value = text }
-function backFromAdding() { adding.value = 'off'; listen() }
+function backFromAdding() { if (props.another) return emit('done'); adding.value = 'off'; listen() }
 
 /* Whichever end it was started from, the switch with no light of its own is the one told who its partner is
    (pair() in the hub). Started at the far end, the switch that just joined has the light, so the setup
    carries on as that one: its dim test, walking in, room and name. */
 async function otherJoined(c: Caught) {
   if (!c.switch) return addingFailed('The other switch joined, but the bridge couldn’t finish it.')
-  adding.value = 'working'; addingSays.value = 'Joining the two switches…'
+  adding.value = 'working'; addingSays.value = 'Joining it to this light…'
   const first = me.value, firstHasLight = a.value.light !== false
   let restart: boolean
   try {
     await switchHasLight(c.switch, !firstHasLight)
     const r = await pairSwitch(first, c.switch)
-    if (r.state === 'failed') return addingFailed(r.text ?? 'The two switches weren’t paired.')
-    restart = !!r.restart
+    if (r.state === 'failed') return addingFailed(r.text ?? 'The switch wasn’t joined to this light.')
+    restart = !!r.restart; total.value = r.count ?? 2
   } catch (e: any) { return addingFailed(e.message) }
   if (firstHasLight) {
     partnerAddr.value = c.switch; otherDevice.value = c.device_id ?? null
-    a.value = { ...a.value, partner: 'the other end', restartOwed: a.value.restartOwed || restart }
+    a.value = { ...a.value, partner: total.value > 2 ? `${countWord(total.value - 1).toLowerCase()} others` : 'one other', restartOwed: a.value.restartOwed || restart }
     adding.value = 'joined'
     return
   }
   otherDevice.value = device.value
   me.value = c.switch; device.value = c.device_id ?? null; partnerAddr.value = first
   name.value = c.name ?? ''; suggested.value = c.name ?? ''
-  a.value = { light: true, partner: 'the other end', walkin: 'on_off', otherFirst: true }
+  a.value = { light: true, partner: 'one other', walkin: 'on_off', otherFirst: true }
   adding.value = 'off'
   go('dim')
 }
@@ -190,7 +194,7 @@ async function noPartner() {
     pending.value = { row: 'other', to: false }
     try {
       const r = await unpairSwitch(me.value)
-      if (r.state === 'failed') { refused.value = { row: 'other', text: r.text ?? 'The two switches weren’t separated. Try again.' }; return }
+      if (r.state === 'failed') { refused.value = { row: 'other', text: r.text ?? 'The switches weren’t separated. Try again.' }; return }
     } catch (e: any) { refused.value = { row: 'other', text: e.message }; return } finally { pending.value = null }
     partnerAddr.value = null
   }
@@ -238,9 +242,10 @@ async function changeWalkIn(mode: WalkIn) {
 watch([at, heard, listening, room, busy, () => a.value.light, adding, blinkActs], () => {
   const s = at.value
   if (s === 'other' && adding.value !== 'off') {
-    const back = { label: 'Back', run: backFromAdding }
+    const back = { label: props.another ? 'Not now' : 'Back', run: backFromAdding }
     if (adding.value === 'looking') emit('acts', [...blinkActs.value.filter(x => !/code/.test(x.label)), back])
-    else if (adding.value === 'joined') emit('acts', [{ label: 'Next', primary: true, run: () => { adding.value = 'off'; go(next('other', a.value)) } }])
+    else if (adding.value === 'joined') emit('acts', props.another ? [{ label: 'Done', primary: true, run: () => emit('done') }, { label: 'Add another switch', run: addTheOther }]
+                                                                  : [{ label: 'Next', primary: true, run: () => { adding.value = 'off'; go(next('other', a.value)) } }])
     else if (adding.value === 'wrong') emit('acts', [{ label: 'Try again', primary: true, run: addTheOther }, back])
     else emit('acts', [])
   } else if (s === 'other') {
@@ -255,7 +260,8 @@ watch([at, heard, listening, room, busy, () => a.value.light, adding, blinkActs]
                                     : [{ label: 'Done', primary: true, run: () => emit('done') },
                                        { label: 'Add another switch', run: () => emit('another') }])
   else emit('acts', [])
-  emit('head', s === 'end' ? (props.settings ? `${lightName.value} and its switch` : `${lightName.value} is set up.`) : '')
+  emit('head', s === 'end' ? (props.settings ? `${lightName.value} and its switch` : `${lightName.value} is set up.`)
+    : props.another ? `Another switch for ${lightName.value}` : '')
 }, { immediate: true })
 
 async function openSettings() {
@@ -272,13 +278,17 @@ async function openSettings() {
   at.value = 'end'
 }
 
-onMounted(() => props.settings ? openSettings() : go('light'))
+onMounted(async () => {
+  if (!props.settings) return go('light')
+  await openSettings()
+  if (props.another) { at.value = 'other'; addTheOther() }
+})
 onUnmounted(stopShowing)
 </script>
 
 <template>
   <div class="sw-setup">
-    <template v-if="at !== 'end'">
+    <template v-if="at !== 'end' && !another">
       <div class="sw-count"><span class="sw-dots"><i v-for="n in count.of" :key="n" :class="{ on: n <= count.n }"></i></span>{{ count.n }} of {{ count.of }}</div>
       <div class="sw-said" v-for="r in answered" :key="r.step + r.lead">
         <span class="sw-tick"><Icon name="check" :size="13" /></span>{{ r.lead }} <b>{{ r.answer }}</b>
@@ -333,19 +343,19 @@ onUnmounted(stopShowing)
       <div class="sw-picks">
         <div class="sw-pick on" v-if="heard"><span class="sw-pi"><Icon name="switch" :size="20" /></span>
           <span>Heard: {{ heard.name }}<small>Pressing either one will work this light</small></span></div>
-        <p class="flow-desc pulse" v-if="heard && busy">Joining the two switches…</p>
+        <p class="flow-desc pulse" v-if="heard && busy">Joining it to this light…</p>
         <button class="sw-pick" v-else @click="addTheOther"><span class="sw-pi"><Icon name="plus" :size="20" /></span>
           <span>{{ a.light === false ? 'It isn’t added yet' : 'There is, but it isn’t added yet' }}<small>{{ a.light === false ? 'Add it now, from here. Then the light is set up from it' : 'Add it now, from here. Then this one carries on' }}</small></span></button>
       </div>
     </template>
     <template v-else-if="at === 'other' && adding === 'joined'">
-      <div class="sw-said"><span class="sw-tick"><Icon name="check" :size="13" /></span>Other switches for this light: <b>the other end, just added</b></div>
-      <h3 class="sw-ask">Both switches work this light now.</h3>
-      <p class="flow-desc">Try the other end on your way past. Next, what the light does when someone walks in.</p>
+      <div class="sw-said" v-if="!another"><span class="sw-tick"><Icon name="check" :size="13" /></span>Other switches for this light: <b>{{ a.partner }}, just added</b></div>
+      <h3 class="sw-ask">{{ countWord(total) }} switches work this light now.</h3>
+      <p class="flow-desc">Try each one on your way past.<template v-if="!another"> Next, what the light does when someone walks in.</template></p>
     </template>
     <template v-else-if="at === 'other'">
-      <h3 class="sw-ask">Start the other switch over.</h3>
-      <p class="flow-desc">Go to the other switch. Pull its small tab out, push it back in, then hold a finger flat on it until it blinks.</p>
+      <h3 class="sw-ask" v-if="!another">Start the other switch over.</h3>
+      <p class="flow-desc">Go to {{ another ? 'the' : 'the other' }} switch. Pull its small tab out, push it back in, then hold a finger flat on it until it blinks.</p>
       <!-- kept mounted while it adds: its answer arrives after it says it is working -->
       <Blink v-if="adding === 'looking' || adding === 'working'" v-show="adding === 'looking'" :key="blinkTry" @acts="(x: Act[]) => blinkActs = x" @working="addingWorks" @caught="otherJoined" @wrong="addingFailed" @proof="() => {}" />
       <p class="flow-desc pulse" v-if="adding === 'working'">{{ addingSays }}</p>
@@ -392,11 +402,11 @@ onUnmounted(stopShowing)
         <span class="sw-seg plain"><b>{{ lightName }}</b><span class="chip-btn on"><Icon name="check" :size="14" />{{ rooms.find(r => r.id === room)?.name }}</span><button class="button small ghost" @click="go('room')">Change</button></span>
       </div>
       <div class="sw-set" v-if="a.light !== false">
-        <span class="sw-k">From the switch<small v-if="pending?.row === 'dims'" class="sw-going">{{ partnerAddr ? 'Setting both switches… about half a minute' : 'Setting the switch…' }}</small><small v-else-if="refused?.row === 'dims'" class="sw-refused">{{ refused.text }}</small><small v-else-if="foundLine(a)">{{ foundLine(a) }}</small></span>
+        <span class="sw-k">From the switch<small v-if="pending?.row === 'dims'" class="sw-going">{{ partnerAddr ? 'Setting every switch for this light… about half a minute' : 'Setting the switch…' }}</small><small v-else-if="refused?.row === 'dims'" class="sw-refused">{{ refused.text }}</small><small v-else-if="foundLine(a)">{{ foundLine(a) }}</small></span>
         <span class="sw-seg"><button :class="{ on: dimsShown, 'sw-going': pending?.row === 'dims' && dimsShown }" :disabled="a.canDim === false || (!!pending && !dimsShown)" @click="changeDims(true)">Dim</button><button :class="{ on: dimsShown === false, 'sw-going': pending?.row === 'dims' && dimsShown === false }" :disabled="!!pending && dimsShown !== false" @click="changeDims(false)">On and off only</button></span>
       </div>
       <div class="sw-set">
-        <span class="sw-k">Other switches<small v-if="pending?.row === 'other'" class="sw-going">Separating the two switches…</small><small v-else-if="refused?.row === 'other'" class="sw-refused">{{ refused.text }}</small><small v-else-if="a.partner && !otherDevice">You pressed it</small><small v-else-if="a.partner">Added with this one</small></span>
+        <span class="sw-k">Other switches<small v-if="pending?.row === 'other'" class="sw-going">Separating the switches…</small><small v-else-if="refused?.row === 'other'" class="sw-refused">{{ refused.text }}</small><small v-else-if="a.partner && !otherDevice">You pressed it</small><small v-else-if="a.partner">Added with this one</small></span>
         <span class="sw-seg"><button :class="{ on: partnerShown }" :disabled="!!pending" @click="go('other')">{{ a.partner ? a.partner[0].toUpperCase() + a.partner.slice(1) : 'Another switch' }}</button><button :class="{ on: !partnerShown, 'sw-going': pending?.row === 'other' }" :disabled="!!pending && pending.row !== 'other'" @click="noPartner">Just this one</button></span>
       </div>
       <div class="sw-set" v-if="a.light !== false">

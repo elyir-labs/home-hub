@@ -12488,11 +12488,31 @@ select.input {
   margin: 14px 0 0;
 }
 .pane-pair-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   font-size: 12.5px;
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--muted);
   margin-bottom: 2px;
+}
+.pane-pair-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 14.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--edge);
+  cursor: pointer;
 }
 .pane-pair-row {
   display: flex;

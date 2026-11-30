@@ -28,7 +28,7 @@ onUnmounted(() => window.removeEventListener('keydown', key))
         <button class="round sheet-close" @click="close" aria-label="Close"><Icon name="close" :size="20" /></button>
       </div>
       <div class="sheet-body">
-        <SwitchSetup settings :addr="store.switchSettings.addr" :device-id="store.switchSettings.deviceId" :name="store.switchSettings.name"
+        <SwitchSetup settings :another="store.switchSettings.another" :addr="store.switchSettings.addr" :device-id="store.switchSettings.deviceId" :name="store.switchSettings.name"
                      @acts="(a: Act[]) => acts = a" @head="(h: string) => head = h" @done="close" />
         <div class="flow-actions">
           <button v-for="a in acts" :key="a.label" class="button" :class="{ ghost: !a.primary }" @click="a.run()">{{ a.label }}</button>

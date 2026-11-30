@@ -26,10 +26,17 @@ const SCENES = {
     await page.mouse.move(box.x + box.width / 2, box.y + 40); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up()
     await page.waitForSelector('.pane-pair-row')
   },
-  async blink(page) {
-    await page.goto(`${BASE}/?sheet=add&at=20:30&wx=clear`, { waitUntil: 'networkidle' })
-    await page.getByRole('button', { name: /A switch on the wall/ }).click()
+  async another(page) {
+    await page.route('**/bridge/switches/0020', (r) => r.request().method() === 'GET' ? r.fulfill({ json: { ...PAIR, device_id: 'k1', name: 'Kitchen lights' } }) : r.fallback())
+    await page.route('**/bridge/switches/0020/pair', (r) => r.fulfill({ json: { state: 'done', restart: false, count: 3 } }))
+    await SCENES.light(page)
+    await page.getByRole('button', { name: 'Add another switch' }).click()
     await page.getByRole('button', { name: 'That’s the one' }).waitFor()
+  },
+  async anotherJoined(page) {
+    await SCENES.another(page)
+    await page.getByRole('button', { name: 'That’s the one' }).click()
+    await page.getByText('Three switches work this light now.').waitFor()
   },
   async setup(page, light) {
     await page.route('**/bridge/switches/*/listen', (r) => setTimeout(() => r.fulfill({ json: { heard: null } }), 300))
@@ -43,11 +50,11 @@ const SCENES = {
     await page.getByRole('button', { name: /It got dimmer, smoothly/ }).click()
     await page.getByRole('button', { name: /There is, but it isn’t added yet/ }).click()
     await page.getByRole('button', { name: 'That’s the one' }).click()
-    await page.getByText('Both switches work this light now.').waitFor()
+    await page.getByText('Two switches work this light now.').waitFor()
   },
   async far(page) { await SCENES.setup(page, false); await page.getByText('Which switch has the light?').waitFor(); await page.getByText('Nothing was pressed.').waitFor() },
 }
-const BOARDS = [['today-light', 'light'], ['today-setup', 'joined'], ['a-light', 'light'], ['a-add', 'blink'], ['a-done', 'light'],
+const BOARDS = [['today-light', 'light'], ['today-setup', 'joined'], ['a-light', 'light'], ['a-add', 'another'], ['a-joined', 'anotherJoined'], ['a-done', 'light'],
                 ['b-setup', 'joined'], ['b-setup-3', 'joined'], ['c-pick', 'far']]
 
 mkdirSync(OUT, { recursive: true })

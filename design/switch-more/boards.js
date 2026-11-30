@@ -12,21 +12,12 @@ window.MORE = {
 }
 
 const STYLE = `
-.sm-head { display: flex; align-items: baseline; justify-content: space-between; }
-.sm-add { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 14.5px; letter-spacing: 0; text-transform: none; color: var(--ink-2);
-  background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--edge); cursor: pointer; }
 .sm-gap { margin-top: 22px; }
 `
 const PLUS = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
 const SWITCH = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3.5" width="10" height="17" rx="2.5"/><path d="M12 8v3.5"/></svg>'
 const BULB = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 14.5a6 6 0 1 1 7 0c-.6.5-1 1.200-1 2H9.500c0-.8-.4-1.500-1-2z"/></svg>'
 
-/* Where a third switch is asked for: on the list's own heading line, so the list costs the pane no more height. */
-function addLink() {
-  const head = document.querySelector('.pane-pair-head')
-  head.classList.add('sm-head')
-  head.innerHTML = `<span>${head.textContent}</span><button class="sm-add">${PLUS}Add another switch</button>`
-}
 const pick = (icon, text, sub) => `<button class="sw-pick"><span class="sw-pi">${icon}</span><span>${text}<small>${sub}</small></span></button>`
 
 function third() {
@@ -49,23 +40,21 @@ function joined(count, said) {
 }
 
 const BOARDS = {
-  'today-light'() {},
-  'today-setup'() {},
-  'a-light'() {
-    addLink()
-  },
-  'a-add'() {
+  'today-light'() { document.querySelector('.pane-pair-add')?.remove() },   // as it shipped before this was built
+  'today-setup'() {   // as it shipped before this was built: put back, since the panel under it has moved on
     const flow = document.querySelector('.adding')
-    flow.querySelector('.flow-title').textContent = 'Another switch for Kitchen lights'
-    const desc = [...flow.querySelectorAll('.flow-desc')].find((e) => e.offsetParent)
-    if (desc) desc.textContent = 'Go to the switch. Pull its small tab out, push it back in, then hold a finger flat on it until it blinks.'
+    const saids = flow.querySelectorAll('.sw-said b'); saids[saids.length - 1].textContent = 'the other end, just added'
+    flow.querySelector('.sw-ask').textContent = 'Both switches work this light now.'
+    ;[...flow.querySelectorAll('.flow-desc')].find((e) => e.offsetParent).textContent = 'Try the other end on your way past. Next, what the light does when someone walks in.'
   },
+  'a-light'() {},    // the built list, as it is
+  'a-add'() {},      // the built step, as it is
+  'a-joined'() {},
   'a-done'() {
     third()
-    addLink()
   },
-  'b-setup'() { joined('Two', 'the other end, just added') },
-  'b-setup-3'() { joined('Three', 'two, just added') },
+  'b-setup'() { joined('Two', 'one other, just added') },
+  'b-setup-3'() { joined('Three', 'two others, just added') },
   'c-pick'() {
     const flow = document.querySelector('.adding')
     flow.querySelector('.sw-ask').textContent = 'Which light does it work?'

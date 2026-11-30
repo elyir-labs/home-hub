@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { foundLine, nameFor, next, progress, said, steps, switchLine, switchName, switchSaw, type SwitchRow } from '../src/switchSetup'
+import { countWord, foundLine, nameFor, next, progress, said, steps, switchLine, switchName, switchSaw, type SwitchRow } from '../src/switchSetup'
 
 /* Setting a wall switch up on its light, pinned to the board that was picked (design/switch-setup/, C).
    The order is the argument: what can be seen first, what has to be said last. */
@@ -114,5 +114,14 @@ describe('a light with two switches', () => {
   it('was built from the board that was picked', () => {
     const canvas = JSON.parse(readFileSync('../design/switch-pair/canvas.json', 'utf8'))
     expect(canvas.pages[0].decided.chose).toMatch(/^B/)
+  })
+})
+
+/* design/switch-more/, A with B's counting words (30 November 2026): a light can have more than two
+   switches, so the screen counts them and nothing says Both. */
+describe('more than two switches for one light', () => {
+  it('counts them in a word', () => {
+    expect([2, 3, 4].map(countWord)).toEqual(['Two', 'Three', 'Four'])
+    expect(countWord(12)).toBe('12')
   })
 })

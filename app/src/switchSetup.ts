@@ -91,6 +91,9 @@ export function switchLine(a: Answers, listed = false): string {
 /* TWO SWITCHES FOR ONE LIGHT (design/switch-pair/, B). The room shows one light; its own screen lists
    both switches, the one with the light first, each saying what its sensor last saw. Until somebody
    names one, they are told apart by the one thing the house knows: which has the light. */
+/** How many switches, in a word, as the screen says it (design/switch-more/, B's counting words). */
+export const countWord = (n: number) => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][n] ?? String(n)
+
 export type SwitchRow = { switch: string; light: boolean; name: string | null; sees: 'now' | 'before' | 'silent' | 'none'; since: number | null }
 export const switchName = (s: SwitchRow) => s.name || (s.light ? 'Switch with the light' : 'Other switch')
 export function switchSaw(s: SwitchRow, now = Date.now()): string {
