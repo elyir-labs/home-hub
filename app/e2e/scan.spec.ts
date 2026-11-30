@@ -115,4 +115,18 @@ test.describe('on the wall', () => {
     await expect(qr).toBeVisible()
     await expect(page.locator('.code-picture')).toHaveCount(0)
   })
+
+  /* A phone sent to plain http has no live camera, so a house with a web address hands over that. */
+  test('a house with a web address puts it in the wall’s code', async ({ page }) => {
+    await page.route('**/bridge', route => route.fulfill({ json: { state: 'none', bridges: 1, waiting: 0 } }))
+    await page.route('**/bridge/nearby', route => route.fulfill({ json: { state: 'done', waiting: [] } }))
+    await page.route('**/phones/me', async route => {
+      const me = await (await route.fetch()).json()
+      await route.fulfill({ json: { ...me, address: 'https://maple-court.elyir.app' } })
+    })
+    await page.goto('/?sheet=add')
+    await page.getByRole('button', { name: /A switch on the wall/ }).click()
+    await page.getByRole('button', { name: 'I can reach the code' }).click()
+    await expect(page.locator('.handoff-qr img')).toHaveAttribute('src', `/qr.svg?text=${encodeURIComponent('https://maple-court.elyir.app/?add=switch')}`)
+  })
 })

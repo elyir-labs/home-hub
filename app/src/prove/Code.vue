@@ -3,9 +3,10 @@
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { addSwitch, startPair, getPair, stopPair, qrUrl } from '../api'
-import { codeReader, readPicture, type Reader } from '../scan'
+import { codeReader, phoneOpens, readPicture, type Reader } from '../scan'
+import { store } from '../store'
 import Icon from '../Icon.vue'
 import { asThing, everyDevice, whatArrived, type Act, type Caught, type Working } from '../adding'
 
@@ -78,10 +79,7 @@ async function pictured(e: Event) {
   if (code) return void letIn(code)
   missed.value = true
 }
-/* the address the phone should open, and the step it should land on */
-const here = location.hostname.endsWith('.local') || /^\d+\.\d+\.\d+\.\d+$/.test(location.hostname)
-  ? `${location.protocol}//${location.host}` : 'http://hub.local'
-const handoff = `${here}/?add=switch`
+const handoff = computed(() => phoneOpens(store.me?.address))
 
 const video = ref<HTMLVideoElement | null>(null)
 let stream: MediaStream | null = null

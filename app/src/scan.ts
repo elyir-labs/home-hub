@@ -70,3 +70,15 @@ export async function readPicture(picture: Blob): Promise<string | null> {
     return null
   } catch { return null }
 }
+
+/* Where the wall's code sends a phone to read a switch's code. A browser gives a live camera only to
+   a page it reached over https, and at home the hub answers over plain http, so a house that has a
+   web address of its own hands the phone that. A house without one hands its name on the Wi-Fi, and
+   the phone takes a picture instead. */
+type Here = Pick<Location, 'protocol' | 'host' | 'hostname'>
+export function phoneOpens(address: string | null | undefined, here: Here = location): string {
+  const home = here.hostname.endsWith('.local') || /^\d+\.\d+\.\d+\.\d+$/.test(here.hostname)
+    ? `${here.protocol}//${here.host}` : 'http://hub.local'
+  const own = address && /^https:\/\/[a-z0-9.-]+$/.test(address) ? address : ''
+  return `${own || home}/?add=switch`
+}
