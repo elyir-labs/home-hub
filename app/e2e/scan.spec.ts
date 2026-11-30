@@ -56,3 +56,77 @@ test('a phone with no code reader of its own reads the switch’s code', async (
   await expect(page.locator('.handoff')).toHaveCount(0)
   await expect.poll(() => handed).toBe(CODE)
 })
+
+/* The other half (design/camera-refused/, C with A's line): a phone whose camera says no is never
+   shown the wall's screen. It takes one picture, and the house is handed what the picture says. */
+test('a phone refused its camera reads the code from one picture, and can ask for the camera again', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as any).asked = 0
+    navigator.mediaDevices.getUserMedia = async () => { (window as any).asked++; throw new DOMException('refused', 'NotAllowedError') }
+  })
+  let handed: string | undefined
+  await page.route('**/bridge/switches', async route => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    handed = route.request().postDataJSON().code
+    await route.fulfill({ json: { state: 'failed', text: 'Stopped here by the test.' } })
+  })
+
+  await page.goto('/?add=switch')
+  const card = page.locator('.code-picture')
+  await expect(card).toContainText('Take a picture of the code')
+  await expect(page.locator('.handoff-qr')).toHaveCount(0)
+  await expect(page.locator('.adding')).not.toContainText('no camera')
+  await expect(page.getByRole('button', { name: 'No code on the back?' })).toBeVisible()
+
+  const png = async (dots: string[]) => Buffer.from(await page.evaluate((dots) => {
+    const canvas = document.createElement('canvas'), dot = 24, edge = 20 * dot
+    canvas.width = canvas.height = 25 * dot + 2 * edge
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height)
+    ctx.fillStyle = '#000'
+    dots.forEach((row, y) => [...row].forEach((d, x) => { if (d === '1') ctx.fillRect(edge + x * dot, edge + y * dot, dot, dot) }))
+    return canvas.toDataURL('image/png').split(',')[1]
+  }, dots), 'base64')
+  const picture = card.locator('input[type=file]')
+
+  await picture.setInputFiles({ name: 'wall.png', mimeType: 'image/png', buffer: await png([]) })
+  await expect(card).toContainText('No code could be read in that picture')
+  await expect(card).toContainText('Take another picture')
+  expect(handed).toBeUndefined()
+
+  const before = await page.evaluate(() => (window as any).asked)
+  await card.getByRole('button', { name: 'try it again' }).click()
+  await expect.poll(() => page.evaluate(() => (window as any).asked)).toBe(before + 1)
+  await expect(card).toContainText('Take a picture of the code')
+
+  await picture.setInputFiles({ name: 'code.png', mimeType: 'image/png', buffer: await png(DOTS) })
+  await expect.poll(() => handed).toBe(CODE)
+})
+
+test.describe('on the wall', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+  test('the wall still hands the code to a phone', async ({ page }) => {
+    await page.route('**/bridge', route => route.fulfill({ json: { state: 'none', bridges: 1, waiting: 0 } }))
+    await page.route('**/bridge/nearby', route => route.fulfill({ json: { state: 'done', waiting: [] } }))
+    await page.goto('/?sheet=add')
+    await page.getByRole('button', { name: /A switch on the wall/ }).click()
+    await page.getByRole('button', { name: 'I can reach the code' }).click()
+    const qr = page.locator('.handoff-qr')
+    await expect(qr).toBeVisible()
+    await expect(page.locator('.code-picture')).toHaveCount(0)
+  })
+
+  /* A phone sent to plain http has no live camera, so a house with a web address hands over that. */
+  test('a house with a web address puts it in the wall’s code', async ({ page }) => {
+    await page.route('**/bridge', route => route.fulfill({ json: { state: 'none', bridges: 1, waiting: 0 } }))
+    await page.route('**/bridge/nearby', route => route.fulfill({ json: { state: 'done', waiting: [] } }))
+    await page.route('**/phones/me', async route => {
+      const me = await (await route.fetch()).json()
+      await route.fulfill({ json: { ...me, address: 'https://maple-court.elyir.app' } })
+    })
+    await page.goto('/?sheet=add')
+    await page.getByRole('button', { name: /A switch on the wall/ }).click()
+    await page.getByRole('button', { name: 'I can reach the code' }).click()
+    await expect(page.locator('.handoff-qr img')).toHaveAttribute('src', `/qr.svg?text=${encodeURIComponent('https://maple-court.elyir.app/?add=switch')}`)
+  })
+})

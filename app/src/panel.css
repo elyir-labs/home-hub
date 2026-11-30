@@ -14998,6 +14998,45 @@ button.reading[data-held] {
   width: 100%;
   height: 100%;
 }
+/* a phone whose camera says no: one picture of the code (design/camera-refused/) */
+.code-picture {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  gap: 6px;
+}
+.code-picture .bridge-icon {
+  margin-bottom: 6px;
+}
+.code-picture .bridge-sub {
+  margin: 13px 0;
+  line-height: 1.5;
+  max-width: 30ch;
+}
+.code-picture .button {
+  margin-top: 12px;
+}
+.code-picture-missed {
+  color: var(--danger);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.code-picture-quiet {
+  margin: 12px 0 13px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 32ch;
+}
+.code-picture-quiet button {
+  font: inherit;
+  font-weight: 500;
+  color: var(--lamp-text);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
 @media (max-width: 639px), (max-width: 860px) and (orientation: landscape) {
   .handoff {
     grid-template-columns: 1fr;

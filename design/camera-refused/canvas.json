@@ -1,0 +1,148 @@
+{
+  "name": "A phone whose camera says no",
+  "areas": [
+    "Adding things",
+    "Light switches"
+  ],
+  "pages": [
+    {
+      "id": "refused",
+      "name": "A phone whose camera says no",
+      "decided": {
+        "on": "2026-11-30",
+        "chose": "C, with A's way back to the live camera",
+        "board": "PictureC.dc.html"
+      }
+    },
+    {
+      "id": "refused-rejected",
+      "name": "A phone whose camera says no: not chosen"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "page": "refused",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today · the camera is refused, and the phone shows the wall’s screen"
+    },
+    {
+      "file": "AskAgainA.dc.html",
+      "page": "refused-rejected",
+      "x": 530,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "A · it says the camera is off, and asks again"
+    },
+    {
+      "file": "BlinkB.dc.html",
+      "page": "refused-rejected",
+      "x": 1060,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "B · the switch blinks instead"
+    },
+    {
+      "file": "PictureC.dc.html",
+      "page": "refused",
+      "x": 1590,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "C · a picture of the code will do"
+    },
+    {
+      "file": "PictureC-missed.dc.html",
+      "page": "refused",
+      "x": 2120,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "C · a picture with no code in it"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "refused",
+      "x": -560,
+      "y": 0,
+      "w": 460,
+      "text": "WHY THIS EXISTS\n\n30 November 2026: adding a switch by the code on its back, the wall hands the job to a phone. Since that day any phone gets the camera (scan.ts brings a reader where the browser has none).\n\nWhat is left is the phone whose camera says no: somebody tapped Don’t Allow, it was turned off for the app long ago, or the page is one a browser will not give a camera to. That phone falls through to the wall’s own screen. It says \"this screen has no camera\" to a person holding one, and shows a code to point a phone at, on the phone."
+    },
+    {
+      "id": "same",
+      "page": "refused",
+      "x": -560,
+      "y": 520,
+      "w": 460,
+      "text": "IN EVERY DIRECTION\n\nOnly a phone that was refused its camera sees any of this. The wall keeps its screen as it is, and a phone that allows the camera goes straight to the viewfinder.\n\nThe phone never shows a code to point a phone at, and never says it has no camera.\n\nNothing is typed. The code is 32 characters and nobody can type it.\n\nNot now stays where it is."
+    },
+    {
+      "id": "today",
+      "page": "refused",
+      "x": 0,
+      "y": 920,
+      "w": 430,
+      "text": "TODAY\n\nThe wall’s screen, on the phone. Every sentence on it is wrong for the person reading it, and the one button that leads anywhere, No code on the back?, asks a question whose honest answer is \"there is one\"."
+    },
+    {
+      "id": "a",
+      "page": "refused-rejected",
+      "x": 530,
+      "y": 920,
+      "w": 430,
+      "text": "A: IT SAYS THE CAMERA IS OFF, AND ASKS AGAIN\n\nThe screen names what happened and offers the camera once more. Under it, where to turn the camera on if the phone no longer asks.\n\nFOR: the smallest change, and for a mistaken tap on Don’t Allow it is the whole fix.\n\nAGAINST: once a phone has said no it usually stops asking, so the button often does nothing and the person is sent to the phone’s Settings, out of the house, to find their own way back. On a page a browser gives no camera to, there is nothing to allow."
+    },
+    {
+      "id": "b",
+      "page": "refused-rejected",
+      "x": 1060,
+      "y": 920,
+      "w": 430,
+      "text": "B: THE SWITCH BLINKS INSTEAD\n\nThe camera is let go of. The house finds the switch waiting nearby, makes it blink, and asks whether that is the one. This step exists already, for a switch whose code faces the wall.\n\nFOR: it needs no camera at all, so it always works, and nothing new is built.\n\nAGAINST: it only finds a switch that is powered and waiting, so one still in the hand is not found; in a house with several new switches it is a walk between them; and the hub has to hear the switch, where a code needs only the phone."
+    },
+    {
+      "id": "c",
+      "page": "refused",
+      "x": 1590,
+      "y": 920,
+      "w": 430,
+      "text": "C: A PICTURE OF THE CODE WILL DO\n\nOne button opens the phone’s own camera to take a single picture, and the house reads the code out of it. A phone lets a page ask for one picture even when it refuses the page a live camera, and on a page a browser gives no camera to.\n\nFOR: the person does what they came to do, show the house the code, on every phone and every kind of page, without leaving the house for Settings.\n\nAGAINST: a tap more than the viewfinder, and a picture can miss (the next board). Something new to build, though the reader is the one scan.ts already has."
+    },
+    {
+      "id": "c-missed",
+      "page": "refused",
+      "x": 2120,
+      "y": 920,
+      "w": 430,
+      "text": "C, WHEN THE PICTURE HAS NO CODE\n\nIt says so in the same place and offers another. Nothing was sent to the house, so nothing has failed there."
+    },
+    {
+      "id": "decided",
+      "page": "refused",
+      "x": -560,
+      "y": 980,
+      "w": 460,
+      "text": "DECIDED 30 NOVEMBER 2026\n\nC, a picture of the code, with A’s way back to the live camera as its quiet line (as drawn).\n\nBuilt the same day: app/src/prove/Code.vue and scan.ts, pinned by app/e2e/scan.spec.ts. The quiet line is shown only where the phone has a live camera to allow.\n\nA and B are on the Not chosen page with their cases intact. B is still there for anybody, as No code on the back?."
+    },
+    {
+      "id": "lost",
+      "page": "refused-rejected",
+      "x": -560,
+      "y": 0,
+      "w": 460,
+      "text": "NOT CHOSEN\n\nA (it says the camera is off, and asks again) and B (the switch blinks instead) lost to C on 30 November 2026. A’s way back to the live camera was kept, as C’s quiet line."
+    }
+  ],
+  "decided": {
+    "on": "2026-11-30",
+    "chose": "C, with A's way back to the live camera",
+    "board": "PictureC.dc.html"
+  }
+}
