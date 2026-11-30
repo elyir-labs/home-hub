@@ -315,13 +315,13 @@ udevadm control --reload 2>/dev/null || true
 # The units below write into brain-data from their first tick, well before the brain starts and Docker would make it.
 mkdir -p brain-data
 chmod +x host/update.sh host/restore.sh host/reset.sh host/channel.sh host/restart.sh host/watchdog.sh host/network.sh host/public.sh host/away.sh \
-         host/drive.sh host/move-early.sh host/move-to-drive.sh host/developer.sh host/zone.sh
+         host/drive.sh host/move-early.sh host/move-to-drive.sh host/developer.sh host/zone.sh host/owed.sh
 for u in home-hub-update.service home-hub-update.path home-hub-restore.service home-hub-restore.path home-hub-reset.service home-hub-reset.path \
          home-hub-restart.service home-hub-restart.path home-hub-watchdog.service home-hub-watchdog.timer \
          home-hub-channel.service home-hub-channel.timer \
          home-hub-network.service home-hub-network.path home-hub-network.timer \
          home-hub-away.service home-hub-away.path home-hub-drive.service home-hub-drive.path home-hub-move.service \
-         home-hub-developer.service home-hub-developer.path home-hub-zone.service home-hub-zone.path; do
+         home-hub-developer.service home-hub-developer.path home-hub-zone.service home-hub-zone.path home-hub-owed.service home-hub-owed.timer; do
   sed "s#/opt/home-hub#$DIR#g" "host/$u" > "/etc/systemd/system/$u"
 done
 systemctl daemon-reload 2>/dev/null || true
@@ -329,7 +329,7 @@ systemctl enable --now home-hub-update.path home-hub-restore.path home-hub-reset
                        home-hub-watchdog.timer home-hub-channel.timer \
                        home-hub-network.path home-hub-network.timer home-hub-away.path \
                        home-hub-drive.path home-hub-drive.service home-hub-move.service \
-                       home-hub-developer.path home-hub-zone.path >/dev/null 2>&1 || true
+                       home-hub-developer.path home-hub-zone.path home-hub-owed.timer >/dev/null 2>&1 || true
 # Whether SSH is on, as the card was flashed, so the page for working on the hub says what is true (design/developer/).
 HOME_HUB_DIR="$DIR" ./host/developer.sh >/dev/null 2>&1 || true
 # ...and write the first picture of this hub's network now, so the panel's Network row is a fact
