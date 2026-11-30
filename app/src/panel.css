@@ -128,7 +128,7 @@
 }
 /* A sheet, and what the command box says above itself, were drawn as dark glass for a dark page;
    with the ink turned dark they hid their own words. */
-:root[data-shade='light'] :is(.sheet, .bottombar .say-hint, .bottombar .say-note, .bottombar .say-answer, .bottombar .drafts) {
+:root[data-shade='light'] :is(.sheet, .bottombar .say-hint, .bottombar .say-note, .bottombar .say-answer, .bottombar .drafts, .bottombar .say-look) {
   background: rgba(var(--surface-rgb), 0.94);
   box-shadow: 0 40px 100px -30px rgba(var(--wash-rgb), 0.35);
 }
@@ -501,6 +501,7 @@ input:focus-visible {
 [data-face='glass'] .bottombar .say-hint::after,
 [data-face='glass'] .bottombar .say-note::after,
 [data-face='glass'] .bottombar .say-answer::after,
+[data-face='glass'] .bottombar .say-look::after,
 [data-face='glass'] .wall-stage .tile.media .media-foot::after,
 [data-face='glass'] .wall-stage .tile.media .media-which::after,
 [data-face='glass'] .bottombar .drafts::after {
@@ -5943,6 +5944,144 @@ select.input {
   color: var(--ink);
   font-weight: 500;
 }
+
+/* ---------- the room itself, under its pencil (design/room-edit/, A) ----------
+   The heading is a field at the heading's own size, so renaming is done where the name is read. The room's
+   way out is the last card, after its things, and opens into the one question removing asks. */
+.room-name {
+  margin: 0;
+}
+.room-name-field {
+  field-sizing: content;
+  min-width: 4ch;
+  max-width: 100%;
+  margin-left: -16px;
+  padding: 4px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface-hi);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  font: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  outline: 0;
+}
+.room-name-field:focus {
+  border-color: var(--lamp);
+}
+.room-remove {
+  max-width: 760px;
+  margin-top: 6px;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  backdrop-filter: var(--frost);
+  flex: 0 0 auto;
+}
+.room-remove.open {
+  display: block;
+  padding: 18px 20px 20px;
+  border-color: rgba(var(--danger-rgb), 0.4);
+}
+.room-remove-start {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--danger-rgb), 0.45);
+  background: rgba(var(--danger-rgb), 0.06);
+  color: var(--danger-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+.room-remove-sub {
+  font-size: 14px;
+  color: var(--muted);
+}
+.room-remove-head {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+}
+.room-remove-ask {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.room-remove-to {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.room-remove-to .chip-btn.picked {
+  background: rgba(var(--lamp-rgb), 0.16);
+  border-color: var(--lamp);
+  color: var(--ink);
+}
+.room-remove-to .chip-btn.later {
+  background: transparent;
+  border-style: dashed;
+}
+.room-remove-follows {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.room-remove-follows li {
+  padding: 7px 0;
+  border-top: 1px solid var(--edge);
+}
+.room-remove-follows li:first-child {
+  border-top: 0;
+}
+.room-remove-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.room-remove-go {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--bg);
+}
+
+/* A room just taken away, on the Rooms tab: its cell, drained, saying where its things went, and the undo. */
+.room-cell.room-gone {
+  background: rgba(var(--surface-rgb), 0.2);
+  border: 1px dashed var(--edge-hi, var(--edge));
+  backdrop-filter: none;
+  justify-content: flex-end;
+}
+.room-gone .room-cell-name {
+  color: var(--ink-2);
+}
+.room-gone .room-cell-line {
+  white-space: normal;
+  overflow: visible;
+}
+.room-gone-back {
+  pointer-events: auto;
+  margin-top: 14px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--surface-hi);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
 .sort-row.busy {
   opacity: 0.6;
 }
@@ -10442,7 +10581,8 @@ select.input {
 .bottombar .say-hint,
 .bottombar .say-note,
 .bottombar .say-answer,
-.bottombar .drafts {
+.bottombar .drafts,
+.bottombar .say-look {
   position: absolute;
   left: 0;
   bottom: calc(100% + 10px);
@@ -10451,6 +10591,12 @@ select.input {
   background: rgba(22, 24, 30, 0.94);
   border: 1px solid var(--edge-hi);
   box-shadow: 0 14px 40px -12px rgba(0, 0, 0, 0.7);
+}
+/* What the box says back reaches up over the stage, whose bento sits at z-index 1; a bar left in the
+   page's flow drew under it, so a tall card (a look, a draft) had its top half under the tiles. */
+.bottombar:has(.say-look, .drafts, .say-answer, .say-note) {
+  position: relative;
+  z-index: 2;
 }
 .bottombar .say-hint {
   display: none;
@@ -10476,7 +10622,8 @@ select.input {
 .bottombar .say-answer {
   width: max-content;
 }
-.bottombar .drafts {
+.bottombar .drafts,
+.bottombar .say-look {
   width: 460px;
   max-width: 80vw;
 }
@@ -10491,7 +10638,8 @@ select.input {
 [data-face='glass'] .bottombar .say-hint,
 [data-face='glass'] .bottombar .say-note,
 [data-face='glass'] .bottombar .say-answer,
-[data-face='glass'] .bottombar .drafts {
+[data-face='glass'] .bottombar .drafts,
+[data-face='glass'] .bottombar .say-look {
   background-color: transparent;
   background-image: var(--glass-sweep), var(--glass);
   border-color: transparent;
@@ -10502,8 +10650,23 @@ select.input {
 [data-face='glass'][data-flat] .bottombar .say-hint,
 [data-face='glass'][data-flat] .bottombar .say-note,
 [data-face='glass'][data-flat] .bottombar .say-answer,
-[data-face='glass'][data-flat] .bottombar .drafts {
+[data-face='glass'][data-flat] .bottombar .drafts,
+[data-face='glass'][data-flat] .bottombar .say-look {
   background-image: var(--glass-sweep), var(--glass-flat);
+  backdrop-filter: none;
+}
+/* The bar's own glass is a backdrop root, so a sheet inside it blurs only the bar and not the tiles it
+   reaches up over: a short answer sits over empty sky, but a look or a draft lies across the bento and
+   its words were read through the tiles. Those two get a backing under the glass. */
+[data-face='glass'] .bottombar :is(.say-look, .drafts) {
+  background-color: rgba(var(--surface-rgb), 0.94);
+}
+:root[data-shade='light'] .bottombar :is(.say-look, .drafts) {
+  background-color: rgba(var(--surface-rgb), 0.985);
+}
+/* And while one is open the bar sets its own blur down: under it, the parts of the card that hang
+   out of the bar still showed the rows behind them, whatever the card's own backing. */
+[data-face='glass'] .dock-body:has(.say-look, .drafts) {
   backdrop-filter: none;
 }
 
@@ -12316,6 +12479,71 @@ select.input {
 }
 .pane-why.roof-wrong {
   color: var(--danger-text);
+}
+/* TWO SWITCHES FOR ONE LIGHT (design/switch-pair/SwitchesB-light.dc.html, chosen 30 November 2026): the
+   light's own screen lists them, each with what its sensor last saw, above the line about the wall. */
+.pane-pair {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.pane-pair-head {
+  font-size: 12.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.pane-pair-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 0 6px 0 12px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, .045);
+  border: 1px solid var(--edge);
+}
+.pane-pair-says {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.pane-pair-name {
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--ink);
+}
+.pane-pair-saw {
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.pane-pair-saw.now {
+  color: var(--lamp);
+}
+.pane-pair-field {
+  font: inherit;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--lamp);
+  outline: none;
+  padding: 0;
+  min-width: 0;
+}
+.pane-pair-pen {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: var(--r-sm);
 }
 @media (max-height: 860px) and (min-width: 861px) {
   .pane-body.pane-roof {
@@ -16639,7 +16867,9 @@ html[data-wall] [data-moving] *::after {
   place-items: center;
   color: var(--ink-2);
 }
-.dev-key {
+/* .dev-step is the Restart card's row (design/restart/, C): the same shape as a key, a different thing. */
+.dev-key,
+.dev-step {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 10px;
@@ -16648,7 +16878,8 @@ html[data-wall] [data-moving] *::after {
   border-top: 1px solid var(--edge);
   font-size: 14px;
 }
-.dev-key > span > span {
+.dev-key > span > span,
+.dev-step > span > span {
   display: block;
   font-size: 12px;
   color: var(--muted);
@@ -17132,4 +17363,14 @@ html[data-wall] [data-moving] *::after {
     grid-template-columns: 1fr;
     gap: 8px;
   }
+}
+
+/* ---------- a garage door (design/garage-door/, garage.ts) ----------
+   An open one is lit the way a lamp left on is: it is the thing in the room somebody will want to
+   know about from the doorway. The edge is the one a tile wears while it waits for a second tap. */
+.tile.garage.on {
+  border-color: rgba(var(--lamp-rgb), 0.5);
+}
+.tile.garage.on .tile-state {
+  color: var(--lamp-text);
 }

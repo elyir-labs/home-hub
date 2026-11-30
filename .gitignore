@@ -60,3 +60,10 @@ relay/terraform/relay.plan
 docs/inventory*.md
 docs/discovery.json
 relay/.env
+
+# The garage door board: build output
+garage/firmware/build/
+garage/firmware/sdkconfig
+garage/firmware/sdkconfig.old
+garage/firmware/managed_components/
+garage/firmware/dependencies.lock

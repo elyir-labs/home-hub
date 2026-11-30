@@ -44,9 +44,33 @@ log = logging.getLogger("hub.roofline")
 # AGENTS.md section 4: an LED gives the eye no reference, so a pastel reads as white. These are the
 # boards' own (design/roofline/OwnsA.dc.html, `LED`): what the strip is asked for, not what a screen
 # shows. A color word in a said look is one of these names and nothing else.
-LED = {"red": (255, 45, 36), "green": (20, 216, 96), "orange": (255, 116, 16), "purple": (154, 69, 255),
+# Green is not the boards' #14d860: that leaned blue, and with a strip's own green already on the blue
+# side it came out teal on a real roof (28 November 2026). This one carries no blue and a little red.
+LED = {"red": (255, 45, 36), "green": (56, 216, 28), "orange": (255, 116, 16), "purple": (154, 69, 255),
        "white": (255, 241, 220), "blue": (42, 99, 255), "warm": (255, 199, 117), "pink": (255, 127, 192),
        "mint": (95, 240, 184), "lilac": (169, 140, 255), "gold": (255, 178, 30)}
+
+
+def emit(rgb) -> list[int]:
+    """What a box is asked for, from a color as the boards draw it. An LED's light is in proportion to its
+    byte and a screen's is not, so a byte sent as drawn shows its quiet channels far louder than drawn: the
+    drawn red (255, 45, 36) came out pink on a real roof and the green a minty white (28 November 2026).
+    Each channel is taken out of the screen's curve (sRGB) to the light it stands for, then lifted so the
+    brightest channel is as bright as drawn: the same color, at the same strength."""
+    lin = [(c / 255 / 12.92) if c <= 10 else (((c / 255) + 0.055) / 1.055) ** 2.4 for c in rgb]
+    top, hi = max(rgb), max(lin)
+    return [round(v / hi * top) if hi else 0 for v in lin]
+
+
+def emitted(body: dict) -> dict:
+    out = dict(body)
+    if "colors" in out: out["colors"] = [emit(c) for c in out["colors"]]
+    if "runs" in out: out["runs"] = [{**r, "rgb": emit(r["rgb"])} if "rgb" in r else r for r in out["runs"]]
+    return out
+
+
+# The everyday light's own kept colors sit beside the occasions' under this key.
+EVERYDAY = "everyday"
 
 # THE FIVE WORDS OF MOTION, and nothing else (design/roofline/SaidC.dc.html). The three ambient motions
 # under plainer names, plus chasing and twinkling. Asked for "meteor" or "rainbow", the house answers
@@ -101,6 +125,31 @@ def occasion_on(day: date) -> str | None:
     # Easter weekend: the Saturday before to the Monday after, three evenings.
     if e - timedelta(days=1) <= day <= e + timedelta(days=1): return "easter"
     return None
+
+
+# STARTED EARLY (design/roofline-early/, decided 28 November 2026: A with B's colors and C's sentences). In
+# the four weeks before an occasion, and never while another is showing, the household can start it now.
+# It changes when it begins and nothing else: it still ends on its own last day.
+OFFER_DAYS = 28
+
+
+def next_occasion(today: date, within: int = OFFER_DAYS) -> tuple[str, date] | None:
+    """The next occasion to begin within `within` days of today, and the day the dates begin it."""
+    for k in range(1, within + 1):
+        d = today + timedelta(days=k)
+        o = occasion_on(d)
+        if o and occasion_on(d - timedelta(days=1)) != o: return o, d
+    return None
+
+
+def last_day(occasion: str, start: date) -> date:
+    d = start
+    while occasion_on(d + timedelta(days=1)) == occasion and d - start < timedelta(days=60): d += timedelta(days=1)
+    return d
+
+
+def short(d: date) -> str:
+    return f"{d:%b} {d.day}"
 
 
 def dates_of(occasion: str | None, year: int) -> str | None:
@@ -435,8 +484,107 @@ class Roofline:
                               "runs": runs}, force=True)
 
     # ---- how it looks ----
+    def _today(self) -> date:
+        return datetime.now(self.hub.tz).date()
+
     def showing(self, today: date | None = None) -> str | None:
-        return occasion_on(today or datetime.now(self.hub.tz).date())
+        """The occasion the dates decide, unless the household started the next one early or ended this one."""
+        today = today or self._today()
+        occ = occasion_on(today)
+        over = self.data.get("over")
+        if occ and over and over.get("occasion") == occ and today <= date.fromisoformat(over["through"]): return None
+        if occ: return occ
+        e = self._early(today)
+        return e["occasion"] if e else None
+
+    def _early(self, today: date) -> dict | None:
+        e = self.data.get("early")
+        if e and date.fromisoformat(e["on"]) <= today < date.fromisoformat(e["starts"]): return e
+        return None
+
+    def offer(self, today: date | None = None) -> dict | None:
+        """What the look card offers to start now: the next occasion, in the four weeks before it."""
+        today = today or self._today()
+        if self.showing(today): return None
+        nxt = next_occasion(today)
+        if not nxt: return None
+        occ, start = nxt
+        kept = (self.data.get("looks") or {}).get(occ)
+        names = list(dict.fromkeys((kept or OCCASIONS[occ])["colors"]))[:2]
+        return {"occasion": occ, "name": OCCASIONS[occ]["name"], "starts": short(start), "swatch": [list(LED[c]) for c in names]}
+
+    def start_early(self, occasion: str | None = None, today: date | None = None) -> dict:
+        today = today or self._today()
+        name = OCCASIONS.get(occasion or "", {}).get("name")
+        on = self.showing(today)
+        if on: raise ValueError(f"{OCCASIONS[on]['name']} is already showing.")
+        nxt = next_occasion(today)
+        if not nxt or (occasion and nxt[0] != occasion):
+            if name: raise ValueError(f"{name} can only be started in the four weeks before it.")
+            raise ValueError("Nothing starts in the next four weeks.")
+        occ, start = nxt
+        self._keep(early={"occasion": occ, "on": today.isoformat(), "at": time.time(), "starts": start.isoformat()}, over=None)
+        self.hub.log.add("roofline", occ, None, "started early", source="user")
+        self._sent.clear()
+        return self.status()
+
+    def end_now(self, occasion: str | None = None, today: date | None = None) -> dict:
+        """"No more Christmas": an early start is undone; an occasion the dates are showing ends until its last day."""
+        today = today or self._today()
+        on = self.showing(today)
+        if not on or (occasion and on != occasion):
+            raise ValueError(f"{OCCASIONS.get(occasion or '', {}).get('name') or 'No occasion'} isn't showing.")
+        if self._early(today): self._keep(early=None)
+        else: self._keep(over={"occasion": on, "through": last_day(on, today).isoformat()})
+        self.hub.log.add("roofline", on, None, "ended early", source="user")
+        self._sent.clear()
+        return self.status()
+
+    def off_dates(self, today: date | None = None) -> bool:
+        """Whether the household has set the dates aside: started one early, or ended one."""
+        today = today or self._today()
+        over = self.data.get("over")
+        return bool(self._early(today) or (over and today <= date.fromisoformat(over["through"])))
+
+    def back_to_dates(self) -> dict:
+        self._keep(early=None, over=None)
+        self._sent.clear()
+        return self.status()
+
+    def dates(self, occ: str | None, today: date) -> str | None:
+        e = self._early(today)
+        if occ and e and e["occasion"] == occ:
+            end = short(last_day(occ, date.fromisoformat(e["starts"])))
+            return f"Now – {end}" if e["on"] == today.isoformat() else f"until {end}"
+        return dates_of(occ, today.year)
+
+    # ---- B: its colors, by hand ----
+    def colors(self, occ: str | None) -> list[str]:
+        """The names of the colors the roof is showing, in the order they go round, for the swatch row."""
+        kept = (self.data.get("looks") or {}).get(occ or EVERYDAY)
+        return list(dict.fromkeys((kept or OCCASIONS.get(occ or "") or {"colors": ["warm"]})["colors"]))
+
+    def set_colors(self, colors: list[str]) -> dict:
+        """Colors tapped on the pane, kept for the occasion showing (or its everyday light) at once. The motion
+        stays the occasion's: Hold it still is still the only control over it, and the everyday light is still."""
+        colors = list(dict.fromkeys(str(c).lower() for c in colors or []))
+        if not colors: raise ValueError("Pick at least one color.")
+        bad = [c for c in colors if c not in LED]
+        if bad: raise ValueError(f"“{bad[0]}” isn't one of the roof's colors.")
+        occ = self.showing()
+        key = occ or EVERYDAY
+        ours = list(dict.fromkeys(OCCASIONS[occ]["colors"])) if occ else ["warm"]
+        looks = dict(self.data.get("looks") or {})
+        if colors == ours: looks.pop(key, None)
+        else:
+            kept = looks.get(key) or {}
+            motion = kept.get("motion") or (OCCASIONS[occ]["motion"] if occ else "still")
+            looks[key] = said_look(colors, motion)
+        self._keep(looks=looks)
+        self._draft = None
+        self._sent.clear()
+        self.hub.log.add("roofline", key, None, "colors", source="user", detail={"colors": colors})
+        return self.status()
 
     def look(self, today: date | None = None) -> dict:
         """What the roof looks like now: a said draft while one is playing, else the occasion's, as kept or
@@ -444,7 +592,7 @@ class Roofline:
         if self._draft and time.time() < self._draft_until:
             return look_of(self._draft.get("occasion"), self._draft, False)
         occ = self.showing(today)
-        kept = (self.data.get("looks") or {}).get(occ or "") if occ else None
+        kept = (self.data.get("looks") or {}).get(occ or EVERYDAY)
         return look_of(occ, kept, bool(self.data.get("still")))
 
     def hold_still(self, still: bool) -> dict:
@@ -518,7 +666,7 @@ class Roofline:
     def keeps_tonight(self, now: datetime) -> bool:
         mode = self.data.get("evenings")
         if mode == "every": return True
-        if mode == "occasion": return occasion_on(now.date()) is not None
+        if mode == "occasion": return self.showing(now.date()) is not None
         return False
 
     def why(self, now: datetime, on: bool) -> str:
@@ -527,10 +675,12 @@ class Roofline:
         if mode in (None, "never"):
             return "Its evenings are off, so it is a light like any other: on when somebody turns it on."
         ev = self.evening(now)
-        occ = occasion_on(now.date())
+        occ = self.showing(now.date())
         name = OCCASIONS.get(occ or "", {}).get("name")
+        early = bool(occ and self._early(now.date()))
         end = said_time(_hhmm(self.data.get("until") or UNTIL))
         if on and ev and ev[0] <= now < ev[1]:
+            if early: return f"On at dusk because it keeps evenings. {name} started early, so that is how it looks."
             if name: return f"On at dusk because it keeps evenings. {name} is on in the house, so that is how it looks."
             return "On at dusk because it keeps evenings, in its everyday warm white. No occasion, no colors."
         if mode == "occasion" and not occ: return "No occasion tonight, and its evenings are only for occasions."
@@ -604,7 +754,7 @@ class Roofline:
         if strip is None: return
         now_ms = int(time.time() * 1000)
         import json
-        await strip._tell(chip, "look/set", json.dumps({**body, "now": now_ms, "t0": 0}, separators=(",", ":")))
+        await strip._tell(chip, "look/set", json.dumps({**emitted(body), "now": now_ms, "t0": 0}, separators=(",", ":")))
 
     def heard_online(self, chip: str) -> None:
         """A box that just arrived has forgotten its look: it is kept in memory, never in its storage."""
@@ -642,7 +792,9 @@ class Roofline:
             "until": d.get("until") or UNTIL, "until_words": said_time(_hhmm(d.get("until") or UNTIL)),
             "dusk": ev[0].isoformat(timespec="minutes") if ev else None,
             "still": bool(d.get("still")), "occasion": occ, "occasion_name": OCCASIONS.get(occ or "", {}).get("name"),
-            "occasion_dates": dates_of(occ, now.year),
+            "occasion_dates": self.dates(occ, self._today()),
+            "early": self._early_status(self._today()), "offer": self.offer(),
+            "colors": self.colors(occ), "hand": (occ or EVERYDAY) in (d.get("looks") or {}),
             "look": look, "words": self.words(occ, look),
             "kept": sorted((d.get("looks") or {}).keys()),
             "draft": ({"occasion": self._draft.get("occasion"), "words": self._draft.get("words")}
@@ -650,8 +802,13 @@ class Roofline:
             "why": self.why(now, bool(lead and lead.state == "on")), "came_on": self.came_on(),
         }
 
+    def _early_status(self, today: date) -> dict | None:
+        e = self._early(today)
+        if not e: return None
+        return {"occasion": e["occasion"], "on": short(date.fromisoformat(e["on"])), "today": e["on"] == today.isoformat(), "at": e.get("at")}
+
     def words(self, occ: str | None, look: dict) -> str | None:
-        if not occ: return None
+        if not occ: return ((self.data.get("looks") or {}).get(EVERYDAY) or {}).get("words")
         kept = (self.data.get("looks") or {}).get(occ)
         base = (kept or OCCASIONS[occ]).get("words") or OCCASIONS[occ]["words"]
         return base.split(",")[0] + ", held still" if self.data.get("still") else base

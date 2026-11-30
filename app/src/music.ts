@@ -67,9 +67,10 @@ export function sections(c: Catalog): { title: string; items: MusicItem[]; key: 
    the household called two speakers (`attrs.apart`) stay two cards. Pause, play and the volume work the whole group. */
 const SOUNDING = new Set(['playing', 'paused'])
 export const pairOf = (d: Device, room: Room) => d.attrs.pair ? room.devices.find(x => x.id === d.attrs.pair) ?? null : null
+const apartFrom = (a: Device, b: Device) => ((a.attrs.apart as string[] | undefined) ?? []).includes(b.id)
 export function inStep(a: Device, b: Device): boolean {
   if (a.id === b.id || !canStart(a) || !canStart(b) || a.room_id !== b.room_id) return false
-  if (((a.attrs.apart as string[] | undefined) ?? []).includes(b.id)) return false
+  if (apartFrom(a, b) || apartFrom(b, a)) return false
   const t = a.attrs.media_title
   return !!t && t === b.attrs.media_title && SOUNDING.has(a.state) && SOUNDING.has(b.state)
 }
@@ -87,6 +88,10 @@ export function leadOf(d: Device, room: Room): Device {
 export const follows = (d: Device, room: Room) => leadOf(d, room).id !== d.id
 /* The ones under a leader that nobody has answered for yet: C's line, and the question. */
 export const unanswered = (lead: Device, room: Room) => groupOf(lead, room).filter(x => x.id !== lead.id && pairOf(lead, room)?.id !== x.id)
+/* Which of those the room asks about. A pair is two, so one that already has its other half is never asked about with a
+   third (the Apple TV playing to a pair of HomePods): "One pair" could not be kept for it, and the room asked again on
+   every visit. It stays a line under the lead, so the song is still said once. */
+export const toAsk = (lead: Device, room: Room) => lead.attrs.pair ? [] : unanswered(lead, room).filter(x => !x.attrs.pair)
 export const namesOf = (ds: Device[], short: (d: Device) => string) => {
   const n = ds.map(short)
   return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0] ?? ''

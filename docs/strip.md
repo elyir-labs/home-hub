@@ -797,6 +797,14 @@ the house, which is how these things get returned. The camera route avoids all o
 pointed into a living room. **The cheap next step is neither: a capture stick and HyperHDR on a bench,
 to find out whether it feels like the screen extended or like a gimmick, before any of it is paid for.**
 
+**54. The roof box lights the devkit's own LED, and the strip's data goes out at 3.3 V.** 28 November 2026.
+The extra WS2812B at the head of the line is gone: the devkit's own LED, on GPIO 48, shows the roof's first
+light behind the lid (`board::BOX_LIGHT`, `pixels.h` `box_light`), so the box needs no light, diode or post of
+its own and the roof's picture starts at its first light again. That pixel was also the level shifter, so the
+strip now reads the devkit's 3.3 V directly. **Tried first, on purpose:** if the roof flickers or shows wrong
+colors, the fix is a 74AHCT125 at 5 V between GPIO 5 and the strip, with no firmware change. The devkit in use
+is the dual USB-C N16R8 clone (home-hub-hardware `strip/devkit/`, 28 November).
+
 **53. The roofline runs on devkits in printed boxes until rev A, and the box's own light is not the roof's.**
 22 November 2026. Rev A misses the holidays (its sealed sockets alone are 13 to 18 weeks), so the roofline,
 5 V one-wire, one length today from one SP107E, is cut at its joints and run by one devkit box per section,
@@ -806,8 +814,8 @@ shifter is a WS2812B in the box, first on the wire, which is why the firmware ha
 keeps a plain devkit image off it (`strip/firmware/README.md`, "The roofline's devkit box"). The hub needs
 nothing new: several boxes are already one Roofline (item 52). **Not proven:** pixels.h's tests pass for all
 three boards on a Mac, and the image builds (22 November, esp-matter 70039c3: `strip-roofbox.bin`, 1.65 MB, 56%
-of its slot free, its name in the image); nothing has run on a box. A roof box takes an update only from a `strip-roofbox` image, and no release builds one yet
-(`tools/build-strip.sh` builds the devkit's).
+of its slot free, its name in the image); nothing has run on a box. A roof box takes an update only from a `strip-roofbox` image: `tools/build-strip.sh roofbox` releases one
+beside the devkit's, and the hub offers each strip the release for the board it says it is (23 November).
 
 **52. The wall says what the strip controller says, and the roofline is one light that keeps its evenings
 and does its holidays. Built from the boards chosen on 1 October; none of it has met a rev A board.** The

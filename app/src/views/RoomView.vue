@@ -22,11 +22,23 @@ import SortView from '../SortView.vue'
 import { machinesOf } from '../machines'
 import { isCarried, onATile, sensorName } from '../units'
 import { heldIn, heldOf } from '../controller'
-import { canStart, follows, leadOf, unanswered } from '../music'
+import { canStart, follows, leadOf, toAsk, unanswered } from '../music'
 import PairAsk from '../PairAsk.vue'
-import { shortName } from '../store'
+import { shortName, done, markDone, perform } from '../store'
+import { closeAllLine, isGarage, openDoors } from '../garage'
 
 const props = defineProps<{ room: Room }>()
+/* Close every door (garage.ts). The line that was tapped stays, drained, saying what it did: it goes
+   when the wall rests, like everything else somebody has just touched (store.ts, `done`). */
+const doorsLine = computed(() => closeAllLine(props.room))
+const doorsKey = computed(() => `doors:${props.room.id}`)
+const doorsClosing = computed(() => !done[doorsKey.value] ? null
+  : props.room.devices.some(d => isGarage(d) && d.state !== 'closed') ? 'Closing every door' : 'Every door is closed')
+function closeDoors() {
+  const doors = openDoors(props.room)
+  markDone(doorsKey.value, 'Closing every door')
+  for (const d of doors) perform(d, 'close', undefined, { state: 'closing' })
+}
 defineEmits<{ back: []; open: [id: string] }>()
 const editing = ref(false)
 /* an empty room is not a dead end: things waiting under New devices can be placed here, or something new added */
@@ -46,7 +58,7 @@ const devices = computed(() => grouped.value.rest.filter(d => cap(d) !== 'media'
 const withs = computed(() => devices.value.filter(d => cap(d) === 'media').flatMap(lead => unanswered(lead, props.room).map(other => ({ lead, other }))))
 const asked = new Set<string>()   // asked on this visit and not answered: not again until the room is come back to
 const ask = ref<{ lead: Device; other: Device } | null>(null)
-watch(withs, (w) => { if (!ask.value) ask.value = w.find(x => !asked.has(`${x.lead.id}|${x.other.id}`)) ?? null }, { immediate: true })
+watch(withs, (w) => { if (!ask.value) ask.value = w.find(x => toAsk(x.lead, props.room).includes(x.other) && !asked.has(`${x.lead.id}|${x.other.id}`)) ?? null }, { immediate: true })
 function asked_(x: { lead: Device; other: Device }) { asked.add(`${x.lead.id}|${x.other.id}`); ask.value = null }
 const machines = computed(() => grouped.value.machines)
 const machineByKey = computed(() => new Map(machines.value.map(m => [m.key, m])))
@@ -200,7 +212,13 @@ onUnmounted(() => clearInterval(tick))
              stacked bands with a scene bar above them: three rows where one
              does, and between them they spent 400 of the stage's 618px before
              the first device. -->
-        <div class="room-line" v-if="heldHere || setBy || readings.length || printers.length" aria-label="Readings">
+        <div class="room-line" v-if="heldHere || setBy || readings.length || printers.length || doorsLine || doorsClosing" aria-label="Readings">
+          <!-- more than one garage door open: one tap closes them all, and the line stays to say it did
+               (design/garage-door/). There is no opening them together. -->
+          <button class="why-line doors-line" v-if="doorsLine" @click="closeDoors" :title="'Close every garage door in this room'">
+            <Icon name="garage" :size="15" /><span>{{ doorsLine }}</span><span class="why-ask">Close every door</span>
+          </button>
+          <span class="why-line doors-line" v-else-if="doorsClosing"><Icon name="garage" :size="15" /><span>{{ doorsClosing }}</span></span>
           <!-- each printer in the room as a chip on its line: what it is doing, and a tap is its pane -->
           <button v-for="p in printers" :key="p.id" class="reading printer-chip" :class="{ on: p.state === 'printing', fault: p.state === 'problem' }"
                   @click="store.printer = p.id" :title="`Open ${p.name}`">

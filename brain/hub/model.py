@@ -280,10 +280,11 @@ class Home:
         # the tile. A folded light stays a device -- rules, the log and a tap on the roofline still reach
         # it -- and is only left out of its room's list. Written by hub/roofline.py.
         self.folded: dict[str, str] = {}
-        # WALL SWITCHES WITH NO LIGHT OF THEIR OWN: the far end of a stairway pair still arrives from the driver as
-        # a light, wired to nothing. Its hardware's identifiers (`mesh_<net>_<addr>`); like a folded light it stays
-        # a device and is only left out of its room's list. Written by hub/wallswitch.py.
-        self.not_lights: set[str] = set()
+        # TWO WALL SWITCHES FOR ONE LIGHT ARE ONE LIGHT (design/switch-pair/, B). The switch with no light
+        # wired to it arrives as a light like any other, and is left out of every room; its sensor is its
+        # light's, wherever the switch itself hangs. Address of that switch -> address of the one with the
+        # light, as the bridge names them in the driver's device registry. Written by hub/wallswitch.py.
+        self.far_ends: dict[str, str] = {}
         # SPEAKERS THE MUSIC ENGINE CAN PLAY ON (hub/music.py). The engine hands each speaker it reaches to the driver
         # layer as a second media player, so a Cast speaker arrives twice: as itself, and as the engine's. The house
         # shows it once. The engine's copy is folded into the speaker's own device -- its state and what it is playing
@@ -304,13 +305,7 @@ class Home:
         if eid in self.eyes: out["motion"] = self.eyes[eid]
         out.update(self.fixtures.get(eid, {}))
         out.update(self.reports.get(eid, {}))
-        if cap == "media" and eid in self.stereo: out["pair"] = self.stereo[eid]   # the speakers' own word; no answer here overrides it
-        elif cap == "media":
-            for p in self.speaker_pairs:
-                if eid in p["speakers"]:
-                    other = next(x for x in p["speakers"] if x != eid)
-                    if p["pair"]: out["pair"] = other
-                    else: out.setdefault("apart", []).append(other)
+        if cap == "media": out.update(self._paired(eid))
         out.update(self.told.get(eid, {}))
         if extra.get("fan_until", 0) > time.time(): out["fan_mode"] = "on"
         if cap.split(".")[0] == "light" and eid in self.color_pinned: out["color_pinned"] = True
@@ -370,8 +365,6 @@ class Home:
             # whole point of somebody having pressed Keep
             r.colors = list(self.room_colors.get(rid, []))
         dev_area = {d["id"]: d.get("area_id") for d in ha_devices}
-        dev_marks = {d["id"]: {str(x) for i in d.get("identifiers") or [] for x in (i if isinstance(i, (list, tuple)) else [i])}
-                     for d in ha_devices}
         dev_words = {d["id"]: " ".join(str(d.get(k) or "") for k in ("name_by_user", "name", "model", "manufacturer")) for d in ha_devices}
         dev_entry = {d["id"]: next(iter(d.get("config_entries") or []), None) for d in ha_devices}   # what brought the hardware, for entries that do not name it themselves
         self.hardware = {d["id"]: {"name": d.get("name_by_user") or d.get("name") or "", "manufacturer": OUR_OLD_NAMES.get(d.get("manufacturer") or "", d.get("manufacturer") or ""), "model": d.get("model") or ""} for d in ha_devices}
@@ -382,6 +375,13 @@ class Home:
         self.box_platform = {eid: reg[eid].get("platform") for eid in self.boxes}
         camera_devices = {e["device_id"] for e in entities if e["entity_id"].startswith("camera.") and e.get("device_id")}
         self.devices = {}
+        by_addr = {}
+        for hd in ha_devices:
+            for pair in hd.get("identifiers") or []:
+                for i in (pair if isinstance(pair, (list, tuple)) else [pair]):
+                    m = re.fullmatch(r"mesh_[0-9a-f]+_([0-9a-f]{4})", str(i))
+                    if m: by_addr[m.group(1)] = hd["id"]
+        far_hw = {by_addr[f]: by_addr[m] for f, m in self.far_ends.items() if f in by_addr and m in by_addr}
         self.twins = {e: own for e, own in self.engine_players(entities).items() if own != e}
         self._airplay = {}
         for e in entities:
@@ -421,8 +421,7 @@ class Home:
             d.guess = guessed_kind(cap, s["attributes"].get("device_class") or e.get("original_device_class"), words)
             d.kind = self.shown_as(eid, cap, d.guess)
             self.devices[eid] = d
-            if cap == "light" and d.hw and d.hw in self.folded: continue   # part of another light's one tile
-            if cap == "light" and d.hw and self.not_lights & dev_marks.get(d.hw, set()): continue   # a switch wired to nothing
+            if cap == "light" and d.hw and (d.hw in self.folded or d.hw in far_hw): continue   # part of another light's one tile
             self.rooms[room].devices.append(d)
         for hw, parts in units.items():
             e = reg.get(parts["plug"], {})
@@ -455,6 +454,17 @@ class Home:
             if d.capability == "motion" and d.hw: eyes.setdefault(d.hw, d.id)
         self.eyes = {d.id: eyes[d.hw] for d in self.devices.values() if d.capability in ("light", "switch", "fan") and d.hw in eyes}
         for cid, mid in self.eyes.items(): self.devices[cid].attrs["motion"] = mid
+        # The far end of a pair sees for the light it works: its sensor sits in that light's room, where
+        # walking in and leaving are counted, and the light's tile says Motion for either of them.
+        for fhw, mhw in far_hw.items():
+            light = next((d for d in self.devices.values() if d.capability == "light" and d.hw == mhw), None)
+            eye = self.devices.get(eyes.get(fhw) or "")
+            if not light or not eye: continue
+            if eye.room_id != light.room_id:
+                self.rooms[eye.room_id].devices.remove(eye)
+                eye.room_id = light.room_id
+                self.rooms[light.room_id].devices.append(eye)
+            light.attrs["motions"] = [m for m in (light.attrs.get("motion"), eye.id) if m]
         # A fan with a light in it: one fixture on the ceiling, two devices to the driver. Each part is told
         # the other, and both are told which of them is the tile -- the fan unless the owner says the light
         # (`leads`). Only a fan and a light pair up: two lights on one double switch are two lights.
@@ -554,12 +564,38 @@ class Home:
         da, db = self.devices.get(a), self.devices.get(b)
         if not da or not db or a == b or da.capability != "media" or db.capability != "media": raise KeyError("No such speakers.")
         if da.room_id != db.room_id: raise ValueError("Only two speakers in the same room can be a pair.")
-        both = sorted((a, b))
-        self.speaker_pairs = [p for p in self.speaker_pairs if not ({a, b} & set(p["speakers"]))] + [{"speakers": both, "pair": pair}]
-        for d in (da, db):
+        # An answer replaces the one about the same two, and a new pair ends an older pair either was in. Every other
+        # answer stays: dropping them asked a room with three speakers on one song the same question without end.
+        stale = lambda p: set(p["speakers"]) == {a, b} or (pair and p["pair"] and {a, b} & set(p["speakers"]))
+        self.speaker_pairs = [p for p in self.speaker_pairs if not stale(p)] + [{"speakers": sorted((a, b)), "pair": pair}]
+        return self._repair(d for d in self.devices.values() if d.capability == "media" and d.room_id == da.room_id)
+
+    def _half(self, eid) -> str | None:
+        """A speaker's other half: the speakers' own word first, then the household's."""
+        if eid in self.stereo: return self.stereo[eid]
+        for p in self.speaker_pairs:
+            if p["pair"] and eid in p["speakers"]:
+                other = next(x for x in p["speakers"] if x != eid)
+                if other not in self.stereo: return other
+        return None
+
+    def _paired(self, eid) -> dict:
+        """What a speaker's card is told: its other half, and the speakers called apart from it or from that half."""
+        half = self._half(eid)
+        mine = {eid, half} - {None}
+        said = [x for p in self.speaker_pairs if not p["pair"] and mine & set(p["speakers"]) for x in p["speakers"] if x not in mine]
+        apart = [y for x in said for y in (x, self._half(x)) if y and y not in mine]
+        return {**({"pair": half} if half else {}), **({"apart": list(dict.fromkeys(apart))} if apart else {})}
+
+    def _repair(self, devices) -> list[Device]:
+        changed = []
+        for d in devices:
+            was, now = {k: d.attrs[k] for k in ("pair", "apart") if k in d.attrs}, self._paired(d.id)
+            if was == now: continue
             d.attrs.pop("pair", None); d.attrs.pop("apart", None)
-            d.attrs.update({k: v for k, v in self.attrs_for(d.id, d.capability, {}).items() if k in ("pair", "apart")})
-        return [da, db]
+            d.attrs.update(now)
+            changed.append(d)
+        return changed
 
     def _told(self) -> dict[str, str]:
         out = {}
@@ -571,15 +607,8 @@ class Home:
     def set_stereo(self, pairs) -> list[Device]:
         """The pairs the speakers announce (stereo.py). Returns the speakers whose card changed, for the panel."""
         self.stereo_ids = set(pairs)
-        was, self.stereo = self.stereo, self._told()
-        changed = []
-        for eid in sorted(set(was) | set(self.stereo)):
-            d = self.devices.get(eid)
-            if not d or was.get(eid) == self.stereo.get(eid): continue
-            d.attrs.pop("pair", None); d.attrs.pop("apart", None)
-            d.attrs.update({k: v for k, v in self.attrs_for(d.id, d.capability, {}).items() if k in ("pair", "apart")})
-            changed.append(d)
-        return changed
+        self.stereo = self._told()
+        return self._repair(d for _, d in sorted(self.devices.items()) if d.capability == "media")
 
     def apply_state(self, entity_id, new_state) -> Device | None:
         if entity_id in self._engine or entity_id in self.twins:

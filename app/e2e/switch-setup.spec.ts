@@ -173,6 +173,23 @@ test('started at the switch with the light, the other end is added from inside t
   await expect(page.getByText('Added with this one')).toBeVisible()
   expect(calls).toContain('0021 light {"light":false}')
   expect(calls).toContain('0020 pair {"with":"0021"}')
+
+  // design/switch-pair/, B: the two are one light in its room, and its own screen lists both switches
+  await page.getByRole('button', { name: 'Done' }).click()
+  await page.goto('/?room=stairway')
+  await expect(page.locator('.tile.light')).toHaveCount(1)
+  await page.goto('/?room=unassigned')
+  await expect(page.getByText(/Brilliant switch|Wall switch 0021/)).toHaveCount(0)
+  await page.goto('/?room=stairway')
+  const box = (await page.locator('.tile.light').boundingBox())!
+  await page.mouse.move(box.x + 10, box.y + 10); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up()
+  await expect(page.locator('.pane-pair-name')).toHaveText(['Switch with the light', 'Other switch'])
+  await expect(page.locator('.pane-pair-saw')).toHaveText(['Sees someone now', /^Last saw someone /])
+  await expect(page.locator('.pane-switch')).not.toContainText('Wall switch')
+  await page.getByRole('button', { name: 'Name Other switch' }).click()
+  await page.getByLabel('What this switch is called').fill('Top of the stairs')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.pane-pair-name')).toHaveText(['Switch with the light', 'Top of the stairs'])
 })
 
 test('started at the far end, the switch added second has the light, and the light is set up from it', async ({ page }) => {

@@ -77,10 +77,16 @@ export function renameParts(parts: Device[], was: string, name: string) {
 /** The motion sensor built into this thing, when the brain has said there is one and it is in view. */
 export const eyeOf = (d: Device): Device | undefined => d.attrs.motion ? deviceById(String(d.attrs.motion)) : undefined
 /** Seeing motion right now, through its own sensor. */
-export const seeing = (d: Device) => eyeOf(d)?.state === 'on'
+export const seeing = (d: Device) => eyesOf(d).some(e => e.state === 'on')
+/** Every sensor that sees for this thing: its own, and the one on the other wall switch for the same light. */
+export function eyesOf(d: Device): Device[] {
+  const ids = Array.isArray(d.attrs.motions) ? d.attrs.motions.map(String) : d.attrs.motion ? [String(d.attrs.motion)] : []
+  return ids.map(deviceById).filter((e): e is Device => !!e)
+}
 /** A motion sensor that is on a tile in this room already, and so has no chip of its own on the strip. */
 export function onATile(sensor: Device, room: Room): boolean {
-  return cap(sensor) === 'motion' && room.devices.some(d => d.attrs.motion === sensor.id && !isReading(d))
+  return cap(sensor) === 'motion' && room.devices.some(d => !isReading(d)
+    && (d.attrs.motion === sensor.id || (Array.isArray(d.attrs.motions) && d.attrs.motions.includes(sensor.id))))
 }
 /** Said on the strip for the sensors that stay there: their own name, with the unit's in front taken off. */
 export const sensorName = (d: Device, room?: Room | null) => d.hw_name && shortName(d, room).toLowerCase().startsWith(d.hw_name.toLowerCase() + ' ') ? shortName(d, room).slice(d.hw_name.length + 1) : shortName(d, room)

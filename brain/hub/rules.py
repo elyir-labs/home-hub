@@ -186,7 +186,8 @@ class Engine:
         self.hub = hub
         self.raw, self.rules, self.errors, self._mtime = {"rules": []}, [], [], None
         self._last_tick = None      # when the tick last ran, so time and sun triggers fire exactly once
-        self._idle_done = {}        # (rule id, room id) -> the motion_at an idle rule already fired for
+        self._idle_done = {}        # (rule id, room id) -> the last-seen time an idle rule already fired for
+        self._cleared = {}          # room id -> when a motion sensor there last stopped seeing somebody
         self._presence_done = {}    # rule id -> the presence `since` a waiting presence rule already fired for
         self._device_done = {}      # rule id -> the device `since` a waiting device rule already fired for: once per spell, not once a second
         self._sun_cache = {}        # (date, lat, lon) -> (sunrise, sunset)
@@ -291,8 +292,9 @@ class Engine:
             now_ts, seen = time.time(), []
             for rid in ids:
                 rm = self.hub.home.rooms.get(rid)
-                if not rm or not rm.motion_at: return None
-                seen.append(now_ts - rm.motion_at)
+                at = self.seen_at(rm, now_ts) if rm else None
+                if not at: return None
+                seen.append(now_ts - at)
             return round(min(seen), 1) if seen else None
         return None
 
@@ -421,12 +423,22 @@ class Engine:
                 log.warning("rule %s failed: %s", rule["id"], e)
                 self.hub.log.add("failed", rule["room"], None, str(e), source="rule", detail=why)
 
+    def seen_at(self, room, now_ts=None):
+        """When somebody was last seen in a room: now, while any sensor there still sees them, and otherwise
+        the later of the last one to notice and the last one to stop. `motion_at` alone is when a sensor
+        NOTICED, and a sensor that holds for minutes (a wall switch's holds about five) goes on once and
+        stays on, so a room counted quiet from that moment went dark around whoever was still in it."""
+        if any(d.capability == "motion" and d.state == "on" for d in room.devices):
+            return now_ts or time.time()
+        return max(filter(None, (room.motion_at, self._cleared.get(room.id))), default=None)
+
     # ---- what wakes rules ----
     def on_state(self, dev, old):
         """A device changed. Motion stamps its room and wakes motion rules; contact and device rules likewise."""
         self._pass()
         room = self.hub.home.rooms.get(dev.room_id)
         if not room or old == dev.state: return
+        if dev.capability == "motion" and old == "on": self._cleared[room.id] = time.time()
         if dev.capability == "motion" and dev.state == "on":
             room.motion_at = time.time()
             self._run(self._active("motion", room.id), {"motion": "on", "device": dev.id})
@@ -498,11 +510,12 @@ class Engine:
         ts = time.time()
         for r in self._active("idle"):
             room = self.hub.home.rooms.get(r["room"])
-            if not room or not room.motion_at: continue
+            seen = self.seen_at(room, ts) if room else None
+            if not seen: continue
             key = (r["id"], room.id)
-            if ts - room.motion_at >= r["when"]["idle"] and self._idle_done.get(key) != room.motion_at:
-                if self._decided(self._run([r], {"idle": r["when"]["idle"], "since": room.motion_at})):
-                    self._idle_done[key] = room.motion_at
+            if ts - seen >= r["when"]["idle"] and self._idle_done.get(key) != seen:
+                if self._decided(self._run([r], {"idle": r["when"]["idle"], "since": seen})):
+                    self._idle_done[key] = seen
         p = self.hub.presence
         if p.somebody is not None and p.since:
             now_word = presence_word(p.somebody)
@@ -539,7 +552,8 @@ class Engine:
         held = bool(target and target.hold_until and target.hold_until > ts and any("intent" in t for t in outcomes_of(r)))
         when, nxt = r["when"], None                      # timer triggers also say when they would next go off
         if "idle" in when:
-            nxt = target.motion_at + when["idle"] if target and target.motion_at else None
+            seen = self.seen_at(target, ts) if target else None
+            nxt = seen + when["idle"] if seen else None
         elif "time" in when:
             h, m = _hhmm(when["time"]); t = datetime.combine(now.date(), dtime(h, m), tzinfo=now.tzinfo)
             nxt = (t if t > now else t + timedelta(days=1)).timestamp()

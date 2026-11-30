@@ -39,7 +39,7 @@ import { failed } from './code'
  *
  * See design/device for the boards all of that was drawn on.
  */
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { forgetDevice, getDeviceEvents, getDeviceKinds, moveDevice, renameDevice, setDeviceHome, setDeviceKind, setDeviceLead, setDeviceShared, type Event, type Kinds } from './api'
 import { partnerOf, partsOf, renameParts, renamesUnit } from './units'
 import { isMachine } from './machines'
@@ -55,6 +55,7 @@ import { heldOf, quietOf } from './controller'
 import MediaPane from './panes/MediaPane.vue'
 import ClimatePane from './panes/ClimatePane.vue'
 import CoverPane from './panes/CoverPane.vue'
+import GaragePane from './panes/GaragePane.vue'
 import LockPane from './panes/LockPane.vue'
 import CameraPane from './panes/CameraPane.vue'
 import SimplePane from './panes/SimplePane.vue'
@@ -62,8 +63,8 @@ import SensePane from './panes/SensePane.vue'
 import RoofPane from './panes/RoofPane.vue'
 import RoofPlate from './RoofPlate.vue'
 import { roofSentence } from './roof'
-import { switchOfDevice, type SwitchSetup } from './api'
-import { switchLine } from './switchSetup'
+import { nameSwitch, switchOfDevice, type SwitchSetup } from './api'
+import { switchLine, switchName, switchSaw, type SwitchRow } from './switchSetup'
 import { ON_HOME_SAY, alwaysIds, keepAlways, offersOnHome, onHomeOf, onHomeWhy, type OnHome } from './onhome'
 
 const dev = computed(() => store.opened)
@@ -79,8 +80,21 @@ async function lookForSwitch() {
 }
 watch(() => [dev.value?.id, kind.value], lookForSwitch, { immediate: true })
 watch(() => store.switchSettings, (now, was) => { if (was && !now) lookForSwitch() })
+/* Two switches for one light are listed, each with what its sensor last saw (design/switch-pair/, B). */
+const switchRows = computed<SwitchRow[]>(() => held.value ? [] : wallSwitch.value?.switches ?? [])
 const switchSays = computed(() => wallSwitch.value
-  ? switchLine({ light: wallSwitch.value.light, dims: wallSwitch.value.dims, walkin: wallSwitch.value.walkin }) : '')
+  ? switchLine({ light: wallSwitch.value.light, dims: wallSwitch.value.dims, walkin: wallSwitch.value.walkin }, switchRows.value.length > 0) : '')
+const naming = ref<string | null>(null), namingAs = ref('')
+const nameField = ref<HTMLInputElement[]>([])
+function nameRow(s: SwitchRow) { naming.value = s.switch; namingAs.value = s.name ?? ''; nextTick(() => nameField.value[0]?.focus()) }
+async function namedRow() {
+  const addr = naming.value, sw = wallSwitch.value
+  if (!addr || !sw) return
+  naming.value = null
+  if (namingAs.value.trim() === (sw.switches?.find(s => s.switch === addr)?.name ?? '')) return
+  try { const r = await nameSwitch(addr, namingAs.value); if (wallSwitch.value === sw) sw.switches = r.switches }
+  catch { notify('That name wasn’t kept. Try again.', 'error') }
+}
 function openSwitch() {
   if (!wallSwitch.value || !dev.value) return
   store.switchSettings = { addr: wallSwitch.value.switch, deviceId: dev.value.id, name: dev.value.name }
@@ -117,7 +131,7 @@ const shown = ref(false)              // flipped a frame after mount, so the tra
 const dead = computed(() => !!dev.value && isDead(dev.value))
 
 const INSTRUMENTS: Record<string, any> = {
-  light: LightPane, media: MediaPane, climate: ClimatePane, cover: CoverPane,
+  light: LightPane, media: MediaPane, climate: ClimatePane, cover: CoverPane, garage: GaragePane,
   lock: LockPane, camera: CameraPane, fan: SimplePane, switch: SimplePane, alarm: SimplePane, appliance: SimplePane, vacuum: SimplePane, sense: SensePane, machine: MachinePane,
 }
 /* THE ROOFLINE'S OWN PANE (design/roofline/DrawnC.dc.html, chosen 1 October 2026). One light on the wall
@@ -547,8 +561,21 @@ onUnmounted(() => {
             <p class="pane-why" :class="{ 'roof-wrong': roofSaid.wrong }" v-else-if="roofSaid">{{ roofSaid.text }}</p>
             <p class="pane-why" v-else-if="why">{{ why }}<template v-if="quiet"> {{ quiet }}</template></p>
             <p class="pane-why" v-else-if="quiet">{{ quiet }}</p>
+            <div class="pane-pair" v-if="switchRows.length">
+              <span class="pane-pair-head">Its switches</span>
+              <div class="pane-pair-row" v-for="s in switchRows" :key="s.switch">
+                <span class="pane-switch-i"><Icon name="plate" :size="17" /></span>
+                <span class="pane-pair-says">
+                  <input v-if="naming === s.switch" class="pane-pair-field" v-model="namingAs" ref="nameField" maxlength="40" :placeholder="switchName({ ...s, name: null })"
+                         aria-label="What this switch is called" @keydown.enter="namedRow" @blur="namedRow" />
+                  <span v-else class="pane-pair-name">{{ switchName(s) }}</span>
+                  <span class="pane-pair-saw" :class="{ now: s.sees === 'now' }" v-if="switchSaw(s)">{{ switchSaw(s) }}</span>
+                </span>
+                <button class="pane-pair-pen" :aria-label="`Name ${switchName(s)}`" @click="nameRow(s)"><Icon name="edit" :size="17" /></button>
+              </div>
+            </div>
             <p class="pane-switch" v-if="wallSwitch && !held">
-              <span class="pane-switch-i"><Icon name="plate" :size="17" /></span><span>{{ switchSays }}</span>
+              <span class="pane-switch-i" v-if="!switchRows.length"><Icon name="plate" :size="17" /></span><span>{{ switchSays }}</span>
               <button class="linkish" @click="openSwitch">Change</button>
             </p>
           </div>
@@ -557,7 +584,7 @@ onUnmounted(() => {
 
         <!-- the facts sit under what was said on a wall, and under the INSTRUMENT on a phone, where
              the control has to be reachable without scrolling past four numbers to get to it -->
-        <div class="opened-step s3 opened-facts pane-facts" v-if="facts.length && !roof">
+        <div class="opened-step s3 opened-facts pane-facts" v-if="facts.length && !roof && !switchRows.length">
           <div v-for="f in facts" :key="f.k">
             <div class="opened-fact-v">{{ f.v }}</div>
             <div class="opened-fact-k">{{ f.k }}</div>

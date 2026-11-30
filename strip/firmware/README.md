@@ -135,20 +135,26 @@ shorter than 30 ms is a contact bouncing, not a finger.
 ## The roofline's devkit box
 
 Until rev A is made, the roofline runs on devkits in printed boxes (home-hub-hardware, `strip/devkit/`).
-Each box's first light on the wire is a WS2812B inside it, fed about 4 V through a diode: it reads the
-devkit's 3.3 V and passes on a full-height picture, so it is the level shifter, and it glows behind the
-box's window. It is not one of the roof's lights, so it is a board of its own:
+Each box lights the devkit's own WS2812, on GPIO 48 as on most S3 devkits, behind the lid's window, and
+it shows the roof's first light in its own green-red-blue whatever the strip's order (`main/pixels.h`,
+`box_light`). It is written only when its color changes. That pin is the whole difference, so it is a
+board of its own:
 
     idf.py -B build-roofbox -DSTRIP_BOARD=roofbox set-target esp32s3
     idf.py -B build-roofbox -DSTRIP_BOARD=roofbox build
     idf.py -B build-roofbox -p <port> flash monitor
 
-The pins are the devkit's (data on GPIO 5, the press on BOOT, both still settable). The box's light goes
-out ahead of the roof's picture and shows the roof's first light, in its own green-red-blue whatever the
-strip's order (`main/pixels.h`, `one_wire`). The image is `build-roofbox/strip-roofbox.bin`, and as with
-rev A the name is what makes a box refuse a plain devkit image: one would light the box as the roof's first
-light and put every light on the roof one place out. Only the one-wire picture has the box's light; a
-two-wire strip can't run through a WS2812B.
+The pins are the devkit's (data on GPIO 5, the press on BOOT, both still settable). The image is
+`build-roofbox/strip-roofbox.bin`. Some clones connect their LED through a solder jumper marked RGB; if the
+box stays dark while the roof lights, bridge it.
+
+**The strip's data goes out at 3.3 V, with no level shifter.** A 5 V strip wants about 3.5 V, and usually
+reads 3.3 V when its first light is close to the box, as on the roof. If the roof flickers or shows wrong
+colors, put a 74AHCT125 at 5 V between GPIO 5 and the strip's data wire. The firmware does not change.
+
+Its updates come from the hub like any strip's, but from its own release: `tools/build-strip.sh roofbox`
+builds `releases/strip/esp32s3-roofbox-ship.bin`, and the hub offers each strip the release for the board
+it reports (`brain/hub/bridge_updates.py`, `StripKind`). `tools/dev.sh strip` builds the board the strip says it is.
 
 ## When a strip stays dark, run this first
 
@@ -213,7 +219,6 @@ a strip that paired once and never again. (`main/press.h`, held to it by `test_p
 
     c++ -std=c++17 -O1 -o /tmp/px test_pixels_native.cpp && /tmp/px
     c++ -std=c++17 -O1 -DSTRIP_BOARD_REVA -o /tmp/px test_pixels_native.cpp && /tmp/px
-    c++ -std=c++17 -O1 -DSTRIP_BOARD_ROOFBOX -o /tmp/px test_pixels_native.cpp && /tmp/px
     c++ -std=c++17 -O1 -DSTRIP_BOARD_REVA -o /tmp/guard test_guard_native.cpp && /tmp/guard
     c++ -std=c++17 -O1 -o /tmp/press test_press_native.cpp && /tmp/press
     c++ -std=c++17 -O1 -o /tmp/uri test_hub_uri_native.cpp && /tmp/uri

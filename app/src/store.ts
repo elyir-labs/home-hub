@@ -215,7 +215,8 @@ export const shownAs = (d: Device) => d.kind && d.kind !== defaultKind(d) ? `Sho
 export const KIND_NOUN: Record<string, string> = { light: 'a light', switch: 'a plug', fan: 'a fan', alarm: 'an alarm', appliance: 'an appliance', media: 'a speaker', cover: 'a blind', climate: 'a thermostat', lock: 'a lock', camera: 'a camera', vacuum: 'a vacuum', charger: 'a car charger' }
 /** The glyph for a thing, which for an appliance reads its name: a fridge's ice maker gets the snowflake
     the weather already draws, and any other machine's feature the machine. Every other kind is its own icon. */
-export const iconFor = (d: Device) => cap(d) === 'appliance' && /\bice\b|freez/i.test(d.name) ? 'snow' : cap(d)
+export const iconFor = (d: Device) => cap(d) === 'appliance' && /\bice\b|freez/i.test(d.name) ? 'snow'
+  : cap(d) === 'cover' && d.attrs.device_class === 'garage' ? 'garage' : cap(d)
 export const PASSIVE = new Set(['sensor', 'motion', 'contact', 'camera', 'charger'])
 export const visibleRooms = () => {
   const rs = store.rooms.filter(r => r.id !== 'unassigned' || r.devices.length)
@@ -284,7 +285,9 @@ export function activityParts(r: Room, withMedia = true): string[] {
     const said = d.attrs.media_title ? `${d.attrs.media_title}` : `${shortName(d, r)} playing`
     if (!parts.includes(said)) parts.push(said)
   }
-  const open = r.devices.filter(d => cap(d) === 'cover' && d.state === 'open').length
+  /* a garage door is a cover to the house and a door to anybody reading this line (garage.ts) */
+  const covers = r.devices.filter(d => cap(d) === 'cover' && d.state === 'open'), doors = covers.filter(d => d.attrs.device_class === 'garage').length, open = covers.length - doors
+  if (doors) parts.push(doors === 1 ? 'Door open' : `${doors} doors open`)
   if (open) parts.push(open === 1 ? 'Blind open' : `${open} blinds open`)
   if (r.devices.some(d => cap(d) === 'lock' && d.state === 'unlocked')) parts.push('Unlocked')
   const plugs = r.devices.filter(d => cap(d) === 'switch' && d.state === 'on')
@@ -315,7 +318,8 @@ export function restingParts(r: Room): string[] {
   const locks = r.devices.filter(d => cap(d) === 'lock' && !isDead(d))
   if (locks.length && locks.every(d => d.state === 'locked')) parts.push('Locked')
   if (r.devices.some(d => cap(d) === 'charger' && d.state === 'plugged')) parts.push('Car plugged in')
-  const shut = r.devices.filter(d => cap(d) === 'cover' && d.state === 'closed').length
+  const closed = r.devices.filter(d => cap(d) === 'cover' && d.state === 'closed'), shutDoors = closed.filter(d => d.attrs.device_class === 'garage').length, shut = closed.length - shutDoors
+  if (shutDoors) parts.push(shutDoors === 1 ? 'Door closed' : `${shutDoors} doors closed`)
   if (shut) parts.push(shut === 1 ? 'Blind closed' : `${shut} blinds closed`)
   /* A camera watching the porch is not the house doing something -- roomActive
      says so, and that is why the porch is a quiet room at all. It is still the
@@ -481,7 +485,7 @@ const WOKEN = new Set(['on', 'open', 'unlock', 'play'])
    reach by turning off the lights in four rooms would take the earliest card back out from under them,
    which is the very thing this exists to stop; Home clips what it can draw at its own end. */
 const DONE_KEEP = 24, DONE_FOR = 30 * 60 * 1000
-function markDone(id: string, verb: string, at = Date.now()) {
+export function markDone(id: string, verb: string, at = Date.now()) {
   done[id] = { verb, at }
   const ids = Object.keys(done)
   if (ids.length > DONE_KEEP)
@@ -498,6 +502,22 @@ export function forgetDone(all = false) {
 export const keepLeft = (here: string, room: string) => keepDone(`music:${here}:${room}`, 'left')
 export const forgetLeft = (here: string, room: string) => { delete done[`music:${here}:${room}`] }
 export const leftOf = (here: string) => Object.keys(done).filter(k => k.startsWith(`music:${here}:`)).map(k => k.slice(`music:${here}:`.length))
+/* A room just taken away keeps its place on the Rooms tab, drained, saying where its things went, and is
+   the way to bring it back (design/room-edit/, A). It goes with everything else in `done`. */
+/* `room` is the room as it was, and `at` where it stood in the house's list, so the Rooms tab can lay the house out
+   exactly as before and put the drained card in the cell the room had. */
+export const removedRooms = reactive<Record<string, { name: string; line: string; said: string; room: Room; at: number }>>({})
+/** Taken BEFORE the house is asked: the push saying the room is gone can land before the answer does. */
+export function roomAsItIs(id: string) {
+  const at = store.rooms.findIndex(r => r.id === id), room = store.rooms[at]
+  return room ? { room: { ...room, devices: [...room.devices] }, at } : null
+}
+export function keepRemoved(was: { room: Room; at: number }, line: string, said: string) {
+  removedRooms[was.room.id] = { name: was.room.name, line, said, ...was }
+  keepDone(`room:${was.room.id}`, 'removed')
+}
+export const removedRoom = (id: string) => done[`room:${id}`] ? removedRooms[id] : undefined
+export function forgetRemoved(id: string) { delete removedRooms[id]; delete done[`room:${id}`] }
 /** A car that stops charging keeps its line in Home's band until nobody is looking (chargers.ts). */
 export function noteCharger(was: Device, now: Device) {
   if (cap(now) !== 'charger') return

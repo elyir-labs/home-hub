@@ -9,8 +9,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from hub import wallswitch as ws_mod
-from hub.bridge import Bridges, network_id
-from hub.model import Home
+from hub.bridge import Bridges
 from hub.settings import Settings
 from hub.rules import validate
 from hub.wallswitch import WallSwitches
@@ -162,6 +161,27 @@ class TheOtherSwitch(Setting):
         self.assertEqual(self.hub.ha.published[-1][1], "pair 0021 0020")
         self.assertEqual(self.ws.get("0020")["partner"], "0021")
 
+    def test_a_pair_is_one_light_and_says_what_each_switch_last_saw(self):
+        """design/switch-pair/, B. The house is told which end has no light, from what setup recorded."""
+        self.hub.home.far_ends = {}
+        main, far = self.a_light("0020"), self.a_light("0021")
+        for dev, state in ((main, "on"), (far, "off")):
+            eye = SimpleNamespace(id=dev.id + "_occupancy", hw=dev.hw, capability="motion", state=state, since=1000.0)
+            self.hub.home.devices[eye.id] = eye
+        self.ws.remember("0020", light=True, partner="0021")
+        self.ws.remember("0021", light=False, partner="0020")
+        self.ws.fold()
+        self.assertEqual(self.hub.home.far_ends, {"0021": "0020"})
+        rows = run(self.ws.switches("0021"))
+        self.assertEqual([(r["switch"], r["light"], r["sees"]) for r in rows], [("0020", True, "now"), ("0021", False, "before")])
+        named = run(self.ws.name("0021", "  Top of   the stairs "))
+        self.assertEqual(named["switches"][1]["name"], "Top of the stairs")
+        self.assertEqual(run(self.ws.switches("0020"))[1]["name"], "Top of the stairs")
+
+    def test_a_light_with_one_switch_lists_none(self):
+        self.a_light("0020"); self.ws.remember("0020", light=True)
+        self.assertEqual(run(self.ws.switches("0020")), [])
+
     def test_a_busy_bridge_is_waited_for_rather_than_passed_on(self):
         self.ws.remember("0020", light=True)
         self.ws.remember("0021", light=False)
@@ -287,34 +307,6 @@ class DimmingIsAChoice(Setting):
         dev = self.a_light("0020")
         self.assertEqual(run(self.ws.of_device(dev.id)), "0020")
         self.assertIsNone(run(self.ws.of_device("light.somebody_else")))
-
-
-class TheFarEndIsNotALight(Setting):
-    def test_a_switch_with_no_light_leaves_its_room_and_stays_a_device(self):
-        home = Home()
-        home.not_lights = {f"mesh_{NET}_0021"}
-        areas = [{"area_id": "stairs", "name": "Stairway"}]
-        devs = [{"id": "hwA", "area_id": "stairs", "identifiers": [["mqtt", f"mesh_{NET}_0020"]]},
-                {"id": "hwB", "area_id": "stairs", "identifiers": [["mqtt", f"mesh_{NET}_0021"]]}]
-        ents = [{"entity_id": "light.a", "device_id": "hwA"}, {"entity_id": "light.b", "device_id": "hwB"}]
-        states = [{"entity_id": e, "state": "on", "attributes": {}} for e in ("light.a", "light.b")]
-        home.build(areas, devs, ents, states)
-        self.assertEqual([d.id for d in home.rooms["stairs"].devices], ["light.a"])
-        self.assertIn("light.b", home.devices)
-
-    def test_pairing_and_saying_there_is_no_light_are_what_take_it_out(self):
-        self.b.keys()
-        self.hub.home.not_lights = set()
-        rebuilt = []
-        self.hub.rebuild_soon = lambda: rebuilt.append(1)
-        net = network_id(bytes.fromhex(self.b.keys()["netkey"]))
-        run(self.ws.has_light("0020", True))
-        self.assertEqual(self.hub.home.not_lights, set())
-        self.ws.remember("0021", light=None)
-        self.hub.ha.answers["pair"] = ("configured", {"op": "pair", "addr": "0021", "ok": True})
-        run(self.ws.has_light("0021", False))
-        self.assertEqual(self.hub.home.not_lights, {f"mesh_{net}_0021"})
-        self.assertEqual(len(rebuilt), 1)
 
 
 class TryingItOnTheLight(Setting):

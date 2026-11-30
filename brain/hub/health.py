@@ -95,7 +95,8 @@ class Health:
         """Which room, and what sort of thing -- the two facts somebody needs to go and look at it. A name
         on its own ("Dimmer is offline") is a riddle in a house with more than one room."""
         room = self.hub.home.rooms.get(d.room_id)
-        what = KIND_WORDS.get(kind_of(d).split(".")[0])
+        # a garage door reaches the house as a cover, and "a blind" is the wrong word for a way in (app/src/garage.ts)
+        what = "a garage door" if (d.attrs or {}).get("device_class") == "garage" else KIND_WORDS.get(kind_of(d).split(".")[0])
         return " · ".join(x for x in ((room.name if room else None), what) if x)
 
     def about(self, d) -> dict:
@@ -141,6 +142,12 @@ class Health:
                 "kind": "bridge", "subject": b["chip"], "since": b["since"], "where": b["room"],
                 "name": it, **line,
                 "acts": [way("bridge.quiet", "forget", b["chip"], name=it)],
+            })
+        for b in self.hub.bridge.far():
+            it = f"The {b['room']} bridge" if b["room"] else "A bridge"
+            out.append({
+                "kind": "bridge", "subject": b["chip"], "since": b["since"], "where": b["room"], "name": it,
+                **message("bridge.far", name=it, when=when(b["since"] or time.time(), self.hub.tz)),
             })
         return out
 

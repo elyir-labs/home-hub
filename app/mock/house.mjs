@@ -95,7 +95,13 @@ export function createHouse({ env = {}, qr = null } = {}) {
     ] },
     { id: 'garage', name: 'Garage', intent: 'occupied', set_by: null, hold_until: null, devices: [
       dev('g1', 'Garage View', 'garage', 'camera', 'idle', {}),
-      dev('g2', 'Garage door', 'garage', 'cover', 'closed', {}),
+      /* DOORS=3 is the house the garage door was drawn for (design/garage-door/): three on one garage, two of
+         them open, so the room's Close every door line has something to say. `since` is when each entered its state. */
+      ...(env.DOORS === '3' ? [
+        dev('g2', 'Left door', 'garage', 'cover', 'closed', { device_class: 'garage' }, null, { since: Date.now() / 1000 - 9 * 3600 }),
+        dev('g3', 'Middle door', 'garage', 'cover', 'open', { device_class: 'garage' }, null, { since: Date.now() / 1000 - 25 * 60 }),
+        dev('g4', 'Right door', 'garage', 'cover', env.CLOSING ? 'closing' : 'open', { device_class: 'garage' }, null, { since: Date.now() / 1000 - 3 * 60 }),
+      ] : [dev('g2', 'Garage door', 'garage', 'cover', 'closed', { device_class: 'garage' }, null, { since: Date.now() / 1000 - 9 * 3600 })]),
       /* a car charger (design/charger/): one device made from a wall connector's readings. CHARGING=1 to see it charge */
       dev('g9', 'Car charger', 'garage', 'charger', env.CHARGING ? 'charging' : 'plugged', { power: env.CHARGING ? 7.2 : null }, 'Tesla', { kind: 'charger', hw: 'hw-twc', hw_name: 'Tesla Wall Connector', model: 'Wall Connector' }),
     ] },
@@ -304,6 +310,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     ...day('te1', temps.map(([h, v], i) => [h, 'state', i ? String(temps[i - 1][1]) : null, String(v)])),
     ...day('k6', [[0.5, 'state', '49', '51'], [4, 'state', '54', '49'], [8, 'state', '47', '54']]),
   ]
+  const removedRooms = {}   // what Bring it back needs, per room taken away
   const rules = { rules: [
     { id: 'evening-lights', name: 'Living room lights on at dusk', room: 'living', when: { sun: 'set', offset: -1200 }, then: { intent: 'movie' }, enabled: true },
     { id: 'kitchen-motion', name: 'Kitchen lights when someone walks in', room: 'kitchen', when: { motion: true }, if: [['sun', 'below', 0]], then: { intent: 'occupied' }, enabled: true },
@@ -495,6 +502,23 @@ export function createHouse({ env = {}, qr = null } = {}) {
     return SWITCHES.get(addr)
   }
   const deviceOf = id => rooms.flatMap(r => r.devices).find(x => x.id === id)
+  /* Two switches for one light are one light (design/switch-pair/, B), as hub/model.py does it: the end
+     with no light leaves its room, and the light's own screen lists both with what each last saw. */
+  const foldPairs = () => {
+    for (const [, v] of SWITCHES) {
+      if (v.st.light !== false || !v.st.partner) continue
+      const from = rooms.find(r => r.devices.some(x => x.id === v.id))
+      if (from) { from.devices.splice(from.devices.findIndex(x => x.id === v.id), 1); push({ type: 'home', home }) }
+    }
+  }
+  const pairRows = addr => {
+    const st = switchAt(addr).st
+    if (!st.partner) return []
+    return [addr, st.partner].sort((a, b) => (switchAt(a).st.light === false) - (switchAt(b).st.light === false)).map(a => {
+      const light = switchAt(a).st.light !== false
+      return { switch: a, light, name: switchAt(a).st.name ?? null, sees: light ? 'now' : 'before', since: light ? Date.now() / 1000 - 40 : Date.now() / 1000 - 38 * 60 }
+    })
+  }
   const HAVE = { bridges: Number(env.BRIDGES || (env.BRIDGE ? 1 : 0)), waiting: Number(env.WAITING || 0) }
   let bridgeAt = 0                      // when "yes, that's mine" was pressed; 0 = still knocking
   let bridgePinned = null               // set by dismiss/placed, or by a pinned BRIDGE value
@@ -641,10 +665,24 @@ export function createHouse({ env = {}, qr = null } = {}) {
       })
     }
     if (p === '/restart' && req.method !== 'POST') {
-      const rung = url.searchParams.get('rung') || 'hub'
+      /* RESTART=again: somebody did a full restart ten minutes ago and is back at the door, so the door offers
+         the machine with the full one beside it (design/restart/, A). OWED=update|change: the machine has a
+         change waiting for it to start again, and the row says so. Either can also ride on the page's own address,
+         ?restart=again or ?owed=update, read off the Referer the way mock/developer.mjs reads ?dev=. */
+      let ref = new URLSearchParams()
+      try { ref = new URL(req.headers?.referer || '').searchParams } catch { /* no page behind it */ }
+      const knob = (k) => ref.get(k.toLowerCase()) || env[k]
+      const again = knob('RESTART') === 'again'
+      const rung = url.searchParams.get('rung') || (again ? 'machine' : 'hub')
       const secs = { hub: 30, everything: 120, machine: 180 }[rung] ?? 30
-      const weary = env.RESTART === 'weary'
+      const weary = knob('RESTART') === 'weary'
+      const door = !url.searchParams.get('rung') && again
+      const OWED = knob('OWED')
+      const owed = OWED ? { why: OWED, text: OWED === 'change' ? 'The hub needs to restart to finish a change to how it\u2019s set up.' : 'The hub needs to restart to finish an update.',
+        more: 'It powers off and on, which takes about 3 minutes. Switches on the wall keep working. If you leave it, it does this by itself tonight at 3:12 AM.' } : null
       return json(res, {
+        again: door ? 'You did a full restart 10 minutes ago. If something\u2019s still stuck, powering it off and on starts it fresh, radios included.' : null,
+        smaller: door ? { rung: 'everything', yes: 'Full restart again' } : null, owed,
         rung, title: { hub: 'Restart the hub?', everything: 'Full restart?', machine: 'Power the hub off and on?' }[rung],
         yes: { hub: 'Quick restart', everything: 'Full restart', machine: 'Power off and on' }[rung],
         keeps: rung === 'hub' ? 'Lights and switches keep working.' : 'Switches on the wall keep working.',
@@ -721,6 +759,9 @@ export function createHouse({ env = {}, qr = null } = {}) {
     /* the roofline (brain/hub/roofline.py): this house has none, which is what a hub that predates it says
        too; ?roofline= previews one on the panel side */
     if (p === '/roofline' && req.method === 'GET') return json(res, { exists: false })
+    /* starting the coming occasion early, back to the dates, and colors by hand (design/roofline-early/): the
+       panel's ?roofline= preview holds the pane still, so these only have to answer */
+    if (['/roofline/early', '/roofline/dates', '/roofline/colors', '/roofline/look/forget'].includes(p) && req.method === 'POST') return json(res, { exists: false })
     if (p === '/strip/list') return json(res, { strips: strips.map(({ was: _was, ...row }) => row) })
     if (p.startsWith('/strip/tune') && req.method === 'POST') { let raw = ''; req.on('data', c => (raw += c)); return req.on('end', () => {
       let b = {}; try { b = JSON.parse(raw) } catch {}
@@ -942,6 +983,55 @@ export function createHouse({ env = {}, qr = null } = {}) {
     }
     /* Setting a switch up on its light (design/switch-setup/, C). LISTEN=none is nobody pressing the
        other switch; otherwise one is heard a moment after the house starts listening. */
+    /* Renaming and taking a room away (design/room-edit/, A), as the brain's hub/rooms.py does it: things move
+       first, a routine that lights only this room goes with it, and Bring it back undoes the lot. */
+    const roomAct = p.match(/^\/rooms\/([^/]+)(?:\/(rename|removing|back))?$/)
+    if (roomAct && !PRETEND && (req.method === 'DELETE' || roomAct[2])) {
+      const id = decodeURIComponent(roomAct[1]), room = rooms.find(r => r.id === id && r !== unassigned)
+      const refuse = (status, detail) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ detail })) }
+      const named = n => rooms.find(r => r !== unassigned && r.name.trim().toLowerCase() === n.trim().toLowerCase())
+      if (roomAct[2] === 'back' && req.method === 'POST') {
+        const kept = removedRooms[id]
+        if (!kept) return refuse(404, 'That room can’t be brought back now.')
+        if (named(kept.room.name)) return refuse(409, `There’s already a ${named(kept.room.name).name}. Rename it first, then bring this one back.`)
+        rooms.splice(Math.min(kept.at, rooms.indexOf(unassigned)), 0, kept.room)
+        for (const d of kept.devices) { const from = rooms.find(r => r.devices.includes(d)); if (from) from.devices.splice(from.devices.indexOf(d), 1); kept.room.devices.push(d); d.room_id = kept.room.id }
+        for (const g of kept.going) rules.rules.splice(Math.min(g.at, rules.rules.length), 0, g.rule)
+        delete removedRooms[id]; push({ type: 'home', home })
+        return json(res, { ok: true, id, name: kept.room.name })
+      }
+      if (!room) return refuse(404, 'unknown room')
+      if (roomAct[2] === 'removing' && req.method === 'GET') {
+        return json(res, { id, name: room.name, things: room.devices.length,
+          screens: phones.phones.filter(x => x.kind === 'screen' && x.room === id).map(x => x.name),
+          routines_going: rules.rules.filter(r => r.room === id).map(r => r.name),
+          routines_trimmed: rules.rules.filter(r => Array.isArray(r.room) && r.room.includes(id) && r.room.length > 1).map(r => r.name) })
+      }
+      if (roomAct[2] === 'rename' && req.method === 'POST') {
+        let raw = ''; req.on('data', c => (raw += c))
+        return req.on('end', () => {
+          let b = {}; try { b = JSON.parse(raw || '{}') } catch {}
+          const name = String(b.name || '').trim()
+          if (!name) return refuse(400, 'A room needs a name.')
+          const other = named(name)
+          if (other && other !== room) return refuse(409, `There’s already a ${other.name}.`)
+          room.name = name; push({ type: 'home', home })
+          json(res, { id, name })
+        })
+      }
+      if (req.method === 'DELETE') {
+        const toId = new URL(req.url, 'http://mock').searchParams.get('to'), to = toId ? rooms.find(r => r.id === toId && r !== room) : unassigned
+        if (!to) return refuse(404, 'unknown room')
+        const devices = [...room.devices], at = rooms.indexOf(room)
+        for (const d of devices) { to.devices.push(d); d.room_id = to.id }
+        room.devices = []
+        const going = rules.rules.map((rule, i) => ({ rule, at: i })).filter(g => g.rule.room === id)
+        rules.rules = rules.rules.filter(r => r.room !== id)
+        rooms.splice(at, 1); removedRooms[id] = { room, devices, at, going }
+        push({ type: 'home', home })
+        return json(res, { ok: true, id, name: room.name, things: devices.length, to: toId || null, to_name: toId ? to.name : null, routines_going: going.map(g => g.rule.name) })
+      }
+    }
     // a room made from the switch's room step (design/switch-setup/, room A), there for the next screen to see
     if (p === '/rooms' && req.method === 'POST' && status.setup_done && !PRETEND) {
       let raw = ''; req.on('data', c => (raw += c))
@@ -974,7 +1064,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (behind && req.method === 'GET') {
       const id = decodeURIComponent(behind[1]), hit = [...SWITCHES.entries()].find(([, v]) => v.id === id && v.st.light != null)
       if (!hit) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'This light has no wall switch the house set up.' })) }
-      return json(res, { switch: hit[0], ...hit[1].st, finished: true, device_id: id, name: deviceOf(id)?.name ?? null })
+      return json(res, { switch: hit[0], ...hit[1].st, finished: true, device_id: id, name: deviceOf(id)?.name ?? null, switches: pairRows(hit[0]) })
     }
     const sw = p.match(/^\/bridge\/switches\/([0-9a-f]{4})(?:\/([a-z]+))?$/)
     if (sw) {
@@ -989,7 +1079,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
         const way = [100, 75, 50, 30, 15, 6, 2, 6, 15, 30, 50, 75, 100], levels = [...way, ...way.slice(1)]
         return json(res, { state: 'showing', seconds: Math.round(levels.length * 0.7), every: 0.7, levels })
       }
-      if (sw[2] === 'light') { st.light = !!body.light; return json(res, summary()) }
+      if (sw[2] === 'light') { st.light = !!body.light; foldPairs(); return json(res, summary()) }
+      if (sw[2] === 'name') { st.name = String(body.name || '').trim().slice(0, 40) || null; return json(res, { state: 'done', switches: pairRows(sw[1]) }) }
       if (sw[2] === 'dims') {
         if (body.found !== undefined) st.can_dim = !!body.found
         if (body.dims && st.can_dim === false) return json(res, { state: 'failed', text: 'Its bulbs can’t dim, so it stays on and off.' })
@@ -999,7 +1090,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
         if (env.LISTEN === 'none') return setTimeout(() => json(res, { heard: null }), 1500)
         return setTimeout(() => json(res, { heard: { switch: '0021', device_id: null, name: 'the switch at the top of the stairs' } }), 1500)
       }
-      if (sw[2] === 'pair') { const w = String(body.with); st.partner = w; switchAt(w).st.partner = sw[1]; return json(res, { state: 'done' }) }
+      if (sw[2] === 'pair') { const w = String(body.with); st.partner = w; switchAt(w).st.partner = sw[1]; foldPairs(); return json(res, { state: 'done' }) }
       if (sw[2] === 'unpair') { if (st.partner) switchAt(st.partner).st.partner = null; st.partner = null; return json(res, { state: 'done' }) }
       if (sw[2] === 'walkin') { st.walkin = body.mode; return json(res, summary()) }
       if (sw[2] === 'finish') return json(res, { state: 'done', switch: sw[1], device_id: id, setup: true })
@@ -1218,6 +1309,10 @@ export function createHouse({ env = {}, qr = null } = {}) {
     }
     if (p === '/say' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => { let t = ''; try { t = JSON.parse(b).text || '' } catch {}
       if (/^(is|are|what|who|how)\b/i.test(t)) return json(res, { kind: 'answer', text: 'Front door is locked.', said: t })
+      /* C's sentences (design/roofline-early/): start the coming occasion, end it, or back to the dates */
+      if (/^(start (the )?christmas|christmas (now|early))$/i.test(t.trim())) return json(res, { kind: 'done', text: 'Christmas has started on the roofline, until Jan 6.', said: t })
+      if (/^no more christmas$/i.test(t.trim())) return json(res, { kind: 'done', text: 'No more Christmas on the roofline. Say “back to the dates” to bring it back.', said: t })
+      if (/^back to the dates$/i.test(t.trim())) return json(res, { kind: 'done', text: 'The roofline is going by the dates again.', said: t })
       /* a look for the roofline, said (design/roofline/SaidC.dc.html): the brain's grammar is fixed, and this
          answers the shape it gives back so the draft card can be looked at */
       const lk = t.match(/(still|drifting|flickering|chasing|twinkling)( slowly| quickly)?/i)
@@ -1330,7 +1425,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (data.hs_color) a.color_mode = 'hs'
     if (data.color_temp_kelvin) a.color_mode = 'color_temp'
     if (action === 'sound_off') { a.sound = null; a.sound_until = null }
-    if (action === 'open' || action === 'close') a.current_position = action === 'open' ? 100 : 0
+    if ((action === 'open' || action === 'close') && a.device_class !== 'garage') a.current_position = action === 'open' ? 100 : 0
+    if (a.device_class === 'garage') { if (action === 'stop') d.state = 'open'; d.since = Date.now() / 1000 }   // a door that was stopped is open, part way
     if (action === 'set' && data.position != null) { a.current_position = data.position; d.state = data.position > 0 ? 'open' : 'closed' }
     if (action === 'app' && a.apps?.includes(data.source)) {
       Object.assign(a, { app_name: data.source, media_title: null, media_artist: null, used_apps: [data.source, ...(a.used_apps ?? []).filter(x => x !== data.source)] })

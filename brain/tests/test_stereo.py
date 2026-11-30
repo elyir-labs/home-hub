@@ -57,6 +57,13 @@ class OneCard(unittest.TestCase):
         self.assertEqual(h.devices["media_player.left"].attrs["pair"], "media_player.right")
         self.assertNotIn("apart", h.devices["media_player.left"].attrs)
 
+    def test_an_announced_pair_still_hears_two_speakers_about_a_third(self):
+        h = self.home(); h.set_stereo({PAIR})
+        h.set_pair("media_player.left", "media_player.pod", False)
+        self.assertEqual(h.devices["media_player.left"].attrs["apart"], ["media_player.pod"])
+        self.assertEqual(h.devices["media_player.right"].attrs["apart"], ["media_player.pod"])
+        self.assertEqual(h.devices["media_player.left"].attrs["pair"], "media_player.right")
+
     def test_unpaired_on_the_speakers_they_are_two_again(self):
         h = self.home(); h.set_stereo({PAIR})
         changed = h.set_stereo(set())

@@ -3,6 +3,8 @@
   SPDX-License-Identifier: AGPL-3.0-or-later
 */
 
+import { whenText } from './why'
+
 /*
  * SETTING A WALL SWITCH UP, ON THE LIGHT ITSELF (design/switch-setup/, C, picked 22 November).
  *
@@ -77,11 +79,26 @@ export function foundLine(a: Answers): string {
 }
 
 /** The one line on a light's own screen about the switch on the wall behind it. */
-export function switchLine(a: Answers): string {
+export function switchLine(a: Answers, listed = false): string {
   const parts = ['Wall switch', a.dims ? 'dims' : 'on and off only']
   if (a.light !== false && a.walkin === 'on_off') parts.push('comes on when someone walks in')
   else if (a.light !== false && a.walkin === 'on') parts.push('turns on when someone walks in')
-  return parts.join(' · ')
+  if (!listed) return parts.join(' · ')
+  const rest = parts.slice(1).join(' · ')
+  return rest[0].toUpperCase() + rest.slice(1)
+}
+
+/* TWO SWITCHES FOR ONE LIGHT (design/switch-pair/, B). The room shows one light; its own screen lists
+   both switches, the one with the light first, each saying what its sensor last saw. Until somebody
+   names one, they are told apart by the one thing the house knows: which has the light. */
+export type SwitchRow = { switch: string; light: boolean; name: string | null; sees: 'now' | 'before' | 'silent' | 'none'; since: number | null }
+export const switchName = (s: SwitchRow) => s.name || (s.light ? 'Switch with the light' : 'Other switch')
+export function switchSaw(s: SwitchRow, now = Date.now()): string {
+  if (s.sees === 'now') return 'Sees someone now'
+  if (s.sees === 'silent') return 'Not answering'
+  if (s.sees !== 'before' || !s.since) return ''
+  const when = whenText(s.since, now)
+  return `Last saw someone ${/^\d/.test(when) ? 'at ' + when : when[0].toLowerCase() + when.slice(1)}`
 }
 
 /** A room's light, named after the room, unless somebody already typed a name of their own. */

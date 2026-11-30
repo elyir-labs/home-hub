@@ -184,3 +184,35 @@ class CameraLampTests(unittest.TestCase):
         home = Home().build(*self.snap())
         home.apply_state("camera.yard", {"state": "recording", "attributes": {"friendly_name": "Backyard Live view"}})
         self.assertEqual(home.devices["camera.yard"].attrs.get("light"), "light.yard_light")
+
+
+class TwoSwitchesOneLight(unittest.TestCase):
+    """design/switch-pair/, B: the switch with no light is not a light in any room, and its sensor is its light's."""
+    def snap(self, far_room="hall"):
+        areas = [{"area_id": "stairs", "name": "Stairway"}, {"area_id": "hall", "name": "Upstairs hall"}]
+        devices = [{"id": "hw30", "area_id": "stairs", "name": "Stairway light", "identifiers": [["mqtt", "mesh_7dcd_0030"]]},
+                   {"id": "hw2f", "area_id": far_room, "name": "Brilliant switch 002f", "identifiers": [["mqtt", "mesh_7dcd_002f"]]}]
+        entities = [{"entity_id": f"{dom}.sw_{a}{tail}", "device_id": f"hw{a}"}
+                    for a in ("30", "2f") for dom, tail in (("light", ""), ("binary_sensor", "_occupancy"))]
+        states = [{"entity_id": e["entity_id"], "state": "off",
+                   "attributes": {"friendly_name": e["entity_id"], **({"device_class": "occupancy"} if "occupancy" in e["entity_id"] else {})}}
+                  for e in entities]
+        return areas, devices, entities, states
+
+    def test_unpaired_they_are_two_lights(self):
+        home = Home().build(*self.snap())
+        self.assertEqual([d.id for d in home.rooms["hall"].devices if d.capability == "light"], ["light.sw_2f"])
+
+    def test_paired_the_far_end_is_no_light_and_sees_for_the_one_it_works(self):
+        home = Home(); home.far_ends = {"002f": "0030"}
+        home.build(*self.snap())
+        self.assertEqual(home.rooms["hall"].devices, [])
+        self.assertEqual(sorted(d.id for d in home.rooms["stairs"].devices),
+                         ["binary_sensor.sw_2f_occupancy", "binary_sensor.sw_30_occupancy", "light.sw_30"])
+        self.assertEqual(home.devices["light.sw_30"].attrs["motions"], ["binary_sensor.sw_30_occupancy", "binary_sensor.sw_2f_occupancy"])
+        self.assertIn("light.sw_2f", home.devices)          # still a device: the house can find the switch behind it
+
+    def test_a_far_end_whose_light_is_gone_stays_where_it_was(self):
+        home = Home(); home.far_ends = {"002f": "0099"}
+        home.build(*self.snap())
+        self.assertEqual(len(home.rooms["hall"].devices), 2)

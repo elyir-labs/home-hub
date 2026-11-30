@@ -72,6 +72,7 @@ const SHELF = [
 
   { kind: 'fan', name: 'Ceiling fan', state: 'On, low', lit: true, icon: 'fan', tone: 'plain', s: { on: true } },
   { kind: 'blind', name: 'Bedroom blinds', state: 'Half open', icon: 'cover', tone: 'plain', s: { position: 0.5 } },
+  { kind: 'garage', name: 'Garage door', state: 'Closing', icon: 'garage', tone: 'plain', s: { position: 0.45 } },
   { kind: 'doorbell', name: 'Front doorbell', state: 'All quiet', icon: 'camera', tone: 'cam', s: { live: true } },
   { kind: 'vacuum', name: 'Vacuum', state: 'Docked', icon: 'vacuum', tone: 'plain', s: { on: false } },
 ]

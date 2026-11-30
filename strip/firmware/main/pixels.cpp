@@ -30,6 +30,7 @@
 
 #include <esp_heap_caps.h>
 #include <esp_log.h>
+#include <string.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 
@@ -65,14 +66,14 @@ struct Out {
 };
 Out outs[board::OUTPUTS];
 
-bool start_one(Out &o) {
+bool start_one(Out &o, size_t symbols = 64) {
     rmt_tx_channel_config_t tx = {};
     tx.gpio_num = (gpio_num_t)o.pins.data;
     tx.clk_src = RMT_CLK_SRC_DEFAULT;
     tx.resolution_hz = TICK_HZ;
     // With DMA this is the DMA buffer, in internal RAM: 512 symbols is 64 bytes of lights a half,
     // an interrupt every 320 us rather than every 40.
-    tx.mem_block_symbols = o.pins.dma ? 512 : 64;
+    tx.mem_block_symbols = o.pins.dma ? 512 : symbols;
     tx.trans_queue_depth = 4;
     tx.flags.with_dma = o.pins.dma;
     if (rmt_new_tx_channel(&tx, &o.chan) != ESP_OK) {
@@ -140,6 +141,12 @@ void park(int pin) {
     gpio_set_level((gpio_num_t)pin, 0);
 }
 
+// The box's own light: three bytes, its one RMT block, and sent only when they change, because a
+// WS2812 latches (AGENTS.md section 4).
+Out box;
+uint8_t box_now[3];
+bool box_sent = false;
+
 bool have_copy(Out &o) {
     if (!o.copy)
         o.copy = (uint8_t *)heap_caps_malloc(px::wire_most(PX_MOST), MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL);
@@ -156,6 +163,10 @@ bool begin(int out, const board::Run &pins) {
     o.pins = pins;
     o.wire = Wire::ONE;
     park(pins.clock);
+    if (out == 0 && board::BOX_LIGHT >= 0 && !box.chan) {
+        box.pins.data = board::BOX_LIGHT;
+        if (!start_one(box, 48)) stop_one(box);
+    }
     return start_one(o);
 }
 
@@ -189,11 +200,10 @@ void show(const Pixels *const ps[], const uint16_t scale[], int n) {
         if (o.wire == Wire::ONE) {
             if (!o.chan || !o.encoder) continue;
             // Untouched, it goes straight from the picture -- which is the devkit's whole path, as it
-            // was before there was a copy to make. A box with a light of its own always copies, because
-            // that light goes out first (pixels.h, one_wire).
+            // was before there was a copy to make.
             const uint8_t *bytes = p.buf;
             size_t len = p.bytes_used();
-            if (scale[i] < 256 || board::BOX_LIGHTS > 0) {
+            if (scale[i] < 256) {
                 if (!have_copy(o)) continue;
                 len = one_wire(p, scale[i], o.copy);
                 bytes = o.copy;
@@ -212,6 +222,19 @@ void show(const Pixels *const ps[], const uint16_t scale[], int n) {
         }
         sent[i] = true;
     }
+    bool box_going = false;
+    if (box.chan && box.encoder && n > 0 && ps[0]) {
+        uint8_t c[3];
+        box_light(*ps[0], scale[0], c);
+        if (!box_sent || memcmp(c, box_now, 3) != 0) {
+            memcpy(box_now, c, 3);
+            rmt_transmit_config_t cfg = {};
+            box_going = rmt_transmit(box.chan, box.encoder, box_now, 3, &cfg) == ESP_OK;
+            box_sent = box_going;
+            any_one = any_one || box_going;
+        }
+    }
+    if (box_going) rmt_tx_wait_all_done(box.chan, portMAX_DELAY);
     // Waited on, because the next caller may be about to rewrite the buffer under us -- and because
     // the reset gap below only means anything if the frame has actually finished going out.
     for (int i = 0; i < n && i < board::OUTPUTS; i++) {
