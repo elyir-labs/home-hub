@@ -247,7 +247,7 @@ class TheOtherSwitch(Setting):
         # Reported from a real house, 30 November: two switches worked one light and the third had nowhere to go.
         self.three()
         out = run(self.ws.pair("0022", "0021"))          # the one pressed has no light either
-        self.assertEqual((out["state"], out["companion"], out["main"]), ("done", "0022", "0020"))
+        self.assertEqual((out["state"], out["companion"], out["main"], out["count"]), ("done", "0022", "0020", 3))
         self.assertEqual(self.sent()[-1], "pair 0022 0020")
         self.assertEqual(self.ws.ends("0020"), ["0021", "0022"])
         for a in ("0020", "0021", "0022"): self.a_light(a)

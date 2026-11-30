@@ -261,7 +261,7 @@ class WallSwitches:
         if not alone:
             other = await self._same_on_partner(addr, bool(yes))
             if other is None:
-                return {"state": "failed", "text": "This switch took it, but the switch at the other end didn't. Try again."}
+                return {"state": "failed", "text": "This switch took it, but another switch for this light didn't. Try again."}
             restart = restart or other
         return {"state": "done", "restart": restart}
 
@@ -317,14 +317,14 @@ class WallSwitches:
         if companion == main: raise ValueError("Those two already work the same light.")
         r = await self._config(f"pair {companion} {main}")
         if not r.get("ok"):
-            return {"state": "failed", "text": said(r, "The two switches weren't paired")}
+            return {"state": "failed", "text": said(r, "The switch wasn't joined to this light")}
         self.remember(companion, partner=main, light=False)
         self.remember(main, partner=companion)
         restart = await self._same_on_partner(main, bool(self.get(main).get("dims")))
         self.fold()
         if restart is None:
-            return {"state": "failed", "text": "The two switches work together, but the other end couldn't be set to dim. Try again."}
-        return {"state": "done", "companion": companion, "main": main, "restart": restart}
+            return {"state": "failed", "text": "The switches work together, but one of them couldn't be set to dim. Try again."}
+        return {"state": "done", "companion": companion, "main": main, "restart": restart, "count": 1 + len(self.ends(main))}
 
     async def unpair(self, addr: str) -> dict:
         """Asked of a switch with no light, it alone lets go. Asked of the switch with the light, every
@@ -337,7 +337,7 @@ class WallSwitches:
             r = await self._config(f"unpair {companion}")
             if not r.get("ok"):
                 self.fold()
-                return {"state": "failed", "text": said(r, "The two switches weren't separated")}
+                return {"state": "failed", "text": said(r, "The switches weren't separated")}
             self.remember(companion, partner=None)
         left = self.ends(main)
         self.remember(main, partner=left[-1] if left else None)

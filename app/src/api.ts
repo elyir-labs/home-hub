@@ -287,7 +287,7 @@ export const switchHasLight = (addr: string, light: boolean) => post<SwitchSetup
 export const switchDims = (addr: string, dims: boolean, found?: boolean, alone?: boolean) =>
   post<{ state: string; text?: string; restart?: boolean }>(`/bridge/switches/${addr}/dims`, { dims, ...(found === undefined ? {} : { found }), ...(alone ? { alone } : {}) })
 export const listenForSwitch = (addr: string) => post<{ heard: { switch: string; device_id: string | null; name: string } | null }>(`/bridge/switches/${addr}/listen`, {})
-export const pairSwitch = (addr: string, other: string) => post<{ state: string; text?: string; restart?: boolean }>(`/bridge/switches/${addr}/pair`, { with: other })
+export const pairSwitch = (addr: string, other: string) => post<{ state: string; text?: string; restart?: boolean; count?: number }>(`/bridge/switches/${addr}/pair`, { with: other })
 export const nameSwitch = (addr: string, name: string) => post<{ state: string; switches: SwitchRow[] }>(`/bridge/switches/${addr}/name`, { name })
 export const unpairSwitch = (addr: string) => post<{ state: string; text?: string }>(`/bridge/switches/${addr}/unpair`, {})
 export const switchWalkIn = (addr: string, mode: 'nothing' | 'on' | 'on_off') => post<SwitchSetup>(`/bridge/switches/${addr}/walkin`, { mode })

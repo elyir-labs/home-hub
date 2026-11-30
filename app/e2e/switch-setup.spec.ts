@@ -40,7 +40,7 @@ test('a switch that joins is set up on its light, then named after its room', as
     await route.fallback()
   })
   await page.getByRole('button', { name: 'Next' }).click()
-  await expect(page.getByText('Joining the two switches…')).toBeVisible()
+  await expect(page.getByText('Joining it to this light…')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Next' })).toHaveCount(0)
   joined()
 
@@ -217,7 +217,8 @@ test('started at the switch with the light, the other end is added from inside t
   await page.getByRole('button', { name: /It got dimmer, smoothly/ }).click()
   await expect(page.getByText('If the other one is already on the house, go and press it.')).toBeVisible()
   await addTheOtherHere(page, /There is, but it isn’t added yet/)
-  await expect(page.getByText('Both switches work this light now.')).toBeVisible()
+  await expect(page.getByText('Two switches work this light now.')).toBeVisible()
+  await expect(page.getByText('one other, just added')).toBeVisible()
   await page.getByRole('button', { name: 'Next' }).click()
   await expect(page.getByText('Should it come on when someone walks in?')).toBeVisible()
   await page.getByRole('button', { name: 'Next' }).click()

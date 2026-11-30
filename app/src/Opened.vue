@@ -80,7 +80,8 @@ async function lookForSwitch() {
 }
 watch(() => [dev.value?.id, kind.value], lookForSwitch, { immediate: true })
 watch(() => store.switchSettings, (now, was) => { if (was && !now) lookForSwitch() })
-/* Two switches for one light are listed, each with what its sensor last saw (design/switch-pair/, B). */
+/* Every switch for one light is listed, each with what its sensor last saw (design/switch-pair/, B), and another
+   is added from the list's own heading (design/switch-more/, A). */
 const switchRows = computed<SwitchRow[]>(() => held.value ? [] : wallSwitch.value?.switches ?? [])
 const switchSays = computed(() => wallSwitch.value
   ? switchLine({ light: wallSwitch.value.light, dims: wallSwitch.value.dims, walkin: wallSwitch.value.walkin }, switchRows.value.length > 0) : '')
@@ -95,9 +96,9 @@ async function namedRow() {
   try { const r = await nameSwitch(addr, namingAs.value); if (wallSwitch.value === sw) sw.switches = r.switches }
   catch { notify('That name wasn’t kept. Try again.', 'error') }
 }
-function openSwitch() {
+function openSwitch(another = false) {
   if (!wallSwitch.value || !dev.value) return
-  store.switchSettings = { addr: wallSwitch.value.switch, deviceId: dev.value.id, name: dev.value.name }
+  store.switchSettings = { addr: wallSwitch.value.switch, deviceId: dev.value.id, name: dev.value.name, another }
 }
 
 /*
@@ -562,7 +563,8 @@ onUnmounted(() => {
             <p class="pane-why" v-else-if="why">{{ why }}<template v-if="quiet"> {{ quiet }}</template></p>
             <p class="pane-why" v-else-if="quiet">{{ quiet }}</p>
             <div class="pane-pair" v-if="switchRows.length">
-              <span class="pane-pair-head">Its switches</span>
+              <span class="pane-pair-head"><span>Its switches</span>
+                <button class="pane-pair-add" @click="openSwitch(true)"><Icon name="plus" :size="17" />Add another switch</button></span>
               <div class="pane-pair-row" v-for="s in switchRows" :key="s.switch">
                 <span class="pane-switch-i"><Icon name="plate" :size="17" /></span>
                 <span class="pane-pair-says">
@@ -576,7 +578,7 @@ onUnmounted(() => {
             </div>
             <p class="pane-switch" v-if="wallSwitch && !held">
               <span class="pane-switch-i" v-if="!switchRows.length"><Icon name="plate" :size="17" /></span><span>{{ switchSays }}</span>
-              <button class="linkish" @click="openSwitch">Change</button>
+              <button class="linkish" @click="openSwitch()">Change</button>
             </p>
           </div>
 
