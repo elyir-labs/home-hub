@@ -1,0 +1,68 @@
+/* A garage door on the panel (design/garage-door/). The room, the pane's frame and the dock are pictures of the
+   shipped panel on the pretend house at 1 PM; the door's tiles and the inside of its pane are drawn, in the values
+   the shipped tile and pane report (measured from the running panel, 29 November 2026). */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #0d1626; }
+body { font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #f1eee8; }
+.wall { position: relative; width: 1440px; height: 900px; overflow: hidden; }
+.wall > img.bg { position: absolute; inset: 0; width: 1440px; height: 900px; }
+.tile { position: absolute; width: 317px; height: 176px; border-radius: 24px; padding: 17px 18px 15px; overflow: hidden;
+  background: linear-gradient(112deg, rgba(0,0,0,0) 26%, rgba(255,255,255,.11) 45%, rgba(255,255,255,.02) 56%, rgba(0,0,0,0) 64%),
+              linear-gradient(148deg, oklch(0.549 0.014 243 / .34), oklch(0.479 0.012 243 / .12) 46%, oklch(0.509 0.014 243 / .24));
+  backdrop-filter: blur(26px) saturate(1.38); border: 1px solid rgba(255,255,255,.13);
+  box-shadow: inset 0 -46px 56px -48px rgba(18,39,66,.9), 0 23px 52px -26px rgba(13,32,58,.58), 0 2px 10px rgba(13,32,58,.37); }
+.tile.on { background: linear-gradient(112deg, rgba(0,0,0,0) 26%, rgba(255,255,255,.11) 45%, rgba(255,255,255,.02) 56%, rgba(0,0,0,0) 64%),
+              linear-gradient(148deg, rgba(233,184,114,.30), rgba(233,184,114,.10) 46%, rgba(233,184,114,.20)); border-color: rgba(233,184,114,.35); }
+.tile.warn { border-color: rgba(233,184,114,.8); }
+.tile .head { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 500; }
+.tile .head svg { width: 18px; height: 18px; color: #b9b5ad; flex: none; }
+.tile .state { position: absolute; left: 18px; bottom: 15px; font-size: 14.5px; color: #b9b5ad; }
+.tile.on .state, .tile.warn .state { color: #e9b872; }
+.tile .state b { font-weight: 500; color: #f1eee8; }
+.tile .art { position: absolute; right: 16px; top: 16px; width: 92px; height: 80px; }
+.tile .faint { position: absolute; right: -14px; top: 6px; width: 150px; height: 150px; color: rgba(255,255,255,.07); }
+.tile.wide { width: 993px; }
+.trio { position: absolute; left: 18px; right: 18px; top: 50px; bottom: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.trio > div { position: relative; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); padding: 12px 14px; }
+.trio > div.on { background: rgba(233,184,114,.14); border-color: rgba(233,184,114,.4); }
+.trio .n { font-size: 15px; font-weight: 500; } .trio .s { font-size: 14px; color: #b9b5ad; margin-top: 3px; } .trio .on .s { color: #e9b872; }
+.trio svg.d { position: absolute; right: 12px; top: 10px; width: 92px; height: 80px; }
+.name { position: absolute; left: 49px; top: 295px; font-size: 56px; line-height: 58.24px; letter-spacing: -1.68px; }
+.phone .name { left: 37px; top: 191px; font-size: 34px; line-height: 35.36px; letter-spacing: -.85px; }
+.big { position: absolute; left: 49px; top: 509px; font-weight: 250; font-size: 76px; line-height: 76px; letter-spacing: -3.04px; }
+.under { position: absolute; left: 51px; top: 600px; font-size: 17px; color: #b9b5ad; max-width: 520px; line-height: 1.45; }
+.rig { position: absolute; left: 670px; top: 325px; width: 694px; height: 548px; }
+.btn { display: flex; align-items: center; gap: 13px; height: 82px; padding: 0 24px; border-radius: 28px; font-size: 17px;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); color: #f1eee8; }
+.btn.off { color: rgba(241,238,232,.42); background: rgba(255,255,255,.02); }
+.btn.go { background: #e9b872; color: #2a1c07; border-color: #e9b872; font-weight: 500; justify-content: center; }
+.btn.armed { background: rgba(233,184,114,.16); border-color: #e9b872; color: #e9b872; justify-content: center; font-weight: 500; }
+.btn small { margin-left: auto; font-size: 15px; color: #b9b5ad; } .btn.go small { color: rgba(42,28,7,.7); }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .row2 .btn { height: 64px; border-radius: 22px; }
+.col { display: flex; flex-direction: column; gap: 14px; }
+.stage { display: grid; place-items: center; height: 300px; }
+.cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.cols3 > div { border-radius: 24px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.1); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.cols3 > div.on { border-color: rgba(233,184,114,.4); background: rgba(233,184,114,.08); }
+.cols3 .n { font-size: 17px; font-weight: 500; } .cols3 .s { font-size: 15px; color: #b9b5ad; } .cols3 .on .s { color: #e9b872; }
+.cols3 .btn { height: 60px; border-radius: 20px; justify-content: center; }
+.why-tag { position: absolute; z-index: 5; padding: 8px 12px; border-radius: 10px; font-size: 13px; line-height: 1.35; max-width: 250px;
+  background: rgba(10,12,16,.9); border: 1px solid rgba(233,184,114,.6); color: #f1eee8; }
+.why-tag b { color: #e9b872; }
+/* the phone, in the light shade it wears at 1 PM */
+.phone { position: relative; width: 390px; height: 844px; overflow: hidden; font-family: "Instrument Sans", -apple-system, system-ui, sans-serif; color: #1e1b24; }
+.phone > img.bg { position: absolute; inset: 0; width: 390px; height: 844px; }
+.phone .big { left: 37px; top: 382px; font-weight: 400; font-size: 44px; line-height: 44px; letter-spacing: -1.54px; }
+.phone .rig { left: 56px; top: 467px; width: 278px; height: 290px; }
+.phone .btn { background: rgba(30,27,36,.05); border-color: rgba(30,27,36,.1); color: #1e1b24; border-radius: 22px; }
+.phone .btn.off { color: rgba(30,27,36,.4); background: rgba(30,27,36,.02); }
+.phone .btn.go { background: #e9b872; border-color: #e9b872; color: #2a1c07; }
+.phone .btn.armed { background: rgba(233,184,114,.25); border-color: #b8863e; color: #8a5a14; }
+.phone .btn small { color: #57546a; }
+.phone .stage { height: 150px; }
+.phone .mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.phone .mini > div { border-radius: 16px; background: rgba(30,27,36,.04); border: 1px solid rgba(30,27,36,.1); padding: 8px 8px 10px; text-align: center; }
+.phone .mini > div.on { background: rgba(233,184,114,.22); border-color: #b8863e; }
+.phone .mini .n { font-size: 13.5px; font-weight: 500; margin-top: 4px; } .phone .mini .s { font-size: 12.5px; color: #57546a; } .phone .mini .on .s { color: #8a5a14; }
+.phone .dock { position: absolute; left: 0; bottom: 0; width: 390px; height: 84px; object-fit: cover; object-position: bottom; }

@@ -1,0 +1,171 @@
+{
+  "name": "A garage door on the panel",
+  "areas": [
+    "Garage doors"
+  ],
+  "pages": [
+    {
+      "id": "door",
+      "name": "A garage door: its tile and its pane"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "page": "door",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: a garage door is a blind called Door"
+    },
+    {
+      "file": "TodayPane.dc.html",
+      "page": "door",
+      "x": 1560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: the pane it opens"
+    },
+    {
+      "file": "PictureA.dc.html",
+      "page": "door",
+      "x": 0,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "A: the door is the picture, in the room"
+    },
+    {
+      "file": "PicturePaneA.dc.html",
+      "page": "door",
+      "x": 1560,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "A: the door is the picture, opened"
+    },
+    {
+      "file": "PicturePhoneA.dc.html",
+      "page": "door",
+      "x": 3120,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A: the door is the picture, on a phone"
+    },
+    {
+      "file": "ButtonsB.dc.html",
+      "page": "door",
+      "x": 0,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "B: three plain buttons, the right words, in the room"
+    },
+    {
+      "file": "ButtonsPaneB.dc.html",
+      "page": "door",
+      "x": 1560,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "B: three plain buttons, the right words, opened"
+    },
+    {
+      "file": "ButtonsPhoneB.dc.html",
+      "page": "door",
+      "x": 3120,
+      "y": 2200,
+      "w": 390,
+      "h": 844,
+      "title": "B: three plain buttons, the right words, on a phone"
+    },
+    {
+      "file": "OneCardC.dc.html",
+      "page": "door",
+      "x": 0,
+      "y": 3300,
+      "w": 1440,
+      "h": 900,
+      "title": "C: the garage is one card, in the room"
+    },
+    {
+      "file": "OneCardPaneC.dc.html",
+      "page": "door",
+      "x": 1560,
+      "y": 3300,
+      "w": 1440,
+      "h": 900,
+      "title": "C: the garage is one card, opened"
+    },
+    {
+      "file": "OneCardPhoneC.dc.html",
+      "page": "door",
+      "x": 3120,
+      "y": 3300,
+      "w": 390,
+      "h": 844,
+      "title": "C: the garage is one card, on a phone"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "door",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS EXISTS\n\n29 November 2026: the house is getting a board of its own on each garage door opener (garage/ in the hardware repository, and garage/ on this branch), so the panel is about to have real garage doors on it: three on the garage, two roller doors on the shop.\n\nToday the panel knows a garage door only as something that opens and closes, so it draws a window blind, calls it Door, offers \"Right up\" and \"Right down\", and opens it on one tap. A lock asks twice before it lets anyone in; a garage door is a bigger way into the house than a lock."
+    },
+    {
+      "id": "same",
+      "page": "door",
+      "x": -620,
+      "y": 1100,
+      "w": 500,
+      "text": "IN EVERY DIRECTION\n\nIt is a garage door, with a door's words: Open, Close, Stop. It is named for which door it is.\n\nOpening asks twice, exactly as unlocking does: the control says \"Tap again to open\" for three seconds. Closing is one tap, always.\n\nA door closed from the panel warns first. It beeps and flashes in the garage for five seconds, the tile counts down, and the tile that was touched stays put and is the way to stop it.\n\nIf something is in the way the door goes back up and the tile says so: \"Something is in the way\". There is no way to close it anyway.\n\nAn open door says for how long. A door the hub cannot reach says so before anyone taps, as every tile does.\n\nThe light and locking out the remotes appear only on doors that can do them. The shop's roller doors cannot, and theirs have neither.\n\nNot drawn here, and owed boards of their own before they are built: a door left open as a line on Home, closing every door as part of leaving, and setting a door up."
+    },
+    {
+      "id": "a",
+      "page": "door",
+      "x": 3630,
+      "y": 1100,
+      "w": 520,
+      "text": "A: THE DOOR IS THE PICTURE\n\nThe tile draws the door as it stands and the pane draws it large, the way a blind's pane is the blind and a thermostat's is its ring. Under it is one button whose word is the next thing to do.\n\nFOR: the state is seen before it is read, from across a room. One button cannot be the wrong one. It is how the panel already treats the things it knows well.\n\nAGAINST: new artwork to draw and keep (art.ts and its generated sheet), and a picture that moves needs the door to say where it is, which the shop's roller doors do only at the two ends."
+    },
+    {
+      "id": "b",
+      "page": "door",
+      "x": 3630,
+      "y": 2200,
+      "w": 520,
+      "text": "B: THREE PLAIN BUTTONS, THE RIGHT WORDS\n\nToday's pane, with a door's words and the rules above. No picture: the tile carries the garage mark large and faint, as plugs and sensors do.\n\nFOR: the smallest change, and nothing pretends to know more than a door reports.\n\nAGAINST: three doors are three identical gray tiles told apart by one word each, and the pane shows buttons that cannot be pressed."
+    },
+    {
+      "id": "c",
+      "page": "door",
+      "x": 3630,
+      "y": 3300,
+      "w": 520,
+      "text": "C: THE GARAGE IS ONE CARD\n\nThe doors of one building share a card, side by side as they are on the house, each still its own tap. The pane shows all of them and adds Close every door.\n\nFOR: \"is the garage shut?\" is the question people actually ask, and this answers it in one look. The roofline already makes several controllers one tile.\n\nAGAINST: it is a new kind of card where the panel is otherwise one thing, one tile; it takes a row of the room; and on a phone three doors across are small."
+    },
+    {
+      "id": "recommended",
+      "page": "door",
+      "x": -620,
+      "y": 2200,
+      "w": 500,
+      "text": "RECOMMENDED\n\nA, the door is the picture, with one thing from C: Close every door, as a line on the room when more than one is open, not as a new card.\n\nA is how the panel treats what it knows well, the picture is read from across a room, and one button whose word is the next thing cannot be mis-tapped. What it costs is a new drawing in art.ts and its sheet.\n\nC's card is the better answer for a house with three doors and a worse one for a house with one, and most houses have one or two."
+    },
+    {
+      "id": "pick",
+      "page": "door",
+      "x": -620,
+      "y": 2800,
+      "w": 500,
+      "text": "PICK ONE\n\nA, B, C, a mix, or something else that you describe."
+    }
+  ]
+}
