@@ -6,7 +6,11 @@
   "pages": [
     {
       "id": "door",
-      "name": "A garage door: its tile and its pane"
+      "name": "A garage door: the door is the picture"
+    },
+    {
+      "id": "door-rejected",
+      "name": "A garage door: the door is the picture: not chosen"
     }
   ],
   "artboards": [
@@ -35,7 +39,7 @@
       "y": 1100,
       "w": 1440,
       "h": 900,
-      "title": "A: the door is the picture, in the room"
+      "title": "A: the door is the picture, in the room, with Close every door: chosen 29 November"
     },
     {
       "file": "PicturePaneA.dc.html",
@@ -57,54 +61,54 @@
     },
     {
       "file": "ButtonsB.dc.html",
-      "page": "door",
+      "page": "door-rejected",
       "x": 0,
-      "y": 2200,
+      "y": 0,
       "w": 1440,
       "h": 900,
       "title": "B: three plain buttons, the right words, in the room"
     },
     {
       "file": "ButtonsPaneB.dc.html",
-      "page": "door",
+      "page": "door-rejected",
       "x": 1560,
-      "y": 2200,
+      "y": 0,
       "w": 1440,
       "h": 900,
       "title": "B: three plain buttons, the right words, opened"
     },
     {
       "file": "ButtonsPhoneB.dc.html",
-      "page": "door",
+      "page": "door-rejected",
       "x": 3120,
-      "y": 2200,
+      "y": 0,
       "w": 390,
       "h": 844,
       "title": "B: three plain buttons, the right words, on a phone"
     },
     {
       "file": "OneCardC.dc.html",
-      "page": "door",
+      "page": "door-rejected",
       "x": 0,
-      "y": 3300,
+      "y": 1100,
       "w": 1440,
       "h": 900,
       "title": "C: the garage is one card, in the room"
     },
     {
       "file": "OneCardPaneC.dc.html",
-      "page": "door",
+      "page": "door-rejected",
       "x": 1560,
-      "y": 3300,
+      "y": 1100,
       "w": 1440,
       "h": 900,
       "title": "C: the garage is one card, opened"
     },
     {
       "file": "OneCardPhoneC.dc.html",
-      "page": "door",
+      "page": "door-rejected",
       "x": 3120,
-      "y": 3300,
+      "y": 1100,
       "w": 390,
       "h": 844,
       "title": "C: the garage is one card, on a phone"
@@ -137,35 +141,47 @@
     },
     {
       "id": "b",
-      "page": "door",
+      "page": "door-rejected",
       "x": 3630,
-      "y": 2200,
+      "y": 0,
       "w": 520,
       "text": "B: THREE PLAIN BUTTONS, THE RIGHT WORDS\n\nToday's pane, with a door's words and the rules above. No picture: the tile carries the garage mark large and faint, as plugs and sensors do.\n\nFOR: the smallest change, and nothing pretends to know more than a door reports.\n\nAGAINST: three doors are three identical gray tiles told apart by one word each, and the pane shows buttons that cannot be pressed."
     },
     {
       "id": "c",
-      "page": "door",
+      "page": "door-rejected",
       "x": 3630,
-      "y": 3300,
+      "y": 1100,
       "w": 520,
       "text": "C: THE GARAGE IS ONE CARD\n\nThe doors of one building share a card, side by side as they are on the house, each still its own tap. The pane shows all of them and adds Close every door.\n\nFOR: \"is the garage shut?\" is the question people actually ask, and this answers it in one look. The roofline already makes several controllers one tile.\n\nAGAINST: it is a new kind of card where the panel is otherwise one thing, one tile; it takes a row of the room; and on a phone three doors across are small."
     },
     {
-      "id": "recommended",
+      "id": "decided",
       "page": "door",
       "x": -620,
       "y": 2200,
       "w": 500,
-      "text": "RECOMMENDED\n\nA, the door is the picture, with one thing from C: Close every door, as a line on the room when more than one is open, not as a new card.\n\nA is how the panel treats what it knows well, the picture is read from across a room, and one button whose word is the next thing cannot be mis-tapped. What it costs is a new drawing in art.ts and its sheet.\n\nC's card is the better answer for a house with three doors and a worse one for a house with one, and most houses have one or two."
+      "text": "DECIDED 29 NOVEMBER 2026\n\nA, the door is the picture, with C's Close every door: as a line on the room when more than one door is open, not as a card of its own.\n\nThe room board was redrawn that day with the line on it and the doors where the room's own ranking puts them (open ones first), which is not the row of three it was first drawn as.\n\nB and C are on the Not chosen page with their cases intact."
     },
     {
-      "id": "pick",
+      "id": "built",
       "page": "door",
       "x": -620,
       "y": 2800,
       "w": 500,
-      "text": "PICK ONE\n\nA, B, C, a mix, or something else that you describe."
+      "text": "BUILT 29 NOVEMBER, AND WHAT IS NOT YET\n\nBuilt: the door's own picture, mark and words; Open, Close and Stop as one button; opening on a second tap; an open door lit and saying for how long; a moving door stopped from its tile; the room calling them doors; Close every door. app/src/garage.ts, pinned by app/tests/garage.test.ts and app/e2e/garage.spec.ts.\n\nNot built, because nothing reports it until the garage door board and the brain's half of it exist: the five-second warning and its countdown (\"Closing in 4\"), \"Something is in the way\", the opener's Light, and locking out the Remotes. The pane board still shows them, and the tile says \"Closing · Tap to stop\" without a number until then.\n\nAlso not built: the pane's line under Open that says who opened it."
+    },
+    {
+      "id": "lost",
+      "page": "door-rejected",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "NOT CHOSEN\n\nB (three plain buttons, the right words) and C (the garage is one card) lost to A on 29 November 2026. C's Close every door was kept, as a line on the room."
     }
-  ]
+  ],
+  "decided": {
+    "on": "2026-11-29",
+    "chose": "A, with C's Close every door"
+  }
 }

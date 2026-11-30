@@ -66,3 +66,8 @@ body { font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; -
 .phone .mini > div.on { background: rgba(233,184,114,.22); border-color: #b8863e; }
 .phone .mini .n { font-size: 13.5px; font-weight: 500; margin-top: 4px; } .phone .mini .s { font-size: 12.5px; color: #57546a; } .phone .mini .on .s { color: #8a5a14; }
 .phone .dock { position: absolute; left: 0; bottom: 0; width: 390px; height: 84px; object-fit: cover; object-position: bottom; }
+/* the room's own line, as the head already draws one (.why-line) */
+.chip { position: absolute; display: inline-flex; align-items: center; gap: 8px; height: 37px; padding: 0 14px 0 12px; border-radius: 999px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); color: #b9b5ad; font-size: 13.5px; }
+.chip .g svg { width: 15px; height: 15px; color: #e9b872; display: block; }
+.chip u { margin-left: 4px; color: #f1eee8; text-underline-offset: 3px; }
