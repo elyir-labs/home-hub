@@ -304,6 +304,13 @@ Do not reopen these, and do not propose around them.
   hub nor a puck ever hands one to the other (`Bridges.kind()`, `fwupdate.cpp`). A house's own names, keys
   and network scans never come into this tree either: the secret scan in CI and `tools/hooks/pre-commit`
   are there for that.
+  **Bluetooth Mesh as the standard defines it is public; what is Brilliant's stays private** (30 November 2026).
+  Devices we make will join the same mesh, so the standard's own parts live here in `puck/lib/mesh/`: key
+  derivation, the network and transport layers, the provisioner's handshake, each checked against the
+  standard's sample data. The private module builds on that library. Brilliant's vendor model, its fields,
+  how its switches are found and set up, and every note about them stay in `home-hub-brilliant`. The rule
+  above is unchanged: nothing here includes, imports or names a file there. Moved so far: the crypto and the
+  provisioner. Still to carve out of the private `mesh.cpp`: the proxy link and message handling.
 - **There are two hubs, one image, and the house always comes first** (20 October, `docs/host-tiers.md`). **Hub**
   (CM5 or Pi 5) runs the house, the voice and music to the speakers. **Hub Plus** is an off-the-shelf N100/N150 mini
   PC, 16 GB and 512 GB, flashed with our image, with no ODM. It adds films, camera recording and the assistant. A box is
