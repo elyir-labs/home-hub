@@ -13,6 +13,11 @@
 # registry and the releases server are a directory and a `file://` URL; the only Docker in here is a
 # shell script on PATH that prints what the daemon would have said.
 #
+# The scripts under test are written for the hub's Linux, and stay that way. A Mac's own bash (3.2) cannot
+# parse some of them and its sed takes `-i` differently, which once showed as 18 failures that meant
+# nothing about the hub. So on a Mac the tests run them with Homebrew's bash and GNU sed, or stop and say
+# what to install: brew install bash gnu-sed
+#
 #   driver-layer/host/tests.sh            all of it
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -2217,6 +2222,14 @@ zigbee_kept() {
 for need in git openssl curl python3; do
   command -v "$need" >/dev/null 2>&1 || { echo "these tests need $need"; exit 2; }
 done
+if [ "$(uname)" = Darwin ]; then
+  brew="$(brew --prefix 2>/dev/null || true)"
+  hub_bash="$brew/opt/bash/bin"; hub_sed="$brew/opt/gnu-sed/libexec/gnubin"
+  if [ -z "$brew" ] || [ ! -x "$hub_bash/bash" ] || [ ! -x "$hub_sed/sed" ]; then
+    echo "on a Mac these tests need the hub's bash and sed: brew install bash gnu-sed"; exit 2
+  fi
+  PATH="$hub_bash:$hub_sed:$PATH"
+fi
 signatures; holds; undo; radios; hearing; tiers; watchdog; owing; away; finding; becoming; changing; usb_first; following; developing; reporting; catching_up; keeping; speaking; remote; sizing; guessing; awake; setting_up; offering; moving_in; asking_first; starting_next; moving; trying; stick_root; growing; describing; starting_over; shutting; zigbee_kept
 printf '\n%s passed, %s failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
