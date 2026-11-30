@@ -20,7 +20,7 @@ import asyncio, json, logging, os, time
 log = logging.getLogger("hub.wallswitch")
 
 BUSY_TRIES, BUSY_WAIT = 12, 5
-CONFIG_WAIT = 260         # a `setup` waits for the bridge's link, then seven acknowledged exchanges and ten reads, each retried
+CONFIG_WAIT = 300         # a `setup` waits for the bridge's link, then nine acknowledged exchanges and ten reads, each retried
 # A bridge that has just let a switch in has dropped its link to do it, and answers "link" when the link
 # is not back in time. That says nothing about the switch, so the house asks again before telling anybody.
 LINK_TRIES, LINK_WAIT = 3, 10
@@ -151,7 +151,10 @@ class WallSwitches:
             log.warning("wallswitch: %s joined and was not finished (%s): %s", addr, r.get("step") or "no answer", r.get("why"))
             return {"state": "failed", "switch": addr, "retry": True,
                     "text": r.get("why") or "The switch didn't finish setting up."}
-        self.remember(addr, finished=time.time())
+        # 1 is passing messages on for the other switches, 0 is not, 2 is a switch that can't, -1 is no answer.
+        relays = {k: r[k] for k in ("relay", "relay_was") if k in r}
+        log.info("wallswitch: %s finished %s", addr, relays or "")
+        self.remember(addr, finished=time.time(), **relays)
         dev = await self.appears(addr)
         return {"state": "done", "switch": addr, "device_id": dev.id if dev else None,
                 "name": dev.name if dev else None, "setup": True}

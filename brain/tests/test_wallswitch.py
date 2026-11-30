@@ -99,6 +99,13 @@ class JoiningIsNotTheEnd(Setting):
         self.assertEqual(out["device_id"], "light.switch_0020")
         self.assertEqual(self.hub.ha.published[-1], ("mesh/bridge/c8ebba/config", f"setup 0020 {'cd' * 16}"))
 
+    def test_whether_a_switch_passes_messages_on_is_kept_with_it(self):
+        self.joins(); self.a_light()
+        self.hub.ha.answers["setup"] = ("configured", {"op": "setup", "addr": "0020", "ok": True, "relay": 1, "relay_was": 0})
+        out = run(self.ws.let_in("aa" * 16))
+        self.assertEqual(out["state"], "done")
+        self.assertEqual((self.ws.get("0020")["relay"], self.ws.get("0020")["relay_was"]), (1, 0))
+
     def test_its_own_key_is_kept_and_never_handed_to_the_screen(self):
         self.joins()
         out = run(self.ws.let_in("aa" * 16))          # the bridge never answers the setup
