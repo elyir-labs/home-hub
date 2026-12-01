@@ -17800,3 +17800,46 @@ html[data-wall] [data-moving] *::after {
   padding: 0;
   cursor: pointer;
 }
+
+/* A switch on the wall, tapped (prove/Tap.vue; design/other-switch/). The plate is drawn the color a
+   plate is, on either theme, so it reads as the object and not as part of the page. */
+.tap-stage {
+  display: grid;
+  place-items: center;
+  height: 120px;
+  margin-bottom: 14px;
+  border-radius: var(--r-lg);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--edge);
+}
+.tap-plate {
+  fill: #e9e6df;
+  stroke: rgba(0, 0, 0, 0.25);
+}
+.tap-paddle {
+  fill: #dedad1;
+  stroke: rgba(0, 0, 0, 0.28);
+}
+.tap-seam {
+  stroke: rgba(0, 0, 0, 0.18);
+}
+.tap-ring {
+  stroke: rgba(var(--lamp-rgb), 0.9);
+  stroke-width: 2;
+}
+.tap-ring.far {
+  stroke: rgba(var(--lamp-rgb), 0.4);
+  stroke-width: 1.2;
+}
+.tap-said {
+  margin-bottom: 10px;
+}
+.tap-waiting {
+  margin-top: 16px;
+}
+/* A thing being removed that has to hear it (told.ts): the pane's and the list's waiting line. */
+.told-wait {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}

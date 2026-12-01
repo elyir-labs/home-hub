@@ -3,7 +3,8 @@
 import { describe, expect, it, beforeEach } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import type { Device } from '../src/api'
-import { SHOUTS_FOR, SLOW_LINE, SWITCH_AT, SWITCH_STAGES, asThing, caughtFrom, doors, kindOf, stagesOf, stripSheetOpen, stripWaiting, waitingBand } from '../src/adding'
+import { SHOUTS_FOR, SLOW_LINE, SWITCH_AT, SWITCH_STAGES, asThing, caughtFrom, doors, kindOf, stagesOf, stripSheetOpen, stripWaiting, waitingBand, tapTurns, FIRST_TRY, TAP, TAP_SAID } from '../src/adding'
+import { TOLD } from '../src/told'
 import { store } from '../src/store'
 
 /* The vocabulary of adding, pinned. Five screens used to say the same thing five ways -- six words
@@ -18,9 +19,15 @@ describe('the doors of beat one', () => {
     expect(doors().map(d => d.title)).toEqual(['Something with its own app', 'Another screen, or a bridge'])
   })
 
-  it('opens the wall door only when a bridge can reach the walls', () => {
+  it('opens the wall door when the house can reach a switch at all: a bridge, or a radio of the hub’s own', () => {
     store.bridge = { state: 'none', bridges: 1 } as any
     expect(doors().map(d => d.id)).toContain('wall')
+    store.bridge = null
+    expect(doors().map(d => d.id)).not.toContain('wall')
+    store.status = { drivers: [{ id: 'zwave', state: 'ready' }] } as any
+    expect(doors()[0]).toMatchObject({ id: 'wall', title: 'A switch on the wall', proof: 'tap' })
+    store.status = { drivers: [{ id: 'matter', state: 'ready' }] } as any      // a code is not a tap
+    expect(doors().map(d => d.id)).not.toContain('wall')
   })
 
   it('opens the loose-things door for any radio, and never names one', () => {
@@ -412,5 +419,39 @@ describe('waiting while a switch is added', () => {
     const s = stagesOf(SWITCH_STAGES, 2, { stopped: 'The switch stopped answering.' })
     expect(s.map(x => x.state)).toEqual(['done', 'done', 'stopped', 'waiting'])
     expect(s[2].sub).toBe('The switch stopped answering.')
+  })
+})
+
+
+/* design/other-switch/, A on both pages. The boards are the spec: OneDoorA.dc.html for the first screen,
+   ClearsA.dc.html for the two after it. */
+describe('a switch on the wall, tapped', () => {
+  const board = (f: string) => readFileSync(`../design/other-switch/${f}`, 'utf8').replace(/&rsquo;/g, '’').replace(/&hellip;/g, '…')
+
+  it('listens on each radio in turn, and frees a switch only where a radio has something to free', () => {
+    expect(tapTurns(['zwave'])).toEqual([{ radio: 'zwave' }, { free: true }])
+    expect(tapTurns(['zigbee', 'zwave'])).toEqual([{ radio: 'zwave' }, { radio: 'zigbee' }, { free: true }])
+    expect(tapTurns(['zigbee'])).toEqual([{ radio: 'zigbee' }])
+    expect(tapTurns([])).toEqual([])        // a bridge alone: nothing to tap for, the blinking piece takes it
+  })
+
+  it('gives the first try half a minute', () => { expect(FIRST_TRY).toBe(30_000) })
+
+  it('says what the boards say, word for word', () => {
+    const one = board('OneDoorA.dc.html'), two = board('ClearsA.dc.html')
+    for (const w of [TAP.first.head, TAP.first.desc, TAP.first.note, TAP_SAID, 'One switch is waiting', 'It blinks, so you can see which one']) expect(one).toContain(w)
+    for (const w of [TAP.again.head, TAP.again.desc, TAP.freed.head, TAP.freed.desc]) expect(two).toContain(w)
+    const piece = readFileSync('src/prove/Tap.vue', 'utf8')
+    for (const w of ['One switch is waiting', 'It blinks, so you can see which one']) expect(piece).toContain(w)
+  })
+
+  it('never names a radio or the radio’s own words for any of it', () => {
+    const said = JSON.stringify(TAP) + JSON.stringify(TOLD)
+    for (const w of ['Z-Wave', 'Zigbee', 'exclu', 'inclu', 'pair', 'reset', 'node', 'network']) expect(said.toLowerCase()).not.toContain(w.toLowerCase())
+  })
+
+  it('removing one asks for the same taps, in the last board’s words', () => {
+    const last = board('Leaving.dc.html')
+    for (const w of [TOLD.ask, TOLD.why, TOLD.waiting, TOLD.gone, TOLD.goneWhy, TOLD.left, TOLD.untold]) expect(last).toContain(w)
   })
 })

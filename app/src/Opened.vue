@@ -40,7 +40,8 @@ import { failed } from './code'
  * See design/device for the boards all of that was drawn on.
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { forgetDevice, getDeviceEvents, getDeviceKinds, moveDevice, renameDevice, setDeviceHome, setDeviceKind, setDeviceLead, setDeviceShared, type Event, type Kinds } from './api'
+import { forgetDevice, getDeviceEvents, getDeviceKinds, moveDevice, renameDevice, setDeviceHome, setDeviceKind, setDeviceLead, setDeviceShared, type Device, type Event, type Kinds } from './api'
+import { TOLD, waitForTaps } from './told'
 import { partnerOf, partsOf, renameParts, renamesUnit } from './units'
 import { isMachine } from './machines'
 import MachinePane from './panes/MachinePane.vue'
@@ -333,18 +334,33 @@ async function showOnHome(v: OnHome) {
  * acted on -- "What this house has" groups the thing under exactly that account.
  */
 const ending = ref(false), ended = ref(''), keptBy = ref(''), refused = ref('')
-watch(() => dev.value?.id, () => { ending.value = false; ended.value = ''; keptBy.value = ''; refused.value = ''; homing.value = false; homeFull.value = [] })
-async function takeItOut() {
+/* One that has to hear it is leaving (told.ts): the row waits for three taps on the thing, and says
+   afterwards whether it was told. `unheard` is the taps not arriving, which leaves it in the house. */
+const telling = ref(false), endedHow = ref<'' | 'told' | 'untold'>(''), unheard = ref('')
+let stopWaiting = () => {}
+onUnmounted(() => stopWaiting())
+watch(() => dev.value?.id, () => { stopWaiting(); telling.value = false; endedHow.value = ''; unheard.value = ''; ending.value = false; ended.value = ''; keptBy.value = ''; refused.value = ''; homing.value = false; homeFull.value = [] })
+function itHasGone(d: Device, how: '' | 'told' | 'untold', by = '') {
+  const full = nameInFull(d)
+  ended.value = full.charAt(0).toUpperCase() + full.slice(1)
+  keptBy.value = by; endedHow.value = how
+  editing.value = false; ending.value = false; telling.value = false
+  load()
+}
+async function takeItOut(gone = false) {
   const d = dev.value; if (!d || saving.value) return
   saving.value = true
   try {
-    const r = await forgetDevice(d.id)
-    const full = nameInFull(d)
-    ended.value = full.charAt(0).toUpperCase() + full.slice(1)
-    keptBy.value = r.kept_by ?? ''
-    editing.value = false; ending.value = false
-    load()
-  } catch (e: any) { refused.value = e.message; ending.value = false }
+    if (gone) stopWaiting()
+    const r = await forgetDevice(d.id, gone)
+    if (r.tell) {
+      telling.value = true; ending.value = false; unheard.value = ''
+      stopWaiting = waitForTaps({ left: () => itHasGone(d, 'told'), stopped: why => { telling.value = false; unheard.value = why } })
+    } else itHasGone(d, r.untold ? 'untold' : '', r.kept_by ?? '')
+  } catch (e: any) {
+    if (gone || telling.value) { telling.value = false; unheard.value = e.message } else refused.value = e.message
+    ending.value = false
+  }
   saving.value = false
 }
 function toTheDoor() { close(); store.sheet = 'things' }
@@ -501,11 +517,21 @@ onUnmounted(() => {
               </div>
             </div>
             <!-- the end of it, last of the quiet rows and only while the pane is being edited -->
-            <div class="opened-kind opened-end" v-if="editing && !ended">
+            <div class="opened-kind opened-end" v-if="telling">
+              <span class="opened-kind-say still">{{ TOLD.ask }}</span>
+              <p class="opened-kind-why">{{ TOLD.why }}</p>
+              <p class="opened-kind-why told-wait"><span class="pulse-dot"></span>{{ TOLD.waiting }}</p>
+              <div class="opened-kind-pick">
+                <div class="opened-kind-row"><button class="opened-kind-one" :class="{ busy: saving }" @click="takeItOut(true)">{{ TOLD.gone }}</button></div>
+                <p class="opened-kind-why">{{ TOLD.goneWhy }}</p>
+              </div>
+            </div>
+            <div class="opened-kind opened-end" v-else-if="editing && !ended">
               <button class="opened-kind-say end" :aria-expanded="ending" @click="ending = !ending">Remove it from the house</button>
+              <p class="opened-kind-why" v-if="unheard && !ending">{{ unheard }}</p>
               <div class="opened-kind-pick" v-if="ending">
                 <div class="opened-kind-row">
-                  <button class="opened-kind-one danger" :class="{ busy: saving }" @click="takeItOut">Remove {{ nameInFull(dev) }}</button>
+                  <button class="opened-kind-one danger" :class="{ busy: saving }" @click="takeItOut()">Remove {{ nameInFull(dev) }}</button>
                   <button class="opened-kind-one" @click="ending = false">Keep it</button>
                 </div>
                 <p class="opened-kind-why">It is removed from the house and, where the account allows it, from the app or account it came from, with its routines. If you plug it in again one day, it is added as something new.</p>
@@ -514,7 +540,8 @@ onUnmounted(() => {
             <!-- taken out, and still here: the pane says what happened and the person closes it -->
             <div class="opened-kind opened-end" v-if="ended">
               <span class="opened-kind-say still">{{ ended }} is removed</span>
-              <p class="opened-kind-why" v-if="keptBy">It has left the house. It is still on {{ keptBy }}, which would not let it go on its own; removing it in that app forgets it there too.</p>
+              <p class="opened-kind-why" v-if="endedHow">{{ endedHow === 'told' ? TOLD.left : TOLD.untold }}</p>
+              <p class="opened-kind-why" v-else-if="keptBy">It has left the house. It is still on {{ keptBy }}, which would not let it go on its own; removing it in that app forgets it there too.</p>
               <p class="opened-kind-why" v-else>It is gone from here and from the app or account it came from. Nothing else changed.</p>
             </div>
             <!-- ...or it would not go alone, and the brain named the account it goes with -->

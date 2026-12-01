@@ -1333,7 +1333,7 @@ async def check_device(device_id: str):
 
 
 @app.delete("/devices/{device_id}")
-async def forget_device(device_id: str):
+async def forget_device(device_id: str, gone: bool = False):
     """Forget a device: out of the driver's registry, and out of the house with it.
 
     A thing with hardware behind it goes by being taken off whatever brought it, which is what removing
@@ -1374,6 +1374,18 @@ async def forget_device(device_id: str):
                     await hub.strip.forget(mine[1][0])
                 except StripError as e:
                     raise HTTPException(409, str(e))
+            elif any(hub.provision.domains.get(e) == "zwave_js" for e in (row or {}).get("config_entries") or []):
+                # A Z-WAVE SWITCH HAS TO HEAR THAT IT IS LEAVING. The registry will not drop one, and one
+                # dropped without being told stays tied to this hub and can be added nowhere. So this
+                # answers `tell`, the panel asks for three taps, and the session in pairing.py says when
+                # it has gone. `gone` is for one that is broken or off the wall (design/other-switch/).
+                if not gone:
+                    told = await hub.pair.leave(dev.hw, name)
+                    if told["state"] != "leaving": raise HTTPException(502, f"The hub's radio is not answering, so {name} could not be told. Try again in a moment.")
+                    return {"ok": True, "tell": True}
+                try: await hub.pair.gone(dev.hw, name)
+                except ValueError as e: raise HTTPException(409, str(e))
+                return {"ok": True, "untold": True}
             else:
                 entries = list((row or {}).get("config_entries") or [])
                 if not entries: raise RuntimeError("nothing owns it")
@@ -2420,6 +2432,13 @@ async def pair_pin(body: dict):
     try: return await hub.pair.pin(str(body.get("pin") or "").strip())
     except ValueError as e: raise HTTPException(400, str(e))
     except Exception as e: raise HTTPException(502, f"The radio did not take the code: {e}")
+
+
+@app.post("/pair/free")
+async def pair_free():
+    """Listen for a switch that was set up with another hub, and tell it to let go (design/other-switch/)."""
+    hub.ready()
+    return await hub.pair.free()
 
 
 @app.delete("/pair")

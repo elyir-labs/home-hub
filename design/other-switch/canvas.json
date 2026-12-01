@@ -7,11 +7,29 @@
  "pages": [
   {
    "id": "way-in",
-   "name": "The way in for a switch from another maker"
+   "name": "The way in for a switch from another maker",
+   "decided": {
+    "on": "2026-12-01",
+    "chose": "A",
+    "board": "OneDoorA.dc.html"
+   }
   },
   {
    "id": "used",
-   "name": "A switch that was used before, and removing one"
+   "name": "A switch that was used before, and removing one",
+   "decided": {
+    "on": "2026-12-01",
+    "chose": "A",
+    "board": "ClearsA.dc.html"
+   }
+  },
+  {
+   "id": "way-in-lost",
+   "name": "The way in for a switch from another maker: not chosen"
+  },
+  {
+   "id": "used-lost",
+   "name": "A switch that was used before, and removing one: not chosen"
   }
  ],
  "artboards": [
@@ -35,21 +53,21 @@
   },
   {
    "file": "CodeB.dc.html",
-   "x": 3120,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "B — the code on the switch leads",
-   "page": "way-in"
+   "page": "way-in-lost"
   },
   {
    "file": "WordsC.dc.html",
-   "x": 4680,
+   "x": 1560,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "C — leave the rows, fix the words",
-   "page": "way-in"
+   "page": "way-in-lost"
   },
   {
    "file": "UsedToday.dc.html",
@@ -71,25 +89,25 @@
   },
   {
    "file": "AskedB.dc.html",
-   "x": 3120,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "B — a row you choose",
-   "page": "used"
+   "page": "used-lost"
   },
   {
    "file": "PlaceC.dc.html",
-   "x": 4680,
+   "x": 1560,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "C — a place of its own",
-   "page": "used"
+   "page": "used-lost"
   },
   {
    "file": "Leaving.dc.html",
-   "x": 6240,
+   "x": 3120,
    "y": 0,
    "w": 1440,
    "h": 900,
@@ -107,12 +125,12 @@
    "text": "WHY THIS EXISTS\n\n1 December 2026: which wall switch from another maker should a house buy, and what happens when one is added? The hub's side is there for Z-Wave and Zigbee. The Add page has no row that says so, and a switch that was used with another hub cannot be freed.\n\nTWO PAGES, TWO QUESTIONS. This one is the way in. The next is a switch that was set up somewhere else, and taking one out.\n\nTAKEN AS GIVEN: the four beats and their words (design/adding/), Add is not a tab, and no screen names a radio."
   },
   {
-   "id": "recommended",
+   "id": "decided",
    "page": "way-in",
    "x": -620,
    "y": -420,
    "w": 500,
-   "text": "RECOMMENDED: A\n\nOne row that says switch, in every house that can reach one. It is the only direction where the choice is about the object. B is worth having afterwards as a row on A's second screen, once reading a code is built."
+   "text": "DECIDED 1 DECEMBER 2026\n\nA. One row that says switch, in every house with a bridge or a radio of the hub's own. Built the same day: prove/Tap.vue, doors() and tapTurns() in adding.ts, pinned by app/tests/adding.test.ts and app/e2e/other-switch.spec.ts.\n\nThe row for a switch already waiting says Set up, the Add page's own word, and not Blink as first drawn. In a house with a bridge and nothing waiting, the same place says so and keeps the old hint about a switch that was set up before, and the one code button is the bridge switch's own.\n\nB can follow as a row on the second screen once reading a code is built."
   },
   {
    "id": "why-used",
@@ -123,12 +141,12 @@
    "text": "A SWITCH REMEMBERS ITS HUB\n\nA switch of this kind stays tied to the hub it was set up with until a hub tells it to let go, and any hub can. Leftovers from an old system, a second-hand one, and one removed from this house without being told are all the same case.\n\nThe three directions are about when the house offers to free one on the way in. Removing is drawn once, at the end."
   },
   {
-   "id": "recommended-used",
+   "id": "decided-used",
    "page": "used",
    "x": -620,
    "y": -420,
    "w": 500,
-   "text": "RECOMMENDED: A\n\nThe person it serves is the one who does not know the switch was used. The risk it carries, a house switch tapped while the second screen is up, is one the hub can see and undo. If that guard turns out not to hold on a real switch, B is the fallback."
+   "text": "DECIDED 1 DECEMBER 2026\n\nA, with removing one as drawn. Built the same day: the hub frees a switch only while the second screen is up, and one of the house's own that answers by mistake goes back to its room and name when it joins again (brain/hub/pairing.py, pinned by brain/tests/test_pairing.py).\n\nNOT YET RUN ON A REAL SWITCH. Two things rest on how the radio answers and want proving on the wall: that it reports a switch from another hub letting go, and that it never stops listening on its own before the minute is up.\n\nWith two radios in the hub the first try is half a minute on each, so the second screen comes after a minute."
   },
   {
    "id": "today",
@@ -148,19 +166,19 @@
   },
   {
    "id": "codeb",
-   "x": 3120,
+   "x": 0,
    "y": 960,
    "w": 680,
    "text": "B — THE CODE ON THE SWITCH LEADS\n\nFOR: no rhythm to get right, the house knows which switch and what it is before it joins, and a box of them can be read at the table. Joining at long reach is only possible this way.\n\nAGAINST: older switches have no code, so all of A sits behind \"No code on it\" anyway. Reading a code needs a phone's camera on a secure page, and the hub has to hold switches it is expecting; both are new. On a fitted switch the code is behind the plate.\n\nThis can follow A later as a row on A's second screen, without undoing it.",
-   "page": "way-in"
+   "page": "way-in-lost"
   },
   {
    "id": "wordsc",
-   "x": 4680,
+   "x": 1560,
    "y": 960,
    "w": 680,
    "text": "C — LEAVE THE ROWS, FIX THE WORDS\n\nFOR: two sentences change and nothing is built.\n\nAGAINST: a house with a bridge keeps two rows that say switch, and the right one depends on something nobody can see. adding.ts says in its first comment that the doors are things and not wires; this is the wire coming back as a list of four nouns.",
-   "page": "way-in"
+   "page": "way-in-lost"
   },
   {
    "id": "usedtoday",
@@ -180,23 +198,23 @@
   },
   {
    "id": "askedb",
-   "x": 3120,
+   "x": 0,
    "y": 960,
    "w": 680,
    "text": "B — A ROW YOU CHOOSE\n\nFOR: the hub frees a switch only when asked, so nothing already in the house can be taken out by accident. Fast for somebody who knows what they are holding.\n\nAGAINST: you have to know. A second-hand switch looks like a new one, and the row only means something after the first try has failed.",
-   "page": "used"
+   "page": "used-lost"
   },
   {
    "id": "placec",
-   "x": 4680,
+   "x": 1560,
    "y": 960,
    "w": 680,
    "text": "C — A PLACE OF ITS OWN\n\nFOR: the only direction that also frees a switch being given away after its hub is gone. Add keeps one question.\n\nAGAINST: two trips, away from the switch and back. The row would never be found without the failure screen sending people to it.\n\nIts row could be added to A or B later for the giving-away case alone.",
-   "page": "used"
+   "page": "used-lost"
   },
   {
    "id": "leaving",
-   "x": 6240,
+   "x": 3120,
    "y": 960,
    "w": 680,
    "text": "WHATEVER IS CHOSEN — REMOVING ONE\n\nNot offered as a choice, and drawn so it can be objected to. The pane's last row and its ask are design/forget/'s, unchanged. The new screen is the one between: the switch hears it is leaving, or somebody says it cannot.\n\nThe same applies to Remove on What this house has.",

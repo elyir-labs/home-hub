@@ -20,6 +20,7 @@ test('a switch that joins is set up on its light, then named after its room', as
   await page.goto('/?sheet=add')
 
   await page.getByRole('button', { name: /A switch on the wall/ }).click()
+  await page.locator('.tap-waiting').getByRole('button', { name: 'Set up' }).click()     // the one a bridge already hears, among every way in (design/other-switch/)
   await page.getByRole('button', { name: 'That’s the one' }).click()
 
   await expect(page.getByText('Did a light come on?')).toBeVisible()
@@ -79,6 +80,7 @@ test('a switch that joined and was not finished is finished by Try again, not lo
   })
   await page.goto('/?sheet=add')
   await page.getByRole('button', { name: /A switch on the wall/ }).click()
+  await page.locator('.tap-waiting').getByRole('button', { name: 'Set up' }).click()     // the one a bridge already hears, among every way in (design/other-switch/)
   await page.getByRole('button', { name: 'That’s the one' }).click()
 
   // design/adding-wait/, B: it joined, so the heading says so, and the list shows the part it stopped at
@@ -105,6 +107,7 @@ test('while a switch is added the screen ticks off each part as the house gets t
   await page.route('**/bridge/switches', async route => { await new Promise<void>(go => { joined = go }); await route.fallback() })
   await page.goto('/?sheet=add')
   await page.getByRole('button', { name: /A switch on the wall/ }).click()
+  await page.locator('.tap-waiting').getByRole('button', { name: 'Set up' }).click()     // the one a bridge already hears, among every way in (design/other-switch/)
   await page.getByRole('button', { name: 'That’s the one' }).click()
 
   await expect(page.getByText('Adding it…')).toBeVisible()
@@ -124,6 +127,7 @@ test('a bulb that stays bright and then goes off is on and off only, and nobody 
   await page.route('**/bridge', route => route.fulfill({ json: { state: 'none', bridges: 1, waiting: 1 } }))
   await page.goto('/?sheet=add')
   await page.getByRole('button', { name: /A switch on the wall/ }).click()
+  await page.locator('.tap-waiting').getByRole('button', { name: 'Set up' }).click()     // the one a bridge already hears, among every way in (design/other-switch/)
   await page.getByRole('button', { name: 'That’s the one' }).click()
   await page.getByRole('button', { name: /Yes, a light came on/ }).click()
 
@@ -137,6 +141,7 @@ test('a light that can dim can still be on and off only, chosen from the light i
   await page.route('**/bridge', route => route.fulfill({ json: { state: 'none', bridges: 1, waiting: 1 } }))
   await page.goto('/?sheet=add')
   await page.getByRole('button', { name: /A switch on the wall/ }).click()
+  await page.locator('.tap-waiting').getByRole('button', { name: 'Set up' }).click()     // the one a bridge already hears, among every way in (design/other-switch/)
   await page.getByRole('button', { name: 'That’s the one' }).click()
   await page.getByRole('button', { name: /Yes, a light came on/ }).click()
   await page.getByRole('button', { name: /It got dimmer, smoothly/ }).click()
@@ -193,6 +198,7 @@ async function startAt(page: import('@playwright/test').Page, light: boolean) {
   await page.route('**/bridge/switches/*/listen', route => setTimeout(() => route.fulfill({ json: { heard: null } }), 300))
   await page.goto('/?sheet=add')
   await page.getByRole('button', { name: /A switch on the wall/ }).click()
+  await page.locator('.tap-waiting').getByRole('button', { name: 'Set up' }).click()     // the one a bridge already hears, among every way in (design/other-switch/)
   await page.getByRole('button', { name: 'That’s the one' }).click()
   await page.getByRole('button', { name: light ? /Yes, a light came on/ : /No, nothing came on/ }).click()
   return calls

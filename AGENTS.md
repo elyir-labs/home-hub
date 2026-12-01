@@ -574,6 +574,16 @@ Do not reopen these, and do not propose around them.
   `brain/hub/switch_reach.py`'s, the rounds `switch_links.py`'s; pinned by `brain/tests/test_switch_reach.py` and
   `app/e2e/switch-reach.spec.ts`.
 
+- **A switch on the wall is one row whoever made it, and one that was used before is freed on the way in** (1 December
+  2026, `design/other-switch/`, A on both pages). The row is offered when the house has a bridge or a radio of the hub's
+  own, and behind it the house tries every way it has: a switch a bridge reaches is offered as already waiting, any other
+  is tapped three times. When the first try hears nothing the screen says so and the hub listens to free the switch from
+  the hub it was set up with, only while that screen is up; one of the house's own that answers by mistake goes back to
+  its room and name. Removing such a switch asks for the same taps, so it leaves free, and one that is broken goes
+  without. No screen names a radio. `app/src/prove/Tap.vue`, `tapTurns()` in `adding.ts`, `told.ts`,
+  `brain/hub/pairing.py`; pinned by `app/tests/adding.test.ts`, `app/e2e/other-switch.spec.ts` and
+  `brain/tests/test_pairing.py`. Not yet run on a real switch.
+
 ---
 
 ## 6. Prose and spelling

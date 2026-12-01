@@ -24,9 +24,10 @@
  * question comes from brain/hub/things.py, the way Needs a look draws its acts.
  * Which kinds may leave on their own is the one thing only the brain knows.
  */
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, onUnmounted } from 'vue'
 import { cap, deviceById, notify, load } from './store'
 import { forgetDevice, forgetStrip, forgetBridge, removeAccount, getThings, type Act, type Thing, type ThingGroup } from './api'
+import { TOLD, waitForTaps } from './told'
 import Icon from './Icon.vue'
 
 const groups = ref<ThingGroup[]>([])
@@ -41,6 +42,16 @@ const busy = ref('')
    panel what you touched stays put and IS the undo (AGENTS.md), and here it cannot be, so the row
    stays to say what happened and offers nothing. It goes when the page is opened again. */
 const gone = ref<Record<string, string>>({})
+/* One that has to hear it is leaving (told.ts): its row waits for three taps on the thing itself. */
+const telling = ref<Act | null>(null), unheard = ref<Record<string, string>>({})
+let stopWaiting = () => {}
+onUnmounted(() => stopWaiting())
+async function landed(a: Act) {
+  gone.value[key(a)] = a.do; telling.value = null; asking.value = ''
+  await refresh()
+  /* the rooms behind this panel are holding the thing that has just left */
+  load()
+}
 
 const ICON: Record<ThingGroup['kind'], string> = { account: 'lock', here: 'home', bridge: 'bolt', engine: 'sparkle' }
 /* A row wears the icon of the thing it IS, not of the group it is in. Forty rows of the same house
@@ -71,16 +82,22 @@ function arm(a: Act) { asking.value = asking.value === key(a) ? '' : key(a) }
 async function doIt(a: Act) {
   busy.value = key(a)
   try {
-    if (a.act === 'forget') await forgetDevice(a.to!)
+    if (a.act === 'forget') {
+      const untold = telling.value === a
+      if (untold) stopWaiting()
+      const r = await forgetDevice(a.to!, untold)
+      if (r.tell) {
+        telling.value = a; delete unheard.value[key(a)]
+        stopWaiting = waitForTaps({ left: () => void landed(a), stopped: why => { telling.value = null; asking.value = ''; unheard.value[key(a)] = why } })
+        busy.value = ''
+        return
+      }
+    }
     else if (a.act === 'strip') await forgetStrip(a.to!)
     else if (a.act === 'bridge') await forgetBridge(a.to!)
     else if (a.act === 'account') await removeAccount(a.to!)
-    gone.value[key(a)] = a.do
-    asking.value = ''
-    await refresh()
-    /* the rooms behind this panel are holding the thing that has just left */
-    load()
-  } catch (e: any) { notify(e.message, 'error'); asking.value = '' }
+    await landed(a)
+  } catch (e: any) { notify(e.message, 'error'); asking.value = ''; telling.value = null }
   busy.value = ''
 }
 
@@ -126,7 +143,14 @@ const took = (a: Act | null) => !!a && !!gone.value[key(a)]
             <span class="things-why" v-else>{{ t.why }}</span>
           </span>
           <!-- what goes, said before it goes, across the row rather than inside the button -->
-          <p class="things-ask" v-if="t.out && asking === key(t.out)">
+          <p class="things-ask" v-if="t.out && telling === t.out">
+            <span><b>{{ TOLD.ask }}.</b> {{ TOLD.why }} <span class="told-wait"><span class="pulse-dot"></span>{{ TOLD.waiting }}</span></span>
+            <span class="things-ask-do">
+              <button class="button small ghost" :class="{ busy: busy === key(t.out) }" @click="doIt(t.out)">{{ TOLD.gone }}</button>
+            </span>
+          </p>
+          <p class="things-ask" v-else-if="t.out && unheard[key(t.out)] && asking !== key(t.out)">{{ unheard[key(t.out)] }}</p>
+          <p class="things-ask" v-else-if="t.out && asking === key(t.out)">
             {{ t.out.ask }}
             <span class="things-ask-do">
               <button class="button small warn" :class="{ busy: busy === key(t.out) }" @click="doIt(t.out)">{{ t.out.yes }}</button>
