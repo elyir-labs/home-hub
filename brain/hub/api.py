@@ -2120,6 +2120,15 @@ async def bridge_reach_check(body: dict | None = None):
     except ValueError as e: raise HTTPException(400, str(e))
 
 
+@app.post("/bridge/reach/links")
+async def bridge_reach_links():
+    """Ask the switches which of the others each one hears (design/switch-links/, B). It writes a timed
+    setting to every switch and takes minutes; GET /bridge/reach says how far it has got under `linking`."""
+    hub.ready()
+    try: return await hub.switch_reach.links()
+    except ValueError as e: raise HTTPException(400, str(e))
+
+
 @app.post("/bridge/light")
 async def bridge_light(body: dict):
     """A bridge's own light: on or off, how bright, and whether it lifts when somebody passes.

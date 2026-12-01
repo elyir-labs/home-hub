@@ -34,8 +34,9 @@ count what they hear; whoever hears it is beside it. What comes of that arrives 
 
 and is kept with the switch. Hearing goes both ways, so a line is drawn if either end said so. From the
 lines the house works out A way to the hub, the shortest there is, and says when a switch has only one
-switch to go through. Nothing here asks for the survey yet: tried on one switch of a real house on 30
-November (it listened, called out and counted, on the software it shipped with), not yet between two.
+switch to go through. The asking is `links()` here and the rounds are switch_links.py's; the house does the
+arithmetic, so the lines are kept the same way whether they came from the bridge's topic or from a survey.
+No screen starts one yet: it is a setting written to every switch, and how a household is told is not drawn.
 
 WHAT THIS NEVER SAYS: which switch passed a message on, because switches repeat everything they hear to
 everybody and there is no route; and why a switch went silent, which is as likely a breaker as distance,
@@ -43,6 +44,7 @@ so the card gives both.
 """
 import asyncio, json, logging, time
 
+from . import switch_links
 from .health import when
 
 log = logging.getLogger("hub.switch_reach")
@@ -69,6 +71,8 @@ class SwitchReach:
         self.checking: dict | None = None     # {"left": the switches not answered for yet}
         self.checked: float | None = None
         self.trouble: str | None = None       # why the last check did not finish, until the next one
+        self.linking: dict | None = None      # {"round": 3, "of": 9} while the switches are asked who they hear
+        self.linked: dict | None = None       # what the last asking came to, for whoever started it
         self._able_at: float | None = None    # when a bridge that reports reach was first seen this run
         self._saved = 0.0
 
@@ -263,12 +267,12 @@ class SwitchReach:
                         "card": self._card(label[a], room, state, rec, lines[a], way, label.get)})
         out.sort(key=lambda s: (s["step"] is None, s["step"] or 0, (s["room"] or "~").lower(), s["name"].lower()))
         tone, say = self._say([s["state"] for s in out])
-        return {"can": self.can(), "checking": bool(self.checking), "tone": tone, "say": say,
+        return {"can": self.can(), "checking": bool(self.checking), "linking": self.linking, "tone": tone, "say": say,
                 "checked": (ago(self.now() - self.checked) or None) if self.checked else None, "switches": out}
 
     # ---- asking ----
     async def check(self, addr: str | None = None) -> dict:
-        if self.checking: return await self.status()
+        if self.checking or self.linking: return await self.status()
         if not self.can(): raise ValueError("The bridge needs newer software before it can check the switches.")
         want = [addr.lower()] if addr else [a for a in self.addrs() if self.state(a) != "unset"]
         if addr and want[0] not in self.addrs(): raise ValueError("That is not one of this house’s switches.")
@@ -293,4 +297,38 @@ class SwitchReach:
             log.info("switch reach: check failed (%s)", e)
         finally:
             self.checking, self.checked = None, self.now()
+            self._save(force=True)
+
+    # ---- asking who hears whom ----
+    def can_links(self) -> bool:
+        chip = self.bridge._our_puck()
+        return "links" in ((self.bridge.pucks.get(chip or "") or {}).get("caps") or "").split()
+
+    async def links(self) -> dict:
+        """Ask every switch that is reaching the hub which of the others it hears. Minutes, not seconds."""
+        if self.linking or self.checking: return await self.status()
+        if not self.can_links(): raise ValueError("The bridge needs newer software before it can ask the switches who they hear.")
+        if self.wallswitch.adding: raise ValueError("A switch is being added. Try again when that is done.")
+        rows = self.wallswitch.all()
+        keys = {a: rows[a]["devkey"] for a in self.addrs()
+                if (rows.get(a) or {}).get("devkey") and self.state(a) in ("ok", "slow")}
+        if len(keys) < 2: raise ValueError("It takes two switches that are reaching the hub.")
+        self.linking, self.linked = {"round": 0, "of": len(keys)}, None
+        task = asyncio.get_running_loop().create_task(self._link(keys))
+        self._task = task
+        return await self.status()
+
+    async def _link(self, keys: dict) -> None:
+        def progress(i, n): self.linking = {"round": i, "of": n}
+        try:
+            got = await switch_links.survey(self.wallswitch._config, keys, progress)
+            for a, who in got["hears"].items():
+                self.seen.setdefault(a, {})["hears"] = who
+            self.linked = {"at": self.now(), "measured": got["measured"], "left_out": got["left_out"]}
+            log.info("switch links: %d of %d measured, left out %s", len(got["measured"]), len(keys), got["left_out"] or "none")
+        except Exception as e:
+            self.linked = {"at": self.now(), "failed": str(e)}
+            log.info("switch links: did not finish (%s)", e)
+        finally:
+            self.linking = None
             self._save(force=True)

@@ -6,7 +6,7 @@ What these hold: a switch is only ever called reaching on the bridge's own word 
 said with since when, and a hub that cannot know says so instead of drawing either answer."""
 import asyncio, json, unittest
 
-from hub import wallswitch as ws_mod
+from hub import switch_links, wallswitch as ws_mod
 from hub.switch_reach import HOLD, SILENT, SwitchReach
 from tests.test_wallswitch import NET, Setting
 
@@ -177,6 +177,64 @@ class Reaching(Setting):
         s = self.of("0021")
         self.assertEqual((s["hears"], s["way"]), ([], []))
         self.assertEqual([k for k, _ in s["card"]["rows"]], ["Last answered", "Reaches the hub"])
+
+    def a_house(self, near, silent=()):
+        """Three switches that answer the survey as a real bridge would. `near` is who hears whom."""
+        self.b.pucks["c8ebba"]["caps"] = "mesh setup reach links"
+        for a in ("0020", "0021", "0022"):
+            self.ws.remember(a, devkey=a * 8, finished=True)
+            self.says(a, {"hops": 1})
+        said = {"caller": None, "listening": {}}
+
+        def puck(verb):
+            def answer(cmd):
+                _, a, _key, *rest = cmd.split()
+                if a in silent: return ("configured", {"op": verb, "addr": a, "ok": False, "step": verb, "why": "the switch stopped answering"})
+                body = {"op": verb, "addr": a, "ok": True}
+                if verb == "call": said["caller"] = a if rest[0] != "0" else None
+                if verb == "listen": said["listening"][a] = rest[0]
+                if verb == "heard":
+                    src = said["listening"].get(a, "0000")
+                    body.update({"from": src, "count": 2 if src in near.get(a, ()) and said["caller"] == src else 0, "min": 1, "max": 1, "left": 5})
+                return ("configured", body)
+            return answer
+        for verb in ("call", "listen", "heard"): self.hub.ha.answers[verb] = puck(verb)
+
+    def survey(self):
+        async def go():
+            await self.reach.links()
+            await self.reach._task
+        switch_links.CALLS_TAKE = 0
+        asyncio.run(go())
+        return [p for _, p in self.hub.ha.published]
+
+    def test_asking_who_hears_whom_draws_the_lines_and_tells_every_switch_to_stop(self):
+        self.a_house({"0021": ["0020", "0022"], "0022": ["0021"], "0020": ["0021"]})
+        sent = self.survey()
+        self.assertEqual((self.of("0020")["hears"], self.of("0021")["hears"], self.of("0022")["hears"]),
+                         (["0021"], ["0020", "0022"], ["0021"]))
+        for a in ("0020", "0021", "0022"):
+            self.assertIn(f"call {a} {a * 8} 3", sent)
+            self.assertIn(f"call {a} {a * 8} 0", sent)
+            self.assertEqual(sent[-3:].count(f"listen {a} {a * 8} 0000"), 1)
+        self.assertIsNone(self.status()["linking"])
+        self.assertEqual(self.reach.linked["measured"], ["0020", "0021", "0022"])
+
+    def test_a_switch_that_stops_answering_is_left_out_and_nothing_is_said_about_it(self):
+        self.a_house({"0020": ["0021"], "0021": ["0020"]}, silent=("0022",))
+        self.reach.seen["0022"]["hears"] = ["0021"]
+        sent = self.survey()
+        self.assertEqual(self.reach.linked["left_out"], ["0022"])
+        self.assertEqual(self.reach.seen["0022"]["hears"], ["0021"])
+        self.assertEqual(sum(p.startswith("listen 0022") for p in sent), 2)
+        self.assertEqual(self.of("0020")["hears"], ["0021"])
+
+    def test_it_takes_a_bridge_that_can_and_two_switches_that_answer(self):
+        with self.assertRaises(ValueError): asyncio.run(self.reach.links())
+        self.b.pucks["c8ebba"]["caps"] = "mesh setup reach links"
+        self.ws.remember("0020", devkey="00" * 16, finished=True)
+        self.says("0020", {"hops": 0})
+        with self.assertRaises(ValueError): asyncio.run(self.reach.links())
 
     def test_what_was_heard_is_kept_across_a_restart(self):
         self.says("0020", {"hops": 1, "tries": 1})
