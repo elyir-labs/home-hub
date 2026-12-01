@@ -172,6 +172,24 @@ class Reaching(Setting):
         self.assertNotIn("after", mid["card"])
         self.assertEqual(self.of("0020")["way"], [])
 
+    def test_a_ring_is_counted_along_the_lines_once_they_are_known(self):
+        # the bridge's own count put 0022 two rings out; it sits beside the switch the bridge talks to
+        self.says("0020", {"hops": 0}); self.says("0021", {"hops": 1}); self.says("0022", {"hops": 2})
+        self.assertEqual(self.of("0022")["step"], 2)
+        self.hears("0022", ["0020"])
+        s = self.of("0022")
+        self.assertEqual((s["step"], s["way"]), (1, ["0020"]))
+        self.assertIn(["Reaches the hub", "through one other switch"], s["card"]["rows"])
+        self.assertEqual((self.of("0020")["step"], self.of("0021")["step"]), (0, 1))
+
+    def test_the_rings_follow_the_bridge_when_it_moves_to_another_switch(self):
+        self.says("0020", {"hops": 0}); self.says("0021", {"hops": 1}); self.says("0022", {"hops": 2})
+        self.hears("0021", ["0020"]); self.hears("0022", ["0021"])
+        self.assertEqual([self.of(a)["step"] for a in ("0020", "0021", "0022")], [0, 1, 2])
+        self.t += 60
+        self.says("0022", {"hops": 0}); self.says("0021", {"hops": 1}); self.says("0020", {"hops": 2})
+        self.assertEqual([self.of(a)["step"] for a in ("0020", "0021", "0022")], [2, 1, 0])
+
     def test_with_no_word_on_who_hears_whom_the_card_says_nothing_about_it(self):
         self.says("0020", {"hops": 0}); self.says("0021", {"hops": 1})
         s = self.of("0021")
