@@ -1,0 +1,134 @@
+{
+ "name": "Taking out a switch that is gone",
+ "areas": [
+  "Light switches"
+ ],
+ "artboards": [
+  {
+   "file": "Today.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today · a switch that is gone stays on the sheet, with no way to take it out",
+   "page": "remove"
+  },
+  {
+   "file": "RemoveA.dc.html",
+   "x": 1580,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A · the card of a switch that isn’t reaching the hub can take it out",
+   "page": "remove"
+  },
+  {
+   "file": "RemoveA-after.dc.html",
+   "x": 3160,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A · afterward: the card stays, and puts it back",
+   "page": "remove"
+  },
+  {
+   "file": "ListB.dc.html",
+   "x": 4740,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "B · every switch that isn’t answering in one list, and one button for the ones never heard",
+   "page": "remove"
+  },
+  {
+   "file": "ListB-after.dc.html",
+   "x": 6320,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "B · afterward: each row stays, and puts it back",
+   "page": "remove"
+  },
+  {
+   "file": "HubC.dc.html",
+   "x": 7900,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "C · nobody is asked: the hub takes out what it has never heard, and says so first",
+   "page": "remove"
+  }
+ ],
+ "annotations": [
+  {
+   "id": "why",
+   "x": -640,
+   "y": 0,
+   "w": 540,
+   "page": "remove",
+   "text": "WHY THIS IS BEING DRAWN\n\nA real house's sheet counted 24 switches on 1 December 2026 and it has 12. Ten were addresses a switch had before it was added again; the hub now forgets those by itself, because it knows they are the same switch. The rest are switches the hub cannot tie to anything: set up some earlier way, taken off the wall, or simply never heard. Each is a light in a room that nothing works and a dot that says \"isn't reaching the hub\" forever.\n\nThe hub cannot tell a switch that is gone from one that is out of reach or has lost power, so a person has to say. Today the only way is to find its light in its room and remove that, which nobody would guess from this sheet. What is drawn here is where that choice is offered, and how many at a time.\n\nIn every direction removing is the house forgetting the switch: its light leaves its room and the hub stops waiting for it. A switch still on the wall keeps working its light by hand, and comes back by being added again."
+  },
+  {
+   "id": "recommended",
+   "x": -640,
+   "y": 420,
+   "w": 540,
+   "page": "remove",
+   "text": "RECOMMENDED: B, WITH A'S BUTTON ON THE CARD\n\nB is the only one that answers the house this was drawn for, where a dozen are gone at once, and it is the only one that puts \"since Tuesday\" beside \"never\" so the difference can be seen before anything is removed. A's button costs nothing to keep for whoever arrives at one switch by tapping its dot. C is the least work for a household and the one most likely to remove a switch that only had its breaker off."
+  },
+  {
+   "id": "today",
+   "x": 0,
+   "y": 960,
+   "w": 680,
+   "page": "remove",
+   "text": "TODAY · THE SHEET AS BUILT\n\nFour switches are not reaching the hub. One answered until Tuesday; three have never answered. The card gives the same two reasons for all of them, no power or too far, and offers a bridge. Nothing here takes one out, and nothing says that three of the four were never there."
+  },
+  {
+   "id": "a",
+   "x": 1580,
+   "y": 960,
+   "w": 680,
+   "page": "remove",
+   "text": "A · ON THE CARD, ONE AT A TIME\n\nThe card that explains a switch that isn't reaching the hub says what to do if it is simply gone, and has the button. It is where the reason is being read, so the choice is made about one named switch with its story in front of you.\n\nThe case against: it is one switch a visit. A house with twelve leftovers taps a dot, reads, removes, twelve times, and has to find each dot first. And nothing tells the three that never answered apart from the one that stopped on Tuesday."
+  },
+  {
+   "id": "a-after",
+   "x": 3160,
+   "y": 960,
+   "w": 680,
+   "page": "remove",
+   "text": "A · AFTERWARD\n\nNothing vanishes under the finger. The card stays, drained, saying what it now is and what that means for a switch still on the wall, and it is the way back. The sentence at the top counts one fewer. The dot goes when the sheet is next opened."
+  },
+  {
+   "id": "b",
+   "x": 4740,
+   "y": 960,
+   "w": 680,
+   "page": "remove",
+   "text": "B · ONE LIST, AND THE NEVER-HEARD TOGETHER\n\nWhen more than one switch isn't answering, the card is all of them: each named, each with since when, each with its own Remove. The one that answered until Tuesday reads differently from the three that never have, and the card says why that matters: one may have lost power, the others are most likely gone.\n\nOne button takes out every switch that has never answered. It never includes one that has, so a switch behind a tripped breaker is only ever removed by name.\n\nThe case against: the card is taller, so the key to the rings steps aside while it is showing. And \"never answered\" is since the hub began keeping track, which on a hub updated today is today; the button waits until a check has asked every switch at least once."
+  },
+  {
+   "id": "b-after",
+   "x": 6320,
+   "y": 960,
+   "w": 680,
+   "page": "remove",
+   "text": "B · AFTERWARD\n\nThe three rows stay where they were, drained, each saying Removed just now and each its own way back. The heading and the sentence count what is left. They go when the sheet is next opened."
+  },
+  {
+   "id": "c",
+   "x": 7900,
+   "y": 960,
+   "w": 680,
+   "page": "remove",
+   "text": "C · THE HUB DOES IT\n\nNobody is asked. A switch the hub has never heard is taken out after a week, and the card says so beforehand, with the day and a way to keep them. One that answered before is never taken out this way.\n\nThe case for: a household never has to learn that leftovers exist. The case against: it is the hub removing a light from a room by itself, on a guess. A switch that was added and then sat with its breaker off for a week of building work is exactly this, and it would be gone when the power came back. And it does nothing for the switch that stopped on Tuesday and really is gone."
+  }
+ ],
+ "pages": [
+  {
+   "id": "remove",
+   "name": "Taking out a switch that is gone"
+  }
+ ]
+}
