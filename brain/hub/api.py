@@ -2251,7 +2251,7 @@ async def bridge_switch_step(addr: str, step: str, body: dict | None = None):
         if step == "listen": return await ws.listen(a)
         if step == "pair": return await ws.pair(a, _switch_addr(str(body.get("with") or "")))
         if step == "unpair": return await ws.unpair(a)
-        if step == "walkin": return await ws.walkin(a, str(body.get("mode") or ""))
+        if step == "walkin": return await ws.walkin(a, str(body.get("mode") or ""), room=body.get("room") or None, name=body.get("name") or None)
         if step == "name": return await ws.name(a, str(body.get("name") or ""))
     except ValueError as e:
         raise HTTPException(409, str(e))

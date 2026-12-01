@@ -291,7 +291,9 @@ export const listenForSwitch = (addr: string) => post<{ heard: { switch: string;
 export const pairSwitch = (addr: string, other: string) => post<{ state: string; text?: string; restart?: boolean; count?: number }>(`/bridge/switches/${addr}/pair`, { with: other })
 export const nameSwitch = (addr: string, name: string) => post<{ state: string; switches: SwitchRow[] }>(`/bridge/switches/${addr}/name`, { name })
 export const unpairSwitch = (addr: string) => post<{ state: string; text?: string }>(`/bridge/switches/${addr}/unpair`, {})
-export const switchWalkIn = (addr: string, mode: 'nothing' | 'on' | 'on_off') => post<SwitchSetup>(`/bridge/switches/${addr}/walkin`, { mode })
+/** `room` and `name` are what the screen just gave the light: the hub's own picture of it catches up a moment later. */
+export const switchWalkIn = (addr: string, mode: 'nothing' | 'on' | 'on_off', room?: string, name?: string) =>
+  post<SwitchSetup>(`/bridge/switches/${addr}/walkin`, { mode, room, name })
 export const BRIDGE_STEPS = ['software', 'wifi', 'keys'] as const
 /* The states that have nothing left to say once somebody has read them.
  *
