@@ -141,14 +141,14 @@ class SwitchReach:
         return sorted(known - self._old())
 
     def _old(self) -> set[str]:
-        """Addresses a switch had before it was added again. Only its newest is the switch."""
-        rows = {a.lower(): r for a, r in self.wallswitch.all().items() if r.get("uuid")}
-        newest: dict[str, str] = {}
-        for a, r in rows.items():
-            at = (r.get("since") or 0, int(a, 16))
-            b = newest.get(r["uuid"])
-            if not b or at > (rows[b].get("since") or 0, int(b, 16)): newest[r["uuid"]] = a
-        return {a for a, r in rows.items() if newest[r["uuid"]] != a}
+        """Addresses a switch had before it was added again, until the house has forgotten them (wallswitch.tidy())."""
+        return set(self.wallswitch.old())
+
+    def forget(self, addrs: list[str]) -> None:
+        for a in addrs: self.seen.pop(a, None)
+        for rec in self.seen.values():
+            if rec.get("hears"): rec["hears"] = [b for b in rec["hears"] if b not in addrs]
+        self._save(force=True)
 
     def _unset(self, addr: str) -> bool:
         row = self.wallswitch.all().get(addr)
