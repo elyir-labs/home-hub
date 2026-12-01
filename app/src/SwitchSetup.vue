@@ -217,7 +217,7 @@ async function placeAndName() {
     await moveDevice(device.value, room.value)
     if (otherDevice.value) await moveDevice(otherDevice.value, room.value)
     if (name.value.trim()) await renameDevice(device.value, name.value.trim(), true)
-    if (a.value.light !== false) await switchWalkIn(me.value, a.value.walkin ?? 'nothing')
+    if (a.value.light !== false) await switchWalkIn(me.value, a.value.walkin ?? 'nothing', room.value, name.value.trim() || undefined)
     go('end')
   } catch (e: any) { notify(e.message, 'error') } finally { busy.value = false }
 }
@@ -236,7 +236,7 @@ async function changeDims(yes: boolean) {
 async function changeWalkIn(mode: WalkIn) {
   const was = a.value.walkin
   a.value = { ...a.value, walkin: mode }
-  try { await switchWalkIn(me.value, mode) } catch (e: any) { a.value = { ...a.value, walkin: was }; notify(e.message, 'error') }
+  try { await switchWalkIn(me.value, mode, room.value || undefined, name.value.trim() || undefined) } catch (e: any) { a.value = { ...a.value, walkin: was }; notify(e.message, 'error') }
 }
 
 watch([at, heard, listening, room, busy, () => a.value.light, adding, blinkActs], () => {

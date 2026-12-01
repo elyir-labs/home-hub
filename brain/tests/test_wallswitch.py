@@ -320,6 +320,18 @@ class WalkingIn(Setting):
         self.assertEqual([r["id"] for r in self.hub.engine.raw["rules"]], ["welcome-home"])
         self.assertEqual(self.ws.summary("0020")["walkin"], "nothing")
 
+    def test_a_room_chosen_a_moment_ago_counts_before_the_house_has_caught_up(self):
+        # Reported from a real house, 1 December: the room was picked and named, Next said to pick a room
+        # first, and picking the same room again worked. The light had just been moved and the house's own
+        # picture of it still said no room.
+        self.a_light()                                   # still unassigned, as the house sees it
+        run(self.ws.walkin("0020", "on_off", room="hall", name="  Main kitchen  light "))
+        made = self.hub.engine.raw["rules"][-2:]
+        self.assertEqual([r["room"] for r in made], ["hall", "hall"])
+        self.assertEqual(made[0]["name"], "Main kitchen light comes on when someone walks in")
+        with self.assertRaises(ValueError):
+            run(self.ws.walkin("0020", "on", room="no-such-room"))
+
     def test_it_needs_a_room_to_know_where_walking_in_is(self):
         self.a_light()
         with self.assertRaises(ValueError):

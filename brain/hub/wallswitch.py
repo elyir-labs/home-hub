@@ -345,7 +345,9 @@ class WallSwitches:
         return {"state": "done"}
 
     # ---- walking in: the house's routine, kept beside the light ----
-    async def walkin(self, addr: str, mode: str) -> dict:
+    async def walkin(self, addr: str, mode: str, room: str | None = None, name: str | None = None) -> dict:
+        """`room` and `name` are what the screen has just put the light in and called it. The house's own
+        picture of the light catches up a moment after a move, and until it does it still says no room."""
         if mode not in WALKIN: raise ValueError("Walking in is nothing, on, or on then off.")
         dev = await self.device_of(addr)
         if not dev: raise ValueError("The house can't see that light yet.")
@@ -355,14 +357,16 @@ class WallSwitches:
         raw = dict(rules.as_data()); raw.pop("valid", None); raw.pop("errors", None)
         kept = [r for r in raw.get("rules") or [] if r.get("id") not in mine]
         if mode != "nothing":
-            if not dev.room_id or dev.room_id == "unassigned":
+            where = room if room and room != "unassigned" and room in self.hub.home.rooms else dev.room_id
+            called = " ".join((name or "").split()) or dev.name
+            if not where or where == "unassigned":
                 raise ValueError("Say which room it's in first, so the house knows where somebody walking in is.")
-            kept.append({"id": mine[0], "name": f"{dev.name} comes on when someone walks in", "room": dev.room_id,
+            kept.append({"id": mine[0], "name": f"{called} comes on when someone walks in", "room": where,
                          "when": {"motion": "on"}, "then": {"device": dev.id, "action": "on"},
                          "enabled": True, "by": "user"})
             if mode == "on_off":
-                kept.append({"id": mine[1], "name": f"{dev.name} goes off ten minutes after the room empties",
-                             "room": dev.room_id, "when": {"idle": LEAVE_AFTER},
+                kept.append({"id": mine[1], "name": f"{called} goes off ten minutes after the room empties",
+                             "room": where, "when": {"idle": LEAVE_AFTER},
                              "then": {"device": dev.id, "action": "off"}, "enabled": True, "by": "user"})
         rules.save({**raw, "rules": kept})
         self.remember(addr, walkin=mode)

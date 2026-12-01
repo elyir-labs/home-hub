@@ -61,7 +61,9 @@ test('a switch that joins is set up on its light, then named after its room', as
   await expect(page.getByRole('button', { name: 'Not now' })).toHaveCount(0)
 
   expect(steps.filter(s => !s.startsWith('show'))).toEqual([
-    'light {"light":true}', 'dims {"dims":true,"alone":true}', 'dims {"dims":true,"found":true}', 'listen {}', 'pair {"with":"0021"}', 'walkin {"mode":"on_off"}',
+    'light {"light":true}', 'dims {"dims":true,"alone":true}', 'dims {"dims":true,"found":true}', 'listen {}', 'pair {"with":"0021"}',
+    // the room and name chosen on this screen go with it: the hub's own picture of the light catches up a moment later
+    'walkin {"mode":"on_off","room":"living","name":"Living room light"}',
   ])
 })
 
@@ -260,5 +262,5 @@ test('started at the far end, the switch added second has the light, and the lig
   await expect(page.getByText('Its bulbs can dim · you saw it')).toBeVisible()
   expect(calls).toContain('0021 light {"light":true}')
   expect(calls).toContain('0020 pair {"with":"0021"}')
-  expect(calls).toContain('0021 walkin {"mode":"on_off"}')
+  expect(calls).toContain('0021 walkin {"mode":"on_off","room":"stairway","name":"Stairway light"}')
 })
