@@ -36,6 +36,13 @@ and is kept with the switch. Hearing goes both ways, so a line is drawn if eithe
 lines the house works out A way to the hub, the shortest there is, and says when a switch has only one
 switch to go through. The asking is `links()` here and the rounds are switch_links.py's; the house does the
 arithmetic, so the lines are kept the same way whether they came from the bridge's topic or from a survey.
+
+HOW FAR, EXACTLY. The bridge's `hops` is a guess: it takes the highest counter it has seen on any message
+as where every message started, and whichever copy arrived first as the way it came. On the real house that
+put two switches a ring further out than the switch they sit beside. So once the lines are known, a
+switch's ring is the fewest switches between it and the one the bridge talks to, counted along the lines,
+which also stays right when the bridge moves to another switch. The bridge's count is kept for a switch
+nobody has measured, and for saying which switch the bridge talks to: 0 is the one count that is not a guess.
 The sheet offers it once, in words (design/switch-links-ask/, B): what the hub can find out, how long it takes
 and that no light changes, with the asking counted while it runs and one line afterward saying when.
 
@@ -206,15 +213,28 @@ class SwitchReach:
                 if nxt not in came: came[nxt] = at; queue.append(nxt)
         return []
 
-    def _card(self, label: str, room: str | None, state: str, rec: dict, hears=(), way=(), called=None) -> dict:
+    def _home(self, addrs: list[str]) -> set[str]:
+        """The switch the bridge talks to. It is held at 0 for a while after the bridge moves on, so the one
+        whose newest word is 0 is it."""
+        was = [a for a in addrs if (self.seen.get(a) or {}).get("hops") == 0 and self.state(a) in ("ok", "slow")]
+        now = [a for a in was if ((self.seen[a].get("recent") or [[0, 0]])[-1][1]) == 0]
+        return set(now or was)
+
+    def _step(self, addr: str, way: list[str], home: set) -> int | None:
+        guess = (self.seen.get(addr) or {}).get("hops")
+        if addr in home: return 0
+        if way: return len(way)
+        return max(1, guess) if home and guess is not None else guess
+
+    def _card(self, label: str, room: str | None, state: str, rec: dict, hears=(), way=(), called=None, step=None) -> dict:
         there = f"the {room.lower()}" if room else "it"
         rows = []
         if rec.get("at") and state in ("ok", "slow"):
             nth = NTH.get(rec.get("tries") or 0)
             rows.append(["Last answered", (ago(self.now() - rec["at"]) or when(rec["at"], self.hub.tz))
                          + (f", on the {nth} try" if nth and state == "slow" else "")])
-        if rec.get("hops") is not None and state in ("ok", "slow"):
-            rows.append(["Reaches the hub", STEPS.get(rec["hops"], f"through {rec['hops']} other switches")])
+        if step is not None and state in ("ok", "slow"):
+            rows.append(["Reaches the hub", STEPS.get(step, f"through {step} other switches")])
         if state == "none":
             since = f"No answer since {when(rec['at'], self.hub.tz)}." if rec.get("at") else "It has not answered."
             return {"title": f"{label} isn’t reaching the hub", "bad": True, "rows": [], "text": [
@@ -266,15 +286,15 @@ class SwitchReach:
         names = await self._names(addrs)
         out, lines = [], self._lines(addrs)
         label = {a: (f"{names[a][0]} · {names[a][1]}" if names[a][0] else names[a][1]) for a in addrs}
-        home = {a for a in addrs if (self.seen.get(a) or {}).get("hops") == 0 and self.state(a) in ("ok", "slow")}
+        home = self._home(addrs)
         for a in addrs:
             room, name = names[a]
             state, rec = self.state(a), self.seen.get(a) or {}
             way = self._way(a, lines, home) if home else []
-            out.append({"switch": a, "room": room, "name": name, "state": state,
-                        "step": rec.get("hops") if state not in ("none", "unset") else None,
+            step = self._step(a, way, home) if state not in ("none", "unset") else None
+            out.append({"switch": a, "room": room, "name": name, "state": state, "step": step,
                         "hears": lines[a], "way": way,
-                        "card": self._card(label[a], room, state, rec, lines[a], way, label.get)})
+                        "card": self._card(label[a], room, state, rec, lines[a], way, label.get, step)})
         out.sort(key=lambda s: (s["step"] is None, s["step"] or 0, (s["room"] or "~").lower(), s["name"].lower()))
         tone, say = self._say([s["state"] for s in out])
         reaching = sum(s["state"] in ("ok", "slow") for s in out)

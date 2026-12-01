@@ -63,7 +63,7 @@ async def survey(config, keys: dict[str, str], progress=None, sleep=asyncio.slee
             if progress: progress(i, len(order))
             if out(caller): continue
             told = [l for l in order if l != caller and not out(l)
-                    and await ask(lambda a: f"listen {a} {keys[a]} {caller}", l)]
+                    and await ask(lambda a, c=caller: f"listen {a} {keys[a]} {c}", l)]
             if not told: continue
             try:
                 if not await ask(lambda a: f"call {a} {keys[a]} {CALLS_LOG}", caller): continue
