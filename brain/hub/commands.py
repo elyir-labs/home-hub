@@ -10,7 +10,7 @@ confirms, or a routine a person approves. So the model is never in the control l
 this file, and this file is deterministic. Every sentence is logged, understood or not, so the grammar can grow
 from what people actually say. The plan for the microphone is docs/voice.md.
 """
-import re
+import json, re
 from .intents import RoomState
 # What a thing is SHOWN as. The grammar reads the owner's word throughout, and that is the whole reason
 # kinds exist: a lamp on a plug shown as a light has to go off at "kitchen lights off", or only the picture
@@ -268,6 +268,25 @@ def read_look(text: str):
     return occasion, colors, motion, quick
 
 
+def read_occasion_verb(text: str):
+    """("start" | "end" | "dates", occasion or None) for the sentences that start, end or un-start an occasion
+    (design/roofline-early/, C's sentences): "start Christmas", "Christmas now", "Halloween early", "no more
+    Christmas", "back to the dates". None for anything else."""
+    from .roofline import OCCASION_WORDS
+    t = " ".join(norm(text).replace("-", " ").split())
+    t = re.sub(r"^(please |can you |let'?s )", "", t)
+    t = re.sub(r" (please|on the roof|on the roofline)$", "", t)
+    if re.fullmatch(r"(go |put it |go back |back )?(back )?to the dates|by the dates|follow the dates", t): return "dates", None
+    words = {w: occ for occ, ws in OCCASION_WORDS.items() for w in ws}
+    alt = "|".join(sorted((re.escape(w) for w in words), key=len, reverse=True))
+    m = (re.fullmatch(rf"(?:start|begin) (?:the )?({alt})(?: now| early| already)?", t)
+         or re.fullmatch(rf"(?:it'?s )?({alt}) (?:now|early|already)", t))
+    if m: return "start", words[m.group(1)]
+    m = re.fullmatch(rf"(?:no more|stop|end|that'?s enough) (?:the )?({alt})(?: now)?", t)
+    if m: return "end", words[m.group(1)]
+    return None
+
+
 def spoken_line(out: dict) -> str:
     """The one sentence a reply is worth out loud."""
     if out.get("kind") in POINTERS: return POINTERS[out["kind"]]
@@ -336,7 +355,7 @@ class Commands:
         words the grammar reads for them, then the questions anybody can ask."""
         rooms = [r for r in self.hub.home.rooms.values() if r.id != "unassigned" and r.devices]
         rooms.sort(key=lambda r: r is not here)
-        out = []
+        out = self._roof_sentences()
         for r in rooms:
             name, kinds = r.name.lower(), {kind_of(d) for d in r.devices}
             if "light" in kinds: out += [f"{name} lights off", f"{name} lights on", f"dim the {name} lights"]
@@ -361,6 +380,18 @@ class Commands:
             out.append(f"play {name} everywhere")
             out += [f"play {name} in the {r.name.lower()}" for r in rooms if r is not here]
         if any(m.playing_in(r.id) for r in rooms): out += ["stop the music", "music everywhere"]
+        return out
+
+    def _roof_sentences(self) -> list[str]:
+        """Only the ones that would run now: the coming occasion before it starts, and the way back after."""
+        from .roofline import OCCASIONS
+        rl = getattr(self.hub, "roofline", None)
+        if rl is None or not rl.exists(): return []
+        out = []
+        offer, on = rl.offer(), rl.showing()
+        if offer: out.append(f"start {offer['name'].lower()}")
+        if on: out.append(f"no more {OCCASIONS[on]['name'].lower()}")
+        if rl.off_dates(): out.append("back to the dates")
         return out
 
     def _log(self, said, here, detail):
@@ -391,6 +422,9 @@ class Commands:
             return await self._all_locks("lock", said)
         if re.fullmatch(r"unlock (the |all the |all )?(doors?|locks?|house)", t):
             return await self._all_locks("unlock", said)
+        # starting, ending or un-starting an occasion on the roofline (design/roofline-early/)
+        verb = read_occasion_verb(t)
+        if verb: return await self._occasion(*verb)
         # a look for the roofline, said rather than chosen (design/roofline/SaidC.dc.html)
         look = read_look(t)
         if look: return await self._look(*look)
@@ -468,6 +502,29 @@ class Commands:
                 "pace": "quickly" if quick else ("slowly" if motion != "still" else ""), "words": look["words"],
                 "text": f"{look['words']}, on the roofline" + (f" for {name}." if name else "."),
                 "spoken": "It's playing on the roof now."}
+
+    async def _occasion(self, verb, occasion):
+        from .roofline import OCCASIONS
+        rl = getattr(self.hub, "roofline", None)
+        if rl is None or not rl.exists(): raise NotUnderstood("There's no roofline to show that on.")
+        name = OCCASIONS.get(occasion or "", {}).get("name")
+        try:
+            if verb == "start":
+                s = rl.start_early(occasion)
+                text = f"{name} has started on the roofline, until {s['occasion_dates'].split('– ')[-1]}."
+            elif verb == "end":
+                rl.end_now(occasion)
+                text = f"No more {name} on the roofline. Say “back to the dates” to bring it back."
+            else:
+                rl.back_to_dates()
+                occ = rl.showing()
+                text = "The roofline is going by the dates again" + (f": {OCCASIONS[occ]['name']}." if occ else ".")
+        except ValueError as e:
+            raise NotUnderstood(str(e))
+        await rl.send_looks()
+        broadcast = getattr(self.hub, "_broadcast", None)
+        if broadcast: broadcast(json.dumps({"type": "roofline", "roofline": rl.status()}))
+        return {"kind": "done", "text": text, "spoken": text}
 
     async def _home(self, state, said):
         await self.hub.set_home_intent(state, source="user", detail={"said": said})

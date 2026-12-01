@@ -94,7 +94,7 @@ class TheOccasions(unittest.TestCase):
         """Christmas chases red and green; Halloween is unsteady like embers; Easter drifts; July 4th
         twinkles. The colors are the boards' LED values, never the panel's pastels."""
         self.assertEqual(R.look_of("christmas")["motion"], "chase")
-        self.assertEqual(R.look_of("christmas")["colors"], [[255, 45, 36], [20, 216, 96]])
+        self.assertEqual(R.look_of("christmas")["colors"], [[255, 45, 36], [56, 216, 28]])
         self.assertEqual(R.look_of("halloween")["motion"], "flicker")
         self.assertEqual(R.look_of("halloween")["colors"], [[255, 116, 16], [255, 116, 16], [154, 69, 255]])
         self.assertEqual(R.look_of("easter")["motion"], "drift")
@@ -247,7 +247,7 @@ class TheWayRound(unittest.TestCase):
         self.assertTrue(y["all"])
         sent = self.h.looks()
         self.assertEqual(sent["a"]["motion"], "head")
-        self.assertEqual(sent["b"]["runs"][1]["rgb"], list(R.LED["green"]))
+        self.assertEqual(sent["b"]["runs"][1]["rgb"], R.emit(R.LED["green"]))
 
     def test_tapped_again_turns_one_round(self):
         run(self.h.roofline.yard_begin())
@@ -399,7 +399,7 @@ class ALookSaid(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(out["kind"], "look")
         self.assertEqual((out["occasion"], out["motion"], out["words"]), ("christmas", "twinkle", "Red and white, twinkling slowly"))
         sent = self.h.looks()["a"]
-        self.assertEqual((sent["motion"], sent["colors"]), ("twinkle", [list(R.LED["red"]), list(R.LED["white"])]))
+        self.assertEqual((sent["motion"], sent["colors"]), ("twinkle", [R.emit(R.LED["red"]), R.emit(R.LED["white"])]))
         self.assertEqual(self.h.roofline.data.get("looks"), {})
         self.h.roofline.keep_draft()
         self.assertEqual(self.h.roofline.data["looks"]["christmas"]["motion"], "twinkle")
@@ -482,3 +482,156 @@ class TheLastBeatsOutside(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EmitTests(unittest.TestCase):
+    def test_a_box_is_sent_the_light_a_drawn_color_stands_for(self):
+        """The drawn red went out as drawn and a real roof showed it pink, the green a minty white
+        (28 November 2026). What a box is sent keeps the color's strongest channel and quiets the rest."""
+        red, green = R.emit(R.LED["red"]), R.emit(R.LED["green"])
+        self.assertEqual(red[0], 255)
+        self.assertLess(max(red[1:]), 10)
+        self.assertEqual(green[1], 216)
+        self.assertLess(max(green[0], green[2]), 40)
+        body = R.emitted({"colors": [list(R.LED["red"])], "runs": [{"at": 0, "dir": 1, "rgb": list(R.LED["green"])}, {"at": 3, "dir": 1}]})
+        self.assertEqual(body["colors"], [red])
+        self.assertEqual(body["runs"], [{"at": 0, "dir": 1, "rgb": green}, {"at": 3, "dir": 1}])
+
+
+class StartedEarly(unittest.IsolatedAsyncioTestCase):
+    """design/roofline-early/, decided 28 November 2026: A with B's colors and C's sentences. The coming
+    occasion can be started now, in the four weeks before it; it still ends on its own day; it is kept."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.h = House(self.tmp.name)
+        self.h.box("a", "hwA")
+        self.h.roofline.begin("a", "hwA")
+        self.h.commands = Commands(self.h)
+        self.h.commands._log = lambda *a, **k: None
+        self.day(2026, 11, 28)
+
+    def tearDown(self): self.tmp.cleanup()
+
+    def day(self, y, m, d):
+        self.h.roofline._today = lambda: date(y, m, d)
+
+    def test_the_card_offers_the_coming_occasion_in_the_four_weeks_before_it(self):
+        s = self.h.roofline.status()
+        self.assertIsNone(s["occasion"])
+        self.assertEqual((s["offer"]["occasion"], s["offer"]["starts"]), ("christmas", "Dec 1"))
+        self.assertEqual(s["offer"]["swatch"], [list(R.LED["red"]), list(R.LED["green"])])
+        self.day(2026, 11, 2)
+        self.assertIsNone(self.h.roofline.status()["offer"])          # Dec 1 is 29 days off
+        self.day(2026, 12, 5)
+        self.assertIsNone(self.h.roofline.status()["offer"])          # never while one is showing
+
+    def test_started_it_shows_now_ends_on_its_own_day_and_is_kept(self):
+        s = self.h.roofline.start_early()
+        self.assertEqual((s["occasion"], s["occasion_dates"]), ("christmas", "Now – Jan 6"))
+        self.assertEqual((s["early"]["on"], s["early"]["today"]), ("Nov 28", True))
+        self.assertIsNone(s["offer"])
+        self.assertEqual(self.h.roofline.look()["motion"], "chase")
+        again = R.Roofline(self.h)                                     # a restart
+        again._today = self.h.roofline._today
+        self.assertEqual(again.showing(), "christmas")
+        self.day(2026, 11, 29)
+        s = self.h.roofline.status()
+        self.assertEqual((s["occasion_dates"], s["early"]["today"]), ("until Jan 6", False))
+        self.day(2026, 12, 20)
+        self.assertIsNone(self.h.roofline.status()["early"])          # the dates have it now
+        self.day(2027, 1, 7)
+        self.assertIsNone(self.h.roofline.showing())
+
+    def test_back_to_the_dates_undoes_it(self):
+        self.h.roofline.start_early()
+        s = self.h.roofline.back_to_dates()
+        self.assertIsNone(s["occasion"])
+        self.assertEqual(s["offer"]["occasion"], "christmas")
+
+    def test_only_the_coming_one_and_not_out_of_season(self):
+        with self.assertRaises(ValueError) as e: self.h.roofline.start_early("halloween")
+        self.assertIn("four weeks before", str(e.exception))
+        self.day(2026, 3, 1)
+        with self.assertRaises(ValueError): self.h.roofline.start_early()
+
+    def test_evenings_only_for_occasions_count_an_early_start(self):
+        self.h.roofline.set_evenings("occasion")
+        now = datetime(2026, 11, 28, 18, 0, tzinfo=TZ)
+        self.assertFalse(self.h.roofline.keeps_tonight(now))
+        self.h.roofline.start_early()
+        self.assertTrue(self.h.roofline.keeps_tonight(now))
+        self.assertIn("Christmas started early", self.h.roofline.why(datetime(2026, 11, 28, 19, 40, tzinfo=TZ), True))
+
+    async def test_the_sentences(self):
+        from hub.commands import read_occasion_verb
+        self.assertEqual(read_occasion_verb("start Christmas"), ("start", "christmas"))
+        self.assertEqual(read_occasion_verb("Christmas now"), ("start", "christmas"))
+        self.assertEqual(read_occasion_verb("halloween early"), ("start", "halloween"))
+        self.assertEqual(read_occasion_verb("no more christmas"), ("end", "christmas"))
+        self.assertEqual(read_occasion_verb("back to the dates"), ("dates", None))
+        self.assertIsNone(read_occasion_verb("christmas red and green chasing"))
+        self.assertIsNone(read_occasion_verb("kitchen lights on"))
+        self.assertEqual(self.h.commands.complete("start"), ["start christmas"])
+        out = await self.h.commands.say("start Christmas")
+        self.assertEqual(out["kind"], "done")
+        self.assertIn("until Jan 6", out["text"])
+        self.assertEqual(self.h.roofline.showing(), "christmas")
+        self.assertIn("back to the dates", self.h.commands.complete("back"))
+        await self.h.commands.say("no more christmas")
+        self.assertIsNone(self.h.roofline.showing())
+        self.day(2026, 12, 10)
+        await self.h.commands.say("no more christmas")
+        self.assertIsNone(self.h.roofline.showing())                  # ended, until its own last day
+        self.assertEqual(self.h.commands.complete("back"), ["back to the dates"])
+        await self.h.commands.say("back to the dates")
+        self.assertEqual(self.h.roofline.showing(), "christmas")
+
+    async def test_every_sentence_offered_runs(self):
+        for s in self.h.commands.complete("", limit=50):
+            if s in ("start christmas", "no more christmas", "back to the dates"):
+                await self.h.commands.say(s)
+                self.h.roofline.back_to_dates()
+
+
+class ColorsByHand(unittest.TestCase):
+    """B's swatch row: the roof's own colors, tapped in order, kept for the occasion showing. The motion
+    stays the occasion's, and the everyday light by hand is still."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.h = House(self.tmp.name)
+        self.h.box("a", "hwA")
+        self.h.roofline.begin("a", "hwA")
+        self.h.roofline._today = lambda: date(2026, 12, 5)
+
+    def tearDown(self): self.tmp.cleanup()
+
+    def test_tapped_colors_are_kept_for_the_occasion_and_keep_its_motion(self):
+        self.assertEqual(self.h.roofline.status()["colors"], ["red", "green"])
+        s = self.h.roofline.set_colors(["red", "white", "gold"])
+        self.assertEqual((s["colors"], s["hand"]), (["red", "white", "gold"], True))
+        self.assertEqual(s["words"], "Red, white and gold, chasing slowly")
+        look = self.h.roofline.look()
+        self.assertEqual((look["motion"], look["colors"]), ("chase", [list(R.LED[c]) for c in ("red", "white", "gold")]))
+        self.h.roofline.hold_still(True)
+        self.assertEqual(self.h.roofline.look()["motion"], "still")   # Hold it still is still the one control
+
+    def test_back_to_ours(self):
+        self.h.roofline.set_colors(["red", "white"])
+        s = self.h.roofline.forget_look("christmas")
+        self.assertEqual((s["colors"], s["hand"]), (["red", "green"], False))
+        s = self.h.roofline.set_colors(["red", "green"])              # tapped back to ours is ours
+        self.assertFalse(s["hand"])
+
+    def test_the_everyday_light_by_hand_is_still(self):
+        self.h.roofline._today = lambda: date(2026, 11, 10)
+        self.assertEqual(self.h.roofline.status()["colors"], ["warm"])
+        self.assertEqual(self.h.roofline.look()["motion"], "off")
+        s = self.h.roofline.set_colors(["gold"])
+        self.assertEqual((s["colors"], s["words"]), (["gold"], "Gold, still"))
+        self.assertEqual(self.h.roofline.look()["motion"], "still")
+
+    def test_only_the_roofs_colors(self):
+        with self.assertRaises(ValueError): self.h.roofline.set_colors(["teal"])
+        with self.assertRaises(ValueError): self.h.roofline.set_colors([])

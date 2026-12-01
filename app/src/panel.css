@@ -128,7 +128,7 @@
 }
 /* A sheet, and what the command box says above itself, were drawn as dark glass for a dark page;
    with the ink turned dark they hid their own words. */
-:root[data-shade='light'] :is(.sheet, .bottombar .say-hint, .bottombar .say-note, .bottombar .say-answer, .bottombar .drafts) {
+:root[data-shade='light'] :is(.sheet, .bottombar .say-hint, .bottombar .say-note, .bottombar .say-answer, .bottombar .drafts, .bottombar .say-look) {
   background: rgba(var(--surface-rgb), 0.94);
   box-shadow: 0 40px 100px -30px rgba(var(--wash-rgb), 0.35);
 }
@@ -501,6 +501,7 @@ input:focus-visible {
 [data-face='glass'] .bottombar .say-hint::after,
 [data-face='glass'] .bottombar .say-note::after,
 [data-face='glass'] .bottombar .say-answer::after,
+[data-face='glass'] .bottombar .say-look::after,
 [data-face='glass'] .wall-stage .tile.media .media-foot::after,
 [data-face='glass'] .wall-stage .tile.media .media-which::after,
 [data-face='glass'] .bottombar .drafts::after {
@@ -5943,6 +5944,144 @@ select.input {
   color: var(--ink);
   font-weight: 500;
 }
+
+/* ---------- the room itself, under its pencil (design/room-edit/, A) ----------
+   The heading is a field at the heading's own size, so renaming is done where the name is read. The room's
+   way out is the last card, after its things, and opens into the one question removing asks. */
+.room-name {
+  margin: 0;
+}
+.room-name-field {
+  field-sizing: content;
+  min-width: 4ch;
+  max-width: 100%;
+  margin-left: -16px;
+  padding: 4px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface-hi);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  font: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  outline: 0;
+}
+.room-name-field:focus {
+  border-color: var(--lamp);
+}
+.room-remove {
+  max-width: 760px;
+  margin-top: 6px;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  backdrop-filter: var(--frost);
+  flex: 0 0 auto;
+}
+.room-remove.open {
+  display: block;
+  padding: 18px 20px 20px;
+  border-color: rgba(var(--danger-rgb), 0.4);
+}
+.room-remove-start {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--danger-rgb), 0.45);
+  background: rgba(var(--danger-rgb), 0.06);
+  color: var(--danger-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+.room-remove-sub {
+  font-size: 14px;
+  color: var(--muted);
+}
+.room-remove-head {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+}
+.room-remove-ask {
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.room-remove-to {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.room-remove-to .chip-btn.picked {
+  background: rgba(var(--lamp-rgb), 0.16);
+  border-color: var(--lamp);
+  color: var(--ink);
+}
+.room-remove-to .chip-btn.later {
+  background: transparent;
+  border-style: dashed;
+}
+.room-remove-follows {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.room-remove-follows li {
+  padding: 7px 0;
+  border-top: 1px solid var(--edge);
+}
+.room-remove-follows li:first-child {
+  border-top: 0;
+}
+.room-remove-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+.room-remove-go {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--bg);
+}
+
+/* A room just taken away, on the Rooms tab: its cell, drained, saying where its things went, and the undo. */
+.room-cell.room-gone {
+  background: rgba(var(--surface-rgb), 0.2);
+  border: 1px dashed var(--edge-hi, var(--edge));
+  backdrop-filter: none;
+  justify-content: flex-end;
+}
+.room-gone .room-cell-name {
+  color: var(--ink-2);
+}
+.room-gone .room-cell-line {
+  white-space: normal;
+  overflow: visible;
+}
+.room-gone-back {
+  pointer-events: auto;
+  margin-top: 14px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--surface-hi);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
 .sort-row.busy {
   opacity: 0.6;
 }
@@ -10442,7 +10581,8 @@ select.input {
 .bottombar .say-hint,
 .bottombar .say-note,
 .bottombar .say-answer,
-.bottombar .drafts {
+.bottombar .drafts,
+.bottombar .say-look {
   position: absolute;
   left: 0;
   bottom: calc(100% + 10px);
@@ -10451,6 +10591,12 @@ select.input {
   background: rgba(22, 24, 30, 0.94);
   border: 1px solid var(--edge-hi);
   box-shadow: 0 14px 40px -12px rgba(0, 0, 0, 0.7);
+}
+/* What the box says back reaches up over the stage, whose bento sits at z-index 1; a bar left in the
+   page's flow drew under it, so a tall card (a look, a draft) had its top half under the tiles. */
+.bottombar:has(.say-look, .drafts, .say-answer, .say-note) {
+  position: relative;
+  z-index: 2;
 }
 .bottombar .say-hint {
   display: none;
@@ -10476,7 +10622,8 @@ select.input {
 .bottombar .say-answer {
   width: max-content;
 }
-.bottombar .drafts {
+.bottombar .drafts,
+.bottombar .say-look {
   width: 460px;
   max-width: 80vw;
 }
@@ -10491,7 +10638,8 @@ select.input {
 [data-face='glass'] .bottombar .say-hint,
 [data-face='glass'] .bottombar .say-note,
 [data-face='glass'] .bottombar .say-answer,
-[data-face='glass'] .bottombar .drafts {
+[data-face='glass'] .bottombar .drafts,
+[data-face='glass'] .bottombar .say-look {
   background-color: transparent;
   background-image: var(--glass-sweep), var(--glass);
   border-color: transparent;
@@ -10502,8 +10650,23 @@ select.input {
 [data-face='glass'][data-flat] .bottombar .say-hint,
 [data-face='glass'][data-flat] .bottombar .say-note,
 [data-face='glass'][data-flat] .bottombar .say-answer,
-[data-face='glass'][data-flat] .bottombar .drafts {
+[data-face='glass'][data-flat] .bottombar .drafts,
+[data-face='glass'][data-flat] .bottombar .say-look {
   background-image: var(--glass-sweep), var(--glass-flat);
+  backdrop-filter: none;
+}
+/* The bar's own glass is a backdrop root, so a sheet inside it blurs only the bar and not the tiles it
+   reaches up over: a short answer sits over empty sky, but a look or a draft lies across the bento and
+   its words were read through the tiles. Those two get a backing under the glass. */
+[data-face='glass'] .bottombar :is(.say-look, .drafts) {
+  background-color: rgba(var(--surface-rgb), 0.94);
+}
+:root[data-shade='light'] .bottombar :is(.say-look, .drafts) {
+  background-color: rgba(var(--surface-rgb), 0.985);
+}
+/* And while one is open the bar sets its own blur down: under it, the parts of the card that hang
+   out of the bar still showed the rows behind them, whatever the card's own backing. */
+[data-face='glass'] .dock-body:has(.say-look, .drafts) {
   backdrop-filter: none;
 }
 
@@ -12316,6 +12479,91 @@ select.input {
 }
 .pane-why.roof-wrong {
   color: var(--danger-text);
+}
+/* TWO SWITCHES FOR ONE LIGHT (design/switch-pair/SwitchesB-light.dc.html, chosen 30 November 2026): the
+   light's own screen lists them, each with what its sensor last saw, above the line about the wall. */
+.pane-pair {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.pane-pair-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.pane-pair-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 14.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--edge);
+  cursor: pointer;
+}
+.pane-pair-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 0 6px 0 12px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, .045);
+  border: 1px solid var(--edge);
+}
+.pane-pair-says {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.pane-pair-name {
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--ink);
+}
+.pane-pair-saw {
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.pane-pair-saw.now {
+  color: var(--lamp);
+}
+.pane-pair-field {
+  font: inherit;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--lamp);
+  outline: none;
+  padding: 0;
+  min-width: 0;
+}
+.pane-pair-pen {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: var(--r-sm);
 }
 @media (max-height: 860px) and (min-width: 861px) {
   .pane-body.pane-roof {
@@ -14464,6 +14712,36 @@ button.reading[data-held] {
 .bridge-steps li.live .bridge-tick {
   border-color: var(--lamp);
 }
+/* The same list while anything is added, ticked off as the house gets to each part, with a line of its
+   own under a part that is slow or is where it stopped (design/adding-wait/, B). */
+.add-steps {
+  max-width: 560px;
+  margin-top: 4px;
+}
+.add-steps li {
+  align-items: start;
+}
+.add-steps li > span:last-child {
+  display: grid;
+  gap: 2px;
+  padding-top: 2px;
+}
+.add-steps small {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.add-steps li.stopped {
+  color: var(--ink);
+}
+.add-steps li.stopped .bridge-tick {
+  border-color: var(--danger);
+  color: var(--danger-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.add-steps li.stopped small {
+  color: var(--danger-text);
+}
 /* the three things its light can say, as a legend to take away with you */
 .bridge-lights {
   list-style: none;
@@ -14769,6 +15047,45 @@ button.reading[data-held] {
   inset: 0;
   width: 100%;
   height: 100%;
+}
+/* a phone whose camera says no: one picture of the code (design/camera-refused/) */
+.code-picture {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  gap: 6px;
+}
+.code-picture .bridge-icon {
+  margin-bottom: 6px;
+}
+.code-picture .bridge-sub {
+  margin: 13px 0;
+  line-height: 1.5;
+  max-width: 30ch;
+}
+.code-picture .button {
+  margin-top: 12px;
+}
+.code-picture-missed {
+  color: var(--danger);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.code-picture-quiet {
+  margin: 12px 0 13px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 32ch;
+}
+.code-picture-quiet button {
+  font: inherit;
+  font-weight: 500;
+  color: var(--lamp-text);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
 }
 @media (max-width: 639px), (max-width: 860px) and (orientation: landscape) {
   .handoff {
@@ -16639,7 +16956,9 @@ html[data-wall] [data-moving] *::after {
   place-items: center;
   color: var(--ink-2);
 }
-.dev-key {
+/* .dev-step is the Restart card's row (design/restart/, C): the same shape as a key, a different thing. */
+.dev-key,
+.dev-step {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 10px;
@@ -16648,7 +16967,8 @@ html[data-wall] [data-moving] *::after {
   border-top: 1px solid var(--edge);
   font-size: 14px;
 }
-.dev-key > span > span {
+.dev-key > span > span,
+.dev-step > span > span {
   display: block;
   font-size: 12px;
   color: var(--muted);
@@ -17086,6 +17406,16 @@ html[data-wall] [data-moving] *::after {
   color: var(--bg);
   font-weight: 500;
 }
+.sw-seg button.sw-going,
+.sw-k small.sw-going {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+.sw-seg button:disabled:not(.on) {
+  opacity: .4;
+}
+.sw-k small.sw-refused {
+  color: var(--danger);
+}
 .sw-seg.plain {
   align-items: center;
   gap: 12px;
@@ -17132,4 +17462,341 @@ html[data-wall] [data-moving] *::after {
 }
 .tile.garage.on .tile-state {
   color: var(--lamp-text);
+}
+
+/* Which wall switches are reaching the hub: the bridge in the middle, a ring per switch that passes a message on
+   (design/switch-reach/, B). On a phone the rings are a list, so the picture and its key give way to the groups. */
+.sheet.sr {
+  width: min(100%, 1180px);
+}
+.sr-two {
+  display: grid;
+  grid-template-columns: 700px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+.sr-map {
+  display: block;
+  width: 700px;
+  height: 560px;
+}
+.sr-map .ring {
+  fill: none;
+  stroke: rgba(var(--wash-rgb), 0.13);
+  stroke-width: 1.5;
+}
+.sr-map .ring.r1 {
+  fill: rgba(var(--live-rgb), 0.05);
+}
+.sr-map text {
+  font-family: inherit;
+  fill: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.sr-map text.sub {
+  fill: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.sr-dot {
+  cursor: pointer;
+}
+.sr-dot .hit {
+  fill: transparent;
+}
+.sr-map .ok {
+  fill: var(--live);
+}
+.sr-map .slow {
+  fill: var(--lamp);
+}
+.sr-map .none {
+  fill: rgb(22, 24, 30);
+  stroke: var(--danger);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+.sr-map .wait {
+  fill: rgb(22, 24, 30);
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+.sr-map .picked {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.sr-map .hub {
+  fill: rgba(var(--lamp-rgb), 0.16);
+  stroke: var(--lamp);
+  stroke-width: 1.5;
+}
+.sr-map .core {
+  fill: var(--lamp);
+}
+.sr-say {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-size: 17px;
+  color: var(--ink);
+}
+.sr-say i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lamp);
+  flex: 0 0 auto;
+}
+.sr-say.ok i {
+  background: var(--live);
+}
+.sr-say .pulse-dot {
+  flex: 0 0 auto;
+}
+.sr-card {
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  margin-bottom: 14px;
+}
+.sr-card.bad {
+  border-color: rgba(var(--danger-rgb), 0.35);
+  background: linear-gradient(rgba(var(--danger-rgb), 0.07), rgba(var(--danger-rgb), 0.07)), var(--surface);
+}
+.sr-card h3 {
+  margin: 0 0 4px;
+  font-size: 15.5px;
+  font-weight: 500;
+}
+.sr-card p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.sr-card p + p,
+.sr-card dl + p {
+  margin-top: 8px;
+}
+.sr-card dl {
+  margin: 10px 0 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  font-size: 13.5px;
+}
+.sr-card dt {
+  color: var(--muted);
+}
+.sr-card dd {
+  margin: 0;
+  color: var(--ink);
+}
+.sr-key {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.sr-key li {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.sr-key li b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.sr-key svg {
+  display: block;
+}
+.sr-key circle {
+  stroke: rgba(var(--wash-rgb), 0.22);
+  stroke-width: 1.2;
+}
+.sr-key circle.on {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.sr-how {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 0;
+}
+.sr-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+.sr-foot span {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.sr-groups {
+  display: none;
+}
+.sr-groups h3 {
+  margin: 18px 0 2px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sr-groups ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sr-groups li {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--edge);
+  font-size: 15px;
+  cursor: pointer;
+}
+.sr-groups li i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--live);
+}
+.sr-groups li.slow i {
+  background: var(--lamp);
+}
+.sr-groups li.none i {
+  background: none;
+  border: 1.5px dashed var(--danger);
+}
+.sr-groups li.wait i {
+  background: none;
+  border: 1.5px solid var(--muted);
+}
+.sr-groups b {
+  font-weight: 500;
+}
+.sr-groups em {
+  font-style: normal;
+  color: var(--ink-2);
+}
+.sr-groups small {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.sr-groups li.slow small {
+  color: var(--lamp-text);
+}
+.sr-groups li.none small {
+  color: var(--danger-text);
+}
+@media (max-width: 1100px) {
+  .sr-two {
+    grid-template-columns: 1fr;
+  }
+  .sr-map,
+  .sr-key,
+  .sr-how {
+    display: none;
+  }
+  .sr-groups {
+    display: block;
+  }
+}
+
+/* What each switch talks through (design/switch-links/, B): the certain links at rest, one switch's lines when tapped. */
+.sr-line {
+  stroke: rgba(var(--wash-rgb), 0.3);
+  stroke-width: 1.5;
+}
+.sr-line.own {
+  stroke: var(--lamp);
+  stroke-width: 2.5;
+}
+.sr-line.way {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.sr-line.wifi {
+  stroke: var(--lamp);
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+.sr-hub {
+  fill: rgb(22, 24, 30);
+  stroke: var(--lamp);
+  stroke-width: 1.5;
+}
+.sr-map.quiet .sr-dot:not(.on) {
+  opacity: 0.35;
+}
+.sr-legend {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.sr-legend li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+.sr-legend svg {
+  display: block;
+}
+@media (max-width: 1100px) {
+  .sr-legend {
+    display: none;
+  }
+}
+
+/* Finding which switches hear each other (design/switch-links-ask/, B). */
+.sr-ask {
+  margin: 0 0 4px;
+}
+.sr-ask .button {
+  margin-top: 14px;
+}
+.sr-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(var(--wash-rgb), .14);
+  margin: 14px 0 12px;
+  overflow: hidden;
+}
+.sr-bar b {
+  display: block;
+  height: 100%;
+  background: var(--lamp);
+  border-radius: 2px;
+  transition: width .6s ease;
+}
+.sr-found {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 14px 0 0;
+}
+.sr-found button {
+  font: inherit;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(var(--wash-rgb), .3);
+  padding: 0;
+  cursor: pointer;
 }

@@ -21,6 +21,7 @@ from .onboarding import Onboarding
 from .provision import Provision
 from .comfort import Comfort
 from .rules import Engine
+from . import rooms as rooms_mod
 from .presence import Presence, WATCHED, word as presence_word
 from .assistant import Assistant, AssistantError
 from . import notes as notes_mod
@@ -65,6 +66,7 @@ from .nightlight import Nightlight
 from .ears import Ears
 from .relay import Relay
 from .wallswitch import WallSwitches
+from .switch_reach import SwitchReach
 from .phones import Phones, COOKIE, holds_keys, open_to_strangers, from_away, from_setup, from_screen, SETUP_OPEN, away_refused, away_refusal
 from .pusher import NEEDS_ADDRESS as PUSH_NEEDS_ADDRESS, Pusher, checked as push_checked
 from . import camera
@@ -173,6 +175,7 @@ class Hub:
         self.share_status: dict = {}       # what the bridge last said about itself (pairing codes, who holds it)
         self.relay = Relay(self)           # two switches on one light: the hub carries the press across
         self.wallswitch = WallSwitches(self, self.bridge)   # a switch that joined, set up by trying it on the light
+        self.switch_reach = SwitchReach(self, self.bridge, self.wallswitch)   # which switches are getting through: design/switch-reach/
         self.nightlight = Nightlight(self)  # a bridge's own light, lifted when somebody walks past it
         self.phones = Phones(self)                     # which phones belong to the house, once it has a code
         self.pusher = Pusher(self)                     # what needs a look, told once to the phones that can act on it
@@ -209,6 +212,7 @@ class Hub:
         self._loop_task = None
         self._loop: asyncio.AbstractEventLoop | None = None   # the server's loop, for broadcasts from worker threads
         self.roofline._fold()                          # the boxes folded into the roofline's one tile, before the first build
+        self.wallswitch.fold()                         # and the switch with no light folded into the light it works
 
     def rebuild_soon(self):
         """Rebuild the house from the driver's registry, once, a moment from now -- the same debounce a
@@ -1110,21 +1114,32 @@ async def add_room(body: dict):
 @app.post("/rooms/{room_id}/rename")
 async def rename_room(room_id: str, body: dict):
     hub.ready()
-    if room_id == "unassigned" or room_id not in hub.home.rooms: raise HTTPException(404, "unknown room")
-    name = (body.get("name") or "").strip()
-    if not name: raise HTTPException(400, "A room needs a name.")
-    try: await hub.ha.send("config/area_registry/update", area_id=room_id, name=name)
-    except Exception as e: raise HTTPException(502, f"could not rename the room: {e}")
-    return {"ok": True}
+    try: return await rooms_mod.rename(hub, room_id, body.get("name") or "")
+    except rooms_mod.RoomError as e: raise HTTPException(e.status, e.words)
+
+
+@app.get("/rooms/{room_id}/removing")
+def removing_room(room_id: str):
+    """What taking this room away would touch, for the question asked before it is done."""
+    hub.ready()
+    try: return rooms_mod.follows(hub, room_id)
+    except rooms_mod.RoomError as e: raise HTTPException(e.status, e.words)
 
 
 @app.delete("/rooms/{room_id}")
-async def remove_room(room_id: str):
+async def remove_room(room_id: str, to: str | None = None):
+    """Take a room away. Its things go to `to` first, or wait in New devices when it is left out (design/room-edit/, A)."""
     hub.ready()
-    if room_id == "unassigned" or room_id not in hub.home.rooms: raise HTTPException(404, "unknown room")
-    try: await hub.ha.send("config/area_registry/delete", area_id=room_id)
-    except Exception as e: raise HTTPException(502, f"could not remove the room: {e}")
-    return {"ok": True}
+    try: return await rooms_mod.remove(hub, room_id, to)
+    except rooms_mod.RoomError as e: raise HTTPException(e.status, e.words)
+
+
+@app.post("/rooms/{room_id}/back")
+async def bring_room_back(room_id: str):
+    """Bring it back: the drained card's undo, for a room removed since the hub started."""
+    hub.ready()
+    try: return await rooms_mod.bring_back(hub, room_id)
+    except rooms_mod.RoomError as e: raise HTTPException(e.status, e.words)
 
 
 @app.post("/devices/{device_id}/move")
@@ -1926,6 +1941,30 @@ async def roofline_look_drop():
     return out
 
 
+@app.post("/roofline/early")
+async def roofline_early(body: dict):
+    """Start the coming occasion now (design/roofline-early/, A)."""
+    out = _roofline(lambda: hub.roofline.start_early(body.get("occasion") or None))
+    await hub.roofline.send_looks()
+    return out
+
+
+@app.post("/roofline/dates")
+async def roofline_dates():
+    """Back to the dates: an early start, or an occasion ended early, undone."""
+    out = _roofline(hub.roofline.back_to_dates)
+    await hub.roofline.send_looks()
+    return out
+
+
+@app.post("/roofline/colors")
+async def roofline_colors(body: dict):
+    """The roof's colors, tapped on its pane (design/roofline-early/, B's row)."""
+    out = _roofline(lambda: hub.roofline.set_colors(list(body.get("colors") or [])))
+    await hub.roofline.send_looks()
+    return out
+
+
 @app.post("/roofline/look/forget")
 async def roofline_look_forget(body: dict):
     out = _roofline(lambda: hub.roofline.forget_look(str(body.get("occasion") or "")))
@@ -2066,6 +2105,30 @@ def bridge_list():
     return {"bridges": hub.bridge.each()}
 
 
+@app.get("/bridge/reach")
+async def bridge_reach():
+    """Which wall switches are reaching the hub, and how far each one's messages travel (design/switch-reach/, B)."""
+    return await hub.switch_reach.status()
+
+
+@app.post("/bridge/reach/check")
+async def bridge_reach_check(body: dict | None = None):
+    """Ask every switch, or one, whether it is there. A question that changes no light, so it is open
+    like any other route that drives the house."""
+    hub.ready()
+    try: return await hub.switch_reach.check(str((body or {}).get("switch") or "") or None)
+    except ValueError as e: raise HTTPException(400, str(e))
+
+
+@app.post("/bridge/reach/links")
+async def bridge_reach_links():
+    """Ask the switches which of the others each one hears (design/switch-links/, B). It writes a timed
+    setting to every switch and takes minutes; GET /bridge/reach says how far it has got under `linking`."""
+    hub.ready()
+    try: return await hub.switch_reach.links()
+    except ValueError as e: raise HTTPException(400, str(e))
+
+
 @app.post("/bridge/light")
 async def bridge_light(body: dict):
     """A bridge's own light: on or off, how bright, and whether it lifts when somebody passes.
@@ -2139,6 +2202,14 @@ async def bridge_switch(body: dict):
         raise HTTPException(409, str(e))
 
 
+@app.get("/bridge/adding")
+async def bridge_adding():
+    """Which part of adding a wall switch the house is on, for the screen that is waiting on it."""
+    hub.ready()
+    a = hub.wallswitch.adding
+    return {"at": a["at"], "switch": a["switch"]} if a else {"at": None, "switch": None}
+
+
 def _switch_addr(addr: str) -> str:
     a = addr.strip().lower()
     if len(a) != 4 or any(c not in "0123456789abcdef" for c in a): raise HTTPException(400, "No switch was named.")
@@ -2161,7 +2232,8 @@ async def device_wall_switch(device_id: str):
     a = await hub.wallswitch.of_device(device_id)
     if not a: raise HTTPException(404, "This light has no wall switch the house set up.")
     dev = await hub.wallswitch.device_of(a)
-    return {**hub.wallswitch.summary(a), "device_id": device_id, "name": dev.name if dev else None}
+    return {**hub.wallswitch.summary(a), "device_id": device_id, "name": dev.name if dev else None,
+            "switches": await hub.wallswitch.switches(a)}
 
 
 @app.post("/bridge/switches/{addr}/{step}")
@@ -2179,7 +2251,8 @@ async def bridge_switch_step(addr: str, step: str, body: dict | None = None):
         if step == "listen": return await ws.listen(a)
         if step == "pair": return await ws.pair(a, _switch_addr(str(body.get("with") or "")))
         if step == "unpair": return await ws.unpair(a)
-        if step == "walkin": return await ws.walkin(a, str(body.get("mode") or ""))
+        if step == "walkin": return await ws.walkin(a, str(body.get("mode") or ""), room=body.get("room") or None, name=body.get("name") or None)
+        if step == "name": return await ws.name(a, str(body.get("name") or ""))
     except ValueError as e:
         raise HTTPException(409, str(e))
     raise HTTPException(404, "unknown step")
@@ -3340,7 +3413,7 @@ def update_auto(body: dict):
 
 # ---------- turning it off and on again ----------
 @app.get("/restart")
-def restart_ask(request: Request, rung: str = "hub"):
+def restart_ask(request: Request, rung: str | None = None):
     """What a restart at this rung would cost, in this house, right now.
 
     Every word of the sheet is written here rather than in the panel, the way Needs a look's buttons

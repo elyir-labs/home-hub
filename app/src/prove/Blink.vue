@@ -5,7 +5,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { nearbySwitches, blinkSwitch, letSwitchIn, type Waiting } from '../api'
-import { asThing, type Act, type Caught, type Working } from '../adding'
+import { asThing, type Act, type Caught, type Stopped, type Working } from '../adding'
+import { switchStopped, switchWaiting } from '../addingSwitch'
 import Icon from '../Icon.vue'
 
 /*
@@ -22,7 +23,7 @@ import Icon from '../Icon.vue'
  * Draws its middle and nothing else: the title, the buttons and the ending are the shell's.
  * design/adding/Proving.dc.html, and design/puck/Held.dc.html before it.
  */
-const emit = defineEmits<{ working: [Working], caught: [Caught], wrong: [string, boolean?], acts: [Act[]], proof: [string, string?] }>()
+const emit = defineEmits<{ working: [Working], caught: [Caught], wrong: [string, boolean?, Stopped?], acts: [Act[]], proof: [string, string?] }>()
 
 const step = ref<'looking' | 'none' | 'asking'>('looking')
 const waiting = ref<Waiting[]>([])
@@ -64,10 +65,10 @@ function notThisOne() {
 async function yesThatOne() {
   const who = here.value
   if (!who?.uuid) return
-  emit('working', { text: 'Adding it…', how_long: 'Around half a minute. You can put your phone down.' })
+  emit('working', switchWaiting())
   try {
     const r = await letSwitchIn(who.uuid)
-    if (r.state === 'failed') return emit('wrong', r.text ?? 'That switch wasn’t added.', true)
+    if (r.state === 'failed') return emit('wrong', r.text ?? 'That switch wasn’t added.', true, switchStopped(r))
     emit('caught', { device_id: r.device_id, name: r.name, switch: r.setup ? r.switch : undefined, what: asThing(r.text) || 'a light that dims, and a motion sensor' })
   } catch (e: any) { emit('wrong', e.message, true) }
 }

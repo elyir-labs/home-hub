@@ -55,6 +55,16 @@ describe('the room', () => {
     expect(seeing(l)).toBe(false)
     expect(seeing(plug)).toBe(false)
   })
+  it('lets a light with two switches see through either of them', () => {
+    const l = light(), near = motion(), far = motion('far', { state: 'off' })
+    l.attrs.motions = [near.id, far.id]
+    store.rooms = [room(l, near, far)]
+    near.state = 'off'
+    expect(seeing(l)).toBe(false)
+    far.state = 'on'
+    expect(seeing(l)).toBe(true)
+    expect(onATile(far, store.rooms[0])).toBe(true)
+  })
   it('keeps the sensor off the strip while its light is a tile here, and on it when the light is elsewhere', () => {
     const l = light(), m = motion()
     expect(onATile(m, room(l, m))).toBe(true)

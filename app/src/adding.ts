@@ -69,8 +69,32 @@ export type Caught = {
     asked under New devices, which opens on what was just added. */
 export const FITS = 4
 
-/** What beat three says while it works. `how_long` is honest or absent; never a guess dressed as one. */
-export type Working = { text: string; how_long?: string }
+/** What beat three says while it works. `how_long` is honest or absent; never a guess dressed as one.
+    A piece whose job has parts names them in `stages`, with `at` the one being worked on, and `watch`
+    asks where the house is up to now; the shell ticks them off (design/adding-wait/, B). */
+export type Working = { text: string; how_long?: string; stages?: string[]; at?: number; watch?: () => Promise<number | null> }
+/** Where a job stopped, for the screen that says it did: the same stages, the one it stopped at, and
+    `joined` when the thing is on the house all the same and Try again carries on with it. */
+export type Stopped = { joined?: string; stages?: string[]; at?: number }
+
+/** How long one stage may run before its line says it is taking longer than usual. */
+export const SLOW_AFTER = 40_000
+export const SLOW_LINE = 'Taking longer than usual. It’s still working, and there’s nothing you need to do.'
+export const SLOW_HOW_LONG = 'Up to two minutes more. You can put your phone down.'
+
+export type Stage = { text: string; state: 'done' | 'live' | 'stopped' | 'waiting'; sub?: string }
+/** The stages as the waiting screen draws them: everything before `at` is done and stays done, `at` is
+    being worked on (or is where it stopped, with why), and the rest wait. */
+export function stagesOf(stages: string[], at: number, how: { slow?: boolean; stopped?: string } = {}): Stage[] {
+  return stages.map((text, i) => i < at ? { text, state: 'done' }
+    : i > at ? { text, state: 'waiting' }
+    : how.stopped !== undefined ? { text, state: 'stopped', sub: how.stopped }
+    : { text, state: 'live', ...(how.slow ? { sub: SLOW_LINE } : {}) })
+}
+
+/** Adding a wall switch, in the parts the hub says it is on (brain/hub/wallswitch.py, `adding`). */
+export const SWITCH_STAGES = ['Found your switch', 'It joined the house', 'Setting it up to work its light', 'Finding its light']
+export const SWITCH_AT: Record<string, number> = { join: 1, setup: 2, find: 3 }
 
 /*
  * What a piece wants on the button row. The piece knows WHAT it needs offering ("I can reach the

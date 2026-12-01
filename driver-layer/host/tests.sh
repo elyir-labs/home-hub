@@ -13,6 +13,11 @@
 # registry and the releases server are a directory and a `file://` URL; the only Docker in here is a
 # shell script on PATH that prints what the daemon would have said.
 #
+# The scripts under test are written for the hub's Linux, and stay that way. A Mac's own bash (3.2) cannot
+# parse some of them and its sed takes `-i` differently, which once showed as 18 failures that meant
+# nothing about the hub. So on a Mac the tests run them with Homebrew's bash and GNU sed, or stop and say
+# what to install: brew install bash gnu-sed
+#
 #   driver-layer/host/tests.sh            all of it
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -378,6 +383,39 @@ C
   touch "$fake/no-daemon"
   run 'mosquitto exited\n'
   is "a docker that does not answer starts nothing" "$(up)" nothing
+  rm -f "$fake/no-daemon"
+
+  # A brain that stops answering: a full restart first, and the machine only when that did not help.
+  printf '#!/usr/bin/env bash\nshift; exec "$@"\n' > "$bin/timeout"
+  printf '#!/usr/bin/env bash\necho "$*" >> "$FAKE/systemctl"\n' > "$bin/systemctl"
+  chmod +x "$bin/timeout" "$bin/systemctl"
+  rung() { sed -n 's/.*"rung":"\([a-z]*\)".*/\1/p' "$data/restart.json" 2>/dev/null || true; }
+  booted() { cat "$fake/systemctl" 2>/dev/null || echo nothing; }
+  whole='mosquitto running\nhomeassistant running\nbrain running\n'
+  rm -f "$fake/answering" "$data/watchdog.state"
+
+  run "$whole"
+  is "a brain that stops answering gets the whole house recreated" "$(up)" "--force-recreate --remove-orphans"
+  is "...said as a full restart nobody asked for" "$(rung)" everything
+  is "...and the machine is left alone" "$(booted)" nothing
+
+  run "$whole"
+  is "still not answering after that full restart: the machine is restarted" "$(booted)" reboot
+  is "...said as the machine, so the panel can tell the house" "$(rung)" machine
+  is "...and nothing is brought up on the way down" "$(up)" nothing
+
+  rm -f "$fake/systemctl"
+  run "$whole"; run "$whole"
+  is "a second time in the same six hours brings the house up rather than rebooting again" "$(booted)" nothing
+  is "...and still recreates it" "$(up)" "--force-recreate --remove-orphans"
+
+  printf 'full=%s\nmachine=\n' "$(( $(date +%s) - 3600 ))" > "$data/watchdog.state"
+  run "$whole"
+  is "a full restart an hour ago is not this one, so it is a full restart again" "$(booted)" nothing
+
+  printf 'full=1; touch %s/sourced\n' "$fake" > "$data/watchdog.state"
+  run "$whole"
+  [ -e "$fake/sourced" ] && no "what the brain can write is read, never run" "it ran" || ok "what the brain can write is read, never run"
   rm -rf "$root"
 }
 
@@ -2090,6 +2128,32 @@ SH
   rm -rf "$root"
 }
 
+# ---------------------------------------------------------------- a change waiting for the machine to restart
+# The Restart row says so, and the hub does it at night (design/restart/). The brain shows its own sentence
+# for the word, so the one property worth proving here is which word, and that nothing is left once a boot cleared it.
+owing() {
+  group "A change waiting for the machine to restart is said, and only while it waits"
+  local root; root="$(mktemp -d)"
+  local dir="$root/hub" run="$root/run" mods="$root/modules" boot="$root/boot" stat="$root/stat" out
+  out="$dir/driver-layer/brain-data/reboot.json"
+  mkdir -p "$dir/driver-layer/brain-data" "$run" "$mods/6.6.51" "$boot"
+  echo "btime 1700000000" > "$stat"
+  run() { HOME_HUB_DIR="$dir" HUB_RUN="$run" HUB_MODULES="$mods" HUB_BOOT="$boot" HUB_STAT="$stat" HUB_KERNEL=6.6.51 "$HERE/owed.sh"; }
+  said() { sed -n 's/.*"why":"\([a-z]*\)".*/\1/p' "$out" 2>/dev/null || true; }
+  touch -t 202301010000 "$boot/config.txt" "$boot/cmdline.txt"
+
+  run; is "nothing waiting writes nothing" "$([ -e "$out" ] && echo there || echo gone)" gone
+  touch "$run/reboot-required"; run
+  is "the system saying so is an update" "$(said)" update
+  rm "$run/reboot-required"; mv "$mods/6.6.51" "$mods/6.6.62"; run
+  is "a kernel replaced under the running one is an update" "$(said)" update
+  mv "$mods/6.6.62" "$mods/6.6.51"; touch "$boot/cmdline.txt"; run
+  is "boot settings changed since this boot are a change" "$(said)" change
+  echo "btime $(( $(date +%s) + 60 ))" > "$stat"; run
+  is "...and once the machine has started again, nothing is left" "$([ -e "$out" ] && echo there || echo gone)" gone
+  rm -rf "$root"
+}
+
 # A hub whose cable goes to the ISP's modem gets a public address, and a link with one takes no new
 # connections, while the house's own Wi-Fi beside it stays open (public.sh). The firewall is a script on PATH
 # that keeps each chain in a file.
@@ -2158,6 +2222,14 @@ zigbee_kept() {
 for need in git openssl curl python3; do
   command -v "$need" >/dev/null 2>&1 || { echo "these tests need $need"; exit 2; }
 done
-signatures; holds; undo; radios; hearing; tiers; watchdog; away; finding; becoming; changing; usb_first; following; developing; reporting; catching_up; keeping; speaking; remote; sizing; guessing; awake; setting_up; offering; moving_in; asking_first; starting_next; moving; trying; stick_root; growing; describing; starting_over; shutting; zigbee_kept
+if [ "$(uname)" = Darwin ]; then
+  brew="$(brew --prefix 2>/dev/null || true)"
+  hub_bash="$brew/opt/bash/bin"; hub_sed="$brew/opt/gnu-sed/libexec/gnubin"
+  if [ -z "$brew" ] || [ ! -x "$hub_bash/bash" ] || [ ! -x "$hub_sed/sed" ]; then
+    echo "on a Mac these tests need the hub's bash and sed: brew install bash gnu-sed"; exit 2
+  fi
+  PATH="$hub_bash:$hub_sed:$PATH"
+fi
+signatures; holds; undo; radios; hearing; tiers; watchdog; owing; away; finding; becoming; changing; usb_first; following; developing; reporting; catching_up; keeping; speaking; remote; sizing; guessing; awake; setting_up; offering; moving_in; asking_first; starting_next; moving; trying; stick_root; growing; describing; starting_over; shutting; zigbee_kept
 printf '\n%s passed, %s failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

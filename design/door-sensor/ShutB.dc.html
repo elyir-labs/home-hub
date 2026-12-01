@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>B: it is not done until the door has shut</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="door.css">
+</head>
+<body>
+<div class="board">
+<div class="cap" style="left:60px;top:44px">B &mdash; it is not done until the door has shut</div>
+<h3 class="claim">After the press, the house asks which door, then watches it open and shut once before it says Done.</h3>
+<p class="sub">The first two screens are A&rsquo;s. Then the question is the door rather than a name, and the last screen is the sensor itself, live: the word changes as the door moves, and it says how well the hub hears it from there. Finish later is a real answer. The sensor stays in the room saying &ldquo;Not on a door yet&rdquo;, and tapping it comes back here.</p>
+<div class="cap step" style="left:60px">3 &middot; Which door</div>
+<div class="pg" style="left:60px"><h2><span class="check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>It&rsquo;s in. Which door is it for?</h2>
+<p class="desc">The house names it after the door, so nobody has to.</p>
+<div class="chips"><span class="chip on">Front door</span><span class="chip">Back door</span><span class="chip">Garage door</span><span class="chip">A window</span><span class="chip">Something else</span></div>
+<div class="label">Which room is that in?</div>
+<div class="chips"><span class="chip on">Hall</span><span class="chip">Kitchen</span><span class="chip">Living room</span><span class="chip">Garage</span></div>
+<div class="acts"><span class="btn">Next</span></div></div>
+<div class="cap step" style="left:508px">4 &middot; On the door, live</div>
+<div class="pg" style="left:508px"><h2>Put it on the front door, then open and shut it</h2>
+<p class="desc">The big piece on the frame, the small one on the door, close enough to touch.</p>
+<div style="display:flex;align-items:center;gap:18px;margin-bottom:10px"><svg width="138" viewBox="40 4 120 126" fill="none"><rect x="66" y="10" width="68" height="114" rx="2" stroke="rgba(255,255,255,.25)" stroke-width="3"/><path d="M70 14 L112 24 V112 L70 122 Z" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.4)"/><rect x="126" y="18" width="7" height="13" rx="2" fill="#e9e6df"/></svg><div><div class="state">Open</div><div class="note" style="margin-top:6px"><span class="dot live"></span>The hub hears it well from there</div></div></div>
+<div class="tick done"><i>&#10003;</i>Seen open</div>
+<div class="tick wait"><i></i>Waiting to see it shut</div>
+<div class="acts"><span class="btn off">Done</span><span class="btn ghost">Finish later</span></div></div>
+<div class="cap step" style="left:956px">5 &middot; Seen both ways</div>
+<div class="pg" style="left:956px"><h2><span class="check"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Front door is working</h2>
+<p class="desc">Seen open and shut. It will say so in the Hall from now on.</p>
+<div style="display:flex;align-items:center;gap:18px;margin-bottom:6px"><svg width="138" viewBox="40 4 120 126" fill="none"><rect x="66" y="10" width="68" height="114" rx="2" stroke="rgba(255,255,255,.25)" stroke-width="3"/><rect x="70" y="14" width="60" height="108" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.4)"/><circle cx="121" cy="70" r="3" fill="rgba(255,255,255,.6)"/><rect x="126" y="18" width="7" height="13" rx="2" fill="#e9e6df"/></svg><div><div class="state">Shut</div><div class="note" style="margin-top:6px">Just now</div></div></div><div class="row" style="margin-top:14px"><span><b>What the lights tell you</b><span>A door left open, somebody arriving or leaving</span></span><span style="color:var(--muted);font-size:20px">&rsaquo;</span></div>
+<div class="acts"><span class="btn">Done</span><span class="btn ghost">Add another</span></div></div>
+<div class="box for" style="left:60px;width:650px"><span class="cap" style="color:rgba(var(--live-rgb),.85)">For</span><p><strong>Catches a bad mount and a door too far away while somebody is standing there with it.</strong> The name is the door&rsquo;s (&ldquo;Front door&rdquo;), which is what every later sentence needs: &ldquo;Front door left open&rdquo;. One quiet line at the end says where a door sensor is put to use.</p></div>
+<div class="box against" style="left:730px;width:650px"><span class="cap" style="color:rgba(var(--danger-rgb),.85)">Against</span><p><strong>Two more screens, and the last one is at the door, not at the wall.</strong> It only works if a phone can carry it there (the phone board) and if Finish later never nags. The door list is a guess at a house: Something else has to be good.</p></div>
+</div>
+</body>
+</html>

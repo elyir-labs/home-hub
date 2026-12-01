@@ -3,9 +3,13 @@
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { addSwitch, startPair, getPair, stopPair, qrUrl } from '../api'
-import { asThing, everyDevice, whatArrived, type Act, type Caught, type Working } from '../adding'
+import { codeReader, phoneOpens, readPicture, type Reader } from '../scan'
+import { store } from '../store'
+import Icon from '../Icon.vue'
+import { asThing, everyDevice, whatArrived, type Act, type Caught, type Stopped, type Working } from '../adding'
+import { switchStopped, switchWaiting } from '../addingSwitch'
 
 /*
  * READ ITS CODE. Beat two for anything whose proof is printed on it.
@@ -22,10 +26,14 @@ import { asThing, everyDevice, whatArrived, type Act, type Caught, type Working 
  *
  * What it must never do is offer to type the switch's code. A fallback nobody can complete is not one.
  *
+ * A PHONE WHOSE CAMERA SAYS NO TAKES ONE PICTURE. Refused, switched off for the app, or a page a
+ * browser gives no camera to: the phone still lets a page ask for a single photograph, so the code
+ * is read from that. It is never shown the wall's face (design/camera-refused/, C with A's line).
+ *
  * design/adding/Proving.dc.html, and design/puck/Scan.dc.html before it.
  */
 const props = defineProps<{ on?: string | null }>()
-const emit = defineEmits<{ working: [Working], caught: [Caught], wrong: [string, boolean?], acts: [Act[]], proof: [string, string?] }>()
+const emit = defineEmits<{ working: [Working], caught: [Caught], wrong: [string, boolean?, Stopped?], acts: [Act[]], proof: [string, string?] }>()
 const matter = props.on === 'matter'
 
 /* ---- the Matter half: a code short enough to be read out and typed ---- */
@@ -52,25 +60,27 @@ function watchIt() { clearTimeout(poll); poll = window.setTimeout(async () => {
 async function arrived() { clearTimeout(poll); joining.value = false; emit('caught', await whatArrived(before)) }
 
 /* ---- the switch half: a camera, or the phone that has one ---- */
-const canScan = ref(false)
-const decoder = ref<any>(null)
+const canScan = ref(false), live = ref(false), missed = ref(false), reading = ref(false)
+let read: Reader | null = null
 const handheld = matchMedia('(max-width: 860px)').matches || new URLSearchParams(location.search).get('add') === 'switch'
 async function ableToScan() {
   if (matter || !handheld) return false
-  if (!navigator.mediaDevices?.getUserMedia) return false
-  const BD = (window as any).BarcodeDetector
-  if (!BD) return false
-  try {
-    const kinds: string[] = await BD.getSupportedFormats()
-    if (!kinds.includes('qr_code')) return false
-    decoder.value = new BD({ formats: ['qr_code'] })
-    return true
-  } catch { return false }
+  read = await codeReader()
+  live.value = !!read
+  return live.value
 }
-/* the address the phone should open, and the step it should land on */
-const here = location.hostname.endsWith('.local') || /^\d+\.\d+\.\d+\.\d+$/.test(location.hostname)
-  ? `${location.protocol}//${location.host}` : 'http://hub.local'
-const handoff = `${here}/?add=switch`
+function again() { missed.value = false; canScan.value = true; look() }
+async function pictured(e: Event) {
+  const input = e.target as HTMLInputElement, picture = input.files?.[0]
+  input.value = ''
+  if (!picture) return
+  reading.value = true
+  const code = await readPicture(picture)
+  reading.value = false
+  if (code) return void letIn(code)
+  missed.value = true
+}
+const handoff = computed(() => phoneOpens(store.me?.address))
 
 const video = ref<HTMLVideoElement | null>(null)
 let stream: MediaStream | null = null
@@ -88,20 +98,20 @@ async function look() {
 }
 function hunt() {
   hunting = window.setTimeout(async () => {
-    if (!video.value || !decoder.value) return
+    if (!video.value || !read) return
     try {
-      const found = await decoder.value.detect(video.value)
-      if (found[0]?.rawValue) return void letIn(found[0].rawValue)
+      const code = await read(video.value)
+      if (code) return void letIn(code)
     } catch {}
     hunt()
   }, 250)
 }
 async function letIn(code: string) {
   stop()
-  emit('working', { text: 'Adding it…', how_long: 'Around half a minute. You can put your phone down.' })
+  emit('working', switchWaiting())
   try {
     const r = await addSwitch(code)
-    if (r.state === 'failed') return emit('wrong', r.text ?? 'That code was not one this house could use.', true)
+    if (r.state === 'failed') return emit('wrong', r.text ?? 'That code was not one this house could use.', true, switchStopped(r))
     emit('caught', { device_id: r.device_id, name: r.name, switch: r.setup ? r.switch : undefined, what: asThing(r.text) || 'a light that dims, and a motion sensor' })
   } catch (e: any) { emit('wrong', e.message, true) }
 }
@@ -141,6 +151,27 @@ onUnmounted(() => { stop(); clearTimeout(poll); if (joining.value) stopPair().ca
       </svg>
     </div>
     <p class="sheet-status"><span class="pulse-dot"></span> Looking…</p>
+  </template>
+
+  <!-- a switch, on a phone whose camera says no: one picture will do -->
+  <template v-else-if="handheld">
+    <p class="flow-desc">A switch carries its code on its back &mdash; a little square of dots. The house needs to see that code. A picture of it will do.</p>
+    <div class="handoff code-picture">
+      <span class="bridge-icon"><Icon name="camera" :size="20" /></span>
+      <template v-if="missed">
+        <div class="code-picture-missed">No code could be read in that picture</div>
+        <p class="bridge-sub">Try again closer and in brighter light, with the whole square of dots in the picture.</p>
+      </template>
+      <template v-else>
+        <div class="bridge-name">Take a picture of the code</div>
+        <p class="bridge-sub">Your phone’s camera opens. Get close, so the square of dots fills the picture.</p>
+      </template>
+      <label class="button" :class="{ busy: reading }">
+        {{ missed ? 'Take another picture' : 'Take a picture' }}
+        <input type="file" accept="image/*" capture="environment" hidden @change="pictured" />
+      </label>
+      <p class="code-picture-quiet" v-if="live">Or allow the camera here and <button type="button" @click="again">try it again</button></p>
+    </div>
   </template>
 
   <!-- a switch, on the wall: it cannot hold a camera, so it hands the job over -->

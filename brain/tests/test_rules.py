@@ -39,6 +39,7 @@ class FakeBridges:
     """Just enough of hub.bridge for anything that asks the house about its bridges."""
     def __init__(self, quiet=()): self.gone = list(quiet)
     def quiet(self): return self.gone
+    def far(self): return []
 
 
 class FakeHA:
@@ -221,6 +222,26 @@ class EngineTests(unittest.IsolatedAsyncioTestCase):
         room.motion_at = time.time() - 700
         hub.engine.tick(t0 + timedelta(seconds=3)); await self.settle()
         self.assertEqual(len(hub.log.of("intent")), 2)
+
+    async def test_idle_waits_for_every_sensor_to_clear(self):
+        """Two switches on one stairway: the light stays on while either still sees somebody, and the ten
+        minutes run from when the last of them stopped, not from when the first one noticed."""
+        hub = FakeHub()
+        use(hub, rule("leave", when={"idle": 600}, then={"device": "light.hall", "action": "off"}))
+        room = hub.home.rooms["hall"]
+        far = Device("binary_sensor.hall_far", "Far end", "hall", "motion", "on")
+        room.devices.append(far); hub.home.devices[far.id] = far
+        room.motion_at = time.time() - 900                     # noticed fifteen minutes ago, and still there
+        t0 = datetime(2026, 9, 6, 20, 0, tzinfo=TZ)
+        hub.engine.tick(t0); hub.engine.tick(t0 + timedelta(seconds=1)); await self.settle()
+        self.assertEqual(hub.ha.calls, [])
+        far.state = "off"; hub.engine.on_state(far, "on")      # the room has only just emptied
+        hub.engine.tick(t0 + timedelta(seconds=2)); await self.settle()
+        self.assertEqual(hub.ha.calls, [])
+        self.assertLess(hub.engine.value("quiet", None, room, t0), 5)
+        hub.engine._cleared["hall"] = time.time() - 601
+        hub.engine.tick(t0 + timedelta(seconds=3)); hub.engine.tick(t0 + timedelta(seconds=4)); await self.settle()
+        self.assertEqual([c[:3] for c in hub.ha.calls], [("light", "turn_off", "light.hall")])
 
     async def test_time_and_sun_fire_exactly_once(self):
         hub = FakeHub()

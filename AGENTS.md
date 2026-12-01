@@ -257,6 +257,14 @@ Do not reopen these, and do not propose around them.
   still. A household changes a look by saying it in the command box (a fixed grammar, five words of
   motion, no model), and it plays on the roof before it is kept. The way round is asked in the yard only
   once a chase is wanted. `brain/hub/roofline.py`, pinned by `brain/tests/test_roofline.py`.
+  **Dates decide unless the household says otherwise** (28 November, `design/roofline-early/`, A with B's
+  colors and C's sentences). In the four weeks before an occasion its look card offers Start it now; started,
+  it is kept, ends on its own day, and Only for occasions counts it, with Back to the dates as the way back.
+  The roof's eleven colors are a row on the same card, kept for the occasion showing (or every day) with the
+  occasion's motion; Hold it still is still the only motion control, and Back to ours undoes them. "start
+  Christmas", "no more Christmas" and "back to the dates" are in the fixed grammar. Pinned by `StartedEarly`
+  and `ColorsByHand` in `brain/tests/test_roofline.py`, `app/tests/roof.test.ts` and
+  `app/e2e/roofline-early.spec.ts`.
 - **Every Elyir product with a screen starts the same way** (7 October, `design/boot/`, J). *elyir* is
   written by hand, the dot of the i lights like a lamp and breathes, slowly, then glides into the
   product's own mark (the hub's is the house) and breathes there until the product is ready. No logo
@@ -296,6 +304,13 @@ Do not reopen these, and do not propose around them.
   hub nor a puck ever hands one to the other (`Bridges.kind()`, `fwupdate.cpp`). A house's own names, keys
   and network scans never come into this tree either: the secret scan in CI and `tools/hooks/pre-commit`
   are there for that.
+  **Bluetooth Mesh as the standard defines it is public; what is Brilliant's stays private** (30 November 2026).
+  Devices we make will join the same mesh, so the standard's own parts live here in `puck/lib/mesh/`: key
+  derivation, the network and transport layers, the provisioner's handshake, each checked against the
+  standard's sample data. The private module builds on that library. Brilliant's vendor model, its fields,
+  how its switches are found and set up, and every note about them stay in `home-hub-brilliant`. The rule
+  above is unchanged: nothing here includes, imports or names a file there. Moved so far: the crypto and the
+  provisioner. Still to carve out of the private `mesh.cpp`: the proxy link and message handling.
 - **There are two hubs, one image, and the house always comes first** (20 October, `docs/host-tiers.md`). **Hub**
   (CM5 or Pi 5) runs the house, the voice and music to the speakers. **Hub Plus** is an off-the-shelf N100/N150 mini
   PC, 16 GB and 512 GB, flashed with our image, with no ODM. It adds films, camera recording and the assistant. A box is
@@ -356,6 +371,14 @@ Do not reopen these, and do not propose around them.
   come out while it is still plugged in. A move that stops asks whoever typed erase to try again or carry on from the
   stick, never saying the drive is unchanged, and keeps what the copy said with the try. Pinned by
   `startup/startup.test.mjs`, the `moving_in` group and the stick e2e's D.
+- **Restart picks how deep, and believes the person sooner** (9 November, `design/restart/`, A with C's card). The
+  door on The hub is one Restart and the hub chooses: the smallest, unless somebody asked for one in the past half
+  hour and is back, when the next comes first with the one they tried beside it ("Full restart again"). A change the
+  machine is waiting to start again for is said on the Restart row, and done at the hub's minute of the night if
+  nobody does it. A full restart that did not bring the hub back is followed by the watchdog powering it off and on,
+  at most once in six hours. All three, side by side, are only on For working on the hub. `brain/hub/restart.py`,
+  `driver-layer/host/owed.sh`, `driver-layer/host/watchdog.sh`; pinned by `brain/tests/test_restart.py`,
+  `app/e2e/restart.spec.ts` and the `watchdog` and `owing` groups in `driver-layer/host/tests.sh`.
 - **Leaving a house: erasing is on The hub, handing over is on People** (1 November, `design/leaving/`, B). Start over
   is the last row of The hub: behind the passcode, refused outright on a hub with none, only in the house, and a hold.
   It erases everything that is the house, keeps what is the unit's (what it updates from, its name on the network, its
@@ -499,6 +522,17 @@ Do not reopen these, and do not propose around them.
   on the house yet is made from the room step (New room, A). The hub speaks to the bridge in plain
   words (`setup`, `dims`, `pair`, `unpair`) and never knows a maker's settings. Pinned by `app/tests/switchSetup.test.ts`,
   `app/e2e/switch-setup.spec.ts` and `brain/tests/test_wallswitch.py`; the hub's half is `brain/hub/wallswitch.py`.
+- **A room is renamed and removed under its own pencil** (22 November, `design/room-edit/`, A). The heading is the
+  field; the room's way out is the last card, after its things. Removing asks where the things go (another room, or
+  New devices) before anything moves, and says what follows: a screen that opened on it opens where the things went,
+  and a routine that can't run without it goes with it, so rules.json always saves. The room's card stays on the Rooms
+  tab, drained, as Bring it back, until the wall rests. `brain/hub/rooms.py`, `app/src/roomEdit.ts`; pinned by
+  `brain/tests/test_rooms.py`, `app/tests/roomEdit.test.ts` and `app/e2e/room-edit.spec.ts`.
+- **A door sensor we make is not added until its door has been seen open and shut** (30 November 2026,
+  `design/door-sensor/`, B ending on its one line). It shows under Found nearby, one press on its button lets it in,
+  the house asks which door rather than a name, and the last screen is the door itself, live, on a phone at the door.
+  Finish later keeps it in its room saying Not on a door yet. The page ends by pointing at What the lights tell you
+  and switches nothing on. Not built yet: there is no sensor to add.
 - **A hub being worked on has a page for it, and a hub in a house does not show one** (22 October, `design/developer/`,
   B with C's rule). For working on the hub is a page on This house's list, there from the start on a hub following
   development, main or a branch, and on a release hub only after seven taps on the version and the passcode; Take this
@@ -515,6 +549,30 @@ Do not reopen these, and do not propose around them.
   room's line, and there is no opening them together. Its countdown before a close, "Something is in the way", the
   opener's light and locking out the remotes wait for the garage door board (`garage/`) and are not to be faked from
   the panel. The rules are `app/src/garage.ts`; pinned by `app/tests/garage.test.ts` and `app/e2e/garage.spec.ts`.
+- **Whether the switches are reaching the hub is a picture, and a check fills it in** (30 November 2026,
+  `design/switch-reach/`, B with A's check as its button). The hub › Light switches says how many are getting through;
+  Look opens the bridge in the middle and each switch as far out as the number of switches that pass its messages on,
+  the silent ones outside, and on a phone the rings are a list. A bridge talks through one switch, so the inner ring
+  holds one. No line is drawn between switches, because they repeat what they hear to everybody, and the rings are not
+  a floor plan. A switch is called reaching only on the bridge's own word (`reach`, never its republished state), and
+  one the hub cannot vouch for is drawn hollow. A switch is held at the nearest ring it has been on in ten minutes, an
+  address it had before being added again is left out, and one never finished is Not set up yet, not unreachable. No
+  week of history is kept. On screen they are light switches and a
+  bridge, never a mesh. Pinned by `app/tests/switchReach.test.ts`, `app/e2e/switch-reach.spec.ts` and
+  `brain/tests/test_switch_reach.py`; the words are `brain/hub/switch_reach.py`'s.
+- **What a switch talks through is shown for one switch at a time, never as a web** (30 November 2026,
+  `design/switch-links/`, B). At rest the Light switches picture draws only the links that are certain: the hub's Wi‑Fi
+  to the bridge, and the bridge's link to its one switch. A tapped switch shows the switches it hears and a way its
+  messages get to the hub, the rest of the house steps back, and its card says when everything from it goes through
+  one other switch. It is a way, never the way: messages go out along every line at once. Who hears whom comes from the
+  bridge (`hears`); until a house has that, a tap promises nothing. Pinned by `app/tests/switchReach.test.ts`,
+  `app/e2e/switch-reach.spec.ts` and `brain/tests/test_switch_reach.py`.
+- **Finding which switches hear each other is offered once, in words, and never starts on a tap that was not read**
+  (30 November 2026, `design/switch-links-ask/`, B). It takes minutes and writes a timed setting to every switch, so a
+  card where the lines are explained says what it does, how long, and that no light changes; it is counted while it
+  runs, and afterward one line says when, with Look again. Not a second button beside Check them now. The words are
+  `brain/hub/switch_reach.py`'s, the rounds `switch_links.py`'s; pinned by `brain/tests/test_switch_reach.py` and
+  `app/e2e/switch-reach.spec.ts`.
 
 ---
 

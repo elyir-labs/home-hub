@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import type { Reach } from './switchReach'
 import { request, plainError } from './code'
 import type { MusicItem } from './music'
 import { apiUrl, withToken, wsProtocols, wsUrl } from './door'
@@ -243,7 +244,7 @@ export const networkDone = () => post<Bridge>('/network/done')
    and let a person say whether the blinking one is the switch they just touched. No camera in any of it,
    so the wall can run the whole job on its own (design/puck/Held.dc.html and Waiting.dc.html). */
 export type Letting = { state: 'working' | 'done' | 'failed'; text?: string; device_id?: string; name?: string
-                        switch?: string; setup?: boolean; retry?: boolean }
+                        switch?: string; setup?: boolean; retry?: boolean; stopped?: string }
 export const addSwitch = (code: string) => post<Letting>('/bridge/switches', { code })
 export const letSwitchIn = (uuid: string) => post<Letting>('/bridge/switches', { uuid })
 
@@ -262,8 +263,10 @@ export async function nearbySwitches(): Promise<Nearby> {
 export const blinkSwitch = (uuid: string, seconds = 5) => post<{ state: string; text?: string }>('/bridge/blink', { uuid, seconds })
 /* A wall switch after it joins, set up by trying it on the light (design/switch-setup/, C). The switch is
    named by the address the house gave it; the bridge keeps what each answer means on the switch. */
+import type { SwitchRow } from './switchSetup'
 export type SwitchSetup = { switch: string; light: boolean | null; dims: boolean | null; can_dim?: boolean | null; partner: string | null
-                            walkin: 'nothing' | 'on' | 'on_off'; finished: boolean; device_id?: string | null; name?: string | null }
+                            walkin: 'nothing' | 'on' | 'on_off'; finished: boolean; device_id?: string | null; name?: string | null
+                            switches?: SwitchRow[] }
 /** The wall switch behind a light, or null for a light that has none. */
 export async function switchOfDevice(id: string): Promise<SwitchSetup | null> {
   const r = await request(`/devices/${encodeURIComponent(id)}/switch`)
@@ -274,15 +277,23 @@ export async function switchOfDevice(id: string): Promise<SwitchSetup | null> {
 export async function switchSetup(addr: string): Promise<SwitchSetup> {
   const r = await request(`/bridge/switches/${addr}`); if (!r.ok) await fail(r); return r.json()
 }
+/** Which part of adding a switch the hub is on: join, setup, find, or null when it is on none. */
+export async function addingSwitch(): Promise<string | null> {
+  const r = await request('/bridge/adding'); if (!r.ok) return null
+  return (await r.json()).at ?? null
+}
 export const finishSwitch = (addr: string) => post<Letting>(`/bridge/switches/${addr}/finish`, {})
 export const showOnSwitch = (addr: string, what: 'light' | 'dim') => post<{ state: string; seconds: number; every?: number; levels?: number[] }>(`/bridge/switches/${addr}/show`, { what })
 export const switchHasLight = (addr: string, light: boolean) => post<SwitchSetup>(`/bridge/switches/${addr}/light`, { light })
 export const switchDims = (addr: string, dims: boolean, found?: boolean, alone?: boolean) =>
   post<{ state: string; text?: string; restart?: boolean }>(`/bridge/switches/${addr}/dims`, { dims, ...(found === undefined ? {} : { found }), ...(alone ? { alone } : {}) })
 export const listenForSwitch = (addr: string) => post<{ heard: { switch: string; device_id: string | null; name: string } | null }>(`/bridge/switches/${addr}/listen`, {})
-export const pairSwitch = (addr: string, other: string) => post<{ state: string; text?: string; restart?: boolean }>(`/bridge/switches/${addr}/pair`, { with: other })
+export const pairSwitch = (addr: string, other: string) => post<{ state: string; text?: string; restart?: boolean; count?: number }>(`/bridge/switches/${addr}/pair`, { with: other })
+export const nameSwitch = (addr: string, name: string) => post<{ state: string; switches: SwitchRow[] }>(`/bridge/switches/${addr}/name`, { name })
 export const unpairSwitch = (addr: string) => post<{ state: string; text?: string }>(`/bridge/switches/${addr}/unpair`, {})
-export const switchWalkIn = (addr: string, mode: 'nothing' | 'on' | 'on_off') => post<SwitchSetup>(`/bridge/switches/${addr}/walkin`, { mode })
+/** `room` and `name` are what the screen just gave the light: the hub's own picture of it catches up a moment later. */
+export const switchWalkIn = (addr: string, mode: 'nothing' | 'on' | 'on_off', room?: string, name?: string) =>
+  post<SwitchSetup>(`/bridge/switches/${addr}/walkin`, { mode, room, name })
 export const BRIDGE_STEPS = ['software', 'wifi', 'keys'] as const
 /* The states that have nothing left to say once somebody has read them.
  *
@@ -494,6 +505,11 @@ export type Roofline = { exists: false } | {
   look: { motion: string; colors?: number[][]; block?: number; ms?: number }; kept: string[]
   draft: { occasion: string | null; words: string } | null
   why: string; came_on: { at: number; text: string } | null
+  /* design/roofline-early/: the coming occasion offered in the four weeks before it, one started early, and
+     the colors showing by name, kept by hand or ours. A hub from before says none of these. */
+  offer?: { occasion: string; name: string; starts: string; swatch: number[][] } | null
+  early?: { occasion: string; on: string; today: boolean; at: number | null } | null
+  colors?: string[]; hand?: boolean
 }
 export async function getRoofline(): Promise<Roofline> { const r = await request('/roofline'); if (!r.ok) await fail(r); return r.json() }
 export const setEvenings = (mode: Evenings, until?: string) => post<Roofline>('/roofline/evenings', { mode, ...(until ? { until } : {}) })
@@ -506,6 +522,10 @@ export const yardKeep = () => post<Roofline>('/roofline/yard/keep')
 export const yardLeave = () => post<Roofline>('/roofline/yard/leave')
 export const keepLook = () => post<Roofline>('/roofline/look/keep')
 export const dropLook = () => post<Roofline>('/roofline/look/drop')
+export const startEarly = (occasion?: string) => post<Roofline>('/roofline/early', occasion ? { occasion } : {})
+export const backToDates = () => post<Roofline>('/roofline/dates')
+export const setRoofColors = (colors: string[]) => post<Roofline>('/roofline/colors', { colors })
+export const forgetLook = (occasion: string) => post<Roofline>('/roofline/look/forget', { occasion })
 /*
  * 3D PRINTERS, as the brain follows them (brain/hub/printers.py, docs/printers.md). Every sentence in a
  * view is the printer's own -- the headline, the detail, the labels on its actions -- or the brain's
@@ -570,6 +590,13 @@ export type BridgeRow = {
 export async function listBridges(): Promise<{ bridges: BridgeRow[] }> {
   const r = await request('/bridge/list'); if (!r.ok) await fail(r); return r.json()
 }
+/* Which wall switches are reaching the hub (design/switch-reach/). The check is a question to each switch and changes no light. */
+export async function getSwitchReach(): Promise<Reach> {
+  const r = await request('/bridge/reach'); if (!r.ok) await fail(r); return r.json()
+}
+export const checkSwitches = (one: string | null) => post<Reach>('/bridge/reach/check', one ? { switch: one } : {})
+/* Each switch in turn calls out while the others listen. Minutes, and no light changes (design/switch-links-ask/). */
+export const findSwitchLinks = () => post<Reach>('/bridge/reach/links', {})
 /* A bridge's own light. Leaving a field out means "do not touch it", which is what lets the card
    send one change at a time rather than restating the whole state on every tap. */
 export const setBridgeLight = (chip: string, what: { night?: boolean; level?: number; lift?: boolean }) =>
@@ -585,7 +612,19 @@ export const placedBridge = (night?: boolean) =>
 export const retryEntry = (entry_id: string) => post<Status>(`/setup/retry/${encodeURIComponent(entry_id)}`)
 export const setCredentials = (handler: string, client_id: string, client_secret: string, hints?: Record<string, string>) => post<Step>('/credentials', { handler, client_id, client_secret, hints })
 export const addRoom = (name: string) => post<{ id: string; name: string }>('/rooms', { name })
-export const renameRoom = (id: string, name: string) => post(`/rooms/${encodeURIComponent(id)}/rename`, { name })
+export const renameRoom = (id: string, name: string) => post<{ id: string; name: string }>(`/rooms/${encodeURIComponent(id)}/rename`, { name })
+/* Taking a room away (design/room-edit/, A): what it would touch, asked before; then the act, with where its
+   things go (none: they wait in New devices); then Bring it back, while the drained card is still up. */
+export type Removing = { id: string; name: string; things: number; screens: string[]; routines_going: string[]; routines_trimmed: string[] }
+export async function removingRoom(id: string): Promise<Removing> {
+  const r = await request(`/rooms/${encodeURIComponent(id)}/removing`); if (!r.ok) await fail(r); return r.json()
+}
+export type Removed = { id: string; name: string; things: number; to: string | null; to_name: string | null; routines_going: string[] }
+export async function removeRoom(id: string, to: string | null): Promise<Removed> {
+  const q = to ? `?to=${encodeURIComponent(to)}` : ''
+  const r = await request(`/rooms/${encodeURIComponent(id)}${q}`, { method: 'DELETE' }); if (!r.ok) await fail(r); return r.json()
+}
+export const bringRoomBack = (id: string) => post<{ id: string; name: string }>(`/rooms/${encodeURIComponent(id)}/back`)
 export const moveDevice = (id: string, room_id: string | null) => post(`/devices/${encodeURIComponent(id)}/move`, { room_id })
 /** `unit` names the hardware this is part of, and its parts follow (docs/units.md). */
 export const renameDevice = (id: string, name: string, unit = false) => post(`/devices/${encodeURIComponent(id)}/rename`, unit ? { name, unit } : { name })
@@ -710,14 +749,20 @@ export type RestartAsk = {
   busy: boolean          // one is already going
   lately: number         // how many restarts somebody has asked for in the past hour
   harder: Rung | null    // the next rung up, once this one has stopped being the answer
+  again: string | null   // somebody is back within half an hour of the last restart they asked for, and the hub stepped up (design/restart/, A)
+  smaller: { rung: Rung; yes: string } | null   // ...and the one they tried, beside it, as "Quick restart again"
+  owed: Owed | null      // the machine has a change waiting for it to start again
   weary: string | null
   warn: string | null    // away, and about to restart the machine nobody is there to unplug
   may: boolean           // whether THIS phone may go through with it
 }
+/** What the Restart row says in place of its own line while a change waits for the machine to start again. */
+export type Owed = { why: 'update' | 'change'; text: string; more: string }
 /** What a restart at this rung would cost, in this house, right now. Open: a sheet that wanted the
-    code before it would say what the button does is a sheet nobody reads. */
-export async function askRestart(rung: Rung = 'hub'): Promise<RestartAsk> {
-  const r = await request(`/restart?rung=${rung}`); if (!r.ok) await fail(r); return r.json()
+    code before it would say what the button does is a sheet nobody reads. No rung is the door, and the
+    hub picks which. */
+export async function askRestart(rung?: Rung): Promise<RestartAsk> {
+  const r = await request(rung ? `/restart?rung=${rung}` : '/restart'); if (!r.ok) await fail(r); return r.json()
 }
 /** Go. `understood` answers the one extra question an away phone is asked before the machine. */
 export const doRestart = (rung: Rung, understood = false) =>
@@ -1110,7 +1155,12 @@ export type DevScreen = { id: string; name: string; host: string; ip: string; ve
   landed: boolean; current: boolean | null; seen: number | null; updating: boolean }
 export type Developer = { shown: boolean; channel: string; version: string; commit: string; landed: string | null; behind: number | null
   ssh: { on: boolean; user: string; host: string; ip: string; keys: DevKey[]; pending: boolean }
-  screens: DevScreen[]; requested: { channel: string | null } }
+  screens: DevScreen[]; requested: { channel: string | null }
+  restart?: DevRestart }
+/** For the Restart card (design/restart/, C). `up_since` is when the machine started; `last` is the last restart
+    anybody asked for, the hub itself included; `how_long` is each rung as this hub has measured it. */
+export type DevRestart = { up_since: number | null; last: { at: number; rung: Rung; source: string; who: string | null } | null
+  how_long: Record<Rung, string> }
 export type GithubKey = { line: string; type: string; fingerprint: string; name: string }
 export async function getDeveloper(): Promise<Developer | null> {
   const r = await request('/developer'); if (r.status === 404) return null; if (!r.ok) await fail(r); return r.json()

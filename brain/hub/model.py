@@ -280,6 +280,11 @@ class Home:
         # the tile. A folded light stays a device -- rules, the log and a tap on the roofline still reach
         # it -- and is only left out of its room's list. Written by hub/roofline.py.
         self.folded: dict[str, str] = {}
+        # TWO WALL SWITCHES FOR ONE LIGHT ARE ONE LIGHT (design/switch-pair/, B). The switch with no light
+        # wired to it arrives as a light like any other, and is left out of every room; its sensor is its
+        # light's, wherever the switch itself hangs. Address of that switch -> address of the one with the
+        # light, as the bridge names them in the driver's device registry. Written by hub/wallswitch.py.
+        self.far_ends: dict[str, str] = {}
         # SPEAKERS THE MUSIC ENGINE CAN PLAY ON (hub/music.py). The engine hands each speaker it reaches to the driver
         # layer as a second media player, so a Cast speaker arrives twice: as itself, and as the engine's. The house
         # shows it once. The engine's copy is folded into the speaker's own device -- its state and what it is playing
@@ -370,6 +375,13 @@ class Home:
         self.box_platform = {eid: reg[eid].get("platform") for eid in self.boxes}
         camera_devices = {e["device_id"] for e in entities if e["entity_id"].startswith("camera.") and e.get("device_id")}
         self.devices = {}
+        by_addr = {}
+        for hd in ha_devices:
+            for pair in hd.get("identifiers") or []:
+                for i in (pair if isinstance(pair, (list, tuple)) else [pair]):
+                    m = re.fullmatch(r"mesh_[0-9a-f]+_([0-9a-f]{4})", str(i))
+                    if m: by_addr[m.group(1)] = hd["id"]
+        far_hw = {by_addr[f]: by_addr[m] for f, m in self.far_ends.items() if f in by_addr and m in by_addr}
         self.twins = {e: own for e, own in self.engine_players(entities).items() if own != e}
         self._airplay = {}
         for e in entities:
@@ -409,7 +421,7 @@ class Home:
             d.guess = guessed_kind(cap, s["attributes"].get("device_class") or e.get("original_device_class"), words)
             d.kind = self.shown_as(eid, cap, d.guess)
             self.devices[eid] = d
-            if cap == "light" and d.hw and d.hw in self.folded: continue   # part of another light's one tile
+            if cap == "light" and d.hw and (d.hw in self.folded or d.hw in far_hw): continue   # part of another light's one tile
             self.rooms[room].devices.append(d)
         for hw, parts in units.items():
             e = reg.get(parts["plug"], {})
@@ -442,6 +454,17 @@ class Home:
             if d.capability == "motion" and d.hw: eyes.setdefault(d.hw, d.id)
         self.eyes = {d.id: eyes[d.hw] for d in self.devices.values() if d.capability in ("light", "switch", "fan") and d.hw in eyes}
         for cid, mid in self.eyes.items(): self.devices[cid].attrs["motion"] = mid
+        # The far end of a pair sees for the light it works: its sensor sits in that light's room, where
+        # walking in and leaving are counted, and the light's tile says Motion for either of them.
+        for fhw, mhw in far_hw.items():
+            light = next((d for d in self.devices.values() if d.capability == "light" and d.hw == mhw), None)
+            eye = self.devices.get(eyes.get(fhw) or "")
+            if not light or not eye: continue
+            if eye.room_id != light.room_id:
+                self.rooms[eye.room_id].devices.remove(eye)
+                eye.room_id = light.room_id
+                self.rooms[light.room_id].devices.append(eye)
+            light.attrs["motions"] = [m for m in (light.attrs.get("motion"), eye.id) if m]
         # A fan with a light in it: one fixture on the ceiling, two devices to the driver. Each part is told
         # the other, and both are told which of them is the tile -- the fan unless the owner says the light
         # (`leads`). Only a fan and a light pair up: two lights on one double switch are two lights.
