@@ -11,8 +11,10 @@ It is a setting written to every switch, under each switch's own key, through th
 word on caps). All of it is timed: a caller stops after its calls and a listener after about a minute,
 and each is told to stop as well, so a round that is cut short still ends by itself.
 
-Run between two switches of a real house on 30 November 2026, by hand: the calls were counted one step
-away and nothing else was handed them.
+Run on a real house on 30 November 2026: nine switches, under six minutes, every one answered every
+round. Of the 72 answers 68 had heard the caller, and the four that had not were all heard the other way
+round, so hearing is not always mutual and a line is drawn when either end says so. While it runs the
+bridge's own count of how far each switch is reads high for a few minutes, then settles.
 
 WHAT A ROUND CAN AND CANNOT SAY. A listener that answered and counted nothing does not hear the caller.
 A listener that did not answer, or answered about somebody else's calls, was not measured, and nothing is
