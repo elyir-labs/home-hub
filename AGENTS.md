@@ -311,6 +311,13 @@ Do not reopen these, and do not propose around them.
   how its switches are found and set up, and every note about them stay in `home-hub-brilliant`. The rule
   above is unchanged: nothing here includes, imports or names a file there. Moved so far: the crypto and the
   provisioner. Still to carve out of the private `mesh.cpp`: the proxy link and message handling.
+- **Brilliant switches are what one house happens to have, never what the hub is built around** (30 November 2026).
+  Most houses will have none. A feature starts from the standard (Bluetooth Mesh as specified, Matter, Zigbee) and
+  from a house with no Brilliant switch in it. What is Brilliant's own -- its vendor model, its field numbers, its
+  dimming scale, how its switches pair -- stays in its module, and never reaches shared code, the brain's model of
+  the house, or the firmware of a device we make. Our own mains-powered devices must be able to carry the mesh
+  without a Brilliant switch to repeat for them. A design that only works because of something Brilliant does says
+  so, and comes with the general version.
 - **There are two hubs, one image, and the house always comes first** (20 October, `docs/host-tiers.md`). **Hub**
   (CM5 or Pi 5) runs the house, the voice and music to the speakers. **Hub Plus** is an off-the-shelf N100/N150 mini
   PC, 16 GB and 512 GB, flashed with our image, with no ODM. It adds films, camera recording and the assistant. A box is
