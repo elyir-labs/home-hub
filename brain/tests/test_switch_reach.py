@@ -218,6 +218,7 @@ class Reaching(Setting):
             self.assertIn(f"call {a} {a * 8} 0", sent)
             self.assertEqual(sent[-3:].count(f"listen {a} {a * 8} 0000"), 1)
         self.assertIsNone(self.status()["linking"])
+        self.assertEqual(self.status()["links"], {"found": "Which switches hear each other was found just now."})
         self.assertEqual(self.reach.linked["measured"], ["0020", "0021", "0022"])
 
     def test_a_switch_that_stops_answering_is_left_out_and_nothing_is_said_about_it(self):
@@ -228,6 +229,21 @@ class Reaching(Setting):
         self.assertEqual(self.reach.seen["0022"]["hears"], ["0021"])
         self.assertEqual(sum(p.startswith("listen 0022") for p in sent), 2)
         self.assertEqual(self.of("0020")["hears"], ["0021"])
+
+    def test_the_sheet_offers_it_once_and_says_what_it_takes(self):
+        self.assertIsNone(self.status()["links"])            # a bridge that cannot is offered nothing
+        self.a_house({})
+        offer = self.status()["links"]["offer"]
+        self.assertEqual((offer["title"], offer["button"]), ("See what each switch talks through", "Find out"))
+        self.assertIn("It takes about two minutes for 3 switches. No light changes", offer["text"][1])
+        self.reach.linking = {"round": 1, "of": 3}
+        out = self.status()
+        self.assertEqual(out["say"], "Asking each switch in turn. 1 of 3 done.")
+        self.assertEqual(out["links"]["running"]["part"], 0.33)
+        self.assertTrue(out["links"]["running"]["text"].startswith("About a minute left."))
+        before = len(self.hub.ha.published)
+        asyncio.run(self.reach.check())                      # a check waits; it would spoil the round
+        self.assertEqual(len(self.hub.ha.published), before)
 
     def test_it_takes_a_bridge_that_can_and_two_switches_that_answer(self):
         with self.assertRaises(ValueError): asyncio.run(self.reach.links())

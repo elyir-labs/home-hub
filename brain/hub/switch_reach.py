@@ -36,7 +36,8 @@ and is kept with the switch. Hearing goes both ways, so a line is drawn if eithe
 lines the house works out A way to the hub, the shortest there is, and says when a switch has only one
 switch to go through. The asking is `links()` here and the rounds are switch_links.py's; the house does the
 arithmetic, so the lines are kept the same way whether they came from the bridge's topic or from a survey.
-No screen starts one yet: it is a setting written to every switch, and how a household is told is not drawn.
+The sheet offers it once, in words (design/switch-links-ask/, B): what the hub can find out, how long it takes
+and that no light changes, with the asking counted while it runs and one line afterward saying when.
 
 WHAT THIS NEVER SAYS: which switch passed a message on, because switches repeat everything they hear to
 everybody and there is no route; and why a switch went silent, which is as likely a breaker as distance,
@@ -53,6 +54,8 @@ SILENT = 300        # the bridge asks every switch every few seconds, so five mi
 SAVE_EVERY = 60
 HOLD = 600          # a switch stays at the nearest it has been for this long, so it does not hop between rings
 NTH = {1: "first", 2: "second", 3: "third"}
+PER_SWITCH = 40     # seconds a round takes, for telling somebody how long the asking will be
+COUNT = "zero one two three four five six seven eight nine ten eleven twelve".split()
 STEPS = {0: "the bridge talks to it directly", 1: "through one other switch", 2: "through two other switches"}
 
 
@@ -62,6 +65,11 @@ def ago(seconds: float) -> str:
     if seconds < 5400: return "an hour ago"
     if seconds < 86400: return f"{round(seconds / 3600)} hours ago"
     return ""
+
+
+def minutes(switches: int) -> str:
+    m = max(1, round(switches * PER_SWITCH / 60))
+    return "a minute" if m == 1 else f"{COUNT[m] if m < len(COUNT) else m} minutes"
 
 
 class SwitchReach:
@@ -242,6 +250,8 @@ class SwitchReach:
         if not self.can():
             return "look", "The bridge needs newer software before the hub can say which switches reach it."
         if not m: return ("look", "No switch is set up yet.") if unset else ("ok", "No light switches yet.")
+        if self.linking:
+            return "busy", f"Asking each switch in turn. {self.linking['round']} of {self.linking['of']} done."
         if self.checking:
             done = m - len(self.checking["left"] & set(self.addrs()))
             return "busy", f"Asking each switch. {done} of {m} have answered." if m > 1 else "Asking the switch."
@@ -267,7 +277,9 @@ class SwitchReach:
                         "card": self._card(label[a], room, state, rec, lines[a], way, label.get)})
         out.sort(key=lambda s: (s["step"] is None, s["step"] or 0, (s["room"] or "~").lower(), s["name"].lower()))
         tone, say = self._say([s["state"] for s in out])
-        return {"can": self.can(), "checking": bool(self.checking), "linking": self.linking, "tone": tone, "say": say,
+        reaching = sum(s["state"] in ("ok", "slow") for s in out)
+        return {"can": self.can(), "checking": bool(self.checking), "linking": self.linking,
+                "links": self._offer(reaching), "tone": tone, "say": say,
                 "checked": (ago(self.now() - self.checked) or None) if self.checked else None, "switches": out}
 
     # ---- asking ----
@@ -304,6 +316,23 @@ class SwitchReach:
         chip = self.bridge._our_puck()
         return "links" in ((self.bridge.pucks.get(chip or "") or {}).get("caps") or "").split()
 
+    def _offer(self, reaching: int) -> dict | None:
+        """What the sheet says about finding who hears whom: the offer, how far it has got, or when it was found."""
+        if not self.can_links(): return None
+        if self.linking:
+            i, n = self.linking["round"], self.linking["of"]
+            return {"running": {"title": "Finding which switches hear each other", "part": round(i / n, 2),
+                                "text": f"About {minutes(n - i)} left. No light changes, and every switch works as usual. "
+                                        "You can close this; it carries on."}}
+        at = (self.seen.get("_links") or {}).get("at")
+        if at:
+            return {"found": f"Which switches hear each other was found {ago(self.now() - at) or when(at, self.hub.tz)}."}
+        if reaching < 2: return None
+        return {"offer": {"title": "See what each switch talks through", "button": "Find out", "text": [
+            "The hub can ask each switch in turn to call out while the others listen. Then tapping a switch shows which "
+            "switches it hears, and a way its messages get to the hub.",
+            f"It takes about {minutes(reaching)} for {reaching} switches. No light changes, and every switch works as usual."]}}
+
     async def links(self) -> dict:
         """Ask every switch that is reaching the hub which of the others it hears. Minutes, not seconds."""
         if self.linking or self.checking: return await self.status()
@@ -313,7 +342,7 @@ class SwitchReach:
         keys = {a: rows[a]["devkey"] for a in self.addrs()
                 if (rows.get(a) or {}).get("devkey") and self.state(a) in ("ok", "slow")}
         if len(keys) < 2: raise ValueError("It takes two switches that are reaching the hub.")
-        self.linking, self.linked = {"round": 0, "of": len(keys)}, None
+        self.linking, self.linked, self.trouble = {"round": 0, "of": len(keys)}, None, None
         task = asyncio.get_running_loop().create_task(self._link(keys))
         self._task = task
         return await self.status()
@@ -325,9 +354,11 @@ class SwitchReach:
             for a, who in got["hears"].items():
                 self.seen.setdefault(a, {})["hears"] = who
             self.linked = {"at": self.now(), "measured": got["measured"], "left_out": got["left_out"]}
+            self.seen["_links"] = {"at": self.now()}
             log.info("switch links: %d of %d measured, left out %s", len(got["measured"]), len(keys), got["left_out"] or "none")
         except Exception as e:
             self.linked = {"at": self.now(), "failed": str(e)}
+            self.trouble = "The hub could not finish finding which switches hear each other. Try again in a minute."
             log.info("switch links: did not finish (%s)", e)
         finally:
             self.linking = None

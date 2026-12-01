@@ -567,6 +567,12 @@ Do not reopen these, and do not propose around them.
   one other switch. It is a way, never the way: messages go out along every line at once. Who hears whom comes from the
   bridge (`hears`); until a house has that, a tap promises nothing. Pinned by `app/tests/switchReach.test.ts`,
   `app/e2e/switch-reach.spec.ts` and `brain/tests/test_switch_reach.py`.
+- **Finding which switches hear each other is offered once, in words, and never starts on a tap that was not read**
+  (30 November 2026, `design/switch-links-ask/`, B). It takes minutes and writes a timed setting to every switch, so a
+  card where the lines are explained says what it does, how long, and that no light changes; it is counted while it
+  runs, and afterward one line says when, with Look again. Not a second button beside Check them now. The words are
+  `brain/hub/switch_reach.py`'s, the rounds `switch_links.py`'s; pinned by `brain/tests/test_switch_reach.py` and
+  `app/e2e/switch-reach.spec.ts`.
 
 ---
 

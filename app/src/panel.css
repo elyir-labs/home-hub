@@ -17764,3 +17764,39 @@ html[data-wall] [data-moving] *::after {
     display: none;
   }
 }
+
+/* Finding which switches hear each other (design/switch-links-ask/, B). */
+.sr-ask {
+  margin: 0 0 4px;
+}
+.sr-ask .button {
+  margin-top: 14px;
+}
+.sr-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(var(--wash-rgb), .14);
+  margin: 14px 0 12px;
+  overflow: hidden;
+}
+.sr-bar b {
+  display: block;
+  height: 100%;
+  background: var(--lamp);
+  border-radius: 2px;
+  transition: width .6s ease;
+}
+.sr-found {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 14px 0 0;
+}
+.sr-found button {
+  font: inherit;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(var(--wash-rgb), .3);
+  padding: 0;
+  cursor: pointer;
+}

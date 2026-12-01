@@ -4,7 +4,7 @@
 -->
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { checkSwitches, getSwitchReach } from './api'
+import { checkSwitches, findSwitchLinks, getSwitchReach } from './api'
 import { notify } from './store'
 import { HUB, MAP, anyLinks, groups, labelAt, lines, lit, outsiders, place, shown, word, type Reach } from './switchReach'
 import Icon from './Icon.vue'
@@ -22,12 +22,20 @@ let timer = 0
 async function load() {
   try { reach.value = await getSwitchReach() } catch { /* the last picture stays; the next look tries again */ }
   window.clearTimeout(timer)
-  timer = window.setTimeout(load, reach.value?.checking ? 1000 : 30000)
+  timer = window.setTimeout(load, reach.value?.checking || reach.value?.links?.running ? 1000 : 30000)
 }
 async function check(one: string | null) {
   if (asking.value || reach.value?.checking) return
   asking.value = true
   try { reach.value = await checkSwitches(one); window.clearTimeout(timer); timer = window.setTimeout(load, 1000) }
+  catch (e: any) { notify(e.message, 'error') }
+  asking.value = false
+}
+
+async function find() {
+  if (busy.value) return
+  asking.value = true
+  try { reach.value = await findSwitchLinks(); window.clearTimeout(timer); timer = window.setTimeout(load, 1000) }
   catch (e: any) { notify(e.message, 'error') }
   asking.value = false
 }
@@ -39,7 +47,8 @@ const links = computed(() => lines(dots.value, picked.value))
 const on = computed(() => lit(switches.value, picked.value))
 const outside = computed(() => outsiders(switches.value))
 const card = computed(() => shown(switches.value, picked.value))
-const busy = computed(() => asking.value || !!reach.value?.checking)
+const busy = computed(() => asking.value || !!reach.value?.checking || !!reach.value?.links?.running)
+const ask = computed(() => reach.value?.links ?? null)
 const hollow = (state: string) => (state === 'waiting' || state === 'unknown' || state === 'unset' ? 'wait' : state)
 
 function key(e: KeyboardEvent) { if (e.key === 'Escape') emit('close') }
@@ -104,19 +113,30 @@ onUnmounted(() => { window.clearTimeout(timer); window.removeEventListener('keyd
                 <li><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><line class="sr-line wifi" x1="1" y1="5" x2="33" y2="5" /></svg>The hub reaches the bridge over Wi‑Fi</li>
                 <li><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><line class="sr-line own" x1="1" y1="5" x2="33" y2="5" /></svg>The bridge talks to this one switch</li>
               </ul>
-              <p class="sr-how" v-if="anyLinks(switches)">Tap a switch to see which switches it hears, and a way its messages get to the hub.</p>
+              <div v-if="ask?.running" class="sr-card sr-ask">
+                <h3>{{ ask.running.title }}</h3>
+                <div class="sr-bar"><b :style="{ width: `${Math.max(4, ask.running.part * 100)}%` }"></b></div>
+                <p>{{ ask.running.text }}</p>
+              </div>
+              <div v-else-if="ask?.offer" class="sr-card sr-ask">
+                <h3>{{ ask.offer.title }}</h3>
+                <p v-for="t in ask.offer.text" :key="t">{{ t }}</p>
+                <button class="button small" :disabled="busy" @click="find">{{ ask.offer.button }}</button>
+              </div>
+              <p class="sr-how" v-else-if="anyLinks(switches)">Tap a switch to see which switches it hears, and a way its messages get to the hub.</p>
               <p class="sr-how" v-else>Switches pass messages along to each other, so one far from the bridge still reaches the hub. The nearer the middle, the fewer hands a message goes through.</p>
             </template>
             <div class="sr-foot" v-if="reach.can && switches.length">
               <template v-if="picked">
-                <button class="button small" :class="{ busy }" :disabled="busy" @click="check(picked)">{{ busy ? 'Checking' : 'Check this one' }}</button>
+                <button class="button small" :class="{ busy }" :disabled="busy" @click="check(picked)">{{ reach.checking || asking ? 'Checking' : 'Check this one' }}</button>
                 <button class="button small ghost" @click="picked = null">Back to all</button>
               </template>
               <template v-else>
-                <button class="button small" :class="{ busy }" :disabled="busy" @click="check(null)">{{ busy ? 'Checking' : 'Check them now' }}</button>
-                <span>{{ busy ? 'No light changes.' : reach.checked ? `Checked ${reach.checked}` : 'It asks each switch. No light changes.' }}</span>
+                <button class="button small" :class="{ busy }" :disabled="busy" @click="check(null)">{{ reach.checking ? 'Checking' : 'Check them now' }}</button>
+                <span>{{ reach.checking ? 'No light changes.' : reach.checked ? `Checked ${reach.checked}` : 'It asks each switch. No light changes.' }}</span>
               </template>
             </div>
+            <p class="sr-found" v-if="ask?.found && !picked">{{ ask.found }} <button :disabled="busy" @click="find">Look again</button></p>
           </div>
         </div>
       </div>

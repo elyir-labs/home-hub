@@ -83,3 +83,51 @@ test('at rest only the certain links are drawn; a tapped switch shows who it hea
   await expect(sheet.locator('.sr-map .sr-line.way')).toHaveCount(0)
   await expect(sheet.locator('.sr-dot.on')).toHaveCount(0)
 })
+
+/* Finding which switches hear each other (design/switch-links-ask/, B). The mock house has already looked, so the
+ * sheet before anybody has is made here from the mock's own words. */
+test.describe('finding which switches hear each other', () => {
+  test.describe.configure({ mode: 'serial' })
+
+  test('afterward one line says when, and offers to look again', async ({ page }) => {
+    await page.goto('/?at=20:30&sheet=hub')
+    await page.locator('.hub-switches').getByRole('button', { name: 'Look' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Light switches' })
+    await expect(sheet.locator('.sr-found')).toContainText('Which switches hear each other was found')
+    await expect(sheet.locator('.sr-found button')).toHaveText('Look again')
+    await expect(sheet.locator('.sr-ask')).toHaveCount(0)
+  })
+
+  test('it is offered once in words, counted while it runs, and ends on the lines', async ({ page }) => {
+    const { neverLooked } = await import('../mock/switch-reach.mjs')
+    let looked = false
+    await page.route('**/bridge/reach', async (route) => {
+      const res = await route.fetch(), body = await res.json()
+      await route.fulfill({ response: res, json: looked && !body.links?.running ? body : neverLooked(body) })
+    })
+    await page.route('**/bridge/reach/links', async (route) => { looked = true; await route.continue() })
+    await page.goto('/?at=20:30&sheet=hub')
+    await page.locator('.hub-switches').getByRole('button', { name: 'Look' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Light switches' })
+
+    const offer = sheet.locator('.sr-ask')
+    await expect(offer.locator('h3')).toHaveText('See what each switch talks through')
+    await expect(offer).toContainText('No light changes, and every switch works as usual.')
+    await expect(sheet.locator('.sr-found')).toHaveCount(0)
+    // the offer sits where the lines are explained: under the legend, above Check them now
+    const [legend, card, foot] = await Promise.all([sheet.locator('.sr-legend').boundingBox(), offer.boundingBox(), sheet.locator('.sr-foot').boundingBox()])
+    expect(card!.y).toBeGreaterThan(legend!.y + legend!.height - 1)
+    expect(foot!.y).toBeGreaterThan(card!.y + card!.height - 1)
+
+    await offer.getByRole('button', { name: 'Find out' }).click()
+    await expect(sheet.locator('.sr-say')).toContainText('Asking each switch in turn.')
+    await expect(sheet.locator('.sr-ask h3')).toHaveText('Finding which switches hear each other')
+    await expect(sheet.locator('.sr-bar b')).toBeVisible()
+    await expect(sheet.getByRole('button', { name: 'Check them now' })).toBeDisabled()
+
+    await expect(sheet.locator('.sr-found')).toContainText('was found just now', { timeout: 12_000 })
+    await expect(sheet.locator('.sr-ask')).toHaveCount(0)
+    await expect(sheet.locator('.sr-how')).toContainText('Tap a switch')
+    await expect(sheet.locator('.sr-say')).toHaveText('8 of 9 switches are reaching the hub.')
+  })
+})

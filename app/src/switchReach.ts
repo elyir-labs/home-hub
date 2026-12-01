@@ -9,7 +9,9 @@
 export type ReachState = 'ok' | 'slow' | 'none' | 'unset' | 'waiting' | 'unknown'
 export type ReachCard = { title: string; text: string[]; rows: [string, string][]; after?: string; bad?: boolean }
 export type ReachSwitch = { switch: string; room: string | null; name: string; state: ReachState; step: number | null; card: ReachCard; hears?: string[]; way?: string[] }
-export type Reach = { can: boolean; checking: boolean; tone: 'ok' | 'look' | 'busy'; say: string; checked: string | null; switches: ReachSwitch[] }
+/* Finding which switches hear each other (design/switch-links-ask/, B): offered once, counted while it runs, then one line. */
+export type ReachLinks = { offer?: { title: string; text: string[]; button: string }; running?: { title: string; text: string; part: number }; found?: string }
+export type Reach = { can: boolean; checking: boolean; tone: 'ok' | 'look' | 'busy'; say: string; checked: string | null; switches: ReachSwitch[]; links?: ReachLinks | null }
 
 export const MAP = { w: 700, h: 560, cx: 350, cy: 270, radii: [86, 158, 230] }
 export const HUB = { x: 62, y: 492 }

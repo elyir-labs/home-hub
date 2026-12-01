@@ -15,16 +15,16 @@
   },
   {
    "file": "ButtonA.dc.html",
-   "x": 1580,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "A · a second button, and it starts when tapped",
-   "page": "ask"
+   "page": "ask-rejected"
   },
   {
    "file": "AskB.dc.html",
-   "x": 3160,
+   "x": 1580,
    "y": 0,
    "w": 1440,
    "h": 900,
@@ -33,7 +33,7 @@
   },
   {
    "file": "AskB-running.dc.html",
-   "x": 4740,
+   "x": 3160,
    "y": 0,
    "w": 1440,
    "h": 900,
@@ -42,7 +42,7 @@
   },
   {
    "file": "AskB-after.dc.html",
-   "x": 6320,
+   "x": 4740,
    "y": 0,
    "w": 1440,
    "h": 900,
@@ -51,21 +51,21 @@
   },
   {
    "file": "NightC-first.dc.html",
-   "x": 7900,
+   "x": 1580,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "C · nobody starts it: the first day",
-   "page": "ask"
+   "page": "ask-rejected"
   },
   {
    "file": "NightC.dc.html",
-   "x": 9480,
+   "x": 3160,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "C · the hub looked last night",
-   "page": "ask"
+   "page": "ask-rejected"
   }
  ],
  "annotations": [
@@ -78,12 +78,12 @@
    "text": "WHY THIS IS BEING DRAWN\n\nThe sheet can show which switches a switch hears and a way its messages get to the hub (design/switch-links/, B), and the hub can find that out: each switch in turn calls out while the others listen. It was run across a real house on 30 November, nine switches in under six minutes, by hand.\n\nNothing on a screen starts it. It is unlike Check them now in two ways that matter to whoever taps: it takes minutes, not seconds, and it is a setting written to every switch, timed so it ends by itself. So how a household is told, and whether it is asked at all, is drawn before it is built."
   },
   {
-   "id": "recommended",
+   "id": "decided",
    "x": -640,
    "y": 330,
    "w": 540,
    "page": "ask",
-   "text": "RECOMMENDED: B\n\nIt is the only one that says what is about to happen before it happens, and it puts the offer exactly where the lines will be explained, so the sheet reads the same before and after. C is the better product in the long run (nobody should have to ask), and B does not rule it out: the hub looking again by itself the night after a switch is added could be added to B later, with B's line saying when it last looked."
+   "text": "DECIDED 30 NOVEMBER 2026: B\n\nOffered once, in words, where the lines are explained; counted while it runs; one line afterward with Look again. C's look at night is not ruled out and could be added to it later."
   },
   {
    "id": "today",
@@ -95,15 +95,15 @@
   },
   {
    "id": "a",
-   "x": 1580,
+   "x": 0,
    "y": 960,
    "w": 680,
    "text": "A · A SECOND BUTTON\n\nSee which hear each other sits beside Check them now, and the line under them says what each does.\n\nFOR: the smallest change, and both things the sheet can do are in one place.\n\nAGAINST: two buttons that sound alike and differ by a hundred times in how long they take, told apart by a gray sentence. A tap starts six minutes of work with no chance to read first. And the button stays forever, though it is wanted about once.",
-   "page": "ask"
+   "page": "ask-rejected"
   },
   {
    "id": "b",
-   "x": 3160,
+   "x": 1580,
    "y": 960,
    "w": 680,
    "text": "B · OFFERED ONCE, IN WORDS\n\nWhere the sheet explains its lines, a card says what the hub can find out, what that takes and that no light changes. Find out starts it.\n\nFOR: whoever taps has read what it does. The card is there only until it has been done, so the sheet does not carry a button nobody needs twice.\n\nAGAINST: the sheet is taller on its first day, and the offer is one more thing to read on a page that was a glance.",
@@ -111,7 +111,7 @@
   },
   {
    "id": "b-running",
-   "x": 4740,
+   "x": 3160,
    "y": 960,
    "w": 680,
    "text": "B · WHILE IT RUNS\n\nThe sentence at the top counts the switches done, the card becomes the progress, and Check them now waits. It carries on if the sheet is closed; the switches work throughout.",
@@ -119,7 +119,7 @@
   },
   {
    "id": "b-after",
-   "x": 6320,
+   "x": 4740,
    "y": 960,
    "w": 680,
    "text": "B · AFTERWARD\n\nThe card is gone and the sheet is the one already built: tap a switch for its lines. One quiet line says when it was found, with Look again for after a switch is added or moved.",
@@ -127,19 +127,34 @@
   },
   {
    "id": "c-first",
-   "x": 7900,
+   "x": 1580,
    "y": 960,
    "w": 680,
    "text": "C · NOBODY STARTS IT\n\nThe hub looks by itself in the small hours, the night after a switch is added, and the sheet only says so.\n\nFOR: nothing to understand and nothing to tap, which is what the box is for. It stays right as the house changes.\n\nAGAINST: on the first day there is nothing to show, and somebody who opened the sheet because a switch is misbehaving now is told to come back tomorrow. And every switch is written to at night without anyone having been asked, which the note on design/switch-links/ said would not happen without saying so first.",
-   "page": "ask"
+   "page": "ask-rejected"
   },
   {
    "id": "c",
-   "x": 9480,
+   "x": 3160,
    "y": 960,
    "w": 680,
    "text": "C · THE DAY AFTER\n\nThe sheet as built, with one line saying when the hub last looked and when it will again. No button anywhere.",
-   "page": "ask"
+   "page": "ask-rejected"
+  }
+ ],
+ "pages": [
+  {
+   "id": "ask",
+   "name": "Asking which switches hear each other",
+   "decided": {
+    "on": "2026-11-30",
+    "chose": "B",
+    "board": "AskB.dc.html"
+   }
+  },
+  {
+   "id": "ask-rejected",
+   "name": "Asking which switches hear each other: not chosen"
   }
  ]
 }

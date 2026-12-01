@@ -13,8 +13,8 @@ const WAY = { '0021': ['0020'], '0022': ['0020'], '0023': ['0020'], '0024': ['00
 const hears = (id) => HEARS.filter((p) => p.includes(id)).map((p) => p.find((x) => x !== id)).sort()
 const labelOf = (id) => { const h = HOUSE.find((r) => r[0] === id); return `${h[1]} · ${h[2]}` }
 const STEPS = ['the bridge talks to it directly', 'through one other switch', 'through two other switches']
-const CHECK_MS = 4000
-let started = 0, checked = Date.now() - 4 * 60000
+const CHECK_MS = 4000, LINKS_MS = 6000
+let started = 0, checked = Date.now() - 4 * 60000, looking = 0, found = Date.now() - 5 * 60000
 
 function card(room, name, step, state, id) {
   const label = `${room} · ${name}`, there = `the ${room.toLowerCase()}`
@@ -39,8 +39,23 @@ export function switchReach() {
     return { switch: id, room, name, state: now, step: now === 'none' ? null : step ?? null, hears: now === 'none' ? [] : hears(id), way: now === 'none' ? [] : WAY[id] ?? [], card: card(room, name, step, now, id) }
   })
   const mins = Math.round((Date.now() - checked) / 60000)
-  return { can: true, checking, tone: checking ? 'busy' : 'look',
-    say: checking ? `Asking each switch. ${done} of 9 have answered.` : '8 of 9 switches are reaching the hub.',
+  const part = looking ? (Date.now() - looking) / LINKS_MS : 1, round = Math.floor(part * 8)
+  if (looking && part >= 1) { found = looking + LINKS_MS; looking = 0 }
+  const was = Math.round((Date.now() - found) / 60000)
+  const links = looking
+    ? { running: { title: 'Finding which switches hear each other', part: Math.round(part * 100) / 100,
+        text: `About ${['a minute', 'a minute', 'two minutes', 'three minutes', 'four minutes', 'five minutes'][Math.ceil((1 - part) * 5)]} left. No light changes, and every switch works as usual. You can close this; it carries on.` } }
+    : { found: `Which switches hear each other was found ${was < 2 ? 'just now' : `${was} minutes ago`}.` }
+  return { can: true, checking, links, tone: checking || looking ? 'busy' : 'look',
+    say: looking ? `Asking each switch in turn. ${round} of 8 done.` : checking ? `Asking each switch. ${done} of 9 have answered.` : '8 of 9 switches are reaching the hub.',
     checked: mins < 2 ? 'just now' : `${mins} minutes ago`, switches }
 }
+export function findSwitchLinks() { looking = Date.now(); return switchReach() }
+/* The sheet before anybody has looked: no lines, and the offer in the brain's words. The boards and the e2e ask for it. */
+export const OFFER = { title: 'See what each switch talks through', button: 'Find out', text: [
+  'The hub can ask each switch in turn to call out while the others listen. Then tapping a switch shows which switches it hears, and a way its messages get to the hub.',
+  'It takes about five minutes for 8 switches. No light changes, and every switch works as usual.'] }
+export const neverLooked = (reach) => ({ ...reach, links: reach.links?.running ? reach.links : { offer: OFFER },
+  switches: reach.switches.map((s) => ({ ...s, hears: [], way: [], card: { ...s.card, rows: s.card.rows.filter(([k]) => k !== 'Hears directly' && k !== 'A way to the hub'),
+    ...(s.card.after?.startsWith('Everything') ? { after: 'It is at the edge of reach. A bridge nearer the front door would steady it.' } : {}) } })) })
 export function checkSwitches() { started = Date.now(); return switchReach() }
