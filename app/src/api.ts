@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
+import type { Reach } from './switchReach'
 import { request, plainError } from './code'
 import type { MusicItem } from './music'
 import { apiUrl, withToken, wsProtocols, wsUrl } from './door'
@@ -587,6 +588,13 @@ export type BridgeRow = {
 export async function listBridges(): Promise<{ bridges: BridgeRow[] }> {
   const r = await request('/bridge/list'); if (!r.ok) await fail(r); return r.json()
 }
+/* Which wall switches are reaching the hub (design/switch-reach/). The check is a question to each switch and changes no light. */
+export async function getSwitchReach(): Promise<Reach> {
+  const r = await request('/bridge/reach'); if (!r.ok) await fail(r); return r.json()
+}
+export const checkSwitches = (one: string | null) => post<Reach>('/bridge/reach/check', one ? { switch: one } : {})
+/* Each switch in turn calls out while the others listen. Minutes, and no light changes (design/switch-links-ask/). */
+export const findSwitchLinks = () => post<Reach>('/bridge/reach/links', {})
 /* A bridge's own light. Leaving a field out means "do not touch it", which is what lets the card
    send one change at a time rather than restating the whole state on every tap. */
 export const setBridgeLight = (chip: string, what: { night?: boolean; level?: number; lift?: boolean }) =>

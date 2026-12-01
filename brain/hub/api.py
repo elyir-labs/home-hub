@@ -66,6 +66,7 @@ from .nightlight import Nightlight
 from .ears import Ears
 from .relay import Relay
 from .wallswitch import WallSwitches
+from .switch_reach import SwitchReach
 from .phones import Phones, COOKIE, holds_keys, open_to_strangers, from_away, from_setup, from_screen, SETUP_OPEN, away_refused, away_refusal
 from .pusher import NEEDS_ADDRESS as PUSH_NEEDS_ADDRESS, Pusher, checked as push_checked
 from . import camera
@@ -174,6 +175,7 @@ class Hub:
         self.share_status: dict = {}       # what the bridge last said about itself (pairing codes, who holds it)
         self.relay = Relay(self)           # two switches on one light: the hub carries the press across
         self.wallswitch = WallSwitches(self, self.bridge)   # a switch that joined, set up by trying it on the light
+        self.switch_reach = SwitchReach(self, self.bridge, self.wallswitch)   # which switches are getting through: design/switch-reach/
         self.nightlight = Nightlight(self)  # a bridge's own light, lifted when somebody walks past it
         self.phones = Phones(self)                     # which phones belong to the house, once it has a code
         self.pusher = Pusher(self)                     # what needs a look, told once to the phones that can act on it
@@ -2101,6 +2103,30 @@ def bridge_list():
     Separate from GET /bridge, which is the setting-up machine the sheet draws and is polled hard
     while a job runs. This is a standing list, read when somebody opens the page."""
     return {"bridges": hub.bridge.each()}
+
+
+@app.get("/bridge/reach")
+async def bridge_reach():
+    """Which wall switches are reaching the hub, and how far each one's messages travel (design/switch-reach/, B)."""
+    return await hub.switch_reach.status()
+
+
+@app.post("/bridge/reach/check")
+async def bridge_reach_check(body: dict | None = None):
+    """Ask every switch, or one, whether it is there. A question that changes no light, so it is open
+    like any other route that drives the house."""
+    hub.ready()
+    try: return await hub.switch_reach.check(str((body or {}).get("switch") or "") or None)
+    except ValueError as e: raise HTTPException(400, str(e))
+
+
+@app.post("/bridge/reach/links")
+async def bridge_reach_links():
+    """Ask the switches which of the others each one hears (design/switch-links/, B). It writes a timed
+    setting to every switch and takes minutes; GET /bridge/reach says how far it has got under `linking`."""
+    hub.ready()
+    try: return await hub.switch_reach.links()
+    except ValueError as e: raise HTTPException(400, str(e))
 
 
 @app.post("/bridge/light")

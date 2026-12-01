@@ -18,6 +18,7 @@
    { pass: true, headers } when the path is not the house's (the page's own files). house.listen(fn) hears every push
    on the stream, as the text the hub would send, and returns the way to stop.
    Nothing here talks to a real device. */
+import { checkSwitches, findSwitchLinks, switchReach } from './switch-reach.mjs'
 import { printerNotes, printersAsked, printersRoute } from './printers.mjs'
 import { powerRoute } from './power.mjs'
 import { photosRoute } from './photos.mjs'
@@ -785,6 +786,9 @@ export function createHouse({ env = {}, qr = null } = {}) {
       json(res, { bridges: bridgeRows })
     }) }
     if (p === '/bridge/forget') return json(res, { forgotten: 'The Hallway bridge' })
+    if (p === '/bridge/reach') return json(res, switchReach())
+    if (p === '/bridge/reach/check') return json(res, checkSwitches())
+    if (p === '/bridge/reach/links') return json(res, findSwitchLinks())
     if (p === '/health') return json(res, { notes: [...printerNotes(req, env), ...notes] })
     if (p === '/glance') return json(res, glanceOf(req))
     /* What happened, and who changed what. The brain measures these off the event log (happened.py);

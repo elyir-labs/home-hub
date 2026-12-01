@@ -549,6 +549,30 @@ Do not reopen these, and do not propose around them.
   room's line, and there is no opening them together. Its countdown before a close, "Something is in the way", the
   opener's light and locking out the remotes wait for the garage door board (`garage/`) and are not to be faked from
   the panel. The rules are `app/src/garage.ts`; pinned by `app/tests/garage.test.ts` and `app/e2e/garage.spec.ts`.
+- **Whether the switches are reaching the hub is a picture, and a check fills it in** (30 November 2026,
+  `design/switch-reach/`, B with A's check as its button). The hub › Light switches says how many are getting through;
+  Look opens the bridge in the middle and each switch as far out as the number of switches that pass its messages on,
+  the silent ones outside, and on a phone the rings are a list. A bridge talks through one switch, so the inner ring
+  holds one. No line is drawn between switches, because they repeat what they hear to everybody, and the rings are not
+  a floor plan. A switch is called reaching only on the bridge's own word (`reach`, never its republished state), and
+  one the hub cannot vouch for is drawn hollow. A switch is held at the nearest ring it has been on in ten minutes, an
+  address it had before being added again is left out, and one never finished is Not set up yet, not unreachable. No
+  week of history is kept. On screen they are light switches and a
+  bridge, never a mesh. Pinned by `app/tests/switchReach.test.ts`, `app/e2e/switch-reach.spec.ts` and
+  `brain/tests/test_switch_reach.py`; the words are `brain/hub/switch_reach.py`'s.
+- **What a switch talks through is shown for one switch at a time, never as a web** (30 November 2026,
+  `design/switch-links/`, B). At rest the Light switches picture draws only the links that are certain: the hub's Wi‑Fi
+  to the bridge, and the bridge's link to its one switch. A tapped switch shows the switches it hears and a way its
+  messages get to the hub, the rest of the house steps back, and its card says when everything from it goes through
+  one other switch. It is a way, never the way: messages go out along every line at once. Who hears whom comes from the
+  bridge (`hears`); until a house has that, a tap promises nothing. Pinned by `app/tests/switchReach.test.ts`,
+  `app/e2e/switch-reach.spec.ts` and `brain/tests/test_switch_reach.py`.
+- **Finding which switches hear each other is offered once, in words, and never starts on a tap that was not read**
+  (30 November 2026, `design/switch-links-ask/`, B). It takes minutes and writes a timed setting to every switch, so a
+  card where the lines are explained says what it does, how long, and that no light changes; it is counted while it
+  runs, and afterward one line says when, with Look again. Not a second button beside Check them now. The words are
+  `brain/hub/switch_reach.py`'s, the rounds `switch_links.py`'s; pinned by `brain/tests/test_switch_reach.py` and
+  `app/e2e/switch-reach.spec.ts`.
 
 ---
 
