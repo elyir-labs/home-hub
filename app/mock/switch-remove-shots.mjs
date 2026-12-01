@@ -17,13 +17,9 @@ const WALL = { width: 1440, height: 900 }
 const BOARDS = ['today', 'a', 'a-after', 'b', 'b-after', 'c']
 const ONLY = process.argv[2]
 
-const WHY = 'It may have no power, or be too far from the other switches for them to pass its messages on. If its light works from the wall, a bridge nearer would bring it in.'
-const NEVER = [['0031', 'Kitchen', 'Under cabinet'], ['0032', 'Dining room', 'Ceiling'], ['0033', null, 'A switch']]
-const never = ([id, room, name]) => ({ switch: id, room, name, state: 'none', step: null, hears: [], way: [],
-  card: { title: `${room ? `${room} · ` : ''}${name} isn’t reaching the hub`, bad: true, rows: [], text: ['It has not answered.', WHY] } })
-/* The never-heard switches first, so the card the sheet opens on is one of them. */
-const leftovers = (reach) => ({ ...reach, say: '8 of 12 switches are reaching the hub.', tone: 'look',
-  switches: [...reach.switches.filter((s) => s.state !== 'none'), ...NEVER.map(never), ...reach.switches.filter((s) => s.state === 'none')] })
+const { leftovers } = await import('./switch-reach.mjs')
+/* The boards were drawn before any of this was built, so the sheet is shown as it was then: no list, no button. */
+const before = (reach) => ({ ...reach, gone: null, switches: reach.switches.map((s) => ({ ...s, card: { ...s.card, remove: undefined, removed: undefined } })) })
 
 mkdirSync(OUT, { recursive: true })
 const mock = spawn(process.execPath, [path.join(HERE, 'brain.mjs')], { env: { ...process.env, PORT, NAMES: 'plain' }, stdio: 'ignore' })
@@ -39,7 +35,7 @@ try {
     await page.addInitScript(DRAW)
     await page.route('**/bridge/reach', async (route) => {
       const res = await route.fetch()
-      await route.fulfill({ response: res, json: leftovers(await res.json()) })
+      await route.fulfill({ response: res, json: before(leftovers(await res.json())) })
     })
     await page.goto(`${BASE}/?sheet=hub&at=20:30&wx=clear`, { waitUntil: 'networkidle' })
     await page.locator('.hub-switches .button').click()

@@ -95,6 +95,17 @@ class WallSwitches:
             if r.get("partner") == addr: r["partner"] = None
         p.write_text(json.dumps(k, indent=1)); os.chmod(p, 0o600)
 
+    async def remove(self, addr: str, net: str | None = None) -> None:
+        """Somebody said this switch is gone (design/switch-remove/, B). Its row is kept, marked, so it can be put back."""
+        addr = addr.lower()
+        await self.bridge.forget_switch(net or self.net(), addr)
+        if addr in self.all(): self.remember(addr, removed=time.time())
+
+    async def restore(self, addr: str) -> None:
+        addr = addr.lower()
+        await self.bridge.restore_switch(self.net(), addr)
+        if addr in self.all(): self.remember(addr, removed=None)
+
     async def tidy(self) -> list[str]:
         """Forget every address a switch had before. One the bridge could not be told about is kept for next time."""
         net, gone = self.net(), []

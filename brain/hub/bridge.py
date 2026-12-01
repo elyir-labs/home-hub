@@ -999,6 +999,13 @@ class Bridges:
         self.hub.log.add("bridge", f"{net}/{addr}", None, "switch forgotten", source=source)
         return {"forgotten": addr}
 
+    async def restore_switch(self, net: str, addr: str) -> dict:
+        """Take the standing instruction back, so the bridge says the switch again if it is there."""
+        if not net or not addr: raise ValueError("The hub does not know that switch.")
+        await self.hub.ha.call("mqtt", "publish", None, topic=f"{BASE}/{net}/{addr}/forget", payload="", retain=True)
+        self.hub.log.add("bridge", f"{net}/{addr}", None, "switch put back", source="user")
+        return {"back": addr}
+
     def where(self, chip: str) -> str:
         """A bridge in the words a household has for it: the room it serves.
 

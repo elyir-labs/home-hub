@@ -270,6 +270,47 @@ class Reaching(Setting):
         self.says("0020", {"hops": 0})
         with self.assertRaises(ValueError): asyncio.run(self.reach.links())
 
+    # ---- taking out a switch that is gone (design/switch-remove/, B with A's button) ----
+    def gone(self):
+        """0020 reaches; 0021 answered once and stopped; 0022 has never answered a check."""
+        self.says("0021", {"hops": 1}); self.t += SILENT + 1
+        self.says("0020", {"hops": 0})
+        self.says("0022", {"tries": 0})
+
+    def test_the_ones_not_answering_are_listed_with_since_when(self):
+        self.gone()
+        g = self.status()["gone"]
+        self.assertEqual(g["title"], "2 switches aren’t reaching the hub")
+        self.assertEqual([(r["switch"], r["since"][:15]) for r in g["rows"]], [("0021", "No answer since"), ("0022", "Has never answe")])
+        self.assertIsNone(g["all"])       # one never answered: it is removed by name, not by a button for several
+        self.assertEqual(self.of("0022")["card"]["remove"]["button"], "Remove it from the house")
+        self.assertNotIn("remove", self.of("0020")["card"])
+
+    def test_one_button_takes_out_only_the_ones_that_never_answered_a_check(self):
+        self.a_light("0023"); self.ws.remember("0023", finished=True)
+        self.gone(); self.says("0023", {"tries": 0})
+        g = self.status()["gone"]
+        self.assertEqual(g["all"], {"button": "Remove the 2 that never answered", "switches": ["0022", "0023"]})
+        out = asyncio.run(self.reach.remove(g["all"]["switches"]))
+        self.assertEqual([s["switch"] for s in out["switches"]], ["0020", "0021"])
+        self.assertEqual(out["say"], "1 of 2 switches are reaching the hub.")
+        self.assertEqual(out["gone"]["title"], "1 switch isn’t reaching the hub")
+        self.assertIn((f"mesh/{NET}/0022/forget", "1"), self.hub.ha.published)
+        self.assertTrue(self.ws.get("0022")["removed"])
+
+    def test_a_switch_that_is_reaching_the_hub_is_not_removed_here(self):
+        self.gone()
+        with self.assertRaises(ValueError): asyncio.run(self.reach.remove(["0020"]))
+        with self.assertRaises(ValueError): asyncio.run(self.reach.remove(["0099"]))
+
+    def test_putting_one_back_brings_it_onto_the_sheet_again(self):
+        self.gone()
+        asyncio.run(self.reach.remove(["0022"]))
+        out = asyncio.run(self.reach.restore(["0022"]))
+        self.assertIn("0022", [s["switch"] for s in out["switches"]])
+        self.assertEqual(self.hub.ha.published[-1], (f"mesh/{NET}/0022/forget", ""))
+        self.assertIsNone(self.ws.get("0022")["removed"])
+
     def test_what_was_heard_is_kept_across_a_restart(self):
         self.says("0020", {"hops": 1, "tries": 1})
         again = SwitchReach(self.hub, self.b, self.ws, now=lambda: self.t)

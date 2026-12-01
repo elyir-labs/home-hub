@@ -51,12 +51,12 @@
   },
   {
    "file": "HubC.dc.html",
-   "x": 7900,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "C · nobody is asked: the hub takes out what it has never heard, and says so first",
-   "page": "remove"
+   "page": "remove-rejected"
   }
  ],
  "annotations": [
@@ -69,12 +69,12 @@
    "text": "WHY THIS IS BEING DRAWN\n\nA real house's sheet counted 24 switches on 1 December 2026 and it has 12. Ten were addresses a switch had before it was added again; the hub now forgets those by itself, because it knows they are the same switch. The rest are switches the hub cannot tie to anything: set up some earlier way, taken off the wall, or simply never heard. Each is a light in a room that nothing works and a dot that says \"isn't reaching the hub\" forever.\n\nThe hub cannot tell a switch that is gone from one that is out of reach or has lost power, so a person has to say. Today the only way is to find its light in its room and remove that, which nobody would guess from this sheet. What is drawn here is where that choice is offered, and how many at a time.\n\nIn every direction removing is the house forgetting the switch: its light leaves its room and the hub stops waiting for it. A switch still on the wall keeps working its light by hand, and comes back by being added again."
   },
   {
-   "id": "recommended",
+   "id": "decided",
    "x": -640,
    "y": 420,
    "w": 540,
    "page": "remove",
-   "text": "RECOMMENDED: B, WITH A'S BUTTON ON THE CARD\n\nB is the only one that answers the house this was drawn for, where a dozen are gone at once, and it is the only one that puts \"since Tuesday\" beside \"never\" so the difference can be seen before anything is removed. A's button costs nothing to keep for whoever arrives at one switch by tapping its dot. C is the least work for a household and the one most likely to remove a switch that only had its breaker off."
+   "text": "DECIDED 1 DECEMBER 2026: B, WITH A'S BUTTON ON THE CARD\n\nEvery switch that isn't answering is one list with since when, and one button takes out the ones that have never answered a check. A single switch is removed from its own card. What was removed stays, drained, and puts it back. C, the hub doing it by itself, was not chosen: it is the one most likely to remove a switch that only had its power off."
   },
   {
    "id": "today",
@@ -118,17 +118,26 @@
   },
   {
    "id": "c",
-   "x": 7900,
+   "x": 0,
    "y": 960,
    "w": 680,
-   "page": "remove",
+   "page": "remove-rejected",
    "text": "C · THE HUB DOES IT\n\nNobody is asked. A switch the hub has never heard is taken out after a week, and the card says so beforehand, with the day and a way to keep them. One that answered before is never taken out this way.\n\nThe case for: a household never has to learn that leftovers exist. The case against: it is the hub removing a light from a room by itself, on a guess. A switch that was added and then sat with its breaker off for a week of building work is exactly this, and it would be gone when the power came back. And it does nothing for the switch that stopped on Tuesday and really is gone."
   }
  ],
  "pages": [
   {
    "id": "remove",
-   "name": "Taking out a switch that is gone"
+   "name": "Taking out a switch that is gone",
+   "decided": {
+    "on": "2026-12-01",
+    "chose": "B, with A's button on the card",
+    "board": "ListB.dc.html"
+   }
+  },
+  {
+   "id": "remove-rejected",
+   "name": "Taking out a switch that is gone: not chosen"
   }
  ]
 }

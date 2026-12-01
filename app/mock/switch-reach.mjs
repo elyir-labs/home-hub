@@ -20,7 +20,10 @@ function card(room, name, step, state, id) {
   const label = `${room} · ${name}`, there = `the ${room.toLowerCase()}`
   if (state === 'waiting') return { title: label, rows: [], text: ['Asking it now.'] }
   if (state === 'none') return { title: `${label} isn’t reaching the hub`, bad: true, rows: [], text: ['No answer since Tuesday.',
-    `It may have no power, or be too far from the other switches for them to pass its messages on. If its light works from the wall, a bridge nearer ${there} would bring it in.`] }
+    `It may have no power, or be too far from the other switches for them to pass its messages on. If its light works from the wall, a bridge nearer ${there} would bring it in.`],
+    remove: { button: 'Remove it from the house', text: `If this switch is gone, or was added again under a new name, take it out. Its light leaves ${there} and the hub stops waiting for it.` },
+    removed: { title: `${label} was removed`, button: 'Put it back', text: [`Just now. Its light is out of ${there}, and the hub no longer waits for it.`,
+      'A switch still on the wall keeps working its light by hand. To use it from the hub, add it again.'] } }
   const rows = [['Last answered', state === 'slow' ? 'just now, on the third try' : 'just now'], ['Reaches the hub', STEPS[step]]]
   const near = hears(id).map(labelOf), way = WAY[id] ?? []
   rows.push(['Hears directly', near.length === 1 ? `${near[0]}, and no other switch` : near.join(', ')])
@@ -34,7 +37,7 @@ export function switchReach() {
   const since = Date.now() - started, checking = since < CHECK_MS
   if (started && !checking && checked < started) checked = started + CHECK_MS
   const done = checking ? Math.floor((since / CHECK_MS) * HOUSE.length) : HOUSE.length
-  const switches = HOUSE.map(([id, room, name, step, state], i) => {
+  const switches = HOUSE.filter(([id]) => !out.has(id)).map(([id, room, name, step, state], i) => {
     const now = i >= done ? 'waiting' : state
     return { switch: id, room, name, state: now, step: now === 'none' ? null : step ?? null, hears: now === 'none' ? [] : hears(id), way: now === 'none' ? [] : WAY[id] ?? [], card: card(room, name, step, now, id) }
   })
@@ -46,11 +49,18 @@ export function switchReach() {
     ? { running: { title: 'Finding which switches hear each other', part: Math.round(part * 100) / 100,
         text: `About ${['a minute', 'a minute', 'two minutes', 'three minutes', 'four minutes', 'five minutes'][Math.ceil((1 - part) * 5)]} left. No light changes, and every switch works as usual. You can close this; it carries on.` } }
     : { found: `Which switches hear each other was found ${was < 2 ? 'just now' : `${was} minutes ago`}.` }
-  return { can: true, checking, links, tone: checking || looking ? 'busy' : 'look',
-    say: looking ? `Asking each switch in turn. ${round} of 8 done.` : checking ? `Asking each switch. ${done} of 9 have answered.` : '8 of 9 switches are reaching the hub.',
+  const silent = switches.filter((s) => s.state === 'none')
+  const gone = { title: silent.length ? '1 switch isn’t reaching the hub' : 'All the rest are reaching the hub', remove: 'Remove', removed: 'Removed just now', back: 'Put it back', all: null,
+    text: 'One that answered before may have lost power. One that never has is most likely gone, or was added again as another switch.',
+    rows: silent.map((s) => ({ switch: s.switch, label: `${s.room} · ${s.name}`, since: 'No answer since Tuesday' })) }
+  return { can: true, checking, links, gone, tone: checking || looking ? 'busy' : silent.length ? 'look' : 'ok',
+    say: looking ? `Asking each switch in turn. ${round} of 8 done.` : checking ? `Asking each switch. ${done} of 9 have answered.` : silent.length ? '8 of 9 switches are reaching the hub.' : 'All 8 switches are reaching the hub.',
     checked: mins < 2 ? 'just now' : `${mins} minutes ago`, switches }
 }
 export function findSwitchLinks() { looking = Date.now(); return switchReach() }
+const out = new Set()
+export function removeSwitches(ids) { for (const id of ids) out.add(id); return switchReach() }
+export function restoreSwitches(ids) { for (const id of ids) out.delete(id); return switchReach() }
 /* The sheet before anybody has looked: no lines, and the offer in the brain's words. The boards and the e2e ask for it. */
 export const OFFER = { title: 'See what each switch talks through', button: 'Find out', text: [
   'The hub can ask each switch in turn to call out while the others listen. Then tapping a switch shows which switches it hears, and a way its messages get to the hub.',
@@ -59,3 +69,23 @@ export const neverLooked = (reach) => ({ ...reach, links: reach.links?.running ?
   switches: reach.switches.map((s) => ({ ...s, hears: [], way: [], card: { ...s.card, rows: s.card.rows.filter(([k]) => k !== 'Hears directly' && k !== 'A way to the hub'),
     ...(s.card.after?.startsWith('Everything') ? { after: 'It is at the edge of reach. A bridge nearer the front door would steady it.' } : {}) } })) })
 export function checkSwitches() { started = Date.now(); return switchReach() }
+
+/* The same house with three switches the hub has never heard, for design/switch-remove/ and its e2e: `gone` is the
+   ids already taken out. */
+const NEVER = [['0031', 'Kitchen', 'Under cabinet'], ['0032', 'Dining room', 'Ceiling'], ['0033', null, 'A switch']]
+export function leftovers(reach, gone = new Set()) {
+  const more = NEVER.filter(([id]) => !gone.has(id)).map(([id, room, name]) => {
+    const label = room ? `${room} · ${name}` : name, there = room ? `the ${room.toLowerCase()}` : 'the house'
+    return { switch: id, room, name, state: 'none', step: null, hears: [], way: [], card: { title: `${label} isn’t reaching the hub`, bad: true, rows: [],
+      text: ['It has not answered.', 'It may have no power, or be too far from the other switches for them to pass its messages on. If its light works from the wall, a bridge nearer would bring it in.'],
+      remove: { button: 'Remove it from the house', text: `If this switch is gone, or was added again under a new name, take it out. Its light leaves ${there} and the hub stops waiting for it.` },
+      removed: { title: `${label} was removed`, button: 'Put it back', text: [`Just now. Its light is out of ${there}, and the hub no longer waits for it.`,
+        'A switch still on the wall keeps working its light by hand. To use it from the hub, add it again.'] } } }
+  })
+  const rows = [...reach.gone.rows, ...more.map((s) => ({ switch: s.switch, label: s.room ? `${s.room} · ${s.name}` : s.name, since: 'Has never answered' }))]
+  const n = reach.switches.length + more.length
+  return { ...reach, switches: [...reach.switches.filter((s) => s.state !== 'none'), ...more, ...reach.switches.filter((s) => s.state === 'none')],
+    say: `8 of ${n} switches are reaching the hub.`,
+    gone: { ...reach.gone, rows, title: rows.length === 1 ? '1 switch isn’t reaching the hub' : `${rows.length} switches aren’t reaching the hub`,
+      all: more.length > 1 ? { button: `Remove the ${more.length} that never answered`, switches: more.map((s) => s.switch) } : null } }
+}
