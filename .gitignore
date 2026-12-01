@@ -63,6 +63,7 @@ relay/.env
 
 # The garage door board: build output
 garage/firmware/build/
+garage/firmware/build-*/
 garage/firmware/sdkconfig
 garage/firmware/sdkconfig.old
 garage/firmware/managed_components/

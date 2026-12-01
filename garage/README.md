@@ -13,7 +13,9 @@ with a yellow learn button, which is the maker's Security+ 2.0.
 | **Listening** | `firmware/main/listen.cpp` builds for an ESP32-S3 and prints what is on the wire. Never run on a door |
 | **Speaking** | Not written, on purpose: nothing transmits until listening has agreed with a real door |
 | **What the data means** | Unknown. Which 32 bits mean open, closed, light or blocked is found by watching a door do each |
-| **Board, hub, panel** | Not started. A screen for it is drawn in `design/` first |
+| **A door with only a button** | `firmware/main/contact.h` decides when the board may press, from two door switches. Its test passes and `door.cpp` builds. Never run on a door |
+| **Panel** | Built: a garage door is a door and not a blind (`design/garage-door/`) |
+| **Board, hub** | The board is specified in the hardware repository and not drawn. Nothing reaches the hub yet |
 
 ## Where the protocol comes from
 
@@ -70,7 +72,56 @@ open, to stop, to close, the light button, the lock button, and a hand through t
 it closes. That log is what the meanings are worked out from, and its first frame goes into
 `test_secplus2_native.cpp` as a test.
 
-## The test
+## The second bench: a door with only a button
+
+The shop's two roller doors (Automatic Technology GDO-6V4) do not talk. Their opener has an input,
+OSC, that a contact to 0V presses: one press moves the door, the next stops it, the next sends it
+back. Measured 30 November 2026: 5 V on OSC at rest, 35 V on V+, and a safety beam that reverses
+the door. `contact.h` is the rules for pressing that button without seeing the opener's mind; its
+opening comment is the list, and the short of it is that the board presses only from a place its two
+switches vouch for, warns before any close, and never presses on its own.
+
+**THIS BUILD MOVES A REAL DOOR.** Keep the doorway clear and stand where the whole door can be seen.
+
+    board pin 47 ──[ 330 Ω ]──▶ optocoupler LED ── board GND
+                                optocoupler out: collector ── OSC
+                                                 emitter ──── 0V
+
+    board pin 10 ── magnet switch, made when FULLY CLOSED ── board GND
+    board pin 9  ── magnet switch, made when FULLY OPEN ──── board GND
+    board pin 17 ── beeper (through a transistor)    board pin 16 ── warning light
+
+The optocoupler keeps the opener's side and the board's side apart, so the board can be on a laptop.
+The opener's terminals are push-in levers and want ferrules. **Set each switch to make a little
+before the door stops**, not exactly as it stops: a stop asked for in the door's last moment is then
+refused instead of landing on a door that has already arrived, which would start it again.
+
+    cd garage/firmware
+    . ~/esp/esp-idf-v6.0.2/export.sh
+    idf.py -B build-door -DAPP=door -DSDKCONFIG=build-door/sdkconfig build
+    idf.py -B build-door flash monitor
+
+In the monitor, `o` opens, `c` closes and `s` stops, and every answer is printed. Closing is refused
+until the build is told the door has a beam (`-DBEAM=1`), and then it warns for five seconds first.
+That five seconds is a placeholder: the number has to be read from UL 325 before any door is closed
+with nobody watching.
+
+Try these in order, and stop at the first surprise:
+
+| Do | Expect |
+|---|---|
+| Power the board with the door closed, and wait a minute | `door closed`, and the door does not move |
+| Move a magnet away from and back to each switch by hand, door still | The state follows; nothing is pressed |
+| `s` with the door closed | `not moving`, and the door does not move |
+| `o` | `doing`, one press of a second, `door opening`, then `door open` |
+| `o` again, then `s` half way | `door stopped`, and the door stops |
+| `c` with `BEAM=0` | `no beam`, and nothing happens |
+| With `BEAM=1`: `c`, then `s` during the warning | `warning`, then `canceled`, and the door does not move |
+| With `BEAM=1`: `c` and wait | Five seconds of warning, a press, `door closing` with the warning still on, `door closed` |
+| Restart the board with the door half way | `door lost`, and every ask is refused until the door is at an end |
+
+## The tests
 
     cd garage/firmware
     c++ -std=c++17 -O1 -o /tmp/secplus2 test_secplus2_native.cpp && /tmp/secplus2
+    c++ -std=c++17 -O1 -o /tmp/contact test_contact_native.cpp && /tmp/contact
