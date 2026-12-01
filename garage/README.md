@@ -47,6 +47,9 @@ Choose them so that `V × R2 / (R1 + R2)` lands between 2.6 V and 3.3 V for the 
 with R1 at 47k or more so the board is no load on the wire. Check the middle point with the meter
 before the board's pin is on it.
 
+**Measured 1 December 2026: 12.4 V, red to white, on all three doors.** So R1 is 100k and R2 is 33k, which
+puts 3.1 V on the pin. That is the wire at rest; nothing is known yet about it carrying a message.
+
     cd garage/firmware
     . ~/esp/esp-idf-v6.0.2/export.sh
     idf.py set-target esp32s3
