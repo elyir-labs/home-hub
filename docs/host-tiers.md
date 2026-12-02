@@ -40,7 +40,8 @@ everything. A Pi with an AI board is `accelerated` and still has no video encode
 | `assistant` | 16 GB, and x86 or an NVIDIA GPU | A local model worth answering with wants several gigabytes to itself, beside everything else. |
 
 The voice follows `HOST_TIER` directly, using the table in `docs/voice.md`. That table's `VOICE_TIER` is this
-`HOST_TIER`, and nothing writes a second one.
+`HOST_TIER`, and nothing writes a second one. The script writes `HOST_STT_MODEL` beside it: the speech model a machine
+that size listens with (`host-tier.sh hears <tier>`).
 
 **Pinning.** `HOST_PINNED=1` in `.env` leaves every `HOST_*` line as somebody wrote it, for a box that measures
 wrong or a test. Otherwise the answer is rewritten on every run, so a house restored onto a bigger box grows into it

@@ -41,7 +41,8 @@ PARTS = {"mosquitto": ("Device messages", "mqtt"), "zigbee2mqtt": ("The Zigbee r
          "ring-mqtt": ("Ring", "mqtt"), "zwave-js-ui": ("The Z-Wave radio", "zwave_js"),
          "matter-server": ("Matter", "matter"), "homeassistant": ("The hub's main software", "*"),
          "matter-bridge": ("Sharing with Apple Home, Google Home and Alexa", None),
-         "wyoming-piper": ("The hub's voice", None), "caddy": ("The connection to this screen", None),
+         "wyoming-piper": ("The hub's voice", None), "wyoming-whisper": ("The hub's hearing", None),
+         "caddy": ("The connection to this screen", None),
          "frpc": ("Using the house from anywhere", None),
          "lan-cert": ("The secure connection at home", None)}
 
