@@ -3,7 +3,7 @@
 import { describe, expect, it, beforeEach } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import type { Device } from '../src/api'
-import { SHOUTS_FOR, SLOW_LINE, SWITCH_AT, SWITCH_STAGES, asThing, caughtFrom, doors, kindOf, stagesOf, stripSheetOpen, stripWaiting, waitingBand, tapTurns, FIRST_TRY, TAP, TAP_SAID } from '../src/adding'
+import { SHOUTS_FOR, SLOW_LINE, SWITCH_AT, SWITCH_STAGES, asThing, caughtFrom, doors, kindOf, stagesOf, stripSheetOpen, stripWaiting, waitingBand, tapTurns, FIRST_TRY, TAP, TAP_SAID, codeKind, BY_CODE } from '../src/adding'
 import { TOLD } from '../src/told'
 import { store } from '../src/store'
 
@@ -74,7 +74,7 @@ describe('the word list', () => {
     'Add', 'Set up', 'That’s the one', 'Try again', 'Done', 'Add another', 'Not now',
     // questions only one beat can ask, in the same voice
     'Try the next one', 'No, none of them', 'Look again', 'I can reach the code',
-    'It came with a QR code', 'No code on the back?', 'Continue', 'Add it',
+    'It came with a QR code', 'No code on it?', 'Continue', 'Add it',
     'Open their page', 'I’ve done that', 'Put them in rooms',
     // the undo on a row the house placed by its name, at the end of an add that brought several things (design/arrived/, C)
     'Change',
@@ -453,5 +453,29 @@ describe('a switch on the wall, tapped', () => {
   it('removing one asks for the same taps, in the last board’s words', () => {
     const last = board('Leaving.dc.html')
     for (const w of [TOLD.ask, TOLD.why, TOLD.waiting, TOLD.gone, TOLD.goneWhy, TOLD.left, TOLD.untold]) expect(last).toContain(w)
+  })
+})
+
+
+/* design/other-switch/CodeOnA.dc.html: the code on a switch, read by a camera, whatever kind it is. */
+describe('the code on a switch', () => {
+  const board = readFileSync('../design/other-switch/CodeOnA.dc.html', 'utf8').replace(/&rsquo;/g, '’').replace(/&hellip;/g, '…').replace(/&mdash;/g, '—')
+
+  it('is sent where its kind goes, and nobody is asked which kind', () => {
+    expect(codeKind('90' + '0123456789'.repeat(6))).toBe('itself')
+    expect(codeKind('MT:Y.K9042C00KA0648G00')).toBe('wifi')
+    expect(codeKind('0123456789abcdef0123456789abcdef')).toBe('bridge')
+    expect(codeKind('anything else')).toBe('bridge')        // where a switch's code has always gone, which says if it cannot use it
+    expect(codeKind('9012345')).toBe('bridge')              // too short to be the long run of digits
+  })
+
+  it('says what the board says', () => {
+    for (const w of [BY_CODE.point, BY_CODE.wait, BY_CODE.later, 'I can reach the code', 'No code on it?']) expect(board).toContain(w)
+    const piece = readFileSync('src/prove/Code.vue', 'utf8'), tap = readFileSync('src/prove/Tap.vue', 'utf8')
+    expect(piece).toContain("'No code on it?'"); expect(tap).toContain("'I can reach the code'")
+  })
+
+  it('never names a radio', () => {
+    for (const w of ['z-wave', 'zigbee', 'matter', 'smartstart', 'dsk', 'long range']) expect(JSON.stringify(BY_CODE).toLowerCase()).not.toContain(w)
   })
 })

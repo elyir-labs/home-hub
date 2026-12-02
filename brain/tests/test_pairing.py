@@ -123,6 +123,91 @@ OURS = [{"id": "hw-hall", "name": "Hall light", "name_by_user": None, "area_id":
         {"id": "hw-hue", "name": "Hue", "area_id": None, "config_entries": ["hue1"], "identifiers": [["hue", "1-7"]]}]
 
 
+SMART = {"version": 1, "securityClasses": [0, 1], "dsk": "11111-22222-33333-44444-55555-66666-77777-88888", "genericDeviceClass": 17, "specificDeviceClass": 1,
+         "installerIconType": 1536, "manufacturerId": 634, "productType": 4, "productId": 6, "applicationVersion": "1.0", "supportedProtocols": [0, 1]}
+QR = "90" + "0" * 60
+
+
+class ByItsCodeTests(unittest.TestCase):
+    """design/other-switch/CodeOnA: a switch joins by the code on it, by itself, at long reach when both ends can."""
+
+    def hub(self, info=SMART, long_range=True):
+        hub = FakeHub()
+        hub.ha.results.update({"config/device_registry/list": list(OURS), "zwave_js/parse_qr_code_string": info,
+                               "zwave_js/supports_feature": {"supported": True}, "zwave_js/network_status": {"controller": {"supports_long_range": long_range}}})
+        return hub, Pairing(hub)
+
+    def test_the_radio_is_told_to_expect_it_and_the_screen_hears_when_it_joins(self):
+        async def go():
+            hub, p = self.hub()
+            s = await p.start("zwave", QR)
+            self.assertEqual(s["state"], "expecting"); self.assertIn("joins by itself", s["text"])
+            self.assertIn(("zwave_js/provision_smart_start_node", {"entry_id": "zw1", "qr_provisioning_information": SMART, "protocol": 1}), hub.ha.sent)
+            self.assertFalse(hub.ha.subs)                 # nothing is listening for taps
+            p._timer.cancel(); watch = asyncio.create_task(p._expect(5, every=0.01))
+            await settle()
+            self.assertEqual(p.status()["state"], "expecting")
+            hub.ha.results["config/device_registry/list"] = OURS + [{"id": "hw-new", "name": "Node 12", "config_entries": ["zw1"], "identifiers": [["zwave_js", "3999-12"]]}]
+            await asyncio.sleep(0.03)
+            self.assertEqual(p.status()["state"], "found")          # in, and not yet saying what it is
+            hub.ha.results["config/device_registry/list"] = OURS + [{"id": "hw-new", "name": "Zooz ZEN72", "config_entries": ["zw1"], "identifiers": [["zwave_js", "3999-12"]]}]
+            await asyncio.sleep(0.03); await watch
+            s = p.status()
+            self.assertEqual(s["state"], "done"); self.assertIn("Zooz ZEN72 joined", s["text"])
+        run(go())
+
+    def test_long_reach_only_when_the_switch_and_the_radio_both_can(self):
+        async def go():
+            for info, radio, want in ((SMART, False, False), ({**SMART, "supportedProtocols": [0]}, True, False), (SMART, True, True)):
+                hub, p = self.hub(info, radio)
+                await p.start("zwave", QR); p._timer.cancel()
+                kw = next(kw for ty, kw in hub.ha.sent if ty == "zwave_js/provision_smart_start_node")
+                self.assertEqual("protocol" in kw, want)
+        run(go())
+
+    def test_one_that_has_not_joined_in_time_is_still_expected(self):
+        async def go():
+            hub, p = self.hub()
+            await p.start("zwave", QR); p._timer.cancel()
+            await p._expect(0.03, every=0.01)
+            s = p.status()
+            self.assertEqual(s["state"], "later"); self.assertIn("when it next has power", s["text"])
+            self.assertFalse([ty for ty, kw in hub.ha.sent if "unprovision" in ty or ty == "zwave_js/stop_inclusion"])
+        run(go())
+
+    def test_walking_away_does_not_take_the_code_back(self):
+        async def go():
+            hub, p = self.hub()
+            await p.start("zwave", QR)
+            await p.stop()
+            self.assertFalse([ty for ty, kw in hub.ha.sent if ty in ("zwave_js/stop_inclusion", "zwave_js/stop_exclusion") or "unprovision" in ty])
+        run(go())
+
+    def test_an_older_code_goes_back_to_the_taps_and_answers_the_five_digits_itself(self):
+        async def go():
+            hub, p = self.hub({**SMART, "version": 0})
+            s = await p.start("zwave", QR)
+            self.assertEqual(s["state"], "tap")
+            self.assertFalse([ty for ty, kw in hub.ha.sent if ty == "zwave_js/provision_smart_start_node"])
+            await p.start("zwave")
+            (_, cb, _), = hub.ha.subs.values()
+            cb({"event": "validate dsk and enter pin", "dsk": "-22222-33333-44444-55555-66666-77777-88888"})
+            await settle()
+            self.assertIn(("zwave_js/validate_dsk_and_enter_pin", {"entry_id": "zw1", "pin": "11111"}), hub.ha.sent)
+            self.assertNotEqual(p.status().get("needs"), "pin")
+            # ...and only for the switch whose code it was
+            cb({"event": "validate dsk and enter pin", "dsk": "-99999-33333-44444-55555-66666-77777-88888"})
+            self.assertEqual(p.status()["needs"], "pin")
+        run(go())
+
+    def test_a_code_that_is_not_a_switchs_says_so(self):
+        async def go():
+            hub, p = self.hub(); hub.ha.fail.add("zwave_js/parse_qr_code_string")
+            s = await p.start("zwave", QR)
+            self.assertEqual(s["state"], "failed"); self.assertIn("not one this house can use", s["text"])
+        run(go())
+
+
 class LettingGoTests(unittest.TestCase):
     """design/other-switch/, second page, A: a switch that was set up with another hub is freed, one of the
     house's own is told it is leaving, and one of the house's that answers by mistake goes back where it was."""

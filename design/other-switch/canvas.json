@@ -113,6 +113,15 @@
    "h": 900,
    "title": "Whatever is chosen — removing one: it has to be told",
    "page": "used"
+  },
+  {
+   "file": "CodeOnA.dc.html",
+   "x": 3120,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Built on A — the code on the switch",
+   "page": "way-in"
   }
  ],
  "annotations": [
@@ -219,6 +228,14 @@
    "w": 680,
    "text": "WHATEVER IS CHOSEN — REMOVING ONE\n\nNot offered as a choice, and drawn so it can be objected to. The pane's last row and its ask are design/forget/'s, unchanged. The new screen is the one between: the switch hears it is leaving, or somebody says it cannot.\n\nThe same applies to Remove on What this house has.",
    "page": "used"
+  },
+  {
+   "id": "codeona",
+   "x": 3120,
+   "y": 960,
+   "w": 680,
+   "page": "way-in",
+   "text": "BUILT ON A — THE CODE ON THE SWITCH\n\n2 December 2026: asked for after A was built. It is B's idea without B's first question: the tap screen keeps one code button, and whatever the camera reads, the house works out what it is. A bridge's switch, a switch that joins by itself, and a thing that talks over the Wi-Fi all go in by the same step.\n\nFOR: no new screen. The words on the first two are the shipped ones, with \"on the back of the switch\" now \"on the switch\", since this kind carries its code on the front.\n\nAGAINST: the wait can be minutes and there is nothing to do during it, so the page says it can be left. On a fitted switch the code is behind the plate.\n\nLong reach is chosen whenever the switch offers it. A switch joined that way talks straight to the hub and does not pass messages on for others.\n\nNot yet run on a real switch."
   }
  ]
 }

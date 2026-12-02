@@ -120,7 +120,7 @@ export async function getAdvanced(): Promise<{ url: string; username: string | n
   const r = await request('/setup/advanced'); if (!r.ok) await fail(r); return r.json()
 }
 export const checkDrivers = () => post<Status>('/setup/drivers')
-export type Pair = { state: 'idle' | 'working' | 'listening' | 'found' | 'pin' | 'done' | 'failed' | 'closed' | 'freeing' | 'freed' | 'leaving' | 'left'; ours?: boolean; kind?: string; text?: string; needs?: string | null; seconds_left?: number | null; device?: { id: any; name: string | null } | null }
+export type Pair = { state: 'idle' | 'working' | 'listening' | 'found' | 'pin' | 'done' | 'failed' | 'closed' | 'freeing' | 'freed' | 'leaving' | 'left' | 'expecting' | 'later' | 'tap'; ours?: boolean; kind?: string; text?: string; needs?: string | null; seconds_left?: number | null; device?: { id: any; name: string | null } | null }
 export const startPair = (kind: string, code?: string) => post<Pair>('/pair', { kind, code })
 export const pairPin = (pin: string) => post<Pair>('/pair/pin', { pin })
 /* Listen for a switch that was set up with another hub, and tell it to let go (design/other-switch/). */

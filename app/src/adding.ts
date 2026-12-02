@@ -71,6 +71,24 @@ export const TAP = {
 export const TAP_SAID = 'Listening for it…'
 
 /*
+ * THE CODE ON A SWITCH, WHATEVER KIND IT IS (design/other-switch/CodeOnA). A camera reads a square of
+ * dots and cannot be asked what sort it is, and neither can the person holding the phone. So the
+ * house looks at what was read: a bridge's switch carries 32 characters of hex, a switch that joins
+ * by itself a long run of digits starting 90, and a thing that talks over the Wi-Fi starts MT:.
+ * Anything else is sent where a switch's code has always gone, which says so if it cannot use it.
+ */
+export type CodeKind = 'bridge' | 'itself' | 'wifi'
+export function codeKind(code: string): CodeKind {
+  const c = code.trim()
+  return /^90\d{50,}$/.test(c) ? 'itself' : /^MT:/i.test(c) ? 'wifi' : 'bridge'
+}
+export const BY_CODE = {
+  point: 'Point it at the square of dots — on the switch, or on the card from the box.',
+  wait: 'It joins by itself, usually within a few minutes of having power. You can leave this page; it will wait in New devices.',
+  later: 'It hasn’t joined yet.',
+} as const
+
+/*
  * What a beat-two piece hands back when somebody has proved which object is theirs and the house has
  * let it in. `device_id` is what beat four needs to put it in a room; an account that brought in six
  * things at once has none, and says so with `many`.
@@ -96,7 +114,7 @@ export const FITS = 4
 export type Working = { text: string; how_long?: string; stages?: string[]; at?: number; watch?: () => Promise<number | null> }
 /** Where a job stopped, for the screen that says it did: the same stages, the one it stopped at, and
     `joined` when the thing is on the house all the same and Try again carries on with it. */
-export type Stopped = { joined?: string; stages?: string[]; at?: number }
+export type Stopped = { joined?: string; stages?: string[]; at?: number; later?: boolean }
 
 /** How long one stage may run before its line says it is taking longer than usual. */
 export const SLOW_AFTER = 40_000

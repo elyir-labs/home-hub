@@ -12,6 +12,10 @@ hub can. So the same session also frees one that was used somewhere else (design
 second page, A), and tells one of the house's own that it is leaving. Both are the radio's exclusion,
 which acts on whichever switch is tapped: one of the house's that answers when it was not the one
 meant is remembered, and goes back to its room and name when it joins again.
+
+And a Z-Wave switch with a square code on it joins by that code (design/other-switch/CodeOnA): the
+radio is told to expect it, and it comes in by itself once it has power, with nothing tapped and no
+5-digit code asked. An older code that cannot do that still answers the 5-digit question for the taps.
 """
 import asyncio, json, logging, re, time
 
@@ -20,7 +24,10 @@ WINDOW = 240        # seconds a join window stays open
 FREE = 60           # seconds the radio listens for a switch to free: long enough to walk to it, short because it acts on any switch tapped
 LEAVE = 120         # ...and for one of the house's own to say it is leaving
 KEPT_FOR = 3600     # how long a switch freed by mistake is remembered, to go back where it was
-LIVE = ("listening", "found", "pin", "working", "freeing", "leaving")
+EXPECT = 600        # how long the screen waits on a switch that joins by itself; the radio goes on expecting it after that
+KNOWN_FOR = 900     # how long a code that was read answers the 5-digit question for the taps that follow
+LONG_RANGE = 1      # the engine's number for joining at long reach
+LIVE = ("listening", "found", "pin", "working", "freeing", "leaving", "expecting")
 NODE = re.compile(r"^\d+-(\d+)$")     # a Z-Wave device's identifier in the registry: its network, then its number on it
 TOPIC_EVENT, TOPIC_JOIN = "zigbee2mqtt/bridge/event", "zigbee2mqtt/bridge/request/permit_join"
 KINDS = {"zigbee": "Zigbee", "zwave": "Z-Wave", "matter": "Matter"}
@@ -37,6 +44,7 @@ class Pairing:
         self._removed: int | None = None    # one of ours answered while freeing
         self._asked_stop = False            # the radio stopping because the house told it to is not a switch letting go
         self._kept: dict | None = None      # a switch of the house's freed by mistake, waiting to be put back
+        self._read: dict | None = None      # a code that was read off a switch which still has to be tapped: its DSK, and when
 
     # ---- what the panel sees ----
     def status(self) -> dict:
@@ -58,6 +66,7 @@ class Pairing:
         self.session = {"kind": kind, "state": "working", "text": "Opening the door…", "device": None, "needs": None, "until": None}
         try:
             if kind == "zigbee": await self._start_zigbee()
+            elif kind == "zwave" and (code or "").strip(): await self._start_by_code(code.strip())
             elif kind == "zwave": await self._start_zwave()
             else: await self._start_matter(code or "")
         except Exception as e:
@@ -78,8 +87,10 @@ class Pairing:
         if s and s["kind"] == "zwave" and self._entry:
             freeing = s["state"] in ("freeing", "leaving")
             self._asked_stop = freeing
-            try: await self.hub.ha.send("zwave_js/stop_exclusion" if freeing else "zwave_js/stop_inclusion", entry_id=self._entry)
-            except Exception: pass
+            # one the radio is expecting goes on being expected: walking away from the screen is not taking the code back
+            if s["state"] != "expecting":
+                try: await self.hub.ha.send("zwave_js/stop_exclusion" if freeing else "zwave_js/stop_inclusion", entry_id=self._entry)
+                except Exception: pass
         if s and s["state"] in LIVE:
             self._set("closed", "Stopped.")
         return self.status()
@@ -148,6 +159,8 @@ class Pairing:
             req = (ev.get("requested_grant") or {})
             classes = req.get("securityClasses") or req.get("security_classes") or []
             asyncio.create_task(self._grant(classes, bool(req.get("clientSideAuth") or req.get("client_side_auth"))))
+        elif e == "validate dsk and enter pin" and self._answers(ev.get("dsk")):
+            asyncio.create_task(self._answer())
         elif e == "validate dsk and enter pin":
             self._set("pin", "This one is secured. Type the 5-digit code printed on it (the first five digits of its DSK, on a sticker or the box).", needs="pin", dsk=ev.get("dsk"))
         elif e == "node added":
@@ -174,6 +187,70 @@ class Pairing:
             self._set("failed", "Pairing did not complete. Factory-reset the device and try again.")
         elif e == "inclusion stopped" and self.session and self.session["state"] == "listening":
             self._set("closed", "Stopped.")
+
+    # ---- by the code on the switch ----
+    async def _start_by_code(self, code: str):
+        self._entry = await self._zwave_entry()
+        try: info = await self.hub.ha.send("zwave_js/parse_qr_code_string", entry_id=self._entry, qr_code_string=code)
+        except Exception as e:
+            log.info("a code that could not be read as a switch's: %s", e)
+            return self._set("failed", "That code is not one this house can use for a switch. Try the tap instead.")
+        can = False
+        if info.get("version") == 1:        # the kind of code a switch can join by on its own
+            try: can = bool((await self.hub.ha.send("zwave_js/supports_feature", entry_id=self._entry, feature=0) or {}).get("supported"))
+            except Exception: can = False
+        if not can:
+            # It still has to be tapped. The code has the 5 digits the taps would otherwise ask for.
+            self._read = {"dsk": info.get("dsk") or "", "at": time.time()}
+            return self._set("tap", "This one has to be tapped to join. Its code is read, so it will not be asked for.")
+        more = {}
+        if LONG_RANGE in (info.get("supportedProtocols") or []):
+            try:
+                net = await self.hub.ha.send("zwave_js/network_status", entry_id=self._entry) or {}
+                if (net.get("controller") or {}).get("supports_long_range"): more["protocol"] = LONG_RANGE
+            except Exception: pass
+        self._ours = await self._our_switches()
+        await self.hub.ha.send("zwave_js/provision_smart_start_node", entry_id=self._entry, qr_provisioning_information=info, **more)
+        self.session["until"] = time.time() + EXPECT
+        if self._timer: self._timer.cancel()
+        self._timer = asyncio.create_task(self._expect(EXPECT))
+        self._set("expecting", "The house knows this switch. It joins by itself, usually within a few minutes of having power.")
+
+    async def _expect(self, seconds, every=5):
+        """Nothing announces a switch that joins by itself, so look for one the house did not have."""
+        seen_at, until = None, time.time() + seconds
+        while time.time() < until:
+            await asyncio.sleep(every)
+            if not self.session or self.session["state"] not in ("expecting", "found"): return
+            try: now = await self._our_switches()
+            except Exception: continue
+            new = [v for k, v in now.items() if k not in self._ours]
+            if not new: continue
+            seen_at = seen_at or time.time()
+            name = new[0]["name"]
+            # it is in the registry before it has said what it is, called after its number until then
+            if re.match(r"^Node \d+$", name) and time.time() - seen_at < 90:
+                if self.session["state"] != "found": self._set("found", "Found it. Asking what it is…", device={"id": new[0]["hw"], "name": None})
+                continue
+            self._set("done", f"{name} joined the house. Find it under New devices to name it and pick its room.", device={"id": new[0]["hw"], "name": name})
+            self.hub.log.add("home", "device", None, name, source="user", detail={"paired": "zwave", "by": "code"})
+            self._timer = None
+            return
+        self._timer = None
+        if self.session and self.session["state"] == "expecting":
+            self._set("later", "The house knows this switch now. It will join by itself when it next has power, and wait in New devices.")
+
+    def _answers(self, asked) -> bool:
+        r = self._read
+        if not r or time.time() - r["at"] > KNOWN_FOR or not asked or len(r["dsk"]) < 6: return False
+        return r["dsk"][5:] == str(asked) or r["dsk"].endswith(str(asked))
+
+    async def _answer(self):
+        r, self._read = self._read, None
+        try: await self.hub.ha.send("zwave_js/validate_dsk_and_enter_pin", entry_id=self._entry, pin=r["dsk"][:5])
+        except Exception as e:
+            log.warning("the code that was read did not answer: %s", e)
+            self._set("pin", "This one is secured. Type the 5-digit code printed on it (the first five digits of its DSK, on a sticker or the box).", needs="pin")
 
     # ---- letting go: a switch that was set up somewhere else, and one of ours that is leaving ----
     async def _listen_to_free(self, state: str, text: str, seconds: int, **more):

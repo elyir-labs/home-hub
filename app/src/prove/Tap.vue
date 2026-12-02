@@ -83,9 +83,10 @@ async function sendPin() {
   try { pair.value = await pairPin(pin.value.trim()); pin.value = '' } catch (e: any) { error.value = e.message }
 }
 
-/* One code button, never two. In a house with a bridge it is the code on the back of the bridge's own
-   switch, which this row has always offered; anywhere else it is the square code some newer things carry. */
-const code = bridged() ? { label: 'I can reach the code', run: () => emit('proof', 'code', 'switch') }
+/* One code button, never two. Where a switch can carry a code the house reads with a camera -- a
+   bridge's own, or one that joins by itself -- it is that; anywhere else it is the code some things
+   that talk over the Wi-Fi come with, which is short enough to type. */
+const code = bridged() || pressRadios().includes('zwave') ? { label: 'I can reach the code', run: () => emit('proof', 'code', 'switch') }
   : matterUp() ? { label: 'It came with a QR code', run: () => emit('proof', 'code', 'matter') } : null
 watch([pair, step], ([p]) => {
   if (p.needs === 'pin') emit('acts', [{ label: 'Continue', primary: true, run: sendPin }])

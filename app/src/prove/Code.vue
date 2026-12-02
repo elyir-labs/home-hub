@@ -8,7 +8,7 @@ import { addSwitch, startPair, getPair, stopPair, qrUrl } from '../api'
 import { codeReader, phoneOpens, readPicture, type Reader } from '../scan'
 import { store } from '../store'
 import Icon from '../Icon.vue'
-import { asThing, everyDevice, whatArrived, type Act, type Caught, type Stopped, type Working } from '../adding'
+import { asThing, codeKind, everyDevice, whatArrived, BY_CODE, type Act, type Caught, type Stopped, type Working } from '../adding'
 import { switchStopped, switchWaiting } from '../addingSwitch'
 
 /*
@@ -54,6 +54,7 @@ async function addTyped() {
 function watchIt() { clearTimeout(poll); poll = window.setTimeout(async () => {
   let p; try { p = await getPair() } catch { return watchIt() }
   if (p.state === 'done') return void arrived()
+  if (p.state === 'later') { joining.value = false; return emit('wrong', p.text ?? '', false, { later: true }) }
   if (p.state === 'failed' || p.state === 'closed') { joining.value = false; return emit('wrong', p.text ?? 'It wasn’t added.', true) }
   watchIt()
 }, 1500) }
@@ -106,8 +107,33 @@ function hunt() {
     hunt()
   }, 250)
 }
+/* What was read decides where it goes (adding.ts, codeKind). A switch that joins by itself is not
+   waited on the way a bridge's is: the house is told to expect it, and the switch comes when it has
+   power. One with an older code cannot do that, and goes back to being tapped. */
+async function byItself(code: string) {
+  try {
+    const p = await startPair('zwave', code)
+    if (p.state === 'tap') return emit('proof', 'tap')
+    if (p.state === 'failed') return emit('wrong', p.text ?? 'That code was not one this house could use.', true)
+    emit('working', { text: 'Adding it…', how_long: BY_CODE.wait })
+    joining.value = true
+    watchIt()
+  } catch (e: any) { emit('wrong', e.message, true) }
+}
+async function overWifi(code: string) {
+  emit('working', { text: 'Adding it…', how_long: 'Up to a minute. It talks to the house over your Wi‑Fi.' })
+  try {
+    const p = await startPair('matter', code)
+    joining.value = true
+    if (p.state === 'failed') return emit('wrong', p.text ?? 'That code was not one this house could use.', true)
+    watchIt()
+  } catch (e: any) { emit('wrong', e.message, true) }
+}
 async function letIn(code: string) {
   stop()
+  const kind = codeKind(code)
+  if (kind === 'itself') return void byItself(code)
+  if (kind === 'wifi') return void overWifi(code)
   emit('working', switchWaiting())
   try {
     const r = await addSwitch(code)
@@ -117,7 +143,7 @@ async function letIn(code: string) {
 }
 function stop() { clearTimeout(hunting); stream?.getTracks().forEach(t => t.stop()); stream = null }
 
-const noCode = { label: 'No code on the back?', run: () => { stop(); emit('proof', 'blink') } }
+const noCode = { label: 'No code on it?', run: () => { stop(); emit('proof', 'tap') } }
 watch([canScan, typed], () => {
   if (matter) emit('acts', [{ label: 'Add it', primary: true, run: addTyped }])
   else emit('acts', [noCode])
@@ -142,7 +168,7 @@ onUnmounted(() => { stop(); clearTimeout(poll); if (joining.value) stopPair().ca
 
   <!-- a switch, on something you can hold -->
   <template v-else-if="canScan">
-    <p class="flow-desc">Point it at the square of dots &mdash; on the back of the switch, or on the card from the box.</p>
+    <p class="flow-desc">{{ BY_CODE.point }}</p>
     <div class="finder">
       <video ref="video" class="finder-feed" playsinline muted></video>
       <svg class="finder-frame" viewBox="0 0 100 100" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
@@ -155,7 +181,7 @@ onUnmounted(() => { stop(); clearTimeout(poll); if (joining.value) stopPair().ca
 
   <!-- a switch, on a phone whose camera says no: one picture will do -->
   <template v-else-if="handheld">
-    <p class="flow-desc">A switch carries its code on its back &mdash; a little square of dots. The house needs to see that code. A picture of it will do.</p>
+    <p class="flow-desc">A switch carries a code &mdash; a little square of dots, on its back or its front. The house needs to see that code. A picture of it will do.</p>
     <div class="handoff code-picture">
       <span class="bridge-icon"><Icon name="camera" :size="20" /></span>
       <template v-if="missed">
@@ -176,7 +202,7 @@ onUnmounted(() => { stop(); clearTimeout(poll); if (joining.value) stopPair().ca
 
   <!-- a switch, on the wall: it cannot hold a camera, so it hands the job over -->
   <template v-else>
-    <p class="flow-desc">A switch carries its code on its back &mdash; a little square of dots. The house needs to see that code, and this screen has no camera.</p>
+    <p class="flow-desc">A switch carries a code &mdash; a little square of dots, on its back or its front. The house needs to see that code, and this screen has no camera.</p>
     <div class="handoff">
       <div class="handoff-qr"><img :src="qrUrl(handoff)" alt="A code the phone's camera opens this step from" width="168" height="168" /></div>
       <div class="handoff-text">

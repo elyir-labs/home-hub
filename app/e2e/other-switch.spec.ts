@@ -112,3 +112,57 @@ test('removing one that has to be told waits for the taps, and says it left free
   state = 'left'
   await expect(row.locator('.things-why')).toHaveText('Removed', { timeout: 6000 })
 })
+
+/* design/other-switch/CodeOnA: the code on the switch, read by a phone. The phone's own code reader is
+   played here, saying it read whatever the test hands it, so what is held is where a code of each kind
+   goes and what the screen says while the switch makes its own way in. */
+test.describe('by the code on the switch, on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+  const ITS_CODE = '90' + '0123456789'.repeat(6)
+
+  async function aPhoneThatReads(page: Page, code: string) {
+    await page.addInitScript((value) => {
+      (window as any).BarcodeDetector = class { static async getSupportedFormats() { return ['qr_code'] } async detect() { return [{ rawValue: value }] } }
+      navigator.mediaDevices.getUserMedia = async () => {
+        const canvas = document.createElement('canvas'); canvas.width = canvas.height = 64
+        const ctx = canvas.getContext('2d')!; setInterval(() => ctx.fillRect(0, 0, 64, 64), 100)
+        return canvas.captureStream(10)
+      }
+    }, code)
+  }
+
+  test('a switch that joins by itself is expected, not tapped, and the page can be left', async ({ page }) => {
+    await aRadio(page)
+    await aPhoneThatReads(page, ITS_CODE)
+    let sent: any, state = 'expecting'
+    await page.route('**/pair', route => {
+      if (route.request().method() === 'POST') sent = route.request().postDataJSON()
+      return route.fulfill({ json: { state, text: state === 'later' ? 'The house knows this switch now. It will join by itself when it next has power, and wait in New devices.' : '' } })
+    })
+    await page.goto('/?add=switch')
+    await expect.poll(() => sent).toEqual({ kind: 'zwave', code: ITS_CODE })
+    await expect(page.locator('.flow-title')).toHaveText('Adding it…')
+    await expect(page.locator('.sheet-status:visible')).toContainText('It joins by itself, usually within a few minutes of having power.')
+    await expect(page.getByRole('button', { name: 'Not now' })).toBeVisible()
+    state = 'later'
+    await expect(page.locator('.flow-title')).toHaveText('It hasn’t joined yet.', { timeout: 6000 })
+    await expect(page.locator('.flow-desc:visible')).toContainText('when it next has power')
+    await expect(page.getByRole('button', { name: 'Try again' })).toHaveCount(0)        // nothing went wrong, so nothing to retry
+  })
+
+  test('an older code goes back to the taps', async ({ page }) => {
+    await aRadio(page)
+    await aPhoneThatReads(page, ITS_CODE)
+    const kinds: any[] = []
+    await page.route('**/pair', route => {
+      if (route.request().method() !== 'POST') return route.fulfill({ json: { state: 'listening' } })
+      const b = route.request().postDataJSON(); kinds.push(b)
+      return route.fulfill({ json: b.code ? { state: 'tap' } : { state: 'listening' } })
+    })
+    await page.goto('/?add=switch')
+    await expect(page.locator('.flow-title')).toHaveText('Go and tap the switch')
+    expect(kinds[0]).toEqual({ kind: 'zwave', code: ITS_CODE })
+    await expect.poll(() => kinds.length).toBe(2)          // ...and the hub is listening for the taps
+    expect(kinds[1].code).toBeUndefined()
+  })
+})

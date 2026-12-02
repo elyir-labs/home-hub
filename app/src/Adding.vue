@@ -6,7 +6,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { finishSwitch, getSuggestions, moveDevice, renameDevice, type Device } from './api'
 import { store, cap, notify, refreshFound, loadHealth, keepLooking, foundCount, deviceById } from './store'
-import { doors, FITS, SLOW_AFTER, SLOW_HOW_LONG, stagesOf, stripWaiting, unitKind, type Act, type Caught, type Door, type Proof, type Stopped, type Working } from './adding'
+import { doors, FITS, SLOW_AFTER, SLOW_HOW_LONG, stagesOf, stripWaiting, unitKind, type Act, type Caught, type Door, type Proof, type Stopped, type Working, BY_CODE } from './adding'
 import { switchStopped, switchWaiting } from './addingSwitch'
 import { partWord, unitsOf, type UnitRow } from './units'
 import Icon from './Icon.vue'
@@ -94,7 +94,7 @@ const heading = computed(() => {
   if (beat.value === 'prove' && said.value) return said.value
   if (beat.value === 'in') return 'Added.'
   if (beat.value === 'switch') return said.value || where.value
-  if (beat.value === 'wrong') return wrong.value?.joined ? 'It joined, but it isn’t set up yet.' : 'It wasn’t added.'
+  if (beat.value === 'wrong') return wrong.value?.joined ? 'It joined, but it isn’t set up yet.' : wrong.value?.later ? BY_CODE.later : 'It wasn’t added.'
   if (beat.value === 'working') return work.value?.text ?? 'Adding it…'
   return where.value || 'What are you adding?'
 })

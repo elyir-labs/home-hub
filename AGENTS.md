@@ -582,7 +582,11 @@ Do not reopen these, and do not propose around them.
   its room and name. Removing such a switch asks for the same taps, so it leaves free, and one that is broken goes
   without. No screen names a radio. `app/src/prove/Tap.vue`, `tapTurns()` in `adding.ts`, `told.ts`,
   `brain/hub/pairing.py`; pinned by `app/tests/adding.test.ts`, `app/e2e/other-switch.spec.ts` and
-  `brain/tests/test_pairing.py`. Not yet run on a real switch.
+  `brain/tests/test_pairing.py`. A switch with a square code on it is added by reading the code (2 December,
+  `CodeOnA.dc.html`): the tap screen has one code button, a phone reads it, and the house works out what kind of code it
+  is, so nobody is asked. One that can join by itself is expected by the radio and comes in when it has power, at long
+  reach when the switch and the radio both can; the page says it can be left. `codeKind()` in `adding.ts`. Not yet run on
+  a real switch.
 
 ---
 
