@@ -12,4 +12,9 @@ cmake_minimum_required(VERSION 3.22)
 
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 idf_build_set_property(MINIMAL_BUILD ON)
-project(garage)
+# Each program is a project of its own name, because a board takes an update only from its own
+# (strip/firmware/main/fwupdate.cpp): a board that watches must never be handed the one that moves a door.
+if(NOT DEFINED APP OR "${APP}" STREQUAL "")
+    set(APP listen)
+endif()
+project(garage-${APP})

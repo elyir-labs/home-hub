@@ -163,6 +163,9 @@ extern "C" void app_main(void) {
         if (door.warn != said_warn) printf("warning %s\n", (said_warn = door.warn) ? "on" : "off");
         if (door.stuck != said_stuck && (said_stuck = door.stuck)) printf("the press moved nothing\n");
 
+        // A new image keeps its place only on a board whose switches make sense.
+        hub::tick(door.state != contact::FAULT);
+
         // Said when it changes, and all of it again whenever the board arrives at the hub.
         if (hub::arrived()) { told[0] = 0; told_state = ""; }
         if (said::state(door.state) != told_state) hub::say("door", told_state = said::state(door.state));

@@ -125,6 +125,22 @@ Two things to know before trusting it:
 - **Its reading is one door's** (`heard.h`). An opener that words things differently will leave the
   door not known, never wrong: anything that is not exactly one of the four is ignored.
 
+### Fixes without the cable
+
+A board that reaches the hub takes its fixes from the hub, with the light strip's own code
+(`strip/firmware/main/fwupdate.h`): the hub offers a newer image over the broker, the board fetches
+it, checks it against the hash it was told, writes it beside the one running, and goes back by
+itself if the new one never reaches the hub. A board takes only its own program's image, so one
+that watches is never handed the one that moves a door.
+
+That needs two things a cable puts there once: the two-slot layout (`partitions.csv`) and a
+bootloader that can go back. Any build from here on has both, so a board is flashed by cable one
+last time and then left where it is.
+
+**The board's half is built and flashed on one board; no update has yet been taken over Wi-Fi.**
+The hub's half (a third kind in `brain/hub/bridge_updates.py`, and `tools/dev.sh garage` to send a
+working-tree build) is not written.
+
 ## The second bench: a door with only a button
 
 The shop's two roller doors (Automatic Technology GDO-6V4) do not talk. Their opener has an input,

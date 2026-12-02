@@ -29,6 +29,7 @@ bool arrived() { return false; }
 void say(const char *, const char *) {}
 bool asked(contact::Ask &) { return false; }
 bool told(said::Setup &) { return false; }
+void tick(bool) {}
 }  // namespace hub
 
 #else
@@ -46,6 +47,7 @@ bool told(said::Setup &) { return false; }
 #include "mqtt_client.h"
 #include "nvs_flash.h"
 
+#include "../../../strip/firmware/main/fwupdate.h"
 #include "../../../strip/firmware/main/hub_uri.h"
 
 #ifndef WIFI_PASSWORD
@@ -71,11 +73,18 @@ namespace hub {
 
 static const char *TAG = "link";
 static char chip[13];
-static char will_topic[64], set_topic[64], setup_topic[64];
+static char will_topic[64], set_topic[64], setup_topic[64], offer_topic[64];
 static std::string uri;
 static esp_mqtt_client_handle_t mqtt = nullptr;
 static std::atomic<bool> up{false}, fresh{false};
 static QueueHandle_t asks = nullptr, tolds = nullptr;
+
+static void update_say(const char *leaf, const char *payload, int retain) {
+    if (!mqtt) return;
+    char topic[64];
+    said::topic(topic, sizeof(topic), chip, leaf);
+    esp_mqtt_client_publish(mqtt, topic, payload, 0, 1, retain);
+}
 
 static void on_broker(void *, esp_event_base_t, int32_t id, void *data) {
     auto *e = (esp_mqtt_event_handle_t)data;
@@ -86,6 +95,9 @@ static void on_broker(void *, esp_event_base_t, int32_t id, void *data) {
                 esp_mqtt_client_subscribe(mqtt, set_topic, 0);
                 esp_mqtt_client_subscribe(mqtt, setup_topic, 0);
             }
+            // A fix is offered here, retained, and what this board runs is said back (fwupdate.h).
+            esp_mqtt_client_subscribe(mqtt, offer_topic, 1);
+            update_say("fw", STRIP_FW, 1);
             char topic[96], body[768];
             said::config_topic(topic, sizeof(topic), chip);
             if (said::announce(body, sizeof(body), chip, GARAGE_FW, MOVES) < (int)sizeof(body))
@@ -100,6 +112,11 @@ static void on_broker(void *, esp_event_base_t, int32_t id, void *data) {
             up = false;
             break;
         case MQTT_EVENT_DATA: {
+            // The one thing that is meant to be found waiting: an offer of a newer image.
+            if ((size_t)e->topic_len == strlen(offer_topic) && !memcmp(e->topic, offer_topic, e->topic_len)) {
+                fwupdate::offer(std::string(e->data, (size_t)e->data_len), broker_host(HUB));
+                break;
+            }
             if (e->retain) { ESP_LOGW(TAG, "a retained ask was dropped"); break; }
             const size_t at = strlen(setup_topic);
             if ((size_t)e->topic_len == at && !memcmp(e->topic, setup_topic, at)) {
@@ -147,6 +164,7 @@ void start() {
     said::topic(will_topic, sizeof(will_topic), chip, "status");
     said::topic(set_topic, sizeof(set_topic), chip, "door/set");
     said::topic(setup_topic, sizeof(setup_topic), chip, "setup/set");
+    said::topic(offer_topic, sizeof(offer_topic), chip, "offer");
     asks = xQueueCreate(3, sizeof(contact::Ask));
     tolds = xQueueCreate(2, sizeof(said::Setup));
 
@@ -156,6 +174,7 @@ void start() {
         err = nvs_flash_init();
     }
     ESP_ERROR_CHECK(err);
+    fwupdate::begin(update_say);   // before anything can restart us: it notices an image that came back
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
     esp_netif_create_default_wifi_sta();
@@ -183,6 +202,9 @@ void say(const char *leaf, const char *payload) {
 
 bool asked(contact::Ask &what) { return asks && xQueueReceive(asks, &what, 0) == pdTRUE; }
 bool told(said::Setup &what) { return tolds && xQueueReceive(tolds, &what, 0) == pdTRUE; }
+
+// A new image has proved itself when the board is doing its job and has reached the hub with it.
+void tick(bool whole) { fwupdate::tick(whole && up, up); }
 
 }  // namespace hub
 

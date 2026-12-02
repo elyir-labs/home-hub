@@ -12,7 +12,8 @@
 // until it next moves, and the house is told exactly that rather than what was true before.
 //
 // Built with a Wi-Fi and a hub, as door.cpp is (link.cpp has the line). Without them it prints
-// what it would have said.
+// what it would have said. With them it also takes its fixes from the hub, so it is flashed by
+// cable once and never again (README.md, "Fixes without the cable").
 #include "heard.h"
 #include "link.h"
 #include "said.h"
@@ -69,6 +70,7 @@ extern "C" void app_main(void) {
             printf("%8.1f door %s\n", esp_timer_get_time() / 1e6, contact::word(door = now));
         }
 
+        hub::tick(true);
         if (hub::arrived()) { told[0] = 0; told_state = ""; }
         if (said::state(door) != told_state) hub::say("door", told_state = said::state(door));
         char now_told[sizeof(told)];
