@@ -58,6 +58,10 @@ puts 3.1 V on the pin. That is the wire at rest; nothing is known yet about it c
     idf.py set-target esp32s3
     idf.py build flash monitor
 
+If `export.sh` stops at *ESP-IDF Python virtual environment ... not found*, the tools were installed for another
+Python than the one your shell finds first. Name the environment that exists before running it again, for example
+`export IDF_PYTHON_ENV_PATH=~/.espressif/python_env/idf6.0_py3.10_env` (`ls ~/.espressif/python_env` lists them).
+
 Then press the wall button and watch. `heard` lines are the bytes as they came; `message` lines are
 what `secplus2.h` made of them.
 
