@@ -32,8 +32,8 @@ A STRIP IS GIVEN ITS OWN BOARD'S IMAGE. The same firmware is built for more than
 devkit, the roofline's devkit box, rev A), each under its own name, and a strip refuses an image built
 for another (strip/firmware/main/fwupdate.cpp). So a kind may have variants: a strip's is the board it
 says it is, and it is offered only the image released for that board, esp32s3-<board>-ship.bin beside
-the devkit's esp32s3-ship.bin. A board with no release is offered nothing, rather than an image it
-would refuse.
+the devkit's esp32s3-ship.bin -- or esp32-<board>-ship.bin for a board on an original ESP32, such as
+the SP803E. A board with no release is offered nothing, rather than an image it would refuse.
 
 A BUILD FROM A WORKING TREE, NOW. On a hub that follows a branch -- a hub being worked on -- a
 developer can hand one puck a build straight from their checkout (tools/dev.sh puck) and have it
@@ -58,6 +58,7 @@ PUSH_EVERY = 2
 DEV_VERSION = re.compile(r"^\d+\.\d+\.\d+(-d\d+)?(\+[a-z]+)?$")   # a kind after the +, as the puck names itself
 PART_TABLE, PART_MAGIC = 0x8000, b"\xaa\x50"
 IMAGE_MAGIC = 0xE9
+RELEASE_NAME = re.compile(r"^(esp32[a-z0-9]*)-([a-z0-9]+)-ship\.bin$")   # a strip board's release: <chip>-<board>
 
 
 def app_image(merged: bytes) -> bytes | None:
@@ -134,13 +135,23 @@ class StripKind(Kind):
         # Always the image's own: HUB_PUCK_FIRMWARE moves the bridge's firmware, never the strip's.
         from .bridge import RELEASES
         board = variant or StripKind.DEVKIT
-        return RELEASES / "strip" / ("esp32s3-ship.bin" if board == StripKind.DEVKIT else f"esp32s3-{board}-ship.bin")
+        if board == StripKind.DEVKIT: return RELEASES / "strip" / "esp32s3-ship.bin"
+        return self._releases().get(board) or RELEASES / "strip" / f"esp32s3-{board}-ship.bin"
+
+    def _releases(self) -> dict:
+        """Board -> its release, named <chip>-<board>-ship.bin: not every board is an S3 (the SP803E is
+        an original ESP32), so the chip is read from the name rather than assumed. A board released for
+        two chips at once is a mistake in releases/, and neither is offered."""
+        from .bridge import RELEASES
+        found: dict = {}
+        for p in sorted((RELEASES / "strip").glob("esp32*-*-ship.bin")):
+            m = RELEASE_NAME.match(p.name)
+            if m: found.setdefault(m.group(2), []).append(p)
+        return {board: ps[0] for board, ps in found.items() if len(ps) == 1 and board != StripKind.DEVKIT}
 
     def variants(self):
         """The devkit, and every other board with a release beside it."""
-        from .bridge import RELEASES
-        others = sorted(p.name[len("esp32s3-"):-len("-ship.bin")] for p in (RELEASES / "strip").glob("esp32s3-*-ship.bin"))
-        return [StripKind.DEVKIT, *others]
+        return [StripKind.DEVKIT, *sorted(self._releases())]
 
     def variant(self, id_):
         """The board a strip says it is; one that has never said is a devkit, as every strip from
