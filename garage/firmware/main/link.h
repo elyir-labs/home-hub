@@ -1,0 +1,19 @@
+// SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// The board's way to the hub: the house's Wi-Fi, then the hub's broker (link.cpp).
+#pragma once
+
+#include "contact.h"
+
+namespace hub {
+
+// Does nothing in a build given no Wi-Fi, which is then worked from the keyboard alone.
+void start();
+// True once after each arrival at the broker: everything retained is to be said again.
+bool arrived();
+void say(const char *leaf, const char *payload);
+// An ask the hub sent, handed to the loop that owns the door. Never carried out from here.
+bool asked(contact::Ask &what);
+
+}  // namespace hub

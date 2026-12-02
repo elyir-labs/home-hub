@@ -15,7 +15,8 @@ with a yellow learn button, which is the maker's Security+ 2.0.
 | **What the data means** | Unknown. Which 32 bits mean open, closed, light or blocked is found by watching a door do each |
 | **A door with only a button** | `firmware/main/contact.h` decides when the board may press, from two door switches. Its test passes and `door.cpp` builds. Never run on a door |
 | **Panel** | Built: a garage door is a door and not a blind (`design/garage-door/`) |
-| **Board, hub** | The board is specified in the hardware repository and not drawn. Nothing reaches the hub yet |
+| **Reaching the hub** | The door program joins a Wi-Fi and the hub's broker it is built with, and announces a garage door (`said.h`, `link.cpp`). Builds; never run against a hub. Being let into a house by a press is not built or drawn |
+| **Board** | Specified in the hardware repository and not drawn |
 
 ## Where the protocol comes from
 
@@ -120,8 +121,38 @@ Try these in order, and stop at the first surprise:
 | With `BEAM=1`: `c` and wait | Five seconds of warning, a press, `door closing` with the warning still on, `door closed` |
 | Restart the board with the door half way | `door lost`, and every ask is refused until the door is at an end |
 
+## The third bench: the same door, in the house
+
+Built with a Wi-Fi and a hub, the door program is also a garage door on the panel. It reaches the
+house as the light strip does: it joins the hub's broker and announces itself, and the house makes
+it a device. A board in a box will be told the Wi-Fi and the hub when somebody presses its button;
+that is not drawn yet, so a desk build is handed them (one line):
+
+    idf.py -B build-door -DAPP=door -DSDKCONFIG=build-door/sdkconfig -DWIFI_NAME=... -DWIFI_PASSWORD=...
+           -DHUB=hub -DHUB_USER=... -DHUB_PASSWORD=... build
+
+`HUB` is the hub's name or address, and the user and password are the broker's
+(`driver-layer/mqtt-auth.sh`). **They are compiled into the program**, so a build made this way stays
+on the desk, and `build-door/` is never committed.
+
+What to expect, and none of it has been seen yet:
+
+| Do | Expect |
+|---|---|
+| Power the board | `at the hub, announced as a garage door` in the monitor, and a Garage door among the house's things, with no room yet |
+| Give it a room | A tile drawn as a door, Closed |
+| Open it from the panel (two taps) | `asked by the hub to open: doing`, the door opens, the tile follows |
+| Stop it half way from the panel | The tile says Open: a door that is not shut is open, wherever it stopped |
+| Close it from the panel | Five seconds of the board's warning before the door moves. The panel does not show the wait yet |
+| Unplug the board | The tile goes quiet, as any device that stops answering does |
+
+What the house hears is less than the board knows. A door stopped half way, one found between its
+switches, and one the board refused to move all read as Open on the panel, and only the monitor
+says why. Those words are the panel's next boards.
+
 ## The tests
 
     cd garage/firmware
     c++ -std=c++17 -O1 -o /tmp/secplus2 test_secplus2_native.cpp && /tmp/secplus2
     c++ -std=c++17 -O1 -o /tmp/contact test_contact_native.cpp && /tmp/contact
+    c++ -std=c++17 -O1 -o /tmp/said test_said_native.cpp && /tmp/said

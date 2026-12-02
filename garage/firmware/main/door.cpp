@@ -4,8 +4,9 @@
 // The garage door board on an opener that only has a button, on a breadboard: contact.h with pins.
 //
 // THIS BUILD CAN MOVE A DOOR. It closes a contact across the opener's button terminals when it is
-// asked to and contact.h agrees. It is asked from the keyboard, in `idf.py monitor`, because it
-// joins no network yet: o to open, c to close, s to stop. Stand where the door can be seen.
+// asked to and contact.h agrees. It is asked from the keyboard, in `idf.py monitor`: o to open, c to
+// close, s to stop. Built with a Wi-Fi and a hub (link.cpp) it is also a garage door in the house,
+// and the panel asks the same three things. Stand where the door can be seen.
 //
 // What is wired to what (README.md has the drawing):
 //   CONTACT_PIN  drives the relay or optocoupler whose output sits across OSC and 0V. High closes
@@ -17,6 +18,8 @@
 //   BEAM         1 once the door's safety beam has been seen to reverse it. Left at 0, this build
 //                opens and stops the door and refuses to close it.
 #include "contact.h"
+#include "link.h"
+#include "said.h"
 
 #include <stdio.h>
 
@@ -77,17 +80,26 @@ extern "C" void app_main(void) {
     printf("garage: %s\n", BEAM ? "it has a safety beam, so it may be closed after a warning."
                                 : "no safety beam was declared (BEAM=1), so it will not be closed from here.");
     printf("garage: o opens, c closes, s stops. THIS MOVES A REAL DOOR.\n");
+    hub::start();
 
     contact::State said = contact::STARTING;
     bool said_stuck = false, said_contact = false, said_warn = false;
+    const char *answer = nullptr;
+    char told[160] = "";
+    const char *told_state = "";
     for (;;) {
         const uint32_t now = (uint32_t)(esp_timer_get_time() / 1000);
         door.tick(gpio_get_level((gpio_num_t)CLOSED_PIN) == 0, gpio_get_level((gpio_num_t)OPEN_PIN) == 0, now);
 
         const int key = getchar();
-        if (key == 'o' || key == 'c' || key == 's') {
-            const contact::Ask what = key == 'o' ? contact::ASK_OPEN : key == 'c' ? contact::ASK_CLOSE : contact::ASK_STOP;
-            printf("asked to %s: %s\n", key == 'o' ? "open" : key == 'c' ? "close" : "stop", contact::word(door.ask(what, now)));
+        contact::Ask what;
+        bool asked = key == 'o' || key == 'c' || key == 's';
+        const char *by = "the keyboard";
+        if (asked) what = key == 'o' ? contact::ASK_OPEN : key == 'c' ? contact::ASK_CLOSE : contact::ASK_STOP;
+        else if ((asked = hub::asked(what))) by = "the hub";
+        if (asked) {
+            answer = contact::word(door.ask(what, now));
+            printf("asked by %s to %s: %s\n", by, what == contact::ASK_OPEN ? "open" : what == contact::ASK_CLOSE ? "close" : "stop", answer);
         }
 
         gpio_set_level((gpio_num_t)CONTACT_PIN, door.contact);
@@ -99,6 +111,13 @@ extern "C" void app_main(void) {
         if (door.contact != said_contact) printf("contact %s\n", (said_contact = door.contact) ? "closed" : "open");
         if (door.warn != said_warn) printf("warning %s\n", (said_warn = door.warn) ? "on" : "off");
         if (door.stuck != said_stuck && (said_stuck = door.stuck)) printf("the press moved nothing\n");
+
+        // Said when it changes, and all of it again whenever the board arrives at the hub.
+        if (hub::arrived()) { told[0] = 0; told_state = ""; }
+        if (said::state(door.state) != told_state) hub::say("door", told_state = said::state(door.state));
+        char now_told[sizeof(told)];
+        said::detail(now_told, sizeof(now_told), door, answer);
+        if (strcmp(now_told, told)) { strcpy(told, now_told); hub::say("door/said", told); }
 
         vTaskDelay(pdMS_TO_TICKS(10));
     }

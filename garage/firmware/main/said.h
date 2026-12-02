@@ -1,0 +1,90 @@
+// SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// What the garage door board says to the hub, and the three words it takes back.
+//
+// The board reaches the house the way the light strip does (strip/firmware/main/app_main.cpp): it
+// joins the hub's broker, announces itself once, retained, and the house makes it a device. What it
+// announces is a cover with the class `garage`, which is the one thing the panel needs to draw it as
+// a door and not a blind (app/src/garage.ts).
+//
+// THE HOUSE HAS FEWER WORDS FOR A DOOR THAN THE BOARD DOES, and the gap is closed on the side of
+// the door being open:
+//
+//   closed, opening, closing   as they are.
+//   open, stopped, lost        all "open". A door that is not at its closed switch is a way into
+//                              the house, wherever it stopped. And "stopped" is never sent as the
+//                              house's own word: the house turns a stop while closing into
+//                              "closed", which a door stopped half way is not. UNCONFIRMED against
+//                              a running hub; it is how the house's cover is documented.
+//   starting, fault            "None", which the house reads as not known.
+//
+// The board's own word, why it refused the last ask, and whether it is warning go beside the state
+// as attributes. Nothing on the panel shows them yet.
+//
+// THREE WORDS COME BACK: OPEN, CLOSE, STOP, exactly. Anything else is not an ask. Whether an ask is
+// carried out is contact.h's to say, never this file's.
+//
+// Free of ESP-IDF, so test_said_native.cpp holds it on the Mac.
+#pragma once
+
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+
+#include "contact.h"
+
+namespace said {
+
+constexpr const char *BASE = "garage";
+
+static inline int topic(char *out, size_t n, const char *chip, const char *leaf) {
+    return snprintf(out, n, "%s/%s/%s", BASE, chip, leaf);
+}
+
+static inline int config_topic(char *out, size_t n, const char *chip) {
+    return snprintf(out, n, "homeassistant/cover/%s_%s/config", BASE, chip);
+}
+
+static inline const char *state(contact::State s) {
+    switch (s) {
+        case contact::CLOSED: return "closed";
+        case contact::OPENING: return "opening";
+        case contact::CLOSING: return "closing";
+        case contact::OPEN:
+        case contact::STOPPED:
+        case contact::LOST: return "open";
+        case contact::STARTING:
+        case contact::FAULT: return "None";
+    }
+    return "None";
+}
+
+static inline bool ask(const char *data, size_t len, contact::Ask &what) {
+    if (len == 4 && !memcmp(data, "OPEN", 4)) { what = contact::ASK_OPEN; return true; }
+    if (len == 5 && !memcmp(data, "CLOSE", 5)) { what = contact::ASK_CLOSE; return true; }
+    if (len == 4 && !memcmp(data, "STOP", 4)) { what = contact::ASK_STOP; return true; }
+    return false;
+}
+
+// Returns what snprintf would: at least `n` means it did not fit and must not be sent.
+static inline int announce(char *out, size_t n, const char *chip, const char *fw) {
+    return snprintf(out, n,
+                    "{\"name\":\"Garage door\",\"unique_id\":\"%s_%s\",\"device_class\":\"garage\","
+                    "\"command_topic\":\"%s/%s/door/set\",\"state_topic\":\"%s/%s/door\","
+                    "\"json_attributes_topic\":\"%s/%s/door/said\","
+                    "\"availability_topic\":\"%s/%s/status\","
+                    "\"payload_available\":\"online\",\"payload_not_available\":\"offline\","
+                    "\"device\":{\"identifiers\":[\"%s_%s\"],\"name\":\"Garage door\","
+                    "\"manufacturer\":\"Elyir\",\"model\":\"Garage door board\",\"sw_version\":\"%s\"}}",
+                    BASE, chip, BASE, chip, BASE, chip, BASE, chip, BASE, chip, BASE, chip, fw);
+}
+
+// `answer` is the last ask's, or null before there has been one.
+static inline int detail(char *out, size_t n, const contact::Door &door, const char *answer) {
+    return snprintf(out, n, "{\"door\":\"%s\",\"warning\":%s,\"stuck\":%s,\"beam\":%s,\"answer\":%s%s%s}",
+                    contact::word(door.state), door.warn ? "true" : "false", door.stuck ? "true" : "false",
+                    door.cfg.beam ? "true" : "false", answer ? "\"" : "", answer ? answer : "null", answer ? "\"" : "");
+}
+
+}  // namespace said

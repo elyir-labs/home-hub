@@ -1,0 +1,7 @@
+## esp-mqtt left IDF core in v6 (strip/firmware/main/idf_component.yml), and the door program
+## reaches the hub's broker with it.
+dependencies:
+  espressif/mqtt:
+    version: "*"
+  idf:
+    version: ">=5.4"
