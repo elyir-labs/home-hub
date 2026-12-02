@@ -98,6 +98,7 @@ static void on_broker(void *, esp_event_base_t, int32_t id, void *data) {
             // A fix is offered here, retained, and what this board runs is said back (fwupdate.h).
             esp_mqtt_client_subscribe(mqtt, offer_topic, 1);
             update_say("fw", STRIP_FW, 1);
+            update_say("board", PROGRAM, 1);   // which program this is: the hub offers a board only its own
             char topic[96], body[768];
             said::config_topic(topic, sizeof(topic), chip);
             if (said::announce(body, sizeof(body), chip, GARAGE_FW, MOVES) < (int)sizeof(body))

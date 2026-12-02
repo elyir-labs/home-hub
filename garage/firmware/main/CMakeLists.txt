@@ -32,11 +32,13 @@ if(APP STREQUAL "watch")
 endif()
 
 # The version this build is, which is what an update is measured against. The strip's update code
-# calls it STRIP_FW; here it is the garage board's. `-DGARAGE_FW=0.1.1-d123` for a working-tree build.
+# calls it STRIP_FW; here it is the garage board's. It names the NEXT release from the moment the
+# last one is cut, and a working-tree build is that plus "-d<minutes>" (tools/dev.sh garage), which
+# sorts after the last release and before this one.
 if(NOT DEFINED GARAGE_FW OR "${GARAGE_FW}" STREQUAL "")
-    set(GARAGE_FW "0.1.0")
+    set(GARAGE_FW "0.1.1")
 endif()
-target_compile_definitions(${COMPONENT_LIB} PRIVATE STRIP_FW="${GARAGE_FW}")
+target_compile_definitions(${COMPONENT_LIB} PRIVATE STRIP_FW="${GARAGE_FW}" PROGRAM="${APP}")
 
 # The same, for the ones that are words: where a desk build's door finds the house (link.cpp).
 foreach(opt WIFI_NAME WIFI_PASSWORD HUB HUB_USER HUB_PASSWORD GARAGE_FW)
