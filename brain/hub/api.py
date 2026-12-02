@@ -48,6 +48,7 @@ from .lock import Lock, needs_code
 from .pairing import Pairing
 from .bridge import Bridges
 from .strip import Strips, StripError
+from .door_sensor import DoorSensors
 from .roofline import Roofline
 from .glow import Glow, GlowError
 from . import glow as glow_mod
@@ -160,6 +161,7 @@ class Hub:
         self.errand = None                 # the one errand a bridge is running for us, if any: hub/errand.py
         self.bridge = Bridges(self)        # a puck on the cable, and the ones the house has
         self.strip = Strips(self)          # a light strip knocking over Bluetooth: hub/strip.py
+        self.door_sensor = DoorSensors(self)   # a door sensor of our own, asking and let in: hub/door_sensor.py
         self.glow = Glow(self)             # the light behind the TV, following the picture (design/tv-glow/)
         self.roofline = Roofline(self)     # several strip controllers as one light outside, its evenings and its holidays
         self.printers = Printers(self)     # 3D printers on the Wi-Fi, let in at the printer and followed: hub/printers.py
@@ -1970,6 +1972,56 @@ async def roofline_look_forget(body: dict):
     out = _roofline(lambda: hub.roofline.forget_look(str(body.get("occasion") or "")))
     await hub.roofline.send_looks()
     return out
+
+
+# ---------- a door sensor of our own ----------
+# design/door-sensor/, B: found nearby, one press on its button, which door, then the door seen open and
+# shut. Adding one is not behind the code, as a strip is not: until its button is pressed nothing of the
+# house's has gone anywhere, and the press is the proof. Taking one off the house is (hub/lock.py).
+@app.get("/door-sensor")
+def door_sensor_status():
+    hub.door_sensor.forget_stale()
+    return hub.door_sensor.status()
+
+
+def _door_sensor(do):
+    try: return do()
+    except ValueError as e: raise HTTPException(409, str(e))
+
+
+@app.post("/door-sensor/begin")
+def door_sensor_begin():
+    """Set up was tapped. The page now asks for the press on the sensor."""
+    return _door_sensor(hub.door_sensor.begin)
+
+
+@app.post("/door-sensor/which")
+async def door_sensor_which(body: dict):
+    """Which door it is for, and the room that door is in."""
+    try: return await hub.door_sensor.which(str(body.get("door") or ""), str(body.get("room") or ""))
+    except ValueError as e: raise HTTPException(409, str(e))
+
+
+@app.post("/door-sensor/later")
+def door_sensor_later():
+    """Finish later: it keeps its place in the room and says it is not on a door yet."""
+    return _door_sensor(hub.door_sensor.later)
+
+
+@app.post("/door-sensor/dismiss")
+def door_sensor_dismiss(): return hub.door_sensor.dismiss()
+
+
+@app.post("/door-sensor/{sensor_id}/revisit")
+def door_sensor_revisit(sensor_id: str):
+    """A sensor that is not on a door yet was tapped: back to the step it stopped at."""
+    return _door_sensor(lambda: hub.door_sensor.revisit(sensor_id))
+
+
+@app.delete("/door-sensor/{sensor_id}")
+async def door_sensor_forget(sensor_id: str):
+    try: return await hub.door_sensor.forget(sensor_id)
+    except ValueError as e: raise HTTPException(404, str(e))
 
 
 @app.delete("/strip/{strip_id}")

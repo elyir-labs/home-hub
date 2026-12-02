@@ -1,0 +1,14 @@
+/* SPDX-FileCopyrightText: 2026 Temitope Adeyeri */
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* The sensor on any nRF52840 dev board, wired by hand (README.md has the table). Pins are named by the chip's own
+   port numbers, so this file does not depend on which board it is. On the sensor's own board these three lines
+   are the only thing that changes. */
+/ {
+	zephyr,user {
+		/* the magnet switch pulls the line low while the magnet is beside it */
+		magnet-gpios = <&gpio0 17 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+		button-gpios = <&gpio0 20 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+		light-gpios = <&gpio0 15 GPIO_ACTIVE_HIGH>;
+	};
+};
