@@ -15,10 +15,15 @@
 //   OPEN_PIN     the same, made when fully open. Both are pulled up here, so a cut wire reads as a
 //                door at neither end, which contact.h will not press.
 //   BEEP_PIN, LIGHT_PIN  the warning. High is on; they pulse together.
-//   BEAM         1 once the door's safety beam has been seen to reverse it. Left at 0, this build
-//                opens and stops the door and refuses to close it.
+//
+// WHETHER IT MAY CLOSE THE DOOR IS EARNED, NOT BUILT IN. A board starts out opening and stopping a
+// door and refusing to close it. It is told the door closes (g on the keyboard, or the setup page's
+// tap) and believes it only if it has itself seen the door shut, open, shut again and turned back
+// while closing (proof.h). That is kept through a restart; f forgets it. BEAM=1 at build skips all
+// of this for a bench with no door on it, and is never how a door in a house is set up.
 #include "contact.h"
 #include "link.h"
+#include "proof.h"
 #include "said.h"
 
 #include <stdio.h>
@@ -27,6 +32,8 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "nvs.h"
+#include "nvs_flash.h"
 
 #ifndef CONTACT_PIN
 #define CONTACT_PIN 47
@@ -46,6 +53,24 @@
 #ifndef BEAM
 #define BEAM 0
 #endif
+
+// The one thing kept through a restart: that this door has been seen to turn back, and may be closed.
+static bool kept() {
+    nvs_handle_t h;
+    uint8_t closes = 0;
+    if (nvs_open("garage", NVS_READONLY, &h) != ESP_OK) return false;
+    nvs_get_u8(h, "closes", &closes);
+    nvs_close(h);
+    return closes == 1;
+}
+
+static void keep(bool closes) {
+    nvs_handle_t h;
+    if (nvs_open("garage", NVS_READWRITE, &h) != ESP_OK) return;
+    nvs_set_u8(h, "closes", closes ? 1 : 0);
+    nvs_commit(h);
+    nvs_close(h);
+}
 
 static void output(int pin) {
     gpio_set_level((gpio_num_t)pin, 0);
@@ -72,24 +97,33 @@ extern "C" void app_main(void) {
     input(CLOSED_PIN);
     input(OPEN_PIN);
 
+    esp_err_t err = nvs_flash_init();
+    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        err = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(err);
+
     contact::Door door;
-    door.cfg.beam = BEAM;
+    proof::Seen seen;
+    door.cfg.beam = BEAM || kept();
 
     printf("garage: a door with a button. Contact on pin %d, closed switch %d, open switch %d.\n", CONTACT_PIN,
            CLOSED_PIN, OPEN_PIN);
-    printf("garage: %s\n", BEAM ? "it has a safety beam, so it may be closed after a warning."
-                                : "no safety beam was declared (BEAM=1), so it will not be closed from here.");
-    printf("garage: o opens, c closes, s stops. THIS MOVES A REAL DOOR.\n");
+    printf("garage: %s\n", door.cfg.beam ? "this door has been seen to turn back, so it may be closed after a warning."
+                                          : "this door has not been seen to turn back, so it will not be closed from here.");
+    printf("garage: o opens, c closes, s stops. g says it closes, f forgets that. THIS MOVES A REAL DOOR.\n");
     hub::start();
 
     contact::State said = contact::STARTING;
     bool said_stuck = false, said_contact = false, said_warn = false;
     const char *answer = nullptr;
-    char told[160] = "";
+    char told[256] = "";
     const char *told_state = "";
     for (;;) {
         const uint32_t now = (uint32_t)(esp_timer_get_time() / 1000);
         door.tick(gpio_get_level((gpio_num_t)CLOSED_PIN) == 0, gpio_get_level((gpio_num_t)OPEN_PIN) == 0, now);
+        seen.feed(door.state, door.contact);
 
         const int key = getchar();
         contact::Ask what;
@@ -100,6 +134,23 @@ extern "C" void app_main(void) {
         if (asked) {
             answer = contact::word(door.ask(what, now));
             printf("asked by %s to %s: %s\n", by, what == contact::ASK_OPEN ? "open" : what == contact::ASK_CLOSE ? "close" : "stop", answer);
+        }
+
+        said::Setup word;
+        bool was_told = key == 'g' || key == 'f';
+        if (was_told) word = key == 'g' ? said::CLOSES : said::FORGET;
+        else was_told = hub::told(word);
+        if (was_told && word == said::FORGET) {
+            seen.forget();
+            door.cfg.beam = BEAM;
+            keep(false);
+            printf("forgotten: this door is not closed from here\n");
+        } else if (was_told && seen.may_close()) {
+            door.cfg.beam = true;
+            keep(true);
+            printf("this door may be closed from here\n");
+        } else if (was_told) {
+            printf("not yet: seen shut %d, open %d, there and back %d, turned back %d\n", seen.shut, seen.open, seen.again, seen.stopped);
         }
 
         gpio_set_level((gpio_num_t)CONTACT_PIN, door.contact);
@@ -116,7 +167,7 @@ extern "C" void app_main(void) {
         if (hub::arrived()) { told[0] = 0; told_state = ""; }
         if (said::state(door.state) != told_state) hub::say("door", told_state = said::state(door.state));
         char now_told[sizeof(told)];
-        said::detail(now_told, sizeof(now_told), door, answer);
+        said::detail(now_told, sizeof(now_told), door, seen, answer);
         if (strcmp(now_told, told)) { strcpy(told, now_told); hub::say("door/said", told); }
 
         vTaskDelay(pdMS_TO_TICKS(10));

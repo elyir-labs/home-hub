@@ -25,6 +25,10 @@
 // THREE WORDS COME BACK: OPEN, CLOSE, STOP, exactly. Anything else is not an ask. Whether an ask is
 // carried out is contact.h's to say, never this file's.
 //
+// AND TWO MORE, WHILE A DOOR IS BEING SET UP, on a topic of their own: CLOSES, the tap that says the
+// door was watched turning back by itself, and FORGET, which takes that away. CLOSES only asks:
+// proof.h decides whether the board has seen enough to believe it.
+//
 // Free of ESP-IDF, so test_said_native.cpp holds it on the Mac.
 #pragma once
 
@@ -33,6 +37,7 @@
 #include <string.h>
 
 #include "contact.h"
+#include "proof.h"
 
 namespace said {
 
@@ -67,6 +72,14 @@ static inline bool ask(const char *data, size_t len, contact::Ask &what) {
     return false;
 }
 
+enum Setup : uint8_t { CLOSES, FORGET };
+
+static inline bool setup(const char *data, size_t len, Setup &what) {
+    if (len == 6 && !memcmp(data, "CLOSES", 6)) { what = CLOSES; return true; }
+    if (len == 6 && !memcmp(data, "FORGET", 6)) { what = FORGET; return true; }
+    return false;
+}
+
 // Returns what snprintf would: at least `n` means it did not fit and must not be sent.
 static inline int announce(char *out, size_t n, const char *chip, const char *fw) {
     return snprintf(out, n,
@@ -80,11 +93,16 @@ static inline int announce(char *out, size_t n, const char *chip, const char *fw
                     BASE, chip, BASE, chip, BASE, chip, BASE, chip, BASE, chip, BASE, chip, fw);
 }
 
-// `answer` is the last ask's, or null before there has been one.
-static inline int detail(char *out, size_t n, const contact::Door &door, const char *answer) {
-    return snprintf(out, n, "{\"door\":\"%s\",\"warning\":%s,\"stuck\":%s,\"beam\":%s,\"answer\":%s%s%s}",
-                    contact::word(door.state), door.warn ? "true" : "false", door.stuck ? "true" : "false",
-                    door.cfg.beam ? "true" : "false", answer ? "\"" : "", answer ? answer : "null", answer ? "\"" : "");
+// `answer` is the last ask's, or null before there has been one. `beam` is whether the door may be
+// closed from the house; `seen` is what setting it up is waiting for.
+static inline int detail(char *out, size_t n, const contact::Door &door, const proof::Seen &seen, const char *answer) {
+    auto yes = [](bool b) { return b ? "true" : "false"; };
+    return snprintf(out, n,
+                    "{\"door\":\"%s\",\"warning\":%s,\"stuck\":%s,\"beam\":%s,"
+                    "\"seen\":{\"shut\":%s,\"open\":%s,\"again\":%s,\"stopped\":%s},\"answer\":%s%s%s}",
+                    contact::word(door.state), yes(door.warn), yes(door.stuck), yes(door.cfg.beam), yes(seen.shut),
+                    yes(seen.open), yes(seen.again), yes(seen.stopped), answer ? "\"" : "", answer ? answer : "null",
+                    answer ? "\"" : "");
 }
 
 }  // namespace said

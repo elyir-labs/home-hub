@@ -28,6 +28,7 @@ void start() {}
 bool arrived() { return false; }
 void say(const char *, const char *) {}
 bool asked(contact::Ask &) { return false; }
+bool told(said::Setup &) { return false; }
 }  // namespace hub
 
 #else
@@ -67,17 +68,18 @@ namespace hub {
 
 static const char *TAG = "link";
 static char chip[13];
-static char will_topic[64], set_topic[64];
+static char will_topic[64], set_topic[64], setup_topic[64];
 static std::string uri;
 static esp_mqtt_client_handle_t mqtt = nullptr;
 static std::atomic<bool> up{false}, fresh{false};
-static QueueHandle_t asks = nullptr;
+static QueueHandle_t asks = nullptr, tolds = nullptr;
 
 static void on_broker(void *, esp_event_base_t, int32_t id, void *data) {
     auto *e = (esp_mqtt_event_handle_t)data;
     switch ((esp_mqtt_event_id_t)id) {
         case MQTT_EVENT_CONNECTED: {
             esp_mqtt_client_subscribe(mqtt, set_topic, 0);
+            esp_mqtt_client_subscribe(mqtt, setup_topic, 0);
             char topic[96], body[768];
             said::config_topic(topic, sizeof(topic), chip);
             if (said::announce(body, sizeof(body), chip, GARAGE_FW) < (int)sizeof(body))
@@ -92,8 +94,15 @@ static void on_broker(void *, esp_event_base_t, int32_t id, void *data) {
             up = false;
             break;
         case MQTT_EVENT_DATA: {
-            contact::Ask what;
             if (e->retain) { ESP_LOGW(TAG, "a retained ask was dropped"); break; }
+            const size_t at = strlen(setup_topic);
+            if ((size_t)e->topic_len == at && !memcmp(e->topic, setup_topic, at)) {
+                said::Setup word;
+                if (said::setup(e->data, (size_t)e->data_len, word)) xQueueSend(tolds, &word, 0);
+                else ESP_LOGW(TAG, "not a setup word: %.*s", e->data_len, e->data);
+                break;
+            }
+            contact::Ask what;
             if (!said::ask(e->data, (size_t)e->data_len, what)) { ESP_LOGW(TAG, "not an ask: %.*s", e->data_len, e->data); break; }
             if (xQueueSend(asks, &what, 0) != pdTRUE) ESP_LOGW(TAG, "an ask was dropped: three are waiting");
             break;
@@ -131,7 +140,9 @@ void start() {
     snprintf(chip, sizeof(chip), "%02x%02x%02x%02x%02x%02x", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
     said::topic(will_topic, sizeof(will_topic), chip, "status");
     said::topic(set_topic, sizeof(set_topic), chip, "door/set");
+    said::topic(setup_topic, sizeof(setup_topic), chip, "setup/set");
     asks = xQueueCreate(3, sizeof(contact::Ask));
+    tolds = xQueueCreate(2, sizeof(said::Setup));
 
     esp_err_t err = nvs_flash_init();
     if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
@@ -165,6 +176,7 @@ void say(const char *leaf, const char *payload) {
 }
 
 bool asked(contact::Ask &what) { return asks && xQueueReceive(asks, &what, 0) == pdTRUE; }
+bool told(said::Setup &what) { return tolds && xQueueReceive(tolds, &what, 0) == pdTRUE; }
 
 }  // namespace hub
 

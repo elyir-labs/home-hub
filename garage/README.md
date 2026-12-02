@@ -102,10 +102,18 @@ refused instead of landing on a door that has already arrived, which would start
     idf.py -B build-door -DAPP=door -DSDKCONFIG=build-door/sdkconfig build
     idf.py -B build-door flash monitor
 
-In the monitor, `o` opens, `c` closes and `s` stops, and every answer is printed. Closing is refused
-until the build is told the door has a beam (`-DBEAM=1`), and then it warns for five seconds first.
-That five seconds is a placeholder: the number has to be read from UL 325 before any door is closed
-with nobody watching.
+In the monitor, `o` opens, `c` closes and `s` stops, and every answer is printed.
+
+**Closing is earned.** A board starts out refusing to close the door. It keeps track of what it has
+seen the door do (`proof.h`): shut, open, shut again, and turned back while closing, which is what a
+door does when its safety sensors see something in the way. `g` tells it the door closes, and it
+believes that only with all four seen; it then remembers through a restart, and `f` forgets. This is
+the setup the household will do from a phone (`design/garage-door-setup/`, B), by hand. The board
+cannot tell a door turned back by its sensors from one stopped and sent back with its remote, so
+leave the remote alone for that step and press `g` only if the door turned back by itself.
+
+Once it may close, it warns for five seconds first. That five seconds is a placeholder: the number
+has to be read from UL 325 before any door is closed with nobody watching.
 
 Try these in order, and stop at the first surprise:
 
@@ -116,9 +124,13 @@ Try these in order, and stop at the first surprise:
 | `s` with the door closed | `not moving`, and the door does not move |
 | `o` | `doing`, one press of a second, `door opening`, then `door open` |
 | `o` again, then `s` half way | `door stopped`, and the door stops |
-| `c` with `BEAM=0` | `no beam`, and nothing happens |
-| With `BEAM=1`: `c`, then `s` during the warning | `warning`, then `canceled`, and the door does not move |
-| With `BEAM=1`: `c` and wait | Five seconds of warning, a press, `door closing` with the warning still on, `door closed` |
+| `c`, on a board that has seen nothing yet | `no beam`, and nothing happens |
+| `g`, too soon | `not yet`, and which of the four it has not seen |
+| With the door's own remote: open, shut, open, start it closing, slide a broom across the doorway | The door goes back up |
+| `g` | `this door may be closed from here` |
+| `c`, then `s` during the warning | `warning`, then `canceled`, and the door does not move |
+| `c` and wait | Five seconds of warning, a press, `door closing` with the warning still on, `door closed` |
+| Restart the board, then `c` | It still closes: the permission was kept |
 | Restart the board with the door half way | `door lost`, and every ask is refused until the door is at an end |
 
 ## The third bench: the same door, in the house
@@ -156,3 +168,4 @@ says why. Those words are the panel's next boards.
     c++ -std=c++17 -O1 -o /tmp/secplus2 test_secplus2_native.cpp && /tmp/secplus2
     c++ -std=c++17 -O1 -o /tmp/contact test_contact_native.cpp && /tmp/contact
     c++ -std=c++17 -O1 -o /tmp/said test_said_native.cpp && /tmp/said
+    c++ -std=c++17 -O1 -o /tmp/proof test_proof_native.cpp && /tmp/proof

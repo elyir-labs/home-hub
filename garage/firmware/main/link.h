@@ -5,6 +5,7 @@
 #pragma once
 
 #include "contact.h"
+#include "said.h"
 
 namespace hub {
 
@@ -15,5 +16,7 @@ bool arrived();
 void say(const char *leaf, const char *payload);
 // An ask the hub sent, handed to the loop that owns the door. Never carried out from here.
 bool asked(contact::Ask &what);
+// The same, for the two words the setup page sends (said.h).
+bool told(said::Setup &what);
 
 }  // namespace hub

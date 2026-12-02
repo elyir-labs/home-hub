@@ -90,15 +90,34 @@ static void it_announces_a_garage_door() {
 static void the_detail_says_what_the_house_cannot() {
     printf("beside the state: the board's own word, the warning, and why it last refused\n");
     Door door;
-    char body[160];
-    said::detail(body, sizeof(body), door, nullptr);
-    CHECK(std::string(body) == "{\"door\":\"starting\",\"warning\":false,\"stuck\":false,\"beam\":false,\"answer\":null}", "%s", body);
+    proof::Seen seen;
+    char body[256];
+    said::detail(body, sizeof(body), door, seen, nullptr);
+    CHECK(std::string(body) == "{\"door\":\"starting\",\"warning\":false,\"stuck\":false,\"beam\":false,"
+                               "\"seen\":{\"shut\":false,\"open\":false,\"again\":false,\"stopped\":false},\"answer\":null}", "%s", body);
     door.cfg.beam = true;
     door.warn = true;
     door.state = LOST;
-    const int n = said::detail(body, sizeof(body), door, word(CANT_TELL));
+    seen.shut = seen.open = true;
+    const int n = said::detail(body, sizeof(body), door, seen, word(CANT_TELL));
     CHECK(n < (int)sizeof(body) && balanced(body), "%s", body);
-    CHECK(std::string(body) == "{\"door\":\"lost\",\"warning\":true,\"stuck\":false,\"beam\":true,\"answer\":\"cannot tell\"}", "%s", body);
+    CHECK(std::string(body) == "{\"door\":\"lost\",\"warning\":true,\"stuck\":false,\"beam\":true,"
+                               "\"seen\":{\"shut\":true,\"open\":true,\"again\":false,\"stopped\":false},\"answer\":\"cannot tell\"}", "%s", body);
+    // The longest it can be still fits what door.cpp gives it.
+    seen.again = seen.stopped = door.stuck = true;
+    door.state = STARTING;
+    CHECK(said::detail(body, sizeof(body), door, seen, word(NOT_MOVING)) < 200, "the longest detail is %zu", strlen(body));
+}
+
+static void two_words_while_setting_up() {
+    printf("CLOSES and FORGET are the setup page's, exactly, and are never asks\n");
+    said::Setup what;
+    Ask ask;
+    CHECK(said::setup("CLOSES", 6, what) && what == said::CLOSES, "CLOSES");
+    CHECK(said::setup("FORGET", 6, what) && what == said::FORGET, "FORGET");
+    for (const char *not_one : {"", "closes", "CLOSE", "CLOSES ", "FORGOT", "OPEN"})
+        CHECK(!said::setup(not_one, strlen(not_one), what), "'%s' was taken", not_one);
+    CHECK(!said::ask("CLOSES", 6, ask) && !said::ask("FORGET", 6, ask), "a setup word was taken for an ask");
 }
 
 int main() {
@@ -106,6 +125,7 @@ int main() {
     three_words_are_asks();
     it_announces_a_garage_door();
     the_detail_says_what_the_house_cannot();
+    two_words_while_setting_up();
     printf(failures ? "\n%d FAILED\n" : "\nall passed\n", failures);
     return failures ? 1 : 0;
 }
