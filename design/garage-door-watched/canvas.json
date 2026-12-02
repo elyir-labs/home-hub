@@ -1,0 +1,162 @@
+{
+  "name": "A garage door the house can see and can't move",
+  "areas": [
+    "Garage doors"
+  ],
+  "pages": [
+    {
+      "id": "watched",
+      "name": "A door the house only watches"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "page": "watched",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: three doors the house can only watch, drawn as doors it can close"
+    },
+    {
+      "file": "TodayPane.dc.html",
+      "page": "watched",
+      "x": 1560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: the pane offers Close, and Close does nothing"
+    },
+    {
+      "file": "PlainA.dc.html",
+      "page": "watched",
+      "x": 0,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "A: an ordinary door, without the button, in the room"
+    },
+    {
+      "file": "PlainPaneA.dc.html",
+      "page": "watched",
+      "x": 1560,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "A: the pane of a door the house watches"
+    },
+    {
+      "file": "PlainPaneA2.dc.html",
+      "page": "watched",
+      "x": 3120,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "A: a door the house has not seen move yet"
+    },
+    {
+      "file": "PlainPhoneA.dc.html",
+      "page": "watched",
+      "x": 4680,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A: a watched door, on a phone"
+    },
+    {
+      "file": "MarkedB.dc.html",
+      "page": "watched",
+      "x": 0,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "B: marked as watched on the tile, in the room"
+    },
+    {
+      "file": "MarkedPaneB.dc.html",
+      "page": "watched",
+      "x": 1560,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "B: the pane says the same two words first"
+    },
+    {
+      "file": "AnswersC.dc.html",
+      "page": "watched",
+      "x": 0,
+      "y": 3300,
+      "w": 1440,
+      "h": 900,
+      "title": "C: the button answers, in the room"
+    },
+    {
+      "file": "AnswersPaneC.dc.html",
+      "page": "watched",
+      "x": 1560,
+      "y": 3300,
+      "w": 1440,
+      "h": 900,
+      "title": "C: the button answers, opened"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "watched",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS EXISTS\n\n2 December 2026: a board of ours on a LiftMaster opener's wall-button wire can hear the opener say where its door is (shut, opening, open, closing), whoever moved it. It cannot move the door yet, and may never be allowed to. So the house now has a kind of garage door it can see and can't move, and the panel only knows doors with a button.\n\nThree doors, one on each state that needs deciding:\n\nLEFT. Open for 40 minutes.\n\nMIDDLE. Closing right now, from somebody's car.\n\nRIGHT. Not known. The opener only speaks when the door moves, so after the house or the board restarts, the door is unknown until somebody next uses it. It may be shut. It may not."
+    },
+    {
+      "id": "same",
+      "page": "watched",
+      "x": -620,
+      "y": 1100,
+      "w": 500,
+      "text": "IN EVERY DIRECTION\n\nA watched door still counts everywhere the house counts open doors: the room's picture, \"the garage is open\" at night, what happened today. That is the whole reason to have it.\n\n\"Close every door\" counts and closes only doors the house can close.\n\nA door that is not known is never drawn open and never drawn as shut-for-certain; it is not counted as open, and it does not go to Needs a look, because nothing is wrong.\n\nIf a door of this kind can one day be moved from the house, it becomes an ordinary door and none of this shows.\n\nThe words are a household's: \"its remote, or the button by the door\". Never listen-only, wire, or state."
+    },
+    {
+      "id": "a",
+      "page": "watched",
+      "x": 5190,
+      "y": 1100,
+      "w": 520,
+      "text": "A: AN ORDINARY DOOR, WITHOUT THE BUTTON\n\nThe tile is a door's tile with a door's words, minus anything that promises a tap will move it. A tap opens the pane, where the button's place holds what to use instead.\n\nFOR: the least new to learn, and never a button that can't work. It is the same answer the boards for a door that refused (design/garage-door-says, A) give, so the two read as one idea.\n\nAGAINST: in a room with both kinds of door, nothing on the tile tells them apart. Somebody reaches for it once, lands in the pane, and learns it there."
+    },
+    {
+      "id": "b",
+      "page": "watched",
+      "x": 3120,
+      "y": 2200,
+      "w": 520,
+      "text": "B: MARKED AS WATCHED ON THE TILE\n\nA, plus two words under the door's name on every screen it appears: \"Watching only\".\n\nFOR: this is not a passing state like a door stopped part way; it is what this door is, for good. Saying so on the tile means nobody reaches for it by mistake, and a garage with one watched door and one the house can move is clear at a glance.\n\nAGAINST: two more words on a tile that is otherwise calm, repeated on every watched door forever. In a house where every garage door is watched, they tell nobody anything after the first day."
+    },
+    {
+      "id": "c",
+      "page": "watched",
+      "x": 3120,
+      "y": 3300,
+      "w": 520,
+      "text": "C: THE BUTTON ANSWERS\n\nNothing changes until somebody taps. Then the tile they tapped says it can't, and why.\n\nFOR: the smallest change to the panel.\n\nAGAINST: it offers, every day, a button that has never worked and never will. Somebody taps Close on the way out and is gone before the tile answers. And a door the house has not heard from keeps reading Open."
+    },
+    {
+      "id": "recommended",
+      "page": "watched",
+      "x": -620,
+      "y": 2200,
+      "w": 500,
+      "text": "RECOMMENDED\n\nA.\n\nIt never offers a button that can't work, it adds no words to a calm screen, and it matches what was recommended for a door that refuses. Your three LiftMaster doors would all be watched, so B's mark would say the same thing three times in one room.\n\nB is the better answer the day one garage holds both kinds of door. That day is not here, and the mark can be added then without changing anything else."
+    },
+    {
+      "id": "pick",
+      "page": "watched",
+      "x": -620,
+      "y": 2800,
+      "w": 500,
+      "text": "PICK ONE\n\nA, B, C, a mix, or something else that you describe."
+    }
+  ]
+}
