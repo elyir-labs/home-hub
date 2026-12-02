@@ -221,4 +221,4 @@ says why. Those words are the panel's next boards.
     c++ -std=c++17 -O1 -o /tmp/contact test_contact_native.cpp && /tmp/contact
     c++ -std=c++17 -O1 -o /tmp/said test_said_native.cpp && /tmp/said
     c++ -std=c++17 -O1 -o /tmp/proof test_proof_native.cpp && /tmp/proof
-c++ -std=c++17 -O1 -o /tmp/heard test_heard_native.cpp && /tmp/heard
+    c++ -std=c++17 -O1 -o /tmp/heard test_heard_native.cpp && /tmp/heard
