@@ -1645,6 +1645,109 @@ class AStripTakesItsFixesTheSameWay(unittest.TestCase):
             bridge_mod_updates.PUSH = was
 
 
+class AGarageDoorBoardTakesItsFixesTheSameWay(unittest.TestCase):
+    """A garage door board is a third kind for the same updater (hub/garage.py). What is its own: the
+    hub hears it on the broker, and a board that watches a door is never offered the program that
+    moves one."""
+
+    def setUp(self):
+        from hub.garage import Garages
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dev = Path(self.tmp.name) / "by-id"; self.dev.mkdir()
+        self.hub = FakeHub(self.tmp.name)
+        self.hub.updates = FakeUpdates()
+        self.cable = FakeCable(); self.cable.ships("0.6.0")
+        self.cable.image.write_bytes(merged_image())
+        self._ship, self._releases = bridge_mod.SHIP, bridge_mod.RELEASES
+        bridge_mod.SHIP = self.cable.image.parent / "bridge"
+        bridge_mod.RELEASES = self.cable.image.parent
+        (self.cable.image.parent / "garage").mkdir()
+        self.b = Bridges(self.hub, cable=self.cable, devdir=self.dev)
+        self.hub.bridge = self.b
+        self.fw = self.b.firmware
+        self.hub.garage = self.garage = Garages(self.hub)
+
+    def tearDown(self):
+        bridge_mod.SHIP, bridge_mod.RELEASES = self._ship, self._releases; self.tmp.cleanup()
+
+    def says(self, leaf, payload, id_="94a9902e4258"):
+        self.garage._on_mqtt({"topic": f"garage/{id_}/{leaf}", "payload": payload})
+
+    def board(self, program="watch", fw="0.1.0", id_="94a9902e4258"):
+        self.says("status", "online", id_); self.says("board", program, id_); self.says("fw", fw, id_)
+
+    def release(self, program, fw):
+        d = bridge_mod.RELEASES / "garage"
+        (d / f"esp32s3-{program}-ship.bin").write_bytes(merged_image(b"\xe9" + program.encode() * 40))
+        (d / f"esp32s3-{program}-ship.json").write_text(json.dumps({"fw": fw}))
+
+    def offers(self):
+        return [(t, p) for t, p in self.hub.ha.published if t and t.endswith("/offer")]
+
+    def test_the_hub_knows_a_board_from_what_it_says_on_the_broker(self):
+        self.board()
+        self.assertEqual(self.garage.boards, {"94a9902e4258": {"online": True, "board": "watch"}})
+        self.assertEqual(self.hub.settings.get("garage_fw"), {"94a9902e4258": {"fw": "0.1.0"}})
+        self.assertEqual(self.fw.kinds["garage"].listing(),
+                         [{"chip": "94a9902e4258", "room": None, "fw": "0.1.0", "online": True, "board": "watch"}])
+        self.says("status", "offline")
+        self.assertFalse(self.fw.kinds["garage"].online("94a9902e4258"))
+
+    def test_the_doors_own_topics_are_not_a_board(self):
+        """door, door/said and door/set are the door's, and somebody else's reading of them."""
+        for leaf in ("door", "door/said", "door/set", "offer"): self.says(leaf, "closed", id_="feed")
+        self.assertEqual(self.garage.boards, {})
+
+    def test_a_board_behind_is_offered_its_own_program_on_its_own_topic(self):
+        self.release("watch", "0.1.1"); self.release("door", "0.1.1")
+        self.board("watch", "0.1.0")
+        run(self.fw.tick(now=1.0))
+        img = self.fw.image("garage", "watch")
+        self.assertEqual(self.offers(), [("garage/94a9902e4258/offer", f"0.1.1 {img['size']} {img['sha256']} 8300 /bridge/firmware/{img['sha256']}.bin")])
+        self.assertNotEqual(img["sha256"], self.fw.image("garage", "door")["sha256"])
+        self.assertEqual(self.fw.served(f"{img['sha256']}.bin"), img["body"])
+
+    def test_a_board_is_never_offered_the_other_program(self):
+        self.release("door", "0.9.0")
+        self.board("watch", "0.1.0")
+        run(self.fw.tick(now=1.0))
+        self.assertEqual(self.offers(), [])
+
+    def test_a_board_that_has_not_said_which_program_it_is_is_offered_nothing(self):
+        self.release("watch", "0.9.0")
+        self.says("status", "online"); self.says("fw", "0.1.0")
+        run(self.fw.tick(now=1.0))
+        self.assertEqual(self.offers(), [])
+
+    def test_a_house_with_no_release_for_it_offers_nothing_and_does_not_fall_over(self):
+        self.board()
+        run(self.fw.tick(now=1.0))
+        self.assertEqual((self.offers(), self.fw.kinds["garage"].variants()), ([], []))
+
+    def test_what_a_board_did_is_written_down(self):
+        self.release("watch", "0.1.1")
+        self.board("watch", "0.1.0")
+        run(self.fw.tick(now=1.0))
+        run(self.fw.heard("94a9902e4258", '{"state":"installed","fw":"0.1.1","why":""}', kind="garage"))
+        (kind, subject, _, new), _ = self.hub.log.rows[-1]
+        self.assertEqual((kind, subject, new), ("garage", "94a9902e4258", "updated"))
+        self.assertNotIn("offer", self.hub.settings.get("garage_fw")["94a9902e4258"])
+
+    def test_a_working_tree_build_is_handed_to_one_board_now(self):
+        self.board("watch", "0.1.0")
+        self.hub.updates.channel = "development"
+        push = Path(self.tmp.name) / "bridge-push"; push.mkdir()
+        was, bridge_mod_updates.PUSH = bridge_mod_updates.PUSH, push
+        self.addCleanup(setattr, bridge_mod_updates, "PUSH", was)
+        body = b"\xe9" + b"garage" * 60
+        (push / "image.bin").write_bytes(body)
+        (push / "request.json").write_text(json.dumps({"chip": "94a9902e4258", "fw": "0.1.1-d7", "kind": "garage"}))
+        run(self.fw.take_push(now=5.0))
+        sha = hashlib.sha256(body).hexdigest()
+        self.assertEqual(self.offers(), [("garage/94a9902e4258/offer", f"0.1.1-d7 {len(body)} {sha} 8300 /bridge/firmware/{sha}.bin")])
+        self.assertEqual(json.loads((push / "state.json").read_text())["state"], "offered")
+
+
 class WhereTheFirmwareComesFrom(unittest.TestCase):
     """HUB_PUCK_FIRMWARE: a folder of the house's own instead of the image's releases/bridge/, for pucks
     that need a build the public image does not carry. A branch hub takes it; a release hub does not,
