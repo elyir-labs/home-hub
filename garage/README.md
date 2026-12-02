@@ -9,8 +9,8 @@ with a yellow learn button, which is the maker's Security+ 2.0.
 
 | | |
 |---|---|
-| **The wire's messages** | `firmware/main/secplus2.h` reads and writes them. Its test passes. **No opener has been heard yet**, so it is the patent's word and not a door's |
-| **Listening** | `firmware/main/listen.cpp` builds for an ESP32-S3 and prints what is on the wire. Never run on a door |
+| **The wire's messages** | `firmware/main/secplus2.h` reads them. **One door has been heard** (2 December 2026: a wall button and its opener, 35 frames, every one read and written back byte for byte). Its two lookup tables are that door's, not the patent's. How the rolling code counts is **not known yet**, so it cannot write a frame an opener would take |
+| **Listening** | `firmware/main/listen.cpp` builds for an ESP32-S3 and prints what is on the wire. Run on one door, wired at its wall button |
 | **Speaking** | Not written, on purpose: nothing transmits until listening has agreed with a real door |
 | **What the data means** | Unknown. Which 32 bits mean open, closed, light or blocked is found by watching a door do each |
 | **A door with only a button** | `firmware/main/contact.h` decides when the board may press, from two door switches. Its test passes and `door.cpp` builds. Never run on a door |
@@ -27,9 +27,13 @@ read for this, so the code is ours to license.
 
 Two things follow from that, and both are worth knowing before trusting it:
 
-- **The patent leaves choices open**, and `secplus2.h` marks each one UNCONFIRMED: how the rolling
-  code is mirrored, which trit leads, which bits go in which group. A frame carries its own evidence
-  (each half repeats its first byte inside the scrambled part), so a capture says which reading is wrong.
+- **The patent leaves choices open, and its lookup table is only an example.** A real door uses
+  another, and the one in `secplus2.h` was worked out from what that door sent, with nobody's code:
+  each half repeats its first byte inside the scrambled part, which gives the table away a row at a
+  time. Still marked UNCONFIRMED there: how the 18 trits of the rolling code count, and which bits
+  are the speaker's number and which are what it says.
+- **A capture is a house's own.** The frames carry that wall button's number, so they are kept out
+  of this tree; the test holds the tables, not the frames.
 - **Writing from a patent settles whose code it is, not whether the maker has patents on the method.**
   That application is listed as abandoned, but the maker holds others and has gone to court over this
   protocol. It does not matter for a board in our own garage; it is a question for a lawyer before one is sold.
@@ -69,8 +73,8 @@ what `secplus2.h` made of them.
 |---|---|
 | Nothing at all | Wiring, or the divider's middle is under the pin's threshold |
 | `heard` lines that never start `55 01 00` | Wrong speed (`-DBAUD=`) or upside down (`-DRX_INVERT=1`) |
-| `frame not read: …` | The wire is right and `secplus2.h` reads the patent wrongly; the reason says where |
-| `message` lines whose rolling number goes up by one | It works |
+| `frame not read: …` | The wire is right and this door differs from the one `secplus2.h` was worked out from; keep the `heard` lines, they are what it is put right from |
+| `message` lines | It reads. `fixed` is who is speaking (the wall button and the opener each have their own), `data` what is said. `rolling` does not count up yet: that reading is still to be found |
 
 Keep the output of a session where each of these is done once, a few seconds apart: wall button to
 open, to stop, to close, the light button, the lock button, and a hand through the safety beam while
