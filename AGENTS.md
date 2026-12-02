@@ -539,7 +539,9 @@ Do not reopen these, and do not propose around them.
   `design/door-sensor/`, B ending on its one line). It shows under Found nearby, one press on its button lets it in,
   the house asks which door rather than a name, and the last screen is the door itself, live, on a phone at the door.
   Finish later keeps it in its room saying Not on a door yet. The page ends by pointing at What the lights tell you
-  and switches nothing on. Not built yet: there is no sensor to add.
+  and switches nothing on. The sensor is a coin cell bar on the frame and a magnet on the door, speaking Bluetooth first
+  because every hub and puck has that radio; the same chip speaks Thread, the planned second firmware (2 December,
+  `door/door-sensor.md` in the hardware repository). Not built yet: there is no sensor to add.
 - **A house picks one of six styles, and a style restyles the house without rearranging it** (3 December 2026,
   `design/polish/`: Sky, Glass, Clay and Midnight from Styles to choose from; Neon and Ember from Styles with depth,
   Lime held). The Look page offers them in place of Calm, Daylight and Nightfall; a tap tries one on that screen for
