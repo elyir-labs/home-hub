@@ -189,6 +189,16 @@ if [ "$(hostname)" != "$HOSTNAME_WANTED" ]; then
   sed -i "s/127\.0\.1\.1.*/127.0.1.1\t$HOSTNAME_WANTED/" /etc/hosts 2>/dev/null || true
 fi
 pkg "$AVAHI" 2>/dev/null || true   # mDNS, so hub.local resolves on phones and tablets
+# What a unit with a screen looks for the house's hub with (startup/find-hub.sh). The images carry it now. One
+# flashed before they did had no internet at its first start to fetch it, saw no hub and ran a second house: it
+# looks again once it has this, unless it was told what it is or somebody has made a house on it (network.sh).
+if ! command -v avahi-browse >/dev/null 2>&1; then
+  pkg avahi-utils 2>/dev/null || pkg avahi-tools 2>/dev/null || true
+  if command -v avahi-browse >/dev/null 2>&1 && [ -f /etc/systemd/system/elyir-wall.service ] \
+     && ! grep -qs '^HUB_ROLE=' "${HUB_CONF:-/etc/home-hub.conf}"; then
+    : > "${HUB_LOOK_AGAIN:-/var/lib/home-hub/look-again}" 2>/dev/null || true
+  fi
+fi
 # ...and a service record, for the things that cannot resolve a .local name at all. Plenty of wall
 # tablets cannot; the kiosk in kiosk/ asks for this and gets an address that always works.
 mkdir -p /etc/avahi/services 2>/dev/null && cat > /etc/avahi/services/home-hub.service <<'MDNS' 2>/dev/null || true
