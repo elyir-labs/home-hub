@@ -20,6 +20,7 @@ release, checked, or along its own branch (startup/screen-update.sh).
 """
 import base64, binascii, hashlib, hmac, json, logging, os, re, socket, struct, time, urllib.error, urllib.parse, urllib.request
 
+from . import network as network_mod
 from . import updates as updates_mod
 from .settings import DATA
 
@@ -207,7 +208,7 @@ class Developer:
         asked = self.hub.settings.get("developer_ssh") is not None
         pending = SSH_REQUEST.exists() or (asked and wanted != done)
         keys = [{k: key.get(k) for k in ("name", "type", "fingerprint", "added", "source")} for key in w["keys"]]
-        return {"on": done_on, "user": did.get("user") or "elyir", "host": f"{socket.gethostname().split('.')[0]}.local",
+        return {"on": done_on, "user": did.get("user") or "elyir", "host": f"{network_mod.hostname()}.local",
                 "ip": _address(), "keys": keys, "pending": bool(pending)}
 
     # ---------- screens ----------
