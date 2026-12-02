@@ -83,6 +83,14 @@ static void it_announces_a_garage_door() {
         CHECK(b.find(has) != std::string::npos, "missing %s", has);
     char small[64];
     CHECK(said::announce(small, sizeof(small), "a1b2c3d4e5f6", "0.1.0") >= (int)sizeof(small), "a cut-off message was called whole");
+    // A board that only watches gives the house nowhere to send an ask, and is otherwise the same door.
+    const int w = said::announce(body, sizeof(body), "a1b2c3d4e5f6", "0.1.0", false);
+    const std::string watcher = body;
+    CHECK(w > 0 && w < (int)sizeof(body) && balanced(watcher), "not well formed: %s", body);
+    CHECK(watcher.find("command_topic") == std::string::npos && watcher.find("door/set") == std::string::npos, "a watching board takes asks");
+    CHECK(watcher.find("\"device_class\":\"garage\"") != std::string::npos && watcher.find("\"state_topic\":\"garage/a1b2c3d4e5f6/door\"") != std::string::npos, "a watching board is not a garage door");
+    char small_detail[64];
+    CHECK(said::watching(small_detail, sizeof(small_detail), CLOSED) < (int)sizeof(small_detail) && std::string(small_detail) == "{\"door\":\"closed\",\"watches\":true}", "%s", small_detail);
     said::topic(topic, sizeof(topic), "a1b2c3d4e5f6", "door/set");
     CHECK(std::string(topic) == "garage/a1b2c3d4e5f6/door/set", "%s", topic);
 }

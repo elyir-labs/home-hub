@@ -80,17 +80,26 @@ static inline bool setup(const char *data, size_t len, Setup &what) {
     return false;
 }
 
-// Returns what snprintf would: at least `n` means it did not fit and must not be sent.
-static inline int announce(char *out, size_t n, const char *chip, const char *fw) {
+// Returns what snprintf would: at least `n` means it did not fit and must not be sent. A board that
+// only watches (watch.cpp) announces a door with nowhere to send an ask, which is how the house
+// knows it cannot be moved from here. UNCONFIRMED against a running hub.
+static inline int announce(char *out, size_t n, const char *chip, const char *fw, bool moves = true) {
+    char command[96] = "";
+    if (moves) snprintf(command, sizeof(command), "\"command_topic\":\"%s/%s/door/set\",", BASE, chip);
     return snprintf(out, n,
                     "{\"name\":\"Garage door\",\"unique_id\":\"%s_%s\",\"device_class\":\"garage\","
-                    "\"command_topic\":\"%s/%s/door/set\",\"state_topic\":\"%s/%s/door\","
+                    "%s\"state_topic\":\"%s/%s/door\","
                     "\"json_attributes_topic\":\"%s/%s/door/said\","
                     "\"availability_topic\":\"%s/%s/status\","
                     "\"payload_available\":\"online\",\"payload_not_available\":\"offline\","
                     "\"device\":{\"identifiers\":[\"%s_%s\"],\"name\":\"Garage door\","
                     "\"manufacturer\":\"Elyir\",\"model\":\"Garage door board\",\"sw_version\":\"%s\"}}",
-                    BASE, chip, BASE, chip, BASE, chip, BASE, chip, BASE, chip, BASE, chip, fw);
+                    BASE, chip, command, BASE, chip, BASE, chip, BASE, chip, BASE, chip, fw);
+}
+
+// Beside the state for a board that only watches: its own word, and that it cannot move the door.
+static inline int watching(char *out, size_t n, contact::State door) {
+    return snprintf(out, n, "{\"door\":\"%s\",\"watches\":true}", contact::word(door));
 }
 
 // `answer` is the last ask's, or null before there has been one. `beam` is whether the door may be

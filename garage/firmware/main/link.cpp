@@ -51,6 +51,9 @@ bool told(said::Setup &) { return false; }
 #ifndef WIFI_PASSWORD
 #define WIFI_PASSWORD ""
 #endif
+#ifndef MOVES
+#define MOVES 1
+#endif
 #ifndef HUB
 #define HUB "hub"
 #endif
@@ -78,11 +81,14 @@ static void on_broker(void *, esp_event_base_t, int32_t id, void *data) {
     auto *e = (esp_mqtt_event_handle_t)data;
     switch ((esp_mqtt_event_id_t)id) {
         case MQTT_EVENT_CONNECTED: {
-            esp_mqtt_client_subscribe(mqtt, set_topic, 0);
-            esp_mqtt_client_subscribe(mqtt, setup_topic, 0);
+            // A board that only watches listens for no asks at all, so none can ever reach it.
+            if (MOVES) {
+                esp_mqtt_client_subscribe(mqtt, set_topic, 0);
+                esp_mqtt_client_subscribe(mqtt, setup_topic, 0);
+            }
             char topic[96], body[768];
             said::config_topic(topic, sizeof(topic), chip);
-            if (said::announce(body, sizeof(body), chip, GARAGE_FW) < (int)sizeof(body))
+            if (said::announce(body, sizeof(body), chip, GARAGE_FW, MOVES) < (int)sizeof(body))
                 esp_mqtt_client_publish(mqtt, topic, body, 0, 1, 1);
             esp_mqtt_client_publish(mqtt, will_topic, "online", 0, 1, 1);
             up = true;

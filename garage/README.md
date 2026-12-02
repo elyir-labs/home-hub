@@ -11,6 +11,7 @@ with a yellow learn button, which is the maker's Security+ 2.0.
 |---|---|
 | **The wire's messages** | `firmware/main/secplus2.h` reads them. **One door has been heard** (2 December 2026: a wall button and its opener, 35 frames, every one read and written back byte for byte). Its two lookup tables are that door's, not the patent's. How the rolling code counts is **not known yet**, so it cannot write a frame an opener would take |
 | **Listening** | `firmware/main/listen.cpp` builds for an ESP32-S3 and prints what is on the wire. Run on one door, wired at its wall button |
+| **Watching** | `firmware/main/watch.cpp` listens the same way and tells the hub where the door is: shut, opening, open, closing. It cannot move a door. It builds, and replaying a real door's recording through it gives that door's moves and nothing else. **Not run on a board, and not seen by a hub.** Nothing on the panel knows yet that such a door cannot be moved |
 | **Speaking** | Not written, on purpose: nothing transmits until listening has agreed with a real door |
 | **What the data means** | Unknown. Which 32 bits mean open, closed, light or blocked is found by watching a door do each |
 | **A door with only a button** | `firmware/main/contact.h` decides when the board may press, from two door switches. Its test passes and `door.cpp` builds. Never run on a door |
@@ -105,6 +106,24 @@ and closing without a switch on the door.
 **The rolling code is not read yet.** Twenty light presses in a row show its top four trits
 following a binary counter with its bits mirrored, exactly, but no ordering of the rest makes the
 whole number count. Until it does, nothing here can send a frame an opener would take.
+
+### Watching a door for the house
+
+`watch.cpp` is the listener with one more job: what the opener says about its door goes to the hub
+as a garage door that can be seen and not moved. Same wiring, same pin, still no transmitter.
+
+```sh
+idf.py -B build-watch -DAPP=watch build      # prints `door closed`, `door opening` … and tells nobody
+idf.py -B build-watch -DAPP=watch -DWIFI_NAME=... -DWIFI_PASSWORD=... \
+       -DHUB=hub -DHUB_USER=... -DHUB_PASSWORD=... build
+```
+
+Two things to know before trusting it:
+
+- **It knows nothing until the door moves.** The opener only speaks when the door starts or
+  finishes, so a board that has just started says the door is not known, and is right to.
+- **Its reading is one door's** (`heard.h`). An opener that words things differently will leave the
+  door not known, never wrong: anything that is not exactly one of the four is ignored.
 
 ## The second bench: a door with only a button
 
@@ -202,3 +221,4 @@ says why. Those words are the panel's next boards.
     c++ -std=c++17 -O1 -o /tmp/contact test_contact_native.cpp && /tmp/contact
     c++ -std=c++17 -O1 -o /tmp/said test_said_native.cpp && /tmp/said
     c++ -std=c++17 -O1 -o /tmp/proof test_proof_native.cpp && /tmp/proof
+c++ -std=c++17 -O1 -o /tmp/heard test_heard_native.cpp && /tmp/heard
