@@ -25,7 +25,7 @@ import { heldIn, heldOf } from '../controller'
 import { canStart, follows, leadOf, toAsk, unanswered } from '../music'
 import PairAsk from '../PairAsk.vue'
 import { shortName, done, markDone, perform } from '../store'
-import { closeAllLine, isGarage, openDoors } from '../garage'
+import { closeAllLine, isGarage, openDoors, watched } from '../garage'
 
 const props = defineProps<{ room: Room }>()
 /* Close every door (garage.ts). The line that was tapped stays, drained, saying what it did: it goes
@@ -33,7 +33,7 @@ const props = defineProps<{ room: Room }>()
 const doorsLine = computed(() => closeAllLine(props.room))
 const doorsKey = computed(() => `doors:${props.room.id}`)
 const doorsClosing = computed(() => !done[doorsKey.value] ? null
-  : props.room.devices.some(d => isGarage(d) && d.state !== 'closed') ? 'Closing every door' : 'Every door is closed')
+  : props.room.devices.some(d => isGarage(d) && !watched(d) && d.state !== 'closed') ? 'Closing every door' : 'Every door is closed')
 function closeDoors() {
   const doors = openDoors(props.room)
   markDone(doorsKey.value, 'Closing every door')

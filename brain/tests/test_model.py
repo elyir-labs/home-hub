@@ -216,3 +216,36 @@ class TwoSwitchesOneLight(unittest.TestCase):
         home = Home(); home.far_ends = {"002f": "0099"}
         home.build(*self.snap())
         self.assertEqual(len(home.rooms["hall"].devices), 2)
+
+
+class AGarageDoorTheHouseCanOnlyWatch(unittest.TestCase):
+    """design/garage-door-watched/, A: seen, never moved, and not known is not the same as not answering."""
+
+    def door(self, state="open", **attrs):
+        areas = [{"area_id": "garage", "name": "Garage"}]
+        devices = [{"id": "d", "area_id": "garage", "name": "Left door"}]
+        entities = [{"entity_id": "cover.left_door", "device_id": "d"}]
+        states = [{"entity_id": "cover.left_door", "state": state, "attributes": {"friendly_name": "Left door", "device_class": "garage", **attrs}}]
+        home = Home().build(areas, devices, entities, states)
+        return home.devices["cover.left_door"]
+
+    def test_our_board_says_it_only_watches(self):
+        self.assertIs(self.door(watches=True).attrs.get("watches"), True)
+
+    def test_a_door_that_offers_neither_open_nor_close_is_watched_too(self):
+        self.assertIs(self.door(supported_features=0).attrs.get("watches"), True)
+        self.assertIs(self.door(supported_features=8).attrs.get("watches"), True)      # stop alone moves nothing
+
+    def test_an_ordinary_door_is_not(self):
+        for attrs in ({}, {"supported_features": 3}, {"supported_features": 11}, {"watches": False}):
+            self.assertNotIn("watches", self.door(**attrs).attrs, attrs)
+
+    def test_a_blind_is_never_watched(self):
+        areas, devices = [{"area_id": "garage", "name": "Garage"}], [{"id": "d", "area_id": "garage"}]
+        states = [{"entity_id": "cover.blind", "state": "open", "attributes": {"friendly_name": "Blind", "device_class": "blind", "supported_features": 0}}]
+        home = Home().build(areas, devices, [{"entity_id": "cover.blind", "device_id": "d"}], states)
+        self.assertNotIn("watches", home.devices["cover.blind"].attrs)
+
+    def test_not_known_reaches_the_panel_as_it_is(self):
+        d = self.door(state="unknown", watches=True)
+        self.assertEqual((d.state, d.attrs.get("watches")), ("unknown", True))

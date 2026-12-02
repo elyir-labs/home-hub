@@ -201,7 +201,9 @@ async function loadAmbient() {
 
 const ACTIVE = new Set(['on', 'playing', 'open', 'unlocked', 'cleaning', 'streaming', 'recording'])
 export const isActive = (d: Device) => ACTIVE.has(d.state)
-export const isDead = (d: Device) => d.state === 'unavailable' || d.state === 'unknown'
+/* A garage door the house only watches is heard from when it moves, so "unknown" is its honest state after a
+   restart and not a thing that has stopped answering (garage.ts, notKnown). */
+export const isDead = (d: Device) => d.state === 'unavailable' || (d.state === 'unknown' && !(d.attrs?.watches === true && d.attrs?.device_class === 'garage'))
 /* What the house treats a thing AS: the owner's answer where they have given one, the driver's otherwise.
    Every tile, pane, verb and room line reads this. Nothing that picks a service does -- that is the
    brain's job, from `capability`, and the panel never sees it. See docs/kinds.md. */

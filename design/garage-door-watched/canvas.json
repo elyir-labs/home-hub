@@ -7,6 +7,10 @@
     {
       "id": "watched",
       "name": "A door the house only watches"
+    },
+    {
+      "id": "lost",
+      "name": "A door the house only watches: not chosen"
     }
   ],
   "artboards": [
@@ -66,7 +70,7 @@
     },
     {
       "file": "MarkedB.dc.html",
-      "page": "watched",
+      "page": "lost",
       "x": 0,
       "y": 2200,
       "w": 1440,
@@ -75,7 +79,7 @@
     },
     {
       "file": "MarkedPaneB.dc.html",
-      "page": "watched",
+      "page": "lost",
       "x": 1560,
       "y": 2200,
       "w": 1440,
@@ -84,7 +88,7 @@
     },
     {
       "file": "AnswersC.dc.html",
-      "page": "watched",
+      "page": "lost",
       "x": 0,
       "y": 3300,
       "w": 1440,
@@ -93,7 +97,7 @@
     },
     {
       "file": "AnswersPaneC.dc.html",
-      "page": "watched",
+      "page": "lost",
       "x": 1560,
       "y": 3300,
       "w": 1440,
@@ -128,7 +132,7 @@
     },
     {
       "id": "b",
-      "page": "watched",
+      "page": "lost",
       "x": 3120,
       "y": 2200,
       "w": 520,
@@ -136,7 +140,7 @@
     },
     {
       "id": "c",
-      "page": "watched",
+      "page": "lost",
       "x": 3120,
       "y": 3300,
       "w": 520,
@@ -156,7 +160,11 @@
       "x": -620,
       "y": 2800,
       "w": 500,
-      "text": "PICK ONE\n\nA, B, C, a mix, or something else that you describe."
+      "text": "DECIDED 2 DECEMBER 2026\n\nA. Built the same day: the rules are in app/src/garage.ts, pinned by app/tests/garage.test.ts and app/e2e/garage-watched.spec.ts. B's mark waits for a garage that holds both kinds of door."
     }
-  ]
+  ],
+  "decided": {
+    "on": "2026-12-02",
+    "chose": "A"
+  }
 }
