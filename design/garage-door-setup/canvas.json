@@ -1,0 +1,118 @@
+{
+  "name": "A garage door of our own: setting it up",
+  "areas": [
+    "Adding things",
+    "Garage doors"
+  ],
+  "pages": [
+    {
+      "id": "setup",
+      "name": "Setting up a garage door"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "page": "setup",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: built at a desk, with the Wi-Fi typed into it"
+    },
+    {
+      "file": "QuickA.dc.html",
+      "page": "setup",
+      "x": 0,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "A: press, which door, one question"
+    },
+    {
+      "file": "SeenB.dc.html",
+      "page": "setup",
+      "x": 1560,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "B: seen shut, seen open, seen to stop"
+    },
+    {
+      "file": "AtTheDoorB.dc.html",
+      "page": "setup",
+      "x": 3120,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "B on a phone, at the door"
+    },
+    {
+      "file": "TriesC.dc.html",
+      "page": "setup",
+      "x": 3630,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "C: and then the house tries it itself"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "setup",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS EXISTS\n\n2 December 2026: the box that goes on a garage door opener now reaches the hub and is a garage door on the panel. But it gets there by being built at a computer with the house's Wi-Fi inside it, which is how a bench works and not how a household does.\n\nThese boards are the way in. They are the same whichever opener the box is on: one that only has a button (the shop's roller doors, where the box needs two position switches on the track) or one that talks (the three on the garage, where the opener reports its own position)."
+    },
+    {
+      "id": "given",
+      "page": "setup",
+      "x": -620,
+      "y": 1100,
+      "w": 500,
+      "text": "TAKEN AS GIVEN\n\nThe proof is one press on the thing, and it arrives as a row under Found nearby and a line on Home, never a screen of its own. Both are decided already.\n\nA door sensor of ours was decided two days ago (design/door-sensor, B): the house asks which door instead of a name, and is not done until it has seen the door open and shut, on a phone at the door, with Finish later as a real answer. A garage door follows that, and these boards start from its first two screens.\n\nWhat a garage door adds: it is moved by the house and not only watched, and closing it with nobody there is only safe if its safety sensors work. So the question in every direction is what the house has to see before it will close this door.\n\nIn every direction, a door set up without safety sensors is opened and stopped from the house and never closed (design/garage-door-says)."
+    },
+    {
+      "id": "a",
+      "page": "setup",
+      "x": 0,
+      "y": 2040,
+      "w": 700,
+      "text": "A: PRESS, WHICH DOOR, ONE QUESTION\n\nThree screens, done from the wall. The safety sensors are asked about.\n\nIt is the cheapest to build and the right shape for an opener that talks, where the opener itself reports its position and whether its sensors are blocked. For a door with only a button it trusts two switches nobody has checked and one answer nobody can verify."
+    },
+    {
+      "id": "b",
+      "page": "setup",
+      "x": 1560,
+      "y": 2040,
+      "w": 700,
+      "text": "B: SEEN SHUT, SEEN OPEN, SEEN TO STOP\n\nThe door sensor's rule, carried one step further: the house sees the door at both ends, and sees it stop for something in the way, before it says the door is working. The household works the door with its own remote throughout; the house only watches.\n\nA door whose safety sensors are never seen to work is still added. It opens and stops from the house, and says on its pane why it is not closed from here."
+    },
+    {
+      "id": "c",
+      "page": "setup",
+      "x": 3630,
+      "y": 2040,
+      "w": 700,
+      "text": "C: AND THEN THE HOUSE TRIES IT ITSELF\n\nB, plus the house's own press and its own warning, tried once with somebody watching. It is the only direction that proves the box can move the door before the household depends on it."
+    },
+    {
+      "id": "recommended",
+      "page": "setup",
+      "x": -620,
+      "y": 2040,
+      "w": 500,
+      "text": "RECOMMENDED\n\nB, ending on C's first screen and no more: after the door has been seen shut, open and stopped, one button, \"Open it from here\", that the person taps while standing clear.\n\nB is what makes it safe to close a door nobody is watching, and it is the door sensor's decision applied to a door that moves. C's first press proves the one wire B cannot, at the cost of one tap, and the person starts it, not the house. C's close-with-warning is a second door movement to teach something the household will hear soon enough.\n\nOn an opener that talks, steps 3 and 4 tick themselves from what the opener reports, and the flow is A's length."
+    },
+    {
+      "id": "pick",
+      "page": "setup",
+      "x": -620,
+      "y": 2620,
+      "w": 500,
+      "text": "PICK ONE\n\nA, B, C, a mix, or something else that you describe."
+    }
+  ]
+}

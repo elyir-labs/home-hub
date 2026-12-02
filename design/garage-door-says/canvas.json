@@ -1,0 +1,162 @@
+{
+  "name": "A garage door that can't do what was asked",
+  "areas": [
+    "Garage doors"
+  ],
+  "pages": [
+    {
+      "id": "says",
+      "name": "A door that is stopped part way, or that the house won't move"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "page": "says",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: three doors that will not close, and all three say Open"
+    },
+    {
+      "file": "TodayPane.dc.html",
+      "page": "says",
+      "x": 1560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: the pane says Close, and Close does nothing"
+    },
+    {
+      "file": "SaysA.dc.html",
+      "page": "says",
+      "x": 0,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "A: it says so where you reach for it, in the room"
+    },
+    {
+      "file": "SaysPaneA.dc.html",
+      "page": "says",
+      "x": 1560,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "A: a door the house will not move"
+    },
+    {
+      "file": "SaysPaneA2.dc.html",
+      "page": "says",
+      "x": 3120,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "A: a door the house opens and never closes"
+    },
+    {
+      "file": "SaysPhoneA.dc.html",
+      "page": "says",
+      "x": 4680,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A: a door stopped part way, on a phone"
+    },
+    {
+      "file": "AnswersB.dc.html",
+      "page": "says",
+      "x": 0,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "B: the button answers, in the room"
+    },
+    {
+      "file": "AnswersPaneB.dc.html",
+      "page": "says",
+      "x": 1560,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "B: the button answers, opened"
+    },
+    {
+      "file": "ListC.dc.html",
+      "page": "says",
+      "x": 0,
+      "y": 3300,
+      "w": 1440,
+      "h": 900,
+      "title": "C: the house's list carries it, in the room"
+    },
+    {
+      "file": "ListPaneC.dc.html",
+      "page": "says",
+      "x": 1560,
+      "y": 3300,
+      "w": 1440,
+      "h": 900,
+      "title": "C: the house's list carries it, opened from Why?"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "says",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS EXISTS\n\n2 December 2026: the board for a garage door opener that only has a button is written (garage/firmware, contact.h). It will not press that button unless it knows what the press will do, so there are now doors the house can see and will not move, and the panel has no words for them. All of them read Open with a Close button.\n\nThree cases, and the boards put one on each door:\n\nLEFT. Stopped part way by the house, at somebody's tap. These openers go the other way after a stop, so a door stopped while closing can only open from here.\n\nMIDDLE. Found part way, stopped by its own remote. The board did not see it happen and will not guess.\n\nRIGHT. A door with no safety sensors. The board opens it and never closes it."
+    },
+    {
+      "id": "same",
+      "page": "says",
+      "x": -620,
+      "y": 1100,
+      "w": 500,
+      "text": "IN EVERY DIRECTION\n\nThe wait before a close is already decided (design/garage-door, A): the tile counts \"Closing in 4 · Tap to stop\". The board now reports that wait, so it can be built as drawn there. It is not redrawn here.\n\nTwo things are faults and not states, and go to Needs a look in every direction, as a device that stops answering does: the door's two position switches disagreeing, and a press that moved nothing.\n\nA door that is part way is drawn part way, and counts as open everywhere the house counts open doors.\n\nThe words are a household's: \"safety sensors\" for what the opener's maker calls them, \"its remote, or the button by the door\" for the opener's own controls. Never beam, contact, or lost."
+    },
+    {
+      "id": "a",
+      "page": "says",
+      "x": 5190,
+      "y": 1100,
+      "w": 520,
+      "text": "A: IT SAYS SO WHERE YOU REACH FOR IT\n\nThe tile's line says what the door is and, when the house cannot move it, what to do instead. A tap on such a door opens its pane, where the button is replaced by that same instruction. A door that can still do one thing offers only that thing.\n\nFOR: nobody finds out by failing. Somebody closing up from the wall sees at a glance which door needs a walk to the garage. It is the rule a light held dark already follows: said where you reach for it, and never a switch that cannot work.\n\nAGAINST: three more lines a tile can say, and the longest (\"Part way open · Use its remote\") is near the tile's width. A door with no safety sensors looks ordinary until its pane is opened."
+    },
+    {
+      "id": "b",
+      "page": "says",
+      "x": 3120,
+      "y": 2200,
+      "w": 520,
+      "text": "B: THE BUTTON ANSWERS\n\nNothing changes until somebody taps. Then the thing they tapped carries the answer, and stays: \"Can't close from here · Why?\" on the tile, the reason on the pane's button.\n\nFOR: the smallest change, and no new words on a screen where nothing is wrong. The answer arrives exactly when it is wanted.\n\nAGAINST: a button that cannot work is offered. Somebody taps Close on the way out, and is in the car before the tile changes its mind. For a garage door that is the one failure that matters. And a door stopped part way still reads Open."
+    },
+    {
+      "id": "c",
+      "page": "says",
+      "x": 3120,
+      "y": 3300,
+      "w": 520,
+      "text": "C: THE HOUSE'S LIST CARRIES IT\n\nThe tiles stay two words. The room gets one line, as it does for a light held dark, and the same rows stand in Needs a look on Home. Why? opens the door's pane with the reason on it.\n\nFOR: one place for everything that needs a person, already built and already understood.\n\nAGAINST: none of these is something wrong. A door somebody stopped part way is the house doing as it was told, and a door without safety sensors is that way for good; a list that never empties stops being read. The button still cannot work, only grayed."
+    },
+    {
+      "id": "recommended",
+      "page": "says",
+      "x": -620,
+      "y": 2200,
+      "w": 500,
+      "text": "RECOMMENDED\n\nA.\n\nA garage door is the one thing in the house where finding out by failing has a cost: the door is still open and the person has left. A says it before the tap, in the place the hand goes, and never offers a button that cannot work. That is also what the house already does for a light the controller holds dark.\n\nC's list is right for the two real faults, and they go there in every direction. B's answer-under-the-finger is still worth keeping for the one refusal A cannot foresee: the door moved between the look and the tap."
+    },
+    {
+      "id": "pick",
+      "page": "says",
+      "x": -620,
+      "y": 2800,
+      "w": 500,
+      "text": "PICK ONE\n\nA, B, C, a mix, or something else that you describe."
+    }
+  ]
+}
