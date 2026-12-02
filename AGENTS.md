@@ -525,7 +525,9 @@ Do not reopen these, and do not propose around them.
   `design/door-sensor/`, B ending on its one line). It shows under Found nearby, one press on its button lets it in,
   the house asks which door rather than a name, and the last screen is the door itself, live, on a phone at the door.
   Finish later keeps it in its room saying Not on a door yet. The page ends by pointing at What the lights tell you
-  and switches nothing on. Not built yet: there is no sensor to add.
+  and switches nothing on. The sensor is a coin cell bar on the frame and a magnet on the door, speaking Bluetooth first
+  because every hub and puck has that radio; the same chip speaks Thread, the planned second firmware (2 December,
+  `door/door-sensor.md` in the hardware repository). Not built yet: there is no sensor to add.
 - **A hub being worked on has a page for it, and a hub in a house does not show one** (22 October, `design/developer/`,
   B with C's rule). For working on the hub is a page on This house's list, there from the start on a hub following
   development, main or a branch, and on a release hub only after seven taps on the version and the passcode; Take this
