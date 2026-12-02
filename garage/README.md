@@ -84,7 +84,7 @@ it closes. That log is what the meanings are worked out from, and its first fram
 ### What one door was heard to say
 
 Recorded on 2 December 2026 with the board at a wall button, while the light button, the door
-button and a remote were each used in turn. Two things speak on the wire, each with its own number
+button and a remote were each used in turn, starting from an open door. Two things speak on the wire, each with its own number
 in `fixed`. The values are that door's; another opener may differ, and the names for the bits
 inside them are still to be worked out.
 
@@ -92,10 +92,10 @@ inside them are still to be worked out.
 |---|---|---|
 | Wall button | `00008192` | Its light button, once per press |
 | Wall button | `01018082`, then `00018092` | Its door button, once per press |
-| Opener | ends `81` | The door has reached shut |
-| Opener | ends `c5` | The door has started opening |
-| Opener | ends `b2` | The door has reached open |
-| Opener | ends `d4` | The door has started closing |
+| Opener | ends `81` | The door has reached open |
+| Opener | ends `c5` | The door has started closing |
+| Opener | ends `b2` | The door has reached shut |
+| Opener | ends `d4` | The door has started opening |
 | Opener | `000084e0`, twice | Just after the door starts moving, either way |
 
 The opener says the same whether the wall button or a remote moved the door, and says nothing
