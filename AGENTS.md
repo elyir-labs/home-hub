@@ -573,6 +573,13 @@ Do not reopen these, and do not propose around them.
   runs, and afterward one line says when, with Look again. Not a second button beside Check them now. The words are
   `brain/hub/switch_reach.py`'s, the rounds `switch_links.py`'s; pinned by `brain/tests/test_switch_reach.py` and
   `app/e2e/switch-reach.spec.ts`.
+- **A garage door the house can see and can't move is an ordinary door without the button** (2 December 2026,
+  `design/garage-door-watched/`, A). Its tile says Open, Opening, Closing or Closed and never "Tap to stop"; a tap opens
+  its pane, where the button's place says what to use instead. It counts as open wherever the house counts open doors,
+  and Close every door counts only doors the house can close. One not seen to move since the house last started reads
+  Not known yet, is never drawn open and is not Needs a look. No mark on the tile until one garage holds both kinds.
+  The rules are `watched()` and `notKnown()` in `app/src/garage.ts`, pinned by `app/tests/garage.test.ts`,
+  `app/e2e/garage-watched.spec.ts` and `brain/tests/test_model.py`.
 
 ---
 

@@ -18,6 +18,7 @@
 #   tools/dev.sh says     what a hub's brain is saying, with its request log taken out
 #   tools/dev.sh puck     this tree's bridge firmware onto one puck, now, through the hub
 #   tools/dev.sh strip    the same for a light strip
+#   tools/dev.sh garage   the same for a garage door board
 #
 # Two audiences, one report. Somebody coming back wants the half hour deleted that goes: which
 # branch was I on, what is that uncommitted file, is that stash mine, is anything still listening on
@@ -384,9 +385,16 @@ case "${1:-status}" in
   #   tools/dev.sh puck c0e33a              ...or by its chip
   #   tools/dev.sh puck hallway 192.168.1.53   through a hub other than hub.local
   #   tools/dev.sh strip [list|room|chip] [house]   the same, for a light strip (strip/firmware, ESP-IDF)
-  puck|strip)
+  #   tools/dev.sh garage [list|chip] [house]       the same, for a garage door board (garage/firmware)
+  #
+  # A garage door board on a desk is still built with its Wi-Fi and its hub inside it (garage/README.md),
+  # so the tool needs them to build the same board again. They are read from a file that is nobody's
+  # but yours and is never in this tree: ~/.config/elyir/garage/desk.env, five lines,
+  # WIFI_NAME= WIFI_PASSWORD= HUB= HUB_USER= HUB_PASSWORD=
+  puck|strip|garage)
          kind=$1; which=${2:-}; house=${3:-hub.local}
-         if [ "$kind" = puck ]; then thing=bridge; list=bridges.json; else thing="light strip"; list=strips.json; fi
+         case "$kind" in puck) thing=bridge; list=bridges.json ;; strip) thing="light strip"; list=strips.json ;;
+                         *) thing="garage door board"; list=garages.json ;; esac
          at=$(hub_login "$house") || exit 1
          SSH=(ssh -o BatchMode=yes -o SetEnv=LC_ALL=C "$at")
          # Which puck, in the words the hub has for it. The brain keeps this list (bridge_updates.py,
@@ -419,8 +427,11 @@ PY
          # already runs is refused as older -- after a whole build and a send. Said here instead.
          # The fix is the one the scheme asks for anyway: bump to the next version once one is cut.
          if [ "$kind" = puck ]; then src=puck/src/config.h; name=BRIDGE_FW
-         else src=strip/firmware/main/fwupdate.h; name=STRIP_FW; fi
-         base=$(sed -n "s/^#define $name \"\(.*\)\"/\1/p" "$src")
+         elif [ "$kind" = strip ]; then src=strip/firmware/main/fwupdate.h; name=STRIP_FW
+         else src=garage/firmware/main/CMakeLists.txt; name=GARAGE_FW; fi
+         if [ "$kind" = garage ]; then base=$(sed -n "s/^ *set($name \"\(.*\)\")/\1/p" "$src")
+         else base=$(sed -n "s/^#define $name \"\(.*\)\"/\1/p" "$src"); fi
+         [ -n "$base" ] || { echo "${Y}$src does not say what $name is${R}" >&2; exit 1; }
          if [ -n "$runs" ] && ! python3 - "$base$stamp" "$runs" <<'PY'
 import re, sys
 def v(s):
@@ -449,6 +460,23 @@ sys.exit(0 if "+mesh" in v or (m and tuple(map(int, m.groups())) < (0, 7, 0)) el
            img=puck/.pio/build/$penv/firmware.bin
            fw="$fw$mesh"
            grep -aq "bridge puck $fw ===" "$img" || { echo "${Y}the image does not carry $fw${R} ${D}— BRIDGE_FW did not take${R}" >&2; exit 1; }
+         elif [ "$kind" = garage ]; then
+           fw="$base$stamp"
+           # The program the board says it is, so it is built the one it will take: a board that
+           # watches a door refuses the one that moves a door (strip/firmware/main/fwupdate.cpp).
+           [ "$board" = devkit ] && { echo "${Y}$chip has not said which program it runs${R} ${D}— it is older than updates; flash it by cable once${R}" >&2; exit 1; }
+           desk="$HOME/.config/elyir/garage/desk.env"
+           [ -f "$desk" ] || { echo "${Y}no $desk${R} ${D}— the Wi-Fi and hub this board is built with; see the top of this command${R}" >&2; exit 1; }
+           opts=(); while IFS='=' read -r k v; do case "$k" in WIFI_NAME|WIFI_PASSWORD|HUB|HUB_USER|HUB_PASSWORD) opts+=("-D$k=$v") ;; esac; done < "$desk"
+           bdir=build-push-$board; img=garage/firmware/$bdir/garage-$board.bin
+           row "garage" "$chip ${D}via $house, the one that ${board}es a door${R}"
+           row "build" "$fw ${D}— garage/firmware, from this tree as it is${R}"
+           ( export IDF_PYTHON_ENV_PATH="${IDF_PYTHON_ENV_PATH:-$HOME/.espressif/python_env/idf6.0_py3.10_env}"
+             set +u
+             . "${IDF_PATH:-$HOME/esp/esp-idf-v6.0.2}/export.sh" >/dev/null 2>&1 \
+             && cd garage/firmware && idf.py -B "$bdir" -DAPP="$board" -DGARAGE_FW="$fw" "${opts[@]}" build >/dev/null 2>&1 ) \
+             || { echo "${Y}the build failed${R} ${D}— cd garage/firmware && idf.py -B $bdir -DAPP=$board build${R}" >&2; exit 1; }
+           grep -aq "$fw is on trial" "$img" || { echo "${Y}the image does not carry $fw${R} ${D}— GARAGE_FW did not take${R}" >&2; exit 1; }
          else
            fw="$base$stamp"
            # The board the strip says it is, so it is built the image it will take: a strip refuses
@@ -476,7 +504,7 @@ sys.exit(0 if "+mesh" in v or (m and tuple(map(int, m.groups())) < (0, 7, 0)) el
          # tool that hangs in silence is worse than one that says it could not get through.
          late() { echo "${Y}the hub did not answer in time${R} ${D}— $1; try again, or tools/dev.sh says $house${R}" >&2; exit 1; }
          scp -q -o BatchMode=yes "$img" "$at:/tmp/fw-push.bin" || late "copying the image"
-         printf '{"chip": "%s", "fw": "%s", "kind": "%s"}' "$chip" "$fw" "$([ "$kind" = puck ] && echo bridge || echo strip)" \
+         printf '{"chip": "%s", "fw": "%s", "kind": "%s"}' "$chip" "$fw" "$([ "$kind" = puck ] && echo bridge || echo "$kind")" \
            | "${SSH[@]}" 'cat > /tmp/fw-push.json' || late "copying the request"
          # The request goes last: it is what the brain looks for, so the image is whole by then.
          "${SSH[@]}" 'sudo -n timeout 60 docker exec brain sh -c "mkdir -p /data/bridge-push && rm -f /data/bridge-push/state.json" \

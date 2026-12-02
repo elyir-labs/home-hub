@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""A fix that reaches a bridge -- or a light strip -- where it is, rather than where the cable is.
+"""A fix that reaches a bridge -- or a light strip, or a garage door board -- where it is, rather than where the cable is.
 
 A bridge is on a charger behind a sofa, and the only way it used to get new software was somebody
 carrying it to the hub. docs/puck-updates.md is the design; this is the hub's half of it. The puck's
@@ -35,6 +35,11 @@ says it is, and it is offered only the image released for that board, esp32s3-<b
 the devkit's esp32s3-ship.bin. A board with no release is offered nothing, rather than an image it
 would refuse.
 
+A GARAGE DOOR BOARD IS THE THIRD KIND (hub/garage.py), and its variant is the program it runs: one
+that watches a door and one that moves a door are different images, a board says which it is, and it
+is offered only that one (releases/garage/esp32s3-<program>-ship.bin). A board that has not said is
+offered nothing from a release, and refuses the wrong one itself in any case.
+
 A BUILD FROM A WORKING TREE, NOW. On a hub that follows a branch -- a hub being worked on -- a
 developer can hand one puck a build straight from their checkout (tools/dev.sh puck) and have it
 offered at once rather than at three in the morning. It arrives over ssh, not over HTTP: the tool
@@ -53,7 +58,7 @@ PATH = "/bridge/firmware/"
 OFFER_FOR = 15 * 60          # fetch, write, restart and prove itself take about four minutes
 TRIES = 2                    # the puck's GIVE_UP_AFTER, the same number
 RETRY = 12 * 3600            # a try a night, as the hub gives itself
-PUSH = DATA / "bridge-push"   # request.json + image.bin from tools/dev.sh puck|strip; state.json back
+PUSH = DATA / "bridge-push"   # request.json + image.bin from tools/dev.sh puck|strip|garage; state.json back
 PUSH_EVERY = 2
 DEV_VERSION = re.compile(r"^\d+\.\d+\.\d+(-d\d+)?(\+[a-z]+)?$")   # a kind after the +, as the puck names itself
 PART_TABLE, PART_MAGIC = 0x8000, b"\xaa\x50"
@@ -186,10 +191,50 @@ class StripKind(Kind):
                  "online": self.online(i), "board": self.variant(i)} for i in sorted(self._strips())]
 
 
+class GarageKind(Kind):
+    """Garage door boards. Known from the broker, as a strip is, with the updater's own record per
+    board begun the first time one says what it runs."""
+    key, noun, tool_list = "garage", "garage door board", "garages.json"
+
+    def image_path(self, variant=None):
+        from .bridge import RELEASES
+        return RELEASES / "garage" / f"esp32s3-{variant or 'none'}-ship.bin"
+
+    def variants(self):
+        from .bridge import RELEASES
+        return sorted(p.name[len("esp32s3-"):-len("-ship.bin")] for p in (RELEASES / "garage").glob("esp32s3-*-ship.bin"))
+
+    def variant(self, id_): return (self._boards().get(id_) or {}).get("board")
+
+    def topic(self, id_):
+        from .garage import BASE
+        return f"{BASE}/{id_}/offer"
+
+    def records(self): return self.hub.settings.get("garage_fw") or {}
+
+    def save(self, id_, rec):
+        self.hub.settings.set(garage_fw={**self.records(), id_: rec})
+
+    def _boards(self) -> dict:
+        return getattr(getattr(self.hub, "garage", None), "boards", None) or {}
+
+    def known(self, id_): return id_ in self._boards()
+    def online(self, id_): return bool((self._boards().get(id_) or {}).get("online"))
+
+    def behind(self, img, variant=None):
+        from .bridge import Bridges
+        return sorted(i for i, r in self.records().items()
+                      if variant and self.online(i) and self.variant(i) == variant and Bridges._older(str(r.get("fw") or ""), img["fw"]))
+
+    def listing(self):
+        return [{"chip": i, "room": None, "fw": (self.records().get(i) or {}).get("fw"),
+                 "online": self.online(i), "board": self.variant(i)} for i in sorted(self._boards())]
+
+
 class Firmware:
     def __init__(self, bridges):
         self.b = bridges
-        self.kinds = {k.key: k for k in (BridgeKind(self), StripKind(self))}
+        self.kinds = {k.key: k for k in (BridgeKind(self), StripKind(self), GarageKind(self))}
         self._cache: dict[tuple, tuple] = {}    # (kind, variant) -> (stamp, image): a MB file is not re-read every tick
         self.dev: dict | None = None            # a working-tree build being offered to one device
 

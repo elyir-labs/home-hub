@@ -15,7 +15,7 @@ import { useArm } from '../twice'
 import { leadsFixture, partnerOf, seeing } from '../units'
 import { makerWord } from '../telling'
 import { reach, stillLine } from '../reach'
-import { isGarage, moving, nextFor, raised, tileWords } from '../garage'
+import { isGarage, moving, nextFor, raised, tileWords, watched } from '../garage'
 
 const props = defineProps<{ device: Device; always?: boolean }>()
 const kind = computed(() => cap(props.device))
@@ -74,16 +74,18 @@ const next = computed<[string, string]>(() => {
 /* The two that are not one tap -- unlocking a door, sounding an alarm -- and the words
    they wear while they wait. twice.ts says which, and is the only place that says it. */
 const { armed, tap: armedTap } = useArm()
-const arming = computed(() => !!armed.value || door.value && moving(props.device))   // a door on its way wears the same edge: the next tap stops it
+const seen = computed(() => watched(props.device))   // a door the house can see and can't move: the tap opens its pane (garage.ts)
+const arming = computed(() => !!armed.value || door.value && !seen.value && moving(props.device))   // a door on its way wears the same edge: the next tap stops it
 function tap() {
   if (passive.value || dead.value) return
+  if (seen.value) { store.opened = props.device; return }
   const [action, state] = next.value
   armedTap(door.value ? 'garage' : kind.value, action, () => perform(props.device, action, undefined, { state }))
 }
 </script>
 
 <template>
-  <button class="tile plain" :class="[kind, { on, dead, passive, pending, arming, garage: door, seeing: eye, unreached: !!still }]" :disabled="passive || dead" @click="tap" :aria-pressed="passive ? undefined : on">
+  <button class="tile plain" :class="[kind, { on, dead, passive, pending, arming, garage: door, seeing: eye, unreached: !!still }]" :disabled="passive || dead" @click="tap" :aria-pressed="passive || seen ? undefined : on">
     <!-- no artwork of its own, so the icon, oversized and faint, is the art: a shelf of no-name plugs reads composed rather than empty -->
     <DeviceArt v-if="shape" :kind="shape" :state="artState" />
     <!-- rung four: nothing drawn for this one, so the icon goes oversized and faint and becomes the art -->
