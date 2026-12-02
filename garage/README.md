@@ -81,6 +81,31 @@ open, to stop, to close, the light button, the lock button, and a hand through t
 it closes. That log is what the meanings are worked out from, and its first frame goes into
 `test_secplus2_native.cpp` as a test.
 
+### What one door was heard to say
+
+Recorded on 2 December 2026 with the board at a wall button, while the light button, the door
+button and a remote were each used in turn. Two things speak on the wire, each with its own number
+in `fixed`. The values are that door's; another opener may differ, and the names for the bits
+inside them are still to be worked out.
+
+| Who | `data` | When |
+|---|---|---|
+| Wall button | `00008192` | Its light button, once per press |
+| Wall button | `01018082`, then `00018092` | Its door button, once per press |
+| Opener | ends `81` | The door has reached shut |
+| Opener | ends `c5` | The door has started opening |
+| Opener | ends `b2` | The door has reached open |
+| Opener | ends `d4` | The door has started closing |
+| Opener | `000084e0`, twice | Just after the door starts moving, either way |
+
+The opener says the same whether the wall button or a remote moved the door, and says nothing
+when only the light is switched. So a board that only listens already knows shut, opening, open
+and closing without a switch on the door.
+
+**The rolling code is not read yet.** Twenty light presses in a row show its top four trits
+following a binary counter with its bits mirrored, exactly, but no ordering of the rest makes the
+whole number count. Until it does, nothing here can send a frame an opener would take.
+
 ## The second bench: a door with only a button
 
 The shop's two roller doors (Automatic Technology GDO-6V4) do not talk. Their opener has an input,
