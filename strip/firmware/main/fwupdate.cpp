@@ -17,7 +17,11 @@
 #include "nvs.h"
 #include "psa/crypto.h"
 
+#include "trial.h"
 #include "versions.h"
+
+static_assert(trial::NEW == ESP_OTA_IMG_NEW && trial::PENDING_VERIFY == ESP_OTA_IMG_PENDING_VERIFY &&
+              trial::UNDEFINED == ESP_OTA_IMG_UNDEFINED, "trial.h's states are ESP-IDF's");
 
 namespace fwupdate {
 
@@ -32,6 +36,7 @@ static const uint8_t GIVE_UP_AFTER = 2;     // the puck's number, and the hub's 
 static Say g_say = nullptr;
 static nvs_handle_t nv = 0;
 static bool g_trial = false;
+static bool g_first = false;                // the first start after strip/mover (trial.h)
 static int64_t g_trial_from = 0;
 static char g_owed[160] = "";               // said once the broker is up: a rollback, from the last boot
 static std::atomic<bool> g_busy{false};     // a download is running
@@ -73,6 +78,7 @@ void begin(Say s) {
         nv_put("bad", tried.c_str());
         nvs_set_u8(nv, "badn", n + 1);
         nv_drop("try");
+        nv_drop("boots");
         snprintf(g_owed, sizeof(g_owed), "{\"state\":\"rolledback\",\"fw\":\"%s\",\"why\":\"%u\"}",
                  tried.c_str(), (unsigned)(n + 1));
         ESP_LOGW(TAG, "%s did not prove itself; this is the image from before it", tried.c_str());
@@ -80,11 +86,39 @@ void begin(Say s) {
 
     esp_ota_img_states_t st;
     const esp_partition_t *running = esp_ota_get_running_partition();
-    if (running && esp_ota_get_state_partition(running, &st) == ESP_OK && st == ESP_OTA_IMG_PENDING_VERIFY) {
-        g_trial = true;
-        g_trial_from = now_ms();
-        ESP_LOGI(TAG, STRIP_FW " is on trial: %lld s to reach the hub", (long long)(TRIAL_MS / 1000));
+    if (!running || esp_ota_get_state_partition(running, &st) != ESP_OK) return;
+    bool after_mover = false;
+    if (st == ESP_OTA_IMG_UNDEFINED) {
+        esp_app_desc_t d = {};
+        const esp_partition_t *other = esp_ota_get_next_update_partition(nullptr);
+        after_mover = other && esp_ota_get_partition_description(other, &d) == ESP_OK &&
+                      !strncmp(d.project_name, "strip-mover", sizeof(d.project_name));
     }
+    const trial::Kind kind = trial::of(st, tried == STRIP_FW, after_mover);
+    if (kind == trial::Kind::none) return;
+    if (kind == trial::Kind::ours || kind == trial::Kind::first) {
+        uint8_t boots = 0;
+        nvs_get_u8(nv, "boots", &boots);
+        if (boots < 255) boots++;
+        nvs_set_u8(nv, "boots", boots);
+        nvs_commit(nv);
+        if (trial::give_up(boots)) {
+            ESP_LOGW(TAG, STRIP_FW " has started %u times without proving itself: going back", (unsigned)boots);
+            esp_ota_mark_app_invalid_rollback_and_reboot();   // returns only if there is nothing to go back to
+            return;
+        }
+        ESP_LOGI(TAG, "%s, so the trial is ours (start %u of %u)",
+                 kind == trial::Kind::first ? "the mover is behind this image" : "this bootloader takes nothing back",
+                 (unsigned)boots, (unsigned)trial::BOOTS);
+    }
+    if (kind == trial::Kind::first) {
+        g_first = true;
+        ESP_LOGI(TAG, "%lld s up, or the hub, and it stays", (long long)(trial::FIRST_SETTLES_MS / 1000));
+        return;
+    }
+    g_trial = true;
+    g_trial_from = now_ms();
+    ESP_LOGI(TAG, STRIP_FW " is on trial: %lld s to reach the hub", (long long)(TRIAL_MS / 1000));
 }
 
 static void fetch(void *) {
@@ -158,6 +192,7 @@ static void fetch(void *) {
         g_busy = false;
         vTaskDelete(nullptr);
     }
+    nv_drop("boots");
     nv_put("try", o.fw);
     ESP_LOGI(TAG, "%s written and checked; restarting into it", o.fw);
     vTaskDelay(pdMS_TO_TICKS(300));
@@ -214,6 +249,12 @@ void tick(bool whole, bool broker_up) {
         g_say("update", g_owed, 0);
         g_owed[0] = 0;
     }
+    if (g_first && (whole || now_ms() > trial::FIRST_SETTLES_MS)) {
+        esp_ota_mark_app_valid_cancel_rollback();
+        nv_drop("boots");
+        g_first = false;
+        ESP_LOGI(TAG, STRIP_FW " stayed up: the mover is not needed any more");
+    }
     if (!g_trial) return;
     if (whole) {
         esp_ota_mark_app_valid_cancel_rollback();
@@ -222,6 +263,7 @@ void tick(bool whole, bool broker_up) {
         const std::string floor = nv_str("floor");
         if (floor.empty() || version_cmp(STRIP_FW, floor.c_str()) > 0) nv_put("floor", STRIP_FW);
         nv_drop("try");
+        nv_drop("boots");
         if (nv_str("bad") == STRIP_FW) { nv_drop("bad"); nv_drop("badn"); }
         say("installed", STRIP_FW, "");
         return;
