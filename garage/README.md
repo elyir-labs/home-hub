@@ -111,6 +111,23 @@ too where nothing was missed. A few bits this file calls the fixed code change w
 (`fixed` above shows three values for each speaker), so the split between who and what is not
 settled.
 
+### Speaking: a wall button of its own, on a bench
+
+`firmware/main/speak.cpp` (`-DAPP=speak`) listens as the listener does and, from the keyboard, says
+what a wall button says: `d` the door button, `l` the light button, `n` "learn me"
+(`firmware/main/speak.h`). It speaks with **a number of its own**, made from its chip, and never the
+house's wall button's: running that button's counter ahead would make the opener turn the real one
+away. Its count is kept in flash before it is used, so none is ever said twice.
+
+The wire is pulled low through **one small N-channel MOSFET**: drain to red, source to white, gate
+to `TX_PIN` (5) through about 1 kΩ, with 100 kΩ from gate to white. A logic-level part rated well
+over the wire's 12.4 V, such as a 2N7000 or a BSS138. Resting, the pin is low and the transistor off.
+
+**Built, not run.** Whether an opener takes these messages from a number it has learned, and how
+it learns one, is what the bench is for, standing at the door with its own wall button in reach.
+A check that needs no door: with `-DRX_INVERT=1`, a jumper from pin 5 to pin 4 and nothing on the
+wire, every message said should be heard back as "ours".
+
 ### Watching a door for the house
 
 `watch.cpp` is the listener with one more job: what the opener says about its door goes to the hub
@@ -287,4 +304,5 @@ says why. Those words are the panel's next boards.
     c++ -std=c++17 -O1 -o /tmp/proof test_proof_native.cpp && /tmp/proof
     c++ -std=c++17 -O1 -o /tmp/heard test_heard_native.cpp && /tmp/heard
     c++ -std=c++17 -O1 -o /tmp/light test_light_native.cpp && /tmp/light
+    c++ -std=c++17 -O1 -o /tmp/speak test_speak_native.cpp && /tmp/speak
     c++ -std=c++17 -O1 -o /tmp/way_in test_way_in_native.cpp && /tmp/way_in
