@@ -50,3 +50,10 @@ h1 { font-weight: 400; font-size: 44px; letter-spacing: -.025em; margin: 10px 0 
 .band { margin-top: auto; padding: 14px 16px; border-radius: 16px; background: rgba(233,184,114,.1); border: 1px solid rgba(233,184,114,.45); font-size: 15px; }
 .band u { text-underline-offset: 3px; }
 .term { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: #b9b5ad; background: #15171b; border-radius: 12px; padding: 14px 16px; line-height: 1.5; }
+/* the light to find it by: warm and low, an emitter's warm (red and a little green, no blue) */
+.box.warm i { background: #ff7a10; box-shadow: 0 0 14px 4px rgba(255,122,16,.28); opacity: .7; }
+.wm { color: #a8581a; }
+.row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); font-size: 15.5px; margin-top: 10px; }
+.row small { display: block; font-size: 13px; color: #7f7d77; margin-top: 2px; }
+.sw { width: 46px; height: 28px; border-radius: 999px; background: #e9b872; position: relative; flex: none; }
+.sw::after { content: ""; position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #2a1c07; }
