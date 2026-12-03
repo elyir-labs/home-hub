@@ -120,6 +120,30 @@ static void the_detail_says_what_the_house_cannot() {
     CHECK(said::detail(body, sizeof(body), door, seen, word(NOT_MOVING)) < 200, "the longest detail is %zu", strlen(body));
 }
 
+static void a_second_door_is_its_own() {
+    printf("the second door on one board has words of its own and is a device of its own\n");
+    char leaf[24], topic[96], body[768];
+    said::leaf(leaf, sizeof(leaf), "door", 0);              CHECK(std::string(leaf) == "door", "%s", leaf);
+    said::leaf(leaf, sizeof(leaf), "door", 1, "set");       CHECK(std::string(leaf) == "door2/set", "%s", leaf);
+    said::leaf(leaf, sizeof(leaf), "door", 1, "said");      CHECK(std::string(leaf) == "door2/said", "%s", leaf);
+    said::leaf(leaf, sizeof(leaf), "setup", 1, "set");      CHECK(std::string(leaf) == "setup2/set", "%s", leaf);
+    said::leaf(leaf, sizeof(leaf), "setup", 0, "set");      CHECK(std::string(leaf) == "setup/set", "%s", leaf);
+    said::config_topic(topic, sizeof(topic), "a1b2c3d4e5f6", 1);
+    CHECK(std::string(topic) == "homeassistant/cover/garage_a1b2c3d4e5f6_2/config", "%s", topic);
+    const int n = said::announce(body, sizeof(body), "a1b2c3d4e5f6", "0.1.0", true, 1);
+    const std::string b = body;
+    CHECK(n > 0 && n < (int)sizeof(body) && balanced(b), "%s", body);
+    for (const char *has : {"\"unique_id\":\"garage_a1b2c3d4e5f6_2\"", "\"command_topic\":\"garage/a1b2c3d4e5f6/door2/set\"",
+                            "\"state_topic\":\"garage/a1b2c3d4e5f6/door2\"", "\"json_attributes_topic\":\"garage/a1b2c3d4e5f6/door2/said\"",
+                            "\"availability_topic\":\"garage/a1b2c3d4e5f6/status\"", "\"identifiers\":[\"garage_a1b2c3d4e5f6_2\"]"})
+        CHECK(b.find(has) != std::string::npos, "missing %s", has);
+    // And the first door is exactly what a one-door board has always said.
+    char one[768], first[768];
+    said::announce(one, sizeof(one), "a1b2c3d4e5f6", "0.1.0", true);
+    said::announce(first, sizeof(first), "a1b2c3d4e5f6", "0.1.0", true, 0);
+    CHECK(std::string(one) == first, "the first door changed");
+}
+
 static void two_words_while_setting_up() {
     printf("CLOSES and FORGET are the setup page's, exactly, and are never asks\n");
     said::Setup what;
@@ -136,6 +160,7 @@ int main() {
     three_words_are_asks();
     it_announces_a_garage_door();
     the_detail_says_what_the_house_cannot();
+    a_second_door_is_its_own();
     two_words_while_setting_up();
     printf(failures ? "\n%d FAILED\n" : "\nall passed\n", failures);
     return failures ? 1 : 0;

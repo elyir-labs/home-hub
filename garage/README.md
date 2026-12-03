@@ -265,6 +265,20 @@ Try these in order, and stop at the first surprise:
 | Restart the board, then `c` | It still closes: the permission was kept |
 | Restart the board with the door half way | `door lost`, and every ask is refused until the door is at an end |
 
+
+### Two doors on one board
+
+The shop's two roller openers are the same model and stand side by side, so one board works both
+(`garage-board.md`): build with `-DDOORS=2`. Each door is its own `contact.h` and its own `proof.h`,
+with its own contact and switches (the second's on pins 39, 12 and 11 unless told
+`-DCONTACT2_PIN=` and so on), and it is a device of its own to the house, `garage_<chip>_2`, on
+`door2`, `door2/set`, `door2/said` and `setup2/set`. They share the warning. On the keyboard the
+second door's keys are the first's in capitals. The board says `doors` = `2` so the hub knows.
+
+**Built, not run.** In the shop the door sensors are to be wireless (`garage-board.md`), which waits on
+the house's door sensor; until then the two pairs of switches are wired, and the A3144 Hall switches
+in stock will do on the bench.
+
 ## The third bench: the same door, in the house
 
 Built with a Wi-Fi and a hub, the door program is also a garage door on the panel. It reaches the
