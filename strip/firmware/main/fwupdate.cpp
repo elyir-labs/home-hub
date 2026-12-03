@@ -29,6 +29,13 @@ static const char *TAG = "update";
 static const int64_t TRIAL_MS = 180000;
 static const uint8_t GIVE_UP_AFTER = 2;     // the puck's number, and the hub's TRIES
 
+// Where the floor and the tries are kept. Another product built from this file keeps its own
+// (garage/firmware/main/CMakeLists.txt): a devkit that was a strip last month would otherwise hold
+// the next thing flashed on it to the strip's floor, and refuse every version below it.
+#ifndef UPDATE_NVS
+#define UPDATE_NVS "update"
+#endif
+
 static Say g_say = nullptr;
 static nvs_handle_t nv = 0;
 static bool g_trial = false;
@@ -62,7 +69,7 @@ static void say(const char *state, const char *fw, const char *why) {
 
 void begin(Say s) {
     g_say = s;
-    nvs_open("update", NVS_READWRITE, &nv);
+    nvs_open(UPDATE_NVS, NVS_READWRITE, &nv);
 
     // What happened the last time we restarted for an image. `try` names the version we went to; if we
     // are not it, the bootloader brought us back.

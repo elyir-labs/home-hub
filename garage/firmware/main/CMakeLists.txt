@@ -35,10 +35,15 @@ endif()
 # calls it STRIP_FW; here it is the garage board's. It names the NEXT release from the moment the
 # last one is cut, and a working-tree build is that plus "-d<minutes>" (tools/dev.sh garage), which
 # sorts after the last release and before this one.
+#
+# It starts at 0.5 and not 0.1 because of one board: the first one was a light strip's devkit before
+# it was this, it kept the strip's floor (0.4.x) where this firmware then read it, and it refused
+# 0.1.1 as older. A board keeps its own floor from here on (UPDATE_NVS), and that one had to be
+# handed something above the strip's to get there.
 if(NOT DEFINED GARAGE_FW OR "${GARAGE_FW}" STREQUAL "")
-    set(GARAGE_FW "0.1.1")
+    set(GARAGE_FW "0.5.0")
 endif()
-target_compile_definitions(${COMPONENT_LIB} PRIVATE STRIP_FW="${GARAGE_FW}" PROGRAM="${APP}")
+target_compile_definitions(${COMPONENT_LIB} PRIVATE STRIP_FW="${GARAGE_FW}" PROGRAM="${APP}" UPDATE_NVS="garage-fw")
 
 # The same, for the ones that are words: where a desk build's door finds the house (link.cpp).
 foreach(opt WIFI_NAME WIFI_PASSWORD HUB HUB_USER HUB_PASSWORD GARAGE_FW)
