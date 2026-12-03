@@ -14,6 +14,7 @@
  * the hub still picks between them. They stopped being the question on the way in.
  */
 import type { Device } from './api'
+import { knockWords } from './knock'
 import { reloadHome, store } from './store'
 import { unitsOf, type UnitRow } from './units'
 import { names } from './printers'
@@ -276,7 +277,7 @@ const foundLine = (found: { title: string }[], printers: { name: string }[] = []
 }
 
 export function waitingBand(
-  found: { title: string }[], strip: { state?: string; since?: number } | null,
+  found: { title: string }[], strip: { state?: string; since?: number; kind?: string } | null,
   now = Date.now(), printers: { name: string }[] = [],
 ): BandLine[] {
   const knocking = stripWaiting(strip?.state)
@@ -285,8 +286,7 @@ export function waitingBand(
      instant it appeared. An unknown age is a new one: shout, and let the next hub be exact. */
   const fresh = knocking && (strip?.since == null || now - strip.since * 1000 < SHOUTS_FOR)
   if (fresh) return [
-    { id: 'knock', opens: 'strip', title: 'A light strip is here',
-      sub: 'Tap to set it up. It is lit, so you can see which one.' },
+    { id: 'knock', opens: 'strip', title: knockWords(strip?.kind).row, sub: knockWords(strip?.kind).bandSub },
     ...(any ? [foundLine(found, printers)] : []),
   ]
   if (!knocking) return any ? [foundLine(found, printers)] : []

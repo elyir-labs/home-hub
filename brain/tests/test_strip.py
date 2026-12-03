@@ -760,6 +760,91 @@ class OurOwnDoor(unittest.TestCase):
         run(go())
 
 
+class AGarageDoorAtOurDoor(unittest.TestCase):
+    """A garage door board is let in through the same door, by the same press (hub/strip.py, GARAGE). What
+    is its own: the name it knocks with, where on the broker it is told it belongs, who it is waited
+    for among, and that none of a strip's questions are asked of it."""
+
+    def setUp(self):
+        from hub.garage import Garages
+        self.tmp = tempfile.TemporaryDirectory()
+        self.hub, self.radio = FakeHub(self.tmp.name), FakeRadio()
+        self.strips = Strips(self.hub, self.radio)
+        self.hub.strip = self.strips
+        self.hub.garage = self.garage = Garages(self.hub)
+        self.hub.settings.set(wifi={"ssid": "House", "pass": "secret"})
+
+    def tearDown(self): self.tmp.cleanup()
+
+    def online(self, id_="94a9902e4258"):
+        self.garage._on_mqtt({"topic": f"garage/{id_}/status", "payload": "online"})
+
+    async def pressed(self, name="PROV_GD_2e4258"):
+        self.radio.ours = [{"address": "AA:BB", "rssi": -40, "name": name}]
+        await self.strips.look()
+        await self.strips.adopt()
+        await turn()
+
+    def test_it_is_known_by_the_name_it_knocks_with(self):
+        self.radio.ours = [{"address": "AA:BB", "rssi": -40, "name": "PROV_GD_2e4258"}]
+        st = run(self.strips.look())
+        self.assertEqual((st["state"], st["kind"], st["name"]), ("knocking", "garage", "A garage door"))
+        self.strips.job = None; self.strips._dismissed.clear()
+        self.radio.ours = [{"address": "AA:CC", "rssi": -40, "name": "PROV_52e20"}]
+        st = run(self.strips.look())
+        self.assertEqual((st["state"], st.get("kind"), st["name"]), ("knocking", None, "A light strip"))
+
+    def test_it_is_told_the_garage_boards_place_and_a_strip_still_the_strips(self):
+        async def go():
+            await self.pressed()
+            self.assertEqual(self.radio.adopted[0][4]["base"], "garage")
+            self.assertEqual((self.radio.adopted[0][4]["muser"], self.radio.adopted[0][4]["mpass"]), ("hub", "pw"))
+        run(go())
+        self.assertEqual(self.strips._where_we_are()["base"], "strip")
+
+    def test_it_is_in_the_house_when_it_arrives_and_is_asked_nothing_of_a_strips(self):
+        async def go():
+            await self.pressed()
+            self.assertEqual(self.strips.status()["state"], "working")     # joined, not arrived
+            self.online()
+            await turn()
+            st = self.strips.status()
+            self.assertEqual((st["state"], self.strips.job["id"]), ("ready", "94a9902e4258"))
+            self.assertNotIn("order", self.hub.pushed)
+            self.assertEqual([p for p in self.hub.ha.published if "show/set" in (p[0] or "")], [])
+        run(go())
+
+    def test_a_board_already_in_the_house_is_not_the_one_being_let_in(self):
+        async def go():
+            self.online("aaaaaaaaaaaa")                                   # last month's
+            await self.pressed()
+            await turn()
+            self.assertEqual(self.strips.status()["state"], "working")
+            self.online("94a9902e4258")
+            await turn()
+            self.assertEqual(self.strips.job["id"], "94a9902e4258")
+        run(go())
+
+    def test_a_strip_coming_back_online_meanwhile_is_not_the_garage_door(self):
+        async def go():
+            await self.pressed()
+            self.strips._on_mqtt({"topic": "strip/52e20/status", "payload": "online"})
+            await turn()
+            self.assertEqual(self.strips.status()["state"], "working")
+            self.online()
+            await turn()
+            self.assertEqual(self.strips.job["id"], "94a9902e4258")
+        run(go())
+
+    def test_a_garage_board_arriving_does_not_finish_a_strips_setup(self):
+        async def go():
+            await self.pressed(name="PROV_52e20")
+            self.online()
+            await turn()
+            self.assertIsNone(self.strips.job["id"])
+        run(go())
+
+
 class WhichDoorTheStripIsTakenThrough(unittest.TestCase):
     """Matter's identity is in the advertisement and ours is in the scan response, which only
     arrives if the scanner asked and the answer got back. At range the advertisement lands and the

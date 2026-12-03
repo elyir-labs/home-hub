@@ -94,7 +94,7 @@ function tap() {
   justify-content: space-between;
   gap: 16px;
   padding: 14px 18px;
-  border-radius: 16px;
+  border-radius: var(--r-md);
   background: var(--surface-hi);
   border: 1px solid var(--edge);
   color: var(--ink);
