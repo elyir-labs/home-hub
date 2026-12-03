@@ -296,7 +296,7 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
         <!-- the hub is talking to it over Bluetooth. Nothing to do, so nothing to press. -->
         <template v-else-if="b.state === 'working'">
           <p class="sheet-lede">It’s being added now, over Bluetooth, and it joins your Wi‑Fi along the way. A moment. You can walk away; the wall screen will say when it’s done.</p>
-          <div class="stage"><StripArt show="lit" /></div>
+          <div class="stage" v-if="!garage"><StripArt show="lit" /></div>
           <ul class="bridge-steps">
             <li v-for="s in steps" :key="s.id" :class="{ done: s.done, live: s.live }">
               <span class="bridge-tick"><Icon v-if="s.done" name="check" :size="13" /><span v-else-if="s.live" class="pulse-dot"></span></span>
