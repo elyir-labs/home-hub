@@ -97,9 +97,12 @@ static inline int announce(char *out, size_t n, const char *chip, const char *fw
                     BASE, chip, command, BASE, chip, BASE, chip, BASE, chip, BASE, chip, fw);
 }
 
-// Beside the state for a board that only watches: its own word, and that it cannot move the door.
-static inline int watching(char *out, size_t n, contact::State door) {
-    return snprintf(out, n, "{\"door\":\"%s\",\"watches\":true}", contact::word(door));
+// Beside the state for a board that only watches: its own word, that it cannot move the door, which
+// box it is (so the house knows where to send the switch for its light) and whether the light it is
+// found by is on (light.h).
+static inline int watching(char *out, size_t n, contact::State door, const char *chip, bool find) {
+    return snprintf(out, n, "{\"door\":\"%s\",\"watches\":true,\"box\":\"%s\",\"find\":%s}", contact::word(door), chip,
+                    find ? "true" : "false");
 }
 
 // `answer` is the last ask's, or null before there has been one. `beam` is whether the door may be

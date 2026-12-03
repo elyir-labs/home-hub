@@ -9,7 +9,7 @@
    opened together. */
 import { describe, expect, it } from 'vitest'
 import type { Device, Room } from '../src/api'
-import { closeAllLine, howLong, isGarage, nextFor, notKnown, openDoors, raised, tileWords, watched, WATCHED } from '../src/garage'
+import { closeAllLine, hasFind, howLong, isGarage, nextFor, notKnown, openDoors, raised, tileWords, watched, WATCHED } from '../src/garage'
 import { asksTwice } from '../src/twice'
 import { paneKind, reading, whyLine } from '../src/pane'
 import { activity, iconFor, isDead, restingParts } from '../src/store'
@@ -124,5 +124,15 @@ describe('a door the house only watches', () => {
     expect(WATCHED.use).toBe('Opens and closes from its remote, or the button by the door')
     expect(WATCHED.why).toBe("The house can see this door and can't move it.")
     for (const w of Object.values(WATCHED)) expect(w).not.toMatch(/listen|wire|state|sensor|beam|contact/i)
+  })
+})
+
+describe('the light its box is found by', () => {
+  it('is offered only for a board that says it has one', () => {
+    expect(hasFind(door('a', 'closed', {}, { watches: true, find: true }))).toBe(true)
+    expect(hasFind(door('a', 'closed', {}, { watches: true, find: false }))).toBe(true)   // off is still a switch
+    expect(hasFind(door('a', 'closed', {}, { watches: true }))).toBe(false)
+    expect(hasFind({ ...blind(), attrs: { device_class: 'blind', find: true } })).toBe(false)
+    expect([WATCHED.find, WATCHED.findWhy]).toEqual(['Light on its box', 'So it can be found in the dark'])
   })
 })

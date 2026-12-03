@@ -18,6 +18,8 @@ void say(const char *leaf, const char *payload);
 bool asked(contact::Ask &what);
 // The same, for the two words the setup page sends (said.h).
 bool told(said::Setup &what);
+// This board's own name on the broker, twelve letters.
+const char *chip_id();
 // True while the board is at the hub's broker.
 bool at_hub();
 // True for a board that belongs to a house: today, one built with a Wi-Fi (link.cpp).

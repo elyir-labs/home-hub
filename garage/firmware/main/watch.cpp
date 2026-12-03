@@ -111,7 +111,7 @@ extern "C" void app_main(void) {
     secplus2::Framer framer;
     contact::State door = contact::STARTING;
     const char *told_state = "";
-    char told[64] = "";
+    char told[128] = "";
     uint8_t bytes[64];
     for (;;) {
         int n = uart_read_bytes(PORT, bytes, sizeof(bytes), pdMS_TO_TICKS(50));
@@ -143,7 +143,7 @@ extern "C" void app_main(void) {
         if (hub::arrived()) { told[0] = 0; told_state = ""; said_find = !lamp.find; }
         if (said::state(door) != told_state) hub::say("door", told_state = said::state(door));
         char now_told[sizeof(told)];
-        said::watching(now_told, sizeof(now_told), door);
+        said::watching(now_told, sizeof(now_told), door, hub::chip_id(), lamp.find);
         if (strcmp(now_told, told)) { strcpy(told, now_told); hub::say("door/said", told); }
     }
 }
