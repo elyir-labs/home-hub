@@ -57,6 +57,12 @@ GARAGE = "garage"
 
 def kind_of(s: dict | None) -> str | None:
     return GARAGE if str((s or {}).get("name") or "").startswith("PROV_GD_") else None
+
+
+# WHICH DOOR, offered as answers rather than typed (design/garage-door-setup/, the beat after the press).
+# The house names the thing after its door, so a sentence later can say "Left door is open". A name
+# another garage door already has is not offered twice.
+DOOR_NAMES = ("Left door", "Middle door", "Right door", "Garage door")
 # ONE STEP, BECAUSE ONE THING HAPPENS. It used to be two -- "putting it on your Wi-Fi", then
 # "introducing it to the hub" -- back when the hub carried the credentials itself and then waited for
 # the strip to appear on the broker. Commissioning does both at once and neither of them is ours, so
@@ -539,6 +545,10 @@ class Strips:
             out["count"] = j.get("count", ASSUMED); out["order"] = j.get("order", ASSUME)
             out["white"] = bool(j.get("white"))
         if j["state"] == "room": out["rooms"] = self._rooms()
+        if j["state"] == "door": out["rooms"] = self._rooms(); out["names"] = self._door_names()
+        if j.get("kind") == GARAGE and j["state"] in ("seen", "ready"):
+            out["seen"] = {"open": "open" in j.get("saw", ()), "shut": "closed" in j.get("saw", ())}
+            if j.get("door_name"): out["door"] = j["door_name"]
         # THE ROOM IS CHOSEN AND THE HOUSE HAS NOT CAUGHT UP. The last beat used to say "It is a
         # light in the house now -- ... in the room it lives in", which was not true whenever the
         # placing had not landed, and a household reading it went and did the whole setup again.
@@ -1088,7 +1098,7 @@ class Strips:
             # house makes it a device; which door it is and seeing it move are the door's questions,
             # asked where doors are (design/garage-door-setup/), and none of a strip's are asked.
             if j.get("kind") == GARAGE:
-                self._set("ready")
+                self._set("door")
                 return
             await self._show_red()
         except StripError as e:
@@ -1421,14 +1431,14 @@ class Strips:
             out.append(row)
         return out
 
-    async def _device_for(self, id_: str) -> str | None:
+    async def _device_for(self, id_: str, base: str = BASE) -> str | None:
         """The house's id for this strip's hardware, or None if it has not made one yet.
 
         Cached once found and never cached when not: discovery is a moment behind everything else,
         and remembering that a thing did not exist is how a panel comes to be permanently sure."""
         known = self._devices.get(id_)
         if known: return known
-        want = f"{BASE}_{id_}"
+        want = f"{base}_{id_}"
         try:
             rows = await self.hub.ha.send("config/device_registry/list") or []
         except Exception as e:
@@ -1596,6 +1606,45 @@ class Strips:
         else:
             await self._fill()
         return self.status()
+
+    # ---- a garage door: which door, and seeing it move (design/garage-door-setup/) ----
+    def _door_names(self) -> list[str]:
+        home = getattr(self.hub, "home", None)
+        taken = {d.name for d in (home.devices.values() if home else [])
+                 if d.capability == "cover" and d.attrs.get("device_class") == "garage"
+                 and d.attrs.get("box") != (self.job or {}).get("id")}
+        return [n for n in DOOR_NAMES if n not in taken]
+
+    async def door(self, name: str, room_id: str) -> dict:
+        """Which door it is for, and where that is. The house names the door, puts it in the room, and
+        then watches it once before calling it done."""
+        if not self.job or self.job.get("kind") != GARAGE or self.job["state"] != "door":
+            raise StripError("There is no garage door waiting to be told which door it is.")
+        name = " ".join(str(name or "").split())[:40]
+        if not name: raise StripError("Which door? It needs a name.")
+        if room_id not in {r["id"] for r in self._rooms()}: raise StripError("Where is that door? Pick a room.")
+        j = self.job
+        j["door_name"], j["room"], j["saw"] = name, room_id, []
+        dev = await self._device_for(j["id"], GARAGE)
+        if dev:
+            try: await self.hub.ha.send("config/device_registry/update", device_id=dev, name_by_user=name, area_id=room_id)
+            except Exception as e: log.warning("garage %s: the house would not name or move it (%s)", j["id"], e)
+        else:
+            # It announced itself when it arrived, so this is a house slower than anybody choosing a
+            # door. Said, and not hidden: the door is still in the house, under New devices.
+            log.warning("garage %s: the house has no device for it yet, so it was not named or moved", j["id"])
+        self._set("seen")
+        return self.status()
+
+    def heard_door(self, id_: str, state: str) -> None:
+        """What a garage door board said its door is doing, while its door is being watched for the
+        first time. Open and shut are what is waited for; moving on the way is not news."""
+        j = self.job
+        if not j or j.get("kind") != GARAGE or j.get("id") != id_ or j["state"] != "seen": return
+        if state not in ("open", "closed") or state in j["saw"]: return
+        j["saw"].append(state)
+        if "open" in j["saw"] and "closed" in j["saw"]: self._set("ready")
+        else: self._set("seen")
 
     # ---- where it is ----
     async def put(self, room_id: str) -> dict:
@@ -1894,7 +1943,7 @@ class Strips:
                         id_, room_id)
         self._owed.clear()
 
-    async def _put_in_room(self, id_: str, room_id: str, tries_for: float | None = None) -> bool:
+    async def _put_in_room(self, id_: str, room_id: str, tries_for: float | None = None, base: str = BASE) -> bool:
         """Move the light we announced into the room somebody chose.
 
         THIS USED TO BE `self.hub.strip_placed(...)`, A METHOD NO HUB HAS EVER HAD, inside a
@@ -1923,7 +1972,7 @@ class Strips:
                         log.warning("strip %s: the house would not move its second light (%s)", chip, e)
                         return False
             else:
-                dev = await self._device_for(chip)
+                dev = await self._device_for(chip, base)
                 if dev:
                     try:
                         await self.hub.ha.send("config/device_registry/update",

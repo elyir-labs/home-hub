@@ -5,8 +5,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { store, notify, refreshStrip } from './store'
-import { isGarageKnock, knockWords } from './knock'
-import { adoptStrip, stripCounted, dismissStrip, readStripOnce, stripAgain, stripDone, stripEnds, stripEvenings, stripReach, stripRoofline, stripRoom, stripSaw, stripSecond, stripWifi, type Evenings } from './api'
+import { DOOR, isGarageKnock, knockWords } from './knock'
+import { adoptStrip, stripCounted, dismissStrip, readStripOnce, stripAgain, stripDone, stripEnds, stripEvenings, stripReach, stripRoofline, stripRoom, stripDoor, stripSaw, stripSecond, stripWifi, type Evenings } from './api'
 import Icon from './Icon.vue'
 import StripArt from './StripArt.vue'
 import { stripWaiting } from './adding'
@@ -66,6 +66,9 @@ const TITLE: Record<string, string> = {
 const title = computed(() =>
   b.value?.needs === 'wifi' ? TITLE.wifi
   : garage.value && b.value?.state === 'knocking' ? words.value.title
+  : garage.value && b.value?.state === 'door' ? DOOR.title
+  : garage.value && b.value?.state === 'seen' ? DOOR.seenTitle
+  : garage.value && b.value?.state === 'ready' && b.value?.door ? DOOR.done(b.value.door)
   : b.value?.state === 'order' && b.value?.asking === 'lit' ? TITLE.lit
   : b.value?.state === 'order' && (other.value || b.value?.asking === 'which') ? 'Then what is it showing?'
   : b.value?.state === 'room' && b.value?.placing_run === 2 ? TITLE['room:2']
@@ -149,6 +152,15 @@ const again = () => run(stripAgain)
    the finger that touched it (AGENTS.md §4). */
 const chose = ref('')
 const room = (id: string) => { chose.value = id; run(() => stripRoom(id)) }
+/* WHICH DOOR, AND WHERE (design/garage-door-setup/). Two answers on one screen and one Next, so both
+   chosen chips stay lit until it is tapped. "Something else" opens a field for a name of their own. */
+const doorName = ref(''), doorRoom = ref(''), ownName = ref(false)
+const pickName = (n: string) => { ownName.value = false; doorName.value = n }
+const doorReady = computed(() => !!doorName.value.trim() && !!doorRoom.value)
+const door = () => { if (doorReady.value) run(() => stripDoor(doorName.value.trim(), doorRoom.value)) }
+/* Finish later is a real answer: the door is named and in its room, and simply learns where it is the
+   next time it moves. So the house's job ends here, the same as Done. */
+const later = () => { close(); run(stripDone) }
 /* The second room is a second question, so the first one's tap is not left lit on it. */
 watch(() => b.value?.placing_run, () => { chose.value = '' })
 /* Part of this light, or a light of its own; more of the Roofline, or its own; and its evenings. The
@@ -428,6 +440,46 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
           </div>
         </template>
 
+        <!-- A GARAGE DOOR, AFTER THE PRESS: which door and where, then the house sees it move once. -->
+        <template v-else-if="b.state === 'door'">
+          <p class="sheet-lede">{{ DOOR.lede }}</p>
+          <div class="press-rooms">
+            <button class="chip-btn" v-for="n in b.names ?? []" :key="n" :class="{ on: !ownName && doorName === n }"
+                    :aria-pressed="!ownName && doorName === n" @click="pickName(n)">{{ n }}</button>
+            <button class="chip-btn" :class="{ on: ownName }" :aria-pressed="ownName" @click="ownName = true; doorName = ''">{{ DOOR.other }}</button>
+          </div>
+          <label class="field" v-if="ownName"><span class="field-label">Its name</span><input class="input" v-model="doorName" maxlength="40" @keydown.enter="door" /></label>
+          <p class="sheet-lede door-where">{{ DOOR.where }}</p>
+          <div class="press-rooms">
+            <button class="chip-btn" v-for="r in b.rooms ?? []" :key="r.id" :class="{ on: doorRoom === r.id }"
+                    :aria-pressed="doorRoom === r.id" @click="doorRoom = r.id">{{ r.name }}</button>
+          </div>
+          <div class="flow-actions"><button class="button" :class="{ busy }" :disabled="!doorReady" @click="door">Next</button></div>
+        </template>
+
+        <template v-else-if="b.state === 'seen'">
+          <p class="sheet-lede">{{ DOOR.seenLede }}</p>
+          <ul class="bridge-steps">
+            <li :class="{ done: b.seen?.open, live: !b.seen?.open }">
+              <span class="bridge-tick"><Icon v-if="b.seen?.open" name="check" :size="13" /><span v-else class="pulse-dot"></span></span>
+              <span>{{ b.seen?.open ? DOOR.open : DOOR.waitOpen }}</span>
+            </li>
+            <li :class="{ done: b.seen?.shut, live: b.seen?.open && !b.seen?.shut }">
+              <span class="bridge-tick"><Icon v-if="b.seen?.shut" name="check" :size="13" /><span v-else-if="b.seen?.open" class="pulse-dot"></span></span>
+              <span>{{ b.seen?.shut ? DOOR.shut : DOOR.waitShut }}</span>
+            </li>
+          </ul>
+          <div class="flow-actions"><button class="button ghost" @click="later">{{ DOOR.later }}</button></div>
+        </template>
+
+        <template v-else-if="b.state === 'ready' && garage && b.door">
+          <p class="flow-done">
+            <span class="done-icon"><Icon name="check" :size="20" /></span>
+            <span>{{ DOOR.doneLede }}</span>
+          </p>
+          <div class="flow-actions"><button class="button" @click="close">Done</button></div>
+        </template>
+
         <template v-else-if="b.state === 'ready'">
           <p class="flow-done">
             <span class="done-icon"><Icon name="check" :size="20" /></span>
@@ -449,6 +501,10 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
 </template>
 
 <style scoped>
+/* the second question on the which-door screen, set apart from the first one's answers */
+.door-where {
+  margin-top: 18px;
+}
 /* Scoped rather than added to panel.css: every name in here is about a strip and nothing else draws
    one, and panel.css is a flat global sheet where a repeated class silently restyles the other
    component (AGENTS.md §4). NetworkSheet.vue does the same for the same reason. */
