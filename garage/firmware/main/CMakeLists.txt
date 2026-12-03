@@ -13,12 +13,15 @@ set(srcs "${APP}.cpp")
 # strip's own code (strip/firmware/main/fwupdate.h), so there is one of these to keep right.
 if(APP STREQUAL "door" OR APP STREQUAL "watch")
     list(APPEND srcs "link.cpp" "../../../strip/firmware/main/fwupdate.cpp")
+    # And a board not built with a Wi-Fi is told one over Bluetooth, after a press (way_in.h).
+    list(APPEND srcs "way_in.cpp")
 endif()
 
 idf_component_register(SRCS ${srcs} INCLUDE_DIRS ""
                        PRIV_REQUIRES esp_driver_uart esp_driver_gpio esp_timer esp_wifi esp_netif esp_event nvs_flash
                                      espressif__mqtt esp_http_client app_update mbedtls
-                                     espressif__led_strip esp_driver_rmt)
+                                     espressif__led_strip esp_driver_rmt
+                                     bt protocomm espressif__network_provisioning)
 
 # Forwarded so `idf.py -DRX_PIN=5 build` means what it says (strip/firmware/main/CMakeLists.txt has
 # the story of the build that ignored one).

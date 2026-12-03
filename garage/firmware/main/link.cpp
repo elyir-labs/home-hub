@@ -1,12 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //
-// The board's way to the hub, for a breadboard: Wi-Fi and the broker, both given when it is built.
+// The board's way to the hub: the house's Wi-Fi, then the hub's broker. It learns both one of two
+// ways, decided when it is built.
 //
-// A board we ship is let into a house by a press on it and told the Wi-Fi and the hub then, as the
-// light strip is (strip/firmware/main/prov.cpp). That is a screen before it is firmware, and it is
-// not drawn. Until it is, a desk build is handed all four on the command line and keeps them in the
-// program, so THIS IS NOT HOW A BOARD IN A BOX WORKS and a build made this way is not given away:
+// A BOARD IN A BOX is let into a house by a press on it and told the Wi-Fi and the hub then, as the
+// light strip is (way_in.h). It keeps them: the Wi-Fi where the Wi-Fi keeps its own, and the hub in
+// `garage` beside whether it is in a house at all. After that it joins by itself at every start,
+// with no Bluetooth, until the button is held to make it forget (watch.cpp).
+//
+// A DESK BUILD is handed all of it on the command line and keeps it in the program, so a build
+// made this way is not given away. It asks nobody and has nothing to forget:
 //
 //     idf.py -B build-door -DAPP=door -DWIFI_NAME=... -DWIFI_PASSWORD=...
 //            -DHUB=hub -DHUB_USER=... -DHUB_PASSWORD=... build      (one line)
@@ -21,25 +25,8 @@
 
 #include "said.h"
 
-#ifndef WIFI_NAME
-
-namespace hub {
-void start() {}
-bool arrived() { return false; }
-void say(const char *, const char *) {}
-bool asked(contact::Ask &) { return false; }
-bool told(said::Setup &) { return false; }
-void tick(bool) {}
-const char *chip_id() { return ""; }
-bool at_hub() { return false; }
-bool let_in() { return false; }
-bool find(bool &) { return false; }
-void shown(bool) {}
-}  // namespace hub
-
-#else
-
 #include <atomic>
+#include <initializer_list>
 #include <string>
 
 #include "esp_event.h"
@@ -50,16 +37,23 @@ void shown(bool) {}
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #include "mqtt_client.h"
+#include "esp_system.h"
+#include "nvs.h"
 #include "nvs_flash.h"
+
+#ifndef WIFI_NAME
+#include "way_in.h"
+#endif
 
 #include "../../../strip/firmware/main/fwupdate.h"
 #include "../../../strip/firmware/main/hub_uri.h"
 
-#ifndef WIFI_PASSWORD
-#define WIFI_PASSWORD ""
-#endif
 #ifndef MOVES
 #define MOVES 1
+#endif
+#ifdef WIFI_NAME
+#ifndef WIFI_PASSWORD
+#define WIFI_PASSWORD ""
 #endif
 #ifndef HUB
 #define HUB "hub"
@@ -69,6 +63,7 @@ void shown(bool) {}
 #endif
 #ifndef HUB_PASSWORD
 #define HUB_PASSWORD ""
+#endif
 #endif
 #ifndef GARAGE_FW
 #define GARAGE_FW "0.0.0-desk"
@@ -81,6 +76,42 @@ static char chip[13];
 static char will_topic[64], set_topic[64], setup_topic[64], offer_topic[64], find_topic[64];
 static std::atomic<int> found{-1};   // the house's word for the light to find it by, until the loop takes it
 static std::string uri;
+static bool started = false;
+
+#ifdef WIFI_NAME
+static const std::string host = HUB, user = HUB_USER, password = HUB_PASSWORD;
+#else
+// Where the hub is, as it said (way_in_rules.h), and whether this board is in a house: `ours`.
+static const char *KEPT = "garage";
+static std::string host, user, password;
+static std::atomic<bool> ours{false}, have_ip{false}, keep_ours{false};
+static QueueHandle_t details = nullptr;
+
+static std::string kept(nvs_handle_t h, const char *key) {
+    char value[128] = "";
+    size_t n = sizeof(value);
+    return nvs_get_str(h, key, value, &n) == ESP_OK ? value : "";
+}
+
+static void read_kept() {
+    nvs_handle_t h;
+    if (nvs_open(KEPT, NVS_READONLY, &h) != ESP_OK) return;
+    uint8_t yes = 0;
+    nvs_get_u8(h, "ours", &yes);
+    ours = yes != 0;
+    host = kept(h, "mhost");
+    user = kept(h, "muser");
+    password = kept(h, "mpass");
+    // THE HUB SAYS WHERE A DEVICE SPEAKS, AND THIS BOARD DOES NOT YET LISTEN. `base` is the start
+    // of a light strip's topics. A garage door board's are under `garage` whatever it is told
+    // (said.h), and the hub will send `garage` once it knows this kind of device. What it sent is
+    // kept so that day needs no new setup; anything but `garage` is ignored, and said so here.
+    const std::string base = kept(h, "base");
+    if (!base.empty() && base != said::BASE)
+        ESP_LOGW(TAG, "the hub said to speak under '%s'. This board speaks under '%s'", base.c_str(), said::BASE);
+    nvs_close(h);
+}
+#endif
 static esp_mqtt_client_handle_t mqtt = nullptr;
 static std::atomic<bool> up{false}, fresh{false};
 static QueueHandle_t asks = nullptr, tolds = nullptr;
@@ -122,7 +153,7 @@ static void on_broker(void *, esp_event_base_t, int32_t id, void *data) {
         case MQTT_EVENT_DATA: {
             // The one thing that is meant to be found waiting: an offer of a newer image.
             if ((size_t)e->topic_len == strlen(offer_topic) && !memcmp(e->topic, offer_topic, e->topic_len)) {
-                fwupdate::offer(std::string(e->data, (size_t)e->data_len), broker_host(HUB));
+                fwupdate::offer(std::string(e->data, (size_t)e->data_len), broker_host(host));
                 break;
             }
             // A setting, so it is meant to be found waiting too: ON or OFF, and nothing else is one.
@@ -150,12 +181,12 @@ static void on_broker(void *, esp_event_base_t, int32_t id, void *data) {
 
 static void find_hub() {
     if (mqtt) return;
-    uri = broker_uri(HUB);
+    uri = broker_uri(host);
     ESP_LOGI(TAG, "looking for the hub at %s", uri.c_str());
     esp_mqtt_client_config_t config = {};
     config.broker.address.uri = uri.c_str();
-    config.credentials.username = HUB_USER;
-    config.credentials.authentication.password = HUB_PASSWORD;
+    config.credentials.username = user.c_str();
+    config.credentials.authentication.password = password.c_str();
     config.session.last_will.topic = will_topic;
     config.session.last_will.msg = "offline";
     config.session.last_will.qos = 1;
@@ -166,12 +197,51 @@ static void find_hub() {
     esp_mqtt_client_start(mqtt);
 }
 
+#ifdef WIFI_NAME
 static void on_wifi(void *, esp_event_base_t base, int32_t id, void *) {
     if (base == WIFI_EVENT && (id == WIFI_EVENT_STA_START || id == WIFI_EVENT_STA_DISCONNECTED)) esp_wifi_connect();
     if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) find_hub();
 }
+#else
+// Until the board is in a house the Wi-Fi is the way in's to work, and joining is its doing. The
+// hub is looked for from tick(), because where it is and an address arrive in either order.
+static void on_wifi(void *, esp_event_base_t base, int32_t id, void *) {
+    if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) have_ip = false;
+    if (base == WIFI_EVENT && (id == WIFI_EVENT_STA_START || id == WIFI_EVENT_STA_DISCONNECTED) && ours) esp_wifi_connect();
+    if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) have_ip = true;
+}
 
-void start() {
+// Both are called from the way in's own tasks, so they only leave word for tick().
+static void got_hub(const way_in::Details &d) { xQueueOverwrite(details, &d); }
+static void got_wifi() { ours = true; keep_ours = true; }
+
+static void keep(nvs_handle_t h, const char *key, const char *value, std::string *into) {
+    nvs_set_str(h, key, value);
+    if (into) *into = value;
+}
+
+static void take_what_arrived() {
+    static way_in::Details d;
+    const bool said = xQueueReceive(details, &d, 0) == pdTRUE;
+    const bool joined = keep_ours.exchange(false);
+    if (!said && !joined) return;
+    nvs_handle_t h;
+    if (nvs_open(KEPT, NVS_READWRITE, &h) != ESP_OK) return;
+    if (joined) nvs_set_u8(h, "ours", 1);
+    // Not once the board is on its way to a hub: the one it is talking to is the one it was told.
+    if (said && !mqtt) {
+        if (d.got & way_in::Details::MHOST) keep(h, "mhost", d.mhost, &host);
+        if (d.got & way_in::Details::MUSER) keep(h, "muser", d.muser, &user);
+        if (d.got & way_in::Details::MPASS) keep(h, "mpass", d.mpass, &password);
+        if (d.got & way_in::Details::BASE) keep(h, "base", d.base, nullptr);   // read_kept() has why
+    }
+    nvs_commit(h);
+    nvs_close(h);
+}
+#endif
+
+void start(bool button) {
+    (void)button;
     uint8_t mac[6];
     esp_efuse_mac_get_default(mac);
     snprintf(chip, sizeof(chip), "%02x%02x%02x%02x%02x%02x", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
@@ -189,6 +259,14 @@ void start() {
         err = nvs_flash_init();
     }
     ESP_ERROR_CHECK(err);
+#ifndef WIFI_NAME
+    read_kept();
+    // A board nobody can press cannot be let in, and one that is in no house has nowhere to go:
+    // it is worked from the keyboard alone, as it was before there was a way in.
+    if (!ours && !button) return;
+    details = xQueueCreate(1, sizeof(way_in::Details));
+#endif
+    started = true;
     fwupdate::begin(update_say);   // before anything can restart us: it notices an image that came back
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
@@ -197,6 +275,7 @@ void start() {
     ESP_ERROR_CHECK(esp_wifi_init(&init));
     ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, on_wifi, nullptr));
     ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, on_wifi, nullptr));
+#ifdef WIFI_NAME
     wifi_config_t wifi = {};
     snprintf((char *)wifi.sta.ssid, sizeof(wifi.sta.ssid), "%s", WIFI_NAME);
     snprintf((char *)wifi.sta.password, sizeof(wifi.sta.password), "%s", WIFI_PASSWORD);
@@ -204,6 +283,16 @@ void start() {
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi));
     ESP_ERROR_CHECK(esp_wifi_start());
     ESP_LOGI(TAG, "this board is garage_%s; joining the Wi-Fi it was built with", chip);
+#else
+    if (ours) {
+        ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+        ESP_ERROR_CHECK(esp_wifi_start());
+        ESP_LOGI(TAG, "this board is garage_%s; joining the Wi-Fi of the house it is in", chip);
+    } else {
+        way_in::start({got_hub, got_wifi});
+        ESP_LOGI(TAG, "this board is garage_%s and in no house; asking to be let in", chip);
+    }
+#endif
 }
 
 bool arrived() { return fresh.exchange(false); }
@@ -220,7 +309,29 @@ bool told(said::Setup &what) { return tolds && xQueueReceive(tolds, &what, 0) ==
 
 const char *chip_id() { return chip; }
 bool at_hub() { return up; }
+#ifdef WIFI_NAME
 bool let_in() { return true; }
+bool forgets() { return false; }
+bool pressed() { return false; }
+void forget() {}
+#else
+bool let_in() { return ours; }
+bool forgets() { return started; }
+bool pressed() { return way_in::press(); }
+
+void forget() {
+    if (!started) return;
+    ESP_LOGW(TAG, "forgetting the house: its Wi-Fi and its hub. The board starts again as new");
+    esp_wifi_restore();
+    nvs_handle_t h;
+    if (nvs_open(KEPT, NVS_READWRITE, &h) == ESP_OK) {
+        for (const char *key : {"ours", "mhost", "muser", "mpass", "base"}) nvs_erase_key(h, key);
+        nvs_commit(h);
+        nvs_close(h);
+    }
+    esp_restart();
+}
+#endif
 bool find(bool &on) {
     const int f = found.exchange(-1);
     if (f < 0) return false;
@@ -230,8 +341,13 @@ bool find(bool &on) {
 void shown(bool on) { say("find", on ? "ON" : "OFF"); }
 
 // A new image has proved itself when the board is doing its job and has reached the hub with it.
-void tick(bool whole) { fwupdate::tick(whole && up, up); }
+void tick(bool whole) {
+    if (!started) return;
+#ifndef WIFI_NAME
+    take_what_arrived();
+    if (!mqtt && ours && have_ip && !host.empty()) find_hub();
+#endif
+    fwupdate::tick(whole && up, up);
+}
 
 }  // namespace hub
-
-#endif
