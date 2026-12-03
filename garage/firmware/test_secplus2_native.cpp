@@ -77,7 +77,7 @@ static void reading_undoes_writing() {
         return x;
     };
     for (int n = 0; n < 20000; n++) {
-        Message m = {(uint32_t)(next() % (secplus2::ROLLING_MAX + 1)), next() & secplus2::FIXED_MAX, (uint32_t)next()};
+        Message m = {(uint32_t)next() & secplus2::ROLLING_MAX, next() & secplus2::FIXED_MAX, (uint32_t)next()};
         if (n == 0) m = {secplus2::ROLLING_MAX, secplus2::FIXED_MAX, 0xffffffffu};
         if (n == 1) m = {1, 0, 0};
         uint8_t frame[secplus2::FRAME];
@@ -131,8 +131,7 @@ static void a_damaged_frame_says_how() {
     CHECK(caught >= 8, "only %d of 54 flipped bits were caught; the repeat alone is 8", caught);
     printf("  (of 54 flipped bits: %d refused, %d read as another message)\n", caught, changed);
 
-    // Every spelling of 18 trits is read, all twos included: a door was heard past what a 28 bit
-    // counter read the patent's way could reach.
+    // Eighteen trits can spell more than 28 bits can hold, and no counter makes that. All twos is the largest.
     secplus2::detail::Half h;
     h.id = 0xaa;
     h.stream[secplus2::detail::ROLL] = (0x2aau << 8) | h.id;
@@ -140,7 +139,26 @@ static void a_damaged_frame_says_how() {
     memcpy(frame, secplus2::HEADER, 3);
     secplus2::detail::pack(h, frame + 3);
     secplus2::detail::pack(h, frame + 3 + secplus2::HALF);
-    CHECK(secplus2::decode(frame, back) == secplus2::OK && back.rolling == secplus2::ROLLING_MAX, "all twos was not read");
+    CHECK(secplus2::decode(frame, back) == secplus2::BAD_ROLLING, "a rolling code past 28 bits was read");
+}
+
+static void the_counter_counts() {
+    printf("the counter's lowest bit is the frame's top trit, so it turns over at every message\n");
+    // The pattern the door was read from: one trit, almost never 2, alternating press by press.
+    uint8_t frame[secplus2::FRAME];
+    int top_last = -1, flips = 0;
+    for (uint32_t c = 5773; c < 5793; c++) {
+        secplus2::encode({c, 0x1234567890ull, 0x00008192u}, frame);
+        secplus2::detail::Half second;
+        secplus2::detail::unpack(frame + 3 + secplus2::HALF, second);
+        const int top = (second.stream[secplus2::detail::ROLL] >> 8) & 3;   // H4, the last trit carried
+        CHECK((top == 0) == (c % 2 == 0), "counter %u has top trit %d", c, top);
+        if (top_last >= 0 && (top_last == 0) != (top == 0)) flips++;
+        top_last = top;
+        Message back = {};
+        CHECK(secplus2::decode(frame, back) == secplus2::OK && back.rolling == c, "counter %u read back as %u", c, back.rolling);
+    }
+    CHECK(flips == 19, "the top trit turned over %d times in 20 messages", flips);
 }
 
 static void frames_are_found_in_a_stream() {
@@ -173,6 +191,7 @@ int main() {
     a_frame_worked_by_hand();
     reading_undoes_writing();
     a_damaged_frame_says_how();
+    the_counter_counts();
     frames_are_found_in_a_stream();
     printf(failures ? "\n%d FAILED\n" : "\nall passed\n", failures);
     return failures ? 1 : 0;
