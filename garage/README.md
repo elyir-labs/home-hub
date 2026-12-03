@@ -276,8 +276,23 @@ with its own contact and switches (the second's on pins 39, 12 and 11 unless tol
 second door's keys are the first's in capitals. The board says `doors` = `2` so the hub knows.
 
 **Built, not run.** In the shop the door sensors are to be wireless (`garage-board.md`), which waits on
-the house's door sensor; until then the two pairs of switches are wired, and the A3144 Hall switches
-in stock will do on the bench.
+the house's door sensor; until then the two pairs of switches are wired.
+
+**The A3144 Hall switches in stock stand in for them on the bench**, with nothing to change in the
+firmware: each is a switch that pulls its pin low while a magnet is at it, which is exactly what a
+door switch is to `door.cpp`.
+
+| A3144 pin (flat face toward you, legs down) | Goes to |
+|---|---|
+| 1, left | 5 V. It needs 4.5 V or more, so not the 3.3 V pin |
+| 2, middle | Ground |
+| 3, right | The door's closed or open pin. The board's own pull-up holds it at 3.3 V, so 5 V never reaches the pin |
+
+Four of them for two doors: door 1's closed and open on pins 10 and 9, door 2's on 12 and 11. Only one
+pole of a magnet makes an A3144 switch, so if a magnet does nothing, turn it over. A magnet on the end
+of a stick, slid from the closed switch to the open one, is a door moving, and pulling it back half
+way is a door that stopped. The contact outputs (pins 47 and 39) can drive an LED through a resistor
+to stand in for the opener until a real one is on the end.
 
 ## The third bench: the same door, in the house
 
