@@ -554,7 +554,10 @@ Do not reopen these, and do not propose around them.
   press and which door, each is ticked as the household works the door with its own remote, on a phone at the door;
   then one button, tapped by the person standing clear, opens it from the house. The house never moves a door on its
   own during setup. Finish later leaves a door that opens and stops and says it is not closed from here yet, and a
-  door with no safety sensors stays that way for good. Not built yet.
+  door with no safety sensors stays that way for good. A board that only watches its door ends at seen open and shut.
+  The beats are `brain/hub/strip.py` (`door`, `heard_detail`, `no_beam`, `open_here`) and `app/src/knock.ts`'s
+  words, pinned by `brain/tests/test_strip.py` and `app/tests/adding.test.ts`. What a door the house cannot close
+  then says on its tile (`design/garage-door-says/`) is not built yet.
 - **Whether the switches are reaching the hub is a picture, and a check fills it in** (30 November 2026,
   `design/switch-reach/`, B with A's check as its button). The hub › Light switches says how many are getting through;
   Look opens the bridge in the middle and each switch as far out as the number of switches that pass its messages on,

@@ -546,8 +546,14 @@ class Strips:
             out["white"] = bool(j.get("white"))
         if j["state"] == "room": out["rooms"] = self._rooms()
         if j["state"] == "door": out["rooms"] = self._rooms(); out["names"] = self._door_names()
-        if j.get("kind") == GARAGE and j["state"] in ("seen", "ready"):
-            out["seen"] = {"open": "open" in j.get("saw", ()), "shut": "closed" in j.get("saw", ())}
+        if j.get("kind") == GARAGE and j["state"] in ("seen", "stop", "try", "ready"):
+            if self._moves(j):
+                out["moves"] = True
+                out["seen"] = {k: bool((j.get("board_saw") or {}).get(k)) for k in ("shut", "open", "again", "stopped")}
+                if j.get("nobeam"): out["nobeam"] = True
+                if j.get("opened"): out["opened"] = True
+            else:
+                out["seen"] = {"open": "open" in j.get("saw", ()), "shut": "closed" in j.get("saw", ())}
             if j.get("door_name"): out["door"] = j["door_name"]
         # THE ROOM IS CHOSEN AND THE HOUSE HAS NOT CAUGHT UP. The last beat used to say "It is a
         # light in the house now -- ... in the room it lives in", which was not true whenever the
@@ -1636,11 +1642,67 @@ class Strips:
         self._set("seen")
         return self.status()
 
+    def _moves(self, j: dict | None) -> bool:
+        """A board that can move its door (the roller doors' kind), as it says it is on the broker."""
+        boards = getattr(getattr(self.hub, "garage", None), "boards", None) or {}
+        return (boards.get((j or {}).get("id")) or {}).get("board") == "door"
+
+    # A DOOR THE HOUSE CAN MOVE IS SEEN FURTHER (design/garage-door-setup/, B ending on one tap). The
+    # board keeps the ticks itself (garage/firmware/main/proof.h), because whether it may ever close
+    # the door is its decision and not the hub's: shut, open, there and back, then turned back by its
+    # safety sensors. The hub follows what the board says, tells it the door closes once it has seen
+    # all four, and asks for one open from the house, tapped by the person standing there.
+    def heard_detail(self, id_: str, payload: str) -> None:
+        j = self.job
+        if not j or j.get("kind") != GARAGE or j.get("id") != id_ or j["state"] not in ("seen", "stop"): return
+        try: saw = json.loads(payload).get("seen") or {}
+        except (ValueError, AttributeError): return
+        if saw == j.get("board_saw"): return
+        j["board_saw"] = saw
+        # In order, and as far as what was seen allows: one message can carry two ticks.
+        if j["state"] == "seen" and saw.get("shut") and saw.get("open") and saw.get("again"):
+            j["state"] = "stop"
+        if j["state"] == "stop" and saw.get("stopped"):
+            asyncio.ensure_future(self._tell_garage(id_, "setup/set", "CLOSES"))
+            j["state"] = "try"
+        self._set(j["state"])
+
+    async def _tell_garage(self, id_: str, leaf: str, payload: str) -> None:
+        """An ask, never retained: a board drops a retained one (garage/firmware/main/link.cpp)."""
+        try: await self.hub.ha.call("mqtt", "publish", None, topic=f"{GARAGE}/{id_}/{leaf}", payload=payload, retain=False)
+        except Exception as e: log.warning("garage %s: could not tell it %s (%s)", id_, payload, e)
+
+    async def no_beam(self) -> dict:
+        """There is nothing across the doorway to stop it. The door is still added: it opens and stops
+        from the house, and is never closed from it (design/garage-door-says/, A, says why on its pane)."""
+        j = self.job
+        if not j or j.get("kind") != GARAGE or j["state"] != "stop":
+            raise StripError("Nothing is waiting to see the door turn back.")
+        j["nobeam"] = True
+        self._set("try")
+        return self.status()
+
+    async def open_here(self) -> dict:
+        """The one thing watching cannot prove: that the house's own press reaches the opener. Tapped by
+        the person standing there, and never sent by the house on its own."""
+        j = self.job
+        if not j or j.get("kind") != GARAGE or j["state"] != "try":
+            raise StripError("Nothing is waiting to be opened from here.")
+        j["asked_open"] = True
+        await self._tell_garage(j["id"], "door/set", "OPEN")
+        self._set("try")
+        return self.status()
+
     def heard_door(self, id_: str, state: str) -> None:
         """What a garage door board said its door is doing, while its door is being watched for the
         first time. Open and shut are what is waited for; moving on the way is not news."""
         j = self.job
-        if not j or j.get("kind") != GARAGE or j.get("id") != id_ or j["state"] != "seen": return
+        if j and j.get("kind") == GARAGE and j.get("id") == id_ and j["state"] == "try" and j.get("asked_open"):
+            if state in ("opening", "open"):
+                j["opened"] = True
+                self._set("ready")
+            return
+        if not j or j.get("kind") != GARAGE or j.get("id") != id_ or j["state"] != "seen" or self._moves(j): return
         if state not in ("open", "closed") or state in j["saw"]: return
         j["saw"].append(state)
         if "open" in j["saw"] and "closed" in j["saw"]: self._set("ready")

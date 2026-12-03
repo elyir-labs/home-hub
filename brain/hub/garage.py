@@ -36,6 +36,11 @@ class Garages:
         topic = (ev or {}).get("topic") or ""
         payload = (ev or {}).get("payload")
         parts = topic.split("/")
+        if len(parts) == 4 and parts[0] == BASE and parts[2:] == ["door", "said"]:
+            # What a board that moves its door has seen it do (garage/firmware/main/said.h, detail).
+            # Read here only while that door is being set up (hub/strip.py, heard_detail).
+            if door := getattr(self.hub, "strip", None): door.heard_detail(parts[1], str(payload or ""))
+            return
         if len(parts) != 3 or parts[0] != BASE: return
         id_, leaf = parts[1], parts[2]
         if leaf == "door":

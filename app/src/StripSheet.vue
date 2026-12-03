@@ -5,8 +5,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { store, notify, refreshStrip } from './store'
-import { DOOR, isGarageKnock, knockWords } from './knock'
-import { adoptStrip, stripCounted, dismissStrip, readStripOnce, stripAgain, stripDone, stripEnds, stripEvenings, stripReach, stripRoofline, stripRoom, stripDoor, stripSaw, stripSecond, stripWifi, type Evenings } from './api'
+import { DOOR, MOVES, isGarageKnock, knockWords } from './knock'
+import { adoptStrip, stripCounted, dismissStrip, readStripOnce, stripAgain, stripDone, stripEnds, stripEvenings, stripReach, stripRoofline, stripRoom, stripDoor, stripNoBeam, stripOpen, stripSaw, stripSecond, stripWifi, type Evenings } from './api'
 import Icon from './Icon.vue'
 import StripArt from './StripArt.vue'
 import { stripWaiting } from './adding'
@@ -67,8 +67,10 @@ const title = computed(() =>
   b.value?.needs === 'wifi' ? TITLE.wifi
   : garage.value && b.value?.state === 'knocking' ? words.value.title
   : garage.value && b.value?.state === 'door' ? DOOR.title
-  : garage.value && b.value?.state === 'seen' ? DOOR.seenTitle
-  : garage.value && b.value?.state === 'ready' && b.value?.door ? DOOR.done(b.value.door)
+  : garage.value && b.value?.state === 'seen' ? (b.value?.moves ? MOVES.seenTitle : DOOR.seenTitle)
+  : garage.value && b.value?.state === 'stop' ? MOVES.stopTitle
+  : garage.value && b.value?.state === 'try' ? MOVES.tryTitle
+  : garage.value && b.value?.state === 'ready' && b.value?.door ? (b.value?.moves && !b.value?.nobeam ? MOVES.done(b.value.door) : DOOR.done(b.value.door))
   : b.value?.state === 'order' && b.value?.asking === 'lit' ? TITLE.lit
   : b.value?.state === 'order' && (other.value || b.value?.asking === 'which') ? 'Then what is it showing?'
   : b.value?.state === 'room' && b.value?.placing_run === 2 ? TITLE['room:2']
@@ -161,6 +163,19 @@ const door = () => { if (doorReady.value) run(() => stripDoor(doorName.value.tri
 /* Finish later is a real answer: the door is named and in its room, and simply learns where it is the
    next time it moves. So the house's job ends here, the same as Done. */
 const later = () => { close(); run(stripDone) }
+const noBeam = () => run(stripNoBeam)
+/* The one open from the house. Tapped once; the button says it was heard until the board says the door moved. */
+const asked = ref(false)
+const openHere = () => { asked.value = true; run(stripOpen) }
+/* The ticks for a door the house can move, in the order they come. */
+const movesTicks = computed(() => {
+  const s = b.value?.seen ?? { open: false, shut: false }
+  return [
+    { id: 'shut', done: !!s.shut, text: s.shut ? MOVES.shut : MOVES.waitShut },
+    { id: 'open', done: !!s.open, text: s.open ? MOVES.open : MOVES.waitOpen },
+    { id: 'again', done: !!s.again, text: s.again ? MOVES.again : MOVES.waitAgain },
+  ]
+})
 /* The second room is a second question, so the first one's tap is not left lit on it. */
 watch(() => b.value?.placing_run, () => { chose.value = '' })
 /* Part of this light, or a light of its own; more of the Roofline, or its own; and its evenings. The
@@ -455,6 +470,47 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
                     :aria-pressed="doorRoom === r.id" @click="doorRoom = r.id">{{ r.name }}</button>
           </div>
           <div class="flow-actions"><button class="button" :class="{ busy }" :disabled="!doorReady" @click="door">Next</button></div>
+        </template>
+
+        <!-- A DOOR THE HOUSE CAN MOVE is seen further: there and back, then turned back by its sensors. -->
+        <template v-else-if="b.state === 'seen' && b.moves">
+          <p class="sheet-lede">{{ MOVES.seenLede }}</p>
+          <ul class="bridge-steps">
+            <li v-for="(t, i) in movesTicks" :key="t.id" :class="{ done: t.done, live: !t.done && movesTicks.slice(0, i).every(x => x.done) }">
+              <span class="bridge-tick"><Icon v-if="t.done" name="check" :size="13" /><span v-else-if="movesTicks.slice(0, i).every(x => x.done)" class="pulse-dot"></span></span>
+              <span>{{ t.text }}</span>
+            </li>
+          </ul>
+          <div class="flow-actions"><button class="button ghost" @click="later">{{ DOOR.later }}</button></div>
+        </template>
+
+        <template v-else-if="b.state === 'stop'">
+          <p class="sheet-lede">{{ MOVES.stopLede }} {{ MOVES.stopNote }}</p>
+          <ul class="bridge-steps">
+            <li class="done"><span class="bridge-tick"><Icon name="check" :size="13" /></span><span>{{ MOVES.shut }}, {{ MOVES.open.toLowerCase() }}, and there and back</span></li>
+            <li :class="{ done: b.seen?.stopped, live: !b.seen?.stopped }">
+              <span class="bridge-tick"><Icon v-if="b.seen?.stopped" name="check" :size="13" /><span v-else class="pulse-dot"></span></span>
+              <span>{{ b.seen?.stopped ? MOVES.stopped : MOVES.waitStopped }}</span>
+            </li>
+          </ul>
+          <div class="flow-actions"><button class="button ghost wide" @click="noBeam">{{ MOVES.noBeam }}</button></div>
+          <div class="flow-actions"><button class="button ghost" @click="later">{{ DOOR.later }}</button></div>
+        </template>
+
+        <template v-else-if="b.state === 'try'">
+          <p class="sheet-lede">{{ MOVES.tryLede }} {{ MOVES.tryNote }}</p>
+          <div class="flow-actions">
+            <button class="button" :class="{ busy }" :disabled="asked" @click="openHere">{{ asked ? MOVES.trying : MOVES.tryButton }}</button>
+            <button class="button ghost" @click="later">{{ DOOR.later }}</button>
+          </div>
+        </template>
+
+        <template v-else-if="b.state === 'ready' && garage && b.door && b.moves">
+          <p class="flow-done">
+            <span class="done-icon"><Icon name="check" :size="20" /></span>
+            <span>{{ b.nobeam ? MOVES.doneNoBeam : `${MOVES.doneLede} ${MOVES.doneWarn}` }}</span>
+          </p>
+          <div class="flow-actions"><button class="button" @click="close">Done</button></div>
         </template>
 
         <template v-else-if="b.state === 'seen'">
