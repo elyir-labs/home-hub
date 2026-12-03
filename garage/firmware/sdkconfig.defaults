@@ -1,1 +1,7 @@
 CONFIG_IDF_TARGET="esp32s3"
+# Fixes over Wi-Fi (partitions.csv): two slots, and a bootloader that takes a new image back if it
+# never proves itself. Both are a cable's to put there, once.
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y

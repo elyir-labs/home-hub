@@ -13,14 +13,20 @@
 // figure each rule comes from is beside it. Other implementations exist under the GPL; none was
 // read for this, so that this file is ours to license.
 //
-// THE PATENT DOES NOT SETTLE EVERYTHING, AND NO OPENER HAS BEEN HEARD YET. What it draws exactly:
-// the header, the trit-to-bits map, the two halves, the triplets and both lookup tables. What it
-// leaves open, and is written here as its most literal reading (marked UNCONFIRMED below): which
-// end of the rolling code is mirrored first, which trit is the most significant, and which bits of
-// the fixed code and the data go in which group. A real opener may differ in any of those, or use
-// another lookup table (paragraph 70 says so). A frame carries its own evidence: each half repeats
-// its first byte inside the scrambled part, and no bit pair of the rolling code may be 11. decode()
-// reports which of those failed, so the first capture from a door says which reading is wrong.
+// THE PATENT DOES NOT SETTLE EVERYTHING, AND ONE DOOR HAS NOW BEEN HEARD (2 December 2026, a wall
+// button and its opener, 35 frames). What the door confirmed as the patent draws it: the header,
+// the trit-to-bits map, the two halves, the pad bits, the triplets, and where each half repeats its
+// first byte. What the door does differently: BOTH LOOKUP TABLES. The patent calls its own an
+// example (paragraph 70), and the ones below are worked out from the capture instead: every half
+// has exactly one stream that ends in its first byte and has no 11 pair, which gives the rolling
+// stream's place and whether it was flipped, and the speaker's own number, the same in every frame
+// it sends, gives the rest. All nine rows of each table came up.
+//
+// STILL NOT KNOWN, marked UNCONFIRMED below: how the 18 trits spell a counter. No simple reading of
+// them counts up from one frame to the next, so `rolling` is the trits as a number and nothing
+// more, and THIS CANNOT YET WRITE A FRAME AN OPENER WOULD TAKE. Nor is it known which bits of the
+// other two streams are the speaker's number and which are what it says: the patent's split (ten
+// and eight) is kept, and bits of its "fixed" part were heard to change.
 //
 // Free of ESP-IDF, so test_secplus2_native.cpp holds it on the Mac.
 #pragma once
@@ -38,11 +44,11 @@ constexpr uint8_t HEADER[3] = {0x55, 0x01, 0x00};
 constexpr size_t HALF = 8;
 constexpr size_t FRAME = sizeof(HEADER) + 2 * HALF;
 
-constexpr uint32_t ROLLING_MAX = (1u << 28) - 1;
+constexpr uint32_t ROLLING_MAX = 387420488;  // 3^18 - 1: every spelling of 18 trits
 constexpr uint64_t FIXED_MAX = (1ull << 40) - 1;
 
 struct Message {
-    uint32_t rolling;  // 28 bits
+    uint32_t rolling;  // 18 trits, as a number
     uint64_t fixed;    // 40 bits
     uint32_t data;     // 32 bits
 };
@@ -52,7 +58,6 @@ enum Result : uint8_t {
     BAD_HEADER,   // not 55 01 00
     BAD_PAIR,     // a bit pair of the rolling code is 11, which no trit maps to (FIG. 6)
     BAD_REPEAT,   // a half's first byte and its copy inside the scrambled part disagree (FIG. 13)
-    BAD_ROLLING,  // the trits make a number that does not fit 28 bits
 };
 
 static inline const char *word(Result r) {
@@ -61,33 +66,32 @@ static inline const char *word(Result r) {
         case BAD_HEADER: return "header is not 55 01 00";
         case BAD_PAIR: return "a rolling code bit pair is 11";
         case BAD_REPEAT: return "a half's first byte does not match its repeat";
-        case BAD_ROLLING: return "rolling code does not fit 28 bits";
     }
     return "?";
 }
 
 namespace detail {
 
-// The three streams a triplet is cut from. FIG. 14 names them by their groups: the rolling code's
-// (F/H, then E/G again), the fixed code's second group with the data's second (B/D, J/L), and the
-// fixed code's first with the data's first (A/C, I/K).
+// The three streams a triplet is cut from: the rolling code's, and the two that carry the
+// speaker's number and what it says. Which of those two the patent would call the first is not
+// something a capture can say; the names are ours and only have to be the same both ways.
 enum Stream : uint8_t { ROLL = 0, SECOND = 1, FIRST = 2 };
 constexpr int TRIPLETS = 18;
 constexpr int PAD_BITS = 2;
 
-// FIG. 10 and FIG. 14, row by row. The index is the indicator's two trits read as a base 3 number,
-// which skips the rows a 11 pair would need. ORDER[i][p] is the stream sent at position p.
+// Both tables are the door's, not FIG. 10's (see the top of the file). The index is the indicator's
+// two trits read as a base 3 number. ORDER[i][p] is the stream sent at position p.
 constexpr uint8_t ORDER[9][3] = {
-    {ROLL, SECOND, FIRST}, {ROLL, FIRST, SECOND}, {FIRST, SECOND, ROLL},
-    {FIRST, ROLL, SECOND}, {SECOND, ROLL, FIRST}, {SECOND, FIRST, ROLL},
-    {ROLL, FIRST, SECOND}, {FIRST, ROLL, SECOND}, {SECOND, FIRST, ROLL},
+    {SECOND, ROLL, FIRST}, {ROLL, SECOND, FIRST}, {SECOND, FIRST, ROLL},
+    {FIRST, ROLL, SECOND}, {FIRST, SECOND, ROLL}, {ROLL, FIRST, SECOND},
+    {FIRST, ROLL, SECOND}, {ROLL, FIRST, SECOND}, {SECOND, FIRST, ROLL},
 };
 // INVERT[i][p]: whether the bit at position p is sent flipped. By position in the triplet as sent,
-// not by stream: paragraph 69 flips "the second and third values in each triplet".
+// not by stream: the rolling stream was heard flipped or not by where it sat.
 constexpr bool INVERT[9][3] = {
-    {0, 0, 0}, {0, 0, 1}, {0, 1, 0},
-    {0, 1, 1}, {1, 0, 0}, {1, 0, 1},
-    {1, 1, 0}, {1, 1, 1}, {1, 1, 1},
+    {1, 1, 0}, {0, 1, 0}, {0, 0, 1},
+    {1, 1, 1}, {1, 0, 1}, {0, 1, 1},
+    {1, 0, 0}, {0, 0, 0}, {1, 0, 1},
 };
 
 // FIG. 6: trit 0 is 00, 1 is 01, 2 is 10. Returns -1 for 11.
@@ -102,14 +106,6 @@ static inline int row_of(unsigned nibble) {
 static inline bool bit_at(const uint8_t *half, int i) { return (half[i / 8] >> (7 - i % 8)) & 1; }
 static inline void set_bit(uint8_t *half, int i) { half[i / 8] |= (uint8_t)(1u << (7 - i % 8)); }
 
-// UNCONFIRMED: paragraph 53 says the bits are "mirrored", whole or in groups. Whole is read here.
-static inline uint32_t mirror28(uint32_t v) {
-    uint32_t out = 0;
-    for (int i = 0; i < 28; i++)
-        if (v & (1u << i)) out |= 1u << (27 - i);
-    return out;
-}
-
 // One half as FIG. 13 lays it out: the recovery identifier byte (roll group E or G, four trits as
 // four bit pairs) sent as it is, then 2 pad bits, then 18 triplets. The streams are 18 bits each:
 // ten of their first group, then eight of their second.
@@ -121,9 +117,10 @@ struct Half {
 static inline void pack(const Half &h, uint8_t *out) {
     memset(out, 0, HALF);
     out[0] = h.id;
-    // FIG. 9: the identifier's first four bits choose the inversion, its last four the order.
-    const bool *invert = INVERT[row_of(h.id >> 4)];
-    const uint8_t *order = ORDER[row_of(h.id & 0x0f)];
+    // The identifier's first four bits choose the order, its last four the inversion (paragraph 63,
+    // and the door agrees).
+    const uint8_t *order = ORDER[row_of(h.id >> 4)];
+    const bool *invert = INVERT[row_of(h.id & 0x0f)];
     for (int t = 0; t < TRIPLETS; t++)
         for (int p = 0; p < 3; p++) {
             bool bit = (h.stream[order[p]] >> (TRIPLETS - 1 - t)) & 1;
@@ -134,7 +131,7 @@ static inline void pack(const Half &h, uint8_t *out) {
 static inline Result unpack(const uint8_t *in, Half &h) {
     h.id = in[0];
     h.stream[0] = h.stream[1] = h.stream[2] = 0;
-    int inv_row = row_of(h.id >> 4), order_row = row_of(h.id & 0x0f);
+    int order_row = row_of(h.id >> 4), inv_row = row_of(h.id & 0x0f);
     if (inv_row < 0 || order_row < 0) return BAD_PAIR;
     const bool *invert = INVERT[inv_row];
     const uint8_t *order = ORDER[order_row];
@@ -161,14 +158,16 @@ static inline uint32_t pairs_of(const uint8_t *trits, int n) {
 // UNCONFIRMED, all of this paragraph. FIG. 7 cuts the rolling code's 18 trits into groups E, F, G
 // and H of 4, 5, 4 and 5, and the fixed code into A, B, C and D of ten bits; FIG. 12 cuts the data
 // into I, J, K and L of eight. It does not say which end comes first. Read here: the most
-// significant trit or bit is the first, and the groups follow in their letters' order.
+// significant trit or bit is the first, and the groups follow in their letters' order. The door
+// says this is NOT how the rolling code counts (its first trits were heard as 2,2, which a counter
+// mirrored and read this way never reaches), so the number is only a name for the 18 trits.
 static inline void encode(const Message &m, uint8_t *frame) {
     using namespace detail;
     uint8_t trits[18];
-    uint32_t mirrored = mirror28(m.rolling & ROLLING_MAX);
+    uint32_t spelled = m.rolling % (ROLLING_MAX + 1);
     for (int i = 17; i >= 0; i--) {
-        trits[i] = (uint8_t)(mirrored % 3);
-        mirrored /= 3;
+        trits[i] = (uint8_t)(spelled % 3);
+        spelled /= 3;
     }
     uint64_t fixed = m.fixed & FIXED_MAX;
     uint32_t a = (uint32_t)(fixed >> 30) & 0x3ff, b = (uint32_t)(fixed >> 20) & 0x3ff;
@@ -202,11 +201,9 @@ static inline Result decode(const uint8_t *frame, Message &m) {
     // E, F, G, H as one run of 18 bit pairs, then as the base 3 number they spell.
     uint64_t pairs = ((uint64_t)first.id << 28) | ((uint64_t)(first.stream[ROLL] >> 8) << 18) |
                      ((uint64_t)second.id << 10) | (second.stream[ROLL] >> 8);
-    uint64_t mirrored = 0;
-    for (int t = 17; t >= 0; t--) mirrored = mirrored * 3 + ((pairs >> (2 * t)) & 3);
-    if (mirrored > ROLLING_MAX) return BAD_ROLLING;
-
-    m.rolling = mirror28((uint32_t)mirrored);
+    uint64_t spelled = 0;
+    for (int t = 17; t >= 0; t--) spelled = spelled * 3 + ((pairs >> (2 * t)) & 3);
+    m.rolling = (uint32_t)spelled;
     m.fixed = ((uint64_t)(first.stream[FIRST] >> 8) << 30) | ((uint64_t)(first.stream[SECOND] >> 8) << 20) |
               ((uint64_t)(second.stream[FIRST] >> 8) << 10) | (second.stream[SECOND] >> 8);
     m.data = ((first.stream[FIRST] & 0xff) << 24) | ((first.stream[SECOND] & 0xff) << 16) |

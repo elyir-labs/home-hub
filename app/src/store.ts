@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 import { learnLan, look, moved, watchDoor } from './door'
+import { hubHears } from './ear'
 import { carried, tell } from './inapp'
 import { moveCode, withoutCode } from './move'
 // SPDX-License-Identifier: AGPL-3.0-or-later
@@ -201,7 +202,9 @@ async function loadAmbient() {
 
 const ACTIVE = new Set(['on', 'playing', 'open', 'unlocked', 'cleaning', 'streaming', 'recording'])
 export const isActive = (d: Device) => ACTIVE.has(d.state)
-export const isDead = (d: Device) => d.state === 'unavailable' || d.state === 'unknown'
+/* A garage door the house only watches is heard from when it moves, so "unknown" is its honest state after a
+   restart and not a thing that has stopped answering (garage.ts, notKnown). */
+export const isDead = (d: Device) => d.state === 'unavailable' || (d.state === 'unknown' && !(d.attrs?.watches === true && d.attrs?.device_class === 'garage'))
 /* What the house treats a thing AS: the owner's answer where they have given one, the driver's otherwise.
    Every tile, pane, verb and room line reads this. Nothing that picks a service does -- that is the
    brain's job, from `capability`, and the panel never sees it. See docs/kinds.md. */
@@ -991,7 +994,7 @@ export async function refreshFound() {
 function foundSoon() { clearTimeout(foundTimer); foundTimer = window.setTimeout(refreshFound, 2500) }
 
 /* ---------- lifecycle ---------- */
-function applyHome(h: Home) { store.rooms = h.rooms; previewHouse(); store.entry = h.entry ?? []; store.homeName = h.name || ''; store.tempUnit = h.temp_unit || ''; store.loaded = true; store.error = ''; foundSoon(); if (store.homeName) document.title = store.homeName }
+function applyHome(h: Home) { hubHears(!!h.hears); store.rooms = h.rooms; previewHouse(); store.entry = h.entry ?? []; store.homeName = h.name || ''; store.tempUnit = h.temp_unit || ''; store.loaded = true; store.error = ''; foundSoon(); if (store.homeName) document.title = store.homeName }
 /** A room was set to a state by a rule or by another screen: keep the chip honest without a reload. */
 function applyIntent(i: Intent) {
   const r = store.rooms.find(r => r.id === i.room)

@@ -579,6 +579,20 @@ Do not reopen these, and do not propose around them.
   runs, and afterward one line says when, with Look again. Not a second button beside Check them now. The words are
   `brain/hub/switch_reach.py`'s, the rounds `switch_links.py`'s; pinned by `brain/tests/test_switch_reach.py` and
   `app/e2e/switch-reach.spec.ts`.
+- **A garage door the house can see and can't move is an ordinary door without the button** (2 December 2026,
+  `design/garage-door-watched/`, A). Its tile says Open, Opening, Closing or Closed and never "Tap to stop"; a tap opens
+  its pane, where the button's place says what to use instead. It counts as open wherever the house counts open doors,
+  and Close every door counts only doors the house can close. One not seen to move since the house last started reads
+  Not known yet, is never drawn open and is not Needs a look. No mark on the tile until one garage holds both kinds.
+  The rules are `watched()` and `notKnown()` in `app/src/garage.ts`, pinned by `app/tests/garage.test.ts`,
+  `app/e2e/garage-watched.spec.ts` and `brain/tests/test_model.py`.
+- **A garage door board speaks the bridge's colors, then keeps a low light to be found by** (2 December 2026,
+  `design/garage-board-light/`, A with a light to find it by). Breathing white is waiting to be let in, blinking amber is joining,
+  green is the minute after it works, slow amber is five minutes without the Wi-Fi or the hub, red is the hold. Working,
+  it settles to a low warm light so the box and its button can be found in a dark garage; the house can turn that off
+  from the door's pane, and trouble always outranks it. The button is the strip's. The light is never about the door.
+  Setup for a board that only watches ends at seen open and shut, and a board that lost the Wi-Fi is given the new one
+  from the panel with one press, forgetting nothing. The rules are `garage/firmware/main/light.h`.
 - **A garage door that can't do what was asked says so where you reach for it** (2 December 2026,
   `design/garage-door-says/`, A). A door stopped part way, found part way, or without safety sensors says so on its
   tile and offers only what it can still do; its pane puts what to use instead where the button was. Its two faults,

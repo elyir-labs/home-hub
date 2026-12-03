@@ -70,10 +70,19 @@ say() { echo "$(date -Is) $*" >> "$LOG"; }
 # nmcli's terse output, one field, for one device.
 dev_field() { nmcli -t -g "$1" device show "$2" 2>/dev/null | head -1; }
 
+# The name this hub answers to on the network, which is avahi's to say and not the machine's own: a second hub
+# in a house is still called hub, and answers as hub-2 because the first one has hub.local. A page that sent a
+# phone to the machine's name sent it to the other hub.
+mdns_name() {
+  local n
+  n="$(busctl --system call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostName 2>/dev/null | sed -n 's/^s "\([A-Za-z0-9-]*\)"$/\1/p')"
+  printf '%s' "${n:-$(hostname -s 2>/dev/null || echo hub)}"
+}
+
 write_state() {
   local tmp="$STATE.tmp" first=1
   {
-    printf '{"at": %s, "hostname": "%s", "links": [' "$(date +%s)" "$(hostname -s 2>/dev/null || echo hub)"
+    printf '{"at": %s, "hostname": "%s", "links": [' "$(date +%s)" "$(mdns_name)"
     # Every wired and wireless device NetworkManager admits to, with what it is doing. A device that
     # is present but down still belongs here: "this hub has a radio and is not using it" is a
     # different sentence from "this hub has no radio", and the panel has to tell them apart.

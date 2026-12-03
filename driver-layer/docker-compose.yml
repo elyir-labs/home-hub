@@ -165,6 +165,11 @@ services:
       - VOICE_TTS=${VOICE_TTS:-}
       - VOICE_TTS_PORT=${VOICE_TTS_PORT:-10200}
       - VOICE_TTS_VOICE=${VOICE_TTS_VOICE:-}
+      # Whether this house can hear a sentence spoken at a screen. Empty is off. VOICE_STT=whisper, with the
+      # same profile, turns it on; host-tier.sh sizes the model and a VOICE_STT_MODEL written by hand wins.
+      - VOICE_STT=${VOICE_STT:-}
+      - VOICE_STT_PORT=${VOICE_STT_PORT:-10300}
+      - VOICE_STT_MODEL=${VOICE_STT_MODEL:-${HOST_STT_MODEL:-base.en}}
 
   matter-bridge:
     # The house as Apple Home, Google Home and Alexa see it: one Matter bridge with an endpoint per
@@ -320,8 +325,33 @@ services:
     restart: unless-stopped
     profiles: [voice]
     network_mode: host
-    command: --uri tcp://0.0.0.0:${VOICE_TTS_PORT:-10200} --voice ${VOICE_TTS_VOICE:-en_GB-alba-medium}
+    command: --uri tcp://127.0.0.1:${VOICE_TTS_PORT:-10200} --voice ${VOICE_TTS_VOICE:-en_GB-alba-medium}
     environment:
       - TZ=${TZ}
     volumes:
       - ./piper-data:/data
+
+  wyoming-whisper:
+    # The house's hearing. docs/voice.md, shape 2: a panel records one sentence, the brain hands it here,
+    # and the words come back for /say. The same profile as the voice, so a house that can hear can answer.
+    #
+    # Not an extra (docs/host-tiers.md): a spoken command is how a light gets turned on, so this keeps the
+    # house's CPU weight. Loopback only -- the brain is the one thing that talks to it, and a hub is
+    # sometimes plugged straight into a modem. The first run fetches the model into ./whisper-data and
+    # needs the internet once.
+    #
+    # Sized from measurements, not guesses: on an N150 base.en answers a short command in about a second
+    # and small.en in three. --vad-filter is what makes a quiet room come back as nothing rather than "You".
+    image: ${HUB_IMG_WYOMING_WHISPER:-rhasspy/wyoming-whisper:3.9.1}
+    container_name: wyoming-whisper
+    restart: unless-stopped
+    profiles: [voice]
+    network_mode: host
+    mem_limit: 1g
+    command: >-
+      --uri tcp://127.0.0.1:${VOICE_STT_PORT:-10300} --data-dir /data --stt-library faster-whisper
+      --model ${VOICE_STT_MODEL:-${HOST_STT_MODEL:-base.en}} --compute-type int8 --beam-size 1 --vad-filter
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ./whisper-data:/data

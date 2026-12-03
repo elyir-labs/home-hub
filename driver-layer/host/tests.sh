@@ -1163,6 +1163,8 @@ esac
 exit 0
 SH
   printf '#!/usr/bin/env bash\nexit 0\n' > "$bin/sleep"; cp "$bin/sleep" "$bin/ping"
+  printf '#!/usr/bin/env bash\n[ -n "${ANSWERS_AS:-}" ] && echo "s \\"$ANSWERS_AS\\"" || exit 1\n' > "$bin/busctl"
+  printf '#!/usr/bin/env bash\necho hub\n' > "$bin/hostname"
   chmod +x "$bin"/*
   conf() { printf 'HUB_SETUP_SSID="Elyir Hub 4F2A"\nHUB_SETUP_PASS="kite-maple-41"\n' > "$root/conf"; }
   tick() { PATH="$bin:$PATH" ROOT="$root" HUB_NET="$net" HUB_CONF="$root/conf" HOME_HUB_DIR="$dir" HOME_HUB_SETUP_FIRST=0 HOME_HUB_NETWORK_SETTLE=5 "$HERE/network.sh"; }
@@ -1234,6 +1236,11 @@ print("" if v is None else str(v).lower())' "$data/network.json" "$1"; }
   fresh; ROUTE=enp3s0 CABLE=1 tick
   is "plugged into the router, it never offers its own" "$(grep -c 'con-name home-hub-setup' "$root/asked")" "0"
   is "a cable NetworkManager does not manage is still a cable" "$(python3 -c 'import json,sys; print([l["up"] for l in json.load(open(sys.argv[1]))["links"] if l["kind"]=="ethernet"])' "$data/network.json")" "[True]"
+  # A second hub in a house is still called hub, and answers as hub-2 because the first has hub.local.
+  fresh; ROUTE=enp3s0 CABLE=1 ANSWERS_AS=hub-2 tick
+  is "it says the name it answers to on the network, not the machine's own" "$(field hostname)" "hub-2"
+  fresh; ROUTE=enp3s0 CABLE=1 tick
+  is "...and the machine's own when nothing can say otherwise" "$(field hostname)" "hub"
 
   fresh; SAVED=Bluebell HOME_HUB_SETUP_LOST=300 PATH="$bin:$PATH" ROOT="$root" HUB_NET="$net" HUB_CONF="$root/conf" HOME_HUB_DIR="$dir" HOME_HUB_SETUP_FIRST=0 "$HERE/network.sh"
   is "a hub that had a Wi-Fi waits before offering its own: a router rebooting is not a reason" "$(grep -c 'con-name home-hub-setup' "$root/asked")" "0"
@@ -1922,6 +1929,9 @@ tiers() {
   is "a 16 GB N100 is everything" "$(gets x86_64 4 16200000 intel none)" "large music,films,cameras,assistant"
   is "an old two-core box with 4 GB is a small hub" "$(gets x86_64 2 3900000 intel none)" "small music"
   is "a mini PC with no encoder plays no films" "$(gets x86_64 4 7900000 none none)" "large music"
+
+  is "a small hub listens with the smallest speech model" "$("$t" hears small)" "tiny.en"
+  is "...and a mini PC with the one measured to answer in a second" "$("$t" hears large)" "base.en"
 
   local d; d="$(mktemp -d)"
   cp "$t" "$d/"; echo "HOST_PINNED=1" > "$d/.env"; echo "HOST_TIER=small" >> "$d/.env"
