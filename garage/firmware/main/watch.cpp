@@ -15,6 +15,7 @@
 // what it would have said. With them it also takes its fixes from the hub, so it is flashed by
 // cable once and never again (README.md, "Fixes without the cable").
 #include "heard.h"
+#include "light.h"
 #include "link.h"
 #include "said.h"
 #include "secplus2.h"
@@ -22,10 +23,15 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "driver/gpio.h"
 #include "driver/uart.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "led_strip.h"
+#include "nvs.h"
+
+#include "../../../strip/firmware/main/press.h"
 
 #ifndef RX_PIN
 #define RX_PIN 4
@@ -36,6 +42,31 @@
 #ifndef BAUD
 #define BAUD 9600
 #endif
+// The devkit's own: its color light and its BOOT button.
+#ifndef GLOW_PIN
+#define GLOW_PIN 48
+#endif
+#ifndef BUTTON_PIN
+#define BUTTON_PIN 0
+#endif
+
+// The house's switch for the light to find the board by, kept through a restart. On until told.
+static bool kept_find() {
+    nvs_handle_t h;
+    uint8_t on = 1;
+    if (nvs_open("garage", NVS_READONLY, &h) != ESP_OK) return true;
+    nvs_get_u8(h, "find", &on);
+    nvs_close(h);
+    return on != 0;
+}
+
+static void keep_find(bool on) {
+    nvs_handle_t h;
+    if (nvs_open("garage", NVS_READWRITE, &h) != ESP_OK) return;
+    nvs_set_u8(h, "find", on ? 1 : 0);
+    nvs_commit(h);
+    nvs_close(h);
+}
 
 static const uart_port_t PORT = UART_NUM_1;
 
@@ -51,9 +82,31 @@ extern "C" void app_main(void) {
     ESP_ERROR_CHECK(uart_set_pin(PORT, UART_PIN_NO_CHANGE, RX_PIN, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
     if (RX_INVERT) ESP_ERROR_CHECK(uart_set_line_inverse(PORT, UART_SIGNAL_RXD_INV));
 
+    led_strip_handle_t glow = nullptr;
+    led_strip_config_t strip = {};
+    strip.strip_gpio_num = GLOW_PIN;
+    strip.max_leds = 1;
+    strip.led_model = LED_MODEL_WS2812;
+    strip.color_component_format = LED_STRIP_COLOR_COMPONENT_FMT_GRB;
+    led_strip_rmt_config_t rmt = {};
+    rmt.resolution_hz = 10 * 1000 * 1000;
+    if (led_strip_new_rmt_device(&strip, &rmt, &glow) != ESP_OK) glow = nullptr;
+    gpio_config_t button = {};
+    button.pin_bit_mask = 1ull << BUTTON_PIN;
+    button.mode = GPIO_MODE_INPUT;
+    button.pull_up_en = GPIO_PULLUP_ENABLE;
+    gpio_config(&button);
+
     printf("garage: watching a door on pin %d. This build cannot transmit, and cannot move a door.\n", RX_PIN);
     printf("garage: where the door is will not be known until it next moves.\n");
     hub::start();
+
+    light::Lamp lamp;
+    lamp.find = kept_find();
+    light::Rgb lit = {1, 1, 1};   // not a color the light is ever asked for, so the first one is written
+    light::What saying = light::DARK;
+    bool said_find = !lamp.find;
+    Press press;
 
     secplus2::Framer framer;
     contact::State door = contact::STARTING;
@@ -71,7 +124,23 @@ extern "C" void app_main(void) {
         }
 
         hub::tick(true);
-        if (hub::arrived()) { told[0] = 0; told_state = ""; }
+
+        // The light and the button (light.h). A short press asks the board how it is. The long hold
+        // is not read yet: it forgets the house, and a board built with its Wi-Fi has none to forget.
+        const uint32_t ms = (uint32_t)(esp_timer_get_time() / 1000);
+        if (press.tick(gpio_get_level((gpio_num_t)BUTTON_PIN) != 0, ms) & Press::PRESSED) lamp.press(ms);
+        bool on;
+        if (hub::find(on) && on != lamp.find) keep_find(lamp.find = on);
+        const light::What what = lamp.what(hub::let_in(), hub::at_hub(), false, ms);
+        if (what != saying) printf("%8.1f light %s\n", ms / 1e3, light::word(saying = what));
+        const light::Rgb c = light::color(what, ms, lamp.cfg);
+        if (glow && c != lit) {   // only when it changes: the light latches
+            lit = c;
+            led_strip_set_pixel(glow, 0, c.r, c.g, c.b);
+            led_strip_refresh(glow);
+        }
+        if (hub::at_hub() && said_find != lamp.find) hub::shown(said_find = lamp.find);
+        if (hub::arrived()) { told[0] = 0; told_state = ""; said_find = !lamp.find; }
         if (said::state(door) != told_state) hub::say("door", told_state = said::state(door));
         char now_told[sizeof(told)];
         said::watching(now_told, sizeof(now_told), door);

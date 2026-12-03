@@ -17,11 +17,12 @@ endif()
 
 idf_component_register(SRCS ${srcs} INCLUDE_DIRS ""
                        PRIV_REQUIRES esp_driver_uart esp_driver_gpio esp_timer esp_wifi esp_netif esp_event nvs_flash
-                                     espressif__mqtt esp_http_client app_update mbedtls)
+                                     espressif__mqtt esp_http_client app_update mbedtls
+                                     espressif__led_strip esp_driver_rmt)
 
 # Forwarded so `idf.py -DRX_PIN=5 build` means what it says (strip/firmware/main/CMakeLists.txt has
 # the story of the build that ignored one).
-foreach(opt RX_PIN RX_INVERT BAUD CONTACT_PIN CLOSED_PIN OPEN_PIN BEEP_PIN LIGHT_PIN BEAM)
+foreach(opt RX_PIN RX_INVERT BAUD CONTACT_PIN CLOSED_PIN OPEN_PIN BEEP_PIN LIGHT_PIN BEAM GLOW_PIN BUTTON_PIN)
     if(DEFINED ${opt} AND NOT "${${opt}}" STREQUAL "")
         target_compile_definitions(${COMPONENT_LIB} PRIVATE ${opt}=${${opt}})
     endif()

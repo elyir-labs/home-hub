@@ -30,6 +30,10 @@ void say(const char *, const char *) {}
 bool asked(contact::Ask &) { return false; }
 bool told(said::Setup &) { return false; }
 void tick(bool) {}
+bool at_hub() { return false; }
+bool let_in() { return false; }
+bool find(bool &) { return false; }
+void shown(bool) {}
 }  // namespace hub
 
 #else
@@ -73,7 +77,8 @@ namespace hub {
 
 static const char *TAG = "link";
 static char chip[13];
-static char will_topic[64], set_topic[64], setup_topic[64], offer_topic[64];
+static char will_topic[64], set_topic[64], setup_topic[64], offer_topic[64], find_topic[64];
+static std::atomic<int> found{-1};   // the house's word for the light to find it by, until the loop takes it
 static std::string uri;
 static esp_mqtt_client_handle_t mqtt = nullptr;
 static std::atomic<bool> up{false}, fresh{false};
@@ -97,6 +102,7 @@ static void on_broker(void *, esp_event_base_t, int32_t id, void *data) {
             }
             // A fix is offered here, retained, and what this board runs is said back (fwupdate.h).
             esp_mqtt_client_subscribe(mqtt, offer_topic, 1);
+            esp_mqtt_client_subscribe(mqtt, find_topic, 1);
             update_say("fw", STRIP_FW, 1);
             update_say("board", PROGRAM, 1);   // which program this is: the hub offers a board only its own
             char topic[96], body[768];
@@ -116,6 +122,12 @@ static void on_broker(void *, esp_event_base_t, int32_t id, void *data) {
             // The one thing that is meant to be found waiting: an offer of a newer image.
             if ((size_t)e->topic_len == strlen(offer_topic) && !memcmp(e->topic, offer_topic, e->topic_len)) {
                 fwupdate::offer(std::string(e->data, (size_t)e->data_len), broker_host(HUB));
+                break;
+            }
+            // A setting, so it is meant to be found waiting too: ON or OFF, and nothing else is one.
+            if ((size_t)e->topic_len == strlen(find_topic) && !memcmp(e->topic, find_topic, e->topic_len)) {
+                if (e->data_len == 2 && !memcmp(e->data, "ON", 2)) found = 1;
+                else if (e->data_len == 3 && !memcmp(e->data, "OFF", 3)) found = 0;
                 break;
             }
             if (e->retain) { ESP_LOGW(TAG, "a retained ask was dropped"); break; }
@@ -166,6 +178,7 @@ void start() {
     said::topic(set_topic, sizeof(set_topic), chip, "door/set");
     said::topic(setup_topic, sizeof(setup_topic), chip, "setup/set");
     said::topic(offer_topic, sizeof(offer_topic), chip, "offer");
+    said::topic(find_topic, sizeof(find_topic), chip, "find/set");
     asks = xQueueCreate(3, sizeof(contact::Ask));
     tolds = xQueueCreate(2, sizeof(said::Setup));
 
@@ -203,6 +216,16 @@ void say(const char *leaf, const char *payload) {
 
 bool asked(contact::Ask &what) { return asks && xQueueReceive(asks, &what, 0) == pdTRUE; }
 bool told(said::Setup &what) { return tolds && xQueueReceive(tolds, &what, 0) == pdTRUE; }
+
+bool at_hub() { return up; }
+bool let_in() { return true; }
+bool find(bool &on) {
+    const int f = found.exchange(-1);
+    if (f < 0) return false;
+    on = f == 1;
+    return true;
+}
+void shown(bool on) { say("find", on ? "ON" : "OFF"); }
 
 // A new image has proved itself when the board is doing its job and has reached the hub with it.
 void tick(bool whole) { fwupdate::tick(whole && up, up); }

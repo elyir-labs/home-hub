@@ -125,6 +125,19 @@ Two things to know before trusting it:
 - **Its reading is one door's** (`heard.h`). An opener that words things differently will leave the
   door not known, never wrong: anything that is not exactly one of the four is ignored.
 
+### The light and the button
+
+The watching program drives the board's one color light and reads its one button
+(`firmware/main/light.h`, `design/garage-board-light/`): blinking amber while it joins, green for the
+minute after it reaches the hub, then a low warm light so the box can be found in a dark garage.
+Slow amber is five minutes without the Wi-Fi or the hub. A short press makes it say how it is for a
+minute. The house turns the light to find it by off or on by sending `OFF` or `ON` to
+`garage/<chip>/find/set`, the board keeps that through a restart and says it back on `find`.
+
+On a devkit the light is the board's own WS2812 (`-DGLOW_PIN=`, 48 unless told) and the button is
+BOOT (`-DBUTTON_PIN=`, 0). **Not built yet:** breathing white and being let in by a press, the
+five-second hold that forgets the house, and the switch for the light on the door's pane.
+
 ### Fixes without the cable
 
 A board that reaches the hub takes its fixes from the hub, with the light strip's own code
@@ -238,3 +251,4 @@ says why. Those words are the panel's next boards.
     c++ -std=c++17 -O1 -o /tmp/said test_said_native.cpp && /tmp/said
     c++ -std=c++17 -O1 -o /tmp/proof test_proof_native.cpp && /tmp/proof
     c++ -std=c++17 -O1 -o /tmp/heard test_heard_native.cpp && /tmp/heard
+    c++ -std=c++17 -O1 -o /tmp/light test_light_native.cpp && /tmp/light
