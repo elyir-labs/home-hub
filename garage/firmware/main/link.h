@@ -9,8 +9,10 @@
 
 namespace hub {
 
-// Does nothing in a build given no Wi-Fi, which is then worked from the keyboard alone.
-void start();
+// `button` is that this program reads a button somebody can press, which is what lets a board in
+// no house ask to be let into one. Without one, and in no house, this does nothing and the board
+// is worked from the keyboard alone.
+void start(bool button = false);
 // True once after each arrival at the broker: everything retained is to be said again.
 bool arrived();
 void say(const char *leaf, const char *payload);
@@ -22,8 +24,14 @@ bool told(said::Setup &what);
 const char *chip_id();
 // True while the board is at the hub's broker.
 bool at_hub();
-// True for a board that belongs to a house: today, one built with a Wi-Fi (link.cpp).
+// True for a board that belongs to a house: one let in by a press, or built with a Wi-Fi.
 bool let_in();
+// The button was pressed, for whoever is waiting to let this board in. True if anybody could be.
+bool pressed();
+// True for a board whose house can be forgotten: never one built with its Wi-Fi.
+bool forgets();
+// Forgets the house, its Wi-Fi and its hub, and starts the board again as new. Does not return.
+void forget();
 // The house's switch for the light the board is found by (light.h), when the house has just set it.
 // Said back with shown(), which is also how the house learns what a board started with.
 bool find(bool &on);

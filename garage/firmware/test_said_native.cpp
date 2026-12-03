@@ -79,7 +79,7 @@ static void it_announces_a_garage_door() {
     for (const char *has : {"\"device_class\":\"garage\"", "\"command_topic\":\"garage/a1b2c3d4e5f6/door/set\"",
                             "\"state_topic\":\"garage/a1b2c3d4e5f6/door\"", "\"availability_topic\":\"garage/a1b2c3d4e5f6/status\"",
                             "\"json_attributes_topic\":\"garage/a1b2c3d4e5f6/door/said\"", "\"unique_id\":\"garage_a1b2c3d4e5f6\"",
-                            "\"sw_version\":\"0.1.0\""})
+                            "\"sw_version\":\"0.1.0\"", "{\"name\":null,"})
         CHECK(b.find(has) != std::string::npos, "missing %s", has);
     char small[64];
     CHECK(said::announce(small, sizeof(small), "a1b2c3d4e5f6", "0.1.0") >= (int)sizeof(small), "a cut-off message was called whole");

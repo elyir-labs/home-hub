@@ -166,6 +166,11 @@ describe('the press, and the rung below it', () => {
     for (const w of Object.values(DOOR)) if (typeof w === 'string') expect(w).not.toMatch(/strip|sensor|beam|broker|state/i)
   })
 
+  it('never draws a light strip while a garage door opener\'s box is being set up', () => {
+    for (const name of ['knocking', 'press', 'working'])
+      expect(beat(name), `the ${name} beat`).toMatch(/<div class="stage" v-if="!garage">\s*<StripArt/)
+  })
+
   it('offers one button, and it is the way down a rung rather than the way on', () => {
     const press = beat('press')
     const buttons = press.match(/<button/g) ?? []

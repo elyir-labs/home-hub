@@ -16,7 +16,8 @@ with a yellow learn button, which is the maker's Security+ 2.0.
 | **What the data means** | Unknown. Which 32 bits mean open, closed, light or blocked is found by watching a door do each |
 | **A door with only a button** | `firmware/main/contact.h` decides when the board may press, from two door switches. Its test passes and `door.cpp` builds. Never run on a door |
 | **Panel** | Built: a garage door is a door and not a blind (`design/garage-door/`) |
-| **Reaching the hub** | The door program joins a Wi-Fi and the hub's broker it is built with, and announces a garage door (`said.h`, `link.cpp`). Builds; never run against a hub. Being let into a house by a press is not built or drawn |
+| **Reaching the hub** | The door program joins a Wi-Fi and the hub's broker it is built with, and announces a garage door (`said.h`, `link.cpp`). Builds; never run against a hub |
+| **Let in by a press** | A board built without a Wi-Fi asks to be let into a house over Bluetooth and is told the Wi-Fi and the hub after a press on its button (`way_in.h`, `link.cpp`). The rules have a test and it builds. **Not run on a board, and not tried against a hub.** The hub does not yet know a garage door board from a light strip when it finds one, and the screens for it are not drawn |
 | **Board** | Specified in the hardware repository and not drawn |
 
 ## Where the protocol comes from
@@ -113,9 +114,9 @@ whole number count. Until it does, nothing here can send a frame an opener would
 as a garage door that can be seen and not moved. Same wiring, same pin, still no transmitter.
 
 ```sh
-idf.py -B build-watch -DAPP=watch build      # prints `door closed`, `door opening` … and tells nobody
+idf.py -B build-watch -DAPP=watch build      # asks to be let into a house by a press (below)
 idf.py -B build-watch -DAPP=watch -DWIFI_NAME=... -DWIFI_PASSWORD=... \
-       -DHUB=hub -DHUB_USER=... -DHUB_PASSWORD=... build
+       -DHUB=hub -DHUB_USER=... -DHUB_PASSWORD=... build      # a desk build: it is handed its house
 ```
 
 Two things to know before trusting it:
@@ -135,8 +136,38 @@ minute. The house turns the light to find it by off or on by sending `OFF` or `O
 `garage/<chip>/find/set`, the board keeps that through a restart and says it back on `find`.
 
 On a devkit the light is the board's own WS2812 (`-DGLOW_PIN=`, 48 unless told) and the button is
-BOOT (`-DBUTTON_PIN=`, 0). **Not built yet:** breathing white and being let in by a press, the
-five-second hold that forgets the house, and the switch for the light on the door's pane.
+BOOT (`-DBUTTON_PIN=`, 0). The switch for the light to find it by is on the door's pane.
+
+### Let in by a press
+
+A watching board built without a Wi-Fi belongs to no house, and breathes white to say so. It is let
+into one the way a light strip is, so the hub needs nothing new to talk to it
+(`firmware/main/way_in.h`; the hub's half is `brain/hub/strip_door.py`):
+
+- **It can be found.** It advertises over Bluetooth LE the service
+  `1775244d-6b43-439b-877c-060f2d9bed07` and, in its scan response, the name `PROV_GD_` and the
+  last six digits of its own address. `PROV_` is what the hub looks for and `GD_` is how it will
+  tell a garage door board from a strip.
+- **Anything may talk to it, and nothing is handed the Wi-Fi without a press.** The session is
+  Espressif's (protocomm, SRP6a) with a user and password that are public: `wifiprov`, `press`. The
+  hub opens it and asks `press` whether the button has been pressed. Until it has, the board refuses
+  a write to `prov-config` outright. A short press opens that for two minutes and rings the hub.
+- **Then it is told where the hub is,** on `hub`, as lines of `mhost=`, `muser=`, `mpass=` and
+  `base=`. It keeps all four, and speaks under `garage/` whatever `base` says.
+- **It keeps its house.** The Wi-Fi is kept where the Wi-Fi keeps its own and the rest under
+  `garage`, so from the next start it joins by itself with Bluetooth off. The light goes from white
+  to blinking amber to green as it does.
+- **Holding the button for five seconds forgets the house.** The light is red from the first
+  second to say which press this is. The Wi-Fi, the hub and that it was ever let in are erased, the
+  board starts again and breathes white. The switch for its light and what a door program learned
+  about its door are kept. A desk build has nothing to forget: there the hold does nothing and the
+  light does not go red.
+
+**None of this has been run on a board or tried against a hub.** It builds, and
+`test_way_in_native.cpp` holds the gate, the name, where each thing is asked and how the hub's
+lines are read. Still to do on the hub's side: knowing a `PROV_GD_` board when it finds one, and
+sending `base=garage`. The door program has no button yet, so a door board built without a Wi-Fi is
+still worked from the keyboard alone.
 
 ### Fixes without the cable
 
@@ -218,8 +249,9 @@ Try these in order, and stop at the first surprise:
 
 Built with a Wi-Fi and a hub, the door program is also a garage door on the panel. It reaches the
 house as the light strip does: it joins the hub's broker and announces itself, and the house makes
-it a device. A board in a box will be told the Wi-Fi and the hub when somebody presses its button;
-that is not drawn yet, so a desk build is handed them (one line):
+it a device. A board in a box is told the Wi-Fi and the hub when somebody presses its button
+("Let in by a press", above); the door program has no button yet, so a desk build is handed them
+(one line):
 
     idf.py -B build-door -DAPP=door -DSDKCONFIG=build-door/sdkconfig -DWIFI_NAME=... -DWIFI_PASSWORD=...
            -DHUB=hub -DHUB_USER=... -DHUB_PASSWORD=... build
@@ -252,3 +284,4 @@ says why. Those words are the panel's next boards.
     c++ -std=c++17 -O1 -o /tmp/proof test_proof_native.cpp && /tmp/proof
     c++ -std=c++17 -O1 -o /tmp/heard test_heard_native.cpp && /tmp/heard
     c++ -std=c++17 -O1 -o /tmp/light test_light_native.cpp && /tmp/light
+    c++ -std=c++17 -O1 -o /tmp/way_in test_way_in_native.cpp && /tmp/way_in
