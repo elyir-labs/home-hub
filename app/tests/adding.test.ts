@@ -158,6 +158,11 @@ describe('the press, and the rung below it', () => {
     expect(press).not.toMatch(/rhythm-count|input|field/)
   })
 
+  it('never draws a light strip while a garage door opener\'s box is being set up', () => {
+    for (const name of ['knocking', 'press', 'working'])
+      expect(beat(name), `the ${name} beat`).toMatch(/<div class="stage" v-if="!garage">\s*<StripArt/)
+  })
+
   it('offers one button, and it is the way down a rung rather than the way on', () => {
     const press = beat('press')
     const buttons = press.match(/<button/g) ?? []
