@@ -14,7 +14,7 @@
  * and no protocol, so its pane does not have a row for them. Empty rows are
  * how a detail screen starts looking like a form.
  */
-import { howLong, notKnown, WATCHED } from './garage'
+import { howLong, lost, nextFor, notKnown, partWay, SAYS, WATCHED } from './garage'
 import type { Device, Event, Room } from './api'
 import { cap, isDead, shortName, deviceById, LABELS } from './store'
 import { partsOfMachine } from './machines'
@@ -66,6 +66,7 @@ export function reading(d: Device, unit = '°'): string {
     case 'media': return a.media_title || (s === 'playing' ? 'Playing' : s === 'paused' ? 'Paused' : s === 'off' || s === 'standby' ? (a.box ? 'Asleep' : 'Off') : 'Nothing playing')
     case 'climate': return a.current_temperature != null ? `${Math.round(a.current_temperature)}${u}` : s === 'off' ? 'Off' : cap1(s)
     case 'cover': if (notKnown(d)) return 'Not known yet'
+      if (partWay(d)) return lost(d) ? SAYS.lost : SAYS.stopped
       return a.current_position != null && a.current_position > 0 && a.current_position < 100
       ? `${a.current_position}% open` : s === 'open' || a.current_position === 100 ? 'Open'
       : s === 'opening' ? 'Opening' : s === 'closing' ? 'Closing' : 'Closed'
@@ -247,6 +248,14 @@ export function moments(events: Event[], d: Device, limit = 4, now = Date.now(),
 export function whyLine(d: Device, events: Event[], room?: Room | null, now = Date.now(), unit = '°'): string {
   if (isDead(d)) return `${shortName(d, room)} has not answered since ${events.length ? whenText(events[0].ts, now) : 'some time ago'}.`
   if (notKnown(d)) return WATCHED.notKnown
+  /* a door part way says how long and why, in the board's words (design/garage-door-says/SaysPaneA) */
+  if (partWay(d)) {
+    const long = howLong(d.since, now)
+      .replace(/^1 min$/, '1 minute').replace(/ min$/, ' minutes').replace(/^1 hr$/, '1 hour').replace(/ hr$/, ' hours')
+    const forHow = long ? `For ${long}. ` : ''
+    if (lost(d)) return forHow + SAYS.lostWhy
+    return forHow + (nextFor(d)?.action === 'open' ? SAYS.upOnly : SAYS.downOnly)
+  }
   const m = moments(events, d, 1, now, unit)[0]
   const mine = m ? `${m.text} ${m.when.startsWith('Yesterday, ') ? m.when.replace(/^Yesterday, /, 'yesterday at ') : `at ${m.when}`}.` : ''
   const held = room?.hold_until && room.hold_until * 1000 > now ? ' Routines are staying out of this room for now.' : ''

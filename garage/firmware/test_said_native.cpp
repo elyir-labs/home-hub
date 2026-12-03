@@ -105,7 +105,7 @@ static void the_detail_says_what_the_house_cannot() {
     char body[256];
     said::detail(body, sizeof(body), door, seen, nullptr);
     CHECK(std::string(body) == "{\"door\":\"starting\",\"warning\":false,\"stuck\":false,\"beam\":false,"
-                               "\"seen\":{\"shut\":false,\"open\":false,\"again\":false,\"stopped\":false},\"answer\":null}", "%s", body);
+                               "\"seen\":{\"shut\":false,\"open\":false,\"again\":false,\"stopped\":false},\"answer\":null,\"next\":null}", "%s", body);
     door.cfg.beam = true;
     door.warn = true;
     door.state = LOST;
@@ -113,7 +113,14 @@ static void the_detail_says_what_the_house_cannot() {
     const int n = said::detail(body, sizeof(body), door, seen, word(CANT_TELL));
     CHECK(n < (int)sizeof(body) && balanced(body), "%s", body);
     CHECK(std::string(body) == "{\"door\":\"lost\",\"warning\":true,\"stuck\":false,\"beam\":true,"
-                               "\"seen\":{\"shut\":true,\"open\":true,\"again\":false,\"stopped\":false},\"answer\":\"cannot tell\"}", "%s", body);
+                               "\"seen\":{\"shut\":true,\"open\":true,\"again\":false,\"stopped\":false},\"answer\":\"cannot tell\",\"next\":null}", "%s", body);
+    // A door the board stopped says which way its next press goes: the other way.
+    door.state = STOPPED; door.after = CLOSING;
+    said::detail(body, sizeof(body), door, seen, nullptr);
+    CHECK(std::string(body).find("\"next\":\"open\"") != std::string::npos, "%s", body);
+    door.after = OPENING;
+    said::detail(body, sizeof(body), door, seen, nullptr);
+    CHECK(std::string(body).find("\"next\":\"close\"") != std::string::npos, "%s", body);
     // The longest it can be still fits what door.cpp gives it.
     seen.again = seen.stopped = door.stuck = true;
     door.state = STARTING;
