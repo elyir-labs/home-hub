@@ -42,6 +42,7 @@ from .music import Music, MusicError
 from .stereo import Stereo
 from .commands import Commands, NotUnderstood, refusal_aloud
 from .voice import Voice
+from .ear import Ear, EarError, MAX_BYTES as HEAR_MAX
 from .suggest import Suggestions
 from .settings import Settings, DATA, env_file
 from .lock import Lock, needs_code
@@ -200,6 +201,7 @@ class Hub:
         self.stereo = Stereo(self._stereo_changed)     # speakers that say they are one pair
         self.commands = Commands(self)                 # plain words into moves, by a fixed grammar first and the assistant after
         self.voice = Voice(self)                       # the same answers, said out loud -- inert until a hub has an engine
+        self.ear = Ear(self)                           # a spoken sentence into words -- inert until a hub has a speech model
         self.suggest = Suggestions(self)               # names and rooms for things not placed yet; proposes, never moves
         self._timers: dict[str, asyncio.Task] = {}     # things the brain will do later for a device (switch a fan off)
         self.comfort = Comfort(self)                   # a thermostat sensing its room from another sensor
@@ -345,7 +347,8 @@ class Hub:
         if self.driver != "ready": raise HTTPException(503, "The hub is still starting.")
 
     def home_dict(self):
-        return {"name": self.settings.get("home_name"), "temp_unit": self.temp_unit, "entry": self.entry, **self.home.to_dict()}
+        hears = {"hears": True} if self.ear.enabled else {}    # absent on a hub with no speech model, which is most of them
+        return {"name": self.settings.get("home_name"), "temp_unit": self.temp_unit, "entry": self.entry, **hears, **self.home.to_dict()}
 
     def set_entry(self, rooms):
         """Which rooms people come in through. Unknown ids are dropped rather than refused: a room may be renamed later."""
@@ -2740,6 +2743,21 @@ async def say(body: dict):
         return JSONResponse({"detail": str(e), **({"speak": clip} if clip else {})}, status_code=status)
     clip = await hub.voice.answer(out, room, spoken)
     return {**out, **({"speak": clip} if clip else {})}
+
+
+@app.post("/say/audio")
+async def say_audio(request: Request):
+    """One spoken sentence, as a WAV in the body, answered {"said": "<its words>"} -- empty where nobody spoke. Nothing
+    runs here: the panel sends the words on to /say with `spoken`, the way it sends anything typed. Only in the house
+    (docs/voice.md, *speaking to the house from away*), and the recording is never kept."""
+    hub.ready()
+    if not hub.ear.enabled: raise HTTPException(503, "This hub can't listen.")
+    if request.state.away: raise HTTPException(403, "Talking to the house works at home. Type it instead.")
+    if int(request.headers.get("content-length") or 0) > HEAR_MAX: raise HTTPException(413, "That was too long to be one sentence.")
+    wav = await request.body()
+    if len(wav) > HEAR_MAX: raise HTTPException(413, "That was too long to be one sentence.")
+    try: return {"said": await hub.ear.hear(wav)}
+    except EarError as e: raise HTTPException(e.status, str(e))
 
 
 @app.get("/say/complete")

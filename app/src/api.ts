@@ -10,7 +10,7 @@ import { apiUrl, withToken, wsProtocols, wsUrl } from './door'
 export type Device = { id: string; name: string; room_id: string; capability: string; state: string; attrs: Record<string, any>; hw?: string | null; own_room?: boolean; maker?: string | null; model?: string | null; entry?: string | null; kind?: string | null; guess?: string | null; hw_name?: string | null; named_by_unit?: boolean; since?: number }   // since: when it entered the state it is in, in seconds
 export type Room = { id: string; name: string; devices: Device[]; intent: string; set_by?: string | null; hold_until?: number | null; motion_at?: number | null; colors?: number[][] }   // colors: kept per room, [[hue, amount], …]
 export type Intent = { room: string; intent: string; set_by: string | null; hold_until: number | null }
-export type Home = { name?: string | null; temp_unit?: string; entry?: string[]; rooms: Room[] }   // entry: the rooms people come in through
+export type Home = { name?: string | null; temp_unit?: string; entry?: string[]; hears?: boolean; rooms: Room[] }   // entry: the rooms people come in through
 export type Driver = 'down' | 'fresh' | 'needs-login' | 'connecting' | 'ready'
 export type Part = { id: string; name: string; state: 'unknown' | 'off' | 'adding' | 'ready' | 'failed' | 'sign-in' | 'waiting'; text: string; port: number }
 /* channel: which code this hub follows — 'release' (version tags, what a house runs), or 'main' or
@@ -1024,6 +1024,12 @@ export type Said = ({ kind: 'done'; text: string; said: string; count?: number }
    is the sentence either way, which is what makes it something a test can read without an engine running. */
 export type Spoken = { url: string; text: string }
 type Answered = { spoken?: string; speak?: Spoken }
+/** One spoken sentence to the hub, its words back; '' where nobody spoke. Only a hub that says it hears has this. */
+export async function hear(recording: ArrayBuffer, signal?: AbortSignal): Promise<string> {
+  const r = await request('/say/audio', { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: recording, signal })
+  if (!r.ok) await fail(r)
+  return String((await r.json()).said ?? '')
+}
 export const say = (text: string, room?: string | null, spoken = false) =>
   post<Said>('/say', { text, room: room ?? undefined, ...(spoken ? { spoken: true } : {}) })
 /* What the sentence being typed could finish as, in the house's words: the wall keyboard's row above its letters
