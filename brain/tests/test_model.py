@@ -218,6 +218,31 @@ class TwoSwitchesOneLight(unittest.TestCase):
         self.assertEqual(len(home.rooms["hall"].devices), 2)
 
 
+class OurGarageDoorBoardIsAGarageDoor(unittest.TestCase):
+    """What the board in garage/firmware announces (main/said.h) is a cover with the class `garage`, and it
+    says a door stopped half way is open. The panel draws a door from exactly these (app/src/garage.ts)."""
+
+    def house(self, state, **more):
+        areas = [{"area_id": "shop", "name": "Shop"}]
+        devices = [{"id": "board", "area_id": "shop", "name": "Garage door", "manufacturer": "Elyir", "model": "Garage door board"}]
+        entities = [{"entity_id": "cover.garage_door", "device_id": "board"}]
+        states = [{"entity_id": "cover.garage_door", "state": state,
+                   "attributes": {"friendly_name": "Garage door", "device_class": "garage", **more}}]
+        return Home().build(areas, devices, entities, states)
+
+    def test_it_is_a_cover_that_says_it_is_a_garage_door(self):
+        d = self.house("closed").devices["cover.garage_door"]
+        self.assertEqual((d.capability, d.room_id, d.state, d.attrs.get("device_class")), ("cover", "shop", "closed", "garage"))
+
+    def test_every_word_the_board_sends_arrives_as_sent(self):
+        for word in ("closed", "opening", "open", "closing"):
+            self.assertEqual(self.house(word).devices["cover.garage_door"].state, word)
+
+    def test_what_the_board_says_beside_its_state_is_not_shown_yet(self):
+        d = self.house("open", door="lost", warning=False, stuck=False, beam=True, answer="cannot tell").devices["cover.garage_door"]
+        self.assertEqual(sorted(k for k, v in d.attrs.items() if v is not None), ["device_class"])
+
+
 class AGarageDoorTheHouseCanOnlyWatch(unittest.TestCase):
     """design/garage-door-watched/, A: seen, never moved, and not known is not the same as not answering."""
 

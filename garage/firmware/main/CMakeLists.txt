@@ -1,9 +1,48 @@
-idf_component_register(SRCS "listen.cpp" PRIV_REQUIRES esp_driver_uart INCLUDE_DIRS "")
+# Three programs share this directory, one built at a time: `listen` (the default) reads a
+# LiftMaster wire and cannot transmit, `watch` does the same and tells the hub where the door is,
+# `door` works an opener that only has a button. `idf.py -DAPP=door build`.
+if(NOT DEFINED APP OR "${APP}" STREQUAL "")
+    set(APP listen)
+endif()
+if(NOT APP STREQUAL "listen" AND NOT APP STREQUAL "door" AND NOT APP STREQUAL "watch")
+    message(FATAL_ERROR "APP is '${APP}': it is listen, watch or door")
+endif()
+
+set(srcs "${APP}.cpp")
+# A board that reaches the hub also takes its fixes from it, the light strip's way and with the light
+# strip's own code (strip/firmware/main/fwupdate.h), so there is one of these to keep right.
+if(APP STREQUAL "door" OR APP STREQUAL "watch")
+    list(APPEND srcs "link.cpp" "../../../strip/firmware/main/fwupdate.cpp")
+endif()
+
+idf_component_register(SRCS ${srcs} INCLUDE_DIRS ""
+                       PRIV_REQUIRES esp_driver_uart esp_driver_gpio esp_timer esp_wifi esp_netif esp_event nvs_flash
+                                     espressif__mqtt esp_http_client app_update mbedtls)
 
 # Forwarded so `idf.py -DRX_PIN=5 build` means what it says (strip/firmware/main/CMakeLists.txt has
 # the story of the build that ignored one).
-foreach(opt RX_PIN RX_INVERT BAUD)
+foreach(opt RX_PIN RX_INVERT BAUD CONTACT_PIN CLOSED_PIN OPEN_PIN BEEP_PIN LIGHT_PIN BEAM)
     if(DEFINED ${opt} AND NOT "${${opt}}" STREQUAL "")
         target_compile_definitions(${COMPONENT_LIB} PRIVATE ${opt}=${${opt}})
+    endif()
+endforeach()
+
+if(APP STREQUAL "watch")
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE MOVES=0)
+endif()
+
+# The version this build is, which is what an update is measured against. The strip's update code
+# calls it STRIP_FW; here it is the garage board's. It names the NEXT release from the moment the
+# last one is cut, and a working-tree build is that plus "-d<minutes>" (tools/dev.sh garage), which
+# sorts after the last release and before this one.
+if(NOT DEFINED GARAGE_FW OR "${GARAGE_FW}" STREQUAL "")
+    set(GARAGE_FW "0.1.1")
+endif()
+target_compile_definitions(${COMPONENT_LIB} PRIVATE STRIP_FW="${GARAGE_FW}" PROGRAM="${APP}")
+
+# The same, for the ones that are words: where a desk build's door finds the house (link.cpp).
+foreach(opt WIFI_NAME WIFI_PASSWORD HUB HUB_USER HUB_PASSWORD GARAGE_FW)
+    if(DEFINED ${opt} AND NOT "${${opt}}" STREQUAL "")
+        target_compile_definitions(${COMPONENT_LIB} PRIVATE ${opt}="${${opt}}")
     endif()
 endforeach()

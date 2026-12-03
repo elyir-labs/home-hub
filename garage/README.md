@@ -9,11 +9,15 @@ with a yellow learn button, which is the maker's Security+ 2.0.
 
 | | |
 |---|---|
-| **The wire's messages** | `firmware/main/secplus2.h` reads and writes them. Its test passes. **No opener has been heard yet**, so it is the patent's word and not a door's |
-| **Listening** | `firmware/main/listen.cpp` builds for an ESP32-S3 and prints what is on the wire. Never run on a door |
+| **The wire's messages** | `firmware/main/secplus2.h` reads them. **One door has been heard** (2 December 2026: a wall button and its opener, 35 frames, every one read and written back byte for byte). Its two lookup tables are that door's, not the patent's. How the rolling code counts is **not known yet**, so it cannot write a frame an opener would take |
+| **Listening** | `firmware/main/listen.cpp` builds for an ESP32-S3 and prints what is on the wire. Run on one door, wired at its wall button |
+| **Watching** | `firmware/main/watch.cpp` listens the same way and tells the hub where the door is: shut, opening, open, closing. It cannot move a door. It builds, and replaying a real door's recording through it gives that door's moves and nothing else. **Not run on a board, and not seen by a hub.** Nothing on the panel knows yet that such a door cannot be moved |
 | **Speaking** | Not written, on purpose: nothing transmits until listening has agreed with a real door |
 | **What the data means** | Unknown. Which 32 bits mean open, closed, light or blocked is found by watching a door do each |
-| **Board, hub, panel** | Not started. A screen for it is drawn in `design/` first |
+| **A door with only a button** | `firmware/main/contact.h` decides when the board may press, from two door switches. Its test passes and `door.cpp` builds. Never run on a door |
+| **Panel** | Built: a garage door is a door and not a blind (`design/garage-door/`) |
+| **Reaching the hub** | The door program joins a Wi-Fi and the hub's broker it is built with, and announces a garage door (`said.h`, `link.cpp`). Builds; never run against a hub. Being let into a house by a press is not built or drawn |
+| **Board** | Specified in the hardware repository and not drawn |
 
 ## Where the protocol comes from
 
@@ -24,9 +28,13 @@ read for this, so the code is ours to license.
 
 Two things follow from that, and both are worth knowing before trusting it:
 
-- **The patent leaves choices open**, and `secplus2.h` marks each one UNCONFIRMED: how the rolling
-  code is mirrored, which trit leads, which bits go in which group. A frame carries its own evidence
-  (each half repeats its first byte inside the scrambled part), so a capture says which reading is wrong.
+- **The patent leaves choices open, and its lookup table is only an example.** A real door uses
+  another, and the one in `secplus2.h` was worked out from what that door sent, with nobody's code:
+  each half repeats its first byte inside the scrambled part, which gives the table away a row at a
+  time. Still marked UNCONFIRMED there: how the 18 trits of the rolling code count, and which bits
+  are the speaker's number and which are what it says.
+- **A capture is a house's own.** The frames carry that wall button's number, so they are kept out
+  of this tree; the test holds the tables, not the frames.
 - **Writing from a patent settles whose code it is, not whether the maker has patents on the method.**
   That application is listed as abandoned, but the maker holds others and has gone to court over this
   protocol. It does not matter for a board in our own garage; it is a question for a lawyer before one is sold.
@@ -47,10 +55,17 @@ Choose them so that `V × R2 / (R1 + R2)` lands between 2.6 V and 3.3 V for the 
 with R1 at 47k or more so the board is no load on the wire. Check the middle point with the meter
 before the board's pin is on it.
 
+**Measured 1 December 2026: 12.4 V, red to white, on all three doors.** So R1 is 100k and R2 is 33k, which
+puts 3.1 V on the pin. That is the wire at rest; nothing is known yet about it carrying a message.
+
     cd garage/firmware
     . ~/esp/esp-idf-v6.0.2/export.sh
     idf.py set-target esp32s3
     idf.py build flash monitor
+
+If `export.sh` stops at *ESP-IDF Python virtual environment ... not found*, the tools were installed for another
+Python than the one your shell finds first. Name the environment that exists before running it again, for example
+`export IDF_PYTHON_ENV_PATH=~/.espressif/python_env/idf6.0_py3.10_env` (`ls ~/.espressif/python_env` lists them).
 
 Then press the wall button and watch. `heard` lines are the bytes as they came; `message` lines are
 what `secplus2.h` made of them.
@@ -59,15 +74,167 @@ what `secplus2.h` made of them.
 |---|---|
 | Nothing at all | Wiring, or the divider's middle is under the pin's threshold |
 | `heard` lines that never start `55 01 00` | Wrong speed (`-DBAUD=`) or upside down (`-DRX_INVERT=1`) |
-| `frame not read: …` | The wire is right and `secplus2.h` reads the patent wrongly; the reason says where |
-| `message` lines whose rolling number goes up by one | It works |
+| `frame not read: …` | The wire is right and this door differs from the one `secplus2.h` was worked out from; keep the `heard` lines, they are what it is put right from |
+| `message` lines | It reads. `fixed` is who is speaking (the wall button and the opener each have their own), `data` what is said. `rolling` does not count up yet: that reading is still to be found |
 
 Keep the output of a session where each of these is done once, a few seconds apart: wall button to
 open, to stop, to close, the light button, the lock button, and a hand through the safety beam while
 it closes. That log is what the meanings are worked out from, and its first frame goes into
 `test_secplus2_native.cpp` as a test.
 
-## The test
+### What one door was heard to say
+
+Recorded on 2 December 2026 with the board at a wall button, while the light button, the door
+button and a remote were each used in turn, starting from an open door. Two things speak on the wire, each with its own number
+in `fixed`. The values are that door's; another opener may differ, and the names for the bits
+inside them are still to be worked out.
+
+| Who | `data` | When |
+|---|---|---|
+| Wall button | `00008192` | Its light button, once per press |
+| Wall button | `01018082`, then `00018092` | Its door button, once per press |
+| Opener | ends `81` | The door has reached open |
+| Opener | ends `c5` | The door has started closing |
+| Opener | ends `b2` | The door has reached shut |
+| Opener | ends `d4` | The door has started opening |
+| Opener | `000084e0`, twice | Just after the door starts moving, either way |
+
+The opener says the same whether the wall button or a remote moved the door, and says nothing
+when only the light is switched. So a board that only listens already knows shut, opening, open
+and closing without a switch on the door.
+
+**The rolling code is not read yet.** Twenty light presses in a row show its top four trits
+following a binary counter with its bits mirrored, exactly, but no ordering of the rest makes the
+whole number count. Until it does, nothing here can send a frame an opener would take.
+
+### Watching a door for the house
+
+`watch.cpp` is the listener with one more job: what the opener says about its door goes to the hub
+as a garage door that can be seen and not moved. Same wiring, same pin, still no transmitter.
+
+```sh
+idf.py -B build-watch -DAPP=watch build      # prints `door closed`, `door opening` … and tells nobody
+idf.py -B build-watch -DAPP=watch -DWIFI_NAME=... -DWIFI_PASSWORD=... \
+       -DHUB=hub -DHUB_USER=... -DHUB_PASSWORD=... build
+```
+
+Two things to know before trusting it:
+
+- **It knows nothing until the door moves.** The opener only speaks when the door starts or
+  finishes, so a board that has just started says the door is not known, and is right to.
+- **Its reading is one door's** (`heard.h`). An opener that words things differently will leave the
+  door not known, never wrong: anything that is not exactly one of the four is ignored.
+
+### Fixes without the cable
+
+A board that reaches the hub takes its fixes from the hub, with the light strip's own code
+(`strip/firmware/main/fwupdate.h`): the hub offers a newer image over the broker, the board fetches
+it, checks it against the hash it was told, writes it beside the one running, and goes back by
+itself if the new one never reaches the hub. A board takes only its own program's image, so one
+that watches is never handed the one that moves a door.
+
+That needs two things a cable puts there once: the two-slot layout (`partitions.csv`) and a
+bootloader that can go back. Any build from here on has both, so a board is flashed by cable one
+last time and then left where it is.
+
+**The board's half is built and flashed on one board; no update has yet been taken over Wi-Fi.**
+The hub's half (a third kind in `brain/hub/bridge_updates.py`, and `tools/dev.sh garage` to send a
+working-tree build) is not written.
+
+## The second bench: a door with only a button
+
+The shop's two roller doors (Automatic Technology GDO-6V4) do not talk. Their opener has an input,
+OSC, that a contact to 0V presses: one press moves the door, the next stops it, the next sends it
+back. Measured 30 November 2026: 5 V on OSC at rest, 35 V on V+, and a safety beam that reverses
+the door. `contact.h` is the rules for pressing that button without seeing the opener's mind; its
+opening comment is the list, and the short of it is that the board presses only from a place its two
+switches vouch for, warns before any close, and never presses on its own.
+
+**THIS BUILD MOVES A REAL DOOR.** Keep the doorway clear and stand where the whole door can be seen.
+
+    board pin 47 ──[ 330 Ω ]──▶ optocoupler LED ── board GND
+                                optocoupler out: collector ── OSC
+                                                 emitter ──── 0V
+
+    board pin 10 ── magnet switch, made when FULLY CLOSED ── board GND
+    board pin 9  ── magnet switch, made when FULLY OPEN ──── board GND
+    board pin 17 ── beeper (through a transistor)    board pin 16 ── warning light
+
+The optocoupler keeps the opener's side and the board's side apart, so the board can be on a laptop.
+The opener's terminals are push-in levers and want ferrules. **Set each switch to make a little
+before the door stops**, not exactly as it stops: a stop asked for in the door's last moment is then
+refused instead of landing on a door that has already arrived, which would start it again.
+
+    cd garage/firmware
+    . ~/esp/esp-idf-v6.0.2/export.sh
+    idf.py -B build-door -DAPP=door -DSDKCONFIG=build-door/sdkconfig build
+    idf.py -B build-door flash monitor
+
+In the monitor, `o` opens, `c` closes and `s` stops, and every answer is printed.
+
+**Closing is earned.** A board starts out refusing to close the door. It keeps track of what it has
+seen the door do (`proof.h`): shut, open, shut again, and turned back while closing, which is what a
+door does when its safety sensors see something in the way. `g` tells it the door closes, and it
+believes that only with all four seen; it then remembers through a restart, and `f` forgets. This is
+the setup the household will do from a phone (`design/garage-door-setup/`, B), by hand. The board
+cannot tell a door turned back by its sensors from one stopped and sent back with its remote, so
+leave the remote alone for that step and press `g` only if the door turned back by itself.
+
+Once it may close, it warns for five seconds first. That five seconds is a placeholder: the number
+has to be read from UL 325 before any door is closed with nobody watching.
+
+Try these in order, and stop at the first surprise:
+
+| Do | Expect |
+|---|---|
+| Power the board with the door closed, and wait a minute | `door closed`, and the door does not move |
+| Move a magnet away from and back to each switch by hand, door still | The state follows; nothing is pressed |
+| `s` with the door closed | `not moving`, and the door does not move |
+| `o` | `doing`, one press of a second, `door opening`, then `door open` |
+| `o` again, then `s` half way | `door stopped`, and the door stops |
+| `c`, on a board that has seen nothing yet | `no beam`, and nothing happens |
+| `g`, too soon | `not yet`, and which of the four it has not seen |
+| With the door's own remote: open, shut, open, start it closing, slide a broom across the doorway | The door goes back up |
+| `g` | `this door may be closed from here` |
+| `c`, then `s` during the warning | `warning`, then `canceled`, and the door does not move |
+| `c` and wait | Five seconds of warning, a press, `door closing` with the warning still on, `door closed` |
+| Restart the board, then `c` | It still closes: the permission was kept |
+| Restart the board with the door half way | `door lost`, and every ask is refused until the door is at an end |
+
+## The third bench: the same door, in the house
+
+Built with a Wi-Fi and a hub, the door program is also a garage door on the panel. It reaches the
+house as the light strip does: it joins the hub's broker and announces itself, and the house makes
+it a device. A board in a box will be told the Wi-Fi and the hub when somebody presses its button;
+that is not drawn yet, so a desk build is handed them (one line):
+
+    idf.py -B build-door -DAPP=door -DSDKCONFIG=build-door/sdkconfig -DWIFI_NAME=... -DWIFI_PASSWORD=...
+           -DHUB=hub -DHUB_USER=... -DHUB_PASSWORD=... build
+
+`HUB` is the hub's name or address, and the user and password are the broker's
+(`driver-layer/mqtt-auth.sh`). **They are compiled into the program**, so a build made this way stays
+on the desk, and `build-door/` is never committed.
+
+What to expect, and none of it has been seen yet:
+
+| Do | Expect |
+|---|---|
+| Power the board | `at the hub, announced as a garage door` in the monitor, and a Garage door among the house's things, with no room yet |
+| Give it a room | A tile drawn as a door, Closed |
+| Open it from the panel (two taps) | `asked by the hub to open: doing`, the door opens, the tile follows |
+| Stop it half way from the panel | The tile says Open: a door that is not shut is open, wherever it stopped |
+| Close it from the panel | Five seconds of the board's warning before the door moves. The panel does not show the wait yet |
+| Unplug the board | The tile goes quiet, as any device that stops answering does |
+
+What the house hears is less than the board knows. A door stopped half way, one found between its
+switches, and one the board refused to move all read as Open on the panel, and only the monitor
+says why. Those words are the panel's next boards.
+
+## The tests
 
     cd garage/firmware
     c++ -std=c++17 -O1 -o /tmp/secplus2 test_secplus2_native.cpp && /tmp/secplus2
+    c++ -std=c++17 -O1 -o /tmp/contact test_contact_native.cpp && /tmp/contact
+    c++ -std=c++17 -O1 -o /tmp/said test_said_native.cpp && /tmp/said
+    c++ -std=c++17 -O1 -o /tmp/proof test_proof_native.cpp && /tmp/proof
+    c++ -std=c++17 -O1 -o /tmp/heard test_heard_native.cpp && /tmp/heard
