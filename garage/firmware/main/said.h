@@ -80,14 +80,17 @@ static inline bool setup(const char *data, size_t len, Setup &what) {
     return false;
 }
 
-// Returns what snprintf would: at least `n` means it did not fit and must not be sent. A board that
+// Returns what snprintf would: at least `n` means it did not fit and must not be sent.
+//
+// The door has no name of its own, only the device's: a door named at setup ("Left door") is the
+// device being named, and a door with a name as well reads to the house as "Left door Garage door". A board that
 // only watches (watch.cpp) announces a door with nowhere to send an ask, which is how the house
 // knows it cannot be moved from here. UNCONFIRMED against a running hub.
 static inline int announce(char *out, size_t n, const char *chip, const char *fw, bool moves = true) {
     char command[96] = "";
     if (moves) snprintf(command, sizeof(command), "\"command_topic\":\"%s/%s/door/set\",", BASE, chip);
     return snprintf(out, n,
-                    "{\"name\":\"Garage door\",\"unique_id\":\"%s_%s\",\"device_class\":\"garage\","
+                    "{\"name\":null,\"unique_id\":\"%s_%s\",\"device_class\":\"garage\","
                     "%s\"state_topic\":\"%s/%s/door\","
                     "\"json_attributes_topic\":\"%s/%s/door/said\","
                     "\"availability_topic\":\"%s/%s/status\","
