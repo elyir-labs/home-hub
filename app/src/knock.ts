@@ -1,0 +1,42 @@
+// SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/*
+ * What the panel says about a thing of ours that has power, is nearby, and is not in the house yet.
+ *
+ * Everything we make is let in the same way, by one press on the thing itself, and through the same
+ * door on the hub (brain/hub/strip.py). For a long time the only such thing was a light strip, so
+ * the words were a strip's wherever they were written. A garage door board knocks at the same door
+ * and is nothing like a strip to look at: it is a small box by an opener, and what shows it is new
+ * is its own light breathing white (design/garage-board-light/), not two meters of lit strip.
+ *
+ * The words for the garage door are design/garage-door-setup/'s. Which door it is for, and seeing
+ * the door move, are the door's own setup and are not here yet: until they are, the last screen
+ * says where the door has turned up and what to do with it.
+ */
+export type Knocks = {
+  row: string; rowSub: string; bandSub: string
+  title: string; lede: string
+  press: string
+  ready: string | null
+}
+
+const STRIP: Knocks = {
+  row: 'A light strip is here', rowSub: 'It’s lit, so you can see which one',
+  bandSub: 'Tap to set it up. It is lit, so you can see which one.',
+  title: 'A light strip is here.',
+  lede: 'Something was plugged in nearby a moment ago. If it is a light strip of yours, it is the one that just came on.',
+  press: 'The button is on its controller — the small box the strip plugs into. A short press, and it is yours — there is nothing to read, count or type.',
+  ready: null,
+}
+
+const GARAGE: Knocks = {
+  row: 'A garage door opener’s box is here', rowSub: 'New, and not added yet',
+  bandSub: 'Tap to set it up. Its light is breathing white.',
+  title: 'A garage door opener’s box is here.',
+  lede: 'A box of ours by a garage door opener has power and is not in a house yet. If it is yours, its light is breathing white.',
+  press: 'The button is on the box, by the opener. A short press, and it is yours — there is nothing to read, count or type.',
+  ready: 'It is added, under New devices as Garage door. Give it its door’s name and its room there. The house learns where the door is the next time it moves.',
+}
+
+export const isGarageKnock = (kind?: string | null) => kind === 'garage'
+export const knockWords = (kind?: string | null): Knocks => isGarageKnock(kind) ? GARAGE : STRIP
