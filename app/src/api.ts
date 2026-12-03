@@ -329,6 +329,8 @@ export type Strip = {
        second strip; and for a light that is outside, whether it is more of the Roofline, and its
        evenings, asked once. */
     | 'second' | 'roofline' | 'evenings'
+  /** What is knocking, when it is not a strip: 'garage' for a garage door board (knock.ts). */
+  kind?: string
   name?: string
   /* Which strip on a controller with two the question is about, and what the second one is to be. */
   run?: 2

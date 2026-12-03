@@ -5,6 +5,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { store, notify, refreshStrip } from './store'
+import { isGarageKnock, knockWords } from './knock'
 import { adoptStrip, stripCounted, dismissStrip, readStripOnce, stripAgain, stripDone, stripEnds, stripEvenings, stripReach, stripRoofline, stripRoom, stripSaw, stripSecond, stripWifi, type Evenings } from './api'
 import Icon from './Icon.vue'
 import StripArt from './StripArt.vue'
@@ -34,6 +35,8 @@ const busy = ref(false)
    be. Nothing has been decided, the job is still `order`, and walking away leaves it exactly there. */
 const other = ref(false)
 
+const words = computed(() => knockWords(b.value?.kind))
+const garage = computed(() => isGarageKnock(b.value?.kind))
 const TITLE: Record<string, string> = {
   knocking: 'A light strip is here.',
   press: 'Press the button on it.',
@@ -62,6 +65,7 @@ const TITLE: Record<string, string> = {
 }
 const title = computed(() =>
   b.value?.needs === 'wifi' ? TITLE.wifi
+  : garage.value && b.value?.state === 'knocking' ? words.value.title
   : b.value?.state === 'order' && b.value?.asking === 'lit' ? TITLE.lit
   : b.value?.state === 'order' && (other.value || b.value?.asking === 'which') ? 'Then what is it showing?'
   : b.value?.state === 'room' && b.value?.placing_run === 2 ? TITLE['room:2']
@@ -227,8 +231,8 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
         <!-- it has power and is saying hello. Nothing of the house's has gone anywhere yet, and the
              identity check is the object: it is two meters of lit strip and it is the only one lit. -->
         <template v-if="b.state === 'knocking'">
-          <p class="sheet-lede">Something was plugged in nearby a moment ago. If it is a light strip of yours, it is the one that just came on.</p>
-          <div class="stage">
+          <p class="sheet-lede">{{ words.lede }}</p>
+          <div class="stage" v-if="!garage">
             <StripArt show="lit" />
             <span class="caption"><span class="pulse-dot"></span>It is lit right now</span>
           </div>
@@ -246,13 +250,14 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
              on the controller of the thing just unpacked (design/strip/Press.dc.html). A strip that
              came through Matter's door never reaches this. -->
         <template v-else-if="b.state === 'press'">
-          <p class="sheet-lede">The button is on its controller — the small box the strip plugs into. A short press, and it is yours — there is nothing to read, count or type.</p>
-          <div class="stage">
+          <p class="sheet-lede">{{ words.press }}</p>
+          <div class="stage" v-if="!garage">
             <StripArt show="lit" />
             <span class="caption">It is lit, steady, so you can see which one you have</span>
           </div>
           <p class="waiting"><span class="pulse-dot"></span>Waiting for the press…</p>
-          <div class="flow-actions">
+          <!-- a garage door's box has no flashes to count instead: its button is the only way in -->
+          <div class="flow-actions" v-if="!garage">
             <button class="button ghost wide" :class="{ busy }" @click="reach">It has no button I can reach</button>
           </div>
         </template>
@@ -426,7 +431,7 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
         <template v-else-if="b.state === 'ready'">
           <p class="flow-done">
             <span class="done-icon"><Icon name="check" :size="20" /></span>
-            <span>{{ finished }}</span>
+            <span>{{ words.ready ?? finished }}</span>
           </p>
           <div class="flow-actions"><button class="button" @click="close">Done</button></div>
         </template>
