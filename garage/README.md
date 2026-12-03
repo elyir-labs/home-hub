@@ -136,7 +136,7 @@ minute. The house turns the light to find it by off or on by sending `OFF` or `O
 `garage/<chip>/find/set`, the board keeps that through a restart and says it back on `find`.
 
 On a devkit the light is the board's own WS2812 (`-DGLOW_PIN=`, 48 unless told) and the button is
-BOOT (`-DBUTTON_PIN=`, 0). **Not built yet:** the switch for the light on the door's pane.
+BOOT (`-DBUTTON_PIN=`, 0). The switch for the light to find it by is on the door's pane.
 
 ### Let in by a press
 
