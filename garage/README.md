@@ -9,7 +9,7 @@ with a yellow learn button, which is the maker's Security+ 2.0.
 
 | | |
 |---|---|
-| **The wire's messages** | `firmware/main/secplus2.h` reads them. **One door has been heard** (2 December 2026: a wall button and its opener, 35 frames, every one read and written back byte for byte). Its two lookup tables are that door's, not the patent's. How the rolling code counts is **not known yet**, so it cannot write a frame an opener would take |
+| **The wire's messages** | `firmware/main/secplus2.h` reads them. **One door has been heard** (2 December 2026: a wall button and its opener, 35 frames, every one read and written back byte for byte). Its two lookup tables are that door's, not the patent's. Its rolling code is read as the counter it is, also worked out from that door. **Nothing transmits yet**: there is no sending stage on the board and no program that speaks |
 | **Listening** | `firmware/main/listen.cpp` builds for an ESP32-S3 and prints what is on the wire. Run on one door, wired at its wall button |
 | **Watching** | `firmware/main/watch.cpp` listens the same way and tells the hub where the door is: shut, opening, open, closing. It cannot move a door. It builds, and replaying a real door's recording through it gives that door's moves and nothing else. **Not run on a board, and not seen by a hub.** Nothing on the panel knows yet that such a door cannot be moved |
 | **Speaking** | Not written, on purpose: nothing transmits until listening has agreed with a real door |
@@ -32,8 +32,9 @@ Two things follow from that, and both are worth knowing before trusting it:
 - **The patent leaves choices open, and its lookup table is only an example.** A real door uses
   another, and the one in `secplus2.h` was worked out from what that door sent, with nobody's code:
   each half repeats its first byte inside the scrambled part, which gives the table away a row at a
-  time. Still marked UNCONFIRMED there: how the 18 trits of the rolling code count, and which bits
-  are the speaker's number and which are what it says.
+  time. The rolling code's order came the same way: twenty presses of one button, and the one order
+  of its trits that makes every step +1. Still marked UNCONFIRMED there: which bits are the
+  speaker's number and which are what it says.
 - **A capture is a house's own.** The frames carry that wall button's number, so they are kept out
   of this tree; the test holds the tables, not the frames.
 - **Writing from a patent settles whose code it is, not whether the maker has patents on the method.**
@@ -76,7 +77,7 @@ what `secplus2.h` made of them.
 | Nothing at all | Wiring, or the divider's middle is under the pin's threshold |
 | `heard` lines that never start `55 01 00` | Wrong speed (`-DBAUD=`) or upside down (`-DRX_INVERT=1`) |
 | `frame not read: …` | The wire is right and this door differs from the one `secplus2.h` was worked out from; keep the `heard` lines, they are what it is put right from |
-| `message` lines | It reads. `fixed` is who is speaking (the wall button and the opener each have their own), `data` what is said. `rolling` does not count up yet: that reading is still to be found |
+| `message` lines | It reads. `fixed` is who is speaking (the wall button and the opener each have their own), `data` what is said. `rolling` is that speaker's counter, one more for every message it sends |
 
 Keep the output of a session where each of these is done once, a few seconds apart: wall button to
 open, to stop, to close, the light button, the lock button, and a hand through the safety beam while
@@ -104,9 +105,28 @@ The opener says the same whether the wall button or a remote moved the door, and
 when only the light is switched. So a board that only listens already knows shut, opening, open
 and closing without a switch on the door.
 
-**The rolling code is not read yet.** Twenty light presses in a row show its top four trits
-following a binary counter with its bits mirrored, exactly, but no ordering of the rest makes the
-whole number count. Until it does, nothing here can send a frame an opener would take.
+**The rolling code is read.** It is a counter for each speaker, one more for every message: in
+that door's recordings the wall button's went up by exactly one at every message, and the opener's
+too where nothing was missed. A few bits this file calls the fixed code change with what is said
+(`fixed` above shows three values for each speaker), so the split between who and what is not
+settled.
+
+### Speaking: a wall button of its own, on a bench
+
+`firmware/main/speak.cpp` (`-DAPP=speak`) listens as the listener does and, from the keyboard, says
+what a wall button says: `d` the door button, `l` the light button, `n` "learn me"
+(`firmware/main/speak.h`). It speaks with **a number of its own**, made from its chip, and never the
+house's wall button's: running that button's counter ahead would make the opener turn the real one
+away. Its count is kept in flash before it is used, so none is ever said twice.
+
+The wire is pulled low through **one small N-channel MOSFET**: drain to red, source to white, gate
+to `TX_PIN` (5) through about 1 kΩ, with 100 kΩ from gate to white. A logic-level part rated well
+over the wire's 12.4 V, such as a 2N7000 or a BSS138. Resting, the pin is low and the transistor off.
+
+**Built, not run.** Whether an opener takes these messages from a number it has learned, and how
+it learns one, is what the bench is for, standing at the door with its own wall button in reach.
+A check that needs no door: with `-DRX_INVERT=1`, a jumper from pin 5 to pin 4 and nothing on the
+wire, every message said should be heard back as "ours".
 
 ### Watching a door for the house
 
@@ -284,4 +304,5 @@ says why. Those words are the panel's next boards.
     c++ -std=c++17 -O1 -o /tmp/proof test_proof_native.cpp && /tmp/proof
     c++ -std=c++17 -O1 -o /tmp/heard test_heard_native.cpp && /tmp/heard
     c++ -std=c++17 -O1 -o /tmp/light test_light_native.cpp && /tmp/light
+    c++ -std=c++17 -O1 -o /tmp/speak test_speak_native.cpp && /tmp/speak
     c++ -std=c++17 -O1 -o /tmp/way_in test_way_in_native.cpp && /tmp/way_in

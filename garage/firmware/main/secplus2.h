@@ -22,11 +22,16 @@
 // stream's place and whether it was flipped, and the speaker's own number, the same in every frame
 // it sends, gives the rest. All nine rows of each table came up.
 //
-// STILL NOT KNOWN, marked UNCONFIRMED below: how the 18 trits spell a counter. No simple reading of
-// them counts up from one frame to the next, so `rolling` is the trits as a number and nothing
-// more, and THIS CANNOT YET WRITE A FRAME AN OPENER WOULD TAKE. Nor is it known which bits of the
-// other two streams are the speaker's number and which are what it says: the patent's split (ten
-// and eight) is kept, and bits of its "fixed" part were heard to change.
+// THE ROLLING CODE IS A COUNTER, as paragraph 53 says: 28 bits, mirrored, then written as 18 trits.
+// What the patent does not say is which trit goes where, and that was found from the door (2
+// December 2026): twenty presses of one button in a row, one digit that is almost never 2 (the
+// top digit of a 28 bit number) and alternates press by press (the counter's lowest bit, mirrored),
+// then the one order of the other seventeen that makes every step +1. Checked against every frame
+// heard: the wall button's counter and the opener's each only go up. SIGNIFICANCE below.
+//
+// STILL NOT KNOWN: which bits of the other two streams are the speaker's number and which are what
+// it says. The patent's split (ten and eight) is kept, and bits of its "fixed" part were heard to
+// change. Reading and writing agree whatever the split is, so a frame is still written exactly.
 //
 // Free of ESP-IDF, so test_secplus2_native.cpp holds it on the Mac.
 #pragma once
@@ -44,7 +49,7 @@ constexpr uint8_t HEADER[3] = {0x55, 0x01, 0x00};
 constexpr size_t HALF = 8;
 constexpr size_t FRAME = sizeof(HEADER) + 2 * HALF;
 
-constexpr uint32_t ROLLING_MAX = 387420488;  // 3^18 - 1: every spelling of 18 trits
+constexpr uint32_t ROLLING_MAX = (1u << 28) - 1;
 constexpr uint64_t FIXED_MAX = (1ull << 40) - 1;
 
 struct Message {
@@ -58,6 +63,7 @@ enum Result : uint8_t {
     BAD_HEADER,   // not 55 01 00
     BAD_PAIR,     // a bit pair of the rolling code is 11, which no trit maps to (FIG. 6)
     BAD_REPEAT,   // a half's first byte and its copy inside the scrambled part disagree (FIG. 13)
+    BAD_ROLLING,  // the trits spell a number past 28 bits, which no counter makes
 };
 
 static inline const char *word(Result r) {
@@ -66,6 +72,7 @@ static inline const char *word(Result r) {
         case BAD_HEADER: return "header is not 55 01 00";
         case BAD_PAIR: return "a rolling code bit pair is 11";
         case BAD_REPEAT: return "a half's first byte does not match its repeat";
+        case BAD_ROLLING: return "rolling code does not fit 28 bits";
     }
     return "?";
 }
@@ -147,6 +154,18 @@ static inline Result unpack(const uint8_t *in, Half &h) {
 }
 
 // Trits as bit pairs, most significant first.
+// Where each trit of the counter sits in the frame, most significant first. A frame's trits are
+// numbered as they are carried: the first half's identifier (0-3), its rolling stream's top five
+// (4-8), then the same for the second half (9-12, 13-17).
+constexpr uint8_t SIGNIFICANCE[18] = {17, 8, 13, 14, 15, 16, 4, 5, 6, 7, 9, 10, 11, 12, 0, 1, 2, 3};
+
+static inline uint32_t mirror28(uint32_t v) {
+    uint32_t out = 0;
+    for (int i = 0; i < 28; i++)
+        if (v & (1u << i)) out |= 1u << (27 - i);
+    return out;
+}
+
 static inline uint32_t pairs_of(const uint8_t *trits, int n) {
     uint32_t out = 0;
     for (int i = 0; i < n; i++) out = (out << 2) | trits[i];
@@ -155,18 +174,15 @@ static inline uint32_t pairs_of(const uint8_t *trits, int n) {
 
 }  // namespace detail
 
-// UNCONFIRMED, all of this paragraph. FIG. 7 cuts the rolling code's 18 trits into groups E, F, G
-// and H of 4, 5, 4 and 5, and the fixed code into A, B, C and D of ten bits; FIG. 12 cuts the data
-// into I, J, K and L of eight. It does not say which end comes first. Read here: the most
-// significant trit or bit is the first, and the groups follow in their letters' order. The door
-// says this is NOT how the rolling code counts (its first trits were heard as 2,2, which a counter
-// mirrored and read this way never reaches), so the number is only a name for the 18 trits.
+// UNCONFIRMED: FIG. 7 cuts the fixed code into A, B, C and D of ten bits and FIG. 12 cuts the data
+// into I, J, K and L of eight, and neither says which end comes first. Read here: the most
+// significant bit is the first, and the groups follow in their letters' order.
 static inline void encode(const Message &m, uint8_t *frame) {
     using namespace detail;
     uint8_t trits[18];
-    uint32_t spelled = m.rolling % (ROLLING_MAX + 1);
-    for (int i = 17; i >= 0; i--) {
-        trits[i] = (uint8_t)(spelled % 3);
+    uint32_t spelled = mirror28(m.rolling & ROLLING_MAX);
+    for (int n = 17; n >= 0; n--) {
+        trits[SIGNIFICANCE[n]] = (uint8_t)(spelled % 3);
         spelled /= 3;
     }
     uint64_t fixed = m.fixed & FIXED_MAX;
@@ -198,12 +214,13 @@ static inline Result decode(const uint8_t *frame, Message &m) {
     r = unpack(frame + sizeof(HEADER) + HALF, second);
     if (r != OK) return r;
 
-    // E, F, G, H as one run of 18 bit pairs, then as the base 3 number they spell.
+    // The 18 trits as they are carried, then read in the order of their significance.
     uint64_t pairs = ((uint64_t)first.id << 28) | ((uint64_t)(first.stream[ROLL] >> 8) << 18) |
                      ((uint64_t)second.id << 10) | (second.stream[ROLL] >> 8);
     uint64_t spelled = 0;
-    for (int t = 17; t >= 0; t--) spelled = spelled * 3 + ((pairs >> (2 * t)) & 3);
-    m.rolling = (uint32_t)spelled;
+    for (int n = 0; n < 18; n++) spelled = spelled * 3 + ((pairs >> (2 * (17 - SIGNIFICANCE[n]))) & 3);
+    if (spelled > ROLLING_MAX) return BAD_ROLLING;
+    m.rolling = mirror28((uint32_t)spelled);
     m.fixed = ((uint64_t)(first.stream[FIRST] >> 8) << 30) | ((uint64_t)(first.stream[SECOND] >> 8) << 20) |
               ((uint64_t)(second.stream[FIRST] >> 8) << 10) | (second.stream[SECOND] >> 8);
     m.data = ((first.stream[FIRST] & 0xff) << 24) | ((first.stream[SECOND] & 0xff) << 16) |

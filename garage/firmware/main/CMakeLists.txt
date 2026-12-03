@@ -1,11 +1,12 @@
-# Three programs share this directory, one built at a time: `listen` (the default) reads a
+# Four programs share this directory, one built at a time: `listen` (the default) reads a
 # LiftMaster wire and cannot transmit, `watch` does the same and tells the hub where the door is,
-# `door` works an opener that only has a button. `idf.py -DAPP=door build`.
+# `door` works an opener that only has a button, and `speak` is a wall button of its own on a bench.
+# `idf.py -DAPP=door build`.
 if(NOT DEFINED APP OR "${APP}" STREQUAL "")
     set(APP listen)
 endif()
-if(NOT APP STREQUAL "listen" AND NOT APP STREQUAL "door" AND NOT APP STREQUAL "watch")
-    message(FATAL_ERROR "APP is '${APP}': it is listen, watch or door")
+if(NOT APP STREQUAL "listen" AND NOT APP STREQUAL "door" AND NOT APP STREQUAL "watch" AND NOT APP STREQUAL "speak")
+    message(FATAL_ERROR "APP is '${APP}': it is listen, watch, door or speak")
 endif()
 
 set(srcs "${APP}.cpp")
@@ -25,7 +26,7 @@ idf_component_register(SRCS ${srcs} INCLUDE_DIRS ""
 
 # Forwarded so `idf.py -DRX_PIN=5 build` means what it says (strip/firmware/main/CMakeLists.txt has
 # the story of the build that ignored one).
-foreach(opt RX_PIN RX_INVERT BAUD CONTACT_PIN CLOSED_PIN OPEN_PIN BEEP_PIN LIGHT_PIN BEAM GLOW_PIN BUTTON_PIN)
+foreach(opt RX_PIN TX_PIN RX_INVERT BAUD CONTACT_PIN CLOSED_PIN OPEN_PIN BEEP_PIN LIGHT_PIN BEAM GLOW_PIN BUTTON_PIN)
     if(DEFINED ${opt} AND NOT "${${opt}}" STREQUAL "")
         target_compile_definitions(${COMPONENT_LIB} PRIVATE ${opt}=${${opt}})
     endif()
