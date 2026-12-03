@@ -579,6 +579,10 @@ Do not reopen these, and do not propose around them.
   runs, and afterward one line says when, with Look again. Not a second button beside Check them now. The words are
   `brain/hub/switch_reach.py`'s, the rounds `switch_links.py`'s; pinned by `brain/tests/test_switch_reach.py` and
   `app/e2e/switch-reach.spec.ts`.
+- **A garage door that can't do what was asked says so where you reach for it** (2 December 2026,
+  `design/garage-door-says/`, A). A door stopped part way, found part way, or without safety sensors says so on its
+  tile and offers only what it can still do; its pane puts what to use instead where the button was. Its two faults,
+  switches that disagree and a press that moved nothing, go to Needs a look. Not built yet.
 
 ---
 

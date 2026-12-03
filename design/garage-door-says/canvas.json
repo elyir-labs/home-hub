@@ -7,6 +7,10 @@
     {
       "id": "says",
       "name": "A door that is stopped part way, or that the house won't move"
+    },
+    {
+      "id": "lost",
+      "name": "A door that is stopped part way, or that the house won't move: not chosen"
     }
   ],
   "artboards": [
@@ -66,7 +70,7 @@
     },
     {
       "file": "AnswersB.dc.html",
-      "page": "says",
+      "page": "lost",
       "x": 0,
       "y": 2200,
       "w": 1440,
@@ -75,7 +79,7 @@
     },
     {
       "file": "AnswersPaneB.dc.html",
-      "page": "says",
+      "page": "lost",
       "x": 1560,
       "y": 2200,
       "w": 1440,
@@ -84,7 +88,7 @@
     },
     {
       "file": "ListC.dc.html",
-      "page": "says",
+      "page": "lost",
       "x": 0,
       "y": 3300,
       "w": 1440,
@@ -93,7 +97,7 @@
     },
     {
       "file": "ListPaneC.dc.html",
-      "page": "says",
+      "page": "lost",
       "x": 1560,
       "y": 3300,
       "w": 1440,
@@ -128,7 +132,7 @@
     },
     {
       "id": "b",
-      "page": "says",
+      "page": "lost",
       "x": 3120,
       "y": 2200,
       "w": 520,
@@ -136,7 +140,7 @@
     },
     {
       "id": "c",
-      "page": "says",
+      "page": "lost",
       "x": 3120,
       "y": 3300,
       "w": 520,
@@ -156,7 +160,12 @@
       "x": -620,
       "y": 2800,
       "w": 500,
-      "text": "PICK ONE\n\nA, B, C, a mix, or something else that you describe."
+      "text": "DECIDED 2 DECEMBER 2026\n\nA. A door the house cannot move says so on its tile, where the hand goes, and its pane puts what to do instead where the button was. Never a button that cannot work. The two real faults (switches that disagree, a press that moved nothing) go to Needs a look.\n\nNot built yet."
     }
-  ]
+  ],
+  "decided": {
+    "on": "2026-12-02",
+    "chose": "A",
+    "board": "SaysA.dc.html"
+  }
 }
