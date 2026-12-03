@@ -1,0 +1,59 @@
+/* The garage door board itself: its one light, its one button, and what it does when the house is
+   not there (design/garage-board-light/). Drawn, not photographed: the board has no case yet, so it
+   is a plain box with a light and a button, on the ceiling beside an opener. The panel's own
+   tokens are used for the words; the light's colors are an emitter's and are NOT the panel's. */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #0c0d10; }
+body { font-family: "Instrument Sans", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #f1eee8; }
+.wall { position: relative; width: 1440px; height: 900px; overflow: hidden; padding: 56px 64px; }
+.cap { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #7f7d77; }
+h1 { font-weight: 400; font-size: 44px; letter-spacing: -.025em; margin: 10px 0 8px; }
+.lede { font-size: 17px; color: #b9b5ad; max-width: 900px; line-height: 1.45; margin: 0 0 30px; }
+.states { display: grid; gap: 18px; }
+.states.four { grid-template-columns: repeat(4, 1fr); } .states.five { grid-template-columns: repeat(5, 1fr); } .states.three { grid-template-columns: repeat(3, 1fr); }
+.st { border-radius: 22px; background: rgba(26,28,34,.68); border: 1px solid rgba(255,255,255,.1); padding: 20px; min-height: 360px; display: flex; flex-direction: column; }
+.st .when { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #7f7d77; margin-bottom: 14px; }
+.st b { font-weight: 500; font-size: 19px; display: block; margin: 16px 0 6px; }
+.st p { font-size: 14.5px; color: #b9b5ad; line-height: 1.45; margin: 0; }
+.st .how { margin-top: auto; padding-top: 14px; font-size: 13px; color: #7f7d77; border-top: 1px solid rgba(255,255,255,.08); }
+.box { position: relative; height: 120px; border-radius: 14px; background: linear-gradient(180deg, #2a2d33, #1d2025); border: 1px solid rgba(255,255,255,.12); }
+.box::after { content: ""; position: absolute; right: 22px; top: 50%; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; background: #15171b; border: 1px solid rgba(255,255,255,.18); }
+.box i { position: absolute; left: 30px; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: #0c0d10; border: 1px solid rgba(255,255,255,.14); }
+.box .lbl { position: absolute; right: 14px; bottom: 8px; font-size: 10.5px; letter-spacing: .08em; color: #5d5b56; text-transform: uppercase; }
+.box.dark i { background: #0c0d10; }
+/* an emitter's colors: the off-channels near zero, never the panel's pastels */
+.box.white i { background: #fff; box-shadow: 0 0 22px 8px rgba(255,255,255,.55); }
+.box.green i { background: #00e060; box-shadow: 0 0 22px 8px rgba(0,224,96,.55); }
+.box.amber i { background: #ff9000; box-shadow: 0 0 22px 8px rgba(255,144,0,.55); }
+.box.red i { background: #ff1400; box-shadow: 0 0 22px 8px rgba(255,20,0,.55); }
+.box.blue i { background: #0050ff; box-shadow: 0 0 22px 8px rgba(0,80,255,.6); }
+.rhythm { display: flex; gap: 3px; margin-top: 12px; height: 10px; }
+.rhythm span { flex: 1; border-radius: 3px; background: rgba(255,255,255,.07); }
+.rhythm .on { background: currentColor; }
+.w { color: #fff; } .g { color: #00e060; } .a { color: #ff9000; } .r { color: #ff1400; } .bl { color: #0050ff; } .k { color: #3a3c41; }
+.note { position: absolute; left: 64px; right: 64px; bottom: 44px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.note div { font-size: 14px; color: #b9b5ad; line-height: 1.45; padding: 14px 18px; border-radius: 16px; border: 1px solid rgba(233,184,114,.4); background: rgba(233,184,114,.06); }
+.note b { color: #e9b872; font-weight: 500; }
+/* a slice of the panel, for the screens this leads to */
+.screens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.scr { border-radius: 26px; background: rgba(26,28,34,.78); border: 1px solid rgba(255,255,255,.1); padding: 26px; min-height: 470px; display: flex; flex-direction: column; font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; }
+.scr .step { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #7f7d77; }
+.scr h2 { font-weight: 400; font-size: 27px; letter-spacing: -.02em; margin: 10px 0 8px; }
+.scr p { font-size: 15px; color: #b9b5ad; line-height: 1.45; margin: 0 0 14px; }
+.tick { display: flex; gap: 10px; align-items: center; font-size: 15.5px; padding: 9px 0; }
+.tick::before { content: ""; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.25); flex: none; }
+.tick.done::before { background: #74c69d; border-color: #74c69d; }
+.tick.wait { color: #7f7d77; }
+.btns { margin-top: auto; display: flex; gap: 10px; }
+.btn { padding: 13px 22px; border-radius: 999px; background: #f1eee8; color: #0c0d10; font-weight: 500; font-size: 15px; }
+.btn.q { background: rgba(255,255,255,.08); color: #f1eee8; }
+.band { margin-top: auto; padding: 14px 16px; border-radius: 16px; background: rgba(233,184,114,.1); border: 1px solid rgba(233,184,114,.45); font-size: 15px; }
+.band u { text-underline-offset: 3px; }
+.term { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: #b9b5ad; background: #15171b; border-radius: 12px; padding: 14px 16px; line-height: 1.5; }
+/* the light to find it by: warm and low, an emitter's warm (red and a little green, no blue) */
+.box.warm i { background: #ff7a10; box-shadow: 0 0 14px 4px rgba(255,122,16,.28); opacity: .7; }
+.wm { color: #a8581a; }
+.row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); font-size: 15.5px; margin-top: 10px; }
+.row small { display: block; font-size: 13px; color: #7f7d77; margin-top: 2px; }
+.sw { width: 46px; height: 28px; border-radius: 999px; background: #e9b872; position: relative; flex: none; }
+.sw::after { content: ""; position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #2a1c07; }

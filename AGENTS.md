@@ -580,6 +580,13 @@ Do not reopen these, and do not propose around them.
   Not known yet, is never drawn open and is not Needs a look. No mark on the tile until one garage holds both kinds.
   The rules are `watched()` and `notKnown()` in `app/src/garage.ts`, pinned by `app/tests/garage.test.ts`,
   `app/e2e/garage-watched.spec.ts` and `brain/tests/test_model.py`.
+- **A garage door board speaks the bridge's colors, then keeps a low light to be found by** (2 December 2026,
+  `design/garage-board-light/`, A with a light to find it by). Breathing white is waiting to be let in, blinking amber is joining,
+  green is the minute after it works, slow amber is five minutes without the Wi-Fi or the hub, red is the hold. Working,
+  it settles to a low warm light so the box and its button can be found in a dark garage; the house can turn that off
+  from the door's pane, and trouble always outranks it. The button is the strip's. The light is never about the door.
+  Setup for a board that only watches ends at seen open and shut, and a board that lost the Wi-Fi is given the new one
+  from the panel with one press, forgetting nothing. The rules are `garage/firmware/main/light.h`.
 
 ---
 
