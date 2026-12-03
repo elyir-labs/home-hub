@@ -387,10 +387,10 @@ case "${1:-status}" in
   #   tools/dev.sh strip [list|room|chip] [house]   the same, for a light strip (strip/firmware, ESP-IDF)
   #   tools/dev.sh garage [list|chip] [house]       the same, for a garage door board (garage/firmware)
   #
-  # A garage door board on a desk is still built with its Wi-Fi and its hub inside it (garage/README.md),
-  # so the tool needs them to build the same board again. They are read from a file that is nobody's
-  # but yours and is never in this tree: ~/.config/elyir/garage/desk.env, five lines,
-  # WIFI_NAME= WIFI_PASSWORD= HUB= HUB_USER= HUB_PASSWORD=
+  # A garage door board on a desk may be built with its Wi-Fi and its hub inside it (garage/README.md),
+  # and then the tool needs them to build the same board again. They are read from a file that is
+  # nobody's but yours and is never in this tree: ~/.config/elyir/garage/desk.env, five lines,
+  # WIFI_NAME= WIFI_PASSWORD= HUB= HUB_USER= HUB_PASSWORD=. Without it the build has no house inside.
   puck|strip|garage)
          kind=$1; which=${2:-}; house=${3:-hub.local}
          case "$kind" in puck) thing=bridge; list=bridges.json ;; strip) thing="light strip"; list=strips.json ;;
@@ -466,8 +466,12 @@ sys.exit(0 if "+mesh" in v or (m and tuple(map(int, m.groups())) < (0, 7, 0)) el
            # watches a door refuses the one that moves a door (strip/firmware/main/fwupdate.cpp).
            [ "$board" = devkit ] && { echo "${Y}$chip has not said which program it runs${R} ${D}— it is older than updates; flash it by cable once${R}" >&2; exit 1; }
            desk="$HOME/.config/elyir/garage/desk.env"
-           [ -f "$desk" ] || { echo "${Y}no $desk${R} ${D}— the Wi-Fi and hub this board is built with; see the top of this command${R}" >&2; exit 1; }
-           opts=(); while IFS='=' read -r k v; do case "$k" in WIFI_NAME|WIFI_PASSWORD|HUB|HUB_USER|HUB_PASSWORD) opts+=("-D$k=$v") ;; esac; done < "$desk"
+           # Without the file it is built the way a board in a box is, with nothing inside it: it keeps
+           # the house it was let into by a press. Send that only to a board that was let in that way --
+           # a desk board given one has no house to keep, and goes back to what it had.
+           opts=()
+           if [ -f "$desk" ]; then while IFS='=' read -r k v; do case "$k" in WIFI_NAME|WIFI_PASSWORD|HUB|HUB_USER|HUB_PASSWORD) opts+=("-D$k=$v") ;; esac; done < "$desk"
+           else row "house" "${D}none built in: the board keeps the one it was let into${R}"; fi
            bdir=build-push-$board; img=garage/firmware/$bdir/garage-$board.bin
            row "garage" "$chip ${D}via $house, the one that ${board}es a door${R}"
            row "build" "$fw ${D}— garage/firmware, from this tree as it is${R}"
