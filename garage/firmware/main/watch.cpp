@@ -11,9 +11,10 @@
 // each said when the door starts or finishes moving. So after a restart the door is not known
 // until it next moves, and the house is told exactly that rather than what was true before.
 //
-// Built with a Wi-Fi and a hub, as door.cpp is (link.cpp has the line). Without them it prints
-// what it would have said. With them it also takes its fixes from the hub, so it is flashed by
-// cable once and never again (README.md, "Fixes without the cable").
+// It finds the house one of two ways (link.cpp). Built with a Wi-Fi and a hub, as door.cpp is, it
+// joins them. Built without, it asks to be let in and is told both after a press on its button,
+// and a five-second hold makes it forget them. Either way it takes its fixes from the hub, so it
+// is flashed by cable once and never again (README.md, "Fixes without the cable").
 #include "heard.h"
 #include "light.h"
 #include "link.h"
@@ -99,7 +100,7 @@ extern "C" void app_main(void) {
 
     printf("garage: watching a door on pin %d. This build cannot transmit, and cannot move a door.\n", RX_PIN);
     printf("garage: where the door is will not be known until it next moves.\n");
-    hub::start();
+    hub::start(true);
 
     light::Lamp lamp;
     lamp.find = kept_find();
@@ -107,6 +108,7 @@ extern "C" void app_main(void) {
     light::What saying = light::DARK;
     bool said_find = !lamp.find;
     Press press;
+    bool held = false;
 
     secplus2::Framer framer;
     contact::State door = contact::STARTING;
@@ -125,13 +127,24 @@ extern "C" void app_main(void) {
 
         hub::tick(true);
 
-        // The light and the button (light.h). A short press asks the board how it is. The long hold
-        // is not read yet: it forgets the house, and a board built with its Wi-Fi has none to forget.
+        // The light and the button (light.h, press.h). A short press asks the board how it is, and
+        // is the press that lets a board in no house into one. The long hold forgets the house,
+        // red from the second it arms; a board built with its Wi-Fi has none to forget, so there
+        // the hold is nothing and the light says nothing about it.
         const uint32_t ms = (uint32_t)(esp_timer_get_time() / 1000);
-        if (press.tick(gpio_get_level((gpio_num_t)BUTTON_PIN) != 0, ms) & Press::PRESSED) lamp.press(ms);
+        const uint8_t button = press.tick(gpio_get_level((gpio_num_t)BUTTON_PIN) != 0, ms);
+        if (button & Press::PRESSED) { lamp.press(ms); hub::pressed(); }
+        if (hub::forgets()) {
+            if (button & Press::ARMED) held = true;
+            if (button & Press::LET_GO) held = false;
+            if (button & Press::DONE) {
+                printf("%8.1f held: forgetting the house\n", ms / 1e3);
+                hub::forget();
+            }
+        }
         bool on;
         if (hub::find(on) && on != lamp.find) keep_find(lamp.find = on);
-        const light::What what = lamp.what(hub::let_in(), hub::at_hub(), false, ms);
+        const light::What what = lamp.what(hub::let_in(), hub::at_hub(), held, ms);
         if (what != saying) printf("%8.1f light %s\n", ms / 1e3, light::word(saying = what));
         const light::Rgb c = light::color(what, ms, lamp.cfg);
         if (glow && c != lit) {   // only when it changes: the light latches
