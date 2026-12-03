@@ -35,6 +35,28 @@ export const DOOR = {
   doneLede: "Seen open and shut. The house can see this door and can't move it: it opens and closes from its remote, or the button by the door.",
 }
 
+/** The further beats for a door the house can move (design/garage-door-setup/, B ending on one tap). */
+export const MOVES = {
+  seenTitle: 'Open it, then shut it, with its own remote.',
+  seenLede: 'The house is watching the two switches on the door’s track.',
+  shut: 'Seen shut', waitShut: 'Waiting to see it shut',
+  open: 'Seen open', waitOpen: 'Waiting to see it open',
+  again: 'Seen there and back', waitAgain: 'Waiting to see it go back again',
+  stopTitle: 'Start it closing. Slide a broom across the doorway.',
+  stopLede: 'A broom or a bin, near the floor. Never a hand or a foot.',
+  stopNote: 'Leave the remote alone for this one.',
+  stopped: 'Seen to stop for something in the way', waitStopped: 'Waiting to see it go back up',
+  noBeam: 'Nothing across the doorway to stop it? This door has no safety sensors',
+  tryTitle: 'Now open it from here.',
+  tryLede: 'Stand where you can see the whole doorway, and keep it clear.',
+  tryNote: 'The door moves when you tap.',
+  tryButton: 'Open it from here', trying: 'Opening…',
+  done: (name: string) => `${name} is working.`,
+  doneLede: 'Seen shut, open, and stopped by its safety sensors, and opened from the house.',
+  doneWarn: 'Before the house closes it, the box beeps and flashes in the garage for five seconds.',
+  doneNoBeam: 'Seen shut and open, and opened from the house. It has no safety sensors, so the house opens and stops it and never closes it.',
+}
+
 const STRIP: Knocks = {
   row: 'A light strip is here', rowSub: 'It’s lit, so you can see which one',
   bandSub: 'Tap to set it up. It is lit, so you can see which one.',

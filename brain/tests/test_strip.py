@@ -918,6 +918,87 @@ class AGarageDoorIsToldWhichDoorAndSeenToMove(unittest.TestCase):
         run(go())
 
 
+class ADoorTheHouseCanMoveIsSeenFurther(AGarageDoorIsToldWhichDoorAndSeenToMove):
+    """design/garage-door-setup/, B ending on one tap, for a board that moves its door: the board's own
+    ticks (proof.h) decide when the house may close it, and one open from the house ends it."""
+
+    def said(self, **seen):
+        full = {k: seen.get(k, False) for k in ("shut", "open", "again", "stopped")}
+        self.garage._on_mqtt({"topic": "garage/94a9902e4258/door/said", "payload": json.dumps({"door": "closed", "seen": full})})
+
+    async def named(self):
+        self.garage._on_mqtt({"topic": "garage/94a9902e4258/board", "payload": "door"})
+        await self.arrived()
+        await self.strips.door("Shop door", self.strips.status()["rooms"][0]["id"])
+        await turn()
+
+    def asks(self):
+        return [(t, p, r) for t, p, r in self.hub.ha.published if t and ("setup/set" in t or "door/set" in t)]
+
+    def test_it_follows_the_boards_own_ticks_to_the_safety_sensors(self):
+        async def go():
+            await self.named()
+            st = self.strips.status()
+            self.assertEqual((st["state"], st["moves"], st["seen"]), ("seen", True, {"shut": False, "open": False, "again": False, "stopped": False}))
+            self.says("door", "open"); self.says("door", "closed")          # the door's own news is not the ticks for this kind
+            self.assertEqual(self.strips.status()["state"], "seen")
+            self.said(shut=True, open=True)
+            self.assertEqual(self.strips.status()["state"], "seen")
+            self.said(shut=True, open=True, again=True)
+            self.assertEqual(self.strips.status()["state"], "stop")
+            self.assertEqual(self.asks(), [])                                 # nothing told and nothing moved yet
+        run(go())
+
+    def test_turned_back_by_its_sensors_it_is_told_it_closes_then_asked_to_open_from_here(self):
+        async def go():
+            await self.named()
+            self.said(shut=True, open=True, again=True)
+            self.said(shut=True, open=True, again=True, stopped=True)
+            await turn()
+            self.assertEqual(self.strips.status()["state"], "try")
+            self.assertEqual(self.asks(), [("garage/94a9902e4258/setup/set", "CLOSES", False)])
+            st = await self.strips.open_here()
+            await turn()
+            self.assertEqual(self.asks()[-1], ("garage/94a9902e4258/door/set", "OPEN", False))
+            self.assertEqual(st["state"], "try")                              # asked, not yet seen moving
+            self.says("door", "opening")
+            st = self.strips.status()
+            self.assertEqual((st["state"], st["opened"], st["door"]), ("ready", True, "Shop door"))
+        run(go())
+
+    def test_a_door_with_no_safety_sensors_is_added_and_never_told_it_closes(self):
+        async def go():
+            await self.named()
+            self.said(shut=True, open=True, again=True)
+            st = await self.strips.no_beam()
+            self.assertEqual((st["state"], st["nobeam"]), ("try", True))
+            await self.strips.open_here()
+            await turn()
+            self.assertNotIn(("garage/94a9902e4258/setup/set", "CLOSES", False), self.asks())
+        run(go())
+
+    def test_nothing_moves_the_door_unasked(self):
+        async def go():
+            await self.named()
+            self.said(shut=True, open=True, again=True, stopped=True)
+            await turn()
+            self.says("door", "opening")                                      # somebody's remote: not the house's tap
+            self.assertEqual(self.strips.status()["state"], "try")
+            self.assertNotIn("door/set", " ".join(t for t, _, _ in self.asks()))
+            with self.assertRaises(StripError): await self.strips.no_beam()  # past that step
+        run(go())
+
+    def test_a_watching_board_is_still_seen_open_and_shut_and_never_asked_more(self):
+        async def go():
+            await self.arrived()                                              # never said it moves a door
+            await self.strips.door("Left door", self.strips.status()["rooms"][0]["id"])
+            self.says("door", "open"); self.says("door", "closed")
+            st = self.strips.status()
+            self.assertEqual((st["state"], st.get("moves")), ("ready", None))
+            self.assertEqual(self.asks(), [])
+        run(go())
+
+
 class WhichDoorTheStripIsTakenThrough(unittest.TestCase):
     """Matter's identity is in the advertisement and ours is in the scan response, which only
     arrives if the scanner asked and the answer got back. At range the advertisement lands and the

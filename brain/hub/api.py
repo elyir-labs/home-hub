@@ -1802,6 +1802,22 @@ async def strip_door(body: dict):
     except StripError as e: raise HTTPException(400, str(e))
 
 
+@app.post("/strip/nobeam")
+async def strip_nobeam():
+    """There is nothing across a garage door's doorway to turn it back (design/garage-door-setup/)."""
+    hub.ready()
+    try: return await hub.strip.no_beam()
+    except StripError as e: raise HTTPException(400, str(e))
+
+
+@app.post("/strip/open")
+async def strip_open():
+    """Open a garage door from the house, once, at the end of setting it up. Tapped, never sent unasked."""
+    hub.ready()
+    try: return await hub.strip.open_here()
+    except StripError as e: raise HTTPException(400, str(e))
+
+
 @app.post("/strip/done")
 async def strip_done(): return await hub.strip.done()
 

@@ -331,6 +331,8 @@ export type Strip = {
     | 'second' | 'roofline' | 'evenings'
     /* a garage door's: which door it is, then seeing it open and shut once */
     | 'door' | 'seen'
+    /* and for one the house can move: seeing its safety sensors turn it back, then one open from here */
+    | 'stop' | 'try'
   /** What is knocking, when it is not a strip: 'garage' for a garage door board (knock.ts). */
   kind?: string
   name?: string
@@ -364,7 +366,11 @@ export type Strip = {
       chosen, and what the house has seen the door do so far. */
   names?: string[]
   door?: string
-  seen?: { open: boolean; shut: boolean }
+  seen?: { open: boolean; shut: boolean; again?: boolean; stopped?: boolean }
+  /** A board that can move its door, and what its last beats have settled. */
+  moves?: boolean
+  nobeam?: boolean
+  opened?: boolean
   strips?: number                          // how many are set up and working, job or no job
   text?: string
   /* A strip no longer gets its Wi-Fi from us at all -- commissioning carries it -- so this is only
@@ -415,6 +421,8 @@ export const stripEnds = () => post<Strip>('/strip/ends')
 export const stripAgain = () => post<Strip>('/strip/again')
 export const stripRoom = (room: string) => post<Strip>('/strip/room', { room })
 export const stripDoor = (name: string, room: string) => post<Strip>('/strip/door', { name, room })
+export const stripNoBeam = () => post<Strip>('/strip/nobeam', {})
+export const stripOpen = () => post<Strip>('/strip/open', {})
 /** Done with a strip: it goes from the house, and is told to forget the house with it -- the same
  *  thing the ten-second hold on its own button does, asked from here because that button is very
  *  often taped behind a television. `heard` is false when the strip was unplugged: the house lets
