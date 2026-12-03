@@ -549,6 +549,12 @@ Do not reopen these, and do not propose around them.
   room's line, and there is no opening them together. Its countdown before a close, "Something is in the way", the
   opener's light and locking out the remotes wait for the garage door board (`garage/`) and are not to be faked from
   the panel. The rules are `app/src/garage.ts`; pinned by `app/tests/garage.test.ts` and `app/e2e/garage.spec.ts`.
+- **A garage door of ours is not finished being set up until the house has seen it shut, open, and stopped by its
+  safety sensors** (2 December 2026, `design/garage-door-setup/`, B ending on C's first step as a button). After the
+  press and which door, each is ticked as the household works the door with its own remote, on a phone at the door;
+  then one button, tapped by the person standing clear, opens it from the house. The house never moves a door on its
+  own during setup. Finish later leaves a door that opens and stops and says it is not closed from here yet, and a
+  door with no safety sensors stays that way for good. Not built yet.
 - **Whether the switches are reaching the hub is a picture, and a check fills it in** (30 November 2026,
   `design/switch-reach/`, B with A's check as its button). The hub › Light switches says how many are getting through;
   Look opens the bridge in the middle and each switch as far out as the number of switches that pass its messages on,
@@ -587,6 +593,10 @@ Do not reopen these, and do not propose around them.
   from the door's pane, and trouble always outranks it. The button is the strip's. The light is never about the door.
   Setup for a board that only watches ends at seen open and shut, and a board that lost the Wi-Fi is given the new one
   from the panel with one press, forgetting nothing. The rules are `garage/firmware/main/light.h`.
+- **A garage door that can't do what was asked says so where you reach for it** (2 December 2026,
+  `design/garage-door-says/`, A). A door stopped part way, found part way, or without safety sensors says so on its
+  tile and offers only what it can still do; its pane puts what to use instead where the button was. Its two faults,
+  switches that disagree and a press that moved nothing, go to Needs a look. Not built yet.
 
 ---
 
