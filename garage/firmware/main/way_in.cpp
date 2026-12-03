@@ -195,7 +195,10 @@ int on_gap(struct ble_gap_event *event, void *);
 // The service in the advertisement, which is what the hub looks for, and the name in the scan
 // response: the two do not fit in one.
 void advertise() {
-    if (!asking) return;
+    // Not once it has a Wi-Fi: the hub hangs up as soon as it has said where it is, and a board
+    // that went back to asking then was heard knocking again by the same hub and offered to the
+    // household a second time, seconds after it was added (2 December 2026, on the first real board).
+    if (!asking || taken) return;
     struct ble_hs_adv_fields adv = {};
     adv.flags = BLE_HS_ADV_F_DISC_GEN | BLE_HS_ADV_F_BREDR_UNSUP;
     adv.uuids128 = &service_uuid;
@@ -354,6 +357,7 @@ void on_event(void *, network_prov_cb_event_t event, void *data) {
         case NETWORK_PROV_WIFI_CRED_SUCCESS:
             ESP_LOGI(TAG, "on the house's Wi-Fi");
             taken = true;
+            ble_gap_adv_stop();
             if (got.wifi) got.wifi();
             break;
         case NETWORK_PROV_END:
