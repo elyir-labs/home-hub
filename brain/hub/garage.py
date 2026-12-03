@@ -40,7 +40,10 @@ class Garages:
         id_, leaf = parts[1], parts[2]
         if leaf not in ("status", "fw", "board", "update"): return
         b = self.boards.setdefault(id_, {})
-        if leaf == "status": b["online"] = str(payload).strip() == "online"
+        if leaf == "status":
+            b["online"] = str(payload).strip() == "online"
+            # A board being let in by a press is waited for by the one who opened the door (hub/strip.py).
+            if b["online"] and (door := getattr(self.hub, "strip", None)): door.arrived(BASE, id_)
         elif leaf == "board": b["board"] = str(payload or "").strip() or None
         elif fw := getattr(getattr(self.hub, "bridge", None), "firmware", None):
             if leaf == "fw": fw.heard_fw(id_, str(payload or "").strip(), kind="garage")
