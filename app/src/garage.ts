@@ -34,7 +34,11 @@ export const WATCHED = {
   useShort: 'Use its remote or wall button',
   why: "The house can see this door and can't move it.",
   notKnown: "The house finds out where this door is each time it moves, and it hasn't moved since the house last started.",
+  find: 'Light on its box',
+  findWhy: 'So it can be found in the dark',
 }
+/** Whether its box has a light the house can switch (design/garage-board-light/): only a board that says so. */
+export const hasFind = (d: Device) => isGarage(d) && typeof d.attrs.find === 'boolean'
 
 export type Next = { action: 'open' | 'close' | 'stop'; state: string; word: string }
 

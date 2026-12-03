@@ -14,10 +14,11 @@
  * A door the house can only watch has no button at all: its place says what to use instead
  * (design/garage-door-watched/PlainPaneA.dc.html), and a door not seen to move yet is drawn faint.
  */
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { Device } from '../api'
-import { isDead, perform } from '../store'
-import { nextFor, notKnown, raised, watched, WATCHED } from '../garage'
+import { isDead, notify, perform } from '../store'
+import { setFind } from '../api'
+import { hasFind, nextFor, notKnown, raised, watched, WATCHED } from '../garage'
 import { useArm } from '../twice'
 import DeviceArt from '../DeviceArt.vue'
 
@@ -25,6 +26,17 @@ const props = defineProps<{ device: Device }>()
 const dead = computed(() => isDead(props.device))
 const next = computed(() => nextFor(props.device))
 const seen = computed(() => watched(props.device))
+/* The light its box is found by in the dark. The switch shows what was asked until the box says it back. */
+const find = ref(props.device.attrs.find === true), finding = ref(false)
+watch(() => props.device.attrs.find, v => { if (!finding.value) find.value = v === true })
+async function flipFind() {
+  if (finding.value) return
+  const want = !find.value
+  find.value = want; finding.value = true
+  try { await setFind(props.device.id, want) }
+  catch { find.value = !want; notify("The house couldn't reach that box just now.") }
+  finally { finding.value = false }
+}
 const { armed, tap: armedTap } = useArm()
 function tap() {
   const n = next.value
@@ -39,7 +51,11 @@ function tap() {
       <b><span class="garage-say-wide">{{ WATCHED.use }}</span><span class="garage-say-narrow">{{ WATCHED.useShort }}</span></b>
       <span>{{ WATCHED.why }}</span>
     </div>
-    <button class="rig-big" v-else :class="{ go: next.action === 'close', arming: !!armed }" :disabled="dead" @click="tap">{{ armed ?? next.word }}</button>
+    <button class="garage-find" v-if="hasFind(device)" role="switch" :aria-checked="find" :disabled="dead" @click="flipFind">
+      <span><b>{{ WATCHED.find }}</b><small>{{ WATCHED.findWhy }}</small></span>
+      <span class="toggle" :class="{ on: find, busy: finding }"><span class="knob"></span></span>
+    </button>
+    <button class="rig-big" v-else-if="!seen" :class="{ go: next.action === 'close', arming: !!armed }" :disabled="dead" @click="tap">{{ armed ?? next.word }}</button>
   </div>
 </template>
 
@@ -71,6 +87,28 @@ function tap() {
 }
 .garage-say-narrow {
   display: none;
+}
+.garage-find {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--surface-hi);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+}
+.garage-find b {
+  display: block;
+  font-weight: 500;
+  font-size: 15.5px;
+}
+.garage-find small {
+  font-size: 13px;
+  color: var(--ink-2);
 }
 .garage-stage {
   flex: 1 1 auto;

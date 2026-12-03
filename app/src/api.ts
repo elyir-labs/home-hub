@@ -654,6 +654,8 @@ export async function forgetDevice(id: string): Promise<{ kept_by?: string }> {
   const r = await request(`/devices/${encodeURIComponent(id)}`, { method: 'DELETE' }); if (!r.ok) await fail(r)
   return r.json().catch(() => ({}))
 }
+/** The light a garage door board is found by in the dark (design/garage-board-light/). */
+export const setFind = (id: string, on: boolean) => post<{ ok: boolean; find: boolean }>(`/devices/${encodeURIComponent(id)}/find`, { on })
 export const setFan = (id: string, minutes: number) => post<{ ok: boolean; fan_until: number | null }>(`/devices/${encodeURIComponent(id)}/fan`, { minutes })
 /** On now, off again in `minutes`; 0 cancels the timer and leaves it on. A plug, a lamp, a heater. */
 export const runFor = (id: string, minutes: number) => post<{ ok: boolean; off_at: number | null }>(`/devices/${encodeURIComponent(id)}/timer`, { minutes })

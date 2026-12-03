@@ -90,7 +90,10 @@ static void it_announces_a_garage_door() {
     CHECK(watcher.find("command_topic") == std::string::npos && watcher.find("door/set") == std::string::npos, "a watching board takes asks");
     CHECK(watcher.find("\"device_class\":\"garage\"") != std::string::npos && watcher.find("\"state_topic\":\"garage/a1b2c3d4e5f6/door\"") != std::string::npos, "a watching board is not a garage door");
     char small_detail[64];
-    CHECK(said::watching(small_detail, sizeof(small_detail), CLOSED) < (int)sizeof(small_detail) && std::string(small_detail) == "{\"door\":\"closed\",\"watches\":true}", "%s", small_detail);
+    CHECK(said::watching(small_detail, sizeof(small_detail), CLOSED, "a1b2c3d4e5f6", true) >= (int)sizeof(small_detail), "a cut-off detail was called whole");
+    char watch_detail[128];
+    CHECK(said::watching(watch_detail, sizeof(watch_detail), CLOSED, "a1b2c3d4e5f6", false) < (int)sizeof(watch_detail) &&
+          std::string(watch_detail) == "{\"door\":\"closed\",\"watches\":true,\"box\":\"a1b2c3d4e5f6\",\"find\":false}", "%s", watch_detail);
     said::topic(topic, sizeof(topic), "a1b2c3d4e5f6", "door/set");
     CHECK(std::string(topic) == "garage/a1b2c3d4e5f6/door/set", "%s", topic);
 }

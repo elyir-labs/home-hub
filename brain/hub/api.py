@@ -2635,6 +2635,21 @@ async def device_webrtc(ws: WebSocket, device_id: str):
     except Exception: pass
 
 
+@app.post("/devices/{device_id}/find")
+async def device_find(device_id: str, body: dict | None = None):
+    """The light a garage door board is found by in the dark, on or off: {"on": false}
+    (design/garage-board-light/). The board keeps it and says it back; nothing else about its light is the house's."""
+    hub.ready()
+    dev = hub.home.devices.get(device_id)
+    if not dev: raise HTTPException(404, "unknown device")
+    box = str(dev.attrs.get("box") or "")
+    if not re.fullmatch(r"[0-9a-f]{12}", box) or "find" not in dev.attrs: raise HTTPException(400, "this has no light of its own to switch")
+    on = bool((body or {}).get("on"))
+    await hub.ha.call("mqtt", "publish", None, topic=f"garage/{box}/find/set", payload="ON" if on else "OFF", retain=True)
+    hub.log.add("action", dev.id, None, "light on its box on" if on else "light on its box off", source="user")
+    return {"ok": True, "find": on}
+
+
 @app.post("/devices/{device_id}/fan")
 async def device_fan(device_id: str, body: dict | None = None):
     """A thermostat's fan for a while: {"minutes": 30}; 0 stops it."""

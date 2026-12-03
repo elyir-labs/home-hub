@@ -30,6 +30,7 @@ void say(const char *, const char *) {}
 bool asked(contact::Ask &) { return false; }
 bool told(said::Setup &) { return false; }
 void tick(bool) {}
+const char *chip_id() { return ""; }
 bool at_hub() { return false; }
 bool let_in() { return false; }
 bool find(bool &) { return false; }
@@ -217,6 +218,7 @@ void say(const char *leaf, const char *payload) {
 bool asked(contact::Ask &what) { return asks && xQueueReceive(asks, &what, 0) == pdTRUE; }
 bool told(said::Setup &what) { return tolds && xQueueReceive(tolds, &what, 0) == pdTRUE; }
 
+const char *chip_id() { return chip; }
 bool at_hub() { return up; }
 bool let_in() { return true; }
 bool find(bool &on) {
