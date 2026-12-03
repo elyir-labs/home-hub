@@ -329,6 +329,8 @@ export type Strip = {
        second strip; and for a light that is outside, whether it is more of the Roofline, and its
        evenings, asked once. */
     | 'second' | 'roofline' | 'evenings'
+    /* a garage door's: which door it is, then seeing it open and shut once */
+    | 'door' | 'seen'
   /** What is knocking, when it is not a strip: 'garage' for a garage door board (knock.ts). */
   kind?: string
   name?: string
@@ -358,6 +360,11 @@ export type Strip = {
   order?: string                           // which of the six it turned out to be
   white?: boolean                          // it carries a separate white channel (the "stripes" answer)
   rooms?: { id: string; name: string }[]
+  /** A garage door's beats after the press (design/garage-door-setup/): the names to offer, the one
+      chosen, and what the house has seen the door do so far. */
+  names?: string[]
+  door?: string
+  seen?: { open: boolean; shut: boolean }
   strips?: number                          // how many are set up and working, job or no job
   text?: string
   /* A strip no longer gets its Wi-Fi from us at all -- commissioning carries it -- so this is only
@@ -407,6 +414,7 @@ export const stripSaw = (saw: string) => post<Strip>('/strip/saw', { saw })
 export const stripEnds = () => post<Strip>('/strip/ends')
 export const stripAgain = () => post<Strip>('/strip/again')
 export const stripRoom = (room: string) => post<Strip>('/strip/room', { room })
+export const stripDoor = (name: string, room: string) => post<Strip>('/strip/door', { name, room })
 /** Done with a strip: it goes from the house, and is told to forget the house with it -- the same
  *  thing the ten-second hold on its own button does, asked from here because that button is very
  *  often taped behind a television. `heard` is false when the strip was unplugged: the house lets

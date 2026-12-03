@@ -20,6 +20,21 @@ export type Knocks = {
   ready: string | null
 }
 
+/** A garage door's beats after the press, in design/garage-door-setup/'s words. */
+export const DOOR = {
+  title: 'Which door is it for?',
+  lede: 'The house names it after the door, so nobody has to.',
+  other: 'Something else',
+  where: 'Where is that?',
+  seenTitle: 'Use the door once.',
+  seenLede: 'Open it, then shut it, with its own remote. The house is listening to the opener.',
+  open: 'Seen open', shut: 'Seen shut',
+  waitOpen: 'Waiting to see it open', waitShut: 'Waiting to see it shut',
+  later: 'Finish later',
+  done: (name: string) => `${name} is in the house.`,
+  doneLede: "Seen open and shut. The house can see this door and can't move it: it opens and closes from its remote, or the button by the door.",
+}
+
 const STRIP: Knocks = {
   row: 'A light strip is here', rowSub: 'It’s lit, so you can see which one',
   bandSub: 'Tap to set it up. It is lit, so you can see which one.',

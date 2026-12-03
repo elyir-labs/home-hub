@@ -1794,6 +1794,14 @@ async def strip_room(body: dict):
     except StripError as e: raise HTTPException(400, str(e))
 
 
+@app.post("/strip/door")
+async def strip_door(body: dict):
+    """A garage door's name and room, the beat after the press (design/garage-door-setup/)."""
+    hub.ready()
+    try: return await hub.strip.door(str(body.get("name") or ""), str(body.get("room") or ""))
+    except StripError as e: raise HTTPException(400, str(e))
+
+
 @app.post("/strip/done")
 async def strip_done(): return await hub.strip.done()
 
