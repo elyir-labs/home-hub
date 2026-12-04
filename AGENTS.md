@@ -536,7 +536,9 @@ Do not reopen these, and do not propose around them.
 - **A house picks one of six styles, and a style restyles the house without rearranging it** (3 December 2026,
   `design/polish/`: Sky, Glass, Clay and Midnight from Styles to choose from; Neon and Ember from Styles with depth,
   Lime held). The Look page offers them in place of Calm, Daylight and Nightfall; a tap tries one on that screen for
-  a minute (Keep it, Go back, or it goes back on its own) and only Keep it tells the hub. Sky is the default and the only one that leaves light or dark to each screen. Every
+  a minute (Keep it, Go back, or it goes back on its own) and only Keep it tells the hub. Sky is the default and the only one that leaves light or dark to each screen.
+  Glass, Clay and Ember dim after sunset under a warm veil that deepens to dusk, unless the house says Stay as is
+  (At night, under the styles). Every
   style draws the same markup, from `app/src/styles.css` alone, keeps Connected where the reach decision put it,
   and leaves pictures unpainted; Ember's orange ends under the greeting, so cards are never read on it. A style
   added later is drawn on the kit sheet first. Pinned by `app/tests/style.test.ts` and `app/e2e/style.spec.ts`;

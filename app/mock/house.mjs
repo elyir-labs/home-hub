@@ -273,7 +273,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
                   { name: 'Maple Grove, MN', lat: 45.07, lon: -93.46, tz: 'America/Chicago' }]
   const ambient = { location: { name: 'Cedar Falls, IA', lat: 42.53, lon: -92.45 }, weather: { id: 'w', condition: env.WX || 'partlycloudy', temperature: 78, unit: '°F', humidity: 48, wind_speed: 6, wind_unit: 'mph' },
     forecast: env.FORECAST === '0' ? null : { hourly: forecastHours(), daily: forecastDays() },
-    look: { style: env.STYLE || 'sky', feel: env.FEEL || 'nightfall', tone: env.TONE || 'follow', face: env.FACE || 'glass', layout: env.LAYOUT || 'auto', nav: env.NAV || 'auto' } }   // the default a fresh house gets; STYLE=clay FEEL=calm LAYOUT=rail TONE=pastel NAV=top FACE=paper start it somewhere else
+    look: { style: env.STYLE || 'sky', night: env.NIGHT || 'dim', feel: env.FEEL || 'nightfall', tone: env.TONE || 'follow', face: env.FACE || 'glass', layout: env.LAYOUT || 'auto', nav: env.NAV || 'auto' } }   // the default a fresh house gets; STYLE=clay FEEL=calm LAYOUT=rail TONE=pastel NAV=top FACE=paper start it somewhere else
   if (env.FRESH === '1') {
     outOfTheBox()
     const offline = /^(setup|screen)/.test(env.NET ?? '')
@@ -1350,7 +1350,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     }
     if (p === '/look' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
       let v = {}; try { v = JSON.parse(b) } catch {}
-      for (const k of ['style', 'feel', 'tone', 'layout', 'nav', 'face']) if (v[k]) ambient.look[k] = v[k]   // unknown keys dropped, as the brain does
+      for (const k of ['style', 'night', 'feel', 'tone', 'layout', 'nav', 'face']) if (v[k]) ambient.look[k] = v[k]   // unknown keys dropped, as the brain does
       json(res, ambient.look)
     }) }
     /* Show this as: the same rule the brain computes, so the pane can be read without a house behind it.

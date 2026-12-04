@@ -5,7 +5,7 @@
    each one settles, that a house that never chose is on Sky, and that a style being tried goes back
    on its own. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { STYLES, TRY_FOR, isStyle, stopTrying, styleFrom, trying, tryStyle } from '../src/style'
+import { DUSK, STYLES, TRY_FOR, isStyle, nightFrom, stopTrying, styleFrom, styleOf, trying, tryStyle, veilAt } from '../src/style'
 
 describe('the styles', () => {
   it('are the ones that were picked, in the order the Look page shows them', () => {
@@ -51,5 +51,26 @@ describe('trying one', () => {
     tryStyle('glass')
     vi.advanceTimersByTime(TRY_FOR - 1)
     expect(trying.value?.id).toBe('glass')
+  })
+})
+
+describe('at night', () => {
+  it('the bright styles dim, and the dark ones and Sky do not', () => {
+    expect(STYLES.filter(s => s.dims).map(s => s.id)).toEqual(['glass', 'clay', 'ember'])
+  })
+  it('a house that never answered dims, and Stay as is keeps it bright', () => {
+    expect(nightFrom(undefined)).toBe('dim')
+    expect(nightFrom({ night: 'sometimes' })).toBe('dim')
+    expect(nightFrom({ night: 'as-is' })).toBe('as-is')
+    expect(veilAt(styleOf('glass'), 'as-is', -30)).toBe(0)
+  })
+  it('the veil comes in with the sun, from nothing at sunset to all of it at dusk, and nothing by day', () => {
+    const glass = styleOf('glass')
+    expect(veilAt(glass, 'dim', 30)).toBe(0)
+    expect(veilAt(glass, 'dim', 0)).toBe(0)
+    expect(veilAt(glass, 'dim', DUSK / 2)).toBeCloseTo(0.5)
+    expect(veilAt(glass, 'dim', DUSK)).toBe(1)
+    expect(veilAt(glass, 'dim', -40)).toBe(1)
+    expect(veilAt(styleOf('midnight'), 'dim', -40)).toBe(0)
   })
 })

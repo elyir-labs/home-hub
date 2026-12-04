@@ -59,3 +59,37 @@ test('on a phone, Ember ends its orange under the greeting and before anything t
   expect(at.band, 'the band reaches past the buttons under the greeting').toBeGreaterThan(at.head)
   expect(at.band, 'nothing after the greeting starts on orange').toBeLessThanOrEqual(at.after + 1)
 })
+
+/* At night (design/polish/, Pick): a bright style dims after dusk under a veil that never takes a tap, and Stay as is,
+   told to the hub, keeps it bright. */
+test('Glass dims at night, the dim never takes a tap, and Stay as is keeps it bright', async ({ page }) => {
+  let look: Record<string, string> = { style: 'glass' }
+  await page.route('**/look', async route => {
+    if (route.request().method() !== 'POST') return route.continue()
+    look = { ...look, ...route.request().postDataJSON() }
+    return route.fulfill({ json: { feel: 'nightfall', tone: 'follow', face: 'glass', layout: 'auto', nav: 'auto', ...look } })
+  })
+  await page.goto('/?at=22&style=glass', { waitUntil: 'networkidle' })
+  const veil = () => page.evaluate(() => ({ on: 'night' in document.documentElement.dataset, depth: getComputedStyle(document.documentElement).getPropertyValue('--night-veil') }))
+  expect(await veil()).toEqual({ on: true, depth: '1.000' })
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement, '::after').pointerEvents)).toBe('none')
+  await page.goto('/?at=12&style=glass', { waitUntil: 'networkidle' })
+  expect((await veil()).on, 'not by day').toBe(false)
+
+  await page.route('**/ambient', async route => {
+    const r = await route.fetch(), ambient = await r.json()
+    return route.fulfill({ response: r, json: { ...ambient, look: { ...ambient.look, ...look } } })
+  })
+  await page.goto('/?at=22&sheet=look', { waitUntil: 'networkidle' })
+  const row = page.locator('.look-night')
+  await expect(row).toContainText('At night')
+  await row.getByRole('button', { name: 'Stay as is' }).click()
+  await expect(row.getByRole('button', { name: 'Stay as is' })).toHaveAttribute('aria-pressed', 'true')
+  expect(look.night).toBe('as-is')
+  expect((await veil()).on).toBe(false)
+})
+
+test('a style that is already dark has no At night to answer', async ({ page }) => {
+  await page.goto('/?at=22&style=midnight', { waitUntil: 'networkidle' })
+  expect(await page.evaluate(() => 'night' in document.documentElement.dataset)).toBe(false)
+})

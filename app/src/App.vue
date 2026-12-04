@@ -57,7 +57,7 @@ import WeatherArt from './WeatherArt.vue'
 import { glassVars, isTone, toneVars, type ToneName } from './tone'
 import { isFace, isLayout, isNav, type FaceName, type LayoutName, type NavName } from './layout'
 import { placeOf, TOUCHED_AT, READ_AT, TALL_AT } from './look'
-import { styleFrom, trying } from './style'
+import { isNightAnswer, nightFrom, styleFrom, trying, veilAt } from './style'
 import TryStyle from './TryStyle.vue'
 import { picked, shade, shadeOf } from './shade'
 import RailView from './views/RailView.vue'
@@ -167,6 +167,14 @@ const toneParam = params.get('tone'), layoutParam = params.get('layout')
 const styleParam = params.get('style')
 const style = computed(() => styleFrom(store.ambient.look, trying.value?.id ?? styleParam))
 watch(() => style.value.id, id => { document.documentElement.dataset.style = id }, { immediate: true })
+const nightParam = params.get('night')
+const veil = computed(() => veilAt(style.value, isNightAnswer(nightParam) ? nightParam : nightFrom(store.ambient.look), store.sky.elevation))
+watch(veil, v => {
+  const root = document.documentElement
+  root.style.setProperty('--night-veil', v.toFixed(3))
+  if (v > 0) root.dataset.night = ''
+  else delete root.dataset.night
+}, { immediate: true })
 
 /* Where this screen is. The ONE thing here that is the screen's answer rather
    than the house's, and only because it is not a preference: a phone is a phone.

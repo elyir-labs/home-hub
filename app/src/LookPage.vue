@@ -34,7 +34,7 @@ import { setLook, type Look } from './api'
 import { notify, store } from './store'
 import { LAYOUTS, NAVS, isLayout, isNav } from './layout'
 import { placeOf, TOUCHED_AT } from './look'
-import { STYLES, styleFrom, trying, tryStyle, type StyleName } from './style'
+import { STYLES, nightFrom, styleFrom, trying, tryStyle, type Night, type StyleName } from './style'
 import { defaultChoice, pick as pickShade, picked, type ShadeChoice } from './shade'
 import Icon from './Icon.vue'
 import { isScreen } from './screen'
@@ -71,6 +71,12 @@ function pickStyle(id: StyleName) {
   if (id === style.value.id && !trying.value) return
   tryStyle(id)
   store.sheet = null
+}
+
+const night = computed(() => nightFrom(stored.value))
+const NIGHTS: { id: Night; label: string }[] = [{ id: 'dim', label: 'Dim' }, { id: 'as-is', label: 'Stay as is' }]
+function chooseNight(id: Night) {
+  if (night.value !== id) write({ night: id }, 'night' + id)
 }
 
 function choose(key: 'layout' | 'nav', value: string) {
@@ -114,6 +120,15 @@ const AROUND = computed(() => place.value.nav === 'top' ? 'with tabs across the 
       </button>
     </div>
     <p class="look-place">Tap one to try it on this screen for a minute before you keep it. This screen is laid out as a <b>{{ AUTO_LAYOUT.label.toLowerCase() }}</b>, {{ AROUND }}.</p>
+    <div class="look-night" v-if="style.dims">
+      <span class="look-text">
+        <span class="look-name">At night</span>
+        <span class="look-hint">After sunset {{ style.label }} dims, so it isn’t the brightest thing in the room.</span>
+      </span>
+      <span class="look-seg" role="group" aria-label="At night">
+        <button v-for="n in NIGHTS" :key="n.id" :class="{ on: night === n.id }" :aria-pressed="night === n.id" :disabled="!!busy" @click="chooseNight(n.id)">{{ n.label }}</button>
+      </span>
+    </div>
 
     <p class="shade-hint" v-if="onScreen">Light or dark, and which way up, are on <button class="linkish" @click="store.sheet = 'screen'">This screen</button>.</p>
     <template v-else-if="!style.shade">

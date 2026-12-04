@@ -53,6 +53,7 @@
     "s-sheet",
     "Pick.dc.html",
     "s-pick",
+    "s-night",
     "Trying-Clay.dc.html",
     "Kit-Sky.dc.html",
     "s-sky",
@@ -587,6 +588,14 @@
       "y": -420,
       "w": 500,
       "text": "DECIDED 3 DECEMBER 2026\n\nTemi chose Neon and Ember, built as the fifth and sixth styles on the Look page beside the four. Lime is held.\n\nEmber's orange hangs from the top of the screen and, on a phone or a tall screen, ends just under the greeting whatever its length, so the cards are never read on orange. Its night rule is not built yet."
+    },
+    {
+      "id": "s-night",
+      "page": "styles",
+      "x": 2080,
+      "y": -760,
+      "w": 560,
+      "text": "AT NIGHT, BUILT 3 DECEMBER 2026\n\nThe At night row is under the styles on the Look page, and only when the house's style is one that dims: Glass, Clay and Ember (Ember's orange is the loudest thing on a wall after dark). Dim is the answer a house starts with; Stay as is is kept by the hub, for every screen.\n\nDim is a warm, dark veil over the whole screen, sheets included, that never takes a tap. It comes in with the sun: nothing at sunset, all of it by dusk (the sun 6 degrees down), so it never changes all at once while somebody is looking. Sky, Midnight and Neon are already dark at night and have no row."
     }
   ]
 }

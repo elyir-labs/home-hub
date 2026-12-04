@@ -675,6 +675,18 @@
   color: var(--st-on-ink);
 }
 
+/* ---------------- At night: a warm veil over a style that dims (style.ts, veilAt) ----------------
+   Over everything, sheets and the keyboard included, so nothing on the screen stays at daytime
+   brightness; never in the way of a tap. */
+:root[data-night]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  background: rgb(20 11 2 / calc(var(--night-veil, 0) * 0.42));
+}
+
 /* ---------------- the bar that says a style is being tried (TryStyle.vue) ---------------- */
 .try-style {
   position: fixed;
@@ -717,6 +729,45 @@
 .try-style-back {
   background: rgb(255 255 255 / 0.1);
   color: inherit;
+}
+
+/* ---------------- the Look page's At night row ---------------- */
+.look-night {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--edge);
+  background: var(--surface);
+}
+.look-night .look-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.look-seg {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: var(--surface-hi);
+}
+.look-seg button {
+  height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.look-seg button.on {
+  background: var(--ink);
+  color: var(--bg);
 }
 
 /* ---------------- the Look page's own pictures of each style ---------------- */

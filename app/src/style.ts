@@ -27,15 +27,17 @@ export type Style = {
   tone: ToneName
   /* null: this screen's own light or dark, as before styles */
   shade: Shade | null
+  /* bright enough to be the loudest thing in a dark room, so it dims after sunset unless told not to */
+  dims: boolean
 }
 
 export const STYLES: Style[] = [
-  { id: 'sky', label: 'Sky', hint: 'The evening sky behind it, and what’s on lights up.', face: 'glass', tone: 'follow', shade: null },
-  { id: 'glass', label: 'Glass', hint: 'Frosted panes, bright and crisp.', face: 'glass', tone: 'pastel', shade: 'light' },
-  { id: 'clay', label: 'Clay', hint: 'Soft, rounded and playful.', face: 'paper', tone: 'pastel', shade: 'light' },
-  { id: 'midnight', label: 'Midnight', hint: 'Dark and quiet, with a violet glow.', face: 'paper', tone: 'follow', shade: 'dark' },
-  { id: 'neon', label: 'Neon', hint: 'Dark glass with glowing edges. What’s on glows brightest.', face: 'paper', tone: 'follow', shade: 'dark' },
-  { id: 'ember', label: 'Ember', hint: 'Black, with an orange layer the house sits under.', face: 'paper', tone: 'follow', shade: 'dark' },
+  { id: 'sky', label: 'Sky', hint: 'The evening sky behind it, and what’s on lights up.', face: 'glass', tone: 'follow', shade: null, dims: false },
+  { id: 'glass', label: 'Glass', hint: 'Frosted panes, bright and crisp.', face: 'glass', tone: 'pastel', shade: 'light', dims: true },
+  { id: 'clay', label: 'Clay', hint: 'Soft, rounded and playful.', face: 'paper', tone: 'pastel', shade: 'light', dims: true },
+  { id: 'midnight', label: 'Midnight', hint: 'Dark and quiet, with a violet glow.', face: 'paper', tone: 'follow', shade: 'dark', dims: false },
+  { id: 'neon', label: 'Neon', hint: 'Dark glass with glowing edges. What’s on glows brightest.', face: 'paper', tone: 'follow', shade: 'dark', dims: false },
+  { id: 'ember', label: 'Ember', hint: 'Black, with an orange layer the house sits under.', face: 'paper', tone: 'follow', shade: 'dark', dims: true },
 ]
 
 export const DEFAULT_STYLE: StyleName = 'sky'
@@ -70,4 +72,22 @@ export function tryStyle(id: StyleName, now = Date.now()) {
 export function stopTrying() {
   clearTimeout(timer)
   trying.value = null
+}
+
+/* At night (design/polish/, Pick): a style that dims does so after sunset, under a warm veil that
+   deepens with the sun from sunset to dusk, so the screen never changes all at once while somebody
+   is looking at it. The house answers Dim or Stay as is; a house that never answered dims. */
+export type Night = 'dim' | 'as-is'
+export const isNightAnswer = (v: unknown): v is Night => v === 'dim' || v === 'as-is'
+export function nightFrom(look: { night?: string } | null | undefined): Night {
+  const v = look?.night
+  return isNightAnswer(v) ? v : 'dim'
+}
+
+export const DUSK = -6
+
+/** How deep the night veil is, 0 to 1, for a style, the house's answer and the sun's height. */
+export function veilAt(style: Style, night: Night, elevation: number): number {
+  if (!style.dims || night === 'as-is') return 0
+  return Math.min(1, Math.max(0, elevation / DUSK))
 }
