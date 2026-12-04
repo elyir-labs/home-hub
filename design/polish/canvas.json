@@ -1,0 +1,193 @@
+{
+  "name": "The look, shown on Home",
+  "areas": [
+    "Home",
+    "Settings"
+  ],
+  "pages": [
+    {
+      "id": "look",
+      "name": "The look, shown on Home"
+    }
+  ],
+  "reading": [
+    "why",
+    "Today.dc.html",
+    "today",
+    "Today-Phone.dc.html",
+    "Settings-Today.dc.html",
+    "GlassA.dc.html",
+    "a",
+    "GlassA-Phone.dc.html",
+    "GlassA-Kit.dc.html",
+    "LitB.dc.html",
+    "b",
+    "LitB-Phone.dc.html",
+    "LitB-Kit.dc.html",
+    "PageC.dc.html",
+    "c",
+    "PageC-Phone.dc.html",
+    "PageC-Kit.dc.html",
+    "rec"
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: Home on the wall at 7 PM, as it ships",
+      "page": "look"
+    },
+    {
+      "file": "Today-Phone.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today: Home on a phone",
+      "page": "look"
+    },
+    {
+      "file": "Settings-Today.dc.html",
+      "x": 0,
+      "y": 1060,
+      "w": 2920,
+      "h": 900,
+      "title": "Today: This house and The hub",
+      "page": "look"
+    },
+    {
+      "file": "GlassA.dc.html",
+      "x": 0,
+      "y": 2140,
+      "w": 1440,
+      "h": 900,
+      "title": "A: one glass, Home on the wall",
+      "page": "look"
+    },
+    {
+      "file": "GlassA-Phone.dc.html",
+      "x": 1520,
+      "y": 2140,
+      "w": 390,
+      "h": 844,
+      "title": "A: one glass, Home on a phone",
+      "page": "look"
+    },
+    {
+      "file": "GlassA-Kit.dc.html",
+      "x": 1990,
+      "y": 2140,
+      "w": 1440,
+      "h": 900,
+      "title": "A: one glass: the rules and the parts",
+      "page": "look"
+    },
+    {
+      "file": "LitB.dc.html",
+      "x": 0,
+      "y": 3220,
+      "w": 1440,
+      "h": 900,
+      "title": "B: lit tiles, Home on the wall",
+      "page": "look"
+    },
+    {
+      "file": "LitB-Phone.dc.html",
+      "x": 1520,
+      "y": 3220,
+      "w": 390,
+      "h": 844,
+      "title": "B: lit tiles, Home on a phone",
+      "page": "look"
+    },
+    {
+      "file": "LitB-Kit.dc.html",
+      "x": 1990,
+      "y": 3220,
+      "w": 1440,
+      "h": 900,
+      "title": "B: lit tiles: the rules and the parts",
+      "page": "look"
+    },
+    {
+      "file": "PageC.dc.html",
+      "x": 0,
+      "y": 4300,
+      "w": 1440,
+      "h": 900,
+      "title": "C: fewer boxes, Home on the wall",
+      "page": "look"
+    },
+    {
+      "file": "PageC-Phone.dc.html",
+      "x": 1520,
+      "y": 4300,
+      "w": 390,
+      "h": 844,
+      "title": "C: fewer boxes, Home on a phone",
+      "page": "look"
+    },
+    {
+      "file": "PageC-Kit.dc.html",
+      "x": 1990,
+      "y": 4300,
+      "w": 1440,
+      "h": 900,
+      "title": "C: fewer boxes: the rules and the parts",
+      "page": "look"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "look",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS EXISTS\n\n3 December 2026. The hub is meant for households, not hobbyists, and it should look and feel finished. One by one the screens are good. Together they don't yet look like one product.\n\nThis collection decides THE LOOK: what a card is, how \"on\" is shown, which colors exist, how text is set, and when the screen speaks. It shows that on Home, on the wall and on a phone, because Home is where the look is judged. Settings, Add and a room follow in their own collections once a look is picked, using these rules.\n\nEvery board shows the same house at the same minute (the mock brain at 7:00 PM, Thursday), so the only difference between A, B and C is the look.\n\nWHATEVER IS PICKED, THESE FOUR RULES HOLD (they're on every kit, and they aren't what's being decided):\n1. Nothing cut off. Home ends flush on one screen. No card is clipped at the edge and no sentence ends in \"...\".\n2. Quiet when all is well. No \"Connected\" in the corner. The screen speaks only when something is wrong (the out-of-reach band, already decided, is how).\n3. One reminder, in one place: the most important one, under the clock. The others wait on This house. \"Found 2 new things\" goes back to the dot on +, where design/knock/ put it.\n4. Sentence case. No labels in small capitals, no maker names on a card, no version number as a headline.\n\nLEFT AS THEY ARE: the dock (every-screen, B), the three tabs, the orb. One change to the dock: on Home it doesn't repeat what's playing, because Home already shows it.\n\n\"SOMETHING ELSE -- I'LL DESCRIBE IT\" IS A REAL OPTION."
+    },
+    {
+      "id": "today",
+      "page": "look",
+      "x": -620,
+      "y": 1060,
+      "w": 500,
+      "text": "TODAY\n\nTaken from the shipped panel on the mock brain (?at=19 and ?sheet=house / ?sheet=hub), from development at 2477dbf.\n\nWhat makes it look like a hobbyist build, top to bottom:\n- Every card brings its own color: the light is pink because its bulb is, the thermostat is solid blue, the floor lamp is gold, the TV is brown, the weather is a pill. Nobody chose the palette; the devices did.\n- A card is cut off at the right edge of Home and of the living room. On a wall that reads as broken, not as \"scroll for more\".\n- PHILIPS HUE and SONOS in capitals on tiles. Raw device types (\"speaker\", \"tv\") on Add. \"v0.3.0\" is the first line of The hub.\n- CONNECTED is in the corner all the time.\n- Set a passcode appears three times on This house (strip, top card, sidebar). Accounts appears twice.\n- Text cut off: \"48% humi...\", \"Lights and scree...\", \"Anyone on your Wi-Fi can change the house right now. A...\".\n- Settings are spec-sheet rows (a small-caps label, a value, a pill), and the descriptions explain how the system works rather than what you can do."
+    },
+    {
+      "id": "a",
+      "page": "look",
+      "x": -620,
+      "y": 2140,
+      "w": 500,
+      "text": "A -- ONE GLASS\n\nRefine what's there. Every card is the same frosted glass with the same edge and radius. The warm lamp color is the only thing that says \"on\": the icon chip fills and the level glows. A light that's off is the same card, quiet.\n\nFOR: the smallest step from today, and the most \"premium\" at night. It keeps the sky as the star of the screen, since the cards are glass over it. Easy to build: it mostly removes per-device color from panel.css.\n\nAGAINST: \"on\" is a small signal. Across a room, six lights on and six lights off look nearly the same, and the wall is read from across a room. At a glance it's a page of identical dark rectangles, so the eye has to read words to learn anything."
+    },
+    {
+      "id": "b",
+      "page": "look",
+      "x": -620,
+      "y": 3220,
+      "w": 500,
+      "text": "B -- LIT TILES\n\nWhat's on is lit. A light, fan or plug that's on is a warm paper card with dark ink, and the level is a bar along its foot. What's off is the glass. The pictures (the film, the door, the weather, the thermostat) stay glass because they show a picture or a number, not on or off.\n\nFOR: it answers the question people stand in front of a wall to ask, \"what's on?\", in one glance from across the room, before reading a word. It's the convention households already know from the phone in their pocket. It turns the lamp color from decoration into meaning: warm means a light is giving light. And it still lets the sky be the sky.\n\nAGAINST: a house with everything on is a wall of bright cards, which is bright at night. The wall rests and dims, and the paper is warm rather than white, but it's still the loudest of the three. It's also the biggest change to the cards' CSS."
+    },
+    {
+      "id": "c",
+      "page": "look",
+      "x": -620,
+      "y": 4300,
+      "w": 500,
+      "text": "C -- FEWER BOXES\n\nHome is a page you read, not a board of cards. One sentence in the serif (already the resting screen's) says who's home and what's on. The only cards left are pictures: the film and the door. Rooms are a list with a switch each: the switch for the room's lights, the row to go in.\n\nFOR: the calmest and most distinctive of the three, closer to a well-made magazine than a dashboard. Nothing else in the category looks like it. The sentence does work cards can't (\"it's cooling to 71°\"), and the room switches make Everything off nearly unnecessary.\n\nAGAINST: it changes what Home is, not only how it looks. Single lights are no longer on Home, so dimming the floor lamp is now two taps, not one. The sentence has to be written by the brain for every house and every hour, and a bad sentence is worse than a card. It also makes the Rooms tab (the ranked bento, decided) half redundant, which reopens a settled decision."
+    },
+    {
+      "id": "rec",
+      "page": "look",
+      "x": -620,
+      "y": 5380,
+      "w": 500,
+      "text": "RECOMMENDED: B, lit tiles.\n\nThe wall's job is to answer \"what's on?\" from across the room, and only B does that without reading. It keeps the sky, gives the lamp color one meaning, and the four shared rules take care of most of what looks unfinished today.\n\nIf B is too bright at night when lived with, A is the fallback: the same rules with a quieter \"on\". C is the most beautiful board and the wrong Home, because it reopens the Rooms tab. Its sentence is worth keeping for the resting screen and for the phone's greeting.\n\nNext, once a look is picked: settings (This house and The hub) in the same rules, then Add, then a room."
+    }
+  ]
+}

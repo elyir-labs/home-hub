@@ -1,0 +1,300 @@
+/* The look, three ways, drawn on Home. Every board shows the same house at the same minute -- 7:00 PM
+   on a Thursday, the mock brain's living room -- so the only thing that changes between A, B and C is
+   the look itself. body[data-dir] picks the direction, body[data-shape] the screen, body[data-board]
+   whether it is Home or the direction's kit; polish.js writes the screen. Values are the panel's
+   (panel.css :root) unless a direction says otherwise in its own block. */
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #07090d;
+  font-family: "Instrument Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  --ink: #f1eee8; --ink-2: #b9b5ad; --muted: #85837c;
+  --lamp-rgb: 233, 184, 114; --lamp: rgb(var(--lamp-rgb)); --lamp-ink: #2a1c07; --lamp-deep: #b8863e;
+  --cool-rgb: 140, 180, 232; --cool: rgb(var(--cool-rgb));
+  --danger-rgb: 224, 138, 138; --danger: rgb(var(--danger-rgb));
+  --live-rgb: 116, 198, 157;
+  --r-lg: 22px; --r-md: 16px; --r-sm: 12px;
+  --serif: "Instrument Serif", Georgia, serif;
+}
+body[data-shape="wall"]  { --w: 1440px; --h: 900px; }
+body[data-shape="phone"] { --w: 390px; --h: 844px; }
+
+.screen { position: relative; width: var(--w); height: var(--h); overflow: hidden; color: var(--ink);
+  font-size: 15px; line-height: 1.35;
+  background: radial-gradient(90% 55% at 72% 0%, #18203a 0%, transparent 70%), linear-gradient(#0c1020, #0a0d16 62%, #0b0e14); }
+.screen .stars { position: absolute; inset: 0 0 40% 0; opacity: .55; pointer-events: none;
+  background-image: radial-gradient(1px 1px at 8% 22%, #fff9, transparent), radial-gradient(1px 1px at 22% 9%, #fff7, transparent),
+    radial-gradient(1px 1px at 41% 17%, #fff6, transparent), radial-gradient(1.4px 1.4px at 58% 7%, #fff8, transparent),
+    radial-gradient(1px 1px at 77% 19%, #fff6, transparent), radial-gradient(1px 1px at 91% 8%, #fff7, transparent),
+    radial-gradient(1px 1px at 33% 31%, #fff4, transparent), radial-gradient(1px 1px at 68% 33%, #fff4, transparent); }
+.screen .hills { position: absolute; left: -5%; right: -5%; bottom: 0; height: 30%; pointer-events: none;
+  background: radial-gradient(55% 90% at 25% 100%, #151a26, transparent 70%), radial-gradient(45% 75% at 80% 100%, #121722, transparent 70%); }
+
+svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- the head: time, who is home, one reminder, the two scenes ---------- */
+.head { position: absolute; left: 40px; right: 40px; top: 28px; display: flex; align-items: baseline; justify-content: space-between; }
+.clock { font-size: 40px; font-weight: 300; letter-spacing: -.03em; }
+.clock small { font-size: 18px; font-weight: 400; letter-spacing: 0; margin-left: 4px; color: var(--ink-2); }
+.clock .date { font-size: 16px; color: var(--ink-2); margin-left: 14px; letter-spacing: 0; font-weight: 400; }
+.who { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--ink-2); }
+.faces { display: flex; }
+.face { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 600;
+  color: #fff; border: 2px solid #0d1120; margin-left: -8px; }
+.face.away { opacity: .45; }
+.row2 { position: absolute; left: 40px; right: 40px; top: 96px; height: 48px; display: flex; align-items: center; justify-content: space-between; }
+.remind { display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 8px 0 16px; border-radius: 999px;
+  background: rgba(var(--lamp-rgb), .1); border: 1px solid rgba(var(--lamp-rgb), .28); color: var(--ink); font-size: 15px; }
+.remind .i { color: var(--lamp); }
+.remind b { font-weight: 500; }
+.btn { height: 36px; padding: 0 16px; border-radius: 999px; display: inline-flex; align-items: center; gap: 8px;
+  background: var(--ink); color: #15171c; font-size: 14px; font-weight: 500; white-space: nowrap; }
+.scenes { display: flex; gap: 10px; }
+.scene { height: 48px; padding: 0 18px 0 14px; border-radius: 999px; display: flex; align-items: center; gap: 10px; font-size: 15px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); color: var(--ink); }
+.scene .i { color: var(--ink-2); }
+
+/* ---------- the dock: as decided in every-screen (B), less what Home is already showing ---------- */
+.dock { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); height: 72px; padding: 0 12px; display: flex; align-items: center; gap: 6px;
+  border-radius: 999px; background: rgba(18,20,27,.78); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px);
+  box-shadow: 0 20px 40px -18px rgba(0,0,0,.7); }
+.orb { width: 48px; height: 48px; border-radius: 50%; margin-right: 6px;
+  background: radial-gradient(60% 60% at 35% 30%, #c9c4ff, #6a5bd6 45%, #261c5a 80%); box-shadow: 0 0 0 2px rgba(255,255,255,.08); }
+.tab { height: 52px; padding: 0 20px; border-radius: 999px; display: flex; align-items: center; gap: 10px; font-size: 17px; color: var(--ink-2); }
+.tab.on { background: rgba(255,255,255,.1); color: var(--ink); }
+.sep { width: 1px; height: 32px; background: rgba(255,255,255,.12); margin: 0 6px; }
+.door { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); position: relative; }
+.door .dot { position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--lamp); }
+
+/* ---------- the grid: four columns, four rows, ending flush above the dock ---------- */
+.grid { position: absolute; left: 40px; right: 40px; top: 168px; bottom: 116px; display: grid; gap: 16px;
+  grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); }
+.t { position: relative; border-radius: var(--r-lg); overflow: hidden; padding: 18px 20px; display: flex; flex-direction: column; }
+.t .top { display: flex; align-items: center; justify-content: space-between; }
+.t .chip { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; }
+.t .name { font-size: 18px; font-weight: 500; letter-spacing: -.01em; margin-top: auto; }
+.t .state { font-size: 14px; margin-top: 2px; }
+.t .bar { position: absolute; left: 20px; right: 20px; bottom: 14px; height: 4px; border-radius: 2px; }
+.t .bar i { display: block; height: 100%; border-radius: 2px; }
+.t.small { flex-direction: row; align-items: center; gap: 14px; }
+.t.small .txt { display: flex; flex-direction: column; min-width: 0; }
+.t.small .name { margin-top: 0; }
+.t.small .lvl { margin-left: auto; font-size: 22px; font-weight: 400; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+
+/* the weather, the film, the door and the thermostat are windows onto something, in every direction */
+.weather { justify-content: flex-end; }
+.weather .art { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); }
+.weather .deg { font-size: 104px; font-weight: 200; letter-spacing: -.05em; line-height: 1; }
+.weather .cond { font-size: 22px; font-weight: 500; margin-top: 8px; }
+.weather .more { font-size: 15px; margin-top: 6px; color: var(--ink-2); }
+.weather .hours { display: flex; justify-content: space-between; margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.1); font-size: 14px; color: var(--ink-2); text-align: center; }
+.weather .hours b { display: block; font-size: 17px; font-weight: 500; color: var(--ink); margin-top: 4px; }
+
+.play { padding: 0; }
+.play .art { height: 46%; background: linear-gradient(160deg, #7a3a22 0%, #4c2418 55%, #26140f 100%); position: relative; }
+.play .art::after { content: ""; position: absolute; left: 16%; right: -10%; bottom: -20%; height: 60%; border-radius: 50%; background: rgba(0,0,0,.25); }
+.play .body { padding: 16px 20px 18px; display: flex; flex-direction: column; flex: 1; }
+.play .title { font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+.play .sub { font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+.play .ctl { margin-top: auto; display: flex; align-items: center; gap: 14px; }
+.play .pp { width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #15171c; display: grid; place-items: center; flex: none; }
+.play .track { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.16); }
+.play .track i { display: block; width: 38%; height: 100%; border-radius: 2px; background: var(--ink); }
+.play .where { font-size: 13px; color: var(--ink-2); }
+
+.cam { padding: 0; justify-content: flex-end; background: linear-gradient(#20283a, #121722 70%) !important; }
+.cam .scene-art { position: absolute; inset: 0; background:
+  linear-gradient(transparent 55%, rgba(0,0,0,.55)),
+  radial-gradient(40% 30% at 70% 30%, rgba(255,214,160,.18), transparent 70%),
+  linear-gradient(180deg, transparent 58%, #1a1f2a 58%, #161a24 100%); }
+.cam .door-shape { position: absolute; left: 58%; top: 22%; width: 22%; height: 40%; border-radius: 4px 4px 0 0; background: #232a39; box-shadow: inset 0 0 0 2px #2c3446; }
+.cam .label { position: relative; padding: 16px 20px; }
+.cam .label .name { font-size: 18px; font-weight: 500; }
+.cam .label .state { font-size: 14px; color: var(--ink-2); }
+.cam .live { position: absolute; top: 14px; right: 14px; font-size: 13px; padding: 4px 10px; border-radius: 999px; background: rgba(0,0,0,.45); color: var(--ink-2); }
+
+.clim .read { display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
+.clim .deg { font-size: 72px; font-weight: 200; letter-spacing: -.05em; line-height: 1; }
+.clim .unit { font-size: 20px; color: var(--ink-2); }
+.clim .what { font-size: 15px; color: var(--ink-2); margin-top: 6px; }
+.clim .what b { color: var(--cool); font-weight: 500; }
+.clim .pm { display: flex; gap: 10px; margin-top: auto; }
+.clim .pm span { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); font-size: 24px; font-weight: 300; }
+.clim .lbl { font-size: 15px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+
+/* =========================================================================================
+   A -- ONE GLASS. Every card is the same frosted glass. On is said by the lamp color in a card
+   that is otherwise identical to an off one: the chip fills, the level glows, nothing else moves.
+   ========================================================================================= */
+body[data-dir="a"] .t { background: rgba(24,27,36,.62); border: 1px solid rgba(255,255,255,.09); backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 24px 40px -24px rgba(0,0,0,.7); }
+body[data-dir="a"] .t .chip { background: rgba(255,255,255,.07); color: var(--ink-2); }
+body[data-dir="a"] .t .state { color: var(--ink-2); }
+body[data-dir="a"] .t.on::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(80% 120% at 0% 50%, rgba(var(--lamp-rgb), .13), transparent 60%); }
+body[data-dir="a"] .t.on .chip { background: var(--lamp); color: var(--lamp-ink); }
+body[data-dir="a"] .t.on .lvl { color: var(--lamp); }
+body[data-dir="a"] .t .lvl { color: var(--muted); }
+body[data-dir="a"] .t.off .name { color: var(--ink-2); }
+body[data-dir="a"] .t.gone { opacity: .55; }
+body[data-dir="a"] .t.ask { border-color: rgba(var(--danger-rgb), .5); }
+body[data-dir="a"] .t.ask .chip { background: rgba(var(--danger-rgb), .18); color: var(--danger); }
+body[data-dir="a"] .t.ask .state { color: var(--danger); }
+
+/* =========================================================================================
+   B -- LIT TILES. A thing that is on is a lit card -- warm paper, dark ink -- and a thing that is
+   off is the glass. The level is the card's foot. Windows (film, door, thermostat, weather) stay
+   glass in either state, because what they show is a picture, not on or off.
+   ========================================================================================= */
+body[data-dir="b"] .t { background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(18px); }
+body[data-dir="b"] .t.win { background: rgba(22,25,34,.66); border-color: rgba(255,255,255,.1); box-shadow: 0 24px 40px -24px rgba(0,0,0,.7); }
+body[data-dir="b"] .t .chip { background: transparent; color: var(--ink-2); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.16); }
+body[data-dir="b"] .t .state { color: var(--muted); }
+body[data-dir="b"] .t.off .name { color: var(--ink-2); }
+body[data-dir="b"] .t .lvl { color: var(--muted); }
+body[data-dir="b"] .t.on { background: linear-gradient(175deg, #f8efdf, #eedcbc); border-color: rgba(255,240,210,.6); color: var(--lamp-ink);
+  box-shadow: 0 0 36px -8px rgba(var(--lamp-rgb), .45), 0 24px 40px -24px rgba(0,0,0,.6); }
+body[data-dir="b"] .t.on .chip { background: rgba(42,28,7,.08); color: #8a5a14; box-shadow: none; }
+body[data-dir="b"] .t.on .state { color: rgba(42,28,7,.62); }
+body[data-dir="b"] .t.on .lvl { color: #8a5a14; }
+body[data-dir="b"] .t.on .bar { background: rgba(42,28,7,.1); }
+body[data-dir="b"] .t.on .bar i { background: #c48a3a; }
+body[data-dir="b"] .t .bar { background: rgba(255,255,255,.1); }
+body[data-dir="b"] .t .bar i { background: var(--ink-2); }
+body[data-dir="b"] .t.gone { opacity: .5; }
+body[data-dir="b"] .t.gone .chip { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.1); }
+body[data-dir="b"] .t.ask { background: rgba(var(--danger-rgb), .1); border-color: rgba(var(--danger-rgb), .45); }
+body[data-dir="b"] .t.ask .chip { color: var(--danger); box-shadow: inset 0 0 0 1.5px rgba(var(--danger-rgb), .5); }
+body[data-dir="b"] .t.ask .state { color: var(--danger); }
+
+/* =========================================================================================
+   C -- FEWER BOXES. Home is a page, not a board of cards: a sentence says what is going on, the
+   three things happening now are written large, and the rooms are a list with a switch each.
+   The only cards left are the pictures (the film and the door), which are cards because they are
+   pictures. Instrument Serif, already the resting screen's, says the one sentence.
+   ========================================================================================= */
+.pc-left { position: absolute; left: 64px; top: 150px; width: 640px; }
+.pc-hello { font-family: var(--serif); font-size: 92px; line-height: 1; letter-spacing: -.02em; }
+.pc-say { font-size: 24px; line-height: 1.4; color: var(--ink-2); margin-top: 20px; max-width: 600px; }
+.pc-say b { color: var(--ink); font-weight: 500; }
+.pc-now { margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.pc-card { position: relative; height: 300px; border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  border: 1px solid rgba(255,255,255,.08); }
+.pc-card .label { position: relative; padding: 16px 18px; }
+.pc-card .name { font-size: 18px; font-weight: 500; }
+.pc-card .state { font-size: 14px; color: var(--ink-2); }
+.pc-card .pp { position: absolute; right: 16px; bottom: 18px; width: 44px; height: 44px; border-radius: 50%; background: var(--ink); color: #15171c; display: grid; place-items: center; }
+.pc-weather { position: absolute; right: 64px; top: 30px; display: flex; align-items: center; gap: 14px; text-align: right; }
+.pc-weather .deg { font-size: 40px; font-weight: 300; letter-spacing: -.03em; line-height: 1; }
+.pc-weather .cond { font-size: 14px; color: var(--ink-2); }
+.pc-right { position: absolute; left: 784px; right: 64px; top: 150px; }
+.pc-h { display: flex; align-items: baseline; justify-content: space-between; font-size: 22px; font-weight: 500; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.pc-h span { font-size: 15px; font-weight: 400; color: var(--ink-2); }
+.pc-row { display: flex; align-items: center; gap: 16px; height: 72px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.pc-row .rn { font-size: 20px; font-weight: 500; }
+.pc-row .rs { font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+.pc-row .rs .w { color: var(--lamp); }
+.pc-row.off .rn { color: var(--ink-2); }
+.pc-row .go { margin-left: auto; display: flex; align-items: center; gap: 14px; color: var(--muted); font-size: 15px; }
+.sw { width: 56px; height: 32px; border-radius: 999px; background: rgba(255,255,255,.12); position: relative; flex: none; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #d9d6cf; }
+.sw.on { background: var(--lamp); }
+.sw.on::after { left: 27px; background: #fff; }
+.pc-tray { position: absolute; left: 784px; right: 64px; bottom: 128px; display: flex; gap: 10px; }
+.pc-remind { position: absolute; left: 64px; top: 92px; display: flex; align-items: center; gap: 10px; font-size: 15px; color: var(--ink-2); }
+.pc-remind .i { color: var(--lamp); }
+.pc-remind u { color: var(--ink); text-decoration-color: rgba(var(--lamp-rgb), .7); text-underline-offset: 4px; }
+
+/* ---------- phone ---------- */
+body[data-shape="phone"] .screen { font-size: 14px; }
+.ph { position: absolute; inset: 0; padding: 54px 16px 0; }
+.ph-top { display: flex; justify-content: space-between; align-items: center; }
+.ph-top .faces .face { width: 30px; height: 30px; font-size: 12px; border-color: #0d1120; }
+.ph-top .q { font-size: 13px; color: var(--ink-2); }
+.ph-hello { font-size: 34px; font-weight: 500; letter-spacing: -.025em; margin-top: 18px; }
+.ph-sub { font-size: 16px; color: var(--ink-2); margin-top: 4px; }
+.ph .remind { height: auto; padding: 12px 10px 12px 14px; border-radius: var(--r-md); margin-top: 16px; font-size: 14px; line-height: 1.3; }
+.ph .remind .btn { height: 32px; padding: 0 14px; font-size: 13px; }
+.ph .scenes { margin-top: 12px; }
+.ph .scene { height: 40px; font-size: 14px; padding: 0 14px 0 12px; flex: 1; }
+.ph-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.ph-grid .t { padding: 14px 14px; }
+.ph-grid .t.small { height: 72px; gap: 10px; padding: 0 12px; }
+.ph-grid .t.small .chip { width: 34px; height: 34px; }
+.ph-grid .t.small .name { font-size: 15px; }
+.ph-grid .t.small .state { font-size: 12px; }
+.ph-grid .t.small .lvl { display: none; }
+.ph-grid .t .bar { left: 12px; right: 12px; bottom: 8px; height: 3px; }
+.ph-grid .play { grid-column: span 2; height: 128px; flex-direction: row; }
+.ph-grid .play .art { width: 128px; height: 100%; }
+.ph-grid .play .body { padding: 14px; }
+.ph-grid .play .title { font-size: 17px; }
+.ph-grid .play .pp { width: 38px; height: 38px; }
+.ph-grid .clim, .ph-grid .cam { height: 150px; }
+.ph-grid .clim .deg { font-size: 48px; }
+.ph-grid .clim .pm { display: none; }
+.ph-grid .cam .label { padding: 12px 14px; }
+.ph-grid .cam .label .name { font-size: 15px; }
+.ph-grid .cam .label .state { font-size: 12px; }
+.ph-dock { position: absolute; left: 12px; right: 12px; bottom: 14px; height: 68px; border-radius: 999px; display: flex; align-items: center; padding: 0 8px; gap: 2px;
+  background: rgba(18,20,27,.86); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px); box-shadow: 0 -10px 30px rgba(7,9,13,.6); }
+.ph-dock .orb { width: 48px; height: 48px; margin-right: 2px; }
+.ph-dock .tab { flex-direction: column; gap: 2px; height: 52px; padding: 0 7px; font-size: 11px; justify-content: center; white-space: nowrap; }
+.ph-dock .tab .i { width: 18px; height: 18px; }
+.ph-dock .door { width: 44px; height: 44px; }
+.ph-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; background: linear-gradient(transparent, #0a0d14 70%); pointer-events: none; }
+
+.ph .pc-hello { font-size: 52px; margin-top: 18px; }
+.ph .pc-say { font-size: 17px; margin-top: 10px; }
+.ph .pc-now { grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
+.ph .pc-card { height: 140px; }
+.ph .pc-card .name { font-size: 15px; }
+.ph .pc-card .state { font-size: 12px; }
+.ph .pc-card .label { padding-right: 52px; }
+.ph .pc-card .pp { width: 34px; height: 34px; right: 10px; bottom: 12px; }
+.ph .pc-h { font-size: 18px; margin-top: 22px; padding-bottom: 8px; }
+.ph .pc-row { height: 60px; }
+.ph .pc-row .rn { font-size: 17px; }
+.ph .pc-row .rs { font-size: 13px; }
+.ph .pc-row .go { gap: 0; }
+.ph .sw { width: 50px; height: 30px; }
+.ph .sw::after { width: 24px; height: 24px; }
+.ph .sw.on::after { left: 23px; }
+.ph .pc-remind { position: static; margin-top: 14px; font-size: 14px; }
+
+/* ---------- the kit: the rules, then the parts they make ---------- */
+.kit { position: absolute; inset: 0; padding: 52px 56px; display: grid; grid-template-columns: 500px 1fr; gap: 64px; }
+.kit h1 { font-size: 40px; font-weight: 500; letter-spacing: -.025em; margin: 0; }
+.kit .lede { font-size: 18px; color: var(--ink-2); margin-top: 10px; line-height: 1.45; }
+.kit ol { margin: 28px 0 0; padding: 0; list-style: none; counter-reset: r; }
+.kit ol li { counter-increment: r; position: relative; padding: 0 0 18px 40px; font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+.kit ol li b { color: var(--ink); font-weight: 500; }
+.kit ol li::before { content: counter(r); position: absolute; left: 0; top: -1px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 13px; font-weight: 600; background: rgba(255,255,255,.08); color: var(--ink); }
+.kit h2 { font-size: 16px; font-weight: 500; margin: 0 0 12px; color: var(--ink); }
+.kit h2 span { color: var(--muted); font-weight: 400; margin-left: 8px; }
+.kit .sec { margin-bottom: 30px; }
+.states { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.states .t { height: 150px; flex-direction: column; align-items: flex-start; padding: 16px; }
+.states .t .name { font-size: 16px; margin-top: auto; }
+.states .t .state { font-size: 13px; }
+.states .t .bar { left: 16px; right: 16px; bottom: 10px; height: 3px; }
+.states .cap { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.states.rows { grid-template-columns: 1fr; gap: 0; }
+.type { display: flex; align-items: baseline; gap: 34px; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.08); border-bottom: 1px solid rgba(255,255,255,.08); }
+.type div { display: flex; flex-direction: column; gap: 6px; }
+.type small { font-size: 12px; color: var(--muted); }
+.swatches { display: flex; gap: 14px; }
+.sw8 { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); }
+.sw8 i { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(255,255,255,.15); }
+.ba { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ba > div { border-radius: var(--r-md); padding: 14px 16px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+.ba .k { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.ba .was { color: var(--muted); font-size: 14px; line-height: 1.45; }
+.ba .was .caps { font-size: 11px; letter-spacing: .12em; margin-right: 12px; }
+.ba .now { font-size: 15px; line-height: 1.45; }
+.ba .now span { color: var(--ink-2); }
+.ba .now u { color: var(--ink); text-underline-offset: 3px; }
+.states.rows .pc-row { height: 54px; }
+.states.rows .pc-row .rn { font-size: 17px; }
+.states.rows .pc-row .rs { font-size: 13px; }

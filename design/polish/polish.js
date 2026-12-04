@@ -1,0 +1,200 @@
+/* Writes the screen for whichever board this is: the same house at 7:00 PM in every direction, so a
+   difference between two boards is a difference in the look and nothing else. */
+(() => {
+  const b = document.body.dataset, dir = b.dir, shape = b.shape, board = b.board || 'home'
+  const P = {
+    bulb: '<circle cx="12" cy="9.5" r="5"/><path d="M9.5 16h5M10.5 19h3"/>',
+    fan: '<circle cx="12" cy="12" r="1.8"/><path d="M12 10.2C11 6 12.5 3.5 15 4.2s1.6 4-1.4 6.6M13.6 12.9c3.6 1.7 5.6 4 4 5.8s-4.3-.2-5.2-3.9M10.4 12.6c-3.9.4-6.6-1-6-3.3s4-2.2 6.3.4"/>',
+    blind: '<rect x="4.5" y="4" width="15" height="16" rx="2"/><path d="M4.5 8.5h15M4.5 12.5h15"/>',
+    thermo: '<path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
+    lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    moon: '<path d="M19.5 14.5A7.5 7.5 0 1 1 9.5 4.5a6 6 0 0 0 10 10z"/>',
+    power: '<path d="M12 3.5v7.5M6.6 7.4a7.5 7.5 0 1 0 10.8 0"/>',
+    home: '<path d="M4 11l8-6.5 8 6.5V20H4z"/>',
+    grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+    cam: '<rect x="3" y="7" width="13" height="10" rx="2"/><path d="M16 11l5-3v8l-5-3"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    menu: '<path d="M5 8h14M5 12h14M5 16h9"/>',
+    chev: '<path d="M10 7l5 5-5 5"/>',
+    alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.01"/>',
+  }
+  const ic = (n) => `<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`
+  const pause = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3.5" y="2.5" width="3" height="11" rx="1"/><rect x="9.5" y="2.5" width="3" height="11" rx="1"/></svg>'
+  const cloud = (s = 1) => `<svg width="${200 * s}" height="${150 * s}" viewBox="0 0 200 150"><defs>
+    <radialGradient id="m" cx=".4" cy=".35"><stop offset="0" stop-color="#fff6dc"/><stop offset="1" stop-color="#d8cfb6"/></radialGradient>
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde8"/><stop offset="1" stop-color="#8f96a8"/></linearGradient></defs>
+    <path d="M140 16a30 30 0 1 0 22 50A26 26 0 1 1 140 16z" fill="url(#m)" opacity=".92"/>
+    <path d="M44 118a28 28 0 0 1 4-55.7A36 36 0 0 1 116 56a26 26 0 0 1 22 62z" fill="url(#c)"/></svg>`
+
+  const people = `<div class="faces"><span class="face" style="background:#7a6248">J</span><span class="face away" style="background:#5c5a66">S</span><span class="face" style="background:#3f6a5c">A</span></div>`
+  const remind = (btn = 'Set one') => `<div class="remind">${ic('lock')}<span><b>Set a passcode</b> so only your household can change things</span><span class="btn">${btn}</span></div>`
+  const scenes = `<div class="scenes"><span class="scene">${ic('moon')}Bedtime</span><span class="scene">${ic('power')}Everything off</span></div>`
+
+  /* what is on at 7:00 PM, from the mock house */
+  const ON = [
+    { n: 'Ceiling light', r: 'Living room', s: '', lvl: '35%', v: 35, i: 'bulb', on: true },
+    { n: 'Floor lamp', r: 'Living room', s: '', lvl: '24%', v: 24, i: 'bulb', on: true },
+    { n: 'Kitchen lights', r: 'Kitchen', s: '', lvl: '80%', v: 80, i: 'bulb', on: true },
+    { n: 'Desk lamp', r: 'Office', s: '', lvl: 'On', v: 100, i: 'bulb', on: true },
+    { n: 'Ceiling fan', r: 'Bedroom', s: '', lvl: 'Low', v: 40, i: 'fan', on: true },
+    { n: 'Blinds', r: 'Living room', s: 'Open', lvl: '70%', v: 70, i: 'blind', on: false, pos: true },
+  ]
+  const small = (d, k = '') => `<div class="t small ${d.on ? 'on' : 'off'} ${k}">
+      <span class="chip">${ic(d.i)}</span>
+      <span class="txt"><span class="name">${d.n}</span><span class="state">${d.r}${d.s ? ` · ${d.s}` : ''}</span></span>
+      <span class="lvl">${d.lvl}</span>
+      ${dir === 'b' ? `<span class="bar"><i style="width:${d.v}%"></i></span>` : ''}
+    </div>`
+  const weather = (area) => `<div class="t win weather" style="grid-area:${area}">
+      <div class="art">${cloud()}</div>
+      <div class="deg">78°</div><div class="cond">Partly cloudy</div><div class="more">Low 61° tonight · Sunrise 7:24 AM</div>
+      <div class="hours"><span>8 PM<b>76°</b></span><span>9 PM<b>73°</b></span><span>10 PM<b>70°</b></span><span>11 PM<b>67°</b></span></div>
+    </div>`
+  const play = (area = '', ph = shape === 'phone') => `<div class="t win play" style="grid-area:${area}">
+      <div class="art"></div>
+      <div class="body"><div class="title">The Bear</div><div class="sub">Season 3, Episode 4${ph ? '' : ' · Disney+'}</div>
+        <div class="ctl"><span class="pp">${pause}</span><span style="flex:1;display:flex;flex-direction:column;gap:8px"><span class="track"><i></i></span><span class="where">${ph ? 'Living room TV' : 'Living room TV · 38 min left'}</span></span></div></div>
+    </div>`
+  const cam = (area = '', ph = shape === 'phone') => `<div class="t win cam" style="grid-area:${area}">
+      <div class="scene-art"></div><div class="door-shape"></div><span class="live">Live</span>
+      <div class="label"><div class="name">Front door</div><div class="state">${ph ? 'Nobody there' : 'Nobody there · last ring 6:12 PM'}</div></div>
+    </div>`
+  const clim = (area = '') => `<div class="t win clim" style="grid-area:${area}">
+      <div class="lbl">${ic('thermo')}Inside</div>
+      <div class="read"><span class="deg">71°</span></div>
+      <div class="what"><b>Cooling</b>${shape === 'phone' ? ' · 74° now' : ' to 71° · 74° now'}</div>
+      <div class="pm"><span>−</span><span>+</span></div>
+    </div>`
+
+  const dock = () => `<div class="dock"><span class="orb"></span>
+      <span class="tab on">${ic('home')}Your evening</span><span class="tab">${ic('grid')}Rooms</span><span class="tab">${ic('cam')}Cameras</span>
+      <span class="sep"></span><span class="door">${ic('plus')}<i class="dot"></i></span><span class="door">${ic('menu')}</span></div>`
+  const phDock = () => `<div class="ph-fade"></div><div class="ph-dock"><span class="orb"></span>
+      <span class="tab on">${ic('home')}Your evening</span><span class="tab">${ic('grid')}Rooms</span><span class="tab">${ic('cam')}Cameras</span>
+      <span class="sep"></span><span class="door">${ic('plus')}<i class="dot"></i></span><span class="door">${ic('menu')}</span></div>`
+
+  const head = () => `<div class="head"><div class="clock">7:00<small>PM</small><span class="date">Thursday, December 3</span></div>
+      <div class="who">Jordan and Alex are home ${people}</div></div>`
+
+  function wallTiles() {
+    return `${head()}<div class="row2">${remind()}${scenes}</div>
+      <div class="grid" style="grid-template-areas:'w p c a' 'w p c b' 'w d e x' 'w d f y'">
+        ${weather('w')}${play('p')}${clim('c')}${cam('d')}
+        ${['a', 'b', 'e', 'f', 'x', 'y'].map((a, n) => small(ON[[2, 3, 0, 1, 4, 5][n]]).replace('class="t small', `style="grid-area:${a}" class="t small`)).join('')}
+      </div>${dock()}`
+  }
+
+  function phoneTiles() {
+    return `<div class="ph"><div class="ph-top">${people}<span class="q">7:00 PM · 78° Partly cloudy</span></div>
+      <div class="ph-hello">Good evening</div><div class="ph-sub">Lights are on in 4 rooms.</div>
+      ${remind('Set')}${scenes}
+      <div class="ph-grid">${play()}${clim()}${cam()}${ON.map((d) => small(d)).join('')}</div></div>${phDock()}`
+  }
+
+  const ROOMS = [
+    { n: 'Living room', s: '<span class="w">Ceiling light, Floor lamp</span> · The Bear playing · 74°', on: true },
+    { n: 'Kitchen', s: '<span class="w">Lights at 80%</span>', on: true },
+    { n: 'Bedroom', s: '<span class="w">Ceiling fan</span> · Blinds closed · 70°', on: true },
+    { n: 'Office', s: '<span class="w">Desk lamp</span>', on: true },
+    { n: 'Bathroom', s: 'Off', on: false },
+    { n: 'Garage', s: 'Off · Door closed', on: false },
+  ]
+  const rows = (list) => list.map((r) => `<div class="pc-row ${r.on ? '' : 'off'}"><div><div class="rn">${r.n}</div><div class="rs">${r.s}</div></div>
+      <div class="go"><span class="sw ${r.on ? 'on' : ''}"></span></div></div>`).join('')
+  const pcCards = () => `<div class="pc-now">
+      <div class="pc-card" style="background:linear-gradient(160deg,#7a3a22,#4c2418 55%,#26140f)"><div class="label" style="background:linear-gradient(transparent,rgba(0,0,0,.55))"><div class="name">The Bear</div><div class="state">${shape === 'phone' ? 'Living room TV' : 'Living room TV · 38 min left'}</div></div><span class="pp">${pause}</span></div>
+      <div class="pc-card t cam" style="padding:0"><div class="scene-art"></div><div class="door-shape"></div><span class="live">Live</span><div class="label"><div class="name">Front door</div><div class="state">${shape === 'phone' ? 'Nobody there' : 'Nobody there · last ring 6:12 PM'}</div></div></div>
+    </div>`
+
+  function wallPage() {
+    return `<div class="head"><div class="clock">7:00<small>PM</small><span class="date">Thursday, December 3</span></div></div>
+      <div class="pc-weather"><div><div class="deg">78°</div><div class="cond">Partly cloudy · Low 61°</div></div>${cloud(.42)}<span style="width:18px"></span>${people}</div>
+      <div class="pc-remind">${ic('lock')}<span>Anyone on your Wi-Fi can change the house. <u>Set a passcode</u></span></div>
+      <div class="pc-left"><div class="pc-hello">Good evening.</div>
+        <div class="pc-say"><b>Jordan and Alex are home.</b> Lights are on in four rooms, The Bear is on in the living room, and it’s <b>cooling to 71°</b>.</div>
+        ${pcCards()}</div>
+      <div class="pc-right"><div class="pc-h">Rooms<span>4 of 6 on</span></div>${rows(ROOMS)}<div style="margin-top:22px">${scenes}</div></div>${dock()}`
+  }
+  function phonePage() {
+    return `<div class="ph"><div class="ph-top">${people}<span class="q">7:00 PM · 78° Partly cloudy</span></div>
+      <div class="pc-hello">Good evening.</div>
+      <div class="pc-say"><b>Jordan and Alex are home.</b> Lights are on in four rooms, and it’s cooling to 71°.</div>
+      <div class="pc-remind">${ic('lock')}<span><u>Set a passcode</u> so only your household can change things</span></div>
+      ${pcCards()}<div class="pc-h">Rooms<span>4 of 6 on</span></div>${rows(ROOMS)}</div>${phDock()}`
+  }
+
+  /* ---------- the kits ---------- */
+  const KIT = {
+    a: { h: 'A · One glass', lede: 'Refine what is there. Every card is the same frosted glass; the warm lamp color is the only thing that says “on”.',
+      rules: ['<b>One material.</b> Every card is the same glass, the same radius, the same edge. No card has a color of its own.',
+        '<b>On is the lamp.</b> The icon fills warm and the level glows. Off is the same card, quiet.',
+        '<b>Pictures only where there is a picture:</b> the film, the camera, the weather. Lights get an icon, not an illustration.'] },
+    b: { h: 'B · Lit tiles', lede: 'What is on is lit. From across the room you can count the bright cards and know what the house is doing.',
+      rules: ['<b>Lit means on.</b> A light, fan or plug that is on is a warm paper card with dark ink. Off is the glass.',
+        '<b>The level is the foot.</b> A bar along the bottom of a lit card says how bright, how fast, how open.',
+        '<b>Windows stay glass.</b> The film, the camera, the thermostat and the weather show a picture or a number, so they are never lit.'] },
+    c: { h: 'C · Fewer boxes', lede: 'Home is a page you read, not a board of cards. A sentence says what is happening; rooms are a list with a switch each.',
+      rules: ['<b>Say it, then show it.</b> One sentence in the serif says who is home and what is on. The cards follow it.',
+        '<b>Cards are for pictures.</b> The film and the door are cards because they are pictures. Everything else is a line.',
+        '<b>A room is a row with a switch.</b> Tap the switch for the room’s lights; tap the row to go in.'] },
+  }
+  const SHARED = ['<b>Nothing cut off.</b> Home ends flush on one screen; if there is more, a room holds it. No card is clipped at the edge, no sentence ends in “…”.',
+    '<b>Quiet when all is well.</b> No “Connected” in the corner. The screen speaks only when something is wrong, and says it once.',
+    '<b>One reminder, in one place.</b> The most important one sits under the clock; the rest wait on This house.',
+    '<b>Sentence case everywhere.</b> No labels in small capitals, no maker names on a card, no version numbers on a headline.']
+
+  function kit() {
+    const k = KIT[dir]
+    const five = dir === 'c'
+      ? `<div class="states rows">${rows([
+          { n: 'Ceiling light', s: '<span class="w">On, 100%</span>', on: true },
+          { n: 'Floor lamp', s: '<span class="w">On, 24%</span>', on: true },
+          { n: 'Desk lamp', s: 'Off', on: false },
+          { n: 'Porch light', s: 'Not answering · since 4:10 PM', on: false },
+          { n: 'Hallway switch', s: '<span style="color:var(--danger)">Needs a look · tap to see why</span>', on: false }])}</div>`
+      : `<div class="states">
+          ${stateTile({ n: 'Desk lamp', s: 'Off', v: 0, on: false }, 'off', 'Off')}
+          ${stateTile({ n: 'Desk lamp', s: 'On', v: 100, on: true }, 'on', 'On')}
+          ${stateTile({ n: 'Floor lamp', s: 'On, 24%', v: 24, on: true }, 'on', 'Dimmed')}
+          ${stateTile({ n: 'Porch light', s: 'Not answering', v: 0, on: false }, 'off gone', 'Not answering')}
+          ${stateTile({ n: 'Hallway', s: 'Needs a look', v: 0, on: false, i: 'alert' }, 'off ask', 'Needs a look')}
+        </div>`
+    return `<div class="kit"><div>
+        <h1>${k.h}</h1><div class="lede">${k.lede}</div>
+        <ol>${k.rules.map((r) => `<li>${r}</li>`).join('')}${SHARED.map((r) => `<li>${r}</li>`).join('')}</ol>
+      </div><div>
+        <div class="sec"><h2>A light, five ways</h2>${five}</div>
+        <div class="sec"><h2>Words<span>one family, four sizes, sentence case</span></h2>
+          <div class="type">
+            <div><span style="font-size:${dir === 'c' ? '64px;font-family:var(--serif)' : '64px;font-weight:200;letter-spacing:-.04em'};line-height:1">${dir === 'c' ? 'Good evening.' : '71°'}</span><small>Display</small></div>
+            <div><span style="font-size:28px;font-weight:500;letter-spacing:-.02em">Living room</span><small>Title</small></div>
+            <div><span style="font-size:18px;font-weight:500">Ceiling light</span><small>Name</small></div>
+            <div><span style="font-size:14px;color:var(--ink-2)">On, 35%</span><small>Detail</small></div>
+          </div></div>
+        <div class="sec"><h2>Color<span>these, and nothing a device brings with it</span></h2>
+          <div class="swatches">
+            <span class="sw8"><i style="background:${dir === 'b' ? 'linear-gradient(#f8efdf,#eedcbc)' : 'var(--lamp)'}"></i>${dir === 'b' ? 'Lit' : 'On'}</span>
+            <span class="sw8"><i style="background:var(--cool)"></i>Cooling</span>
+            <span class="sw8"><i style="background:var(--lamp-deep)"></i>Heating</span>
+            <span class="sw8"><i style="background:var(--danger)"></i>Needs a look</span>
+            <span class="sw8"><i style="background:rgba(24,27,36,.9)"></i>Glass</span>
+            <span class="sw8"><i style="background:var(--ink)"></i>Ink</span>
+          </div></div>
+        <div class="sec"><h2>The same rules, on a settings page</h2>
+          <div class="ba">
+            <div><div class="k">Today, The hub</div><div class="was"><span class="caps">SOFTWARE</span>v0.3.0<br><span class="caps">NETWORK</span>On a cable. Your 11 bridges were given Upstairs. The hub can’t check that one from a cable, so it takes your word for it.</div></div>
+            <div><div class="k">After</div><div class="now">Up to date<br><span>Checked this morning. Updates install when you say so.</span><br><br>Connected by cable<br><span>One light switch isn’t reaching the hub. <u>See which</u></span></div></div>
+          </div></div>
+      </div></div>`
+  }
+  function stateTile(d, cls, cap) {
+    return `<div><div class="t ${cls}"><span class="chip">${ic(d.i || 'bulb')}</span><span class="name">${d.n}</span><span class="state">${d.s}</span>
+      ${dir === 'b' && d.v ? `<span class="bar"><i style="width:${d.v}%"></i></span>` : ''}</div><div class="cap">${cap}</div></div>`
+  }
+
+  const screen = document.querySelector('.screen')
+  const sky = '<div class="stars"></div><div class="hills"></div>'
+  screen.innerHTML = sky + (board === 'kit' ? kit()
+    : dir === 'c' ? (shape === 'phone' ? phonePage() : wallPage())
+    : (shape === 'phone' ? phoneTiles() : wallTiles()))
+})()
