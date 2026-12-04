@@ -929,3 +929,25 @@
   background: rgb(245 132 26);
   box-shadow: 0 0 6px rgb(245 132 26 / 0.7);
 }
+
+/* ---------------- the band's one chip for everything else (Attention.vue, band.ts foldBand) ---------------- */
+.nudge.band-more {
+  flex: none;
+  width: auto;
+  min-width: 0;
+  padding-inline: 14px 18px;
+  gap: 10px;
+}
+.band-more-dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.band-more-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(var(--lamp-rgb), 0.9);
+}
+.band-more .nudge-title {
+  white-space: nowrap;
+}

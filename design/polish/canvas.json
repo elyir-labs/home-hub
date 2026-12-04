@@ -29,7 +29,12 @@
     },
     {
       "id": "remind",
-      "name": "One reminder, in one place"
+      "name": "One reminder, in one place",
+      "decided": {
+        "on": "2026-12-04",
+        "chose": "MoreC",
+        "board": "Remind-MoreC.dc.html"
+      }
     }
   ],
   "reading": [
@@ -92,6 +97,7 @@
     "d-neon",
     "Depth-Neon-Phone.dc.html",
     "d-rec",
+    "r-decided",
     "r-why",
     "Remind-Today.dc.html",
     "r-today",
@@ -724,6 +730,14 @@
       "y": -40,
       "w": 500,
       "text": "RECOMMENDED: MORE C\n\nIt's the rule as asked on an ordinary day (one line, one place) and it never hides something that needs a person now, which A does. Knock keeps its first hour, as decided. The cost is the passcode line leaving the wall, which band kept on purpose; This house's Finish setting up and the menu's dot still carry it.\n\nTo build: the band keeps needs (band.ts KIND) as lines on every screen; news and setup become one \"N more\" chip that opens This house. Pinned by a test that a week like this one is one line and one chip.\n\n\"SOMETHING ELSE -- I'LL DESCRIBE IT\" IS A REAL OPTION, and so is keeping Today."
+    },
+    {
+      "id": "r-decided",
+      "page": "remind",
+      "x": 1980,
+      "y": -560,
+      "w": 500,
+      "text": "DECIDED 4 DECEMBER 2026\n\nTemi chose More C: what needs a person keeps its line; everything else is one chip.\n\nBuilt with one change from the board: the chip opens the folded lines in place rather than This house, because some of them (the car charging, the house's power, what's new) have no row on This house to wait in. It stays open until the screen looks away, like anything else just touched."
     }
   ]
 }

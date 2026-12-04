@@ -543,6 +543,13 @@ Do not reopen these, and do not propose around them.
   and leaves pictures unpainted; Ember's orange ends under the greeting, so cards are never read on it. A style
   added later is drawn on the kit sheet first. Pinned by `app/tests/style.test.ts` and `app/e2e/style.spec.ts`;
   the words are `app/src/style.ts`'s.
+- **Home says one reminder, in one place** (4 December 2026, `design/polish/`, One reminder, MoreC). On every screen what
+  needs a person now keeps its own line in the band (a phone asking, the power out, the hub updating, a knock in its
+  first hour, the strip controller, a signal being tried, Needs a look). Everything else -- news, things found nearby,
+  and on a wall the passcode and where home is -- folds into one chip, "3 more"; with nothing that needs anybody, the
+  first of them is the line. The chip opens the rest in place, not This house, because some of it has no row there,
+  and it stays open until the screen looks away (`done`). This takes back design/band/'s "the wall keeps its band".
+  `foldBand()` in `app/src/band.ts`, pinned by `app/tests/fold.test.ts` and `app/e2e/fold.spec.ts`.
 - **A hub being worked on has a page for it, and a hub in a house does not show one** (22 October, `design/developer/`,
   B with C's rule). For working on the hub is a page on This house's list, there from the start on a hub following
   development, main or a branch, and on a release hub only after seven taps on the version and the passcode; Take this
