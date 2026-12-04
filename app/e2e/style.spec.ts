@@ -15,7 +15,7 @@ test('a tap tries a style on this screen, and Go back leaves the house as it was
   const told: unknown[] = []
   await page.route('**/look', route => { if (route.request().method() === 'POST') told.push(route.request().postDataJSON()); return route.continue() })
   await page.goto('/?sheet=look&at=19:40', { waitUntil: 'networkidle' })
-  await expect(page.locator('.look-style')).toHaveCount(4)
+  await expect(page.locator('.look-style')).toHaveCount(6)
   await page.locator('.look-style', { hasText: 'Clay' }).click()
   await expect(page.locator('.try-style')).toContainText('Trying Clay')
   expect(await styleOf(page)).toBe('clay')
@@ -39,4 +39,23 @@ test('Keep it tells the hub, and the style stays once the minute is over', async
   await expect(page.locator('.try-style')).toHaveCount(0)
   expect(look.style).toBe('midnight')
   expect(await styleOf(page)).toBe('midnight')
+})
+
+/* Ember (design/polish/, Styles with depth): the orange hangs behind the greeting and ends under it, so on a phone the
+   greeting is read on orange and the first thing after it never is -- whether a reminder sits between them or not. */
+test('on a phone, Ember ends its orange under the greeting and before anything that follows', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/?at=19:40&style=ember', { waitUntil: 'networkidle' })
+  await expect(page.locator('.home-head')).toBeVisible()
+  const at = await page.evaluate(() => {
+    const stage = document.querySelector('.stage')!, top = stage.getBoundingClientRect().top
+    const below = (sel: string) => document.querySelector(sel)!.getBoundingClientRect()
+    const head = below('.home-head'), next = below('.home-next')
+    const after = Math.min(...[...document.querySelectorAll('.home > *')].map(e => e.getBoundingClientRect())
+      .filter(r => r.height > 0 && r.top >= head.bottom).map(r => r.top))
+    return { band: parseFloat(getComputedStyle(stage, '::before').height), next: next.bottom - top, head: head.bottom - top, after: after - top }
+  })
+  expect(at.band, 'the greeting is on orange').toBeGreaterThan(at.next + 60)
+  expect(at.band, 'the band reaches past the buttons under the greeting').toBeGreaterThan(at.head)
+  expect(at.band, 'nothing after the greeting starts on orange').toBeLessThanOrEqual(at.after + 1)
 })

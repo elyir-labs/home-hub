@@ -1,5 +1,5 @@
-/* The four styles a household picks on the Look page (style.ts; design/polish/, "Styles to choose from",
-   decided 3 December 2026). panel.css draws the house; this sheet only restyles it, keyed on the style
+/* The styles a household picks on the Look page (style.ts; design/polish/, "Styles to choose from" and
+   "Styles with depth", decided 3 December 2026). panel.css draws the house; this sheet only restyles it, keyed on the style
    App.vue writes on <html>, so a sheet or a toast drawn outside the shell takes it too. A style never
    moves, hides or renames a thing the household uses -- the boards' contract -- and every rule here is
    scoped to one style. "Connected" stays in the corner in every style: the corner going quiet is how a
@@ -15,9 +15,13 @@
 :root[data-style='glass'] .bento,
 :root[data-style='clay'] .bento,
 :root[data-style='midnight'] .bento,
+:root[data-style='neon'] .bento,
+:root[data-style='ember'] .bento,
 :root[data-style='glass'] .nudges,
 :root[data-style='clay'] .nudges,
-:root[data-style='midnight'] .nudges {
+:root[data-style='midnight'] .nudges,
+:root[data-style='neon'] .nudges,
+:root[data-style='ember'] .nudges {
   padding-block: 28px;
   margin-block: -20px;
 }
@@ -35,6 +39,18 @@
 :root[data-style='midnight'] .shell .tile.camera {
   border-radius: 30px;
   box-shadow: 10px 12px 26px rgb(0 0 0 / 0.35);
+}
+:root[data-style='neon'] .shell .tile.media,
+:root[data-style='neon'] .shell .tile.camera {
+  border-radius: 24px;
+  box-shadow:
+    0 0 0 1.5px rgb(139 92 246 / 0.45),
+    0 22px 34px -16px rgb(0 0 0 / 0.8);
+}
+:root[data-style='ember'] .shell .tile.media,
+:root[data-style='ember'] .shell .tile.camera {
+  border-radius: 26px;
+  box-shadow: 0 22px 34px -12px rgb(0 0 0 / 0.8);
 }
 
 /* ---------------- Sky: what is on lights up ---------------- */
@@ -382,6 +398,283 @@
   color: var(--st-vio-hi);
 }
 
+/* ---------------- Neon: dark glass with glowing edges; what is on glows brightest ---------------- */
+:root[data-style='neon'] {
+  --sans: 'Space Grotesk Variable', 'Space Grotesk', 'Instrument Sans Variable', system-ui, sans-serif;
+  --st-te-rgb: 45, 226, 230;
+  --st-pk-rgb: 255, 79, 216;
+  --st-te: rgb(var(--st-te-rgb));
+  --st-vi: rgb(139 92 246);
+  --st-pk: rgb(var(--st-pk-rgb));
+  --st-edge-on: linear-gradient(135deg, var(--st-te), var(--st-vi) 55%, var(--st-pk));
+  --st-edge-off: linear-gradient(135deg, rgb(45 226 230 / 0.28), rgb(139 92 246 / 0.18) 55%, rgb(255 79 216 / 0.22));
+  --st-pane: linear-gradient(160deg, rgb(22 27 46 / 0.94), rgb(14 17 30 / 0.94));
+  --st-pane-on: linear-gradient(150deg, rgb(31 52 70 / 0.96), rgb(28 24 56 / 0.96) 60%, rgb(52 22 58 / 0.96));
+  --st-flat: linear-gradient(rgb(16 20 36 / 0.95), rgb(16 20 36 / 0.95));
+  --st-drop: 0 22px 34px -16px rgb(0 0 0 / 0.8);
+}
+:root[data-style='neon'] .shell {
+  background:
+    radial-gradient(60% 50% at 0% 100%, rgb(45 226 230 / 0.14), transparent 70%),
+    radial-gradient(55% 45% at 100% 0%, rgb(255 79 216 / 0.12), transparent 70%),
+    linear-gradient(rgb(11 15 29), rgb(9 12 23));
+}
+:root[data-style='neon'] .sky,
+:root[data-style='neon'] .sky-bloom,
+:root[data-style='neon'] .sky-veil {
+  display: none;
+}
+:root[data-style='neon'] .shell .tile:not(.media):not(.camera),
+:root[data-style='neon'] .shell .wall-loz,
+:root[data-style='neon'] .shell .nudge {
+  border: 1.5px solid transparent;
+  border-radius: 24px;
+  background:
+    var(--st-pane) padding-box,
+    var(--st-edge-off) border-box;
+  box-shadow: var(--st-drop);
+  backdrop-filter: none;
+}
+:root[data-style='neon'] .shell .tile.on:not(.media):not(.camera) {
+  background:
+    var(--st-pane-on) padding-box,
+    var(--st-edge-on) border-box;
+  box-shadow:
+    0 0 26px -6px rgba(var(--st-te-rgb), 0.55),
+    0 0 36px -12px rgba(var(--st-pk-rgb), 0.5),
+    var(--st-drop);
+}
+:root[data-style='neon'] .shell .tile .tile-icon {
+  border-radius: var(--r-sm);
+  background: rgb(255 255 255 / 0.07);
+  color: rgb(223 229 245);
+}
+:root[data-style='neon'] .shell .tile.on .tile-icon {
+  background: linear-gradient(135deg, var(--st-te), var(--st-vi));
+  color: rgb(255 255 255);
+  box-shadow: 0 0 16px rgba(var(--st-te-rgb), 0.5);
+}
+:root[data-style='neon'] .shell .tile.light.on .fill {
+  background: linear-gradient(90deg, rgba(var(--st-te-rgb), 0.12), rgba(var(--st-pk-rgb), 0.04) calc(100% - 32px), transparent);
+}
+:root[data-style='neon'] .shell .tile.light.dimmable.on .tile-body::after {
+  height: 5px;
+  background: rgb(255 255 255 / 0.07);
+}
+:root[data-style='neon'] .shell .tile.light.dimmable.on .fill::after {
+  height: 5px;
+  background: linear-gradient(90deg, var(--st-te), var(--st-vi), var(--st-pk));
+  box-shadow: 0 0 8px rgba(var(--st-te-rgb), 0.6);
+}
+:root[data-style='neon'] .shell .clim-dial {
+  filter: drop-shadow(0 0 6px rgba(var(--st-te-rgb), 0.7));
+}
+:root[data-style='neon'] .shell .media-controls .ctl.primary,
+:root[data-style='neon'] .shell .tile.media.on .ctl.primary {
+  background: linear-gradient(135deg, var(--st-te), var(--st-vi));
+  color: rgb(255 255 255);
+  box-shadow: 0 0 16px rgba(var(--st-te-rgb), 0.45);
+}
+:root[data-style='neon'] .shell .scene,
+:root[data-style='neon'] .shell .onnow-chip,
+:root[data-style='neon'] .shell .clim-btn,
+:root[data-style='neon'] .dock-body {
+  border: 1.5px solid transparent;
+  background:
+    var(--st-flat) padding-box,
+    var(--st-edge-off) border-box;
+}
+:root[data-style='neon'] .dock-place.active {
+  background: linear-gradient(135deg, rgb(45 226 230 / 0.25), rgb(139 92 246 / 0.3));
+  color: rgb(255 255 255);
+  box-shadow:
+    inset 0 0 0 1px rgba(var(--st-te-rgb), 0.5),
+    0 0 16px -4px rgba(var(--st-te-rgb), 0.5);
+}
+:root[data-style='neon'] .dock-place.active svg {
+  color: rgb(255 255 255);
+}
+
+/* ---------------- Ember: black, with an orange layer the house sits under ----------------
+   Three layers behind everything that can be touched (design/polish/, Depth-Layers): the bar along the
+   top, a band hanging from it with a wavy edge, and two dark hills at the foot with glowing rims. The
+   band hangs from the top of the stage rather than the screen, so on a phone it scrolls away with the
+   greeting it sits behind and the cards are never read on orange. Its bar and band share a sideways
+   gradient, so the seam between them cannot show. */
+:root[data-style='ember'] {
+  --sans: 'Outfit Variable', 'Outfit', 'Instrument Sans Variable', system-ui, sans-serif;
+  --st-or-rgb: 245, 132, 26;
+  --st-or: rgb(var(--st-or-rgb));
+  --st-or-hi: rgb(255 177 92);
+  --st-on-ink: rgb(26 12 1);
+  --st-char: linear-gradient(160deg, rgb(29 29 32), rgb(20 20 22));
+  --st-lift:
+    0 22px 34px -12px rgb(0 0 0 / 0.8),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --st-band-ink: rgb(26 13 2);
+  --st-band-ink-2: rgb(74 42 12);
+}
+:root[data-style='ember'] .shell {
+  background:
+    radial-gradient(70% 50% at 50% 100%, rgb(25 25 27), rgb(14 14 15) 70%),
+    rgb(14 14 15);
+}
+:root[data-style='ember'] .sky,
+:root[data-style='ember'] .sky-bloom,
+:root[data-style='ember'] .sky-veil {
+  display: none;
+}
+:root[data-style='ember'] .topbar {
+  background: linear-gradient(90deg, rgb(255 163 58), rgb(239 116 16));
+  --ink: var(--st-band-ink);
+  --ink-2: var(--st-band-ink-2);
+  --muted: var(--st-band-ink-2);
+  color: var(--st-band-ink);
+}
+:root[data-style='ember'] .topbar .link::before {
+  box-shadow: 0 0 0 2px rgb(26 13 2 / 0.55);
+}
+:root[data-style='ember'] .stage {
+  position: relative;
+}
+:root[data-style='ember'] .stage::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 30px;
+  z-index: -1;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 30' preserveAspectRatio='none'%3E%3ClinearGradient id='o'%3E%3Cstop offset='0' stop-color='rgb(255,163,58)'/%3E%3Cstop offset='1' stop-color='rgb(239,116,16)'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23o)' d='M0 0H1440V14C1200 30 960 4 720 16S240 30 0 12Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  filter: drop-shadow(0 18px 22px rgb(0 0 0 / 0.75)) drop-shadow(0 2px 0 rgb(0 0 0 / 0.4));
+}
+:root[data-style='ember'] .stage:has(.wall-home)::before {
+  height: 126px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 130' preserveAspectRatio='none'%3E%3ClinearGradient id='o'%3E%3Cstop offset='0' stop-color='rgb(255,163,58)'/%3E%3Cstop offset='1' stop-color='rgb(239,116,16)'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23o)' d='M0 0H1440V70C1340 116 1250 38 1130 66S900 130 760 84 520 24 380 72 130 126 0 80Z'/%3E%3C/svg%3E");
+}
+:root[data-style='ember'] .home-head,
+:root[data-style='ember'] .rail-head {
+  anchor-name: --ember-head;
+}
+/* On a phone or a tall screen the band ends just under the greeting, whatever its length -- a second line, a reminder or
+   none -- so the greeting is always on orange and what follows never is. 270px is for a browser without
+   anchors. */
+:root[data-style='ember'] .stage:has(.home-head)::before,
+:root[data-style='ember'] .stage:has(.rail-head)::before {
+  height: 270px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3ClinearGradient id='o'%3E%3Cstop offset='0' stop-color='rgb(255,163,58)'/%3E%3Cstop offset='1' stop-color='rgb(239,116,16)'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23o)' d='M0 0H1440V30C1180 80 900 10 640 44S200 80 0 50Z'/%3E%3C/svg%3E") 0 100% / 100% 80px no-repeat,
+    linear-gradient(90deg, rgb(255 163 58), rgb(239 116 16)) 0 0 / 100% calc(100% - 79px) no-repeat;
+}
+@supports (anchor-name: --a) {
+  :root[data-style='ember'] .stage:has(.home-head)::before,
+  :root[data-style='ember'] .stage:has(.rail-head)::before {
+    height: auto;
+    bottom: calc(anchor(--ember-head bottom) - 14px);
+  }
+  /* a tall screen's greeting ends in words, not buttons, so the wave starts below it; what follows is cards */
+  :root[data-style='ember'] .stage:has(.rail-head)::before {
+    bottom: calc(anchor(--ember-head bottom) - 64px);
+  }
+}
+:root[data-style='ember'] .home-head h1,
+:root[data-style='ember'] .home-head .lede,
+:root[data-style='ember'] .home-head .home-next,
+:root[data-style='ember'] .home-head .home-next svg {
+  color: var(--st-band-ink);
+}
+:root[data-style='ember'] .home-head .lede,
+:root[data-style='ember'] .home-head .home-next {
+  color: var(--st-band-ink-2);
+}
+:root[data-style='ember'] .rail-head .home-next svg {
+  color: var(--st-band-ink);
+}
+:root[data-style='ember'] .rail-head {
+  --ink: var(--st-band-ink);
+  --ink-2: var(--st-band-ink-2);
+  --muted: var(--st-band-ink-2);
+  color: var(--st-band-ink);
+}
+:root[data-style='ember'] .shell::after {
+  top: auto;
+  height: 300px;
+  opacity: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 300' preserveAspectRatio='none'%3E%3Cfilter id='g' x='-5%25' y='-50%25' width='110%25' height='200%25'%3E%3CfeGaussianBlur stdDeviation='3'/%3E%3C/filter%3E%3Cfilter id='s' x='-5%25' y='-30%25' width='110%25' height='160%25'%3E%3CfeDropShadow dy='-10' stdDeviation='8' flood-opacity='.6'/%3E%3C/filter%3E%3Cpath fill='rgb(24,24,26)' d='M0 60C180 20 300 110 480 70S800 10 980 60 1280 124 1440 50V300H0Z'/%3E%3Cpath fill='rgb(33,33,36)' filter='url(%23s)' d='M0 170C200 130 360 214 560 166S900 108 1100 170 1340 214 1440 160V300H0Z'/%3E%3Cg fill='none' stroke='rgb(245,132,26)'%3E%3Cg filter='url(%23g)' stroke-width='5' opacity='.8'%3E%3Cpath d='M0 60C180 20 300 110 480 70S800 10 980 60 1280 124 1440 50'/%3E%3Cpath d='M0 170C200 130 360 214 560 166S900 108 1100 170 1340 214 1440 160'/%3E%3C/g%3E%3Cg stroke-width='2.5' vector-effect='non-scaling-stroke'%3E%3Cpath vector-effect='non-scaling-stroke' d='M0 60C180 20 300 110 480 70S800 10 980 60 1280 124 1440 50'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M0 170C200 130 360 214 560 166S900 108 1100 170 1340 214 1440 160'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") 0 100% / 100% 100% no-repeat;
+}
+:root[data-style='ember'] .shell .tile:not(.media):not(.camera),
+:root[data-style='ember'] .shell .wall-loz,
+:root[data-style='ember'] .shell .nudge {
+  background: var(--st-char);
+  border: 1px solid rgb(255 255 255 / 0.05);
+  border-radius: 26px;
+  box-shadow: var(--st-lift);
+  backdrop-filter: none;
+}
+:root[data-style='ember'] .shell .tile.on:not(.media):not(.camera) {
+  box-shadow:
+    var(--st-lift),
+    inset 0 -2px 0 rgba(var(--st-or-rgb), 0.55);
+}
+:root[data-style='ember'] .shell .tile .tile-icon {
+  border-radius: 50%;
+  background: rgb(35 35 39);
+  color: rgb(217 210 201);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 6px 12px -6px rgb(0 0 0 / 0.8);
+}
+:root[data-style='ember'] .shell .tile.on .tile-icon {
+  background: var(--st-or);
+  color: var(--st-on-ink);
+  box-shadow: 0 0 18px rgba(var(--st-or-rgb), 0.55);
+}
+:root[data-style='ember'] .shell .tile.light.on .fill {
+  background: linear-gradient(90deg, rgba(var(--st-or-rgb), 0.14), rgba(var(--st-or-rgb), 0.04) calc(100% - 32px), transparent);
+}
+:root[data-style='ember'] .shell .tile.light.dimmable.on .tile-body::after {
+  height: 6px;
+  background: rgb(11 11 12);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.8);
+}
+:root[data-style='ember'] .shell .tile.light.dimmable.on .fill::after {
+  height: 6px;
+  background: linear-gradient(90deg, rgb(232 111 12), var(--st-or-hi));
+  box-shadow: 0 0 8px rgba(var(--st-or-rgb), 0.7);
+}
+:root[data-style='ember'] .shell .clim-dial {
+  filter: drop-shadow(0 0 6px rgba(var(--st-or-rgb), 0.6));
+}
+:root[data-style='ember'] .shell .media-controls .ctl.primary,
+:root[data-style='ember'] .shell .tile.media.on .ctl.primary {
+  background: var(--st-or);
+  color: var(--st-on-ink);
+  box-shadow: 0 0 18px rgba(var(--st-or-rgb), 0.5);
+}
+:root[data-style='ember'] .shell .scene,
+:root[data-style='ember'] .shell .onnow-chip,
+:root[data-style='ember'] .shell .clim-btn {
+  background: rgb(20 20 21);
+  border: 0;
+  box-shadow: 0 12px 24px -10px rgb(0 0 0 / 0.6);
+}
+:root[data-style='ember'] .dock-body {
+  background: rgb(22 22 24);
+  border: 1px solid rgb(255 255 255 / 0.06);
+  box-shadow:
+    0 -1px 0 rgba(var(--st-or-rgb), 0.35),
+    0 20px 40px -14px rgb(0 0 0 / 0.9);
+}
+:root[data-style='ember'] .dock-place.active {
+  background: var(--st-or);
+  color: var(--st-on-ink);
+  box-shadow: 0 0 18px rgba(var(--st-or-rgb), 0.45);
+}
+:root[data-style='ember'] .dock-place.active svg {
+  color: var(--st-on-ink);
+}
+
 /* ---------------- the bar that says a style is being tried (TryStyle.vue) ---------------- */
 .try-style {
   position: fixed;
@@ -542,4 +835,46 @@
 .look-style-mini[data-style='midnight'] .bar {
   background: linear-gradient(90deg, rgb(109 77 255), rgb(195 178 255));
   box-shadow: 0 0 6px rgb(143 107 255 / 0.7);
+}
+.look-style-mini[data-style='neon'] {
+  background:
+    radial-gradient(60% 60% at 0% 100%, rgb(45 226 230 / 0.25), transparent 70%),
+    radial-gradient(60% 60% at 100% 0%, rgb(255 79 216 / 0.2), transparent 70%),
+    rgb(10 13 25);
+}
+.look-style-mini[data-style='neon'] i {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgb(18 22 38), rgb(18 22 38)) padding-box,
+    linear-gradient(135deg, rgb(45 226 230 / 0.3), rgb(255 79 216 / 0.25)) border-box;
+}
+.look-style-mini[data-style='neon'] .lit {
+  background:
+    linear-gradient(150deg, rgb(31 52 70), rgb(52 22 58)) padding-box,
+    linear-gradient(135deg, rgb(45 226 230), rgb(139 92 246) 55%, rgb(255 79 216)) border-box;
+  box-shadow: 0 0 10px -2px rgb(45 226 230 / 0.6);
+}
+.look-style-mini[data-style='neon'] .bar {
+  border: 0;
+  background: linear-gradient(90deg, rgb(45 226 230), rgb(139 92 246), rgb(255 79 216));
+}
+.look-style-mini[data-style='ember'] {
+  background:
+    linear-gradient(170deg, rgb(255 163 58) 0 26%, transparent 26.5%),
+    rgb(14 14 15);
+}
+.look-style-mini[data-style='ember'] .lit,
+.look-style-mini[data-style='ember'] .off,
+.look-style-mini[data-style='ember'] .win {
+  background: linear-gradient(160deg, rgb(29 29 32), rgb(20 20 22));
+  box-shadow: 0 4px 8px -2px rgb(0 0 0 / 0.7);
+}
+.look-style-mini[data-style='ember'] .lit {
+  box-shadow:
+    0 4px 8px -2px rgb(0 0 0 / 0.7),
+    inset 0 -2px 0 rgb(245 132 26 / 0.7);
+}
+.look-style-mini[data-style='ember'] .bar {
+  background: rgb(245 132 26);
+  box-shadow: 0 0 6px rgb(245 132 26 / 0.7);
 }

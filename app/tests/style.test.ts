@@ -1,25 +1,29 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/* The four styles a household chooses between (design/polish/, decided 3 December 2026). Pins what
+/* The styles a household chooses between (design/polish/, Styles to choose from and Styles with
+   depth, both decided 3 December 2026). Pins what
    each one settles, that a house that never chose is on Sky, and that a style being tried goes back
    on its own. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { STYLES, TRY_FOR, isStyle, stopTrying, styleFrom, trying, tryStyle } from '../src/style'
 
-describe('the four styles', () => {
-  it('are the four that were picked, in the order the Look page shows them', () => {
-    expect(STYLES.map(s => s.label)).toEqual(['Sky', 'Glass', 'Clay', 'Midnight'])
+describe('the styles', () => {
+  it('are the ones that were picked, in the order the Look page shows them', () => {
+    expect(STYLES.map(s => s.label)).toEqual(['Sky', 'Glass', 'Clay', 'Midnight', 'Neon', 'Ember'])
   })
   it('a house that never chose one is on Sky, and so is one that stored a style this panel does not know', () => {
     expect(styleFrom(undefined).id).toBe('sky')
     expect(styleFrom({}).id).toBe('sky')
     expect(styleFrom({ style: 'porcelain' }).id).toBe('sky')
+    expect(styleFrom({ style: 'lime' }).id).toBe('sky')
   })
   it('only Sky leaves light or dark to the screen', () => {
     expect(STYLES.filter(s => s.shade === null).map(s => s.id)).toEqual(['sky'])
     expect(styleFrom({ style: 'glass' }).shade).toBe('light')
     expect(styleFrom({ style: 'clay' }).shade).toBe('light')
     expect(styleFrom({ style: 'midnight' }).shade).toBe('dark')
+    expect(styleFrom({ style: 'neon' }).shade).toBe('dark')
+    expect(styleFrom({ style: 'ember' }).shade).toBe('dark')
   })
   it('a preview wins over what the house stored, and a preview it does not know is ignored', () => {
     expect(styleFrom({ style: 'clay' }, 'midnight').id).toBe('midnight')

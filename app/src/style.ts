@@ -1,12 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /*
- * The house's style: one of four whole looks a household picks on the Look page (design/polish/,
- * "Styles to choose from", decided 3 December 2026). A style restyles the house and never
- * rearranges it -- the markup is the same in every one, and styles.css is the only place a style
- * is drawn. Each one also settles the older dials under it (what the panel is made of, which way
+ * The house's style: one of six whole looks a household picks on the Look page (design/polish/,
+ * "Styles to choose from" and "Styles with depth", both decided 3 December 2026). A style
+ * restyles the house and never rearranges it -- the markup is the same in every one, and
+ * styles.css is the only place a style is drawn. Each one also settles the older dials under it (what the panel is made of, which way
  * the cards lean, and light or dark where it has an opinion), so a style is one answer rather
- * than four to keep in step.
+ * than several to keep in step.
  *
  * Sky is the house as it was, with what is on lit up, and is the only style that follows the
  * hour and lets each screen choose light or dark for itself.
@@ -17,7 +17,7 @@ import type { FaceName } from './layout'
 import type { Shade } from './shade'
 import type { ToneName } from './tone'
 
-export type StyleName = 'sky' | 'glass' | 'clay' | 'midnight'
+export type StyleName = 'sky' | 'glass' | 'clay' | 'midnight' | 'neon' | 'ember'
 
 export type Style = {
   id: StyleName
@@ -34,6 +34,8 @@ export const STYLES: Style[] = [
   { id: 'glass', label: 'Glass', hint: 'Frosted panes, bright and crisp.', face: 'glass', tone: 'pastel', shade: 'light' },
   { id: 'clay', label: 'Clay', hint: 'Soft, rounded and playful.', face: 'paper', tone: 'pastel', shade: 'light' },
   { id: 'midnight', label: 'Midnight', hint: 'Dark and quiet, with a violet glow.', face: 'paper', tone: 'follow', shade: 'dark' },
+  { id: 'neon', label: 'Neon', hint: 'Dark glass with glowing edges. What’s on glows brightest.', face: 'paper', tone: 'follow', shade: 'dark' },
+  { id: 'ember', label: 'Ember', hint: 'Black, with an orange layer the house sits under.', face: 'paper', tone: 'follow', shade: 'dark' },
 ]
 
 export const DEFAULT_STYLE: StyleName = 'sky'

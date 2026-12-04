@@ -20,7 +20,12 @@
     },
     {
       "id": "depth",
-      "name": "Styles with depth"
+      "name": "Styles with depth",
+      "decided": {
+        "on": "2026-12-03",
+        "chose": "Neon and Ember; Lime held",
+        "board": "Depth-Neon.dc.html"
+      }
     }
   ],
   "reading": [
@@ -66,6 +71,7 @@
     "Kit-Porcelain-Phone.dc.html",
     "s-rec",
     "s-decided",
+    "d-decided",
     "d-why",
     "DepthSheet.dc.html",
     "d-sheet",
@@ -573,6 +579,14 @@
       "y": 4320,
       "w": 500,
       "text": "RECOMMENDED\n\nBuild Neon next, then Ember.\n\nNeon is the cheapest to build (edges and glows on the cards that exist, no new shapes), it says on more clearly than any style drawn so far, and it is a clear step from Midnight for households who want something livelier. It needs the same can-this-screen-keep-up rule as Glass, which the four already bring.\n\nEmber is the best answer to \"depth\": it is the one that really looks layered. It is second because its shapes need drawing for each screen shape and it needs a night rule for its orange. Build it after Neon, once the four have settled.\n\nHold Lime. The circled corner is lovely, but it is the one style that changes a card's shape, and the green is the most divisive color here. A good use of it without a whole style: the dotted-dial weather card could become a Sky option later.\n\n\"SOMETHING ELSE -- I'LL DESCRIBE IT\" IS A REAL OPTION, and so is another picture."
+    },
+    {
+      "id": "d-decided",
+      "page": "depth",
+      "x": -620,
+      "y": -420,
+      "w": 500,
+      "text": "DECIDED 3 DECEMBER 2026\n\nTemi chose Neon and Ember, built as the fifth and sixth styles on the Look page beside the four. Lime is held.\n\nEmber's orange hangs from the top of the screen and, on a phone or a tall screen, ends just under the greeting whatever its length, so the cards are never read on orange. Its night rule is not built yet."
     }
   ]
 }
