@@ -1,5 +1,5 @@
 {
-  "name": "The look, the styles to choose from, and styles with depth",
+  "name": "The look, the styles to choose from, styles with depth, and one reminder",
   "areas": [
     "Home",
     "Settings"
@@ -26,6 +26,10 @@
         "chose": "Neon and Ember; Lime held",
         "board": "Depth-Neon.dc.html"
       }
+    },
+    {
+      "id": "remind",
+      "name": "One reminder, in one place"
     }
   ],
   "reading": [
@@ -87,7 +91,20 @@
     "Depth-Neon.dc.html",
     "d-neon",
     "Depth-Neon-Phone.dc.html",
-    "d-rec"
+    "d-rec",
+    "r-why",
+    "Remind-Today.dc.html",
+    "r-today",
+    "Remind-Today-Phone.dc.html",
+    "Remind-OneA.dc.html",
+    "r-a",
+    "Remind-OneA-Phone.dc.html",
+    "Remind-SortB.dc.html",
+    "r-b",
+    "Remind-MoreC.dc.html",
+    "r-c",
+    "Remind-MoreC-Phone.dc.html",
+    "r-rec"
   ],
   "artboards": [
     {
@@ -386,6 +403,69 @@
       "h": 844,
       "title": "Neon: dark glass with glowing edges, on a phone",
       "page": "depth"
+    },
+    {
+      "file": "Remind-Today.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: an ordinary busy week on the wall",
+      "page": "remind"
+    },
+    {
+      "file": "Remind-Today-Phone.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today: the same week on a phone (already sorted by kind)",
+      "page": "remind"
+    },
+    {
+      "file": "Remind-OneA.dc.html",
+      "x": 0,
+      "y": 1160,
+      "w": 1440,
+      "h": 900,
+      "title": "OneA: the one line that matters most, and nothing else",
+      "page": "remind"
+    },
+    {
+      "file": "Remind-OneA-Phone.dc.html",
+      "x": 1520,
+      "y": 1160,
+      "w": 390,
+      "h": 844,
+      "title": "OneA on a phone",
+      "page": "remind"
+    },
+    {
+      "file": "Remind-SortB.dc.html",
+      "x": 0,
+      "y": 2320,
+      "w": 1440,
+      "h": 900,
+      "title": "SortB: the wall sorts the way the phone does",
+      "page": "remind"
+    },
+    {
+      "file": "Remind-MoreC.dc.html",
+      "x": 0,
+      "y": 3480,
+      "w": 1440,
+      "h": 900,
+      "title": "MoreC: what needs you keeps its line; the rest is one chip",
+      "page": "remind"
+    },
+    {
+      "file": "Remind-MoreC-Phone.dc.html",
+      "x": 1520,
+      "y": 3480,
+      "w": 390,
+      "h": 844,
+      "title": "MoreC on a phone",
+      "page": "remind"
     }
   ],
   "annotations": [
@@ -596,6 +676,54 @@
       "y": -760,
       "w": 560,
       "text": "AT NIGHT, BUILT 3 DECEMBER 2026\n\nThe At night row is under the styles on the Look page, and only when the house's style is one that dims: Glass, Clay and Ember (Ember's orange is the loudest thing on a wall after dark). Dim is the answer a house starts with; Stay as is is kept by the hub, for every screen.\n\nDim is a warm, dark veil over the whole screen, sheets included, that never takes a tap. It comes in with the sun: nothing at sunset, all of it by dusk (the sun 6 degrees down), so it never changes all at once while somebody is looking. Sky, Midnight and Neon are already dark at night and have no row."
+    },
+    {
+      "id": "r-why",
+      "page": "remind",
+      "x": -620,
+      "y": -40,
+      "w": 500,
+      "text": "WHY THIS PAGE EXISTS\n\n3 December 2026. Temi asked to build rule 3 from the first page: \"One reminder, in one place: the most important one, under the clock. The others wait on This house.\"\n\nIT CAN'T BE BUILT AS WRITTEN, because it undoes two choices already made:\n- design/band/ (2 October) sorted the PHONE's band by kind and kept the WALL's as it was, on purpose: \"the passcode line on a wall is the screen everybody walks past, which is the point of it.\"\n- design/knock/ (22 September) made a knock one line in the band, \"exactly as a thing found on the network already is.\" Rule 3 said found things go back to the dot on +, which misread knock: the dot was always as well as the line, not instead of it.\n\nSo this page draws the rule three ways, each honest about what it reopens. Every board is the real panel on the mock house at 7 PM, with an ordinary busy week: something stopped answering, an update is ready, two things were found nearby, and no passcode yet."
+    },
+    {
+      "id": "r-today",
+      "page": "remind",
+      "x": -620,
+      "y": 520,
+      "w": 500,
+      "text": "TODAY\n\nThe wall shows four lines across the top, every one in the same amber, and the fourth runs off the edge. Nothing tells you which one matters: the porch light that isn't answering looks exactly like the update.\n\nThe phone already does better (design/band/, B with C): what needs you keeps a line, news is one row of chips, and the passcode is on This house under Finish setting up."
+    },
+    {
+      "id": "r-a",
+      "page": "remind",
+      "x": -620,
+      "y": 1160,
+      "w": 500,
+      "text": "ONE A -- ONE LINE\n\nThe band shows the single most important thing and nothing else. Everything else waits on This house, and the dot on the menu (already there) says something does.\n\nOrder, most important first: a phone asking to join, the power out, something that needs a look, a thing knocking in its first hour, the hub updating, a signal being tried, the strip controller, then setup (passcode, where home is), then news.\n\nFOR: the quietest. The wall reads like a finished product.\nAGAINST: two urgent things at once (a phone asking while the porch light is down) means one is hidden. And it reopens both band (the wall's passcode line) and knock (found things lose their line)."
+    },
+    {
+      "id": "r-b",
+      "page": "remind",
+      "x": -620,
+      "y": 2320,
+      "w": 500,
+      "text": "SORT B -- THE WALL SORTS LIKE THE PHONE\n\nBring the phone's decided band to the wall: what needs you keeps its full line; news (the update, found things) becomes a short chip with its title only; setup (the passcode, where home is) moves to Finish setting up on This house.\n\nFOR: one rule for every screen, already proven on the phone. Nothing urgent is ever hidden.\nAGAINST: it's three things, not one, so it doesn't meet the rule as Temi asked it. It reopens band's wall clause (the passcode leaves the wall)."
+    },
+    {
+      "id": "r-c",
+      "page": "remind",
+      "x": -620,
+      "y": 3480,
+      "w": 500,
+      "text": "MORE C -- WHAT NEEDS YOU, THEN ONE CHIP\n\nWhat needs you keeps its line, exactly as on the phone (usually none, rarely more than one: a phone asking, the power out, something not answering, a knock in its first hour). Everything else is ONE chip, \"3 more\", that opens This house, where each already has its row: Finish setting up, the update on The hub, found things on Add.\n\nFOR: one reminder in one place on an ordinary day, without ever hiding something urgent. Knock keeps its line for its first hour, as decided. The same on the wall and the phone.\nAGAINST: news loses its words on Home: \"An update is ready\" is a count until somebody taps. It still reopens band's wall clause (the passcode leaves the wall)."
+    },
+    {
+      "id": "r-rec",
+      "page": "remind",
+      "x": 1980,
+      "y": -40,
+      "w": 500,
+      "text": "RECOMMENDED: MORE C\n\nIt's the rule as asked on an ordinary day (one line, one place) and it never hides something that needs a person now, which A does. Knock keeps its first hour, as decided. The cost is the passcode line leaving the wall, which band kept on purpose; This house's Finish setting up and the menu's dot still carry it.\n\nTo build: the band keeps needs (band.ts KIND) as lines on every screen; news and setup become one \"N more\" chip that opens This house. Pinned by a test that a week like this one is one line and one chip.\n\n\"SOMETHING ELSE -- I'LL DESCRIBE IT\" IS A REAL OPTION, and so is keeping Today."
     }
   ]
 }
