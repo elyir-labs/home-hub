@@ -1,7 +1,8 @@
 /* Writes the screen for whichever board this is: the same house at 7:00 PM in every direction, so a
    difference between two boards is a difference in the look and nothing else. */
 (() => {
-  const b = document.body.dataset, dir = b.dir, shape = b.shape, board = b.board || 'home'
+  const b = document.body.dataset, dir = b.dir, shape = b.shape, board = b.board || 'home', kit = b.kit || (b.board === 'sheet' ? 'sheet' : '')
+  const lvlInState = ['glass', 'midnight', 'porcelain'].includes(kit)
   const P = {
     bulb: '<circle cx="12" cy="9.5" r="5"/><path d="M9.5 16h5M10.5 19h3"/>',
     fan: '<circle cx="12" cy="12" r="1.8"/><path d="M12 10.2C11 6 12.5 3.5 15 4.2s1.6 4-1.4 6.6M13.6 12.9c3.6 1.7 5.6 4 4 5.8s-4.3-.2-5.2-3.9M10.4 12.6c-3.9.4-6.6-1-6-3.3s4-2.2 6.3.4"/>',
@@ -39,11 +40,13 @@
     { n: 'Ceiling fan', r: 'Bedroom', s: '', lvl: 'Low', v: 40, i: 'fan', on: true },
     { n: 'Blinds', r: 'Living room', s: 'Open', lvl: '70%', v: 70, i: 'blind', on: false, pos: true },
   ]
-  const small = (d, k = '') => `<div class="t small ${d.on ? 'on' : 'off'} ${k}">
+  const stateOf = (d) => lvlInState ? `${d.r} · ${d.lvl}${d.pos ? ' open' : ''}` : `${d.r}${d.s ? ` · ${d.s}` : ''}`
+  const small = (d, k = '') => `<div class="t small ${d.on ? 'on' : 'off'} k-${d.i} ${k}">
       <span class="chip">${ic(d.i)}</span>
-      <span class="txt"><span class="name">${d.n}</span><span class="state">${d.r}${d.s ? ` · ${d.s}` : ''}</span></span>
+      <span class="txt"><span class="name">${d.n}</span><span class="state">${stateOf(d)}</span></span>
       <span class="lvl">${d.lvl}</span>
-      ${dir === 'b' ? `<span class="bar"><i style="width:${d.v}%"></i></span>` : ''}
+      ${d.pos ? '' : `<span class="tg ${d.on ? 'on' : ''}"><i></i></span>`}
+      ${dir === 'b' || kit ? `<span class="bar"><i style="width:${d.v}%"></i></span>` : ''}
     </div>`
   const weather = (area) => `<div class="t win weather" style="grid-area:${area}">
       <div class="art">${cloud()}</div>
@@ -59,10 +62,12 @@
       <div class="scene-art"></div><div class="door-shape"></div><span class="live">Live</span>
       <div class="label"><div class="name">Front door</div><div class="state">${ph ? 'Nobody there' : 'Nobody there · last ring 6:12 PM'}</div></div>
     </div>`
-  const clim = (area = '') => `<div class="t win clim" style="grid-area:${area}">
-      <div class="lbl">${ic('thermo')}Inside</div>
+  const dial = `<svg class="dial" viewBox="0 0 120 120"><circle class="dt" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="75 100" transform="rotate(135 60 60)"/>
+      <circle class="da" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="36 100" transform="rotate(135 60 60)"/><circle class="dk" cx="55.3" cy="10.2" r="6"/></svg>`
+  const clim = (area = '') => `<div class="t win clim ${kit ? 'hasdial' : ''}" style="grid-area:${area}">
+      ${kit ? dial : ''}<div class="lbl">${ic('thermo')}Inside</div>
       <div class="read"><span class="deg">71°</span></div>
-      <div class="what"><b>Cooling</b>${shape === 'phone' ? ' · 74° now' : ' to 71° · 74° now'}</div>
+      <div class="what"><b>Cooling</b>${shape === 'phone' || kit ? ' · 74° now' : ' to 71° · 74° now'}</div>
       <div class="pm"><span>−</span><span>+</span></div>
     </div>`
 
@@ -77,7 +82,9 @@
       <div class="who">Jordan and Alex are home ${people}</div></div>`
 
   function wallTiles() {
-    return `${head()}<div class="row2">${remind()}${scenes}</div>
+    const row2 = b.trying ? `<div class="row2" style="justify-content:flex-end">${scenes}</div><div class="trying">Trying <b style="font-weight:500">${b.trying}</b><span class="left">0:42</span><span class="keep">Keep it</span><span class="back">Go back</span></div>`
+      : `<div class="row2">${remind()}${scenes}</div>`
+    return `${head()}${row2}
       <div class="grid" style="grid-template-areas:'w p c a' 'w p c b' 'w d e x' 'w d f y'">
         ${weather('w')}${play('p')}${clim('c')}${cam('d')}
         ${['a', 'b', 'e', 'f', 'x', 'y'].map((a, n) => small(ON[[2, 3, 0, 1, 4, 5][n]]).replace('class="t small', `style="grid-area:${a}" class="t small`)).join('')}
@@ -143,7 +150,7 @@
     '<b>One reminder, in one place.</b> The most important one sits under the clock; the rest wait on This house.',
     '<b>Sentence case everywhere.</b> No labels in small capitals, no maker names on a card, no version numbers on a headline.']
 
-  function kit() {
+  function kitPage() {
     const k = KIT[dir]
     const five = dir === 'c'
       ? `<div class="states rows">${rows([
@@ -192,9 +199,42 @@
       ${dir === 'b' && d.v ? `<span class="bar"><i style="width:${d.v}%"></i></span>` : ''}</div><div class="cap">${cap}</div></div>`
   }
 
+  const KITS = [
+    { id: 'sky', n: 'Sky', h: 'The evening sky behind it, and what’s on lights up.' },
+    { id: 'glass', n: 'Glass', h: 'Frosted panes, bright and crisp.' },
+    { id: 'clay', n: 'Clay', h: 'Soft, rounded and playful.' },
+    { id: 'midnight', n: 'Midnight', h: 'Dark and quiet, with a violet glow.' },
+    { id: 'porcelain', n: 'Porcelain', h: 'White and sculpted, with lit displays.' },
+  ]
+  function sheet() {
+    const lamp = (on, v) => small({ n: 'Floor lamp', r: 'Living room', s: on ? '' : 'Off', lvl: on ? `${v}%` : 'Off', v: on ? v : 0, i: 'bulb', on })
+    return `<div class="sheet5">${KITS.map((k) => `<div class="col" data-kit="${k.id}" style="background:var(--kbg)">
+        <div class="kn">${k.n}</div><div class="kh">${k.h}</div>
+        ${lamp(false, 0)}${lamp(true, 60)}
+        <div class="row"><span class="tg"><i></i></span><span class="tg on"><i></i></span><span class="cap" style="margin-left:6px">Off · On</span></div>
+        <div class="row"><span class="btn">Set one</span><span class="scene">${ic('moon')}Bedtime</span></div>
+        ${clim()}
+        <div class="row"><span class="tab on">${ic('home')}Your evening</span><span class="tab">${ic('grid')}Rooms</span></div>
+      </div>`).join('')}</div>`
+  }
+  function picker() {
+    const chosen = b.chosen || 'sky'
+    return `${head()}<div class="pick"><span class="x"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+      <h1>Style</h1><div class="lede">How this screen looks. Tap one to try it here for a minute before you keep it.</div>
+      <div class="kits">${KITS.map((k) => `<div class="kc ${k.id === chosen ? 'on' : ''}">
+          <div class="pv"><iframe src="Kit-${k.id[0].toUpperCase() + k.id.slice(1)}.dc.html" scrolling="no" style="transform:scale(var(--s))"></iframe></div>
+          <div class="kn">${k.n}${k.id === chosen ? `<span class="tick"><svg class="i" viewBox="0 0 24 24" style="width:13px;height:13px;stroke-width:2.4"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>` : ''}</div>
+          <div class="kh">${k.h}</div></div>`).join('')}</div>
+      <div class="rows">
+        <div class="pr"><div>Every screen in the house<div class="s">Phones and other wall screens use this style too, unless they pick their own.</div></div><div class="seg"><span class="on">Yes</span><span>Just this one</span></div></div>
+        <div class="pr"><div>At night<div class="s">Light styles dim after sunset; the sky follows the hour on its own.</div></div><div class="seg"><span class="on">Dim</span><span>Stay as is</span></div></div>
+      </div></div>${dock()}`
+  }
+
   const screen = document.querySelector('.screen')
   const sky = '<div class="stars"></div><div class="hills"></div>'
-  screen.innerHTML = sky + (board === 'kit' ? kit()
+  screen.innerHTML = sky + (board === 'sheet' ? sheet() : board === 'pick' ? picker() : board === 'kit' ? kitPage()
     : dir === 'c' ? (shape === 'phone' ? phonePage() : wallPage())
     : (shape === 'phone' ? phoneTiles() : wallTiles()))
 })()
+document.querySelectorAll('.pv').forEach((pv) => pv.style.setProperty('--s', pv.clientWidth / 1440))

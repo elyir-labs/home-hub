@@ -1,5 +1,5 @@
 {
-  "name": "The look, shown on Home",
+  "name": "The look, and the styles to choose from",
   "areas": [
     "Home",
     "Settings"
@@ -8,6 +8,10 @@
     {
       "id": "look",
       "name": "The look, shown on Home"
+    },
+    {
+      "id": "styles",
+      "name": "Styles to choose from"
     }
   ],
   "reading": [
@@ -28,7 +32,30 @@
     "c",
     "PageC-Phone.dc.html",
     "PageC-Kit.dc.html",
-    "rec"
+    "rec",
+    "s-why",
+    "s-rules",
+    "KitSheet.dc.html",
+    "s-sheet",
+    "Pick.dc.html",
+    "s-pick",
+    "Trying-Clay.dc.html",
+    "Kit-Sky.dc.html",
+    "s-sky",
+    "Kit-Sky-Phone.dc.html",
+    "Kit-Glass.dc.html",
+    "s-glass",
+    "Kit-Glass-Phone.dc.html",
+    "Kit-Clay.dc.html",
+    "s-clay",
+    "Kit-Clay-Phone.dc.html",
+    "Kit-Midnight.dc.html",
+    "s-mid",
+    "Kit-Midnight-Phone.dc.html",
+    "Kit-Porcelain.dc.html",
+    "s-por",
+    "Kit-Porcelain-Phone.dc.html",
+    "s-rec"
   ],
   "artboards": [
     {
@@ -138,6 +165,123 @@
       "h": 900,
       "title": "C: fewer boxes: the rules and the parts",
       "page": "look"
+    },
+    {
+      "file": "KitSheet.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "The five styles side by side: the same parts in each",
+      "page": "styles"
+    },
+    {
+      "file": "Pick.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Choosing a style, on This house",
+      "page": "styles"
+    },
+    {
+      "file": "Trying-Clay.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Trying one for a minute before keeping it",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Sky.dc.html",
+      "x": 0,
+      "y": 1080,
+      "w": 1440,
+      "h": 900,
+      "title": "Sky: B's lit tiles, as the house's own style, on the wall",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Sky-Phone.dc.html",
+      "x": 1520,
+      "y": 1080,
+      "w": 390,
+      "h": 844,
+      "title": "Sky: B's lit tiles, as the house's own style, on a phone",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Glass.dc.html",
+      "x": 0,
+      "y": 2160,
+      "w": 1440,
+      "h": 900,
+      "title": "Glass: frosted panes, blue for on, on the wall",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Glass-Phone.dc.html",
+      "x": 1520,
+      "y": 2160,
+      "w": 390,
+      "h": 844,
+      "title": "Glass: frosted panes, blue for on, on a phone",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Clay.dc.html",
+      "x": 0,
+      "y": 3240,
+      "w": 1440,
+      "h": 900,
+      "title": "Clay: soft, rounded and playful, on the wall",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Clay-Phone.dc.html",
+      "x": 1520,
+      "y": 3240,
+      "w": 390,
+      "h": 844,
+      "title": "Clay: soft, rounded and playful, on a phone",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Midnight.dc.html",
+      "x": 0,
+      "y": 4320,
+      "w": 1440,
+      "h": 900,
+      "title": "Midnight: dark and carved, a violet glow, on the wall",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Midnight-Phone.dc.html",
+      "x": 1520,
+      "y": 4320,
+      "w": 390,
+      "h": 844,
+      "title": "Midnight: dark and carved, a violet glow, on a phone",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Porcelain.dc.html",
+      "x": 0,
+      "y": 5400,
+      "w": 1440,
+      "h": 900,
+      "title": "Porcelain: white and sculpted, with lit displays, on the wall",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Porcelain-Phone.dc.html",
+      "x": 1520,
+      "y": 5400,
+      "w": 390,
+      "h": 844,
+      "title": "Porcelain: white and sculpted, with lit displays, on a phone",
+      "page": "styles"
     }
   ],
   "annotations": [
@@ -147,7 +291,7 @@
       "x": -620,
       "y": 0,
       "w": 500,
-      "text": "WHY THIS EXISTS\n\n3 December 2026. The hub is meant for households, not hobbyists, and it should look and feel finished. One by one the screens are good. Together they don't yet look like one product.\n\nThis collection decides THE LOOK: what a card is, how \"on\" is shown, which colors exist, how text is set, and when the screen speaks. It shows that on Home, on the wall and on a phone, because Home is where the look is judged. Settings, Add and a room follow in their own collections once a look is picked, using these rules.\n\nEvery board shows the same house at the same minute (the mock brain at 7:00 PM, Thursday), so the only difference between A, B and C is the look.\n\nWHATEVER IS PICKED, THESE FOUR RULES HOLD (they're on every kit, and they aren't what's being decided):\n1. Nothing cut off. Home ends flush on one screen. No card is clipped at the edge and no sentence ends in \"...\".\n2. Quiet when all is well. No \"Connected\" in the corner. The screen speaks only when something is wrong (the out-of-reach band, already decided, is how).\n3. One reminder, in one place: the most important one, under the clock. The others wait on This house. \"Found 2 new things\" goes back to the dot on +, where design/knock/ put it.\n4. Sentence case. No labels in small capitals, no maker names on a card, no version number as a headline.\n\nLEFT AS THEY ARE: the dock (every-screen, B), the three tabs, the orb. One change to the dock: on Home it doesn't repeat what's playing, because Home already shows it.\n\n\"SOMETHING ELSE -- I'LL DESCRIBE IT\" IS A REAL OPTION."
+      "text": "WHY THIS EXISTS\n\n3 December 2026. The hub is meant for households, not hobbyists, and it should look and feel finished. One by one the screens are good. Together they don't yet look like one product.\n\nThis collection decides THE LOOK: what a card is, how \"on\" is shown, which colors exist, how text is set, and when the screen speaks. It shows that on Home, on the wall and on a phone, because Home is where the look is judged. Settings, Add and a room follow in their own collections once a look is picked, using these rules.\n\nEvery board shows the same house at the same minute (the mock brain at 7:00 PM, Thursday), so the only difference between A, B and C is the look.\n\nWHATEVER IS PICKED, THESE FOUR RULES HOLD (they're on every kit, and they aren't what's being decided):\n1. Nothing cut off. Home ends flush on one screen. No card is clipped at the edge and no sentence ends in \"...\".\n2. Quiet when all is well. No \"Connected\" in the corner. The screen speaks only when something is wrong (the out-of-reach band, already decided, is how).\n3. One reminder, in one place: the most important one, under the clock. The others wait on This house. \"Found 2 new things\" goes back to the dot on +, where design/knock/ put it.\n4. Sentence case. No labels in small capitals, no maker names on a card, no version number as a headline.\n\nLEFT AS THEY ARE: the dock (every-screen, B), the three tabs, the orb. One change to the dock: on Home it doesn't repeat what's playing, because Home already shows it.\n\n\"SOMETHING ELSE -- I'LL DESCRIBE IT\" IS A REAL OPTION.\n\n3 DECEMBER, LATER: Temi answered with something else -- a choice of styles (playful, classy, glass), with reference pictures -- so the next page draws five. B became the house's own style there, called Sky; A and C stay here as the record."
     },
     {
       "id": "today",
@@ -188,6 +332,86 @@
       "y": 5380,
       "w": 500,
       "text": "RECOMMENDED: B, lit tiles.\n\nThe wall's job is to answer \"what's on?\" from across the room, and only B does that without reading. It keeps the sky, gives the lamp color one meaning, and the four shared rules take care of most of what looks unfinished today.\n\nIf B is too bright at night when lived with, A is the fallback: the same rules with a quieter \"on\". C is the most beautiful board and the wrong Home, because it reopens the Rooms tab. Its sentence is worth keeping for the resting screen and for the phone's greeting.\n\nNext, once a look is picked: settings (This house and The hub) in the same rules, then Add, then a room."
+    },
+    {
+      "id": "s-why",
+      "page": "styles",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS PAGE EXISTS\n\n3 December 2026. Temi answered the first page with something else: a set of UI kits to choose from, to try out, and maybe to let households choose their own style (\"playful, classy, glass\"), with five reference pictures. Those were a frosted tactile kit, a soft clay dashboard, a dark carved home app (shown twice) and a white sculpted set with black lit displays.\n\nTHE PANEL ALREADY HAS A PLACE FOR THIS. The Look page offers Calm, Daylight and Nightfall (look.ts). Each is a material (paper or glass) and a card tone, with a Customize section under it for material, cards, layout and getting around. Those three differ mostly in color. A style here is a whole kit: its own surfaces, its own way of saying on, its own type, its own controls. So the proposal is to REPLACE Calm, Daylight and Nightfall and the material and card choices under Customize with one row of styles. Layout and getting around stay.\n\nFIVE, DRAWN FROM THE PICTURES AND NOT COPIED FROM THEM:\n- Sky: the house as it is, with B from the first page (what's on is lit). The default.\n- Glass: the frosted tactile kit. Light, crisp, blue for on, a cyan ring on the thermostat.\n- Clay: the playful one. Soft rounded clay, chunky type (Nunito), each kind of thing its own color: lights butter, the fan lavender, the thermostat teal, the weather sky blue.\n- Midnight: the classy one. Dark carved surfaces, raised round controls, violet glow for on, the thermostat as a dial.\n- Porcelain: white sculpted surfaces with black displays set into them, lit cyan, like the clock and the dials in the last picture.\n\nEvery Home here is the same house at the same minute, with the same markup. The only thing that changes is the stylesheet, which is what makes a picker honest: choosing a style restyles the house and never rearranges it."
+    },
+    {
+      "id": "s-rules",
+      "page": "styles",
+      "x": -620,
+      "y": -760,
+      "w": 500,
+      "text": "WHAT EVERY STYLE MUST KEEP (the contract, checked on the kit sheet)\n\n1. On is unmistakable, without color alone. Every style says on at least two ways: a fill or glow AND a switch or a level bar. Midnight is where this is closest to failing (see its note), so its tiles carry a switch.\n2. Readable at arm's length. Body text holds 4.5:1 against its own surface. Soft 3D styles are famous for failing this, so the soft part is the surface and the text stays solid ink.\n3. The same words, the same places, the same sizes of thing. A style can't hide a control, move a card or rename anything.\n4. Pictures stay pictures. The film, the camera and the weather drawing look the same in every style; a style frames them, it doesn't recolor them.\n5. The four rules from the first page: nothing cut off, quiet when all is well, one reminder in one place, sentence case."
+    },
+    {
+      "id": "s-sheet",
+      "page": "styles",
+      "x": 0,
+      "y": -760,
+      "w": 560,
+      "text": "THE KIT SHEET\n\nFive columns, the same parts in each: a lamp off, a lamp on, a switch off and on, a button and a scene, the thermostat, and the tabs. Any new part the panel grows gets a row here, and a part isn't done until it reads in all five columns. That's the real cost of choosing styles: every future screen is drawn once and checked five times."
+    },
+    {
+      "id": "s-pick",
+      "page": "styles",
+      "x": 1520,
+      "y": -760,
+      "w": 560,
+      "text": "CHOOSING IT\n\nThe Style page shows each style live: the previews are this screen at this minute, not pictures, as the Look page already does. Tapping one tries it on the whole screen for a minute, with Keep it and Go back on a bar under the clock (the next board). If nobody answers, it goes back on its own, so a curious tap on a shared wall never changes the house's look by accident.\n\nEvery screen in the house: by default a style is the household's, and phones and other wall screens follow it. A screen can pick its own, since the Look page is already per screen.\n\nAt night: the light styles (Glass, Clay, Porcelain) dim after sunset. Sky follows the hour already. Midnight is already dark."
+    },
+    {
+      "id": "s-sky",
+      "page": "styles",
+      "x": -620,
+      "y": 1080,
+      "w": 500,
+      "text": "SKY (default)\n\nB from the first page, kept as the house's own style: the evening sky behind, glass cards, and anything that's on is a warm lit card.\n\nFOR: it's the hub's identity (the sky moves with the real weather and hour), and it reads \"what's on\" from across the room.\nAGAINST: a house with everything on is bright at night; the wall rests and dims."
+    },
+    {
+      "id": "s-glass",
+      "page": "styles",
+      "x": -620,
+      "y": 2160,
+      "w": 500,
+      "text": "GLASS (the frosted tactile kit)\n\nFrosted white panes over a soft gray, raised pill buttons, blue for on, and a cyan ring for the thermostat. Switches on every tile.\n\nFOR: the most \"consumer electronics\" of the five: crisp, light, familiar from phones. Works in a bright kitchen.\nAGAINST: it's the only style that needs blur behind every card, which costs the most to draw on a Pi; the panel already gates glass on screens that can blur (layout.ts FACES), and Glass would follow the same rule. It's also bright at night (it dims)."
+    },
+    {
+      "id": "s-clay",
+      "page": "styles",
+      "x": -620,
+      "y": 3240,
+      "w": 500,
+      "text": "CLAY (playful)\n\nSoft rounded clay, chunky rounded type, embossed icons, and each kind of thing in its own clay color: lights are butter, the fan lavender, the thermostat teal, the weather sky blue. Off is plain gray clay.\n\nFOR: the warmest and friendliest, and the one a family with kids picks. The colors carry meaning: yellow always means a light that's on.\nAGAINST: the most opinionated. It's the only style where on uses a different color per kind of thing, so the kit sheet has to grow a row for every new device kind. Its heavy type is wider, so long names wrap sooner."
+    },
+    {
+      "id": "s-mid",
+      "page": "styles",
+      "x": -620,
+      "y": 4320,
+      "w": 500,
+      "text": "MIDNIGHT (classy)\n\nDark carved surfaces, raised round controls, violet glow for on, and the thermostat as a dial.\n\nFOR: the calmest at night and the most \"high end\"; a wall in a dark living room disappears until it's needed.\nAGAINST: on is the weakest signal of the five. A lit icon and a violet bar on a dark card is easy to miss from across the room, which is why its tiles carry a switch, and why its phone (where switches don't fit) is the board to look at hardest. Carved shadows are cheaper than blur, but there are many of them."
+    },
+    {
+      "id": "s-por",
+      "page": "styles",
+      "x": -620,
+      "y": 5400,
+      "w": 500,
+      "text": "PORCELAIN (white and sculpted)\n\nWhite sculpted surfaces, and black displays set into them for the things that are a reading: the clock, the weather, the thermostat, the chip of a light that's on, all lit cyan.\n\nFOR: the most distinctive. It looks like an object rather than an app, which suits a screen on a wall.\nAGAINST: it's the only style where the pictures change material (weather and thermostat become displays), so every new card needs a second drawing, not just a restyle. That makes it the most expensive style to keep up."
+    },
+    {
+      "id": "s-rec",
+      "page": "styles",
+      "x": -620,
+      "y": 6480,
+      "w": 500,
+      "text": "RECOMMENDED\n\nBuild the styles as a real feature: one markup, each style a stylesheet over the panel's tokens (panel.css), chosen on the Look page in place of Calm, Daylight and Nightfall. Add ?style= for previewing, as ?tone= and ?face= work today, so every style can be tried on the real panel before anyone else sees it.\n\nOffer households four at first: Sky (default), Glass, Clay (playful) and Midnight (classy). These match the three words in the request plus the house's own style.\n\nHold Porcelain back. It's beautiful, but it's the only one that redraws the pictures, so it doubles the drawing for every new card. Add it once the first four have held up through a few new screens.\n\nFive is the ceiling, not the start: each style is checked on every screen forever.\n\n\"SOMETHING ELSE -- I'LL DESCRIBE IT\" IS A REAL OPTION, and so is a different set of names or a sixth reference picture."
     }
   ]
 }
