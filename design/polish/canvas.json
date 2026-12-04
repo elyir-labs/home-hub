@@ -1,5 +1,5 @@
 {
-  "name": "The look, and the styles to choose from",
+  "name": "The look, the styles to choose from, and styles with depth",
   "areas": [
     "Home",
     "Settings"
@@ -11,7 +11,16 @@
     },
     {
       "id": "styles",
-      "name": "Styles to choose from"
+      "name": "Styles to choose from",
+      "decided": {
+        "on": "2026-12-03",
+        "chose": "Sky, Glass, Clay and Midnight",
+        "board": "KitSheet.dc.html"
+      }
+    },
+    {
+      "id": "depth",
+      "name": "Styles with depth"
     }
   ],
   "reading": [
@@ -55,7 +64,23 @@
     "Kit-Porcelain.dc.html",
     "s-por",
     "Kit-Porcelain-Phone.dc.html",
-    "s-rec"
+    "s-rec",
+    "s-decided",
+    "d-why",
+    "DepthSheet.dc.html",
+    "d-sheet",
+    "Depth-Layers.dc.html",
+    "d-layers",
+    "Depth-Ember.dc.html",
+    "d-ember",
+    "Depth-Ember-Phone.dc.html",
+    "Depth-Lime.dc.html",
+    "d-lime",
+    "Depth-Lime-Phone.dc.html",
+    "Depth-Neon.dc.html",
+    "d-neon",
+    "Depth-Neon-Phone.dc.html",
+    "d-rec"
   ],
   "artboards": [
     {
@@ -282,6 +307,78 @@
       "h": 844,
       "title": "Porcelain: white and sculpted, with lit displays, on a phone",
       "page": "styles"
+    },
+    {
+      "file": "DepthSheet.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Ember, Lime and Neon side by side: the same parts, and Needs a look, in each",
+      "page": "depth"
+    },
+    {
+      "file": "Depth-Layers.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Ember, taken apart: the layers behind the cards",
+      "page": "depth"
+    },
+    {
+      "file": "Depth-Ember.dc.html",
+      "x": 0,
+      "y": 1080,
+      "w": 1440,
+      "h": 900,
+      "title": "Ember: black, under an orange layer, on the wall",
+      "page": "depth"
+    },
+    {
+      "file": "Depth-Ember-Phone.dc.html",
+      "x": 1520,
+      "y": 1080,
+      "w": 390,
+      "h": 844,
+      "title": "Ember: black, under an orange layer, on a phone",
+      "page": "depth"
+    },
+    {
+      "file": "Depth-Lime.dc.html",
+      "x": 0,
+      "y": 2160,
+      "w": 1440,
+      "h": 900,
+      "title": "Lime: dark gray, a splash of lime, the readings as dials, on the wall",
+      "page": "depth"
+    },
+    {
+      "file": "Depth-Lime-Phone.dc.html",
+      "x": 1520,
+      "y": 2160,
+      "w": 390,
+      "h": 844,
+      "title": "Lime: dark gray, a splash of lime, the readings as dials, on a phone",
+      "page": "depth"
+    },
+    {
+      "file": "Depth-Neon.dc.html",
+      "x": 0,
+      "y": 3240,
+      "w": 1440,
+      "h": 900,
+      "title": "Neon: dark glass with glowing edges, on the wall",
+      "page": "depth"
+    },
+    {
+      "file": "Depth-Neon-Phone.dc.html",
+      "x": 1520,
+      "y": 3240,
+      "w": 390,
+      "h": 844,
+      "title": "Neon: dark glass with glowing edges, on a phone",
+      "page": "depth"
     }
   ],
   "annotations": [
@@ -412,6 +509,70 @@
       "y": 6480,
       "w": 500,
       "text": "RECOMMENDED\n\nBuild the styles as a real feature: one markup, each style a stylesheet over the panel's tokens (panel.css), chosen on the Look page in place of Calm, Daylight and Nightfall. Add ?style= for previewing, as ?tone= and ?face= work today, so every style can be tried on the real panel before anyone else sees it.\n\nOffer households four at first: Sky (default), Glass, Clay (playful) and Midnight (classy). These match the three words in the request plus the house's own style.\n\nHold Porcelain back. It's beautiful, but it's the only one that redraws the pictures, so it doubles the drawing for every new card. Add it once the first four have held up through a few new screens.\n\nFive is the ceiling, not the start: each style is checked on every screen forever.\n\n\"SOMETHING ELSE -- I'LL DESCRIBE IT\" IS A REAL OPTION, and so is a different set of names or a sixth reference picture."
+    },
+    {
+      "id": "s-decided",
+      "page": "styles",
+      "x": -620,
+      "y": -1500,
+      "w": 500,
+      "text": "DECIDED 3 DECEMBER 2026\n\nTemi chose the four: Sky, Glass, Clay and Midnight, made switchable on the panel. Porcelain is held back, for the reason in its note: it is the only style that redraws the pictures.\n\nThe boards on this page are the spec for the four. The kit sheet is the contract each one is checked against."
+    },
+    {
+      "id": "d-why",
+      "page": "depth",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS PAGE EXISTS\n\n3 December 2026. With the four picked, Temi sent four more pictures and asked for depth and more styles like them: a black phone with an orange layer cut in waves stepping down the screen; a dark gray phone with a lime blob in its top corner and the clock and battery as dark round dials set into it (the circled corner is the part Temi likes); and dark glass cards whose edges glow in a gradient.\n\nWhat was taken from each, not copied:\n- Ember, from the orange one: a single orange layer the head sits on, with a wavy cut edge and a real shadow falling on the cards, and two dark steps with a lit edge rising from the foot. The cards themselves stay plain dark cards.\n- Lime, from the circled corner: a lime blob in the top corner of the screen with small dark bubbles beside it, and the weather card poured half full of lime with its readings as dark dials sitting in it (a dotted ring for the temperature, a small ring for humidity). That card is the only one that changes shape, and it keeps everything it said.\n- Neon, from the gradient cards: every card's edge is a gradient (teal, violet, pink), dim when off and bright, with a glow, when on.\n\nThe same house, the same minute, the same markup as every other board: the depth is drawn BEHIND the cards (depth.css, and deco() in polish.js), and nothing in front of it moves. The contract from the styles page holds: on is said two ways (fill and switch), text stays readable, nothing is cut off, sentence case, no maker names. Needs a look is drawn on the sheet in all three, because Neon's pink edge is the closest any style has come to red."
+    },
+    {
+      "id": "d-sheet",
+      "page": "depth",
+      "x": 0,
+      "y": -760,
+      "w": 560,
+      "text": "THE SHEET\n\nThe same parts as the four-style kit sheet, plus a card that needs a look. In all three, Needs a look is a solid red line, a red mark and the words: never an edge color, never a glow. That is the rule that keeps Neon's pink honest."
+    },
+    {
+      "id": "d-layers",
+      "page": "depth",
+      "x": 1520,
+      "y": -760,
+      "w": 560,
+      "text": "WHAT DEPTH COSTS TO BUILD\n\nEach layer is one SVG shape (or a clip-path) with one drop shadow, drawn once behind the page. Nothing that can be touched sits on a layer, so a layer never needs to know about a card and a card never needs to know about a layer; a style is still a stylesheet plus a few shapes.\n\nThe costs are real but small:\n- Shapes are drawn per screen shape. A wave cut for a 1440-wide wall turns into steep humps when squeezed onto a phone, so each layer needs a wall shape and a phone shape (these boards already needed that).\n- Shadows on large shapes are the expensive part on a Pi. One drop shadow per layer, drawn once and not animated, is fine; a glow that breathes is not.\n- Neon's glows are shadows on every card. On a Pi 5 that is the same order of cost as Glass's blur, so it gets the same rule: a screen that cannot keep up gets them turned down."
+    },
+    {
+      "id": "d-ember",
+      "page": "depth",
+      "x": -620,
+      "y": 1080,
+      "w": 500,
+      "text": "EMBER\n\nBlack, with one orange layer the clock, the reminder and the scenes sit on, cut in waves, its shadow falling on the cards. Two dark steps with a lit orange edge rise from the foot and show in the gaps and around the bar. On is orange: the chip, the switch, the level.\n\nFOR: the most striking of everything drawn so far, and the most \"depth\": you can see what is in front of what. Black cards are calm at night; the orange is only at the top and on what is on.\nAGAINST: orange is loud, and a whole band of it at the top of a wall is a lot of color in a living room at night (it would want to dim after sunset, like the light styles). Text ON the orange has to be near-black, and orange text on black is only safe large, so the style never writes small words in orange. The waves need room: on a phone the orange takes the top third and has to be a gentler shape, and on a small 7-inch wall it would crowd the head."
+    },
+    {
+      "id": "d-lime",
+      "page": "depth",
+      "x": -620,
+      "y": 2160,
+      "w": 500,
+      "text": "LIME\n\nDark gray, a lime blob in the top corner behind who is home and the scenes, small dark bubbles, and the weather card poured half full of lime with the temperature in a dotted dial and the humidity in a small ring. On is lime.\n\nFOR: playful without being childish, and the circled corner really is the best moment on any board: the dials sitting in the lime are the most object-like readings the panel has drawn. Lime on dark gray has excellent contrast, and dark ink on lime does too.\nAGAINST: the blob competes with content. It has to stay in the corner and behind, and it must never sit under words it makes hard to read (the phone needed its blob made bigger so the time sat wholly on lime). The weather card is the only card in any style that changes shape, which bends rule 3 of the contract; it keeps every reading it had, but the kit sheet would need a row for it. And a lime screen is very green: some households will love it, more will not."
+    },
+    {
+      "id": "d-neon",
+      "page": "depth",
+      "x": -620,
+      "y": 3240,
+      "w": 500,
+      "text": "NEON\n\nDark glass cards with gradient edges (teal, violet, pink), dim when off, bright and glowing when on, over two soft blooms of light in opposite corners.\n\nFOR: on is the clearest of the three from across a room: the lit cards glow and the off ones do not. It is the closest to the gradient-card picture, and the least work: no shapes at all, only edges and glows on the cards that already exist.\nAGAINST: the glow costs GPU on a Pi (see the cost note). The gradient ends in pink, which sits close to Needs a look's red; the sheet shows they stay apart only because Needs a look is a solid line with words, and that rule must never be relaxed. Gradients on every card tire quickly; it is the style most likely to feel dated in a year."
+    },
+    {
+      "id": "d-rec",
+      "page": "depth",
+      "x": -620,
+      "y": 4320,
+      "w": 500,
+      "text": "RECOMMENDED\n\nBuild Neon next, then Ember.\n\nNeon is the cheapest to build (edges and glows on the cards that exist, no new shapes), it says on more clearly than any style drawn so far, and it is a clear step from Midnight for households who want something livelier. It needs the same can-this-screen-keep-up rule as Glass, which the four already bring.\n\nEmber is the best answer to \"depth\": it is the one that really looks layered. It is second because its shapes need drawing for each screen shape and it needs a night rule for its orange. Build it after Neon, once the four have settled.\n\nHold Lime. The circled corner is lovely, but it is the one style that changes a card's shape, and the green is the most divisive color here. A good use of it without a whole style: the dotted-dial weather card could become a Sky option later.\n\n\"SOMETHING ELSE -- I'LL DESCRIBE IT\" IS A REAL OPTION, and so is another picture."
     }
   ]
 }

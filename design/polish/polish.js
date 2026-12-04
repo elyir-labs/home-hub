@@ -2,7 +2,8 @@
    difference between two boards is a difference in the look and nothing else. */
 (() => {
   const b = document.body.dataset, dir = b.dir, shape = b.shape, board = b.board || 'home', kit = b.kit || (b.board === 'sheet' ? 'sheet' : '')
-  const lvlInState = ['glass', 'midnight', 'porcelain'].includes(kit)
+  const lvlInState = ['glass', 'midnight', 'porcelain', 'ember', 'lime', 'neon'].includes(kit)
+  const depth = !!b.depth
   const P = {
     bulb: '<circle cx="12" cy="9.5" r="5"/><path d="M9.5 16h5M10.5 19h3"/>',
     fan: '<circle cx="12" cy="12" r="1.8"/><path d="M12 10.2C11 6 12.5 3.5 15 4.2s1.6 4-1.4 6.6M13.6 12.9c3.6 1.7 5.6 4 4 5.8s-4.3-.2-5.2-3.9M10.4 12.6c-3.9.4-6.6-1-6-3.3s4-2.2 6.3.4"/>',
@@ -48,7 +49,17 @@
       ${d.pos ? '' : `<span class="tg ${d.on ? 'on' : ''}"><i></i></span>`}
       ${dir === 'b' || kit ? `<span class="bar"><i style="width:${d.v}%"></i></span>` : ''}
     </div>`
-  const weather = (area) => `<div class="t win weather" style="grid-area:${area}">
+  const limeWeather = (area) => `<div class="t win weather lime-wx" style="grid-area:${area}">
+      <svg class="lw-blob" viewBox="0 0 328 330" preserveAspectRatio="none"><path d="M0 0H328V236C306 262 276 300 236 286C196 272 214 222 170 214C120 205 96 262 52 252C22 245 10 226 0 214Z"/></svg>
+      <i class="bub" style="left:262px;top:350px;width:16px;height:16px"></i><i class="bub" style="left:296px;top:380px;width:9px;height:9px"></i><i class="bub" style="left:206px;top:44px;width:20px;height:20px"></i><i class="bub" style="left:240px;top:24px;width:8px;height:8px"></i>
+      <div class="lw-ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" class="rt"/><circle cx="42" cy="42" r="34" class="ra" pathLength="100" stroke-dasharray="48 100" transform="rotate(-90 42 42)"/></svg><b>48%</b><small>Humid</small></div>
+      <div class="lw-dial"><svg viewBox="0 0 220 220"><defs><mask id="lwm"><circle cx="110" cy="110" r="98" fill="none" stroke="#fff" stroke-width="12" pathLength="100" stroke-dasharray="34 100" transform="rotate(-90 110 110)"/></mask></defs>
+          <circle cx="110" cy="110" r="98" class="dots"/><circle cx="110" cy="110" r="98" class="dots w" mask="url(#lwm)"/></svg>
+        <div class="lw-in"><span class="lw-c">Partly cloudy</span><span class="lw-d">78°</span><span class="lw-c">Low 61° tonight</span></div></div>
+      <div class="more">Sunrise 7:24 AM · Clear by midnight</div>
+      <div class="hours"><span>8 PM<b>76°</b></span><span>9 PM<b>73°</b></span><span>10 PM<b>70°</b></span><span>11 PM<b>67°</b></span></div>
+    </div>`
+  const weather = (area) => kit === 'lime' ? limeWeather(area) : `<div class="t win weather" style="grid-area:${area}">
       <div class="art">${cloud()}</div>
       <div class="deg">78°</div><div class="cond">Partly cloudy</div><div class="more">Low 61° tonight · Sunrise 7:24 AM</div>
       <div class="hours"><span>8 PM<b>76°</b></span><span>9 PM<b>73°</b></span><span>10 PM<b>70°</b></span><span>11 PM<b>67°</b></span></div>
@@ -206,11 +217,52 @@
     { id: 'midnight', n: 'Midnight', h: 'Dark and quiet, with a violet glow.' },
     { id: 'porcelain', n: 'Porcelain', h: 'White and sculpted, with lit displays.' },
   ]
+  const DEPTH = [
+    { id: 'ember', n: 'Ember', h: 'Black, with an orange layer the house sits under.' },
+    { id: 'lime', n: 'Lime', h: 'Dark gray, a splash of lime, the readings as dials.' },
+    { id: 'neon', n: 'Neon', h: 'Dark glass with glowing edges. What’s on glows brightest.' },
+  ]
+  /* the layers a depth style lays behind the cards: shapes with edges and shadows, never content */
+  function deco(k, where) {
+    const ph = where === 'phone', col = where === 'col'
+    if (k === 'ember') return `
+      <svg class="dl em-top" viewBox="0 0 1440 220" preserveAspectRatio="none"><defs><linearGradient id="eo${where}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa33a"/><stop offset="1" stop-color="#ef7410"/></linearGradient></defs>
+        <path d="${ph || col ? 'M0 0H1440V200C1180 270 900 170 640 214S200 290 0 236Z' : 'M0 0H1440V150C1340 196 1250 118 1130 146S900 210 760 164 520 104 380 152 130 206 0 160Z'}" fill="url(#eo${where})"/></svg>
+      ${col ? '' : `<svg class="dl em-low" viewBox="0 0 1440 300" preserveAspectRatio="none">
+        <path d="M0 60C180 20 300 110 480 70S800 10 980 60 1280 124 1440 50V300H0Z" fill="#18181a"/>
+        <path class="edge" d="M0 60C180 20 300 110 480 70S800 10 980 60 1280 124 1440 50"/>
+        <path d="M0 170C200 130 360 214 560 166S900 108 1100 170 1340 214 1440 160V300H0Z" fill="#212124"/>
+        <path class="edge" d="M0 170C200 130 360 214 560 166S900 108 1100 170 1340 214 1440 160"/></svg>`}`
+    if (k === 'lime') return `
+      <svg class="dl li-blob" viewBox="0 0 520 240" preserveAspectRatio="none"><path d="M520 0V196C488 238 430 168 372 186C312 204 300 132 240 120C172 106 166 52 104 40C62 32 44 12 34 0Z"/></svg>
+      ${col ? '' : `<i class="bub dl" style="right:${ph ? 64 : 470}px;top:${ph ? 150 : 70}px;width:${ph ? 12 : 14}px;height:${ph ? 12 : 14}px"></i>
+      <i class="bub dl" style="right:${ph ? 36 : 430}px;top:${ph ? 170 : 128}px;width:${ph ? 7 : 22}px;height:${ph ? 7 : 22}px"></i>
+      <i class="bub dl" style="right:${ph ? 92 : 330}px;top:${ph ? 176 : 196}px;width:${ph ? 5 : 10}px;height:${ph ? 5 : 10}px"></i>`}`
+    if (k === 'neon') return `<div class="dl ne-bloom a"></div><div class="dl ne-bloom b"></div>`
+    return ''
+  }
+  function layers() {
+    return `<div class="lyr-page"><div class="lyr-h"><h1>Ember, taken apart</h1><p>Three layers and the cards. Each layer is one shape with one shadow, drawn behind everything that can be touched.</p></div>
+      <div class="lyr-stack">
+        <div class="lyr" style="--z:0px"><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><rect width="1440" height="900" fill="#0e0e0f"/>
+          <path d="M0 660C180 620 300 710 480 670S800 610 980 660 1280 724 1440 650V900H0Z" fill="#18181a"/><path class="edge" d="M0 660C180 620 300 710 480 670S800 610 980 660 1280 724 1440 650"/>
+          <path d="M0 770C200 730 360 814 560 766S900 708 1100 770 1340 814 1440 760V900H0Z" fill="#212124"/><path class="edge" d="M0 770C200 730 360 814 560 766S900 708 1100 770 1340 814 1440 760"/></svg></div>
+        <div class="lyr cards" style="--z:80px">${[0, 1, 2, 3].map((c) => [0, 1].map((r) => `<i style="left:${((40 + c * 344) / 14.4).toFixed(2)}%;top:${((168 + r * 316) / 9).toFixed(2)}%"></i>`).join('')).join('')}</div>
+        <div class="lyr" style="--z:160px"><svg viewBox="0 0 1440 900" preserveAspectRatio="none"><path d="M0 0H1440V150C1340 196 1250 118 1130 146S900 210 760 164 520 104 380 152 130 206 0 160Z" fill="#f2841c"/></svg></div>
+      </div>
+      <div class="lyr-k" style="top:224px">1 · The orange layer: the clock, who’s home, the reminder and the scenes sit on it. Its shadow falls on the cards.</div>
+      <div class="lyr-k" style="top:404px">2 · The cards, exactly as in every other style. Nothing here knows about the layers.</div>
+      <div class="lyr-k" style="top:584px">3 · The floor: two dark steps with a lit edge, seen in the gaps and around the bar.</div>
+    </div>`
+  }
   function sheet() {
     const lamp = (on, v) => small({ n: 'Floor lamp', r: 'Living room', s: on ? '' : 'Off', lvl: on ? `${v}%` : 'Off', v: on ? v : 0, i: 'bulb', on })
-    return `<div class="sheet5">${KITS.map((k) => `<div class="col" data-kit="${k.id}" style="background:var(--kbg)">
+    const list = b.sheet === 'depth' ? DEPTH : KITS
+    const ask = b.sheet === 'depth' ? `<div class="t small off ask"><span class="chip">${ic('alert')}</span><span class="txt"><span class="name">Hallway switch</span><span class="state">Needs a look</span></span></div>` : ''
+    return `<div class="sheet5 ${b.sheet === 'depth' ? 'three' : ''}">${list.map((k) => `<div class="col" data-kit="${k.id}" style="background:var(--kbg)">
+        ${b.sheet === 'depth' ? deco(k.id, 'col') : ''}
         <div class="kn">${k.n}</div><div class="kh">${k.h}</div>
-        ${lamp(false, 0)}${lamp(true, 60)}
+        ${lamp(false, 0)}${lamp(true, 60)}${ask}
         <div class="row"><span class="tg"><i></i></span><span class="tg on"><i></i></span><span class="cap" style="margin-left:6px">Off · On</span></div>
         <div class="row"><span class="btn">Set one</span><span class="scene">${ic('moon')}Bedtime</span></div>
         ${clim()}
@@ -233,7 +285,7 @@
 
   const screen = document.querySelector('.screen')
   const sky = '<div class="stars"></div><div class="hills"></div>'
-  screen.innerHTML = sky + (board === 'sheet' ? sheet() : board === 'pick' ? picker() : board === 'kit' ? kitPage()
+  screen.innerHTML = sky + (depth && board === 'home' ? deco(kit, shape) : '') + (board === 'layers' ? layers() : board === 'sheet' ? sheet() : board === 'pick' ? picker() : board === 'kit' ? kitPage()
     : dir === 'c' ? (shape === 'phone' ? phonePage() : wallPage())
     : (shape === 'phone' ? phoneTiles() : wallTiles()))
 })()
