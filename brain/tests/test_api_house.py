@@ -322,6 +322,12 @@ class LookTests(ApiTest):
         self.assertEqual(self.hub.look.get("tone"), "warm")
         self.assertNotIn("wallpaper", self.hub.look)
 
+    def test_the_style_is_kept_and_a_house_that_never_picked_one_is_on_sky(self):
+        self.assertEqual(self.hub.look.get("style"), "sky")
+        r = self.client.post("/look", json={"style": "clay"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["style"], "clay")
+
 
 if __name__ == "__main__":
     unittest.main()

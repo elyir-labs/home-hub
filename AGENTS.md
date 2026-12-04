@@ -533,6 +533,13 @@ Do not reopen these, and do not propose around them.
   the house asks which door rather than a name, and the last screen is the door itself, live, on a phone at the door.
   Finish later keeps it in its room saying Not on a door yet. The page ends by pointing at What the lights tell you
   and switches nothing on. Not built yet: there is no sensor to add.
+- **A house picks one of four styles, and a style restyles the house without rearranging it** (3 December 2026,
+  `design/polish/`, Styles to choose from: Sky, Glass, Clay and Midnight). The Look page offers them in place of Calm,
+  Daylight and Nightfall; a tap tries one on that screen for a minute (Keep it, Go back, or it goes back on its own)
+  and only Keep it tells the hub. Sky is the default and the only one that leaves light or dark to each screen. Every
+  style draws the same markup, from `app/src/styles.css` alone, keeps Connected where the reach decision put it,
+  and leaves pictures unpainted. A style added later is drawn on the kit sheet first. Pinned by `app/tests/style.test.ts` and `app/e2e/style.spec.ts`;
+  the words are `app/src/style.ts`'s.
 - **A hub being worked on has a page for it, and a hub in a house does not show one** (22 October, `design/developer/`,
   B with C's rule). For working on the hub is a page on This house's list, there from the start on a hub following
   development, main or a branch, and on a release hub only after seven taps on the version and the passcode; Take this

@@ -1,0 +1,71 @@
+// SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/*
+ * The house's style: one of four whole looks a household picks on the Look page (design/polish/,
+ * "Styles to choose from", decided 3 December 2026). A style restyles the house and never
+ * rearranges it -- the markup is the same in every one, and styles.css is the only place a style
+ * is drawn. Each one also settles the older dials under it (what the panel is made of, which way
+ * the cards lean, and light or dark where it has an opinion), so a style is one answer rather
+ * than four to keep in step.
+ *
+ * Sky is the house as it was, with what is on lit up, and is the only style that follows the
+ * hour and lets each screen choose light or dark for itself.
+ */
+
+import { ref } from 'vue'
+import type { FaceName } from './layout'
+import type { Shade } from './shade'
+import type { ToneName } from './tone'
+
+export type StyleName = 'sky' | 'glass' | 'clay' | 'midnight'
+
+export type Style = {
+  id: StyleName
+  label: string
+  hint: string
+  face: FaceName
+  tone: ToneName
+  /* null: this screen's own light or dark, as before styles */
+  shade: Shade | null
+}
+
+export const STYLES: Style[] = [
+  { id: 'sky', label: 'Sky', hint: 'The evening sky behind it, and what’s on lights up.', face: 'glass', tone: 'follow', shade: null },
+  { id: 'glass', label: 'Glass', hint: 'Frosted panes, bright and crisp.', face: 'glass', tone: 'pastel', shade: 'light' },
+  { id: 'clay', label: 'Clay', hint: 'Soft, rounded and playful.', face: 'paper', tone: 'pastel', shade: 'light' },
+  { id: 'midnight', label: 'Midnight', hint: 'Dark and quiet, with a violet glow.', face: 'paper', tone: 'follow', shade: 'dark' },
+]
+
+export const DEFAULT_STYLE: StyleName = 'sky'
+
+export function isStyle(v: unknown): v is StyleName {
+  return STYLES.some(s => s.id === v)
+}
+
+export function styleOf(v: unknown): Style {
+  return STYLES.find(s => s.id === v) ?? STYLES.find(s => s.id === DEFAULT_STYLE)!
+}
+
+/* What a style asks of the screen it is on, with a preview (?style=, or one being tried) winning
+   over the house's stored answer. A hub that has never stored a style is on Sky. */
+export function styleFrom(look: { style?: string } | null | undefined, preview?: unknown): Style {
+  if (isStyle(preview)) return styleOf(preview)
+  return styleOf(look?.style)
+}
+
+/* Trying a style before keeping it (design/polish/, Trying-Clay): it is shown on this screen for a
+   minute, and goes back on its own if nobody answers, so a curious tap on a shared wall never
+   changes the house. */
+export const TRY_FOR = 60_000
+
+export const trying = ref<{ id: StyleName; until: number } | null>(null)
+let timer: ReturnType<typeof setTimeout> | undefined
+export function tryStyle(id: StyleName, now = Date.now()) {
+  clearTimeout(timer)
+  trying.value = { id, until: now + TRY_FOR }
+  timer = setTimeout(() => { trying.value = null }, TRY_FOR)
+}
+export function stopTrying() {
+  clearTimeout(timer)
+  trying.value = null
+}

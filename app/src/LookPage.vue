@@ -32,19 +32,17 @@
 import { computed, ref } from 'vue'
 import { setLook, type Look } from './api'
 import { notify, store } from './store'
-import { FACES, LAYOUTS, NAVS, isLayout, isNav } from './layout'
-import { TONES, glassVars, toneVars, type ToneName } from './tone'
-import { mix, palette, rgb, wxOf } from './sky'
-import { FEELS, adjusted, feelFrom, lookOf, placeOf, TOUCHED_AT, type Feel, type FeelName } from './look'
-import { defaultChoice, pick as pickShade, picked, shade, type ShadeChoice } from './shade'
+import { LAYOUTS, NAVS, isLayout, isNav } from './layout'
+import { placeOf, TOUCHED_AT } from './look'
+import { STYLES, styleFrom, trying, tryStyle, type StyleName } from './style'
+import { defaultChoice, pick as pickShade, picked, type ShadeChoice } from './shade'
 import Icon from './Icon.vue'
 import { isScreen } from './screen'
 
 const stored = computed<Partial<Look>>(() => store.ambient.look ?? {})
-const feel = computed(() => feelFrom(stored.value))
-const off = computed(() => adjusted(stored.value))
+const style = computed(() => styleFrom(stored.value))
 const busy = ref('')
-const more = ref(off.value)      // a house that has already been in here opens on what it chose
+const more = ref(false)
 
 /* what the four dials are actually set to, once the feel and the screen have
    had their say: the same resolution App.vue does, so the rows below can never
@@ -52,24 +50,8 @@ const more = ref(off.value)      // a house that has already been in here opens 
 const place = computed(() => placeOf(window.innerWidth, window.innerHeight))
 const layout = computed(() => isLayout(stored.value.layout) ? stored.value.layout : 'auto')
 const nav = computed(() => isNav(stored.value.nav) ? stored.value.nav : 'auto')
-const tone = computed(() => stored.value.tone ?? feel.value.tone)
-const face = computed(() => stored.value.face ?? feel.value.face)
 
-/* A look shown as itself. Not a drawing of one and not a screenshot either: the
-   sky is this hour's own three bands under the panel's own veil, the cards are
-   the colors toneVars is handing the panel right now, and glass is the real
-   material — the rules in panel.css reach .look-mini-card the same way they
-   reach a room card. What you are looking at IS the answer, at the hour you are
-   looking at it, which is the only honest way to ask someone to choose. */
-function mini(f: Feel) {
-  const { elevation, condition } = store.sky
-  const [top, band, horizon] = palette(elevation, wxOf(condition), shade.value)
-  return {
-    ...toneVars(elevation, condition, f.tone, shade.value),
-    ...(f.face === 'glass' ? glassVars(elevation, condition, f.tone, shade.value) : {}),
-    '--mini-sky': `linear-gradient(180deg, ${rgb(top)}, ${rgb(band)} 56%, ${rgb(horizon)})`,
-  }
-}
+
 
 async function write(look: Record<string, string>, key: string): Promise<boolean> {
   if (busy.value) return false
@@ -83,61 +65,20 @@ async function write(look: Record<string, string>, key: string): Promise<boolean
   return ok
 }
 
-/* Picking a feel is a reset as much as a choice: it writes the whole look, so
-   the four dials go back to what this feel means and "adjusted" clears. That is
-   also the only way back from Customize, which is why the reset below is the
-   same call and not a fifth thing to maintain.
-   
-   And then it checks. A hub older than this panel keeps what it understands and
-   drops the rest, so a pick can come back half-applied without anything failing:
-   no error, no exception, just a page that quietly shows something other than
-   what was tapped. feelFrom() means that is now rare rather than certain — face
-   and tone are old enough to survive any hub — but "rare" is exactly the kind of
-   thing that gets found by a person on a sofa rather than by a test, so if what
-   came back is not what was asked for, say so instead of letting the tick slide
-   back to Calm in silence. */
-async function pick(id: FeelName) {
-  if (busy.value || (feel.value.id === id && !off.value)) return
-  const ok = await write(lookOf(id) as any, 'feel' + id)
-  if (ok && feelFrom(store.ambient.look).id !== id) {
-    notify('This hub is running an older version than the panel and could not keep that look. Update the hub and try again.', 'error')
-  }
+/* Tapping a style tries it on this whole screen for a minute (TryStyle.vue says Keep it or Go back), so
+   the page steps aside to let it be seen. Tapping the house's own style again just closes the try. */
+function pickStyle(id: StyleName) {
+  if (id === style.value.id && !trying.value) return
+  tryStyle(id)
+  store.sheet = null
 }
 
-function choose(key: 'tone' | 'layout' | 'nav' | 'face', value: string) {
-  const current = { tone: tone.value, layout: layout.value, nav: nav.value, face: face.value }[key]
+function choose(key: 'layout' | 'nav', value: string) {
+  const current = { layout: layout.value, nav: nav.value }[key]
   if (current === value) return
   return write({ [key]: value }, key + value)
 }
 
-/* Each swatch shows the tone as it is right now, under this sky: what you pick
-   is what you are looking at, not a sample from some other hour.
-   
-   And on the face you are looking at it on. These were built from toneVars
-   alone, which knows nothing about the face, so on glass they showed four
-   different colors for four tones that all came out identical -- the swatch
-   was the only part of the panel where the setting appeared to work. A pane is
-   one material rather than three cards, so it gets one chip. */
-function swatches(id: string) {
-  const { elevation, condition } = store.sky
-  if (face.value === 'glass') {
-    /* A pane over the sky it will actually be over. On its own it is a chip of
-       something 34% opaque laid on a dark row, which is very nearly nothing --
-       honest, and unreadable. A pane has no color without a sky behind it;
-       that is the whole of what the face is, and it is what .look-mini already
-       does one section up. */
-    const [top, band, horizon] = palette(elevation, wxOf(condition), shade.value)
-    /* the BAND, not the whole ramp: a card sits on the middle of the sky rather
-       than across all three of its bands, and squeezing the full ramp into 40px
-       gave every chip the same strong top-to-bottom contrast to look at instead
-       of the one thing that differs between them */
-    const sky = `linear-gradient(180deg, ${rgb(mix(top, band, 0.72))}, ${rgb(mix(band, horizon, 0.35))})`
-    const pane = glassVars(elevation, condition, id as ToneName, shade.value)['--glass']
-    return [`${pane}, ${sky}`]
-  }
-  const v = toneVars(elevation, condition, id as ToneName, shade.value)
-  return [v['--card-light'], v['--card-lock'], v['--card-plain']].filter(Boolean)
-}
 
 /* Light or dark, for this screen only. A phone gets a third answer, its own setting, which is
    also what it does until asked; a wall screen has no setting of its own to follow. */
@@ -159,10 +100,23 @@ const AROUND = computed(() => place.value.nav === 'top' ? 'with tabs across the 
 
 <template>
   <div class="page">
-    <p class="page-lede">Everyone sees what you pick here, on every screen in the house. Light or dark is the one thing each screen picks for itself.</p>
+    <p class="page-lede">Everyone sees the style you pick here, on every screen in the house.<template v-if="!style.shade"> With Sky, light or dark is the one thing each screen picks for itself.</template></p>
+
+    <div class="look-styles">
+      <button v-for="st in STYLES" :key="st.id" class="look-style" :class="{ on: style.id === st.id }" @click="pickStyle(st.id)">
+        <span class="look-style-mini" :data-style="st.id" aria-hidden="true">
+          <i class="lit"></i><i class="off"></i><i class="win"></i><i class="bar"></i>
+        </span>
+        <span class="look-feel-name">
+          {{ st.label }}<span class="look-tick" v-if="style.id === st.id"><Icon name="check" :size="11" /></span>
+        </span>
+        <span class="look-hint">{{ st.hint }}</span>
+      </button>
+    </div>
+    <p class="look-place">Tap one to try it on this screen for a minute before you keep it. This screen is laid out as a <b>{{ AUTO_LAYOUT.label.toLowerCase() }}</b>, {{ AROUND }}.</p>
 
     <p class="shade-hint" v-if="onScreen">Light or dark, and which way up, are on <button class="linkish" @click="store.sheet = 'screen'">This screen</button>.</p>
-    <template v-else>
+    <template v-else-if="!style.shade">
     <h3 class="label">{{ wide ? 'This screen' : 'This phone' }}</h3>
     <div class="shade-opts" :class="{ two: wide }">
       <button v-for="s in SHADES" :key="s.id" class="shade-opt" :class="{ on: shadeChoice === s.id }" @click="pickShade(s.id)">
@@ -177,38 +131,8 @@ const AROUND = computed(() => place.value.nav === 'top' ? 'with tabs across the 
     <p class="shade-hint">{{ wide ? 'Only this screen. Phones pick their own.' : 'Only this phone. The wall screen is set on the wall screen.' }}</p>
     </template>
 
-    <div class="look-feels">
-      <button v-for="f in FEELS" :key="f.id" class="look-feel"
-              :class="{ on: feel.id === f.id, busy: busy === 'feel' + f.id }" @click="pick(f.id)">
-        <span class="look-mini" :data-face="f.face" :style="mini(f)" aria-hidden="true">
-          <i class="look-mini-sky"></i>
-          <i class="look-mini-bloom" v-if="f.face === 'glass'"></i>
-          <i class="look-mini-veil"></i>
-          <span class="look-mini-panel">
-            <i class="look-mini-card head"></i>
-            <i class="look-mini-card lit"></i>
-            <i class="look-mini-card lock"></i>
-            <i class="look-mini-card plain"></i>
-            <i class="look-mini-card wide"></i>
-          </span>
-        </span>
-        <span class="look-feel-name">
-          {{ f.label }}<span class="look-tick" v-if="feel.id === f.id"><Icon name="check" :size="11" /></span>
-        </span>
-        <span class="look-hint">{{ f.hint }}</span>
-      </button>
-    </div>
-
-    <p class="look-place">
-      <span v-if="off">Showing <b>{{ feel.label }}, adjusted</b> — some of it was set by hand below.</span>
-      <span v-else>This screen is laid out as a <b>{{ AUTO_LAYOUT.label.toLowerCase() }}</b>, {{ AROUND }}. A phone in the same house shows the same look, laid out for a phone.</span>
-    </p>
-    <button v-if="off" class="look-reset" :class="{ busy: busy === 'feel' + feel.id }" @click="pick(feel.id)">
-      <Icon name="refresh" :size="14" /> Back to {{ feel.label }}
-    </button>
-
     <button class="look-more" :class="{ open: more }" @click="more = !more">
-      <span>Customize this look</span>
+      <span>Arrange this screen</span>
       <Icon name="back" :size="15" />
     </button>
 
@@ -250,29 +174,6 @@ const AROUND = computed(() => place.value.nav === 'top' ? 'with tabs across the 
         </button>
       </div>
 
-      <h3 class="label">What it is made of</h3>
-      <div class="look-rows">
-        <button v-for="fc in FACES" :key="fc.id" class="look-row" :class="{ on: face === fc.id, busy: busy === 'face' + fc.id }" @click="choose('face', fc.id)">
-          <span class="look-text">
-            <span class="look-name">{{ fc.label }}<span class="look-tick" v-if="face === fc.id"><Icon name="check" :size="11" /></span></span>
-            <span class="look-hint">{{ fc.hint }}</span>
-          </span>
-          <span class="look-shape" :class="'look-face-' + fc.id" aria-hidden="true"><i></i><i></i></span>
-        </button>
-      </div>
-
-      <h3 class="label">Cards</h3>
-      <div class="look-rows">
-        <button v-for="t in TONES" :key="t.id" class="look-row" :class="{ on: tone === t.id, busy: busy === 'tone' + t.id }" @click="choose('tone', t.id)">
-          <span class="look-text">
-            <span class="look-name">{{ t.label }}<span class="look-tick" v-if="tone === t.id"><Icon name="check" :size="11" /></span></span>
-            <span class="look-hint">{{ t.hint }}</span>
-          </span>
-          <span class="look-swatch" :class="{ one: face === 'glass' }" aria-hidden="true"><i v-for="(s, i) in swatches(t.id)" :key="i" :style="{ background: s }"></i></span>
-        </button>
-      </div>
-
-      <p class="page-foot">The cards take their color from the sky, so all of these lighten through the morning and settle after sunset. The tone sets which way they lean.</p>
     </div>
   </div>
 </template>

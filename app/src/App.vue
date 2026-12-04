@@ -56,7 +56,9 @@ import { clockParts, restingFacts, restWeather } from './resting'
 import WeatherArt from './WeatherArt.vue'
 import { glassVars, isTone, toneVars, type ToneName } from './tone'
 import { isFace, isLayout, isNav, type FaceName, type LayoutName, type NavName } from './layout'
-import { feelFrom, placeOf, TOUCHED_AT, READ_AT, TALL_AT } from './look'
+import { placeOf, TOUCHED_AT, READ_AT, TALL_AT } from './look'
+import { styleFrom, trying } from './style'
+import TryStyle from './TryStyle.vue'
 import { picked, shade, shadeOf } from './shade'
 import RailView from './views/RailView.vue'
 import WallView from './views/WallView.vue'
@@ -160,11 +162,11 @@ const tvMusic = computed(() => {
 })
 const toneParam = params.get('tone'), layoutParam = params.get('layout')
 
-/* The house's feel, which is what the Look page actually writes: one of three,
-   and it supplies the face and the tone unless somebody has been under
-   Customize and set one by hand. Falls back to Calm, so a hub that has never
-   been asked and an old one that has no feel stored both land somewhere real. */
-const feel = computed(() => feelFrom(store.ambient.look))
+/* The house's style (style.ts), which is what the Look page writes. It settles the face, the tone and,
+   where it has one, light or dark. A style being tried on this screen, or ?style=, wins for now. */
+const styleParam = params.get('style')
+const style = computed(() => styleFrom(store.ambient.look, trying.value?.id ?? styleParam))
+watch(() => style.value.id, id => { document.documentElement.dataset.style = id }, { immediate: true })
 
 /* Where this screen is. The ONE thing here that is the screen's answer rather
    than the house's, and only because it is not a preference: a phone is a phone.
@@ -186,14 +188,14 @@ const place = computed(() => { const p = placeOf(width.value, height.value); ret
 const darkOS = window.matchMedia('(prefers-color-scheme: dark)')
 const prefersDark = ref(darkOS.matches)
 const onScheme = () => (prefersDark.value = darkOS.matches)
-const shadeNow = computed(() => shadeOf(picked.value, width.value >= TOUCHED_AT, prefersDark.value, params.get('shade')))
+const shadeNow = computed(() => (!params.get('shade') && style.value.shade) || shadeOf(picked.value, width.value >= TOUCHED_AT, prefersDark.value, params.get('shade')))
 watch(shadeNow, s => {
   shade.value = s
   document.documentElement.dataset.shade = s
   document.documentElement.style.colorScheme = s
 }, { immediate: true })
 
-const toneName = computed<ToneName>(() => isTone(toneParam) ? toneParam : (isTone(store.ambient.look?.tone) ? store.ambient.look!.tone as ToneName : feel.value.tone))
+const toneName = computed<ToneName>(() => isTone(toneParam) ? toneParam : style.value.tone)
 const tone = computed(() => toneVars(store.sky.elevation, store.sky.condition, toneName.value, shadeNow.value))
 const layout = computed<LayoutName>(() => isLayout(layoutParam) ? layoutParam : (isLayout(store.ambient.look?.layout) ? store.ambient.look!.layout as LayoutName : place.value.layout))
 
@@ -203,7 +205,7 @@ const layout = computed<LayoutName>(() => isLayout(layoutParam) ? layoutParam : 
 /* what the panel is made of: paper, or glass. The house's answer like the rest,
    and ?face=glass previews it for this tab alone. */
 const faceParam = params.get('face')
-const face = computed<FaceName>(() => isFace(faceParam) ? faceParam : (isFace(store.ambient.look?.face) ? store.ambient.look!.face as FaceName : feel.value.face))
+const face = computed<FaceName>(() => isFace(faceParam) ? faceParam : style.value.face)
 /* the pane's own properties, derived from the same sky the tone is -- and from
    the tone itself, which it ignored until 17 Sep 2026, so that Warm and Cool
    and Pastel did nothing at all on this face. A face that is not on costs
@@ -419,6 +421,7 @@ onUnmounted(() => {
     <MovePage v-else-if="store.moving" />
     <Setup v-else-if="setup" />
     <ScreenRoom v-else-if="placing" :home="store.status?.home || 'the house'" :locked="!!store.status?.locked" :rooms="rooms" :screens="store.phones" @placed="open" />
+    <TryStyle />
     <TopBar v-if="!setup && !shut && !tv && nav === 'top'" :clock="clock" :day="day" :now="shown" :tab="tab" :in-room="!!room" :docked="docked" @go="go" />
     <aside class="rail" v-if="!setup && !shut && !tv && nav === 'side'">
       <div class="rail-clock">

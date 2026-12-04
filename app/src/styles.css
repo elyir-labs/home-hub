@@ -1,0 +1,545 @@
+/* The four styles a household picks on the Look page (style.ts; design/polish/, "Styles to choose from",
+   decided 3 December 2026). panel.css draws the house; this sheet only restyles it, keyed on the style
+   App.vue writes on <html>, so a sheet or a toast drawn outside the shell takes it too. A style never
+   moves, hides or renames a thing the household uses -- the boards' contract -- and every rule here is
+   scoped to one style. "Connected" stays in the corner in every style: the corner going quiet is how a
+   screen says it lost the hub (design/out-of-reach/), so it is not this sheet's to hide. */
+
+/* ---------------- whichever style: no maker's name on a card ---------------- */
+:root[data-style] .tile-maker:not(.tile-always) {
+  display: none;
+}
+
+/* The rows of cards scroll sideways, and a scroller clips whatever reaches past it -- a carved or clay
+   shadow included. Room for the shadow, given back by the margin, so nothing moves. */
+:root[data-style='glass'] .bento,
+:root[data-style='clay'] .bento,
+:root[data-style='midnight'] .bento,
+:root[data-style='glass'] .nudges,
+:root[data-style='clay'] .nudges,
+:root[data-style='midnight'] .nudges {
+  padding-block: 28px;
+  margin-block: -20px;
+}
+
+/* The film and the door are pictures: a style frames them -- its corners, its shadow -- and never paints
+   over them. */
+:root[data-style='glass'] .shell .tile.media,
+:root[data-style='glass'] .shell .tile.camera {
+  border-radius: 26px;
+  box-shadow: var(--st-lift);
+}
+:root[data-style='clay'] .shell .tile.media,
+:root[data-style='clay'] .shell .tile.camera,
+:root[data-style='midnight'] .shell .tile.media,
+:root[data-style='midnight'] .shell .tile.camera {
+  border-radius: 30px;
+  box-shadow: 10px 12px 26px rgb(0 0 0 / 0.35);
+}
+
+/* ---------------- Sky: what is on lights up ---------------- */
+:root[data-style='sky'] .shell .tile.light.on,
+:root[data-style='sky'] .shell .tile.plain.on:not(.cover) {
+  background: linear-gradient(175deg, rgb(248 239 223 / 0.96), rgb(238 220 188 / 0.94));
+  border-color: rgb(255 240 210 / 0.6);
+  box-shadow:
+    0 0 36px -8px rgba(var(--lamp-rgb), 0.45),
+    0 24px 40px -24px rgb(0 0 0 / 0.6);
+  --ink: var(--lamp-ink);
+  --ink-2: rgba(var(--lamp-ink-rgb), 0.7);
+  --muted: rgba(var(--lamp-ink-rgb), 0.6);
+  --card-ink: var(--lamp-ink);
+  --card-ink-2: rgba(var(--lamp-ink-rgb), 0.7);
+  --card-lamp-ink: var(--lamp-deep);
+  --card-track: rgba(var(--lamp-ink-rgb), 0.12);
+  color: var(--lamp-ink);
+}
+:root[data-style='sky'] .shell .tile.light.on .tile-icon,
+:root[data-style='sky'] .shell .tile.plain.on:not(.cover) .tile-icon {
+  background: rgba(var(--lamp-ink-rgb), 0.08);
+  color: var(--lamp-deep);
+}
+:root[data-style='sky'] .shell .tile.light.on .tile-state {
+  color: var(--lamp-deep);
+}
+:root[data-style='sky'] .shell .tile.light.on .fill {
+  background: none;
+}
+
+/* ---------------- Glass: frosted panes over a soft gray, blue for on ---------------- */
+:root[data-style='glass'] {
+  --st-acc-rgb: 61, 111, 245;
+  --st-acc: rgb(var(--st-acc-rgb));
+  --st-ring: rgb(63 224 255);
+  --st-pane: rgb(255 255 255 / 0.52);
+  --st-rim: rgb(255 255 255 / 0.85);
+  --st-lift: 0 22px 40px -18px rgb(30 40 60 / 0.45);
+}
+:root[data-style='glass'] .shell {
+  background:
+    radial-gradient(45% 55% at 82% 70%, rgb(25 30 40 / 0.4), transparent 70%),
+    radial-gradient(60% 60% at 8% 0%, rgb(242 245 249), transparent 70%),
+    linear-gradient(135deg, rgb(230 235 241), rgb(196 205 216) 48%, rgb(143 154 168));
+}
+:root[data-style='glass'] .sky,
+:root[data-style='glass'] .sky-bloom,
+:root[data-style='glass'] .sky-veil {
+  display: none;
+}
+:root[data-style='glass'] .shell .tile:not(.media):not(.camera),
+:root[data-style='glass'] .shell .wall-loz,
+:root[data-style='glass'] .shell .nudge {
+  background: var(--st-pane);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid var(--st-rim);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255),
+    var(--st-lift);
+}
+:root[data-style='glass'] .shell .tile,
+:root[data-style='glass'] .shell .wall-loz {
+  border-radius: 26px;
+}
+:root[data-style='glass'] .shell .tile .tile-icon {
+  background: linear-gradient(rgb(255 255 255), rgb(237 241 245));
+  color: rgb(74 84 102);
+  box-shadow: 0 6px 12px -6px rgb(30 40 60 / 0.4);
+}
+:root[data-style='glass'] .shell .tile.on .tile-icon {
+  background: var(--st-acc);
+  color: rgb(255 255 255);
+  box-shadow: 0 8px 18px -6px rgba(var(--st-acc-rgb), 0.7);
+}
+:root[data-style='glass'] .shell .tile.light.on .fill {
+  background: linear-gradient(90deg, rgba(var(--st-acc-rgb), 0.16), rgba(var(--st-acc-rgb), 0.05) calc(100% - 32px), transparent);
+}
+:root[data-style='glass'] .shell .tile.light.dimmable.on .fill::after {
+  background: linear-gradient(90deg, var(--st-acc), rgb(122 165 255));
+}
+:root[data-style='glass'] .shell .tile.light.on {
+  border-color: var(--st-rim);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255),
+    0 0 0 1px rgba(var(--st-acc-rgb), 0.18),
+    var(--st-lift);
+}
+:root[data-style='glass'] .shell .tile.climate,
+:root[data-style='glass'] .shell .tile.climate.on {
+  background: var(--st-pane);
+  color: var(--ink);
+}
+:root[data-style='glass'] .shell .clim-dial {
+  filter: drop-shadow(0 0 6px var(--st-ring));
+}
+:root[data-style='glass'] .shell .media-controls .ctl.primary,
+:root[data-style='glass'] .shell .tile.media.on .ctl.primary {
+  background: var(--st-acc);
+  color: rgb(255 255 255);
+}
+:root[data-style='glass'] .shell .scene,
+:root[data-style='glass'] .shell .onnow-chip,
+:root[data-style='glass'] .shell .clim-btn {
+  background: linear-gradient(rgb(255 255 255), rgb(233 237 242));
+  border: 0;
+  box-shadow: 0 10px 20px -10px rgb(30 40 60 / 0.5);
+}
+:root[data-style='glass'] .dock-body {
+  background: var(--st-pane);
+  border: 1px solid var(--st-rim);
+  box-shadow: var(--st-lift);
+}
+:root[data-style='glass'] .dock-place.active {
+  background: var(--st-acc);
+  color: rgb(255 255 255);
+  box-shadow: 0 8px 18px -6px rgba(var(--st-acc-rgb), 0.6);
+}
+:root[data-style='glass'] .dock-place.active svg {
+  color: rgb(255 255 255);
+}
+
+/* ---------------- Clay: soft, rounded and playful; each kind of thing its own clay ---------------- */
+:root[data-style='clay'] {
+  --sans: 'Nunito Variable', 'Nunito', 'Instrument Sans Variable', system-ui, sans-serif;
+  --st-navy: rgb(47 69 96);
+  --st-teal: rgb(47 125 134);
+  --st-clay: rgb(198 209 221);
+  --st-press:
+    12px 16px 30px rgb(45 65 90 / 0.35),
+    -8px -8px 18px rgb(255 255 255 / 0.25),
+    inset 3px 3px 4px rgb(255 255 255 / 0.6),
+    inset -4px -5px 8px rgb(70 90 115 / 0.22);
+  --st-emboss:
+    inset 2px 2px 3px rgb(255 255 255 / 0.75),
+    inset -2px -3px 5px rgb(60 80 105 / 0.25),
+    3px 5px 10px rgb(45 65 90 / 0.25);
+}
+:root[data-style='clay'] .shell {
+  background:
+    radial-gradient(70% 50% at 20% 0%, rgb(201 212 224), transparent 70%),
+    linear-gradient(160deg, rgb(181 194 208), rgb(152 169 188) 60%, rgb(133 151 172));
+  font-weight: 600;
+  --ink: rgb(29 45 68);
+  --ink-2: rgb(69 86 110);
+  --muted: rgb(104 122 144);
+  --card-ink: var(--ink);
+  --card-ink-2: var(--ink-2);
+  --card-lamp-ink: rgb(122 80 14);
+  --card-track: rgb(45 65 90 / 0.16);
+}
+:root[data-style='clay'] .sky,
+:root[data-style='clay'] .sky-bloom,
+:root[data-style='clay'] .sky-veil {
+  display: none;
+}
+:root[data-style='clay'] .shell .tile:not(.media):not(.camera),
+:root[data-style='clay'] .shell .wall-loz,
+:root[data-style='clay'] .shell .nudge {
+  background: var(--st-clay);
+  border: 0;
+  border-radius: 30px;
+  box-shadow: var(--st-press);
+  backdrop-filter: none;
+}
+:root[data-style='clay'] .shell .tile-name,
+:root[data-style='clay'] .shell .media-title,
+:root[data-style='clay'] .shell .clim-big,
+:root[data-style='clay'] .shell .wall-temp,
+:root[data-style='clay'] .topbar-time {
+  font-weight: 800;
+}
+:root[data-style='clay'] .shell .tile .tile-icon {
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.35);
+  color: var(--st-navy);
+  box-shadow: var(--st-emboss);
+}
+:root[data-style='clay'] .shell .tile.light.on {
+  background: linear-gradient(150deg, rgb(246 225 164), rgb(232 197 108));
+}
+:root[data-style='clay'] .shell .tile.light.on .fill {
+  background: none;
+}
+:root[data-style='clay'] .shell .tile.light.dimmable.on .fill::after {
+  background: rgb(168 116 30);
+  height: 8px;
+}
+:root[data-style='clay'] .shell .tile.light.dimmable.on .tile-body::after {
+  height: 8px;
+  background: rgb(45 65 90 / 0.16);
+}
+:root[data-style='clay'] .shell .tile.fan.on {
+  background: linear-gradient(150deg, rgb(185 180 230), rgb(143 137 201));
+}
+:root[data-style='clay'] .shell .tile.cover {
+  background: linear-gradient(150deg, rgb(197 227 242), rgb(163 201 223));
+}
+:root[data-style='clay'] .shell .tile.switch.on {
+  background: linear-gradient(150deg, rgb(184 226 196), rgb(140 200 160));
+}
+:root[data-style='clay'] .shell .tile.climate,
+:root[data-style='clay'] .shell .tile.climate.on {
+  background: linear-gradient(150deg, rgb(159 211 207), rgb(116 182 177));
+  color: var(--ink);
+}
+:root[data-style='clay'] .shell .wall-loz {
+  background: linear-gradient(170deg, rgb(169 203 227), rgb(143 180 210));
+}
+:root[data-style='clay'] .shell .media-controls .ctl.primary,
+:root[data-style='clay'] .shell .tile.media.on .ctl.primary {
+  background: var(--st-teal);
+  color: rgb(255 255 255);
+  box-shadow:
+    4px 6px 12px rgb(30 60 70 / 0.35),
+    inset 2px 2px 3px rgb(255 255 255 / 0.35);
+}
+:root[data-style='clay'] .shell .scene,
+:root[data-style='clay'] .shell .onnow-chip,
+:root[data-style='clay'] .shell .clim-btn {
+  background: var(--st-clay);
+  border: 0;
+  box-shadow: var(--st-emboss);
+}
+:root[data-style='clay'] .bottombar {
+  --ink: rgb(240 244 248);
+  --ink-2: rgb(201 214 229);
+  --muted: rgb(170 186 205);
+}
+:root[data-style='clay'] .dock-now {
+  color: rgb(240 244 248);
+}
+:root[data-style='clay'] .dock-body {
+  background: var(--st-navy);
+  border: 0;
+  box-shadow:
+    10px 14px 30px rgb(30 45 65 / 0.45),
+    inset 2px 2px 3px rgb(255 255 255 / 0.15),
+    inset -3px -4px 8px rgb(0 0 0 / 0.25);
+}
+:root[data-style='clay'] .dock-place.active {
+  background: var(--st-clay);
+  color: var(--st-navy);
+  box-shadow:
+    inset 2px 2px 3px rgb(255 255 255 / 0.6),
+    inset -2px -3px 5px rgb(60 80 105 / 0.25);
+}
+:root[data-style='clay'] .dock-place.active svg {
+  color: var(--st-navy);
+}
+
+/* ---------------- Midnight: dark and carved, violet for on ---------------- */
+:root[data-style='midnight'] {
+  --sans: 'Manrope Variable', 'Manrope', 'Instrument Sans Variable', system-ui, sans-serif;
+  --st-vio-rgb: 143, 107, 255;
+  --st-vio: rgb(var(--st-vio-rgb));
+  --st-vio-hi: rgb(195 178 255);
+  --st-raise:
+    12px 12px 26px rgb(0 0 0 / 0.55),
+    -8px -8px 22px rgb(255 255 255 / 0.035),
+    inset 1px 1px 0 rgb(255 255 255 / 0.05);
+  --st-well:
+    inset 4px 4px 8px rgb(0 0 0 / 0.55),
+    inset -3px -3px 7px rgb(255 255 255 / 0.04);
+  --st-face: linear-gradient(145deg, rgb(37 38 45), rgb(28 29 35));
+}
+:root[data-style='midnight'] .shell {
+  background: radial-gradient(80% 60% at 50% 0%, rgb(38 39 47), rgb(24 25 30) 70%);
+}
+:root[data-style='midnight'] .sky,
+:root[data-style='midnight'] .sky-bloom,
+:root[data-style='midnight'] .sky-veil {
+  display: none;
+}
+:root[data-style='midnight'] .shell .tile:not(.media):not(.camera),
+:root[data-style='midnight'] .shell .wall-loz,
+:root[data-style='midnight'] .shell .nudge {
+  background: var(--st-face);
+  border: 1px solid rgb(255 255 255 / 0.035);
+  border-radius: 30px;
+  box-shadow: var(--st-raise);
+  backdrop-filter: none;
+}
+:root[data-style='midnight'] .shell .tile .tile-icon {
+  border-radius: 50%;
+  background: linear-gradient(145deg, rgb(43 44 52), rgb(29 30 36));
+  color: rgb(207 205 224);
+  box-shadow:
+    6px 6px 12px rgb(0 0 0 / 0.5),
+    -4px -4px 10px rgb(255 255 255 / 0.04);
+}
+:root[data-style='midnight'] .shell .tile.on .tile-icon {
+  color: var(--st-vio-hi);
+  filter: drop-shadow(0 0 6px rgba(var(--st-vio-rgb), 0.8));
+}
+:root[data-style='midnight'] .shell .tile.light.on .fill {
+  background: linear-gradient(90deg, rgba(var(--st-vio-rgb), 0.14), rgba(var(--st-vio-rgb), 0.04) calc(100% - 32px), transparent);
+}
+:root[data-style='midnight'] .shell .tile.light.dimmable.on .tile-body::after {
+  height: 6px;
+  background: rgb(21 22 27);
+  box-shadow: var(--st-well);
+}
+:root[data-style='midnight'] .shell .tile.light.dimmable.on .fill::after {
+  height: 6px;
+  background: linear-gradient(90deg, rgb(109 77 255), var(--st-vio-hi));
+  box-shadow: 0 0 10px rgba(var(--st-vio-rgb), 0.7);
+}
+:root[data-style='midnight'] .shell .tile.on {
+  border-color: rgba(var(--st-vio-rgb), 0.28);
+}
+:root[data-style='midnight'] .shell .tile.climate,
+:root[data-style='midnight'] .shell .tile.climate.on {
+  background: var(--st-face);
+}
+:root[data-style='midnight'] .shell .clim-dial {
+  filter: drop-shadow(0 0 6px rgba(var(--st-vio-rgb), 0.6));
+}
+:root[data-style='midnight'] .shell .media-controls .ctl.primary,
+:root[data-style='midnight'] .shell .tile.media.on .ctl.primary {
+  background: var(--st-face);
+  color: var(--st-vio-hi);
+  box-shadow:
+    6px 6px 12px rgb(0 0 0 / 0.5),
+    -4px -4px 10px rgb(255 255 255 / 0.04);
+}
+:root[data-style='midnight'] .shell .scene,
+:root[data-style='midnight'] .shell .onnow-chip,
+:root[data-style='midnight'] .shell .clim-btn {
+  background: var(--st-face);
+  border: 0;
+  box-shadow: var(--st-raise);
+}
+:root[data-style='midnight'] .dock-body {
+  background: var(--st-face);
+  border: 0;
+  box-shadow: var(--st-raise);
+}
+:root[data-style='midnight'] .dock-place.active {
+  background: rgb(23 24 29);
+  color: var(--st-vio-hi);
+  box-shadow: var(--st-well);
+}
+:root[data-style='midnight'] .dock-place.active svg {
+  color: var(--st-vio-hi);
+}
+
+/* ---------------- the bar that says a style is being tried (TryStyle.vue) ---------------- */
+.try-style {
+  position: fixed;
+  left: 50%;
+  top: 22px;
+  transform: translateX(-50%);
+  z-index: 80;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 8px 0 20px;
+  border-radius: 999px;
+  background: rgb(21 23 28);
+  color: rgb(241 238 232 / 0.98);
+  font: 15px/1 var(--sans);
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.6);
+}
+.try-style b {
+  font-weight: 500;
+}
+.try-style-left {
+  color: rgb(154 151 143);
+  font-variant-numeric: tabular-nums;
+}
+.try-style-keep,
+.try-style-back {
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.try-style-keep {
+  background: rgb(241 238 232 / 0.98);
+  color: rgb(21 23 28);
+  font-weight: 500;
+}
+.try-style-back {
+  background: rgb(255 255 255 / 0.1);
+  color: inherit;
+}
+
+/* ---------------- the Look page's own pictures of each style ---------------- */
+.look-styles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+.look-style {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 8px 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.look-style.on {
+  border-color: rgba(var(--lamp-rgb), 0.8);
+  box-shadow: 0 0 0 1px rgba(var(--lamp-rgb), 0.8);
+}
+.look-style .look-feel-name,
+.look-style .look-hint {
+  padding: 0 4px;
+}
+.look-style-mini {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr 6px;
+  gap: 6px;
+  aspect-ratio: 16 / 10;
+  padding: 10px;
+  border-radius: var(--r-sm);
+  margin-bottom: 6px;
+}
+.look-style-mini i {
+  border-radius: 8px;
+}
+.look-style-mini .win {
+  grid-row: span 2;
+}
+.look-style-mini .bar {
+  grid-column: span 2;
+  border-radius: 3px;
+}
+.look-style-mini[data-style='sky'] {
+  background: linear-gradient(rgb(24 32 58), rgb(11 14 22));
+}
+.look-style-mini[data-style='sky'] .lit {
+  background: linear-gradient(175deg, rgb(248 239 223), rgb(238 220 188));
+}
+.look-style-mini[data-style='sky'] .off,
+.look-style-mini[data-style='sky'] .win {
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+.look-style-mini[data-style='sky'] .bar {
+  background: rgb(255 255 255 / 0.12);
+}
+.look-style-mini[data-style='glass'] {
+  background: linear-gradient(135deg, rgb(230 235 241), rgb(143 154 168));
+}
+.look-style-mini[data-style='glass'] .lit,
+.look-style-mini[data-style='glass'] .off,
+.look-style-mini[data-style='glass'] .win {
+  background: rgb(255 255 255 / 0.6);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.9);
+}
+.look-style-mini[data-style='glass'] .lit {
+  background: linear-gradient(90deg, rgb(61 111 245) 0 22%, rgb(255 255 255 / 0.6) 22%);
+}
+.look-style-mini[data-style='glass'] .bar {
+  background: rgb(61 111 245);
+}
+.look-style-mini[data-style='clay'] {
+  background: linear-gradient(160deg, rgb(181 194 208), rgb(133 151 172));
+}
+.look-style-mini[data-style='clay'] i {
+  box-shadow:
+    3px 4px 8px rgb(45 65 90 / 0.35),
+    inset 1px 1px 2px rgb(255 255 255 / 0.6);
+}
+.look-style-mini[data-style='clay'] .lit {
+  background: rgb(240 210 130);
+}
+.look-style-mini[data-style='clay'] .off {
+  background: rgb(185 180 230);
+}
+.look-style-mini[data-style='clay'] .win {
+  background: rgb(159 211 207);
+}
+.look-style-mini[data-style='clay'] .bar {
+  background: rgb(47 69 96);
+}
+.look-style-mini[data-style='midnight'] {
+  background: rgb(24 25 30);
+}
+.look-style-mini[data-style='midnight'] .lit,
+.look-style-mini[data-style='midnight'] .off,
+.look-style-mini[data-style='midnight'] .win {
+  background: linear-gradient(145deg, rgb(37 38 45), rgb(28 29 35));
+  box-shadow:
+    3px 3px 6px rgb(0 0 0 / 0.6),
+    -2px -2px 5px rgb(255 255 255 / 0.04);
+}
+.look-style-mini[data-style='midnight'] .lit {
+  box-shadow:
+    3px 3px 6px rgb(0 0 0 / 0.6),
+    inset 0 0 0 1px rgb(143 107 255 / 0.5);
+}
+.look-style-mini[data-style='midnight'] .bar {
+  background: linear-gradient(90deg, rgb(109 77 255), rgb(195 178 255));
+  box-shadow: 0 0 6px rgb(143 107 255 / 0.7);
+}
