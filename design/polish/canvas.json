@@ -35,6 +35,10 @@
         "chose": "MoreC",
         "board": "Remind-MoreC.dc.html"
       }
+    },
+    {
+      "id": "cut",
+      "name": "Nothing cut off"
     }
   ],
   "reading": [
@@ -472,6 +476,123 @@
       "h": 844,
       "title": "MoreC on a phone",
       "page": "remind"
+    },
+    {
+      "file": "Cut-Today.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: Home runs three screens wide, and the edge cuts a card",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-Today-Room.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: the living room, with the reading lamp cut at the edge",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-Today-Phone.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today on a phone: cameras cut at the edge, scene hints in \"...\"",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-Today-PhoneRoom.dc.html",
+      "x": 3510,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today on a phone: the room's scenes run off the edge",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-FitA.dc.html",
+      "x": 0,
+      "y": 1160,
+      "w": 1440,
+      "h": 900,
+      "title": "FitA: Home is what fits; the rest is in its room",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-FitA-Room.dc.html",
+      "x": 1520,
+      "y": 1160,
+      "w": 1440,
+      "h": 900,
+      "title": "FitA: the room narrows its columns until it fits",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-FitA-Phone.dc.html",
+      "x": 3040,
+      "y": 1160,
+      "w": 390,
+      "h": 844,
+      "title": "FitA on a phone: the cameras stack",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-FitA-PhoneRoom.dc.html",
+      "x": 3510,
+      "y": 1160,
+      "w": 390,
+      "h": 844,
+      "title": "FitA on a phone: the scenes wrap",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-PagesB.dc.html",
+      "x": 0,
+      "y": 2320,
+      "w": 1440,
+      "h": 900,
+      "title": "PagesB: Home still sweeps, a whole screen at a time",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-PagesB-Room.dc.html",
+      "x": 1520,
+      "y": 2320,
+      "w": 1440,
+      "h": 900,
+      "title": "PagesB: the room turns a page for the reading lamp",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-PagesB-Phone.dc.html",
+      "x": 3040,
+      "y": 2320,
+      "w": 390,
+      "h": 844,
+      "title": "PagesB on a phone: one camera at a time, with dots",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-PagesB-PhoneRoom.dc.html",
+      "x": 3510,
+      "y": 2320,
+      "w": 390,
+      "h": 844,
+      "title": "PagesB on a phone: the scenes end on an arrow",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-MoreC.dc.html",
+      "x": 0,
+      "y": 3480,
+      "w": 1440,
+      "h": 900,
+      "title": "MoreC: what fits, then one card that lists the rest",
+      "page": "cut"
     }
   ],
   "annotations": [
@@ -738,6 +859,54 @@
       "y": -560,
       "w": 500,
       "text": "DECIDED 4 DECEMBER 2026\n\nTemi chose More C: what needs a person keeps its line; everything else is one chip.\n\nBuilt with one change from the board: the chip opens the folded lines in place rather than This house, because some of them (the car charging, the house's power, what's new) have no row on This house to wait in. It stays open until the screen looks away, like anything else just touched."
+    },
+    {
+      "id": "c-why",
+      "page": "cut",
+      "x": -620,
+      "y": -40,
+      "w": 500,
+      "text": "WHY THIS PAGE EXISTS\n\n4 December 2026. Temi asked to build rule 1 from the first page: nothing cut off. Home ends flush on one screen, no card is clipped at the edge, and no sentence ends in \"...\".\n\nMeasured on the shipped panel (every main screen, wall and phone), the rule is broken in two different ways:\n\nTEXT IN \"...\", in nine places: the passcode line in the band, the thermostat's \"Currently 74°F · Cooling · 48% humi...\", the scenes' hints (\"Lights and scree...\"), This house's row hints, a room card's activity on a phone (\"2 lights on · The Bea...\"), the speaker's song on a phone (\"Blue i...\"), the kitchen's music chips. That part isn't a choice: every board below lets the words wrap onto a second line, and where two lines aren't enough the words get shorter. It's the same on A, B and C.\n\nCARDS CUT AT THE EDGE, in four places, and this is the choice. Home on the wall is a row three screens wide (14 cards, 4337px), and the screen's edge cuts the Bedtime card. A room with more than four columns cuts its last one. On a phone, the cameras and a room's scenes run sideways off the edge.\n\nThis takes something back either way. Home sweeping sideways and a room running on past the edge were both earlier choices (design/home-keep's \"the rest off the right edge\", design/room C \"the overflow goes sideways\"). The first page's rule says \"if there is more, a room holds it\". These boards draw what that costs."
+    },
+    {
+      "id": "c-today",
+      "page": "cut",
+      "x": -620,
+      "y": 520,
+      "w": 500,
+      "text": "TODAY\n\nThe shipped panel on the mock house at 7 PM. On the wall the Bedtime card is a 32px sliver at the right edge, which reads as broken, not as \"swipe\". The living room cuts the reading lamp the same way. On a phone the next camera and the fourth scene peek in from the edge.\n\nCut-off text on these four: the passcode line, the thermostat's humidity, the scene hints, the room cards, the speaker's song."
+    },
+    {
+      "id": "c-a",
+      "page": "cut",
+      "x": -620,
+      "y": 1160,
+      "w": 500,
+      "text": "FIT A -- WHAT FITS, AND NOTHING MORE\n\nHome shows the cards that fit on one screen, in the order it already ranks them (the doorbell and thermostat column, what's playing, then the brightest light). The rest is still in its room and on the Rooms tab, which already says what's on. The scenes move up beside the reminder as two buttons, the way the kit boards drew them.\n\nA room narrows its columns until it fits (five columns of 256px here). On a phone, which already scrolls down, nothing runs sideways: the cameras stack and the scenes wrap.\n\nFOR: the rule exactly as written, and the calmest Home.\nAGAINST: on a busy evening Home stops telling you what else is on. The floor lamp and the kitchen lights are on, and Home doesn't show that anywhere."
+    },
+    {
+      "id": "c-b",
+      "page": "cut",
+      "x": -620,
+      "y": 2320,
+      "w": 500,
+      "text": "PAGES B -- STILL SWEEPS, A WHOLE SCREEN AT A TIME\n\nKeep Home's sweep, and stop it from ever resting on a cut card. The row moves a whole screen at a time and always stops with whole cards. Dots under it say how many screens there are, and \"Swipe for 10 more\" says what's past the edge. A room does the same, and a phone shows one camera at a time with dots. A phone's scenes end on an arrow.\n\nFOR: nothing is taken off Home, and the gesture people already know stays.\nAGAINST: the \"more\" is still out of sight. It's text asking you to swipe, which is the hobbyist feeling the first page set out to remove. Snapping by whole screens also fights the sweep's momentum on a slow Pi."
+    },
+    {
+      "id": "c-c",
+      "page": "cut",
+      "x": -620,
+      "y": 3480,
+      "w": 500,
+      "text": "MORE C -- WHAT FITS, THEN ONE CARD THAT HOLDS THE REST\n\nThe same idea as the band's chip (Remind, More C). Home shows what fits, and the last place is a card that lists what didn't fit: \"And 9 more on\", the first four by name and room, then \"and 3 more, and 2 cameras\". Tapping it opens Rooms. To make room, the brightest light takes half its column, like the doorbell and thermostat. The scenes move up beside the reminder, as on A.\n\nRooms and phones are A's: a room narrows its columns until it fits, and a phone wraps rather than running sideways. Only when a room can't fit even at its narrowest (about 13 things) does its last place become the same \"N more\" card, opening the room's list.\n\nFOR: one screen, nothing cut, and Home still accounts for everything that's on. It's one rule across the house: show what fits, then say how many more, in one place.\nAGAINST: the list card is small writing on a wall that's read from across a room. Its rows have to be large and few: four names at most."
+    },
+    {
+      "id": "c-rec",
+      "page": "cut",
+      "x": 3980,
+      "y": -40,
+      "w": 500,
+      "text": "RECOMMENDED: MORE C\n\nIt's the rule as written (one screen, nothing cut, \"if there is more, a room holds it\") without A's cost: Home still says what else is on. It's the same shape as the band you picked this morning, so the house has one way of saying \"and more\". B keeps the sweep but keeps the \"more\" out of sight, which is what the rule is against.\n\nUnder any direction:\n- Text wraps to two lines, and is written shorter where two aren't enough. Nothing ends in \"...\".\n- A test fails if any card on Home, a room or a phone row sits partly outside the screen, or if any text is cut. It checks every style.\n\nWhat C takes back: design/home-keep's \"the scenes card keeps its place\" (it moves up beside the reminder) and Home's sideways sweep on the wall. design/room C's \"the overflow goes sideways\" becomes \"the last place says how many more\".\n\n\"Something else -- I'll describe it\" is a real option."
     }
   ]
 }
