@@ -38,7 +38,12 @@
     },
     {
       "id": "cut",
-      "name": "Nothing cut off"
+      "name": "Nothing cut off",
+      "decided": {
+        "on": "2026-12-04",
+        "chose": "MoreC",
+        "board": "Cut-MoreC.dc.html"
+      }
     }
   ],
   "reading": [
@@ -907,6 +912,14 @@
       "y": -40,
       "w": 500,
       "text": "RECOMMENDED: MORE C\n\nIt's the rule as written (one screen, nothing cut, \"if there is more, a room holds it\") without A's cost: Home still says what else is on. It's the same shape as the band you picked this morning, so the house has one way of saying \"and more\". B keeps the sweep but keeps the \"more\" out of sight, which is what the rule is against.\n\nUnder any direction:\n- Text wraps to two lines, and is written shorter where two aren't enough. Nothing ends in \"...\".\n- A test fails if any card on Home, a room or a phone row sits partly outside the screen, or if any text is cut. It checks every style.\n\nWhat C takes back: design/home-keep's \"the scenes card keeps its place\" (it moves up beside the reminder) and Home's sideways sweep on the wall. design/room C's \"the overflow goes sideways\" becomes \"the last place says how many more\".\n\n\"Something else -- I'll describe it\" is a real option."
+    },
+    {
+      "id": "c-decided",
+      "page": "cut",
+      "x": 3980,
+      "y": -760,
+      "w": 500,
+      "text": "DECIDED 4 DECEMBER 2026\n\nTemi chose More C. On a wall, Home shows as many cards as fit whole and ends on one card that lists the rest (\"And 9 more on\", four by name and room, then how many more) and opens Rooms. The scenes are two buttons in the band, beside the reminder. A room narrows its columns until it fits. On a phone the cameras and a room's scenes wrap. No text ends in \"...\".\n\nWhat building it added to the board:\n- When the room left before the edge is wide enough (230px or more, as at 1280x800), the rest card takes that room as a column of its own and lists the same four, rather than taking half of the last card.\n- On a wall, a band line's sentence sits beside its title and wraps to two lines there, so the band keeps one chip's height and the passcode sentence (design/words-band) is shown whole.\n- Clay's thick level bar sat on a light's \"On, 35%\". Its words stand higher now.\n- The thermostat's sentence can't fit one line on Home's card, and two lines cost the dial its size. On Home it says \"Cooling, 74°F now\"; the humidity stays in its pane and its room.\n- The glass player's episode line is a little smaller, so it stays one line at 1280 and the glass stays at the cover's foot.\n- A screen using the Rail (a 7-inch hung wide, a tablet) keeps its own row and scenes card for now: with the scenes beside the reminder, its band ran to two lines and pushed the row past the dock. Its band does take the wall's one-line layout.\n\nNot built: the Rail's row still sweeps sideways. A room too big to fit even at 200px columns (about 13 things) still runs past the edge. The board's answer for it, a last place saying how many more, needs a list of the room to open, and there isn't one yet.\n\nPinned by app/e2e/cut.spec.ts, in all six styles."
     }
   ]
 }

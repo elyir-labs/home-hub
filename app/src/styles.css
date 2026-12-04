@@ -243,6 +243,10 @@
   height: 8px;
   background: rgb(45 65 90 / 0.16);
 }
+/* the thicker bar would sit on the light's "On, 35%" line, so the words stand that much higher */
+:root[data-style='clay'] .shell .tile.light.dimmable.on .tile-body {
+  padding-bottom: 28px;
+}
 :root[data-style='clay'] .shell .tile.fan.on {
   background: linear-gradient(150deg, rgb(185 180 230), rgb(143 137 201));
 }

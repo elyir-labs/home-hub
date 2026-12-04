@@ -895,9 +895,6 @@ input:focus-visible {
   color: var(--ink-2);
   font-size: 14.5px;
   margin-top: 8px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .room-card.active .room-card-activity {
   color: var(--lamp-text);
@@ -986,9 +983,6 @@ input:focus-visible {
   font-size: 12.5px;
   color: var(--muted);
   line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .scene:active {
   transform: scale(0.98);
@@ -1572,9 +1566,6 @@ input:focus-visible {
     margin-top: 5px;
     font-size: 12.5px;
     max-width: 100%;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   /* ---------- what is playing ----------
      At full the artwork IS the card, edge to edge, with the words laid on it and
@@ -2169,9 +2160,6 @@ input:focus-visible {
   font-size: 19px;
   font-weight: 500;
   line-height: 1.2;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .tile.media.off .media-title,
 .tile.media.dead .media-title {
@@ -2653,18 +2641,16 @@ input:focus-visible {
   color: var(--muted);
 }
 
+/* The cameras wrap rather than running off the screen's edge (design/polish/, Nothing cut off): as many across as
+   fit at 240px or more, and on a phone one under another. */
 .camera-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 12px;
-  overflow-x: auto;
-  margin: 0 -40px;
-  padding: 2px 40px 6px;
-  scroll-snap-type: x proximity;
+  padding: 2px 0 6px;
 }
 .tile.camera.compact {
-  flex: 0 0 280px;
-  width: 280px;
-  scroll-snap-align: start;
+  min-width: 0;
 }
 .tile.camera {
   cursor: pointer;
@@ -2706,9 +2692,7 @@ input:focus-visible {
   color: var(--ink-2);
 }
 .recent-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
 }
 .recent-when {
   font-size: 13px;
@@ -4405,14 +4389,6 @@ input:focus-visible {
     width: 36px;
     height: 36px;
   }
-  .camera-row {
-    margin: 0 -16px;
-    padding: 2px 16px 6px;
-  }
-  .tile.camera.compact {
-    flex-basis: 240px;
-    width: 240px;
-  }
   .recent li {
     font-size: 14px;
   }
@@ -4486,10 +4462,6 @@ input:focus-visible {
   font-size: 13.5px;
   color: var(--ink-2);
   line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 @media (max-width: 639px), (max-width: 860px) and (orientation: landscape) {
   .nudge {
@@ -4499,9 +4471,6 @@ input:focus-visible {
   .nudge-text {
     flex-direction: column;
     gap: 2px;
-  }
-  .nudge-sub {
-    -webkit-line-clamp: 3;
   }
 }
 
@@ -5696,7 +5665,8 @@ select.input {
    `display: contents`, the spare line lands in the grid's first column and
    widens it past the step button, which walks the number off the card's center.
    The third-width rule above turns it back on. */
-.clim-short {
+.clim-short,
+.clim-glance {
   display: none;
 }
 .clim-btn {
@@ -6420,9 +6390,6 @@ select.input {
 .door-hint {
   font-size: 12.5px;
   color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .door.attention .door-hint {
   color: var(--lamp-text);
@@ -8171,11 +8138,9 @@ select.input {
    phone or a 7-inch a thing that is off is a short bar at the end. */
 .scenes-pills {
   grid-column: 1 / -1;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 6px 0 0;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 .scenes.scenes-pills .scene {
   flex: none;
@@ -9729,11 +9694,6 @@ select.input {
 .shell[data-nav='top'][data-layout='wall'] .nudge {
   flex: 0 0 auto;
 }
-/* and one line of sub, so a long sentence cannot do what a fourth chip cannot.
-   Wall gives up the second line of everything else it draws for the same reason. */
-.shell[data-nav='top'][data-layout='wall'] .nudge-sub {
-  -webkit-line-clamp: 1;
-}
 /* the left third: 460 of the board's 1440, and it holds its share rather than a
    fixed width, because the row beside it is what gets the rest */
 /* measured from the screen's edge rather than the stage's, which is where the
@@ -9909,6 +9869,64 @@ select.input {
 .wall-stage .bento .tile.climate {
   width: calc(var(--row) * 0.957);
 }
+/* The row ends at the screen's edge (design/polish/, Cut-MoreC, chosen 4 December 2026). As many cards as fit
+   whole, and the last of them gives its lower half to a card listing the rest, which opens Rooms. BentoRow
+   measures where the edge falls. The card takes its column's width and adds none of its own. */
+.wall-stage .bento .bento-card.halved {
+  grid-row: span 1;
+  height: auto;
+  align-self: stretch;
+}
+.wall-stage .bento .bento-rest {
+  grid-row: span 1;
+  contain: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+.wall-stage .bento .bento-rest.beside {
+  grid-row: span 2;
+  contain: none;
+  width: var(--beside);
+  height: var(--tall-card);
+  align-self: center;
+}
+.bento-rest-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 17px;
+  font-weight: 500;
+}
+.bento-rest-head svg,
+.bento-rest-row > :last-child,
+.bento-rest-foot {
+  color: var(--ink-2);
+}
+.bento-rest-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 12px;
+  font-size: 15px;
+}
+.bento-rest-foot {
+  margin-top: auto;
+  font-size: 13.5px;
+}
+/* the house's scenes, which the row no longer carries on a wall, as buttons beside the reminder */
+.nudges > .band-scenes {
+  grid-column: auto;
+  flex-wrap: nowrap;
+  flex: none;
+  align-self: center;
+  margin: 0;
+}
 
 /* ---------- what is playing, on glass ----------
    design/player/RowA.dc.html, chosen 24 September: the cover is the card, and
@@ -9947,7 +9965,7 @@ select.input {
   position: relative;
   z-index: 1;
   border-radius: var(--r-lg);
-  padding: 18px 20px 20px;
+  padding: 18px 16px 20px;
 }
 [data-face='glass'] .wall-stage .bento .tile.media .media-text {
   gap: 3px;
@@ -9960,10 +9978,11 @@ select.input {
   font-size: 19px;
   font-weight: 600;
   letter-spacing: -0.015em;
-  white-space: nowrap;
 }
+/* the episode line whole on one line at 1280 as well, so the glass stays at the cover's foot (Nothing cut off) */
 [data-face='glass'] .wall-stage .bento .tile.media .media-sub {
   color: var(--ink-2);
+  font-size: 13px;
 }
 [data-face='glass'] .wall-stage .bento .tile.media .media-controls {
   margin-top: 16px;
@@ -11346,9 +11365,6 @@ select.input {
 .bento .tile.media .media-title {
   font-size: 21px;
   white-space: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
 }
 .bento .tile.media .media-controls {
   margin-top: 14px;
@@ -11479,14 +11495,16 @@ select.input {
      so there is no dark glass to keep a light number for -- which is what --ink-lit was doing here. */
 }
 .bento .tile.climate .clim-doing {
+  display: none;
+}
+.bento .tile.climate .clim-glance {
+  display: block;
+  color: var(--ink-2);
   grid-column: 1 / -1;
   grid-row: 3;
   margin-top: 8px;
   font-size: 12.5px;
   text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   min-width: 0;
 }
 
@@ -11549,9 +11567,6 @@ select.input {
 .bento .scene-card .scene-hint {
   color: var(--card-ink-2, var(--ink-2));
   white-space: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
 }
 .bento .scene-card .scene.active .scene-icon,
 .bento .scene-card .scene.done .scene-icon {
@@ -11584,8 +11599,24 @@ select.input {
   white-space: normal;
 }
 .shell[data-nav='top'] .nudge-sub {
-  -webkit-line-clamp: 1;
   font-size: 13px;
+}
+/* A sub is never cut with "..." (design/polish/, Nothing cut off), and on a screen hung wide the band still has one
+   chip's height. So there the sentence sits beside its title rather than under it, and wraps: two lines beside one
+   is the height of a title over one. e2e/cut.spec.ts holds the band clear of the row. */
+@media (orientation: landscape) and (min-width: 861px) {
+  .shell[data-nav='top'] .nudge {
+    max-width: 640px;
+  }
+  .shell[data-nav='top'] .nudge-text {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+  .shell[data-nav='top'] .nudge-title {
+    flex: none;
+    white-space: nowrap;
+  }
 }
 
 @media (max-width: 639px), (max-width: 860px) and (orientation: landscape) {

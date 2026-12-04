@@ -122,7 +122,7 @@ test.describe('with a room chosen (WorkshopB, RankedB)', () => {
 
   test('printing counts as on: the room ranks right behind the one with the television on', async ({ page }) => {
     await page.goto(at('room'), { waitUntil: 'networkidle' })
-    await page.getByRole('button', { name: 'Rooms' }).click()
+    await page.getByRole('button', { name: 'Rooms', exact: true }).click()
     const second = page.locator('.rooms-bento > .room-cell').nth(1)
     await expect(second).toContainText('Office')
     await expect(second).toContainText('Atlas printing, 42%')

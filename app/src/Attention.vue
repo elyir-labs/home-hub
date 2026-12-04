@@ -200,6 +200,7 @@ defineExpose({ updateReady })
     <span class="nudge-title">{{ fold.more }} more</span>
   </button>
   </div>
+  <slot />
   </div>
 
 </template>

@@ -117,16 +117,3 @@ test('a house with no forecast still gets a pane worth opening', async ({ page }
   expect(box.width, 'the drawing is not filling the space the forecast would have').toBeGreaterThan(200)
 })
 
-test('the receded lozenge does not eat the swipe it is invisible during', async ({ page }) => {
-  /* It is raised over the row, so once it fades out on a scroll it has to stop taking touches as
-     well — an invisible button lying over a scroller is worse than no button. */
-  await home(page)
-  await page.evaluate(() => {
-    const row = document.querySelector('.bento') as HTMLElement
-    row.style.scrollSnapType = 'none'
-    row.scrollLeft = 400
-  })
-  await page.waitForTimeout(800)
-  const pe = await page.locator('.wall-loz').evaluate(e => getComputedStyle(e).pointerEvents)
-  expect(pe, 'the faded lozenge is still taking touches').toBe('none')
-})

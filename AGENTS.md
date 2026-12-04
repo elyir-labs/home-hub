@@ -550,6 +550,15 @@ Do not reopen these, and do not propose around them.
   first of them is the line. The chip opens the rest in place, not This house, because some of it has no row there,
   and it stays open until the screen looks away (`done`). This takes back design/band/'s "the wall keeps its band".
   `foldBand()` in `app/src/band.ts`, pinned by `app/tests/fold.test.ts` and `app/e2e/fold.spec.ts`.
+- **Nothing is cut off** (4 December 2026, `design/polish/`, Nothing cut off, MoreC). No text ends in "...": it wraps, and
+  on a wall a band line's sentence sits beside its title so the band keeps one chip's height. No card stops at the
+  screen's edge. On a wall, Home is one screen: as many cards as fit whole, then one card listing the rest ("And 9 more
+  on") that opens Rooms, under the last card or, given 230px, beside it. The house's scenes are buttons in the band
+  there. A room narrows its columns to fit, down to 200px; on a phone the cameras and a room's scenes wrap. This takes
+  back Home's sideways sweep on a wall, design/home-keep/'s place for the scenes card there, and design/room/'s
+  "the overflow goes sideways" down to the 200px floor. On Home's card the thermostat says "Cooling, 74°F now"
+  (`glance` in `ClimateTile.vue`). The Rail (a 7-inch hung wide, a tablet) keeps its sweeping row for now. `BentoRow.vue` (`edgeFit`) and `RoomView.vue` (`fitColumns`),
+  pinned by `app/e2e/cut.spec.ts` in all six styles.
 - **A hub being worked on has a page for it, and a hub in a house does not show one** (22 October, `design/developer/`,
   B with C's rule). For working on the hub is a page on This house's list, there from the start on a hub following
   development, main or a branch, and on a release hub only after seven taps on the version and the passcode; Take this
