@@ -1,0 +1,163 @@
+{
+  "name": "Talking from a phone on hub.local",
+  "areas": [
+    "Voice",
+    "Phones"
+  ],
+  "reading": [
+    "why",
+    "today",
+    "Today.dc.html",
+    "a",
+    "HopA-1.dc.html",
+    "HopA-2.dc.html",
+    "HopA-3.dc.html",
+    "b",
+    "AlwaysB-1.dc.html",
+    "AlwaysB-2.dc.html",
+    "c",
+    "AppC-1.dc.html",
+    "AppC-2.dc.html",
+    "AppC-3.dc.html",
+    "rec"
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today: on hub.local the orb opens the keyboard",
+      "page": "orb"
+    },
+    {
+      "file": "HopA-1.dc.html",
+      "x": 0,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A, on hub.local: the orb asks once",
+      "page": "orb"
+    },
+    {
+      "file": "HopA-2.dc.html",
+      "x": 470,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A, a moment later: already listening",
+      "page": "orb"
+    },
+    {
+      "file": "HopA-3.dc.html",
+      "x": 940,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A, with the internet down: it says so and types",
+      "page": "orb"
+    },
+    {
+      "file": "AlwaysB-1.dc.html",
+      "x": 0,
+      "y": 2200,
+      "w": 390,
+      "h": 844,
+      "title": "B, opening hub.local: the phone goes to the secure page by itself",
+      "page": "orb"
+    },
+    {
+      "file": "AlwaysB-2.dc.html",
+      "x": 470,
+      "y": 2200,
+      "w": 390,
+      "h": 844,
+      "title": "B, from then on: the orb just listens",
+      "page": "orb"
+    },
+    {
+      "file": "AppC-1.dc.html",
+      "x": 0,
+      "y": 3300,
+      "w": 390,
+      "h": 844,
+      "title": "C, on hub.local: the orb points to the Houses app",
+      "page": "orb"
+    },
+    {
+      "file": "AppC-2.dc.html",
+      "x": 470,
+      "y": 3300,
+      "w": 390,
+      "h": 844,
+      "title": "C, the switch it opens: the one already built",
+      "page": "orb"
+    },
+    {
+      "file": "AppC-3.dc.html",
+      "x": 940,
+      "y": 3300,
+      "w": 390,
+      "h": 844,
+      "title": "C, in the Houses app: the orb listens",
+      "page": "orb"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "orb",
+      "x": -620,
+      "y": -900,
+      "w": 520,
+      "text": "WHY THIS EXISTS (5 DECEMBER 2026)\n\nThe hub can hear now (docs/voice.md, shape 2), and on 5 December it heard a real iPhone. But only on the house's long at-home address, because a browser gives a microphone to an https page and never to http://hub.local, which is where everybody in the house opens it. No code on the hub can change that rule.\n\nSo the question is not how to make hub.local listen. It is where the phone should be when somebody taps the orb, and how it gets there."
+    },
+    {
+      "id": "today",
+      "page": "orb",
+      "x": -620,
+      "y": 0,
+      "w": 520,
+      "text": "TODAY\n\nOn hub.local a tap on the orb opens the keyboard, exactly as before voice existed. Nothing says talking is possible, or why it isn't here.\n\nThe at-home address (192-168-1-53.maple-court.home.elyir.app) does listen, but nobody would type it, and nothing on screen leads there."
+    },
+    {
+      "id": "a",
+      "page": "orb",
+      "x": -620,
+      "y": 1100,
+      "w": 520,
+      "text": "A: ONE HOP, ON THE TAP\n\nThe first tap on the orb asks once, Open it, and the phone reopens on the house's secure page carrying its pass, already listening. It stays there from then on.\n\nThe case: nothing about opening the hub changes until somebody wants to talk, and it is one tap.\n\nThe cost: the phone ends up on a third address, a long one nobody can read or type, beside hub.local and the Houses app. With the internet down that address can't be looked up, so the hop fails (third board) and hub.local is still there to type in."
+    },
+    {
+      "id": "b",
+      "page": "orb",
+      "x": -620,
+      "y": 2200,
+      "w": 520,
+      "text": "B: ALWAYS THE SECURE PAGE\n\nA phone of the house that opens hub.local is moved to the secure page by itself, every time, without being asked. The orb then just listens.\n\nThe case: no question at all, ever.\n\nThe cost: it changes where every phone lives for one feature, silently, and the address bar shows a name nobody chose. It has to check the secure page answers before moving, or a phone with the internet down lands nowhere."
+    },
+    {
+      "id": "c",
+      "page": "orb",
+      "x": -620,
+      "y": 3300,
+      "w": 520,
+      "text": "C: THE HOUSES APP, WHICH IS WHERE PHONES ARE GOING\n\nThe orb on hub.local says talking works in the Houses app and opens the switch that is already built (A new link for the house, design/houses/). Inside the app the house is loaded from its secure at-home page with the microphone allowed, so the orb listens there, at home and out.\n\nThe case: it is the move every phone was already meant to make (design/away/, C: every phone moves once). Nothing new to keep, no third address, and talking becomes one more reason for it.\n\nThe cost: the first time is the three-step switch, not one tap. And a computer kept as a wall screen never moves, so it would get A's hop instead."
+    },
+    {
+      "id": "rec",
+      "page": "orb",
+      "x": -620,
+      "y": 4300,
+      "w": 520,
+      "text": "RECOMMENDED: C\n\nPhones are already meant to live in the Houses app, and the app already allows the microphone. C adds one reply to the orb and nothing to keep. A is quicker the first time but leaves phones on an address nobody chose. B moves everyone for the sake of one feature.\n\nNot proven yet: voice inside the Houses app. It is built to work and I have not tried it on a phone; that test comes before any code."
+    }
+  ],
+  "pages": [
+    {
+      "id": "orb",
+      "name": "Talking from a phone on hub.local"
+    }
+  ]
+}
