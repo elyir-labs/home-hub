@@ -9965,7 +9965,7 @@ select.input {
   position: relative;
   z-index: 1;
   border-radius: var(--r-lg);
-  padding: 18px 16px 20px;
+  padding: 14px 16px 16px;
 }
 [data-face='glass'] .wall-stage .bento .tile.media .media-text {
   gap: 3px;
@@ -9979,13 +9979,13 @@ select.input {
   font-weight: 600;
   letter-spacing: -0.015em;
 }
-/* the episode line whole on one line at 1280 as well, so the glass stays at the cover's foot (Nothing cut off) */
+/* the episode line is whole even where it takes two lines, so the glass is kept tight enough to stay at the cover's foot then too (Nothing cut off) */
 [data-face='glass'] .wall-stage .bento .tile.media .media-sub {
   color: var(--ink-2);
   font-size: 13px;
 }
 [data-face='glass'] .wall-stage .bento .tile.media .media-controls {
-  margin-top: 16px;
+  margin-top: 12px;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0 30px;
@@ -9996,7 +9996,7 @@ select.input {
   order: -1;
   flex: 0 0 100%;
   height: 3px;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
   border-radius: 3px;
   background: rgba(var(--wash-rgb), 0.24);
 }

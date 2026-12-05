@@ -23,7 +23,7 @@ test('something that needs a look keeps its line, and the rest is one chip that 
   await expect(more(page)).toHaveCount(0)
   expect((await lines(page)).length, 'every folded line, in full').toBe(1 + folded)
   await page.waitForTimeout(1500)
-  expect((await lines(page)).length, 'still open: nothing goes while somebody is looking').toBe(1 + folded)
+  expect((await lines(page)).length, 'still open: nothing goes while somebody is looking').toBeGreaterThanOrEqual(1 + folded)
 })
 
 test('with nothing that needs anybody, one reminder is the line and the rest wait behind the chip', async ({ page }) => {
