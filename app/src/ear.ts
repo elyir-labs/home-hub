@@ -49,6 +49,8 @@ const browserMode = () => mode() === 'browser' || mode() === 'browser-local'
    never has to import the store. */
 let hub = false
 export function hubHears(yes: boolean) { hub = yes }
+/** The hub can hear, and this page could hand it a microphone: the two halves of `hubMode` the orb's reply reads. */
+export const hearing = () => ({ hub, capture: canCapture() })
 
 /* A microphone needs a secure page: the wall's own (localhost), or the house's name with its certificate.
    A phone on plain http://hub.local has none, and its tap opens the box to type in. */

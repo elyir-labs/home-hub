@@ -624,6 +624,10 @@ is a new plan, and the first thing it has to say is what the relay can see.
    Pinned by `brain/tests/test_ear.py`, `app/tests/hearing.test.ts`, `app/tests/ear.test.ts` and
    `app/e2e/hearing.spec.ts`, whose browser is given a sound file as its microphone.
 
+   A phone on `http://hub.local` can never have a microphone, so there the orb says talking works in the Houses app
+   and opens the switch to it, whose page is the house's secure at-home one with the microphone allowed (5 December
+   2026, `design/orb-at-home/`, C). A wall stays on typing there.
+
    What is left of this milestone: the exit test said by a person at a real wall, since everything so far was a
    recorded voice; the Pi 5's row in the table; the Android kiosk's `AudioRecord` bridge; and how a household turns
    this on from the panel, which is a screen and so starts as a board.

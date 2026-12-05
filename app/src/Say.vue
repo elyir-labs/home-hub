@@ -7,7 +7,9 @@ import { failed } from './code'
 import { computed, nextTick, ref, watch } from 'vue'
 import { store, notify, loadRoutines, loadRoofline, visibleRooms } from './store'
 import { say, act, keepLook, dropLook, type Proposal, type Said } from './api'
-import { canListen, listen, type Ear } from './ear'
+import { canListen, hearing, listen, type Ear } from './ear'
+import { talkInApp } from './move'
+import { inApp } from './inapp'
 import { speak, hush as quiet } from './mouth'
 import Icon from './Icon.vue'
 
@@ -51,8 +53,16 @@ const open = computed(() => focused.value || listening.value || !!text.value.tri
    something can actually hear. Where nothing can, which is every house today,
    this is the line it has always been: the tap opens the box to type in. That
    is why the gesture was chosen over hold-to-talk. `ear.ts` has the rest. */
+/* design/orb-at-home/, C: on a page no browser will give a microphone to, the orb says where talking works and
+   opens the switch to the Houses app. Type instead is kept for as long as the page is open. */
+const elsewhere = ref(false)
+let typing = false
 function reach() {
   if (listening.value) return hush()          // a second tap is how you stop
+  if (!open.value && !canListen() && !typing && !elsewhere.value) {
+    const h = hearing()
+    if (talkInApp(store.me, inApp, h.hub, h.capture)) { note.value = ''; answer.value = ''; proposal.value = null; elsewhere.value = true; return }
+  }
   if (open.value || !canListen()) return void field.value?.focus()
   /* a new sentence starts with the last one's answer cleared away -- the same thing `go` does for
      something typed, and without it the house appears to be answering what you are only now saying.
@@ -73,6 +83,8 @@ function reach() {
   if (!ear) field.value?.focus()
 }
 function hush() { ear?.stop(); ear = null; listening.value = false }
+function switchPhone() { elsewhere.value = false; store.moving = true }
+function typeInstead() { elsewhere.value = false; typing = true; field.value?.focus() }
 function ring() { landed.value = false; nextTick(() => { landed.value = true }) }
 
 const hint = computed(() => {
@@ -131,7 +143,7 @@ watch(() => store.sayStart, async (start) => {
 async function go(spoken = false) {
   const said = text.value.trim()
   if (!said || busy.value) return
-  busy.value = true; note.value = ''; answer.value = ''; proposal.value = null; look.value = null
+  busy.value = true; note.value = ''; answer.value = ''; proposal.value = null; look.value = null; elsewhere.value = false
   try {
     const r = await say(said, props.room, spoken)
     text.value = ''
@@ -172,7 +184,7 @@ async function doIt() {
 </script>
 
 <template>
-  <div class="say" :class="{ open, listening }">
+  <div class="say" :class="{ open, listening, elsewhere }">
     <form class="search say-box" @submit.prevent="go()" @click="reach">
       <!-- the orb: the house, listening. Drawn here rather than as a pseudo-element
            because under glass it is lit from inside by blooms turning against each
@@ -200,7 +212,19 @@ async function doIt() {
         <button class="button small ghost" @click="notThis">Not this</button>
       </div>
     </div>
-    <p class="say-hint" v-if="!note && !answer && !proposal && !look" :aria-live="listening ? 'polite' : undefined">{{ hint }}</p>
+    <ul class="drafts say-elsewhere" v-if="elsewhere">
+      <li>
+        <span class="routine-text">
+          <span class="routine-name">Talking to the house works in the Houses app.</span>
+          <span class="routine-sub">Switch this phone once. Everything else works the same, at home and out.</span>
+        </span>
+        <span class="draft-actions">
+          <button class="button small" @click="switchPhone">Switch this phone</button>
+          <button class="button small ghost" @click="typeInstead">Type instead</button>
+        </span>
+      </li>
+    </ul>
+    <p class="say-hint" v-if="!note && !answer && !proposal && !look && !elsewhere" :aria-live="listening ? 'polite' : undefined">{{ hint }}</p>
     <p class="say-answer" v-if="answer"><Icon name="sparkle" :size="14" /><span>{{ answer }}</span></p>
     <p class="say-note" v-if="note">{{ note }} <button class="linkish" v-if="note.includes('Routines')" @click="store.sheet = 'routines'">Open Routines</button></p>
     <ul class="drafts" v-if="proposal">

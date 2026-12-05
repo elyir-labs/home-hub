@@ -36,3 +36,9 @@ export const switchFor = (p: Phone, hasAddress: boolean, keys: boolean) => hasAd
 
 /** The away screen waits, and opens by itself, only for a phone the house knows -- told so by the brain's own words. */
 export const waitsToBeLetOut = (said: string | null | undefined) => !!said && said.startsWith('This phone works on your home')
+
+/** The orb on a page that cannot have a microphone (http://hub.local), in a house that can hear: it points to the
+    Houses app, where the house opens on its secure page and the orb listens (design/orb-at-home/, C). Only where
+    the move is offered at all -- so never on a wall, never inside the app, never in a house with no address. */
+export const talkInApp = (me: Me | null | undefined, inApp: boolean, hubHears: boolean, canCapture: boolean) =>
+  hubHears && !canCapture && offerMove(me, inApp)
