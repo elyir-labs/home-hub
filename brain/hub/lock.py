@@ -67,6 +67,7 @@ def needs_code(method: str, path: str) -> bool:
     # stop appearing on the panel, and getting them back is the cable again.
     if path in ("/bridge/adopt", "/bridge/wifi", "/bridge/forget") and m == "POST": return True
     if path.startswith("/strip/") and m == "DELETE": return True   # letting a strip go is a change to the house
+    if path.startswith("/door-sensor/") and m == "DELETE": return True   # and so is letting a door sensor go
     # Changing the network the house runs on is the same giveaway again, and worse in one way: it can
     # leave the hub somewhere nothing can reach it. Looking at what the hub is connected to is not
     # gated -- a household should be able to read its own situation without typing anything -- and
