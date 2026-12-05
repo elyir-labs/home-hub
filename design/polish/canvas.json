@@ -47,7 +47,12 @@
     },
     {
       "id": "own",
-      "name": "A style for just this screen"
+      "name": "A style for just this screen",
+      "decided": {
+        "on": "2026-12-05",
+        "chose": "AskA",
+        "board": "Own-AskA.dc.html"
+      }
     }
   ],
   "reading": [
@@ -1044,6 +1049,14 @@
       "y": 3240,
       "w": 500,
       "text": "RECOMMENDED: AskA, ask when it is kept.\n\nIt adds no setting and no mode: the question is asked once, at the moment somebody has just chosen a look and knows who it is for. The Look page then says in its first line that this screen differs, with the way back beside it, so a screen with its own style is never a mystery to the next person who opens it.\n\nIf the wide bar is a problem on the smaller wall, its words can shorten (Everyone / Just here) rather than moving the question elsewhere."
+    },
+    {
+      "id": "o-decided",
+      "page": "own",
+      "x": 1520,
+      "y": 4040,
+      "w": 500,
+      "text": "DECIDED 5 DECEMBER 2026: AskA, ask when it is kept.\n\nBuilt as drawn: trying a style is unchanged, and keeping one asks Every screen or Just this screen (Go back beside them). The house's own style asks nothing, since keeping it here is this screen following the house again. A screen's own style is kept in its browser, never on the hub. The Look page then says \"This screen shows Clay, just here. Every other screen shows Sky, the house's style\" with Show Sky here too, and labels the two cards This screen and Everyone else. The door to the page says \"Sky, Clay on this screen\".\n\nOn a phone the question takes two lines, its answers in 14px so each stays on one line. On a 1280 wall the bar covers the corner's names while it is up, as the case against said."
     }
   ]
 }

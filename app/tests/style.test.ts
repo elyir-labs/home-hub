@@ -5,7 +5,7 @@
    each one settles, that a house that never chose is on Sky, and that a style being tried goes back
    on its own. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { DUSK, STYLES, TRY_FOR, isStyle, nightFrom, stopTrying, styleFrom, styleOf, trying, tryStyle, veilAt } from '../src/style'
+import { DUSK, STYLES, TRY_FOR, isStyle, keepHere, nightFrom, own, stopTrying, styleFrom, styleOf, trying, tryStyle, veilAt } from '../src/style'
 
 describe('the styles', () => {
   it('are the ones that were picked, in the order the Look page shows them', () => {
@@ -30,6 +30,23 @@ describe('the styles', () => {
     expect(styleFrom({ style: 'clay' }, 'cats').id).toBe('clay')
     expect(isStyle('glass')).toBe(true)
     expect(isStyle('nightfall')).toBe(false)
+  })
+})
+
+describe('a style for just this screen', () => {
+  afterEach(() => keepHere(null))
+  it('wins over the house\'s, and a preview still wins over it', () => {
+    expect(styleFrom({ style: 'sky' }, null, 'clay').id).toBe('clay')
+    expect(styleFrom({ style: 'sky' }, 'neon', 'clay').id).toBe('neon')
+    expect(styleFrom({ style: 'glass' }, null, 'cats').id).toBe('glass')
+  })
+  it('is kept on this screen, and following the house again forgets it', () => {
+    keepHere('ember')
+    expect(own.value).toBe('ember')
+    expect(localStorage.getItem('style')).toBe('ember')
+    keepHere(null)
+    expect(own.value).toBe(null)
+    expect(localStorage.getItem('style')).toBe(null)
   })
 })
 

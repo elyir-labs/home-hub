@@ -57,7 +57,7 @@ import WeatherArt from './WeatherArt.vue'
 import { glassVars, isTone, toneVars, type ToneName } from './tone'
 import { isFace, isLayout, isNav, type FaceName, type LayoutName, type NavName } from './layout'
 import { placeOf, TOUCHED_AT, READ_AT, TALL_AT } from './look'
-import { isNightAnswer, nightFrom, styleFrom, trying, veilAt } from './style'
+import { isNightAnswer, nightFrom, own, styleFrom, trying, veilAt } from './style'
 import TryStyle from './TryStyle.vue'
 import { picked, shade, shadeOf } from './shade'
 import RailView from './views/RailView.vue'
@@ -162,10 +162,10 @@ const tvMusic = computed(() => {
 })
 const toneParam = params.get('tone'), layoutParam = params.get('layout')
 
-/* The house's style (style.ts), which is what the Look page writes. It settles the face, the tone and,
+/* The house's style (style.ts), which is what the Look page writes, or this screen's own. It settles the face, the tone and,
    where it has one, light or dark. A style being tried on this screen, or ?style=, wins for now. */
 const styleParam = params.get('style')
-const style = computed(() => styleFrom(store.ambient.look, trying.value?.id ?? styleParam))
+const style = computed(() => styleFrom(store.ambient.look, trying.value?.id ?? styleParam, own.value))
 watch(() => style.value.id, id => { document.documentElement.dataset.style = id }, { immediate: true })
 const nightParam = params.get('night')
 const veil = computed(() => veilAt(style.value, isNightAnswer(nightParam) ? nightParam : nightFrom(store.ambient.look), store.sky.elevation))

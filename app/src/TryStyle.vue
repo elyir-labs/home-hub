@@ -4,11 +4,13 @@
 -->
 <script setup lang="ts">
 /* A style shown on this screen for a minute before anybody keeps it (design/polish/, Trying-Clay).
-   Keep it writes it for the whole house; Go back, or nobody answering, leaves the house as it was. */
+   Keeping it asks who it is for (A style for just this screen, AskA): Every screen writes it for the
+   house, Just this screen keeps it here alone. Go back, or nobody answering, leaves it as it was. The
+   house's own style needs no question: keeping it here is this screen following the house again. */
 import { computed, onUnmounted, ref } from 'vue'
 import { setLook } from './api'
 import { notify, store } from './store'
-import { stopTrying, styleOf, trying } from './style'
+import { keepHere, stopTrying, styleFrom, styleOf, trying } from './style'
 
 const now = ref(Date.now())
 const tick = setInterval(() => (now.value = Date.now()), 1000)
@@ -19,21 +21,36 @@ const left = computed(() => {
 })
 const busy = ref(false)
 
+const houses = computed(() => !!trying.value && trying.value.id === styleFrom(store.ambient.look).id)
+
 async function keep() {
   if (!trying.value || busy.value) return
   busy.value = true
   const id = trying.value.id
-  try { store.ambient.look = await setLook({ style: id } as any); stopTrying() }
+  try { store.ambient.look = await setLook({ style: id } as any); keepHere(null); stopTrying() }
   catch (e: any) { notify(e.message, 'error') }
   busy.value = false
+}
+
+function keepJustHere() {
+  if (!trying.value) return
+  keepHere(houses.value ? null : trying.value.id)
+  stopTrying()
 }
 </script>
 
 <template>
-  <div v-if="trying" class="try-style" role="status">
-    <span>Trying <b>{{ styleOf(trying.id).label }}</b></span>
+  <div v-if="trying" class="try-style" :class="{ asks: !houses }" role="status">
+    <span class="try-style-what">Trying <b>{{ styleOf(trying.id).label }}</b><span v-if="!houses" class="try-style-for narrow">. Keep it for</span></span>
     <span class="try-style-left">{{ left }}</span>
-    <button class="try-style-keep" :disabled="busy" @click="keep">Keep it</button>
-    <button class="try-style-back" @click="stopTrying">Go back</button>
+    <span class="try-style-answers">
+      <span v-if="!houses" class="try-style-for wide">Keep it for</span>
+      <button v-if="houses" class="try-style-keep" @click="keepJustHere">Keep it</button>
+      <template v-else>
+        <button class="try-style-keep" :disabled="busy" @click="keep">Every screen</button>
+        <button class="try-style-keep" :disabled="busy" @click="keepJustHere">Just this screen</button>
+      </template>
+      <button class="try-style-back" @click="stopTrying">Go back</button>
+    </span>
   </div>
 </template>

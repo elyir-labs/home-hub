@@ -26,7 +26,7 @@ test('a tap tries a style on this screen, and Go back leaves the house as it was
   expect(told).toEqual([])
 })
 
-test('Keep it tells the hub, and the style stays once the minute is over', async ({ page }) => {
+test('Every screen tells the hub, and the style stays once the minute is over', async ({ page }) => {
   let look: Record<string, string> = {}
   await page.route('**/look', async route => {
     if (route.request().method() !== 'POST') return route.continue()
@@ -35,10 +35,60 @@ test('Keep it tells the hub, and the style stays once the minute is over', async
   })
   await page.goto('/?sheet=look&at=19:40', { waitUntil: 'networkidle' })
   await page.locator('.look-style', { hasText: 'Midnight' }).click()
-  await page.getByRole('button', { name: 'Keep it' }).click()
+  await page.getByRole('button', { name: 'Every screen' }).click()
   await expect(page.locator('.try-style')).toHaveCount(0)
   expect(look.style).toBe('midnight')
   expect(await styleOf(page)).toBe('midnight')
+})
+
+/* A style for just this screen (design/polish/, AskA): kept here without telling the hub, said first on the Look page,
+   kept when the house changes its own, and one tap from following the house again. */
+test('Just this screen keeps a style here alone, and the Look page says so and leads back', async ({ page }) => {
+  let look: Record<string, string> = {}
+  const told: unknown[] = []
+  await page.route('**/look', async route => {
+    if (route.request().method() !== 'POST') return route.continue()
+    told.push(route.request().postDataJSON())
+    look = { ...look, ...route.request().postDataJSON() }
+    return route.fulfill({ json: { feel: 'nightfall', tone: 'follow', face: 'glass', layout: 'auto', nav: 'auto', ...look } })
+  })
+  await page.goto('/?sheet=look&at=12', { waitUntil: 'networkidle' })
+  await page.locator('.look-style', { hasText: 'Clay' }).click()
+  await page.getByRole('button', { name: 'Just this screen' }).click()
+  await expect(page.locator('.try-style')).toHaveCount(0)
+  expect(told, 'the hub is not told').toEqual([])
+  expect(await styleOf(page)).toBe('clay')
+
+  await page.reload({ waitUntil: 'networkidle' })
+  expect(await styleOf(page), 'it stays on this screen').toBe('clay')
+  const lede = page.locator('.page-lede')
+  await expect(lede).toContainText('This screen shows Clay, just here. Every other screen shows Sky')
+  await expect(page.locator('.look-style', { hasText: 'Clay' }).locator('.look-whose')).toHaveText('This screen')
+  await expect(page.locator('.look-style', { hasText: 'Sky' }).locator('.look-whose')).toHaveText('Everyone else')
+
+  await page.locator('.look-style', { hasText: 'Sky' }).click()
+  await expect(page.getByRole('button', { name: 'Just this screen' }), 'the house\'s own style needs no question').toHaveCount(0)
+  await page.getByRole('button', { name: 'Go back' }).click()
+  expect(await styleOf(page)).toBe('clay')
+
+  await page.goto('/?sheet=look&at=12', { waitUntil: 'networkidle' })
+  await page.getByRole('button', { name: 'Show Sky here too' }).click()
+  expect(await styleOf(page)).toBe('sky')
+  await expect(lede).not.toContainText('just here')
+  expect(told).toEqual([])
+})
+
+test('on a phone the question fits on two lines', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/?sheet=look&at=12', { waitUntil: 'networkidle' })
+  await page.locator('.look-style', { hasText: 'Clay' }).click()
+  const bar = page.locator('.try-style')
+  await expect(bar).toContainText('Trying Clay. Keep it for')
+  const fits = await bar.evaluate(el => {
+    const r = el.getBoundingClientRect()
+    return r.left >= 0 && r.right <= innerWidth && [...el.querySelectorAll('button')].every(b => { const t = document.createRange(); t.selectNodeContents(b); return t.getClientRects().length === 1 && b.scrollWidth <= b.clientWidth + 1 })
+  })
+  expect(fits).toBe(true)
 })
 
 /* Ember (design/polish/, Styles with depth): the orange hangs behind the greeting and ends under it, so on a phone the

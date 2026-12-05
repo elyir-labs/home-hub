@@ -10,6 +10,10 @@
  *
  * Sky is the house as it was, with what is on lit up, and is the only style that follows the
  * hour and lets each screen choose light or dark for itself.
+ *
+ * A screen may keep a style of its own (design/polish/, A style for just this screen, AskA, chosen
+ * 5 December 2026). Like light or dark it is kept in this screen's browser and never sent to the hub,
+ * so it changes no other screen, and it stays when the house changes its style.
  */
 
 import { ref } from 'vue'
@@ -50,11 +54,23 @@ export function styleOf(v: unknown): Style {
   return STYLES.find(s => s.id === v) ?? STYLES.find(s => s.id === DEFAULT_STYLE)!
 }
 
-/* What a style asks of the screen it is on, with a preview (?style=, or one being tried) winning
-   over the house's stored answer. A hub that has never stored a style is on Sky. */
-export function styleFrom(look: { style?: string } | null | undefined, preview?: unknown): Style {
+/* What a style asks of the screen it is on: a preview (?style=, or one being tried) first, then this
+   screen's own, then the house's stored answer. A hub that has never stored a style is on Sky. */
+export function styleFrom(look: { style?: string } | null | undefined, preview?: unknown, own?: unknown): Style {
   if (isStyle(preview)) return styleOf(preview)
+  if (isStyle(own)) return styleOf(own)
   return styleOf(look?.style)
+}
+
+const OWN = 'style'
+const readOwn = () => { try { const v = localStorage.getItem(OWN); return isStyle(v) ? v : null } catch { return null } }
+
+/** This screen's own style, or null when it shows the house's. */
+export const own = ref<StyleName | null>(readOwn())
+
+export function keepHere(id: StyleName | null) {
+  own.value = id
+  try { id ? localStorage.setItem(OWN, id) : localStorage.removeItem(OWN) } catch { /* a private window keeps it for the visit */ }
 }
 
 /* Trying a style before keeping it (design/polish/, Trying-Clay): it is shown on this screen for a

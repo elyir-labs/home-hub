@@ -734,6 +734,52 @@
   background: rgb(255 255 255 / 0.1);
   color: inherit;
 }
+.try-style-answers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.try-style-for {
+  color: rgb(154 151 143);
+}
+.try-style-for.wide {
+  margin: 0 6px 0 4px;
+}
+.try-style-for.narrow {
+  display: none;
+}
+/* a phone is too narrow for the question on one line, so it asks on two */
+@media (max-width: 620px) {
+  .try-style.asks {
+    width: calc(100vw - 32px);
+    height: auto;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    row-gap: 12px;
+    padding: 14px 14px 12px 18px;
+    border-radius: 24px;
+  }
+  .try-style.asks .try-style-for.narrow {
+    display: inline;
+    color: inherit;
+  }
+  .try-style.asks .try-style-for.wide {
+    display: none;
+  }
+  .try-style.asks .try-style-answers {
+    flex: 1 0 100%;
+  }
+  .try-style.asks .try-style-answers button {
+    flex: 1 1 0;
+    padding: 0 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .try-style.asks .try-style-answers .try-style-back {
+    flex: none;
+    padding: 0 12px;
+  }
+}
 
 /* ---------------- the Look page's At night row ---------------- */
 .look-night {
@@ -798,8 +844,16 @@
   box-shadow: 0 0 0 1px rgba(var(--lamp-rgb), 0.8);
 }
 .look-style .look-feel-name,
-.look-style .look-hint {
+.look-style .look-hint,
+.look-whose {
   padding: 0 4px;
+}
+/* whose a style is, once this screen has one of its own */
+.look-whose {
+  margin-top: -2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
 }
 .look-style-mini {
   position: relative;

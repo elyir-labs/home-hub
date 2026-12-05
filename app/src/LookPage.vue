@@ -6,11 +6,11 @@
 /*
  * How the house looks: one question, three answers.
  *
- * The house decides, not the screen. Pick one here and every panel in the place
- * changes at once, and a screen plugged in next year is already right — so this
- * saves to the hub rather than to the browser. That is also why there is no
- * "apply to this screen only": two screens in one house disagreeing about what
- * they look like is a bug, not a feature.
+ * The house decides first. Pick one for every screen and every panel in the place
+ * changes at once, and a screen plugged in next year is already right — so that
+ * saves to the hub rather than to the browser. A screen can keep a style of its
+ * own (design/polish/, A style for just this screen, AskA): the question is asked
+ * when a style is kept, and this page then says so first, with the way back.
  *
  * What is NOT a disagreement is a phone laying the same look out as a column
  * while the wall lays it out as a row. That was three of the four questions this
@@ -34,13 +34,14 @@ import { setLook, type Look } from './api'
 import { notify, store } from './store'
 import { LAYOUTS, NAVS, isLayout, isNav } from './layout'
 import { placeOf, TOUCHED_AT } from './look'
-import { STYLES, nightFrom, styleFrom, trying, tryStyle, type Night, type StyleName } from './style'
+import { STYLES, keepHere, nightFrom, own, styleFrom, trying, tryStyle, type Night, type StyleName } from './style'
 import { defaultChoice, pick as pickShade, picked, type ShadeChoice } from './shade'
 import Icon from './Icon.vue'
 import { isScreen } from './screen'
 
 const stored = computed<Partial<Look>>(() => store.ambient.look ?? {})
-const style = computed(() => styleFrom(stored.value))
+const houses = computed(() => styleFrom(stored.value))
+const style = computed(() => styleFrom(stored.value, null, own.value))
 const busy = ref('')
 const more = ref(false)
 
@@ -106,7 +107,8 @@ const AROUND = computed(() => place.value.nav === 'top' ? 'with tabs across the 
 
 <template>
   <div class="page">
-    <p class="page-lede">Everyone sees the style you pick here, on every screen in the house.<template v-if="!style.shade"> With Sky, light or dark is the one thing each screen picks for itself.</template></p>
+    <p class="page-lede" v-if="own">This screen shows <b>{{ style.label }}</b>, just here. Every other screen shows {{ houses.label }}, the house’s style. <button class="linkish" @click="keepHere(null)">Show {{ houses.label }} here too</button></p>
+    <p class="page-lede" v-else>The style you keep shows on every screen in the house, unless you keep it for just this one.<template v-if="!style.shade"> With Sky, light or dark is the one thing each screen picks for itself.</template></p>
 
     <div class="look-styles">
       <button v-for="st in STYLES" :key="st.id" class="look-style" :class="{ on: style.id === st.id }" @click="pickStyle(st.id)">
@@ -116,10 +118,12 @@ const AROUND = computed(() => place.value.nav === 'top' ? 'with tabs across the 
         <span class="look-feel-name">
           {{ st.label }}<span class="look-tick" v-if="style.id === st.id"><Icon name="check" :size="11" /></span>
         </span>
+        <span class="look-whose" v-if="own && st.id === style.id">This screen</span>
+        <span class="look-whose" v-else-if="own && st.id === houses.id">Everyone else</span>
         <span class="look-hint">{{ st.hint }}</span>
       </button>
     </div>
-    <p class="look-place">Tap one to try it on this screen for a minute before you keep it. This screen is laid out as a <b>{{ AUTO_LAYOUT.label.toLowerCase() }}</b>, {{ AROUND }}.</p>
+    <p class="look-place">Tap one to try it here for a minute. When you keep it, you’ll be asked whether it’s for every screen or just this one. This screen is laid out as a <b>{{ AUTO_LAYOUT.label.toLowerCase() }}</b>, {{ AROUND }}.</p>
     <div class="look-night" v-if="style.dims">
       <span class="look-text">
         <span class="look-name">At night</span>
