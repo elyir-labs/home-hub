@@ -64,9 +64,9 @@ function tapCarried() {
   const c = carried.value; if (!c || isDead(c)) return
   perform(c, c.state === 'on' ? 'off' : 'on', undefined, { state: c.state === 'on' ? 'off' : 'on' })
 }
-const next = computed<[string, string]>(() => {
+const next = computed<[string, string] | null>(() => {
   const d = props.device, k = kind.value
-  if (door.value) { const n = nextFor(d); return [n.action, n.state] }
+  if (door.value) { const n = nextFor(d); return n ? [n.action, n.state] : null }
   if (k === 'cover') return d.state === 'open' ? ['close', 'closed'] : ['open', 'open']
   if (k === 'lock') return d.state === 'locked' ? ['unlock', 'unlocked'] : ['lock', 'locked']
   return d.state === 'on' ? ['off', 'off'] : ['on', 'on']
@@ -78,7 +78,8 @@ const seen = computed(() => watched(props.device))   // a door the house can see
 const arming = computed(() => !!armed.value || door.value && !seen.value && moving(props.device))   // a door on its way wears the same edge: the next tap stops it
 function tap() {
   if (passive.value || dead.value) return
-  if (seen.value) { store.opened = props.device; return }
+  /* a door the house can see and not move, or not move the way it is, opens its pane: never a tap that does nothing */
+  if (seen.value || !next.value) { store.opened = props.device; return }
   const [action, state] = next.value
   armedTap(door.value ? 'garage' : kind.value, action, () => perform(props.device, action, undefined, { state }))
 }

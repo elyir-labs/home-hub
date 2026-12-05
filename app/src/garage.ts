@@ -37,15 +37,54 @@ export const WATCHED = {
   find: 'Light on its box',
   findWhy: 'So it can be found in the dark',
 }
+/* A DOOR THAT CAN'T DO WHAT WAS ASKED SAYS SO WHERE YOU REACH FOR IT (design/garage-door-says/, A,
+   2 December 2026). Three cases, each from what a board of ours says beside the door's state:
+     stopped   stopped part way by the house; it can only go the other way next, so that is all it offers
+     lost      found part way, stopped by its own remote; the house won't guess which way it goes
+     no beam   a door without safety sensors, or not yet seen to turn back; it opens and never closes from here
+   Never a button that cannot work: where the button was, what to use instead. A door from anybody
+   else's driver says none of this and is as it was. */
+export const SAYS = {
+  stopped: 'Stopped part way',
+  lost: 'Part way open',
+  useRemote: 'Use its remote',
+  lostUse: 'Use its remote, or the button by the door',
+  lostThen: 'Once it is fully open or shut, the house takes it from there.',
+  lostWhy: "It was stopped with its own remote or wall button, so the house can't tell which way it will go next and won't move it.",
+  upOnly: 'From here it can only go back up.',
+  downOnly: 'From here it can only go back down.',
+  noClose: 'Closes from its own remote or button',
+  noCloseWhy: "This door has no safety sensors across its opening, so the house won't close it with nobody there to watch.",
+}
+const word = (d: Device) => typeof d.attrs.door === 'string' ? String(d.attrs.door) : null
+export const partWay = (d: Device) => isGarage(d) && (word(d) === 'stopped' || word(d) === 'lost')
+export const lost = (d: Device) => isGarage(d) && word(d) === 'lost'
+/** Whether the house may close it: not a door it only watches, and not one of ours that says it may not. */
+export const closes = (d: Device) => isGarage(d) && !watched(d) && d.attrs.beam !== false
+
 /** Whether its box has a light the house can switch (design/garage-board-light/): only a board that says so. */
 export const hasFind = (d: Device) => isGarage(d) && typeof d.attrs.find === 'boolean'
 
 export type Next = { action: 'open' | 'close' | 'stop'; state: string; word: string }
 
-/** What the one button does now, and the state the panel shows until the house answers. */
-export function nextFor(d: Device): Next {
+const OPEN: Next = { action: 'open', state: 'opening', word: 'Open' }
+const CLOSE: Next = { action: 'close', state: 'closing', word: 'Close' }
+
+/** What the one button does now, and the state the panel shows until the house answers. Null when the
+    house can do nothing with it from here: then there is no button, only what to use instead. */
+export function nextFor(d: Device): Next | null {
   if (moving(d)) return { action: 'stop', state: 'open', word: 'Stop' }
-  return d.state === 'closed' ? { action: 'open', state: 'opening', word: 'Open' } : { action: 'close', state: 'closing', word: 'Close' }
+  if (lost(d)) return null
+  if (word(d) === 'stopped') return d.attrs.next === 'open' ? OPEN : d.attrs.next === 'close' && closes(d) ? CLOSE : null
+  if (d.state === 'closed') return OPEN
+  return closes(d) ? CLOSE : null
+}
+
+/** What stands in the button's place when there is no button, as a line and the reason under it. */
+export function insteadOf(d: Device): { use: string; why: string } | null {
+  if (nextFor(d) || watched(d)) return null
+  if (lost(d)) return { use: SAYS.lostUse, why: SAYS.lostThen }
+  return { use: SAYS.noClose, why: SAYS.noCloseWhy }
 }
 
 /** How long, in the fewest words: "25 min", "2 hr", "3 days". Nothing under a minute. */
@@ -68,6 +107,8 @@ export function tileWords(d: Device, now = Date.now()): string {
   if (d.state === 'closing') return 'Closing · Tap to stop'
   if (d.state === 'closed') return 'Closed'
   const long = howLong(d.since, now)
+  if (lost(d)) return `${SAYS.lost} · ${SAYS.useRemote}`
+  if (word(d) === 'stopped') return long ? `${SAYS.stopped} · ${long}` : SAYS.stopped
   return long ? `Open · ${long}` : 'Open'
 }
 
@@ -76,11 +117,13 @@ export function raised(d: Device): number {
   const p = d.attrs.current_position
   if (p != null) return Math.max(0, Math.min(1, Number(p) / 100))
   if (notKnown(d)) return 0
+  if (partWay(d)) return 0.5
   return d.state === 'closed' ? 0 : moving(d) ? 0.45 : 1
 }
 
 /** The doors in a room that Close every door would close: answering, and neither shut nor already closing. */
-export const openDoors = (room: Room) => room.devices.filter(d => isGarage(d) && !watched(d) && !isDead(d) && d.state !== 'closed' && d.state !== 'closing')
+export const openDoors = (room: Room) => room.devices.filter(d => isGarage(d) && !isDead(d) && d.state !== 'closed' && d.state !== 'closing'
+  && closes(d) && !lost(d) && !(word(d) === 'stopped' && d.attrs.next !== 'close'))
 
 const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six']
 /** The room's line, only when there is more than one to close: one open door is its own tile's job. */

@@ -18,7 +18,7 @@ import { computed, ref, watch } from 'vue'
 import type { Device } from '../api'
 import { isDead, notify, perform } from '../store'
 import { setFind } from '../api'
-import { hasFind, nextFor, notKnown, raised, watched, WATCHED } from '../garage'
+import { hasFind, insteadOf, nextFor, notKnown, raised, watched, WATCHED } from '../garage'
 import { useArm } from '../twice'
 import DeviceArt from '../DeviceArt.vue'
 
@@ -26,6 +26,7 @@ const props = defineProps<{ device: Device }>()
 const dead = computed(() => isDead(props.device))
 const next = computed(() => nextFor(props.device))
 const seen = computed(() => watched(props.device))
+const instead = computed(() => insteadOf(props.device))
 /* The light its box is found by in the dark. The switch shows what was asked until the box says it back. */
 const find = ref(props.device.attrs.find === true), finding = ref(false)
 watch(() => props.device.attrs.find, v => { if (!finding.value) find.value = v === true })
@@ -40,6 +41,7 @@ async function flipFind() {
 const { armed, tap: armedTap } = useArm()
 function tap() {
   const n = next.value
+  if (!n) return
   armedTap('garage', n.action, () => perform(props.device, n.action, undefined, { state: n.state }))
 }
 </script>
@@ -51,11 +53,16 @@ function tap() {
       <b><span class="garage-say-wide">{{ WATCHED.use }}</span><span class="garage-say-narrow">{{ WATCHED.useShort }}</span></b>
       <span>{{ WATCHED.why }}</span>
     </div>
+    <!-- where the button was, what to use instead (design/garage-door-says/, A): never a button that cannot work -->
+    <div class="garage-say" v-if="instead">
+      <b>{{ instead.use }}</b>
+      <span>{{ instead.why }}</span>
+    </div>
     <button class="garage-find" v-if="hasFind(device)" role="switch" :aria-checked="find" :disabled="dead" @click="flipFind">
       <span><b>{{ WATCHED.find }}</b><small>{{ WATCHED.findWhy }}</small></span>
       <span class="toggle" :class="{ on: find, busy: finding }"><span class="knob"></span></span>
     </button>
-    <button class="rig-big" v-else-if="!seen" :class="{ go: next.action === 'close', arming: !!armed }" :disabled="dead" @click="tap">{{ armed ?? next.word }}</button>
+    <button class="rig-big" v-else-if="!seen && next" :class="{ go: next.action === 'close', arming: !!armed }" :disabled="dead" @click="tap">{{ armed ?? next.word }}</button>
   </div>
 </template>
 

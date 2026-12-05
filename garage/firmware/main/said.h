@@ -130,15 +130,23 @@ static inline int watching(char *out, size_t n, contact::State door, const char 
 }
 
 // `answer` is the last ask's, or null before there has been one. `beam` is whether the door may be
-// closed from the house; `seen` is what setting it up is waiting for.
+// closed from the house; `seen` is what setting it up is waiting for. `next` is which way a door the
+// board stopped goes on the next press, the other way from the way it was going: the panel offers
+// that and nothing else (design/garage-door-says/, A). Null for any door that is not stopped.
+static inline const char *next_way(const contact::Door &door) {
+    if (door.state != contact::STOPPED) return nullptr;
+    return door.after == contact::CLOSING ? "open" : door.after == contact::OPENING ? "close" : nullptr;
+}
+
 static inline int detail(char *out, size_t n, const contact::Door &door, const proof::Seen &seen, const char *answer) {
     auto yes = [](bool b) { return b ? "true" : "false"; };
+    const char *next = next_way(door);
     return snprintf(out, n,
                     "{\"door\":\"%s\",\"warning\":%s,\"stuck\":%s,\"beam\":%s,"
-                    "\"seen\":{\"shut\":%s,\"open\":%s,\"again\":%s,\"stopped\":%s},\"answer\":%s%s%s}",
+                    "\"seen\":{\"shut\":%s,\"open\":%s,\"again\":%s,\"stopped\":%s},\"answer\":%s%s%s,\"next\":%s%s%s}",
                     contact::word(door.state), yes(door.warn), yes(door.stuck), yes(door.cfg.beam), yes(seen.shut),
                     yes(seen.open), yes(seen.again), yes(seen.stopped), answer ? "\"" : "", answer ? answer : "null",
-                    answer ? "\"" : "");
+                    answer ? "\"" : "", next ? "\"" : "", next ? next : "null", next ? "\"" : "");
 }
 
 }  // namespace said

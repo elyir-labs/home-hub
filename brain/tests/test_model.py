@@ -238,9 +238,11 @@ class OurGarageDoorBoardIsAGarageDoor(unittest.TestCase):
         for word in ("closed", "opening", "open", "closing"):
             self.assertEqual(self.house(word).devices["cover.garage_door"].state, word)
 
-    def test_what_the_board_says_beside_its_state_is_not_shown_yet(self):
+    def test_only_what_the_panel_says_is_passed_on(self):
+        """design/garage-door-says/, A: the board's own word, whether it may close, the next way and a press
+        that moved nothing are shown; the warning and the last answer are the board's business."""
         d = self.house("open", door="lost", warning=False, stuck=False, beam=True, answer="cannot tell").devices["cover.garage_door"]
-        self.assertEqual(sorted(k for k, v in d.attrs.items() if v is not None), ["device_class"])
+        self.assertEqual(sorted(k for k, v in d.attrs.items() if v is not None), ["beam", "device_class", "door", "stuck"])
 
 
 class AGarageDoorTheHouseCanOnlyWatch(unittest.TestCase):
@@ -270,6 +272,11 @@ class AGarageDoorTheHouseCanOnlyWatch(unittest.TestCase):
         states = [{"entity_id": "cover.blind", "state": "open", "attributes": {"friendly_name": "Blind", "device_class": "blind", "supported_features": 0}}]
         home = Home().build(areas, devices, [{"entity_id": "cover.blind", "device_id": "d"}], states)
         self.assertNotIn("watches", home.devices["cover.blind"].attrs)
+
+    def test_a_door_part_way_and_whether_it_closes_reach_the_panel(self):
+        d = self.door(state="open", door="stopped", beam=False, next="open", stuck=False, warning=False)
+        self.assertEqual({k: d.attrs.get(k) for k in ("door", "beam", "next", "stuck")}, {"door": "stopped", "beam": False, "next": "open", "stuck": False})
+        self.assertNotIn("warning", d.attrs)
 
     def test_not_known_reaches_the_panel_as_it_is(self):
         d = self.door(state="unknown", watches=True)
