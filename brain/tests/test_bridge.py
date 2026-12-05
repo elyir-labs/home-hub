@@ -1565,10 +1565,10 @@ class AStripTakesItsFixesTheSameWay(unittest.TestCase):
         self.hub.strip.strips[id_] = {"online": online, **({"board": board} if board else {})}
         self.fw.heard_fw(id_, fw, kind="strip")
 
-    def release(self, board, fw):
+    def release(self, board, fw, chip="esp32s3"):
         d = bridge_mod.RELEASES / "strip"
-        (d / f"esp32s3-{board}-ship.bin").write_bytes(merged_image(b"\xe9" + board.encode() * 40))
-        (d / f"esp32s3-{board}-ship.json").write_text(json.dumps({"fw": fw, "board": board}))
+        (d / f"{chip}-{board}-ship.bin").write_bytes(merged_image(b"\xe9" + board.encode() * 40))
+        (d / f"{chip}-{board}-ship.json").write_text(json.dumps({"fw": fw, "board": board, "chip": chip}))
 
     def offers(self):
         return [(t, p) for t, p in self.hub.ha.published if t and t.endswith("/offer")]
@@ -1632,6 +1632,34 @@ class AStripTakesItsFixesTheSameWay(unittest.TestCase):
         self.strip(fw="0.4.1", board="roofbox")
         run(self.fw.tick(now=1000))
         self.assertEqual(self.offers(), [])
+
+    def test_an_sp803e_is_offered_its_own_original_esp32_release(self):
+        """The SP803E is an original ESP32, so its release is named for that chip, not the S3."""
+        self.release("roofbox", "0.4.1")
+        self.release("sp803e", "0.4.1", chip="esp32")
+        self.strip(fw="0.4.0", board="sp803e")
+        self.assertEqual(self.fw.kinds["strip"].variants(), ["devkit", "roofbox", "sp803e"])
+        run(self.fw.tick(now=1000))
+        img = self.fw.image("strip", "sp803e")
+        self.assertEqual(self.offers(), [("strip/2e4258/offer",
+                                          f"0.4.1 {img['size']} {img['sha256']} 8300 /bridge/firmware/{img['sha256']}.bin")])
+        self.assertNotIn(img["sha256"], {self.fw.image("strip")["sha256"], self.fw.image("strip", "roofbox")["sha256"]})
+        self.assertEqual(self.fw.served(f"{img['sha256']}.bin"), img["body"])
+
+    def test_a_roof_box_never_gets_the_sp803es_release(self):
+        self.release("sp803e", "0.4.1", chip="esp32")
+        self.strip(fw="0.4.0", board="roofbox")
+        run(self.fw.tick(now=1000))
+        self.assertEqual(self.offers(), [])
+
+    def test_a_board_released_for_two_chips_is_offered_neither(self):
+        """Which one the strip is cannot be told from here, and a wrong guess is only refused."""
+        self.release("sp803e", "0.4.1", chip="esp32")
+        self.release("sp803e", "0.4.1", chip="esp32s3")
+        self.strip(fw="0.4.0", board="sp803e")
+        run(self.fw.tick(now=1000))
+        self.assertEqual(self.offers(), [])
+        self.assertNotIn("sp803e", self.fw.kinds["strip"].variants())
 
     def test_the_tool_lists_strips_too(self):
         push = Path(self.tmp.name) / "bridge-push"

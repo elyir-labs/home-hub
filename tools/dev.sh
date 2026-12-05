@@ -489,6 +489,7 @@ sys.exit(0 if "+mesh" in v or (m and tuple(map(int, m.groups())) < (0, 7, 0)) el
            board=${board:-devkit}
            if [ "$board" = devkit ]; then bdir=build; idf=(idf.py); img=strip/firmware/build/strip.bin
            else bdir=build-$board; idf=(idf.py -B "$bdir" -DSTRIP_BOARD="$board"); img=strip/firmware/$bdir/strip-$board.bin; fi
+           target=esp32s3; [ "$board" = sp803e ] && target=esp32     # the SP803E is an original ESP32
            row "strip" "$chip ${D}via $house, a $board${R}"
            row "build" "$fw ${D}— strip/firmware for the $board, from this tree as it is${R}"
            # The environment strip/firmware/README.md sets up, in a subshell so it does not leak. The
@@ -497,7 +498,7 @@ sys.exit(0 if "+mesh" in v or (m and tuple(map(int, m.groups())) < (0, 7, 0)) el
            ( export IDF_PYTHON_ENV_PATH="${IDF_PYTHON_ENV_PATH:-$HOME/.espressif/python_env/idf6.0_py3.10_env}"
              set +u                          # esp-matter's export.sh reads ESP_MATTER_PATH before setting it
              . "${IDF_PATH:-$HOME/esp/esp-idf-v6.0.2}/export.sh" >/dev/null 2>&1 && . "$HOME/esp/esp-matter/export.sh" >/dev/null 2>&1 \
-             && cd strip/firmware && { [ "$board" = devkit ] || [ -f "$bdir/sdkconfig" ] || "${idf[@]}" set-target esp32s3 >/dev/null 2>&1; } \
+             && cd strip/firmware && { [ "$board" = devkit ] || [ -f "$bdir/sdkconfig" ] || "${idf[@]}" set-target "$target" >/dev/null 2>&1; } \
              && "${idf[@]}" -DSTRIP_FW="$fw" build >/dev/null 2>&1; rc=$?
              "${idf[@]}" -DSTRIP_FW= reconfigure >/dev/null 2>&1; exit $rc ) \
              || { echo "${Y}the build failed${R} ${D}— cd strip/firmware && ${idf[*]} build${R}" >&2; exit 1; }
