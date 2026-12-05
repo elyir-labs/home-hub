@@ -44,6 +44,10 @@
         "chose": "MoreC",
         "board": "Cut-MoreC.dc.html"
       }
+    },
+    {
+      "id": "own",
+      "name": "A style for just this screen"
     }
   ],
   "reading": [
@@ -598,6 +602,78 @@
       "h": 900,
       "title": "MoreC: what fits, then one card that lists the rest",
       "page": "cut"
+    },
+    {
+      "file": "Own-Today.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: the Look page says the style is for every screen, and there is no other answer",
+      "page": "own"
+    },
+    {
+      "file": "Own-Today-Try.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: trying Clay, and Keep it keeps it for the whole house",
+      "page": "own"
+    },
+    {
+      "file": "Own-AskA.dc.html",
+      "x": 0,
+      "y": 1080,
+      "w": 1440,
+      "h": 900,
+      "title": "AskA: keeping a style asks who it is for, Every screen or Just this screen",
+      "page": "own"
+    },
+    {
+      "file": "Own-AskA-Phone.dc.html",
+      "x": 1520,
+      "y": 1080,
+      "w": 390,
+      "h": 844,
+      "title": "AskA on a phone: the same question on two lines",
+      "page": "own"
+    },
+    {
+      "file": "Own-AskA-Look.dc.html",
+      "x": 1990,
+      "y": 1080,
+      "w": 1440,
+      "h": 900,
+      "title": "AskA, afterwards: the Look page says this screen has its own, and the way back",
+      "page": "own"
+    },
+    {
+      "file": "Own-SwitchB.dc.html",
+      "x": 0,
+      "y": 2160,
+      "w": 1440,
+      "h": 900,
+      "title": "SwitchB: Show it on, Every screen or Just this screen, above the styles",
+      "page": "own"
+    },
+    {
+      "file": "Own-SwitchB-Own.dc.html",
+      "x": 1520,
+      "y": 2160,
+      "w": 1440,
+      "h": 900,
+      "title": "SwitchB, set to Just this screen",
+      "page": "own"
+    },
+    {
+      "file": "Own-ScreenC.dc.html",
+      "x": 0,
+      "y": 3240,
+      "w": 1440,
+      "h": 900,
+      "title": "ScreenC: a Style row on This screen, Same as the house or Its own",
+      "page": "own"
     }
   ],
   "annotations": [
@@ -920,6 +996,54 @@
       "y": -760,
       "w": 500,
       "text": "DECIDED 4 DECEMBER 2026\n\nTemi chose More C. On a wall, Home shows as many cards as fit whole and ends on one card that lists the rest (\"And 9 more on\", four by name and room, then how many more) and opens Rooms. The scenes are two buttons in the band, beside the reminder. A room narrows its columns until it fits. On a phone the cameras and a room's scenes wrap. No text ends in \"...\".\n\nWhat building it added to the board:\n- When the room left before the edge is wide enough (230px or more, as at 1280x800), the rest card takes that room as a column of its own and lists the same four, rather than taking half of the last card.\n- On a wall, a band line's sentence sits beside its title and wraps to two lines there, so the band keeps one chip's height and the passcode sentence (design/words-band) is shown whole.\n- Clay's thick level bar sat on a light's \"On, 35%\". Its words stand higher now.\n- The thermostat's sentence can't fit one line on Home's card, and two lines cost the dial its size. On Home it says \"Cooling, 74°F now\"; the humidity stays in its pane and its room.\n- The glass player's episode line is a little smaller, so it stays one line at 1280 and the glass stays at the cover's foot.\n- A screen using the Rail (a 7-inch hung wide, a tablet) keeps its own row and scenes card for now: with the scenes beside the reminder, its band ran to two lines and pushed the row past the dock. Its band does take the wall's one-line layout.\n\nNot built: the Rail's row still sweeps sideways. A room too big to fit even at 200px columns (about 13 things) still runs past the edge. The board's answer for it, a last place saying how many more, needs a list of the room to open, and there isn't one yet.\n\nPinned by app/e2e/cut.spec.ts, in all six styles."
+    },
+    {
+      "id": "o-why",
+      "page": "own",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS PAGE EXISTS\n\n5 December 2026. Temi asked to build \"just this screen\": a style one screen keeps for itself while the rest of the house shows the house's. The Styles page (decided 3 December) already promised it in its note on choosing: \"by default a style is the household's, and phones and other wall screens follow it. A screen can pick its own.\" It was never drawn.\n\nWhat it reverses: the Look page's own comment says there is no \"apply to this screen only\", because two screens disagreeing about how they look is a bug. The styles changed that. A style is now a matter of taste and of the room (a bright Glass kitchen, a dark Ember bedroom TV, a phone that likes Clay), the way light or dark already was.\n\nTHE SAME ON EVERY BOARD\n- The house's style stays the default, and a new screen shows it.\n- A screen's own style is kept on the screen itself (like light or dark), never sent to the hub, so it never changes another screen.\n- When the house changes its style, a screen with its own keeps its own.\n- At night (Dim or Stay as is) stays the house's answer and applies to whichever style a screen shows.\n- The way back is always one tap: show the house's style here too."
+    },
+    {
+      "id": "o-today",
+      "page": "own",
+      "x": -620,
+      "y": 760,
+      "w": 500,
+      "text": "TODAY\n\nThe Look page says \"Everyone sees the style you pick here, on every screen in the house.\" Tapping a style tries it here for a minute; Keep it writes it to the hub, and every screen changes."
+    },
+    {
+      "id": "o-a",
+      "page": "own",
+      "x": -620,
+      "y": 1080,
+      "w": 500,
+      "text": "ASKA: ASK WHEN IT IS KEPT\n\nNothing on the Look page changes until the moment it matters. Trying a style is the same; the bar's Keep it becomes the question: Keep it for Every screen, or Just this screen (and Go back). On a phone the bar takes two lines.\n\nAfterwards the Look page says so in its first line: \"This screen shows Clay, just here. Every other screen shows Sky, the house's style,\" with Show Sky here too. The two cards are labeled This screen and Everyone else.\n\nFOR: no new setting to understand before you need it. The question comes up only when somebody has just picked a look they like, which is exactly when they know the answer. One way in, the Look page, for walls and phones alike.\nAGAINST: the bar gets wide (on a 1280 wall it covers the corner's names while it is up) and needs two lines on a phone. Somebody who wants only a different style here has to read one more question."
+    },
+    {
+      "id": "o-b",
+      "page": "own",
+      "x": -620,
+      "y": 2160,
+      "w": 500,
+      "text": "SWITCHB: SAY WHO FIRST\n\nA row at the top of the Look page: Show it on, Every screen or Just this screen. Every tap below then tries and keeps for whichever is set. The try bar stays as it is.\n\nFOR: the bar stays small, and the page states plainly what a pick will do before anybody taps.\nAGAINST: a mode. Somebody who left it on Just this screen last month and now wants the whole house changed taps Clay, keeps it, and only this screen changes. It is also a question everybody reads every time, though almost nobody needs it."
+    },
+    {
+      "id": "o-c",
+      "page": "own",
+      "x": -620,
+      "y": 3240,
+      "w": 500,
+      "text": "SCREENC: ON THIS SCREEN\n\nThe Look page stays the house's. This screen (which already holds a screen's room, what it is and light or dark) gets a Style row: Same as the house, or Its own with the six styles under it.\n\nFOR: it is where everything that is \"just this screen\" already lives, and the Look page's promise (everyone sees this) stays true.\nAGAINST: This screen is only on wall screens and TVs (?screen=1); a phone has no such page, so a phone would need the row somewhere else (under This phone on the Look page). And the picker here has no try-for-a-minute, or needs a second one. Two places to pick a style."
+    },
+    {
+      "id": "o-rec",
+      "page": "own",
+      "x": 1520,
+      "y": 3240,
+      "w": 500,
+      "text": "RECOMMENDED: AskA, ask when it is kept.\n\nIt adds no setting and no mode: the question is asked once, at the moment somebody has just chosen a look and knows who it is for. The Look page then says in its first line that this screen differs, with the way back beside it, so a screen with its own style is never a mystery to the next person who opens it.\n\nIf the wide bar is a problem on the smaller wall, its words can shorten (Everyone / Just here) rather than moving the question elsewhere."
     }
   ]
 }
