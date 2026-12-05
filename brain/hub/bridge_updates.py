@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""A fix that reaches a bridge -- or a light strip -- where it is, rather than where the cable is.
+"""A fix that reaches a bridge -- or a light strip, or a garage door board -- where it is, rather than where the cable is.
 
 A bridge is on a charger behind a sofa, and the only way it used to get new software was somebody
 carrying it to the hub. docs/puck-updates.md is the design; this is the hub's half of it. The puck's
@@ -32,8 +32,13 @@ A STRIP IS GIVEN ITS OWN BOARD'S IMAGE. The same firmware is built for more than
 devkit, the roofline's devkit box, rev A), each under its own name, and a strip refuses an image built
 for another (strip/firmware/main/fwupdate.cpp). So a kind may have variants: a strip's is the board it
 says it is, and it is offered only the image released for that board, esp32s3-<board>-ship.bin beside
-the devkit's esp32s3-ship.bin. A board with no release is offered nothing, rather than an image it
-would refuse.
+the devkit's esp32s3-ship.bin -- or esp32-<board>-ship.bin for a board on an original ESP32, such as
+the SP803E. A board with no release is offered nothing, rather than an image it would refuse.
+
+A GARAGE DOOR BOARD IS THE THIRD KIND (hub/garage.py), and its variant is the program it runs: one
+that watches a door and one that moves a door are different images, a board says which it is, and it
+is offered only that one (releases/garage/esp32s3-<program>-ship.bin). A board that has not said is
+offered nothing from a release, and refuses the wrong one itself in any case.
 
 A BUILD FROM A WORKING TREE, NOW. On a hub that follows a branch -- a hub being worked on -- a
 developer can hand one puck a build straight from their checkout (tools/dev.sh puck) and have it
@@ -53,11 +58,12 @@ PATH = "/bridge/firmware/"
 OFFER_FOR = 15 * 60          # fetch, write, restart and prove itself take about four minutes
 TRIES = 2                    # the puck's GIVE_UP_AFTER, the same number
 RETRY = 12 * 3600            # a try a night, as the hub gives itself
-PUSH = DATA / "bridge-push"   # request.json + image.bin from tools/dev.sh puck|strip; state.json back
+PUSH = DATA / "bridge-push"   # request.json + image.bin from tools/dev.sh puck|strip|garage; state.json back
 PUSH_EVERY = 2
 DEV_VERSION = re.compile(r"^\d+\.\d+\.\d+(-d\d+)?(\+[a-z]+)?$")   # a kind after the +, as the puck names itself
 PART_TABLE, PART_MAGIC = 0x8000, b"\xaa\x50"
 IMAGE_MAGIC = 0xE9
+RELEASE_NAME = re.compile(r"^(esp32[a-z0-9]*)-([a-z0-9]+)-ship\.bin$")   # a strip board's release: <chip>-<board>
 
 
 def app_image(merged: bytes) -> bytes | None:
@@ -134,13 +140,23 @@ class StripKind(Kind):
         # Always the image's own: HUB_PUCK_FIRMWARE moves the bridge's firmware, never the strip's.
         from .bridge import RELEASES
         board = variant or StripKind.DEVKIT
-        return RELEASES / "strip" / ("esp32s3-ship.bin" if board == StripKind.DEVKIT else f"esp32s3-{board}-ship.bin")
+        if board == StripKind.DEVKIT: return RELEASES / "strip" / "esp32s3-ship.bin"
+        return self._releases().get(board) or RELEASES / "strip" / f"esp32s3-{board}-ship.bin"
+
+    def _releases(self) -> dict:
+        """Board -> its release, named <chip>-<board>-ship.bin: not every board is an S3 (the SP803E is
+        an original ESP32), so the chip is read from the name rather than assumed. A board released for
+        two chips at once is a mistake in releases/, and neither is offered."""
+        from .bridge import RELEASES
+        found: dict = {}
+        for p in sorted((RELEASES / "strip").glob("esp32*-*-ship.bin")):
+            m = RELEASE_NAME.match(p.name)
+            if m: found.setdefault(m.group(2), []).append(p)
+        return {board: ps[0] for board, ps in found.items() if len(ps) == 1 and board != StripKind.DEVKIT}
 
     def variants(self):
         """The devkit, and every other board with a release beside it."""
-        from .bridge import RELEASES
-        others = sorted(p.name[len("esp32s3-"):-len("-ship.bin")] for p in (RELEASES / "strip").glob("esp32s3-*-ship.bin"))
-        return [StripKind.DEVKIT, *others]
+        return [StripKind.DEVKIT, *sorted(self._releases())]
 
     def variant(self, id_):
         """The board a strip says it is; one that has never said is a devkit, as every strip from
@@ -186,10 +202,50 @@ class StripKind(Kind):
                  "online": self.online(i), "board": self.variant(i)} for i in sorted(self._strips())]
 
 
+class GarageKind(Kind):
+    """Garage door boards. Known from the broker, as a strip is, with the updater's own record per
+    board begun the first time one says what it runs."""
+    key, noun, tool_list = "garage", "garage door board", "garages.json"
+
+    def image_path(self, variant=None):
+        from .bridge import RELEASES
+        return RELEASES / "garage" / f"esp32s3-{variant or 'none'}-ship.bin"
+
+    def variants(self):
+        from .bridge import RELEASES
+        return sorted(p.name[len("esp32s3-"):-len("-ship.bin")] for p in (RELEASES / "garage").glob("esp32s3-*-ship.bin"))
+
+    def variant(self, id_): return (self._boards().get(id_) or {}).get("board")
+
+    def topic(self, id_):
+        from .garage import BASE
+        return f"{BASE}/{id_}/offer"
+
+    def records(self): return self.hub.settings.get("garage_fw") or {}
+
+    def save(self, id_, rec):
+        self.hub.settings.set(garage_fw={**self.records(), id_: rec})
+
+    def _boards(self) -> dict:
+        return getattr(getattr(self.hub, "garage", None), "boards", None) or {}
+
+    def known(self, id_): return id_ in self._boards()
+    def online(self, id_): return bool((self._boards().get(id_) or {}).get("online"))
+
+    def behind(self, img, variant=None):
+        from .bridge import Bridges
+        return sorted(i for i, r in self.records().items()
+                      if variant and self.online(i) and self.variant(i) == variant and Bridges._older(str(r.get("fw") or ""), img["fw"]))
+
+    def listing(self):
+        return [{"chip": i, "room": None, "fw": (self.records().get(i) or {}).get("fw"),
+                 "online": self.online(i), "board": self.variant(i)} for i in sorted(self._boards())]
+
+
 class Firmware:
     def __init__(self, bridges):
         self.b = bridges
-        self.kinds = {k.key: k for k in (BridgeKind(self), StripKind(self))}
+        self.kinds = {k.key: k for k in (BridgeKind(self), StripKind(self), GarageKind(self))}
         self._cache: dict[tuple, tuple] = {}    # (kind, variant) -> (stamp, image): a MB file is not re-read every tick
         self.dev: dict | None = None            # a working-tree build being offered to one device
 

@@ -120,11 +120,8 @@ def _hostname() -> str:
 
     Read rather than assumed: install.sh sets `hub`, but a second hub on the same LAN becomes
     `hub-2`, and a puck told the wrong name eventually resolves somebody else's machine."""
-    try:
-        n = socket.gethostname().split(".")[0].strip()
-        return n or "hub"
-    except Exception:
-        return "hub"
+    from .network import hostname      # the host's name service says which; the machine's own name is hub on both
+    return hostname()
 
 
 def lan_ip() -> str:
@@ -956,7 +953,7 @@ class Bridges:
                       ("binary_sensor", "_motion"), ("sensor", "_motion_level"))
     SWITCH_LEAVES = ("state", "brightness", "occupancy", "load", "motion", "motion_level")
 
-    async def forget_switch(self, net: str, addr: str) -> dict:
+    async def forget_switch(self, net: str, addr: str, source: str = "user") -> dict:
         """Take one wall switch off the house, and make it stay off.
 
         A PUCK IS NOT ASKED WHICH SWITCHES IT HAS. It says so, unprompted, every MQTT session, by
@@ -996,7 +993,7 @@ class Bridges:
         await self.hub.ha.call("mqtt", "publish", None,
                                topic=f"{BASE}/{net}/{addr}/forget", payload="1", retain=True)
         self.switches.pop((net, addr), None)
-        self.hub.log.add("bridge", f"{net}/{addr}", None, "switch forgotten", source="user")
+        self.hub.log.add("bridge", f"{net}/{addr}", None, "switch forgotten", source=source)
         return {"forgotten": addr}
 
     def where(self, chip: str) -> str:
@@ -1296,6 +1293,7 @@ class Bridges:
                 self._saw(chip, p["online"], was)
             elif leaf == "net": p["net"] = payload
             elif leaf == "caps": p["caps"] = payload
+            if leaf in ("status", "net") and (ws := getattr(self.hub, "wallswitch", None)): ws.tidy_soon()
             elif leaf == "fw": self.firmware.heard_fw(chip, payload)
             elif leaf == "update":
                 with contextlib.suppress(RuntimeError): asyncio.get_running_loop().create_task(self.firmware.heard(chip, payload))

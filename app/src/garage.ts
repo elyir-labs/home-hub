@@ -12,12 +12,33 @@
  * What a door is drawn from is only what the brain already sends: its state, and when it entered
  * it. The countdown before a close, "something is in the way", the opener's light and locking out
  * the remotes are on the board and not here, because nothing reports them yet.
+ *
+ * A DOOR THE HOUSE CAN SEE AND CAN'T MOVE (design/garage-door-watched/, A, 2 December 2026) is the
+ * same door without the button. Its tile never promises that a tap moves it, a tap opens its pane,
+ * and the pane says what to use instead. It still counts as open wherever open doors are counted,
+ * and never among the doors Close every door would close. Such a door is only heard from when it
+ * moves, so one nobody has used since the house last started is not known: said so, never drawn
+ * open, and not treated as a thing that has stopped answering (store.ts, isDead).
  */
 import type { Device, Room } from './api'
 import { cap, isDead } from './store'
 
 export const isGarage = (d: Device) => cap(d) === 'cover' && d.attrs.device_class === 'garage'
 export const moving = (d: Device) => d.state === 'opening' || d.state === 'closing'
+export const watched = (d: Device) => isGarage(d) && d.attrs.watches === true
+export const notKnown = (d: Device) => watched(d) && d.state === 'unknown'
+
+/** What stands where the button would, on a door the house only watches. */
+export const WATCHED = {
+  use: 'Opens and closes from its remote, or the button by the door',
+  useShort: 'Use its remote or wall button',
+  why: "The house can see this door and can't move it.",
+  notKnown: "The house finds out where this door is each time it moves, and it hasn't moved since the house last started.",
+  find: 'Light on its box',
+  findWhy: 'So it can be found in the dark',
+}
+/** Whether its box has a light the house can switch (design/garage-board-light/): only a board that says so. */
+export const hasFind = (d: Device) => isGarage(d) && typeof d.attrs.find === 'boolean'
 
 export type Next = { action: 'open' | 'close' | 'stop'; state: string; word: string }
 
@@ -41,6 +62,8 @@ export function howLong(since: number | null | undefined, now = Date.now()): str
 
 /** The tile's one line. */
 export function tileWords(d: Device, now = Date.now()): string {
+  if (notKnown(d)) return 'Not known yet'
+  if (watched(d) && moving(d)) return d.state === 'opening' ? 'Opening' : 'Closing'
   if (d.state === 'opening') return 'Opening · Tap to stop'
   if (d.state === 'closing') return 'Closing · Tap to stop'
   if (d.state === 'closed') return 'Closed'
@@ -52,11 +75,12 @@ export function tileWords(d: Device, now = Date.now()): string {
 export function raised(d: Device): number {
   const p = d.attrs.current_position
   if (p != null) return Math.max(0, Math.min(1, Number(p) / 100))
+  if (notKnown(d)) return 0
   return d.state === 'closed' ? 0 : moving(d) ? 0.45 : 1
 }
 
 /** The doors in a room that Close every door would close: answering, and neither shut nor already closing. */
-export const openDoors = (room: Room) => room.devices.filter(d => isGarage(d) && !isDead(d) && d.state !== 'closed' && d.state !== 'closing')
+export const openDoors = (room: Room) => room.devices.filter(d => isGarage(d) && !watched(d) && !isDead(d) && d.state !== 'closed' && d.state !== 'closing')
 
 const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six']
 /** The room's line, only when there is more than one to close: one open door is its own tile's job. */

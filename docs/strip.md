@@ -797,6 +797,21 @@ the house, which is how these things get returned. The camera route avoids all o
 pointed into a living room. **The cheap next step is neither: a capture stick and HyperHDR on a bench,
 to find out whether it feels like the screen extended or like a gimmick, before any of it is paid for.**
 
+**55. A bought SP803E can be a roofline box, converted from WLED over its own Wi-Fi.** 2 December 2026.
+BTF-LIGHTING's SP803E is an original ESP32 (4 MB, no PSRAM), data on GPIO 16 and its button on GPIO 0, and its
+USB-C port cannot program it. So the firmware has a fourth board, `sp803e` (target esp32, `partitions-sp803e.csv`,
+released as `esp32-sp803e-ship.bin`, which the hub offers only to a strip that says it is one), and there is a
+one-time app, `strip/mover/`, that goes on through WLED's own update page and moves the unit over: it copies
+itself down when asked, takes our image at 0x1D0000, and rewrites otadata and then the table, in an order where the
+only window a power cut matters in is the table's one sector. Its page is the whole console, and its README is the
+procedure and the reasoning, read against ESP-IDF 3.3's bootloader source, which the unit keeps for ever. Because
+that bootloader probably cannot take an image back, the firmware now runs its own trial when it finds itself still
+*new* after an update, and the first image after the mover goes back to the mover if it cannot stay up
+(`main/trial.h`). **Not proven:** nothing of it has run on silicon. The image is 1.65 MB of a 1.75 MB slot (6% free),
+and static DRAM leaves about 17 KB in the first region; an S3 dropped from 258 KB to 113 KB free running this
+firmware, and an ESP32 without PSRAM starts with roughly half the S3's, so whether Matter, Bluetooth and Wi-Fi fit
+at once is the first thing to measure.
+
 **54. The roof box lights the devkit's own LED, and the strip's data goes out at 3.3 V.** 28 November 2026.
 The extra WS2812B at the head of the line is gone: the devkit's own LED, on GPIO 48, shows the roof's first
 light behind the lid (`board::BOX_LIGHT`, `pixels.h` `box_light`), so the box needs no light, diode or post of

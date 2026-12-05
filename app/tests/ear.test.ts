@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /* Where a spoken sentence comes from.
 
-   Nothing in any house can listen yet -- docs/voice.md left the wall's words to the hub and a
-   phone's to a certificate that does not exist -- so the first thing asserted here is the
-   DEGRADATION, because it is the one every panel is running today: the orb answers no, and Say.vue
-   falls back to the line it has always had. The rest holds the preview honest, since move 6 is
-   drawn against it and a move drawn against a lie is drawn wrong. */
+   The first thing asserted here is the DEGRADATION, because it is what most panels run: where nothing
+   can listen the orb answers no, and Say.vue falls back to the line it has always had. Then when the
+   hub's ear is offered, and the preview, which move 6 is drawn against. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { canListen, listen } from '../src/ear'
+import { canListen, hubHears, listen } from '../src/ear'
+import { door } from '../src/door'
 
 const at = (search: string) => vi.stubGlobal('location', { ...window.location, search })
 const heard: string[] = []
@@ -21,12 +20,14 @@ const hooks = () => window as unknown as { __hear?: (s: string) => void; __ended
 
 afterEach(() => {
   heard.length = 0
+  hubHears(false)
+  door.token = ''; door.lan = ''; door.base = ''
   delete hooks().__hear
   delete hooks().__ended
   vi.unstubAllGlobals()
 })
 
-describe('a house with nothing to listen with, which is every house today', () => {
+describe('a house with nothing to listen with', () => {
   it('says so, so the tap can stay the way into the box', () => {
     at('')
     expect(canListen()).toBe(false)
@@ -271,5 +272,48 @@ describe('a browser that can hear, behind the flag', () => {
     vi.stubGlobal('webkitSpeechRecognition', undefined)
     expect(canListen()).toBe(false)
     expect(listen(listener)).toBeNull()
+  })
+})
+
+/* The hub's ear is offered only where all three hold: the hub has a speech model, this page may open
+   a microphone, and the phone is in the house. Anywhere else the tap types, as it always has. */
+describe("the hub's ear", () => {
+  const microphone = (secure = true) => {
+    vi.stubGlobal('isSecureContext', secure)
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn() } })
+    vi.stubGlobal('AudioContext', class {})
+    vi.stubGlobal('AudioWorkletNode', class {})
+  }
+
+  it('listens on a screen with a microphone when the hub can hear', () => {
+    at(''); microphone(); hubHears(true)
+    expect(canListen()).toBe(true)
+  })
+
+  it('types when the hub has no speech model', () => {
+    at(''); microphone()
+    expect(canListen()).toBe(false)
+  })
+
+  it('types on a page the browser will not give a microphone to', () => {
+    at(''); microphone(false); hubHears(true)
+    expect(canListen()).toBe(false)
+    expect(listen(listener)).toBeNull()
+  })
+
+  it('types away from home, and listens once the hub answers at home', () => {
+    microphone(); hubHears(true)
+    vi.stubGlobal('location', { ...window.location, search: '', protocol: 'https:', hostname: 'maple-court.elyir.app' })
+    door.token = 't'; door.lan = '192-168-1-53.maple-court.home.elyir.app'
+    expect(canListen()).toBe(false)
+    door.base = `https://${door.lan}`
+    expect(canListen()).toBe(true)
+  })
+
+  it('says so in plain words when the microphone is refused', async () => {
+    at(''); microphone(); hubHears(true)
+    ;(navigator.mediaDevices.getUserMedia as ReturnType<typeof vi.fn>).mockRejectedValue(Object.assign(new Error('no'), { name: 'NotAllowedError' }))
+    expect(listen(listener)).not.toBeNull()
+    await vi.waitFor(() => expect(heard).toEqual(['(failed) This screen is not allowed to use its microphone. Allow it and try again, or type instead.']))
   })
 })

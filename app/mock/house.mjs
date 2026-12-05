@@ -98,7 +98,13 @@ export function createHouse({ env = {}, qr = null } = {}) {
       dev('g1', 'Garage View', 'garage', 'camera', 'idle', {}),
       /* DOORS=3 is the house the garage door was drawn for (design/garage-door/): three on one garage, two of
          them open, so the room's Close every door line has something to say. `since` is when each entered its state. */
-      ...(env.DOORS === '3' ? [
+      /* WATCHED=1 makes all three doors ones the house can see and can't move (design/garage-door-watched/):
+         one open, one closing, one not seen to move since the house started. */
+      ...(env.DOORS === '3' && env.WATCHED ? [
+        dev('g2', 'Left door', 'garage', 'cover', 'open', { device_class: 'garage', watches: true }, null, { since: Date.now() / 1000 - 40 * 60 }),
+        dev('g3', 'Middle door', 'garage', 'cover', 'closing', { device_class: 'garage', watches: true }, null, { since: Date.now() / 1000 - 5 }),
+        dev('g4', 'Right door', 'garage', 'cover', 'unknown', { device_class: 'garage', watches: true }),
+      ] : env.DOORS === '3' ? [
         dev('g2', 'Left door', 'garage', 'cover', 'closed', { device_class: 'garage' }, null, { since: Date.now() / 1000 - 9 * 3600 }),
         dev('g3', 'Middle door', 'garage', 'cover', 'open', { device_class: 'garage' }, null, { since: Date.now() / 1000 - 25 * 60 }),
         dev('g4', 'Right door', 'garage', 'cover', env.CLOSING ? 'closing' : 'open', { device_class: 'garage' }, null, { since: Date.now() / 1000 - 3 * 60 }),

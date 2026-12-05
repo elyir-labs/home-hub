@@ -528,6 +528,7 @@ SH
   is "...asked by its name, because its front door has forgotten the address the router gave it since" \
     "$(ANNOUNCED="$hub" HUBS="http://hub.local" MINE="192.168.1.30" find_hub)" "http://hub.local"
   ANNOUNCED="" HUBS="" MINE="192.168.1.30" find_hub >/dev/null; is "no hub, and it says so" "$?" "1"
+  PATH="/usr/bin:/bin" FIND_FOR=0 bash -c 'command -v avahi-browse >/dev/null' || { PATH="/usr/bin:/bin" FIND_FOR=0 "$HERE/../../startup/find-hub.sh" >/dev/null; is "nothing to look with is not the same as no hub" "$?" "2"; }
   ANNOUNCED="$hub" HUBS="" MINE="192.168.1.30" find_hub >/dev/null; is "something announcing itself that does not answer like a hub is not one" "$?" "1"
   is "its own announcement is not another hub" "$(ANNOUNCED="$hub" HUBS="http://hub.local" MINE="192.168.1.20" find_hub)" ""
   local self='=;lo;IPv4;hub-2;_home-hub._tcp;local;hub-2.local;127.0.0.1;80;"path=/"'
@@ -768,7 +769,7 @@ becoming() {
   group "first boot makes a screen, or a hub, and never a second hub when told it is a screen"
   local root dir bin drm; root=$(mktemp -d); dir="$root/opt"; bin="$root/bin"; drm="$root/drm"
   mkdir -p "$dir/startup" "$bin" "$drm"
-  printf '#!/usr/bin/env bash\n[ -n "${FOUND:-}" ] && echo "$FOUND"\n' > "$dir/startup/find-hub.sh"
+  printf '#!/usr/bin/env bash\n[ -n "${BLIND:-}" ] && exit 2\n[ -n "${FOUND:-}" ] && echo "$FOUND"\n' > "$dir/startup/find-hub.sh"
   printf '#!/usr/bin/env bash\ntouch "%s/screen-installed"\n' "$root" > "$dir/startup/install.sh"
   printf '#!/usr/bin/env bash\ntouch "%s/hub-installed"\n' "$root" > "$dir/install.sh"
   for c in hostnamectl apt-get avahi-browse; do printf '#!/usr/bin/env bash\nexit 0\n' > "$bin/$c"; done
@@ -830,6 +831,8 @@ becoming() {
   is "no hub found while on no network: it runs the house for now, and looks once more when it is on one" "$(ran) $(looks)" "hub screen done again"
   ROUTE=eth0 boot "" "" dsi
   is "no hub found on a network: the look was a real one, and is not repeated" "$(ran) $(looks)" "hub screen done no"
+  ROUTE=eth0 BLIND=1 boot "" "" dsi
+  is "on a network with nothing to look with: that was no look either, and it looks once more" "$(ran) $(looks)" "hub screen done again"
   boot "" "" "" "" "Raspberry Pi 4 Model B Rev 1.5"
   is "a hub with no screen never looks, then or later" "$(looks)" "no"
   boot hub "" dsi
@@ -1160,6 +1163,8 @@ esac
 exit 0
 SH
   printf '#!/usr/bin/env bash\nexit 0\n' > "$bin/sleep"; cp "$bin/sleep" "$bin/ping"
+  printf '#!/usr/bin/env bash\n[ -n "${ANSWERS_AS:-}" ] && echo "s \\"$ANSWERS_AS\\"" || exit 1\n' > "$bin/busctl"
+  printf '#!/usr/bin/env bash\necho hub\n' > "$bin/hostname"
   chmod +x "$bin"/*
   conf() { printf 'HUB_SETUP_SSID="Elyir Hub 4F2A"\nHUB_SETUP_PASS="kite-maple-41"\n' > "$root/conf"; }
   tick() { PATH="$bin:$PATH" ROOT="$root" HUB_NET="$net" HUB_CONF="$root/conf" HOME_HUB_DIR="$dir" HOME_HUB_SETUP_FIRST=0 HOME_HUB_NETWORK_SETTLE=5 "$HERE/network.sh"; }
@@ -1231,6 +1236,11 @@ print("" if v is None else str(v).lower())' "$data/network.json" "$1"; }
   fresh; ROUTE=enp3s0 CABLE=1 tick
   is "plugged into the router, it never offers its own" "$(grep -c 'con-name home-hub-setup' "$root/asked")" "0"
   is "a cable NetworkManager does not manage is still a cable" "$(python3 -c 'import json,sys; print([l["up"] for l in json.load(open(sys.argv[1]))["links"] if l["kind"]=="ethernet"])' "$data/network.json")" "[True]"
+  # A second hub in a house is still called hub, and answers as hub-2 because the first has hub.local.
+  fresh; ROUTE=enp3s0 CABLE=1 ANSWERS_AS=hub-2 tick
+  is "it says the name it answers to on the network, not the machine's own" "$(field hostname)" "hub-2"
+  fresh; ROUTE=enp3s0 CABLE=1 tick
+  is "...and the machine's own when nothing can say otherwise" "$(field hostname)" "hub"
 
   fresh; SAVED=Bluebell HOME_HUB_SETUP_LOST=300 PATH="$bin:$PATH" ROOT="$root" HUB_NET="$net" HUB_CONF="$root/conf" HOME_HUB_DIR="$dir" HOME_HUB_SETUP_FIRST=0 "$HERE/network.sh"
   is "a hub that had a Wi-Fi waits before offering its own: a router rebooting is not a reason" "$(grep -c 'con-name home-hub-setup' "$root/asked")" "0"
@@ -1249,7 +1259,8 @@ print("" if v is None else str(v).lower())' "$data/network.json" "$1"; }
   # A unit with a screen that looked for the house's hub while on nothing looks once more when it is first online
   # (firstboot.sh leaves the mark), and asks to be that hub's screen with the word This screen would leave.
   mkdir -p "$dir/startup" "$root/screen"
-  printf '#!/usr/bin/env bash\n[ -n "${FOUND:-}" ] && echo "$FOUND"\n' > "$dir/startup/find-hub.sh"; chmod +x "$dir/startup/find-hub.sh"
+  printf '#!/usr/bin/env bash\n[ -n "${BLIND:-}" ] && exit 2\n[ -n "${FOUND:-}" ] && echo "$FOUND"\n' > "$dir/startup/find-hub.sh"; chmod +x "$dir/startup/find-hub.sh"
+  for c in apt-get dnf; do printf '#!/usr/bin/env bash\necho "%s $*" >> "$ROOT/asked"\n' "$c" > "$bin/$c"; chmod +x "$bin/$c"; done
   look() { HUB_LOOK_AGAIN="$root/look" HUB_FIRSTBOOT_MARK="$root/done" ELYIR_ROLE_REQUEST="$root/screen/role.request" finish; }
   again() { fresh; rm -f "$root/screen/role.request" "$data/settings.json" "$root/finish"; : > "$root/look"; : > "$root/done"; }
   word() { cat "$root/screen/role.request" 2>/dev/null; }
@@ -1261,6 +1272,9 @@ print("" if v is None else str(v).lower())' "$data/network.json" "$1"; }
   is "...and does not go on installing a hub of its own" "$(grep -c 'systemd-run' "$root/asked")" "0"
   again; ROUTE=wlp1s0 look
   is "online, and no hub: it runs the house, and does not look again" "$(word) $(waits)" " looked"
+  again; ROUTE=wlp1s0 BLIND=1 look
+  is "online with nothing to look with: that is not a look, and it waits to make one" "$(word) $(waits)" " waiting"
+  command -v avahi-browse >/dev/null 2>&1 || is "...and fetches what it looks with, now there is a network" "$(grep -c 'apt-get install -y --no-install-recommends avahi-utils' "$root/asked")" "1"
   again; printf '{\n "setup_done": true\n}' > "$data/settings.json"; ROUTE=wlp1s0 FOUND=http://hub.local look
   is "a house somebody finished setting up here is never given away" "$(word) $(waits)" " looked"
   again; rm -f "$root/done"; ROUTE=wlp1s0 FOUND=http://hub.local look
@@ -1915,6 +1929,9 @@ tiers() {
   is "a 16 GB N100 is everything" "$(gets x86_64 4 16200000 intel none)" "large music,films,cameras,assistant"
   is "an old two-core box with 4 GB is a small hub" "$(gets x86_64 2 3900000 intel none)" "small music"
   is "a mini PC with no encoder plays no films" "$(gets x86_64 4 7900000 none none)" "large music"
+
+  is "a small hub listens with the smallest speech model" "$("$t" hears small)" "tiny.en"
+  is "...and a mini PC with the one measured to answer in a second" "$("$t" hears large)" "base.en"
 
   local d; d="$(mktemp -d)"
   cp "$t" "$d/"; echo "HOST_PINNED=1" > "$d/.env"; echo "HOST_TIER=small" >> "$d/.env"

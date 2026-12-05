@@ -14,7 +14,7 @@
  * and no protocol, so its pane does not have a row for them. Empty rows are
  * how a detail screen starts looking like a form.
  */
-import { howLong } from './garage'
+import { howLong, notKnown, WATCHED } from './garage'
 import type { Device, Event, Room } from './api'
 import { cap, isDead, shortName, deviceById, LABELS } from './store'
 import { partsOfMachine } from './machines'
@@ -65,7 +65,8 @@ export function reading(d: Device, unit = '°'): string {
     case 'alarm': return s === 'on' ? 'Sounding' : 'Silent'
     case 'media': return a.media_title || (s === 'playing' ? 'Playing' : s === 'paused' ? 'Paused' : s === 'off' || s === 'standby' ? (a.box ? 'Asleep' : 'Off') : 'Nothing playing')
     case 'climate': return a.current_temperature != null ? `${Math.round(a.current_temperature)}${u}` : s === 'off' ? 'Off' : cap1(s)
-    case 'cover': return a.current_position != null && a.current_position > 0 && a.current_position < 100
+    case 'cover': if (notKnown(d)) return 'Not known yet'
+      return a.current_position != null && a.current_position > 0 && a.current_position < 100
       ? `${a.current_position}% open` : s === 'open' || a.current_position === 100 ? 'Open'
       : s === 'opening' ? 'Opening' : s === 'closing' ? 'Closing' : 'Closed'
     case 'lock': return s === 'locked' ? 'Locked' : s === 'unlocked' ? 'Unlocked' : cap1(s)
@@ -245,6 +246,7 @@ export function moments(events: Event[], d: Device, limit = 4, now = Date.now(),
    room it is in -- which is how a lamp that went off on its own gets explained. */
 export function whyLine(d: Device, events: Event[], room?: Room | null, now = Date.now(), unit = '°'): string {
   if (isDead(d)) return `${shortName(d, room)} has not answered since ${events.length ? whenText(events[0].ts, now) : 'some time ago'}.`
+  if (notKnown(d)) return WATCHED.notKnown
   const m = moments(events, d, 1, now, unit)[0]
   const mine = m ? `${m.text} ${m.when.startsWith('Yesterday, ') ? m.when.replace(/^Yesterday, /, 'yesterday at ') : `at ${m.when}`}.` : ''
   const held = room?.hold_until && room.hold_until * 1000 > now ? ' Routines are staying out of this room for now.' : ''

@@ -364,7 +364,7 @@ class Commands:
             if "fan" in kinds: out += [f"{name} fan on", f"{name} fan off"]
             for d in r.devices:
                 if kind_of(d) == "lock": out += [f"lock the {d.name.lower()}", f"is the {d.name.lower()} locked?"]
-                if kind_of(d) == "cover": out += [f"open the {d.name.lower()}", f"close the {d.name.lower()}"]
+                if kind_of(d) == "cover" and not d.attrs.get("watches"): out += [f"open the {d.name.lower()}", f"close the {d.name.lower()}"]
         return out + self._music_sentences(here) + ["is anything on?"]
 
     def _music_sentences(self, here) -> list[str]:
@@ -631,6 +631,11 @@ class Commands:
             if _has("unlock|unlocked|open", rest): return await self._do(targets, "unlock", {}, said, f"{who} unlocked.")
             if _has("lock|locked|close|shut|secure", rest) or rest == "": return await self._do(targets, "lock", {}, said, f"{who} locked.")
         if kind == "cover":
+            # A door the house can only watch (design/garage-door-watched/) is said to be, never asked.
+            if watched := [d for d in targets if d.attrs.get("watches")]:
+                if len(watched) == len(targets) and _has("open|raise|up|lift|close|shut|lower|down|drop", rest):
+                    raise NotUnderstood(f"The house can see the {watched[0].name[0].lower() + watched[0].name[1:]} and can't move it. Use its remote, or the button by the door.")
+                targets = [d for d in targets if not d.attrs.get("watches")]
             if _has("open|raise|up|lift", rest): return await self._do(targets, "open", {}, said, f"{who} opening.")
             if _has("close|shut|lower|down|drop", rest): return await self._do(targets, "close", {}, said, f"{who} closing.")
         raise NotUnderstood(f"What should {who[0].lower() + who[1:]} do? Try \"{first.name} off\".")

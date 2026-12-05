@@ -1,0 +1,144 @@
+{
+  "name": "The garage door board itself: its light, its button, and losing the Wi-Fi",
+  "areas": [
+    "Garage doors"
+  ],
+  "pages": [
+    {
+      "id": "light",
+      "name": "The board's own light and button"
+    },
+    {
+      "id": "lost",
+      "name": "The board's own light and button: not chosen"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "page": "light",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: a board that says nothing, and knows one Wi-Fi for good"
+    },
+    {
+      "file": "PickedA.dc.html",
+      "page": "light",
+      "x": 0,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "Picked: A, with a low light to find it by that the house can turn off"
+    },
+    {
+      "file": "SameA.dc.html",
+      "page": "light",
+      "x": 0,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "A: the same light as the bridge, and dark when all is well"
+    },
+    {
+      "file": "AlwaysB.dc.html",
+      "page": "lost",
+      "x": 0,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "B: a small green that stays on"
+    },
+    {
+      "file": "DoorC.dc.html",
+      "page": "lost",
+      "x": 0,
+      "y": 3300,
+      "w": 1440,
+      "h": 900,
+      "title": "C: the light is the door"
+    },
+    {
+      "file": "WatchEnds.dc.html",
+      "page": "light",
+      "x": 1560,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "After the press: a board that only watches ends sooner"
+    },
+    {
+      "file": "WifiChanged.dc.html",
+      "page": "light",
+      "x": 1560,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "When the Wi-Fi changes: said on the panel, fixed from the panel"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "light",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS EXISTS\n\n2 December 2026: the first garage door board is on a real door, reports it to the hub, and took a fix over Wi-Fi with no cable. What it cannot do is be set up by a household: its Wi-Fi and the hub's password were typed in at a computer, its light is never lit, and its button is never read.\n\nThe way in on the panel is already drawn and decided (design/garage-door-setup, B, 2 December): a press, which door, the house seeing the door shut and open. These boards are the three things that did not cover: what the board itself says and takes, how setup ends for a board that only watches, and what happens the day the Wi-Fi changes."
+    },
+    {
+      "id": "same",
+      "page": "light",
+      "x": -620,
+      "y": 1100,
+      "w": 500,
+      "text": "IN EVERY DIRECTION\n\nThe button is the strip's, exactly: under a second lets the hub in, five seconds forgets the house, and red from the first second says which is coming. Nothing counts until the button has been seen let go.\n\nThe Wi-Fi is never typed. After the press the hub hands over the Wi-Fi it is on and its own way in, over Bluetooth, as it does for a light strip.\n\nA board that only watches ends setup at \"seen open and shut\", with no safety sensors step and nothing to try from the house.\n\nA board that has lost the house for an hour listens for it again without forgetting anything, and the panel offers the cure where the door already says Not answering.\n\nThe light is about the board and never about the door, except in C."
+    },
+    {
+      "id": "a",
+      "page": "light",
+      "x": 3120,
+      "y": 1100,
+      "w": 520,
+      "text": "A: THE SAME LIGHT AS THE BRIDGE, AND DARK WHEN ALL IS WELL\n\nFOR: nothing new to learn. Amber is looking, green is good, red is the hold, as on the bridge and the strip. And a garage stays dark: the light is for the minutes somebody is under it, and for trouble.\n\nAGAINST: dark means two things, working and unplugged. A press tells them apart, and so does the panel, but a glance does not."
+    },
+    {
+      "id": "b",
+      "page": "lost",
+      "x": 3120,
+      "y": 2200,
+      "w": 520,
+      "text": "B: A SMALL GREEN THAT STAYS ON\n\nFOR: dark is never ambiguous.\n\nAGAINST: a light on for good in a room nobody is in, times three doors, visible from outside. The household looks at the panel, not the ceiling, and the panel already says Not answering."
+    },
+    {
+      "id": "c",
+      "page": "lost",
+      "x": 3120,
+      "y": 3300,
+      "w": 520,
+      "text": "C: THE LIGHT IS THE DOOR\n\nFOR: a way to check the board hears this door with no phone in hand.\n\nAGAINST: it tells somebody in the garage what they can see. Trouble has to share the light with the door, which makes six things to learn where A has four. And setup already proves the board hears the door, on the phone, where it is kept."
+    },
+    {
+      "id": "recommended",
+      "page": "light",
+      "x": -620,
+      "y": 3300,
+      "w": 500,
+      "text": "RECOMMENDED\n\nA.\n\nIt is the language the bridge and the strip already speak, and it leaves the garage dark. The one thing it gives up, telling working from unplugged at a glance, is answered by a press and by the panel.\n\nThe two boards beside the directions (how setup ends for a board that only watches, and the Wi-Fi changing) hold whichever light is picked. Say if either should be different."
+    },
+    {
+      "id": "pick",
+      "page": "light",
+      "x": -620,
+      "y": 2200,
+      "w": 500,
+      "text": "DECIDED 2 DECEMBER 2026\n\nA, with one change asked for when it was picked: a dark garage is where the box and its button have to be found, so once it is working the light stays on, low and warm, and the house can turn it off. Off, working is dark, as A drew it.\n\nB's steady light is where this came from; it is warm and not green so that green keeps meaning the minute after setup. Trouble always outranks it.\n\nNot built yet."
+    }
+  ],
+  "decided": {
+    "on": "2026-12-02",
+    "chose": "A, with a low light to find it by that the house can turn off",
+    "board": "PickedA.dc.html"
+  }
+}

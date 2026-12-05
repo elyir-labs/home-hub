@@ -549,6 +549,15 @@ Do not reopen these, and do not propose around them.
   room's line, and there is no opening them together. Its countdown before a close, "Something is in the way", the
   opener's light and locking out the remotes wait for the garage door board (`garage/`) and are not to be faked from
   the panel. The rules are `app/src/garage.ts`; pinned by `app/tests/garage.test.ts` and `app/e2e/garage.spec.ts`.
+- **A garage door of ours is not finished being set up until the house has seen it shut, open, and stopped by its
+  safety sensors** (2 December 2026, `design/garage-door-setup/`, B ending on C's first step as a button). After the
+  press and which door, each is ticked as the household works the door with its own remote, on a phone at the door;
+  then one button, tapped by the person standing clear, opens it from the house. The house never moves a door on its
+  own during setup. Finish later leaves a door that opens and stops and says it is not closed from here yet, and a
+  door with no safety sensors stays that way for good. A board that only watches its door ends at seen open and shut.
+  The beats are `brain/hub/strip.py` (`door`, `heard_detail`, `no_beam`, `open_here`) and `app/src/knock.ts`'s
+  words, pinned by `brain/tests/test_strip.py` and `app/tests/adding.test.ts`. What a door the house cannot close
+  then says on its tile (`design/garage-door-says/`) is not built yet.
 - **Whether the switches are reaching the hub is a picture, and a check fills it in** (30 November 2026,
   `design/switch-reach/`, B with A's check as its button). The hub › Light switches says how many are getting through;
   Look opens the bridge in the middle and each switch as far out as the number of switches that pass its messages on,
@@ -573,6 +582,24 @@ Do not reopen these, and do not propose around them.
   runs, and afterward one line says when, with Look again. Not a second button beside Check them now. The words are
   `brain/hub/switch_reach.py`'s, the rounds `switch_links.py`'s; pinned by `brain/tests/test_switch_reach.py` and
   `app/e2e/switch-reach.spec.ts`.
+- **A garage door the house can see and can't move is an ordinary door without the button** (2 December 2026,
+  `design/garage-door-watched/`, A). Its tile says Open, Opening, Closing or Closed and never "Tap to stop"; a tap opens
+  its pane, where the button's place says what to use instead. It counts as open wherever the house counts open doors,
+  and Close every door counts only doors the house can close. One not seen to move since the house last started reads
+  Not known yet, is never drawn open and is not Needs a look. No mark on the tile until one garage holds both kinds.
+  The rules are `watched()` and `notKnown()` in `app/src/garage.ts`, pinned by `app/tests/garage.test.ts`,
+  `app/e2e/garage-watched.spec.ts` and `brain/tests/test_model.py`.
+- **A garage door board speaks the bridge's colors, then keeps a low light to be found by** (2 December 2026,
+  `design/garage-board-light/`, A with a light to find it by). Breathing white is waiting to be let in, blinking amber is joining,
+  green is the minute after it works, slow amber is five minutes without the Wi-Fi or the hub, red is the hold. Working,
+  it settles to a low warm light so the box and its button can be found in a dark garage; the house can turn that off
+  from the door's pane, and trouble always outranks it. The button is the strip's. The light is never about the door.
+  Setup for a board that only watches ends at seen open and shut, and a board that lost the Wi-Fi is given the new one
+  from the panel with one press, forgetting nothing. The rules are `garage/firmware/main/light.h`.
+- **A garage door that can't do what was asked says so where you reach for it** (2 December 2026,
+  `design/garage-door-says/`, A). A door stopped part way, found part way, or without safety sensors says so on its
+  tile and offers only what it can still do; its pane puts what to use instead where the button was. Its two faults,
+  switches that disagree and a press that moved nothing, go to Needs a look. Not built yet.
 
 - **A switch on the wall is one row whoever made it, and one that was used before is freed on the way in** (1 December
   2026, `design/other-switch/`, A on both pages). The row is offered when the house has a bridge or a radio of the hub's

@@ -10,17 +10,33 @@
  * One button and not three, because of the three a blind has, two are always wrong for a door:
  * there is nothing to open on an open door and nothing to stop on a still one. Opening asks for a
  * second tap, as the tile does and for the tile's reason (twice.ts, garage.ts).
+ *
+ * A door the house can only watch has no button at all: its place says what to use instead
+ * (design/garage-door-watched/PlainPaneA.dc.html), and a door not seen to move yet is drawn faint.
  */
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { Device } from '../api'
-import { isDead, perform } from '../store'
-import { nextFor, raised } from '../garage'
+import { isDead, notify, perform } from '../store'
+import { setFind } from '../api'
+import { hasFind, nextFor, notKnown, raised, watched, WATCHED } from '../garage'
 import { useArm } from '../twice'
 import DeviceArt from '../DeviceArt.vue'
 
 const props = defineProps<{ device: Device }>()
 const dead = computed(() => isDead(props.device))
 const next = computed(() => nextFor(props.device))
+const seen = computed(() => watched(props.device))
+/* The light its box is found by in the dark. The switch shows what was asked until the box says it back. */
+const find = ref(props.device.attrs.find === true), finding = ref(false)
+watch(() => props.device.attrs.find, v => { if (!finding.value) find.value = v === true })
+async function flipFind() {
+  if (finding.value) return
+  const want = !find.value
+  find.value = want; finding.value = true
+  try { await setFind(props.device.id, want) }
+  catch { find.value = !want; notify("The house couldn't reach that box just now.") }
+  finally { finding.value = false }
+}
 const { armed, tap: armedTap } = useArm()
 function tap() {
   const n = next.value
@@ -30,8 +46,16 @@ function tap() {
 
 <template>
   <div class="rig rig-garage">
-    <div class="garage-stage" aria-hidden="true"><DeviceArt kind="garage" :state="{ position: raised(device) }" fit="slot" /></div>
-    <button class="rig-big" :class="{ go: next.action === 'close', arming: !!armed }" :disabled="dead" @click="tap">{{ armed ?? next.word }}</button>
+    <div class="garage-stage" :class="{ faint: notKnown(device) }" aria-hidden="true"><DeviceArt kind="garage" :state="{ position: raised(device) }" fit="slot" /></div>
+    <div class="garage-say" v-if="seen">
+      <b><span class="garage-say-wide">{{ WATCHED.use }}</span><span class="garage-say-narrow">{{ WATCHED.useShort }}</span></b>
+      <span>{{ WATCHED.why }}</span>
+    </div>
+    <button class="garage-find" v-if="hasFind(device)" role="switch" :aria-checked="find" :disabled="dead" @click="flipFind">
+      <span><b>{{ WATCHED.find }}</b><small>{{ WATCHED.findWhy }}</small></span>
+      <span class="toggle" :class="{ on: find, busy: finding }"><span class="knob"></span></span>
+    </button>
+    <button class="rig-big" v-else-if="!seen" :class="{ go: next.action === 'close', arming: !!armed }" :disabled="dead" @click="tap">{{ armed ?? next.word }}</button>
   </div>
 </template>
 
@@ -39,6 +63,52 @@ function tap() {
 .rig-garage {
   flex-direction: column;
   gap: 20px;
+}
+.garage-stage.faint {
+  opacity: .55;
+}
+.garage-say {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 26px 30px;
+  border-radius: 26px;
+  background: var(--surface-hi);
+  border: 1px solid var(--edge);
+  text-align: left;
+}
+.garage-say b {
+  font-weight: 500;
+  font-size: 19px;
+}
+.garage-say > span {
+  font-size: 15.5px;
+  color: var(--ink-2);
+}
+.garage-say-narrow {
+  display: none;
+}
+.garage-find {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: var(--r-md);
+  background: var(--surface-hi);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+}
+.garage-find b {
+  display: block;
+  font-weight: 500;
+  font-size: 15.5px;
+}
+.garage-find small {
+  font-size: 13px;
+  color: var(--ink-2);
 }
 .garage-stage {
   flex: 1 1 auto;
@@ -52,5 +122,29 @@ function tap() {
   border-color: var(--lamp);
   color: var(--lamp-ink);
   font-weight: 500;
+}
+@media (max-width: 640px) {
+  /* On a phone the door is drawn small enough that what stands under it is on the screen without a
+     scroll, as the boards draw it: the button, or the words in its place. */
+  .garage-stage {
+    height: 150px;
+  }
+  .garage-say {
+    padding: 14px 18px;
+    gap: 4px;
+  }
+  .garage-say b {
+    font-size: 15.5px;
+    font-weight: 600;
+  }
+  .garage-say > span {
+    font-size: 13.5px;
+  }
+  .garage-say-wide {
+    display: none;
+  }
+  .garage-say-narrow {
+    display: inline;
+  }
 }
 </style>

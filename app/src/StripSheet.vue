@@ -5,7 +5,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { store, notify, refreshStrip } from './store'
-import { adoptStrip, stripCounted, dismissStrip, readStripOnce, stripAgain, stripDone, stripEnds, stripEvenings, stripReach, stripRoofline, stripRoom, stripSaw, stripSecond, stripWifi, type Evenings } from './api'
+import { DOOR, MOVES, isGarageKnock, knockWords } from './knock'
+import { adoptStrip, stripCounted, dismissStrip, readStripOnce, stripAgain, stripDone, stripEnds, stripEvenings, stripReach, stripRoofline, stripRoom, stripDoor, stripNoBeam, stripOpen, stripSaw, stripSecond, stripWifi, type Evenings } from './api'
 import Icon from './Icon.vue'
 import StripArt from './StripArt.vue'
 import { stripWaiting } from './adding'
@@ -34,6 +35,8 @@ const busy = ref(false)
    be. Nothing has been decided, the job is still `order`, and walking away leaves it exactly there. */
 const other = ref(false)
 
+const words = computed(() => knockWords(b.value?.kind))
+const garage = computed(() => isGarageKnock(b.value?.kind))
 const TITLE: Record<string, string> = {
   knocking: 'A light strip is here.',
   press: 'Press the button on it.',
@@ -62,6 +65,12 @@ const TITLE: Record<string, string> = {
 }
 const title = computed(() =>
   b.value?.needs === 'wifi' ? TITLE.wifi
+  : garage.value && b.value?.state === 'knocking' ? words.value.title
+  : garage.value && b.value?.state === 'door' ? DOOR.title
+  : garage.value && b.value?.state === 'seen' ? (b.value?.moves ? MOVES.seenTitle : DOOR.seenTitle)
+  : garage.value && b.value?.state === 'stop' ? MOVES.stopTitle
+  : garage.value && b.value?.state === 'try' ? MOVES.tryTitle
+  : garage.value && b.value?.state === 'ready' && b.value?.door ? (b.value?.moves && !b.value?.nobeam ? MOVES.done(b.value.door) : DOOR.done(b.value.door))
   : b.value?.state === 'order' && b.value?.asking === 'lit' ? TITLE.lit
   : b.value?.state === 'order' && (other.value || b.value?.asking === 'which') ? 'Then what is it showing?'
   : b.value?.state === 'room' && b.value?.placing_run === 2 ? TITLE['room:2']
@@ -145,6 +154,28 @@ const again = () => run(stripAgain)
    the finger that touched it (AGENTS.md §4). */
 const chose = ref('')
 const room = (id: string) => { chose.value = id; run(() => stripRoom(id)) }
+/* WHICH DOOR, AND WHERE (design/garage-door-setup/). Two answers on one screen and one Next, so both
+   chosen chips stay lit until it is tapped. "Something else" opens a field for a name of their own. */
+const doorName = ref(''), doorRoom = ref(''), ownName = ref(false)
+const pickName = (n: string) => { ownName.value = false; doorName.value = n }
+const doorReady = computed(() => !!doorName.value.trim() && !!doorRoom.value)
+const door = () => { if (doorReady.value) run(() => stripDoor(doorName.value.trim(), doorRoom.value)) }
+/* Finish later is a real answer: the door is named and in its room, and simply learns where it is the
+   next time it moves. So the house's job ends here, the same as Done. */
+const later = () => { close(); run(stripDone) }
+const noBeam = () => run(stripNoBeam)
+/* The one open from the house. Tapped once; the button says it was heard until the board says the door moved. */
+const asked = ref(false)
+const openHere = () => { asked.value = true; run(stripOpen) }
+/* The ticks for a door the house can move, in the order they come. */
+const movesTicks = computed(() => {
+  const s = b.value?.seen ?? { open: false, shut: false }
+  return [
+    { id: 'shut', done: !!s.shut, text: s.shut ? MOVES.shut : MOVES.waitShut },
+    { id: 'open', done: !!s.open, text: s.open ? MOVES.open : MOVES.waitOpen },
+    { id: 'again', done: !!s.again, text: s.again ? MOVES.again : MOVES.waitAgain },
+  ]
+})
 /* The second room is a second question, so the first one's tap is not left lit on it. */
 watch(() => b.value?.placing_run, () => { chose.value = '' })
 /* Part of this light, or a light of its own; more of the Roofline, or its own; and its evenings. The
@@ -227,8 +258,8 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
         <!-- it has power and is saying hello. Nothing of the house's has gone anywhere yet, and the
              identity check is the object: it is two meters of lit strip and it is the only one lit. -->
         <template v-if="b.state === 'knocking'">
-          <p class="sheet-lede">Something was plugged in nearby a moment ago. If it is a light strip of yours, it is the one that just came on.</p>
-          <div class="stage">
+          <p class="sheet-lede">{{ words.lede }}</p>
+          <div class="stage" v-if="!garage">
             <StripArt show="lit" />
             <span class="caption"><span class="pulse-dot"></span>It is lit right now</span>
           </div>
@@ -246,13 +277,14 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
              on the controller of the thing just unpacked (design/strip/Press.dc.html). A strip that
              came through Matter's door never reaches this. -->
         <template v-else-if="b.state === 'press'">
-          <p class="sheet-lede">The button is on its controller — the small box the strip plugs into. A short press, and it is yours — there is nothing to read, count or type.</p>
-          <div class="stage">
+          <p class="sheet-lede">{{ words.press }}</p>
+          <div class="stage" v-if="!garage">
             <StripArt show="lit" />
             <span class="caption">It is lit, steady, so you can see which one you have</span>
           </div>
           <p class="waiting"><span class="pulse-dot"></span>Waiting for the press…</p>
-          <div class="flow-actions">
+          <!-- a garage door's box has no flashes to count instead: its button is the only way in -->
+          <div class="flow-actions" v-if="!garage">
             <button class="button ghost wide" :class="{ busy }" @click="reach">It has no button I can reach</button>
           </div>
         </template>
@@ -291,7 +323,7 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
         <!-- the hub is talking to it over Bluetooth. Nothing to do, so nothing to press. -->
         <template v-else-if="b.state === 'working'">
           <p class="sheet-lede">It’s being added now, over Bluetooth, and it joins your Wi‑Fi along the way. A moment. You can walk away; the wall screen will say when it’s done.</p>
-          <div class="stage"><StripArt show="lit" /></div>
+          <div class="stage" v-if="!garage"><StripArt show="lit" /></div>
           <ul class="bridge-steps">
             <li v-for="s in steps" :key="s.id" :class="{ done: s.done, live: s.live }">
               <span class="bridge-tick"><Icon v-if="s.done" name="check" :size="13" /><span v-else-if="s.live" class="pulse-dot"></span></span>
@@ -423,10 +455,91 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
           </div>
         </template>
 
+        <!-- A GARAGE DOOR, AFTER THE PRESS: which door and where, then the house sees it move once. -->
+        <template v-else-if="b.state === 'door'">
+          <p class="sheet-lede">{{ DOOR.lede }}</p>
+          <div class="press-rooms">
+            <button class="chip-btn" v-for="n in b.names ?? []" :key="n" :class="{ on: !ownName && doorName === n }"
+                    :aria-pressed="!ownName && doorName === n" @click="pickName(n)">{{ n }}</button>
+            <button class="chip-btn" :class="{ on: ownName }" :aria-pressed="ownName" @click="ownName = true; doorName = ''">{{ DOOR.other }}</button>
+          </div>
+          <label class="field" v-if="ownName"><span class="field-label">Its name</span><input class="input" v-model="doorName" maxlength="40" @keydown.enter="door" /></label>
+          <p class="sheet-lede door-where">{{ DOOR.where }}</p>
+          <div class="press-rooms">
+            <button class="chip-btn" v-for="r in b.rooms ?? []" :key="r.id" :class="{ on: doorRoom === r.id }"
+                    :aria-pressed="doorRoom === r.id" @click="doorRoom = r.id">{{ r.name }}</button>
+          </div>
+          <div class="flow-actions"><button class="button" :class="{ busy }" :disabled="!doorReady" @click="door">Next</button></div>
+        </template>
+
+        <!-- A DOOR THE HOUSE CAN MOVE is seen further: there and back, then turned back by its sensors. -->
+        <template v-else-if="b.state === 'seen' && b.moves">
+          <p class="sheet-lede">{{ MOVES.seenLede }}</p>
+          <ul class="bridge-steps">
+            <li v-for="(t, i) in movesTicks" :key="t.id" :class="{ done: t.done, live: !t.done && movesTicks.slice(0, i).every(x => x.done) }">
+              <span class="bridge-tick"><Icon v-if="t.done" name="check" :size="13" /><span v-else-if="movesTicks.slice(0, i).every(x => x.done)" class="pulse-dot"></span></span>
+              <span>{{ t.text }}</span>
+            </li>
+          </ul>
+          <div class="flow-actions"><button class="button ghost" @click="later">{{ DOOR.later }}</button></div>
+        </template>
+
+        <template v-else-if="b.state === 'stop'">
+          <p class="sheet-lede">{{ MOVES.stopLede }} {{ MOVES.stopNote }}</p>
+          <ul class="bridge-steps">
+            <li class="done"><span class="bridge-tick"><Icon name="check" :size="13" /></span><span>{{ MOVES.shut }}, {{ MOVES.open.toLowerCase() }}, and there and back</span></li>
+            <li :class="{ done: b.seen?.stopped, live: !b.seen?.stopped }">
+              <span class="bridge-tick"><Icon v-if="b.seen?.stopped" name="check" :size="13" /><span v-else class="pulse-dot"></span></span>
+              <span>{{ b.seen?.stopped ? MOVES.stopped : MOVES.waitStopped }}</span>
+            </li>
+          </ul>
+          <div class="flow-actions"><button class="button ghost wide" @click="noBeam">{{ MOVES.noBeam }}</button></div>
+          <div class="flow-actions"><button class="button ghost" @click="later">{{ DOOR.later }}</button></div>
+        </template>
+
+        <template v-else-if="b.state === 'try'">
+          <p class="sheet-lede">{{ MOVES.tryLede }} {{ MOVES.tryNote }}</p>
+          <div class="flow-actions">
+            <button class="button" :class="{ busy }" :disabled="asked" @click="openHere">{{ asked ? MOVES.trying : MOVES.tryButton }}</button>
+            <button class="button ghost" @click="later">{{ DOOR.later }}</button>
+          </div>
+        </template>
+
+        <template v-else-if="b.state === 'ready' && garage && b.door && b.moves">
+          <p class="flow-done">
+            <span class="done-icon"><Icon name="check" :size="20" /></span>
+            <span>{{ b.nobeam ? MOVES.doneNoBeam : `${MOVES.doneLede} ${MOVES.doneWarn}` }}</span>
+          </p>
+          <div class="flow-actions"><button class="button" @click="close">Done</button></div>
+        </template>
+
+        <template v-else-if="b.state === 'seen'">
+          <p class="sheet-lede">{{ DOOR.seenLede }}</p>
+          <ul class="bridge-steps">
+            <li :class="{ done: b.seen?.open, live: !b.seen?.open }">
+              <span class="bridge-tick"><Icon v-if="b.seen?.open" name="check" :size="13" /><span v-else class="pulse-dot"></span></span>
+              <span>{{ b.seen?.open ? DOOR.open : DOOR.waitOpen }}</span>
+            </li>
+            <li :class="{ done: b.seen?.shut, live: b.seen?.open && !b.seen?.shut }">
+              <span class="bridge-tick"><Icon v-if="b.seen?.shut" name="check" :size="13" /><span v-else-if="b.seen?.open" class="pulse-dot"></span></span>
+              <span>{{ b.seen?.shut ? DOOR.shut : DOOR.waitShut }}</span>
+            </li>
+          </ul>
+          <div class="flow-actions"><button class="button ghost" @click="later">{{ DOOR.later }}</button></div>
+        </template>
+
+        <template v-else-if="b.state === 'ready' && garage && b.door">
+          <p class="flow-done">
+            <span class="done-icon"><Icon name="check" :size="20" /></span>
+            <span>{{ DOOR.doneLede }}</span>
+          </p>
+          <div class="flow-actions"><button class="button" @click="close">Done</button></div>
+        </template>
+
         <template v-else-if="b.state === 'ready'">
           <p class="flow-done">
             <span class="done-icon"><Icon name="check" :size="20" /></span>
-            <span>{{ finished }}</span>
+            <span>{{ words.ready ?? finished }}</span>
           </p>
           <div class="flow-actions"><button class="button" @click="close">Done</button></div>
         </template>
@@ -444,6 +557,10 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
 </template>
 
 <style scoped>
+/* the second question on the which-door screen, set apart from the first one's answers */
+.door-where {
+  margin-top: 18px;
+}
 /* Scoped rather than added to panel.css: every name in here is about a strip and nothing else draws
    one, and panel.css is a flat global sheet where a repeated class silently restyles the other
    component (AGENTS.md §4). NetworkSheet.vue does the same for the same reason. */

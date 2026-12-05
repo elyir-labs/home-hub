@@ -2,22 +2,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /* Where a spoken sentence comes from -- and nothing whatever about what it means.
  *
- * `docs/voice.md` settled on 14 September 2026 that the wall's words are recognized on the hub
- * (shape 2) and that a phone browser's own recognizer is shape 1, behind the certificate in
- * `docs/away.md`. Neither exists yet, so `canListen()` is false in every house and the orb keeps
- * the only job it has ever had: a tap opens the box to type in. That is the degradation the gesture
- * was chosen for -- there is no control to hide, and no second path through `Say.vue` for the
- * panels that cannot listen.
+ * `docs/voice.md` settled on 14 September 2026 that words are recognized on the hub (shape 2). Where
+ * the hub has a speech model and this page may use a microphone, a tap on the orb listens. Everywhere
+ * else `canListen()` is false and the orb keeps the job it has always had: a tap opens the box to type
+ * in. That is the degradation the gesture was chosen for -- there is no control to hide, and no second
+ * path through `Say.vue` for the panels that cannot listen.
  *
- * What this file is for today is the SHAPE, so move 6 can be drawn against something. Two sources
- * will sit behind it when they exist, and neither of them draws anything: `getUserMedia` in a
- * browser that has it, and the kiosk's bridge on the wall, where a WebView has no secure context to
- * ask from. The panel asks for a sentence back; it never asks who heard it.
+ * Three sources sit behind one shape, and none of them draws anything: the hub's ear (this screen's
+ * microphone, the hub's model), the `?listen=1` preview, and a browser's own recognizer behind a flag.
+ * The Android kiosk's WebView has no secure context to ask for a microphone from, so it still types;
+ * its bridge is not built. The panel asks for a sentence back; it never asks who heard it.
  */
 
 /** What the panel wants back. `heard` is a whole sentence; `ended` is listening stopping without one;
  *  `failed` is the house having to say why it cannot listen, in words a person can act on. */
 import { locale } from './lang'
+import { door, looks } from './door'
+import { hear } from './api'
+import { endpointer, resample, wav } from './hearing'
 
 export type Listener = {
   heard(said: string): void
@@ -43,15 +45,30 @@ const previewing = () => mode() === '1'
    the fallback. Both are the same engine, so both come through here. */
 const browserMode = () => mode() === 'browser' || mode() === 'browser-local'
 
-/** Whether anything in this panel can listen at all. False in every house today. */
+/* The hub says whether it has a speech model (`hears` on /home). The store tells this file, so this file
+   never has to import the store. */
+let hub = false
+export function hubHears(yes: boolean) { hub = yes }
+
+/* A microphone needs a secure page: the wall's own (localhost), or the house's name with its certificate.
+   A phone on plain http://hub.local has none, and its tap opens the box to type in. */
+const canCapture = () =>
+  typeof window !== 'undefined' && window.isSecureContext === true &&
+  !!navigator.mediaDevices?.getUserMedia && typeof AudioContext !== 'undefined' && typeof AudioWorkletNode !== 'undefined'
+/* Voice works on the house's own Wi-Fi (docs/voice.md). A phone on the house's web address is at home
+   only while the hub answers there directly; the hub refuses the rest, and this spares it the asking. */
+const atHome = () => !looks() || !!door.base
+const hubMode = () => hub && canCapture() && atHome()
+
+/** Whether anything in this panel can listen at all. */
 export function canListen(): boolean {
-  return previewing() || (browserMode() && !!recognizer.Ctor)
+  return previewing() || (browserMode() && !!recognizer.Ctor) || hubMode()
 }
 
 /** Start a turn of listening, or answer null where nothing can hear. */
 export function listen(to: Listener): Ear | null {
   if (browserMode()) return browserEar(to)
-  if (!previewing()) return null
+  if (!previewing()) return hubMode() ? hubEar(to) : null
   const w = window as unknown as Record<string, unknown>
   let live = true
   const shut = () => {
@@ -66,6 +83,89 @@ export function listen(to: Listener): Ear | null {
   /* The person tapped again. `ended` is not called for that: they know they stopped, and the orb
      has already been told to come down by the hand that did it. */
   return { stop() { shut() } }
+}
+
+/* ---------- the hub's ear: this screen's microphone, the hub's speech model ----------
+ *
+ * The page records one sentence, decides from loudness when it is over (`hearing.ts`), and sends it to
+ * the hub, which answers with its words. The microphone is open only between the tap and the end of
+ * the sentence, and the recording is never kept, here or there.
+ */
+const TAP = `registerProcessor('ear-tap', class extends AudioWorkletProcessor {
+  process(inputs) { const c = inputs[0][0]; if (c) this.port.postMessage(c.slice(0)); return true }
+})`
+
+const MIC: Record<string, string> = {
+  NotAllowedError: 'This screen is not allowed to use its microphone. Allow it and try again, or type instead.',
+  NotFoundError: 'This screen has no microphone. Type instead.',
+  NotReadableError: 'Something else is using the microphone. Try again in a moment, or type instead.',
+}
+const NO_MIC = "The microphone didn't start. Type instead."
+
+function hubEar(to: Listener): Ear {
+  let live = true
+  let release = () => {}
+  const sending = new AbortController()
+  const shut = () => {
+    if (!live) return false
+    live = false
+    release()
+    return true
+  }
+
+  void (async () => {
+    let stream: MediaStream
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      })
+    } catch (e) {
+      console.warn('[ear] no microphone', e)
+      if (shut()) to.failed(MIC[(e as DOMException)?.name] ?? NO_MIC)
+      return
+    }
+    const ctx = new AudioContext()
+    const url = URL.createObjectURL(new Blob([TAP], { type: 'application/javascript' }))
+    release = () => {
+      release = () => {}
+      stream.getTracks().forEach((t) => t.stop())
+      URL.revokeObjectURL(url)
+      void ctx.close().catch(() => {})
+    }
+    if (!live) return release()
+    try {
+      await ctx.audioWorklet.addModule(url)
+      if (!live) return release()
+      const tap = new AudioWorkletNode(ctx, 'ear-tap')
+      const end = endpointer(ctx.sampleRate)
+      tap.port.onmessage = (e) => {
+        if (!live) return
+        const verdict = end.feed(e.data as Float32Array)
+        if (verdict === 'nobody') { if (shut()) to.ended() }
+        else if (verdict === 'done') { tap.port.onmessage = null; release(); void send(resample(end.take(), ctx.sampleRate)) }
+      }
+      ctx.createMediaStreamSource(stream).connect(tap)
+      // Some browsers only run a node that leads somewhere. The tap writes no output, so this is silence.
+      tap.connect(ctx.destination)
+    } catch (e) {
+      console.warn('[ear] the microphone would not start', e)
+      if (shut()) to.failed(NO_MIC)
+    }
+  })()
+
+  /* The microphone is already closed by here; the orb stays listening until the words come back,
+     and a tap in that second still means stop. */
+  async function send(samples: Float32Array) {
+    try {
+      const said = (await hear(wav(samples), sending.signal)).trim()
+      if (!shut()) return
+      said ? to.heard(said) : to.failed("Didn't catch that.")
+    } catch (e) {
+      if (shut()) to.failed((e as Error).message || "The hub couldn't listen just then. Try again, or type it.")
+    }
+  }
+
+  return { stop() { sending.abort(); shut() } }
 }
 
 /* ---------- a browser's own recognizer, for looking at this on your own machine ----------
