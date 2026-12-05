@@ -16,10 +16,11 @@ void start(bool button = false);
 // True once after each arrival at the broker: everything retained is to be said again.
 bool arrived();
 void say(const char *leaf, const char *payload);
-// An ask the hub sent, handed to the loop that owns the door. Never carried out from here.
-bool asked(contact::Ask &what);
+// An ask the hub sent, handed to the loop that owns the doors, with which door it is for (0, or 1
+// for a board that works two). Never carried out from here.
+bool asked(int &door, contact::Ask &what);
 // The same, for the two words the setup page sends (said.h).
-bool told(said::Setup &what);
+bool told(int &door, said::Setup &what);
 // This board's own name on the broker, twelve letters.
 const char *chip_id();
 // True while the board is at the hub's broker.

@@ -26,7 +26,7 @@ idf_component_register(SRCS ${srcs} INCLUDE_DIRS ""
 
 # Forwarded so `idf.py -DRX_PIN=5 build` means what it says (strip/firmware/main/CMakeLists.txt has
 # the story of the build that ignored one).
-foreach(opt RX_PIN TX_PIN RX_INVERT BAUD CONTACT_PIN CLOSED_PIN OPEN_PIN BEEP_PIN LIGHT_PIN BEAM GLOW_PIN BUTTON_PIN)
+foreach(opt RX_PIN TX_PIN RX_INVERT BAUD DOORS CONTACT_PIN CLOSED_PIN OPEN_PIN CONTACT2_PIN CLOSED2_PIN OPEN2_PIN BEEP_PIN LIGHT_PIN BEAM GLOW_PIN BUTTON_PIN)
     if(DEFINED ${opt} AND NOT "${${opt}}" STREQUAL "")
         target_compile_definitions(${COMPONENT_LIB} PRIVATE ${opt}=${${opt}})
     endif()

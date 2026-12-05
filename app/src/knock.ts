@@ -35,6 +35,14 @@ export const DOOR = {
   doneLede: "Seen open and shut. The house can see this door and can't move it: it opens and closes from its remote, or the button by the door.",
 }
 
+/** A box that works two doors (the shop's pair): each door is set up in turn, wired to its own screws. */
+export const TWO = {
+  firstTitle: 'Which door is Door 1?',
+  firstLede: 'This box works two doors. Door 1 is the one wired to its screws marked 1.',
+  secondTitle: 'And Door 2?',
+  secondLede: 'The one wired to the screws marked 2.',
+}
+
 /** The further beats for a door the house can move (design/garage-door-setup/, B ending on one tap). */
 export const MOVES = {
   seenTitle: 'Open it, then shut it, with its own remote.',
@@ -52,6 +60,8 @@ export const MOVES = {
   tryNote: 'The door moves when you tap.',
   tryButton: 'Open it from here', trying: 'Opening…',
   done: (name: string) => `${name} is working.`,
+  bothDone: (names: string[]) => `${names.join(' and ')} are working.`,
+  bothLede: 'Each was seen shut and open, and opened from the house.',
   doneLede: 'Seen shut, open, and stopped by its safety sensors, and opened from the house.',
   doneWarn: 'Before the house closes it, the box beeps and flashes in the garage for five seconds.',
   doneNoBeam: 'Seen shut and open, and opened from the house. It has no safety sensors, so the house opens and stops it and never closes it.',

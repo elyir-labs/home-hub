@@ -3,7 +3,7 @@
 import { describe, expect, it, beforeEach } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import type { Device } from '../src/api'
-import { DOOR, MOVES, knockWords } from '../src/knock'
+import { DOOR, MOVES, TWO, knockWords } from '../src/knock'
 import { SHOUTS_FOR, SLOW_LINE, SWITCH_AT, SWITCH_STAGES, asThing, caughtFrom, doors, kindOf, stagesOf, stripSheetOpen, stripWaiting, waitingBand } from '../src/adding'
 import { store } from '../src/store'
 
@@ -180,6 +180,13 @@ describe('the press, and the rung below it', () => {
     expect([MOVES.stopTitle, MOVES.tryButton, MOVES.done('Shop door')]).toEqual(['Start it closing. Slide a broom across the doorway.', 'Open it from here', 'Shop door is working.'])
     expect(MOVES.stopLede).toMatch(/never a hand or a foot/i)
     for (const w of Object.values(MOVES)) if (typeof w === 'string') expect(w).not.toMatch(/beam|contact|broker|state|lost/i)
+  })
+
+  it('sets up a box with two doors one door after the other, and says which', () => {
+    expect(beat('door')).toContain('TWO.firstLede')
+    expect([TWO.firstTitle, TWO.secondTitle, MOVES.bothDone(['Shop door', 'Shop right door'])])
+      .toEqual(['Which door is Door 1?', 'And Door 2?', 'Shop door and Shop right door are working.'])
+    for (const w of Object.values(TWO)) expect(w).not.toMatch(/contact|output|relay|OSC|terminal/i)
   })
 
   it('offers one button, and it is the way down a rung rather than the way on', () => {

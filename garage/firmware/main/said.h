@@ -29,6 +29,11 @@
 // door was watched turning back by itself, and FORGET, which takes that away. CLOSES only asks:
 // proof.h decides whether the board has seen enough to believe it.
 //
+// ONE BOARD CAN WORK TWO DOORS (the shop's two roller doors, side by side; garage-board.md). The
+// first door's words are where they always were. The second's are its own, with a 2 after the leaf
+// (`door2`, `door2/set`, `door2/said`, `setup2/set`), and it is a device of its own to the house
+// (`garage_<chip>_2`), so each door is named and put in its room by itself.
+//
 // Free of ESP-IDF, so test_said_native.cpp holds it on the Mac.
 #pragma once
 
@@ -47,8 +52,22 @@ static inline int topic(char *out, size_t n, const char *chip, const char *leaf)
     return snprintf(out, n, "%s/%s/%s", BASE, chip, leaf);
 }
 
-static inline int config_topic(char *out, size_t n, const char *chip) {
-    return snprintf(out, n, "homeassistant/cover/%s_%s/config", BASE, chip);
+constexpr int DOORS_MAX = 2;
+
+// A leaf of door `door` (0 or 1): "door" and "door2", "setup" and "setup2", then the rest.
+static inline int leaf(char *out, size_t n, const char *word, int door, const char *rest = "") {
+    return snprintf(out, n, "%s%s%s%s", word, door ? "2" : "", *rest ? "/" : "", rest);
+}
+
+// The door's own name on the house: `<chip>`, or `<chip>_2` for the second.
+static inline int who(char *out, size_t n, const char *chip, int door) {
+    return snprintf(out, n, "%s%s", chip, door ? "_2" : "");
+}
+
+static inline int config_topic(char *out, size_t n, const char *chip, int door = 0) {
+    char w[24];
+    who(w, sizeof(w), chip, door);
+    return snprintf(out, n, "homeassistant/cover/%s_%s/config", BASE, w);
 }
 
 static inline const char *state(contact::State s) {
@@ -86,18 +105,20 @@ static inline bool setup(const char *data, size_t len, Setup &what) {
 // device being named, and a door with a name as well reads to the house as "Left door Garage door". A board that
 // only watches (watch.cpp) announces a door with nowhere to send an ask, which is how the house
 // knows it cannot be moved from here. UNCONFIRMED against a running hub.
-static inline int announce(char *out, size_t n, const char *chip, const char *fw, bool moves = true) {
-    char command[96] = "";
-    if (moves) snprintf(command, sizeof(command), "\"command_topic\":\"%s/%s/door/set\",", BASE, chip);
+static inline int announce(char *out, size_t n, const char *chip, const char *fw, bool moves = true, int door = 0) {
+    char w[24], d[8], command[96] = "";
+    who(w, sizeof(w), chip, door);
+    leaf(d, sizeof(d), "door", door);
+    if (moves) snprintf(command, sizeof(command), "\"command_topic\":\"%s/%s/%s/set\",", BASE, chip, d);
     return snprintf(out, n,
                     "{\"name\":null,\"unique_id\":\"%s_%s\",\"device_class\":\"garage\","
-                    "%s\"state_topic\":\"%s/%s/door\","
-                    "\"json_attributes_topic\":\"%s/%s/door/said\","
+                    "%s\"state_topic\":\"%s/%s/%s\","
+                    "\"json_attributes_topic\":\"%s/%s/%s/said\","
                     "\"availability_topic\":\"%s/%s/status\","
                     "\"payload_available\":\"online\",\"payload_not_available\":\"offline\","
                     "\"device\":{\"identifiers\":[\"%s_%s\"],\"name\":\"Garage door\","
                     "\"manufacturer\":\"Elyir\",\"model\":\"Garage door board\",\"sw_version\":\"%s\"}}",
-                    BASE, chip, command, BASE, chip, BASE, chip, BASE, chip, BASE, chip, fw);
+                    BASE, w, command, BASE, chip, d, BASE, chip, d, BASE, chip, BASE, w, fw);
 }
 
 // Beside the state for a board that only watches: its own word, that it cannot move the door, which
