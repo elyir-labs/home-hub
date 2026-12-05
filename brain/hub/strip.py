@@ -555,6 +555,10 @@ class Strips:
             else:
                 out["seen"] = {"open": "open" in j.get("saw", ()), "shut": "closed" in j.get("saw", ())}
             if j.get("door_name"): out["door"] = j["door_name"]
+        if j.get("kind") == GARAGE and self._doors(j) == 2:
+            # A board that works two doors is set up one door after the other; the panel says which.
+            out["of"] = [j.get("which", 0) + 1, 2]
+            if j.get("finished"): out["doors_done"] = [f["name"] for f in j["finished"]] + ([j["door_name"]] if j["state"] == "ready" else [])
         # THE ROOM IS CHOSEN AND THE HOUSE HAS NOT CAUGHT UP. The last beat used to say "It is a
         # light in the house now -- ... in the room it lives in", which was not true whenever the
         # placing had not landed, and a household reading it went and did the whole setup again.
@@ -1619,7 +1623,29 @@ class Strips:
         taken = {d.name for d in (home.devices.values() if home else [])
                  if d.capability == "cover" and d.attrs.get("device_class") == "garage"
                  and d.attrs.get("box") != (self.job or {}).get("id")}
+        taken |= {f["name"] for f in (self.job or {}).get("finished", [])}
         return [n for n in DOOR_NAMES if n not in taken]
+
+    def _doors(self, j: dict | None) -> int:
+        """How many doors a board works, as it says it is on the broker: two for the shop's pair."""
+        boards = getattr(getattr(self.hub, "garage", None), "boards", None) or {}
+        return 2 if (boards.get((j or {}).get("id")) or {}).get("doors") == 2 else 1
+
+    def _garage_leaf(self, word: str, rest: str = "") -> str:
+        """A leaf of the door being set up now: `door/set`, or `door2/set` for a board's second door."""
+        n = "2" if (self.job or {}).get("which", 0) else ""
+        return f"{word}{n}" + (f"/{rest}" if rest else "")
+
+    def _door_done(self) -> None:
+        """One door is set up. A board's second door is asked next, from the top; otherwise it is done."""
+        j = self.job
+        if j.get("which", 0) == 0 and self._doors(j) == 2:
+            j.setdefault("finished", []).append({"name": j.get("door_name"), "nobeam": bool(j.get("nobeam"))})
+            for k in ("door_name", "saw", "board_saw", "nobeam", "opened", "asked_open"): j.pop(k, None)
+            j["which"] = 1
+            self._set("door")
+            return
+        self._set("ready")
 
     async def door(self, name: str, room_id: str) -> dict:
         """Which door it is for, and where that is. The house names the door, puts it in the room, and
@@ -1631,7 +1657,8 @@ class Strips:
         if room_id not in {r["id"] for r in self._rooms()}: raise StripError("Where is that door? Pick a room.")
         j = self.job
         j["door_name"], j["room"], j["saw"] = name, room_id, []
-        dev = await self._device_for(j["id"], GARAGE)
+        # A board's second door is a device of its own to the house: garage_<chip>_2 (said.h).
+        dev = await self._device_for(j["id"] + ("_2" if j.get("which") else ""), GARAGE)
         if dev:
             try: await self.hub.ha.send("config/device_registry/update", device_id=dev, name_by_user=name, area_id=room_id)
             except Exception as e: log.warning("garage %s: the house would not name or move it (%s)", j["id"], e)
@@ -1652,9 +1679,10 @@ class Strips:
     # the door is its decision and not the hub's: shut, open, there and back, then turned back by its
     # safety sensors. The hub follows what the board says, tells it the door closes once it has seen
     # all four, and asks for one open from the house, tapped by the person standing there.
-    def heard_detail(self, id_: str, payload: str) -> None:
+    def heard_detail(self, id_: str, payload: str, door: int = 0) -> None:
         j = self.job
         if not j or j.get("kind") != GARAGE or j.get("id") != id_ or j["state"] not in ("seen", "stop"): return
+        if door != j.get("which", 0): return
         try: saw = json.loads(payload).get("seen") or {}
         except (ValueError, AttributeError): return
         if saw == j.get("board_saw"): return
@@ -1663,7 +1691,7 @@ class Strips:
         if j["state"] == "seen" and saw.get("shut") and saw.get("open") and saw.get("again"):
             j["state"] = "stop"
         if j["state"] == "stop" and saw.get("stopped"):
-            asyncio.ensure_future(self._tell_garage(id_, "setup/set", "CLOSES"))
+            asyncio.ensure_future(self._tell_garage(id_, self._garage_leaf("setup", "set"), "CLOSES"))
             j["state"] = "try"
         self._set(j["state"])
 
@@ -1689,23 +1717,24 @@ class Strips:
         if not j or j.get("kind") != GARAGE or j["state"] != "try":
             raise StripError("Nothing is waiting to be opened from here.")
         j["asked_open"] = True
-        await self._tell_garage(j["id"], "door/set", "OPEN")
+        await self._tell_garage(j["id"], self._garage_leaf("door", "set"), "OPEN")
         self._set("try")
         return self.status()
 
-    def heard_door(self, id_: str, state: str) -> None:
+    def heard_door(self, id_: str, state: str, door: int = 0) -> None:
         """What a garage door board said its door is doing, while its door is being watched for the
         first time. Open and shut are what is waited for; moving on the way is not news."""
         j = self.job
+        if j and door != j.get("which", 0): return
         if j and j.get("kind") == GARAGE and j.get("id") == id_ and j["state"] == "try" and j.get("asked_open"):
             if state in ("opening", "open"):
                 j["opened"] = True
-                self._set("ready")
+                self._door_done()
             return
         if not j or j.get("kind") != GARAGE or j.get("id") != id_ or j["state"] != "seen" or self._moves(j): return
         if state not in ("open", "closed") or state in j["saw"]: return
         j["saw"].append(state)
-        if "open" in j["saw"] and "closed" in j["saw"]: self._set("ready")
+        if "open" in j["saw"] and "closed" in j["saw"]: self._door_done()
         else: self._set("seen")
 
     # ---- where it is ----

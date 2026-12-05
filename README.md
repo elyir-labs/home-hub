@@ -55,8 +55,8 @@ Zigbee and Z‑Wave radios can be plugged in before or after, and the hub finds 
 - **The driver layer** (`driver-layer/`) is Home Assistant, Zigbee2MQTT, Z‑Wave JS UI, the Matter server and a
   broker, run in containers and reached only through their APIs.
 - **The relay** (`relay/`) is the optional service for reaching a house from outside.
-- **Devices of our own** live here too: the light strip (`strip/`), the bridge puck (`puck/`), the wall's
-  launcher (`kiosk/`) and the bridge to Apple Home, Google Home and Alexa (`matter-bridge/`).
+- **Devices of our own** live here too: the light strip (`strip/`), the bridge puck (`puck/`), the door sensor
+  (`sensor/`, not yet run on a board), the wall's launcher (`kiosk/`) and the bridge to Apple Home, Google Home and Alexa (`matter-bridge/`).
 
 The design boards in `design/` are where every screen was drawn and chosen before it was built, rejected
 directions included, and `docs/` holds the decisions behind each part.

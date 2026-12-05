@@ -599,7 +599,9 @@ Do not reopen these, and do not propose around them.
 - **A garage door that can't do what was asked says so where you reach for it** (2 December 2026,
   `design/garage-door-says/`, A). A door stopped part way, found part way, or without safety sensors says so on its
   tile and offers only what it can still do; its pane puts what to use instead where the button was. Its two faults,
-  switches that disagree and a press that moved nothing, go to Needs a look. Not built yet.
+  switches that disagree and a press that moved nothing, go to Needs a look. The tile, pane and Close every door are built
+  (`SAYS`, `nextFor`, `insteadOf` and `openDoors` in `app/src/garage.ts`, pinned by `app/tests/garage.test.ts`); the two
+  faults reaching Needs a look are not.
 
 - **A switch that is gone is taken out by a person, on the Light switches sheet** (1 December 2026, `design/switch-remove/`, B with
   A's button). An address a switch had before it was added again is forgotten by the hub itself, because it knows it is the
