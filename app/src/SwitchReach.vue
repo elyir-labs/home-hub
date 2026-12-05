@@ -3,7 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { checkSwitches, findSwitchLinks, getSwitchReach, removeSwitches, restoreSwitches } from './api'
 import { notify } from './store'
 import { HUB, MAP, anyLinks, groups, labelAt, lines, lit, outsiders, place, shown, word, type Reach, type ReachSwitch } from './switchReach'
@@ -76,9 +76,10 @@ const listed = computed(() => !picked.value && !!gone.value && (removed.value.le
 const rows = computed(() => {
   const all = [...(gone.value?.rows ?? []).map((r) => ({ ...r, out: false })),
     ...removed.value.map((r) => ({ switch: r.s.switch, label: r.label || r.s.card.title, since: gone.value?.removed ?? '', out: true }))]
-  for (const r of all) if (!order.includes(r.switch)) order.push(r.switch)
-  return all.sort((a, b) => order.indexOf(a.switch) - order.indexOf(b.switch))
+  const rank = new Map(all.map((r, n) => [r.switch, order.includes(r.switch) ? order.indexOf(r.switch) : order.length + n]))
+  return all.sort((a, b) => rank.get(a.switch)! - rank.get(b.switch)!)
 })
+watch(rows, (now) => { for (const r of now) if (!order.includes(r.switch)) order.push(r.switch) }, { immediate: true })
 const dots = computed(() => place(switches.value).map((d) => ({ ...d, label: labelAt(d) })))
 const rings = computed(() => groups(switches.value))
 const links = computed(() => lines(dots.value, picked.value))
