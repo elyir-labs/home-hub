@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { store, notify, refreshStrip } from './store'
-import { DOOR, MOVES, isGarageKnock, knockWords } from './knock'
+import { DOOR, MOVES, TWO, isGarageKnock, knockWords } from './knock'
 import { adoptStrip, stripCounted, dismissStrip, readStripOnce, stripAgain, stripDone, stripEnds, stripEvenings, stripReach, stripRoofline, stripRoom, stripDoor, stripNoBeam, stripOpen, stripSaw, stripSecond, stripWifi, type Evenings } from './api'
 import Icon from './Icon.vue'
 import StripArt from './StripArt.vue'
@@ -66,7 +66,9 @@ const TITLE: Record<string, string> = {
 const title = computed(() =>
   b.value?.needs === 'wifi' ? TITLE.wifi
   : garage.value && b.value?.state === 'knocking' ? words.value.title
+  : garage.value && b.value?.state === 'door' && b.value?.of ? (b.value.of[0] === 1 ? TWO.firstTitle : TWO.secondTitle)
   : garage.value && b.value?.state === 'door' ? DOOR.title
+  : garage.value && b.value?.state === 'ready' && (b.value?.doors_done?.length ?? 0) > 1 ? MOVES.bothDone(b.value!.doors_done!)
   : garage.value && b.value?.state === 'seen' ? (b.value?.moves ? MOVES.seenTitle : DOOR.seenTitle)
   : garage.value && b.value?.state === 'stop' ? MOVES.stopTitle
   : garage.value && b.value?.state === 'try' ? MOVES.tryTitle
@@ -457,7 +459,7 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
 
         <!-- A GARAGE DOOR, AFTER THE PRESS: which door and where, then the house sees it move once. -->
         <template v-else-if="b.state === 'door'">
-          <p class="sheet-lede">{{ DOOR.lede }}</p>
+          <p class="sheet-lede">{{ b.of ? (b.of[0] === 1 ? TWO.firstLede : TWO.secondLede) : DOOR.lede }}</p>
           <div class="press-rooms">
             <button class="chip-btn" v-for="n in b.names ?? []" :key="n" :class="{ on: !ownName && doorName === n }"
                     :aria-pressed="!ownName && doorName === n" @click="pickName(n)">{{ n }}</button>
@@ -474,7 +476,7 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
 
         <!-- A DOOR THE HOUSE CAN MOVE is seen further: there and back, then turned back by its sensors. -->
         <template v-else-if="b.state === 'seen' && b.moves">
-          <p class="sheet-lede">{{ MOVES.seenLede }}</p>
+          <p class="sheet-lede"><template v-if="b.of">{{ b.door }}. </template>{{ MOVES.seenLede }}</p>
           <ul class="bridge-steps">
             <li v-for="(t, i) in movesTicks" :key="t.id" :class="{ done: t.done, live: !t.done && movesTicks.slice(0, i).every(x => x.done) }">
               <span class="bridge-tick"><Icon v-if="t.done" name="check" :size="13" /><span v-else-if="movesTicks.slice(0, i).every(x => x.done)" class="pulse-dot"></span></span>
@@ -485,7 +487,7 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
         </template>
 
         <template v-else-if="b.state === 'stop'">
-          <p class="sheet-lede">{{ MOVES.stopLede }} {{ MOVES.stopNote }}</p>
+          <p class="sheet-lede"><template v-if="b.of">{{ b.door }}. </template>{{ MOVES.stopLede }} {{ MOVES.stopNote }}</p>
           <ul class="bridge-steps">
             <li class="done"><span class="bridge-tick"><Icon name="check" :size="13" /></span><span>{{ MOVES.shut }}, {{ MOVES.open.toLowerCase() }}, and there and back</span></li>
             <li :class="{ done: b.seen?.stopped, live: !b.seen?.stopped }">
@@ -498,7 +500,7 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
         </template>
 
         <template v-else-if="b.state === 'try'">
-          <p class="sheet-lede">{{ MOVES.tryLede }} {{ MOVES.tryNote }}</p>
+          <p class="sheet-lede"><template v-if="b.of">{{ b.door }}. </template>{{ MOVES.tryLede }} {{ MOVES.tryNote }}</p>
           <div class="flow-actions">
             <button class="button" :class="{ busy }" :disabled="asked" @click="openHere">{{ asked ? MOVES.trying : MOVES.tryButton }}</button>
             <button class="button ghost" @click="later">{{ DOOR.later }}</button>
@@ -508,7 +510,7 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
         <template v-else-if="b.state === 'ready' && garage && b.door && b.moves">
           <p class="flow-done">
             <span class="done-icon"><Icon name="check" :size="20" /></span>
-            <span>{{ b.nobeam ? MOVES.doneNoBeam : `${MOVES.doneLede} ${MOVES.doneWarn}` }}</span>
+            <span>{{ (b.doors_done?.length ?? 0) > 1 ? MOVES.bothLede : b.nobeam ? MOVES.doneNoBeam : `${MOVES.doneLede} ${MOVES.doneWarn}` }}</span>
           </p>
           <div class="flow-actions"><button class="button" @click="close">Done</button></div>
         </template>

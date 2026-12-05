@@ -36,17 +36,22 @@ class Garages:
         topic = (ev or {}).get("topic") or ""
         payload = (ev or {}).get("payload")
         parts = topic.split("/")
-        if len(parts) == 4 and parts[0] == BASE and parts[2:] == ["door", "said"]:
+        # A board that works two doors says the second's with a 2 after the leaf (said.h): door2, door2/said.
+        which = {"door": 0, "door2": 1}
+        if len(parts) == 4 and parts[0] == BASE and parts[2] in which and parts[3] == "said":
             # What a board that moves its door has seen it do (garage/firmware/main/said.h, detail).
             # Read here only while that door is being set up (hub/strip.py, heard_detail).
-            if door := getattr(self.hub, "strip", None): door.heard_detail(parts[1], str(payload or ""))
+            if door := getattr(self.hub, "strip", None): door.heard_detail(parts[1], str(payload or ""), which[parts[2]])
             return
         if len(parts) != 3 or parts[0] != BASE: return
         id_, leaf = parts[1], parts[2]
-        if leaf == "door":
+        if leaf in which:
             # The door's own news, which the house already takes from the board's announcement. Read
             # here only while the door is being watched for the first time (hub/strip.py, heard_door).
-            if door := getattr(self.hub, "strip", None): door.heard_door(id_, str(payload or "").strip())
+            if door := getattr(self.hub, "strip", None): door.heard_door(id_, str(payload or "").strip(), which[leaf])
+            return
+        if leaf == "doors":
+            self.boards.setdefault(id_, {})["doors"] = 2 if str(payload or "").strip() == "2" else 1
             return
         if leaf not in ("status", "fw", "board", "update"): return
         b = self.boards.setdefault(id_, {})

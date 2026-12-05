@@ -371,6 +371,9 @@ export type Strip = {
   seen?: { open: boolean; shut: boolean; again?: boolean; stopped?: boolean }
   /** A board that can move its door, and what its last beats have settled. */
   moves?: boolean
+  /** A box that works two doors: which of the two is being set up, and the names of those done. */
+  of?: [number, number]
+  doors_done?: string[]
   nobeam?: boolean
   opened?: boolean
   strips?: number                          // how many are set up and working, job or no job
