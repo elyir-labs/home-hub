@@ -192,6 +192,24 @@ class ForgettingTests(ApiTest):
         self.assertIn(("config/device_registry/remove_config_entry_from_device",
                        {"device_id": "hw-ceiling", "config_entry_id": "entry-hw-ceiling"}), self.ha.sent)
 
+    def test_a_z_wave_switch_is_told_it_is_leaving_rather_than_dropped(self):
+        """design/other-switch/: the registry cannot drop one, and one dropped untold can be added nowhere."""
+        self.registry({"id": "hw-ceiling", "config_entries": ["zw1"], "identifiers": [["zwave_js", "3999-7"]]})
+        self.hub.provision.domains = {"zw1": "zwave_js"}
+        self.ha.answers["config_entries/get"] = [{"domain": "zwave_js", "state": "loaded", "entry_id": "zw1"}]
+        self.assertEqual(self.client.delete("/devices/light.ceiling").status_code, 502)     # a radio that cannot listen says so
+        async def subscribe(type_, cb, **kw): self.ha.sent.append((type_, kw)); return 1
+        self.ha.subscribe = subscribe
+        r = self.client.delete("/devices/light.ceiling")
+        self.assertEqual((r.status_code, r.json()), (200, {"ok": True, "tell": True}))
+        self.assertIn(("zwave_js/remove_node", {"entry_id": "zw1"}), self.ha.sent)
+        self.assertEqual(self.client.get("/pair").json()["state"], "leaving")
+        self.assertFalse([ty for ty, kw in self.ha.sent if ty.startswith("config/device_registry/remove") or ty == "config/device_registry/update"])
+        # one that is broken or off the wall goes without being told, if the radio agrees it is not answering
+        r = self.client.delete("/devices/light.ceiling?gone=true")
+        self.assertEqual((r.status_code, r.json()), (200, {"ok": True, "untold": True}))
+        self.assertIn(("zwave_js/remove_failed_node", {"device_id": "hw-ceiling"}), self.ha.sent)
+
     def test_a_thing_more_than_one_account_brought_is_taken_off_each(self):
         self.registry({"id": "hw-ceiling", "config_entries": ["entry-a", "entry-b"]})
         self.assertEqual(self.client.delete("/devices/light.ceiling").status_code, 200)

@@ -632,6 +632,19 @@ Do not reopen these, and do not propose around them.
   (`SAYS`, `nextFor`, `insteadOf` and `openDoors` in `app/src/garage.ts`, pinned by `app/tests/garage.test.ts`); the two
   faults reaching Needs a look are not.
 
+- **A switch on the wall is one row whoever made it, and one that was used before is freed on the way in** (1 December
+  2026, `design/other-switch/`, A on both pages). The row is offered when the house has a bridge or a radio of the hub's
+  own, and behind it the house tries every way it has: a switch a bridge reaches is offered as already waiting, any other
+  is tapped three times. When the first try hears nothing the screen says so and the hub listens to free the switch from
+  the hub it was set up with, only while that screen is up; one of the house's own that answers by mistake goes back to
+  its room and name. Removing such a switch asks for the same taps, so it leaves free, and one that is broken goes
+  without. No screen names a radio. `app/src/prove/Tap.vue`, `tapTurns()` in `adding.ts`, `told.ts`,
+  `brain/hub/pairing.py`; pinned by `app/tests/adding.test.ts`, `app/e2e/other-switch.spec.ts` and
+  `brain/tests/test_pairing.py`. A switch with a square code on it is added by reading the code (2 December,
+  `CodeOnA.dc.html`): the tap screen has one code button, a phone reads it, and the house works out what kind of code it
+  is, so nobody is asked. One that can join by itself is expected by the radio and comes in when it has power, at long
+  reach when the switch and the radio both can; the page says it can be left. `codeKind()` in `adding.ts`. Not yet run on
+  a real switch.
 - **A switch that is gone is taken out by a person, on the Light switches sheet** (1 December 2026, `design/switch-remove/`, B with
   A's button). An address a switch had before it was added again is forgotten by the hub itself, because it knows it is the
   same switch (`WallSwitches.tidy()`). Anything else the hub cannot tell from a switch that is out of reach or has lost

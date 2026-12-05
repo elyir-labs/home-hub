@@ -76,7 +76,7 @@ test('a phone refused its camera reads the code from one picture, and can ask fo
   await expect(card).toContainText('Take a picture of the code')
   await expect(page.locator('.handoff-qr')).toHaveCount(0)
   await expect(page.locator('.adding')).not.toContainText('no camera')
-  await expect(page.getByRole('button', { name: 'No code on the back?' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'No code on it?' })).toBeVisible()
 
   const png = async (dots: string[]) => Buffer.from(await page.evaluate((dots) => {
     const canvas = document.createElement('canvas'), dot = 24, edge = 20 * dot

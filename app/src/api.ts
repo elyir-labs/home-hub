@@ -120,9 +120,11 @@ export async function getAdvanced(): Promise<{ url: string; username: string | n
   const r = await request('/setup/advanced'); if (!r.ok) await fail(r); return r.json()
 }
 export const checkDrivers = () => post<Status>('/setup/drivers')
-export type Pair = { state: 'idle' | 'working' | 'listening' | 'found' | 'pin' | 'done' | 'failed' | 'closed'; kind?: string; text?: string; needs?: string | null; seconds_left?: number | null; device?: { id: any; name: string | null } | null }
+export type Pair = { state: 'idle' | 'working' | 'listening' | 'found' | 'pin' | 'done' | 'failed' | 'closed' | 'freeing' | 'freed' | 'leaving' | 'left' | 'expecting' | 'later' | 'tap'; ours?: boolean; kind?: string; text?: string; needs?: string | null; seconds_left?: number | null; device?: { id: any; name: string | null } | null }
 export const startPair = (kind: string, code?: string) => post<Pair>('/pair', { kind, code })
 export const pairPin = (pin: string) => post<Pair>('/pair/pin', { pin })
+/* Listen for a switch that was set up with another hub, and tell it to let go (design/other-switch/). */
+export const freePair = () => post<Pair>('/pair/free', {})
 export async function getPair(): Promise<Pair> { const r = await request('/pair'); if (!r.ok) await fail(r); return r.json() }
 export async function stopPair(): Promise<Pair> { const r = await request('/pair', { method: 'DELETE' }); if (!r.ok) await fail(r); return r.json() }
 /* A BRIDGE is a small thing on a charger that brings in devices the hub has no radio of its own for --
@@ -674,8 +676,10 @@ export async function removeAccount(id: string) { const r = await request(`/acco
 
 /* The end of a thing's life in the house: off whatever brought it, and out of the model with it.
    `kept_by` names an account that would not let it go: it has left the house and is still on that account. */
-export async function forgetDevice(id: string): Promise<{ kept_by?: string }> {
-  const r = await request(`/devices/${encodeURIComponent(id)}`, { method: 'DELETE' }); if (!r.ok) await fail(r)
+/* `tell` back means the thing has to hear that it is leaving: it goes when it is tapped, and the pairing
+   session says when (told.ts). `gone` is for one that cannot be told. */
+export async function forgetDevice(id: string, gone = false): Promise<{ kept_by?: string; tell?: boolean; untold?: boolean }> {
+  const r = await request(`/devices/${encodeURIComponent(id)}${gone ? '?gone=true' : ''}`, { method: 'DELETE' }); if (!r.ok) await fail(r)
   return r.json().catch(() => ({}))
 }
 /** The light a garage door board is found by in the dark (design/garage-board-light/). */

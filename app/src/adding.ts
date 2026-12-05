@@ -22,12 +22,12 @@ import { names } from './printers'
 /** The doors of beat one. Four is the whole catalogue; a fifth means the taxonomy is wrong. */
 export type DoorId = 'wall' | 'thing' | 'brand' | 'house'
 /** Beat two, by what the object can do about proving it is the one in your hand. */
-export type Proof = 'blink' | 'press' | 'code' | 'signin' | 'house'
+export type Proof = 'tap' | 'blink' | 'press' | 'code' | 'signin' | 'house'
 
 export type Door = { id: DoorId; icon: string; title: string; sub: string; proof: Proof }
 
 const DOORS: Door[] = [
-  { id: 'wall', icon: 'switch', title: 'A switch on the wall', sub: 'A switch or dimmer, new or already up', proof: 'blink' },
+  { id: 'wall', icon: 'switch', title: 'A switch on the wall', sub: 'A switch or dimmer, new or already up', proof: 'tap' },
   { id: 'thing', icon: 'plug', title: 'A plug, bulb or sensor', sub: 'Something out of a box, in your hand', proof: 'press' },
   { id: 'brand', icon: 'plus', title: 'Something with its own app', sub: 'Hue, Sonos, Ring, a thermostat…', proof: 'signin' },
   { id: 'house', icon: 'home', title: 'Another screen, or a bridge', sub: 'A tablet for another room, or a bridge for your wall switches', proof: 'house' },
@@ -45,10 +45,49 @@ export const bridged = () => (store.bridge?.bridges ?? 0) > 0
    the catalogue is always there, and searching it needs nothing of the hub. */
 export function doors(): Door[] {
   return DOORS.filter(d =>
-    d.id === 'wall' ? bridged()
+    d.id === 'wall' ? bridged() || pressRadios().length > 0
     : d.id === 'thing' ? pressRadios().length > 0 || matterUp()
     : true)
 }
+
+/*
+ * A SWITCH ON THE WALL IS ONE ROW, whatever it talks (design/other-switch/, A on both pages). The house
+ * listens for three taps on each radio it has, half a minute apiece. Then, if it has the radio whose
+ * switches stay tied to the hub they were set up with, it changes what it listens for: the next taps
+ * free the switch, and the screen says so. Only that radio has anything to free.
+ */
+export const FIRST_TRY = 30_000
+export type Turn = { radio: string } | { free: true }
+export function tapTurns(radios: string[]): Turn[] {
+  const frees = radios.includes('zwave')
+  const listen: Turn[] = [...radios].sort((a, b) => Number(b === 'zwave') - Number(a === 'zwave')).map(radio => ({ radio }))
+  return frees ? [...listen, { free: true }] : listen
+}
+export const TAP = {
+  first: { head: 'Go and tap the switch', desc: 'Tap the top of it three times, quickly. That is how the house knows which one you mean.',
+           note: 'Some want one press, or a small button beside the paddle. The leaflet in its box says.' },
+  again: { head: 'Still nothing. Tap it again.', desc: 'If it was set up with another hub before, it is still holding on to that one. Three quick taps now and the house tells it to let go.', note: '' },
+  freed: { head: 'It has let go.', desc: 'It was set up somewhere else, and it is free now. Tap it three times once more to add it to this house.', note: '' },
+} as const
+export const TAP_SAID = 'Listening for it…'
+
+/*
+ * THE CODE ON A SWITCH, WHATEVER KIND IT IS (design/other-switch/CodeOnA). A camera reads a square of
+ * dots and cannot be asked what sort it is, and neither can the person holding the phone. So the
+ * house looks at what was read: a bridge's switch carries 32 characters of hex, a switch that joins
+ * by itself a long run of digits starting 90, and a thing that talks over the Wi-Fi starts MT:.
+ * Anything else is sent where a switch's code has always gone, which says so if it cannot use it.
+ */
+export type CodeKind = 'bridge' | 'itself' | 'wifi'
+export function codeKind(code: string): CodeKind {
+  const c = code.trim()
+  return /^90\d{50,}$/.test(c) ? 'itself' : /^MT:/i.test(c) ? 'wifi' : 'bridge'
+}
+export const BY_CODE = {
+  point: 'Point it at the square of dots — on the switch, or on the card from the box.',
+  wait: 'It joins by itself, usually within a few minutes of having power. You can leave this page; it will wait in New devices.',
+  later: 'It hasn’t joined yet.',
+} as const
 
 /*
  * What a beat-two piece hands back when somebody has proved which object is theirs and the house has
@@ -76,7 +115,7 @@ export const FITS = 4
 export type Working = { text: string; how_long?: string; stages?: string[]; at?: number; watch?: () => Promise<number | null> }
 /** Where a job stopped, for the screen that says it did: the same stages, the one it stopped at, and
     `joined` when the thing is on the house all the same and Try again carries on with it. */
-export type Stopped = { joined?: string; stages?: string[]; at?: number }
+export type Stopped = { joined?: string; stages?: string[]; at?: number; later?: boolean }
 
 /** How long one stage may run before its line says it is taking longer than usual. */
 export const SLOW_AFTER = 40_000

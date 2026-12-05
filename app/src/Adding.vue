@@ -6,12 +6,13 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { finishSwitch, getSuggestions, moveDevice, renameDevice, type Device } from './api'
 import { store, cap, notify, refreshFound, loadHealth, keepLooking, foundCount, deviceById } from './store'
-import { doors, FITS, SLOW_AFTER, SLOW_HOW_LONG, stagesOf, stripWaiting, unitKind, type Act, type Caught, type Door, type Proof, type Stopped, type Working } from './adding'
+import { doors, FITS, SLOW_AFTER, SLOW_HOW_LONG, stagesOf, stripWaiting, unitKind, type Act, type Caught, type Door, type Proof, type Stopped, type Working, BY_CODE } from './adding'
 import { isGarageKnock, knockWords } from './knock'
 import { switchStopped, switchWaiting } from './addingSwitch'
 import { partWord, unitsOf, type UnitRow } from './units'
 import Icon from './Icon.vue'
 import Blink from './prove/Blink.vue'
+import Tap from './prove/Tap.vue'
 import Press from './prove/Press.vue'
 import Code from './prove/Code.vue'
 import SignIn from './prove/SignIn.vue'
@@ -39,7 +40,7 @@ const emit = defineEmits<{ busy: [boolean] }>()
    in again from Home). It is the same machinery as adding by brand, so it opens that piece directly. */
 const props = defineProps<{ resume?: string | null }>()
 
-const PIECE = { blink: Blink, press: Press, code: Code, signin: SignIn, house: House }
+const PIECE = { tap: Tap, blink: Blink, press: Press, code: Code, signin: SignIn, house: House }
 type Beat = 'choose' | 'prove' | 'working' | 'in' | 'wrong' | 'switch'
 
 const beat = ref<Beat>('choose')
@@ -82,6 +83,7 @@ const acts = ref<Act[]>([])
 /* A piece may rename the screen it is on -- a maker's form has its own title, and a flow that gave up
    says so in the heading. It never gets to draw that heading itself. */
 const said = ref('')
+const saidDone = ref(false)                // ...and say that the screen it renamed is good news, which gets the tick
 
 const open = computed(() => beat.value !== 'choose')
 watch(open, v => emit('busy', v), { immediate: true })
@@ -93,7 +95,7 @@ const heading = computed(() => {
   if (beat.value === 'prove' && said.value) return said.value
   if (beat.value === 'in') return 'Added.'
   if (beat.value === 'switch') return said.value || where.value
-  if (beat.value === 'wrong') return wrong.value?.joined ? 'It joined, but it isn’t set up yet.' : 'It wasn’t added.'
+  if (beat.value === 'wrong') return wrong.value?.joined ? 'It joined, but it isn’t set up yet.' : wrong.value?.later ? BY_CODE.later : 'It wasn’t added.'
   if (beat.value === 'working') return work.value?.text ?? 'Adding it…'
   return where.value || 'What are you adding?'
 })
@@ -101,7 +103,7 @@ const heading = computed(() => {
 /* Everything a conversation carried, put down. Called on the way into one and on the way out of it,
    so no answer from the last one can be left lying on the screen of the next. */
 function clear() {
-  wrong.value = null; got.value = null; work.value = null; acts.value = []; said.value = ''
+  wrong.value = null; got.value = null; work.value = null; acts.value = []; said.value = ''; saidDone.value = false
 }
 function knock(d: Door) {
   clear(); where.value = d.title; proof.value = d.proof; hint.value = null
@@ -327,16 +329,16 @@ if (props.resume) open_('signin', props.resume, store.resumeName || 'Sign in aga
 
     <!-- ===== beats two, three and four: one shell, and the piece inside it ===== -->
     <div class="flow" v-else>
-      <h3 class="flow-title" :class="{ landed: beat === 'in' || switchDone }">
-        <span class="done-icon" v-if="beat === 'in' || switchDone"><Icon name="check" :size="20" /></span>{{ heading }}
+      <h3 class="flow-title" :class="{ landed: beat === 'in' || switchDone || (beat === 'prove' && saidDone) }">
+        <span class="done-icon" v-if="beat === 'in' || switchDone || (beat === 'prove' && saidDone)"><Icon name="check" :size="20" /></span>{{ heading }}
       </h3>
 
       <!-- the piece draws beat two's middle. It stays mounted while beat three runs: it is the one
            doing the work, and taking it off the screen would cancel what it is waiting on. -->
       <div v-show="beat === 'prove'">
         <component :is="PIECE[proof!]" :key="`${proof}-${attempt}`" :on="hint"
-                   @working="working" @caught="caught" @wrong="failed" @acts="(a: Act[]) => acts = a" @head="(h: string) => said = h"
-                   @proof="(p: Proof, h: string | null = null) => { proof = p; hint = h; acts = []; said = '' }" />
+                   @working="working" @caught="caught" @wrong="failed" @acts="(a: Act[]) => acts = a" @head="(h: string, ok = false) => { said = h; saidDone = ok }"
+                   @proof="(p: Proof, h: string | null = null) => { proof = p; hint = h; acts = []; said = ''; saidDone = false }" />
       </div>
 
       <SwitchSetup v-if="beat === 'switch' && got?.switch" :addr="got.switch" :device-id="got.device_id" :name="got.name"

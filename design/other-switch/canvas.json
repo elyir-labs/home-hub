@@ -1,0 +1,241 @@
+{
+ "name": "A switch from another maker: its way in, and letting go",
+ "areas": [
+  "Adding things",
+  "Light switches"
+ ],
+ "pages": [
+  {
+   "id": "way-in",
+   "name": "The way in for a switch from another maker",
+   "decided": {
+    "on": "2026-12-01",
+    "chose": "A",
+    "board": "OneDoorA.dc.html"
+   }
+  },
+  {
+   "id": "used",
+   "name": "A switch that was used before, and removing one",
+   "decided": {
+    "on": "2026-12-01",
+    "chose": "A",
+    "board": "ClearsA.dc.html"
+   }
+  },
+  {
+   "id": "way-in-lost",
+   "name": "The way in for a switch from another maker: not chosen"
+  },
+  {
+   "id": "used-lost",
+   "name": "A switch that was used before, and removing one: not chosen"
+  }
+ ],
+ "artboards": [
+  {
+   "file": "Today.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today — no row for a switch from another maker",
+   "page": "way-in"
+  },
+  {
+   "file": "OneDoorA.dc.html",
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A — one door for every switch",
+   "page": "way-in"
+  },
+  {
+   "file": "CodeB.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "B — the code on the switch leads",
+   "page": "way-in-lost"
+  },
+  {
+   "file": "WordsC.dc.html",
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "C — leave the rows, fix the words",
+   "page": "way-in-lost"
+  },
+  {
+   "file": "UsedToday.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today — a used switch never joins, a removed one is stranded",
+   "page": "used"
+  },
+  {
+   "file": "ClearsA.dc.html",
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A — the house clears it when a first try hears nothing",
+   "page": "used"
+  },
+  {
+   "file": "AskedB.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "B — a row you choose",
+   "page": "used-lost"
+  },
+  {
+   "file": "PlaceC.dc.html",
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "C — a place of its own",
+   "page": "used-lost"
+  },
+  {
+   "file": "Leaving.dc.html",
+   "x": 3120,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Whatever is chosen — removing one: it has to be told",
+   "page": "used"
+  },
+  {
+   "file": "CodeOnA.dc.html",
+   "x": 3120,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Built on A — the code on the switch",
+   "page": "way-in"
+  }
+ ],
+ "annotations": [
+  {
+   "id": "why",
+   "page": "way-in",
+   "x": -620,
+   "y": 0,
+   "w": 500,
+   "text": "WHY THIS EXISTS\n\n1 December 2026: which wall switch from another maker should a house buy, and what happens when one is added? The hub's side is there for Z-Wave and Zigbee. The Add page has no row that says so, and a switch that was used with another hub cannot be freed.\n\nTWO PAGES, TWO QUESTIONS. This one is the way in. The next is a switch that was set up somewhere else, and taking one out.\n\nTAKEN AS GIVEN: the four beats and their words (design/adding/), Add is not a tab, and no screen names a radio."
+  },
+  {
+   "id": "decided",
+   "page": "way-in",
+   "x": -620,
+   "y": -420,
+   "w": 500,
+   "text": "DECIDED 1 DECEMBER 2026\n\nA. One row that says switch, in every house with a bridge or a radio of the hub's own. Built the same day: prove/Tap.vue, doors() and tapTurns() in adding.ts, pinned by app/tests/adding.test.ts and app/e2e/other-switch.spec.ts.\n\nThe row for a switch already waiting says Set up, the Add page's own word, and not Blink as first drawn. In a house with a bridge and nothing waiting, the same place says so and keeps the old hint about a switch that was set up before, and the one code button is the bridge switch's own.\n\nB can follow as a row on the second screen once reading a code is built."
+  },
+  {
+   "id": "why-used",
+   "page": "used",
+   "x": -620,
+   "y": 0,
+   "w": 500,
+   "text": "A SWITCH REMEMBERS ITS HUB\n\nA switch of this kind stays tied to the hub it was set up with until a hub tells it to let go, and any hub can. Leftovers from an old system, a second-hand one, and one removed from this house without being told are all the same case.\n\nThe three directions are about when the house offers to free one on the way in. Removing is drawn once, at the end."
+  },
+  {
+   "id": "decided-used",
+   "page": "used",
+   "x": -620,
+   "y": -420,
+   "w": 500,
+   "text": "DECIDED 1 DECEMBER 2026\n\nA, with removing one as drawn. Built the same day: the hub frees a switch only while the second screen is up, and one of the house's own that answers by mistake goes back to its room and name when it joins again (brain/hub/pairing.py, pinned by brain/tests/test_pairing.py).\n\nNOT YET RUN ON A REAL SWITCH. Two things rest on how the radio answers and want proving on the wall: that it reports a switch from another hub letting go, and that it never stops listening on its own before the minute is up.\n\nWith two radios in the hub the first try is half a minute on each, so the second screen comes after a minute."
+  },
+  {
+   "id": "today",
+   "x": 0,
+   "y": 960,
+   "w": 680,
+   "text": "TODAY — DRAWN FROM THE SHIPPED WORDS\n\nDrawn, not photographed: the words are Adding.vue's, prove/Blink.vue's and prove/Press.vue's on 1 December. doors() in adding.ts offers \"A switch on the wall\" only when a bridge is set up, and that row looks only for the switches a bridge reaches.\n\nA Z-Wave or Zigbee wall switch joins through \"A plug, bulb or sensor\". pairing.py does the work and it is tested against a pretend engine; no switch of this kind has been through it in a house yet.",
+   "page": "way-in"
+  },
+  {
+   "id": "onedoora",
+   "x": 1560,
+   "y": 960,
+   "w": 680,
+   "text": "A — ONE DOOR FOR EVERY SWITCH\n\nFOR: the row is about the object, which is the rule the Add page was built on. The house finds out how the switch talks. Beat four is the one that ships.\n\nAGAINST: the tap differs by maker, so the sentence names the common one and points at the leaflet. The hub listens to one kind at a time, so the first tap can wait up to a turn. The second screen holds a list and an instruction together.\n\nTO BUILD: doors() offers the row when a bridge or a stick is up; one piece that runs the bridge's look and the press listening side by side.",
+   "page": "way-in"
+  },
+  {
+   "id": "codeb",
+   "x": 0,
+   "y": 960,
+   "w": 680,
+   "text": "B — THE CODE ON THE SWITCH LEADS\n\nFOR: no rhythm to get right, the house knows which switch and what it is before it joins, and a box of them can be read at the table. Joining at long reach is only possible this way.\n\nAGAINST: older switches have no code, so all of A sits behind \"No code on it\" anyway. Reading a code needs a phone's camera on a secure page, and the hub has to hold switches it is expecting; both are new. On a fitted switch the code is behind the plate.\n\nThis can follow A later as a row on A's second screen, without undoing it.",
+   "page": "way-in-lost"
+  },
+  {
+   "id": "wordsc",
+   "x": 1560,
+   "y": 960,
+   "w": 680,
+   "text": "C — LEAVE THE ROWS, FIX THE WORDS\n\nFOR: two sentences change and nothing is built.\n\nAGAINST: a house with a bridge keeps two rows that say switch, and the right one depends on something nobody can see. adding.ts says in its first comment that the doors are things and not wires; this is the wire coming back as a list of four nouns.",
+   "page": "way-in-lost"
+  },
+  {
+   "id": "usedtoday",
+   "x": 0,
+   "y": 960,
+   "w": 680,
+   "text": "TODAY — TRACED FROM THE CODE, NOT RUN ON A SWITCH\n\nThe first two cards are pairing.py's own words when its window runs out. A switch still tied to another hub ignores the taps, so this is all anybody sees.\n\nThe third card is read from forget_device in api.py: the engine refuses to drop a switch that is still answering, the code takes that for an account that will not let go, hides the device and says the sentence shown. That reading depends on how the engine answers and wants checking on a real switch before anything is built on it.",
+   "page": "used"
+  },
+  {
+   "id": "clearsa",
+   "x": 1560,
+   "y": 960,
+   "w": 680,
+   "text": "A — THE HOUSE CLEARS IT WHEN A FIRST TRY HEARS NOTHING\n\nFOR: it needs nobody to know where a switch has been. No new place, no question.\n\nAGAINST: a slow first tap lands on the second screen and costs one more round. While the second screen is up, three taps on a switch already in this house would take it out. The hub can tell it was its own, and would have to put it back with its room and name; that guard is part of this direction, not an extra.\n\nHalf a minute is a guess to be tried at a wall.",
+   "page": "used"
+  },
+  {
+   "id": "askedb",
+   "x": 0,
+   "y": 960,
+   "w": 680,
+   "text": "B — A ROW YOU CHOOSE\n\nFOR: the hub frees a switch only when asked, so nothing already in the house can be taken out by accident. Fast for somebody who knows what they are holding.\n\nAGAINST: you have to know. A second-hand switch looks like a new one, and the row only means something after the first try has failed.",
+   "page": "used-lost"
+  },
+  {
+   "id": "placec",
+   "x": 1560,
+   "y": 960,
+   "w": 680,
+   "text": "C — A PLACE OF ITS OWN\n\nFOR: the only direction that also frees a switch being given away after its hub is gone. Add keeps one question.\n\nAGAINST: two trips, away from the switch and back. The row would never be found without the failure screen sending people to it.\n\nIts row could be added to A or B later for the giving-away case alone.",
+   "page": "used-lost"
+  },
+  {
+   "id": "leaving",
+   "x": 3120,
+   "y": 960,
+   "w": 680,
+   "text": "WHATEVER IS CHOSEN — REMOVING ONE\n\nNot offered as a choice, and drawn so it can be objected to. The pane's last row and its ask are design/forget/'s, unchanged. The new screen is the one between: the switch hears it is leaving, or somebody says it cannot.\n\nThe same applies to Remove on What this house has.",
+   "page": "used"
+  },
+  {
+   "id": "codeona",
+   "x": 3120,
+   "y": 960,
+   "w": 680,
+   "page": "way-in",
+   "text": "BUILT ON A — THE CODE ON THE SWITCH\n\n2 December 2026: asked for after A was built. It is B's idea without B's first question: the tap screen keeps one code button, and whatever the camera reads, the house works out what it is. A bridge's switch, a switch that joins by itself, and a thing that talks over the Wi-Fi all go in by the same step.\n\nFOR: no new screen. The words on the first two are the shipped ones, with \"on the back of the switch\" now \"on the switch\", since this kind carries its code on the front.\n\nAGAINST: the wait can be minutes and there is nothing to do during it, so the page says it can be left. On a fitted switch the code is behind the plate.\n\nLong reach is chosen whenever the switch offers it. A switch joined that way talks straight to the hub and does not pass messages on for others.\n\nNot yet run on a real switch."
+  }
+ ]
+}
