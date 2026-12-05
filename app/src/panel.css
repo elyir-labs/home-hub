@@ -10627,6 +10627,24 @@ select.input {
   width: 460px;
   max-width: 80vw;
 }
+/* design/orb-at-home/, C: the card that points to the Houses app is one sheet across the phone, words above
+   and the two answers in a row under them */
+.say-elsewhere li {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.say-elsewhere .draft-actions {
+  flex-direction: row;
+}
+.bottombar .say-elsewhere {
+  max-width: calc(100vw - 32px);
+  border-radius: var(--r-md);
+}
+.bottombar .say-elsewhere li {
+  padding: 14px 16px;
+  background: none;
+  border: 0;
+}
 
 /* What the box says back is made of what the box is made of. These four hang over
    the bar on their own, so they were the last paper literal left inside the face --
@@ -10958,8 +10976,9 @@ select.input {
   transition-delay: 180ms;
 }
 /* only while somebody is in it: a sentence left unsent keeps the box wide, and the dock grows to hold it
-   rather than leaving no way out of it */
-.dock-body:has(.say:focus-within, .say.listening) > :not(.say) {
+   rather than leaving no way out of it. Not for the Houses app card's buttons: pressing one would move the dock
+   from under the finger and the press would land on the card. */
+.dock-body:has(.say:focus-within:not(.elsewhere), .say.listening) > :not(.say) {
   display: none;
 }
 /* the bar above it keeps what a glance wants: the time, whether the house is connected, and who is home */
