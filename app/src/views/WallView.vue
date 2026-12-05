@@ -41,10 +41,11 @@ import Attention from '../Attention.vue'
 import RoomGrid from '../RoomGrid.vue'
 import WeatherArt from '../WeatherArt.vue'
 import BentoRow from './BentoRow.vue'
+import SceneBar from '../SceneBar.vue'
 import { locale } from '../lang'
 
 const props = defineProps<{ rooms: Room[]; now: Date; topNav?: boolean; woke?: number }>()
-defineEmits<{ open: [id: string] }>()
+defineEmits<{ open: [id: string]; rooms: [] }>()
 
 const hour = computed(() => props.now.getHours())
 /* the scenes card is named for the part of the day it serves */
@@ -80,7 +81,7 @@ onUnmounted(() => clearInterval(t))
 
 <template>
   <section class="home wall-home" :class="{ 'top-nav': topNav }">
-    <Attention :say="!topNav" />
+    <Attention :say="!topNav"><SceneBar :room="null" class="scenes-pills band-scenes" /></Attention>
 
     <div class="wall-stage">
       <!-- the sky, and the one pane of glass hung in front of it -->
@@ -94,7 +95,7 @@ onUnmounted(() => clearInterval(t))
         </button>
       </div>
 
-      <BentoRow :rooms="rooms" :when="when" :woke="woke">
+      <BentoRow :rooms="rooms" :when="when" :woke="woke" edge @rooms="$emit('rooms')">
         <template #quiet>
           <p class="empty wall-quiet">Nothing is on.{{ topNav ? '' : ' The rooms are below.' }}</p>
         </template>

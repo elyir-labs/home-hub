@@ -184,7 +184,7 @@ test('the row is proportioned the way the board draws it', async ({ page }) => {
      list rather than a thing, holds 92%. design/nightfall page 4 has the three laid side by side.
      The widths follow each card's own height at the ratios the board drew, so 332/548 is applied
      to the inset height rather than to the band. */
-  const BAND = 548 / 900, CARD = BAND * 0.83, LIST = BAND * 0.92
+  const BAND = 548 / 900, CARD = BAND * 0.83
   const MID = (180 + 548 / 2) / 900
 
   // what is playing: the board's 332/548, at the inset height
@@ -202,15 +202,15 @@ test('the row is proportioned the way the board draws it', async ({ page }) => {
   near(glance.x, media.x + media.w + 18 / 1440, 'the glance column does not follow the card before it')
   near(glance.w, 252 / 1440, 'a glance card is the wrong width')
 
-  /* and the composition itself, which is the thing that would drift without saying so. Three
-     heights and one centre line: a row where every card is the same height again has only its
-     widths left to say anything with, and that is the spreadsheet BentoRow is written against. */
-  const scenes = await box('.scene-card')
-  near(scenes.h, LIST, 'the scenes card is the wrong height')
-  expect(scenes.h, 'the scenes card should be taller than a device card').toBeGreaterThan(media.h + 0.01)
-  expect(scenes.h, 'and still shorter than the band the pair spans').toBeLessThan(BAND - 0.01)
+  /* and the composition itself, which is the thing that would drift without saying so: one centre line.
+     The scenes card, the list the board drew at 92%, is the band's on a wall now (design/polish/, Nothing cut
+     off), and the row's last place at this size is the card listing the rest, a card's height beside the
+     others. */
+  const rest = await box('.bento-rest')
+  near(rest.h, CARD, 'the rest card is the wrong height')
+  expect(rest.x + rest.w, 'the rest card runs past the screen\'s edge').toBeLessThanOrEqual(1 - 40 / W + 0.001)
 
-  for (const [what, b] of [['what is playing', media], ['the scenes card', scenes]] as const)
+  for (const [what, b] of [['what is playing', media], ['the rest card', rest]] as const)
     near(b.y + b.h / 2, MID, `${what} is not centred on the band`)
   const pair = await box('.bento-card', 2)          // the lower half of the glance column
   near(pair.y + pair.h - BAND / 2 - (180 / 900), MID - (180 / 900), 'the glance pair does not span the band')
@@ -274,7 +274,7 @@ test('a thermostat in the row says what it is doing once, under a centered numbe
   const card = page.locator('.bento .tile.climate').first()
   await expect(card).toBeVisible()
 
-  const lines = await card.locator('.clim-doing, .clim-short').evaluateAll(
+  const lines = await card.locator('.clim-doing, .clim-short, .clim-glance').evaluateAll(
     els => els.filter(e => getComputedStyle(e).display !== 'none').map(e => e.textContent!.trim()))
   expect(lines, `the state line is on the card ${lines.length} times: ${JSON.stringify(lines)}`).toHaveLength(1)
 
@@ -285,155 +285,5 @@ test('a thermostat in the row says what it is doing once, under a centered numbe
   expect(off, 'the number is not on the card\'s center line').toBeLessThan(1)
 })
 
-/* The weather recedes with the row. It is not in the rail -- it is not in the house -- so it does
-   not travel; it goes out of focus and the reading goes altogether, because a temperature you have
-   swiped away from is not the thing you are reading any more. Without this the left third stays
-   sharp while everything else moves, and reads as fixed furniture the cards are sliding behind.
-
-   The last assertion is the one that would be easy to lose: the blur goes on the drawing and on the
-   pane, never on the column holding both. A filter there forms a backdrop root and the pane's own
-   frost dies with it -- the same trap as the rail's cards and the pane over the room. */
-test('the weather recedes when the row is swiped away from home, whichever face is on', async ({ page }) => {
-  const look = () => page.evaluate(() => {
-    const g = (sel: string) => {
-      const cs = getComputedStyle(document.querySelector(sel)!)
-      return {
-        blur: Number(cs.filter.match(/blur\(([\d.]+)px\)/)?.[1] ?? 0),
-        opacity: Number(Number(cs.opacity).toFixed(2)),
-        frost: (cs.getPropertyValue('backdrop-filter') || cs.getPropertyValue('-webkit-backdrop-filter') || 'none') !== 'none',
-      }
-    }
-    return { drawing: g('.wall-cloud'), readout: g('.wall-loz'), column: g('.wall-wx') }
-  })
-
-  const swipe = async (to: number) => {
-    await page.evaluate((x) => {
-      const row = document.querySelector('.bento') as HTMLElement
-      row.style.scrollSnapType = 'none'   // a snap would round the scroll to a card edge mid-measurement
-      row.scrollLeft = x ? row.querySelector('.bento-card')!.getBoundingClientRect().width + 18 : 0
-    }, to)
-    await page.waitForTimeout(900)        // the recede is 650ms
-  }
-
-  for (const face of ['paper', 'glass']) {
-    await page.goto(`/?layout=wall&nav=top&face=${face}&at=19:40`, { waitUntil: 'networkidle' })
-    await expect(page.locator('.bento').first()).toBeVisible()
-    await page.waitForTimeout(1500)
-
-    const home = await look()
-    expect(home.drawing.blur, `${face}: the weather is soft before anything has been swiped`).toBe(0)
-    expect(home.readout.opacity, `${face}: the reading is not there to begin with`).toBe(1)
-
-    await swipe(1)
-    const away = await look()
-    // whether it recedes is the layout's; how it recedes is the face's
-    expect(away.drawing.opacity, `${face}: the drawing did not dim`).toBeLessThan(0.9)
-    expect(away.readout.opacity, `${face}: the reading is still being offered for a sky you swiped past`).toBe(0)
-    if (face === 'glass') {
-      expect(away.drawing.blur, 'glass: the drawing stayed sharp while the row moved').toBeGreaterThan(4)
-      expect(away.column.blur, "glass: the blur went on the column, which kills the pane's own frost").toBe(0)
-      expect(away.readout.frost, 'glass: the pane lost its frost as it receded').toBe(true)
-    } else {
-      expect(away.drawing.blur, 'paper: a blur outside the row is a depth paper does not have').toBe(0)
-    }
-
-    await swipe(0)
-    const back = await look()
-    expect(back.drawing.blur, `${face}: the weather never came back into focus`).toBe(0)
-    expect(back.readout.opacity, `${face}: the reading never came back`).toBe(1)
-  }
-})
-
-/* The row passes under the weather rather than stopping at it. On the board the weather is drawn
-   first and the rail after, both unpositioned in z, so the cards paint on top and the rail carries
-   the first one 460px left -- across the weather, which by then has gone soft. Beside it, as a flex
-   sibling, the row could not: a scroller clips at its own box, so a swiped card stopped existing at
-   the weather's edge, which is exactly what it looked like -- something with a fixed background
-   covering them. */
-test('a swiped card travels over the weather instead of stopping at it', async ({ page }) => {
-  const state = () => page.evaluate(() => {
-    const row = document.querySelector('.bento')!
-    const first = row.querySelector('.bento-card')!
-    const r = first.getBoundingClientRect(), cs = getComputedStyle(first)
-    return {
-      cardLeft: r.x,
-      weatherRight: document.querySelector('.wall-wx')!.getBoundingClientRect().right,
-      blur: Number(cs.filter.match(/blur\(([\d.]+)px\)/)?.[1] ?? 0),
-      opacity: Number(Number(cs.opacity).toFixed(2)),
-      shifted: Math.round(new DOMMatrix(cs.transform).m41),
-    }
-  })
-
-  const home = await state()
-  expect(home.cardLeft, 'the first card does not rest clear of the weather').toBeGreaterThan(home.weatherRight)
-  // and it rests completely crisp: scroll-padding insets the scrollport a view() timeline measures
-  // against, and getting that a few pixels wrong leaves the first card part-way into its own exit
-  expect(home.shifted, 'the first card is already sliding at rest').toBe(0)
-  expect(home.blur, 'the first card is already soft at rest').toBe(0)
-  expect(home.opacity, 'the first card is already dim at rest').toBe(1)
-
-  await page.evaluate(() => {
-    const row = document.querySelector('.bento') as HTMLElement
-    row.style.scrollSnapType = 'none'
-    row.scrollLeft = row.querySelector('.bento-card')!.getBoundingClientRect().width + 18
-  })
-  await page.waitForTimeout(400)
-
-  const away = await state()
-  expect(away.cardLeft, 'the card stopped at the weather instead of crossing it')
-    .toBeLessThan(away.weatherRight)
-  // it is on its way, not finished: the fade runs ACROSS the weather rather than before it
-  expect(away.blur, 'the card crossed the weather still sharp').toBeGreaterThan(2)
-  expect(away.opacity, 'the card crossed the weather without dimming').toBeLessThan(0.85)
-})
-
-/* Where a card fades: across the weather, between the two edges that matter.
-
-   This has been wrong twice. The fade first ran over a card's width and finished 147px clear of the
-   weather, with the card out in the open and nothing behind it to recede into; then it was pulled
-   tight to the weather's edge, which was the wrong edge -- a card arrived at the sky already
-   dissolved, so there was nothing to watch it dissolve against. A card holds its focus all the way
-   to the weather, fades while crossing it, and is gone by the time it reaches the row's own edge. */
-test('a card holds its focus into the weather, fades across it, and is gone by the row\'s edge', async ({ page }) => {
-  await page.goto('/?layout=wall&nav=top&face=glass&at=19:40', { waitUntil: 'networkidle' })
-  await expect(page.locator('.bento').first()).toBeVisible()
-  await page.waitForTimeout(1800)
-
-  const ramp = await page.evaluate(async () => {
-    const row = document.querySelector('.bento') as HTMLElement
-    row.style.scrollSnapType = 'none'
-    const card = row.querySelector('.bento-card')!
-    const edge = document.querySelector('.wall-wx')!.getBoundingClientRect().right
-    const out: { left: number; blur: number }[] = []
-    for (let s = 0; s <= 700; s += 5) {
-      row.scrollLeft = s
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
-      const cs = getComputedStyle(card)
-      out.push({
-        left: card.getBoundingClientRect().x,
-        blur: Number(cs.filter.match(/blur\(([\d.]+)px\)/)?.[1] ?? 0),
-      })
-    }
-    return { edge, out }
-  })
-
-  /* Sharp to the weather and a quarter of the way across it. Starting the moment a card touched
-     the edge was too eager -- it should be over the sky, not merely arriving at it, before it
-     begins to give up -- so --wx-hold carries its focus --wx-end/4 further in. The samples up to
-     there have to be completely untouched, and it has to have started going by the time it is
-     a third of the way across. */
-  const holding = ramp.out.filter((r) => r.left >= ramp.edge * 0.78)
-  expect(holding.length, 'the card was never sampled while it still had its focus').toBeGreaterThan(8)
-  const softEarly = holding.find((r) => r.blur > 0.02)
-  expect(softEarly, `the card gave up at x ${Math.round(softEarly?.left ?? 0)}, only `
-    + `${Math.round(ramp.edge - (softEarly?.left ?? 0))}px into the weather`).toBeUndefined()
-  const started = ramp.out.find((r) => r.left < ramp.edge * 0.7 && r.blur > 0.02)
-  expect(started, 'the card was still perfectly sharp a third of the way across the sky').toBeTruthy()
-
-  // and finished by the row's own edge, having done it somewhere over the sky
-  const done = ramp.out.find((r) => r.blur >= 4.98)
-  expect(done, 'the card never finishes fading at all').toBeTruthy()
-  expect(done!.left, `finished ${Math.round(done!.left)}px from the row's edge, still out over nothing`)
-    .toBeLessThan(ramp.edge * 0.5)
-  expect(done!.left, 'finished off the screen, so none of it was watchable').toBeGreaterThan(-40)
-})
+/* The weather receding as the row is swiped across it was tested here until 4 December 2026. A wall's row ends at
+   the screen's edge now (design/polish/, Nothing cut off) and is not swiped, so there is nothing for it to recede from. */

@@ -72,7 +72,7 @@ export type Step = { flow_id: string | null; handler: string; kind: string; type
 export type Weather = { id: string; condition: string; temperature: number | null; unit: string; humidity: number | null; wind_speed: number | null; wind_unit: string | null }
 export type Place = { name: string; lat: number; lon: number; tz?: string | null }
 /* look: how the panel looks, decided once by the house rather than per screen */
-export type Look = { feel?: string; tone: string; layout: string; nav?: string; face?: string }
+export type Look = { style?: string; night?: string; feel?: string; tone: string; layout: string; nav?: string; face?: string }
 /* What is coming. Asked for rather than watched (brain/hub/forecast.py says why), and either half
    may be empty: plenty of integrations serve daily and refuse hourly. `rain` is a probability in
    per cent where the house has one, which is not everywhere. */

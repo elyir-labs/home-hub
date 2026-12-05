@@ -348,7 +348,7 @@ test('glass takes the ink with the surface, and leaves paper to flip as it alway
    does. */
 test('a scene chip on a card inks like paper, because that is what it is sitting on', async ({ page }) => {
   const chipInk = async (face: string, at: string) => {
-    await page.goto(`/?face=${face}&layout=wall&nav=top&at=${at}&wx=sunny`, { waitUntil: 'networkidle' })
+    await page.goto(`/?face=${face}&layout=rail&nav=top&at=${at}&wx=sunny`, { waitUntil: 'networkidle' })
     await expect(page.locator('.bento .scene-card .scene').first()).toBeVisible()
     await page.waitForTimeout(900)
     return page.evaluate(() => {
@@ -377,7 +377,7 @@ test('a scene chip on a card inks like paper, because that is what it is sitting
     .toBe(onPaper.name)
 
   // and the surface it declined is still declined, so this stays a chip rather than becoming a pane
-  await page.goto('/?face=glass&layout=wall&nav=top&at=12:30&wx=sunny', { waitUntil: 'networkidle' })
+  await page.goto('/?face=glass&layout=rail&nav=top&at=12:30&wx=sunny', { waitUntil: 'networkidle' })
   await expect(page.locator('.bento .scene-card .scene').first()).toBeVisible()
   const frosted = await frost(page, '.bento .scene-card .scene')
   expect(frosted, 'the chip started blurring, so it is being treated as a pane after all').toBe('none')
