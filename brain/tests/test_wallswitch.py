@@ -92,6 +92,54 @@ class Setting(unittest.TestCase):
         self.hub.ha.answers["add"] = ("claimed", {"ok": True, "unicast": addr, "elements": 1, "devkey": "cd" * 16})
 
 
+class AnAddressItHadBefore(Setting):
+    """A switch let in again is a new address, and the old one is nobody. The house forgets it by itself."""
+    def forgotten(self): return [t.split("/")[2] for t, m in self.hub.ha.published if t.endswith("/forget") and m == "1"]
+
+    def test_letting_a_switch_in_again_forgets_the_address_it_had(self):
+        self.b.keys()
+        self.ws.remember("0020", devkey="ab" * 16, uuid="aa" * 16, since=1, finished=2, partner="0030")
+        self.ws.remember("0030", devkey="ab" * 16, uuid="bb" * 16, since=1, finished=2, partner="0020", light=False)
+        self.joins("0021"); self.a_light("0021")
+        self.hub.ha.answers["setup"] = ("configured", {"op": "setup", "addr": "0021", "ok": True})
+        self.assertEqual(run(self.ws.let_in("aa" * 16))["state"], "done")
+        self.assertEqual(self.forgotten(), ["0020"])
+        self.assertEqual(sorted(self.ws.all()), ["0021", "0030"])
+        self.assertIsNone(self.ws.get("0030")["partner"])
+        self.assertIn((f"homeassistant/light/mesh_{NET}_0020/config", ""), self.hub.ha.published)
+
+    def test_what_piled_up_before_is_forgotten_once_the_bridge_is_heard(self):
+        for addr, since in (("0020", 1), ("0021", 2), ("0022", 3)): self.ws.remember(addr, devkey="ab" * 16, uuid="aa" * 16, since=since)
+        self.ws.remember("0023", devkey="ab" * 16, uuid="bb" * 16, since=1)
+        self.ws.remember("0024", devkey="ab" * 16)
+
+        async def heard():
+            self.b._on_mqtt({"topic": "mesh/bridge/c8ebba/status", "payload": "online"})
+            await self.ws._tidying
+            self.b._on_mqtt({"topic": "mesh/bridge/c8ebba/status", "payload": "online"})
+        run(heard())
+        self.assertEqual(self.forgotten(), ["0020", "0021"])
+        self.assertEqual(sorted(self.ws.all()), ["0022", "0023", "0024"])
+
+    def test_an_address_the_bridge_could_not_be_told_about_is_kept_for_next_time(self):
+        self.ws.remember("0020", devkey="ab" * 16, uuid="aa" * 16, since=1)
+        self.ws.remember("0021", devkey="ab" * 16, uuid="aa" * 16, since=2)
+        call = self.hub.ha.call
+
+        async def down(*a, **k): raise ConnectionError("no broker")
+        self.hub.ha.call = down
+        self.assertEqual(run(self.ws.tidy()), [])
+        self.assertIn("0020", self.ws.all())
+        self.hub.ha.call = call
+        self.assertEqual(run(self.ws.tidy()), ["0020"])
+
+    def test_nothing_is_forgotten_while_a_switch_is_being_added(self):
+        self.ws.remember("0020", devkey="ab" * 16, uuid="aa" * 16, since=1)
+        self.ws.remember("0021", devkey="ab" * 16, uuid="aa" * 16, since=2)
+        self.ws.adding = {"at": "setup", "switch": "0021"}
+        self.assertEqual(run(self.ws.tidy()), [])
+
+
 class JoiningIsNotTheEnd(Setting):
     def test_a_finished_switch_comes_back_with_its_light(self):
         self.joins(); self.a_light()
