@@ -1,0 +1,10 @@
+# Two places for the program, so a fix that arrives over Wi-Fi is written beside the one running and
+# the board goes back by itself if the new one does not work (strip/firmware/main/fwupdate.h). Laid
+# out for a 4 MB module, the smallest an ESP32-S3 comes with, so any of them takes it. The table
+# itself can only be changed by a cable, so the two slots are as big as 4 MB allows.
+# Name,     Type, SubType, Offset,   Size
+nvs,        data, nvs,     0x9000,   0x6000
+otadata,    data, ota,     0xF000,   0x2000
+phy_init,   data, phy,     0x11000,  0x1000
+ota_0,      app,  ota_0,   0x20000,  0x1E0000
+ota_1,      app,  ota_1,   0x200000, 0x1E0000

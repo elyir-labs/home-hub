@@ -11,6 +11,7 @@
 #   host-tier.sh                                    look, and write HOST_* into .env
 #   host-tier.sh which <arch> <cores> <mem kB> <encoder> <accel>
 #                                                   say what a machine like that would get, and change nothing
+#   host-tier.sh hears <tier>                       say which speech model a machine that size listens with
 #
 # HOST_PINNED=1 in .env leaves every HOST_* line as somebody wrote it.
 set -euo pipefail
@@ -40,6 +41,18 @@ can() {  # arch cores mem_kb encoder accel
   if [ "$mem" -ge "$SIXTEEN" ] && { [ "$arch" = x86_64 ] || [ "$accel" = nvidia ]; }; then out="$out,assistant"; fi
   echo "$out"
 }
+
+# The speech model a hub listens with (docs/voice.md). Measured on an N150: base.en hears a short command
+# in about a second, small.en in three. A small hub takes the model half that size.
+hears() {  # tier
+  case "$1" in small) echo tiny.en ;; *) echo base.en ;; esac
+}
+
+if [ "${1:-}" = "hears" ]; then
+  [ $# -eq 2 ] || { echo "usage: host-tier.sh hears <tier>" >&2; exit 2; }
+  hears "$2"
+  exit 0
+fi
 
 if [ "${1:-}" = "which" ]; then
   [ $# -eq 6 ] || { echo "usage: host-tier.sh which <arch> <cores> <mem kB> <encoder> <accel>" >&2; exit 2; }
@@ -101,12 +114,13 @@ CAN="$(can "$ARCH" "$CORES" "$MEM" "$ENCODER" "$ACCEL")"
 # Extras may use every core but one, so a film being converted can always be interrupted by a light.
 EXTRAS_CPUS=$(( CORES > 1 ? CORES - 1 : 1 ))
 
-sed -i '/^HOST_TIER=/d; /^HOST_CAN=/d; /^HOST_ENCODER=/d; /^HOST_ACCEL=/d; /^HUB_EXTRAS_CPUS=/d' .env
+sed -i '/^HOST_TIER=/d; /^HOST_CAN=/d; /^HOST_ENCODER=/d; /^HOST_ACCEL=/d; /^HOST_STT_MODEL=/d; /^HUB_EXTRAS_CPUS=/d' .env
 {
   echo "HOST_TIER=$TIER"
   echo "HOST_CAN=$CAN"
   echo "HOST_ENCODER=$ENCODER"
   echo "HOST_ACCEL=$ACCEL"
+  echo "HOST_STT_MODEL=$(hears "$TIER")"
   echo "HUB_EXTRAS_CPUS=$EXTRAS_CPUS"
 } >> .env
 extras

@@ -328,11 +328,19 @@ class Home:
                 # whether a cover can leave the house with the ordinary kinds or needs the switch that
                 # locks need: a bedroom blind is not a way into the house and a garage door is.
                 # hub/share.py, WAYS_IN.
-                "cover": ("current_position", "device_class"),
+                "cover": ("current_position", "device_class", "watches", "box", "find"),
                 "climate": ("temperature", "current_temperature", "hvac_modes", "hvac_action", "target_temp_low", "target_temp_high",
                             "min_temp", "max_temp", "current_humidity", "preset_mode", "preset_modes", "fan_mode", "fan_modes"),
                 "fan": ("percentage",), "sensor": ("unit_of_measurement",)}.get(cap.split(".")[0], ())
-        return {k: a[k] for k in keys if k in a}
+        out = {k: a[k] for k in keys if k in a}
+        # A garage door that can be seen and not moved (design/garage-door-watched/): our own board says
+        # so, and any other driver says it by offering neither open nor close. The panel then never
+        # offers a button, and a door nobody has seen move yet is "not known" rather than not answering.
+        if cap == "cover" and a.get("device_class") == "garage":
+            features = a.get("supported_features")
+            if a.get("watches") or (features is not None and not int(features) & 3): out["watches"] = True
+            else: out.pop("watches", None)
+        return out
 
     @staticmethod
     def engine_players(entities) -> dict[str, str]:

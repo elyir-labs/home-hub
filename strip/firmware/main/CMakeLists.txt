@@ -17,6 +17,8 @@ if("${STRIP_BOARD}" STREQUAL "reva")
     target_compile_definitions(${COMPONENT_LIB} PRIVATE STRIP_BOARD_REVA=1)
 elseif("${STRIP_BOARD}" STREQUAL "roofbox")
     target_compile_definitions(${COMPONENT_LIB} PRIVATE STRIP_BOARD_ROOFBOX=1)
+elseif("${STRIP_BOARD}" STREQUAL "sp803e")
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE STRIP_BOARD_SP803E=1)
 endif()
 
 # A working-tree build's version, from tools/dev.sh strip: `idf.py -DSTRIP_FW=0.4.0-d384085 build`.

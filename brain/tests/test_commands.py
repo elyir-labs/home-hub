@@ -119,6 +119,15 @@ class Say(unittest.IsolatedAsyncioTestCase):
         self.assertEqual({a[0] for a in self.hub.acts[-2:]}, {"lock.front_door", "lock.side_door"})
         self.assertEqual(out["text"], "All doors locked.")
 
+    async def test_a_door_the_house_only_watches_is_not_asked(self):
+        """design/garage-door-watched/: said plainly, and nothing is sent to a door that cannot be moved."""
+        self.hub.home.devices["cover.garage_door"].attrs["watches"] = True
+        before = len(self.hub.acts)
+        for said in ("open the garage", "close the garage door"):
+            with self.assertRaises(NotUnderstood) as c: await self.say(said)
+            self.assertEqual(str(c.exception), "The house can see the garage door and can't move it. Use its remote, or the button by the door.")
+        self.assertEqual(len(self.hub.acts), before)
+
     async def test_a_device_that_refuses_is_named(self):
         out = await self.say("unlock the doors")
         self.assertIn("Side door didn't answer", out["text"]); self.assertEqual(out["count"], 1)

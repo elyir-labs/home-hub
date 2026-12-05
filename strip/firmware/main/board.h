@@ -8,7 +8,8 @@
 // to measure. REV A is the strip controller itself (home-hub-hardware, strip/strip-revA/gen_sch.py,
 // whose PARTS dict and per-run loop are the authority this copies): two runs, each switched, limited
 // and measured by its own eFuse, a supply that can be anything from 5 to 24 V, and a button sealed
-// into the wall of the box.
+// into the wall of the box. The roofline's devkit box and the SP803E, a controller bought rather than
+// made, are boards too (below).
 //
 // CHOSEN WHEN IT IS BUILT, NOT WHEN IT BOOTS (`idf.py -DSTRIP_BOARD=reva`, README). A pin map is
 // soldered, not configured: a board cannot be asked which one it is, and the wrong guess drives an
@@ -89,6 +90,27 @@ constexpr uint32_t PRESS_SHORTEST_MS = 30;
 //         what is sent -- effect buffers, streamed frames -- and frames are copied in from it.
 //   Power: at 5 A a run the limiter is dimming long before a thousand lights are all lit anyway.
 #define PX_MOST 1000
+
+#elif defined(STRIP_BOARD_SP803E)
+
+#if defined(DATA_PIN) || defined(CLOCK_PIN) || defined(BUTTON_PIN)
+#error "the SP803E's pins are soldered: DATA_PIN, CLOCK_PIN and BUTTON_PIN mean nothing for it. Unset them (idf.py -UDATA_PIN ...)."
+#endif
+
+// A BOUGHT CONTROLLER ON THE ROOF: BTF-LIGHTING's SP803E, converted from the WLED it ships with
+// (strip/mover/). An original ESP32, not an S3: 4 MB of flash, no PSRAM, 5 to 24 V in. Its pins were
+// read off the unit itself, from WLED's /json/cfg: the strip's data on GPIO 16, its one button on
+// GPIO 0 (active low with a pull-up, and BOOT, so the devkit's rule about a hold applies). Its STAT LED
+// is on a pin nobody has found, so it has no box light. The microphone (GPIO 36) and the three PWM
+// outputs (25, 26, 27) are left alone. The original ESP32's RMT has no DMA, so the run says so.
+constexpr const char *NAME = "sp803e";
+constexpr int OUTPUTS = 1;
+constexpr int BOX_LIGHT = -1;
+constexpr Run RUNS[OUTPUTS] = {
+    {16, -1, -1, -1, -1, -1, false, 0},
+};
+constexpr int BUTTON = 0;
+constexpr uint32_t PRESS_SHORTEST_MS = 0;
 
 #else  // the devkit: today's board, unchanged -- or the roofline's devkit box, which lights its own LED
 

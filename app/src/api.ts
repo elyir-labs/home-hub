@@ -10,7 +10,7 @@ import { apiUrl, withToken, wsProtocols, wsUrl } from './door'
 export type Device = { id: string; name: string; room_id: string; capability: string; state: string; attrs: Record<string, any>; hw?: string | null; own_room?: boolean; maker?: string | null; model?: string | null; entry?: string | null; kind?: string | null; guess?: string | null; hw_name?: string | null; named_by_unit?: boolean; since?: number }   // since: when it entered the state it is in, in seconds
 export type Room = { id: string; name: string; devices: Device[]; intent: string; set_by?: string | null; hold_until?: number | null; motion_at?: number | null; colors?: number[][] }   // colors: kept per room, [[hue, amount], …]
 export type Intent = { room: string; intent: string; set_by: string | null; hold_until: number | null }
-export type Home = { name?: string | null; temp_unit?: string; entry?: string[]; rooms: Room[] }   // entry: the rooms people come in through
+export type Home = { name?: string | null; temp_unit?: string; entry?: string[]; hears?: boolean; rooms: Room[] }   // entry: the rooms people come in through
 export type Driver = 'down' | 'fresh' | 'needs-login' | 'connecting' | 'ready'
 export type Part = { id: string; name: string; state: 'unknown' | 'off' | 'adding' | 'ready' | 'failed' | 'sign-in' | 'waiting'; text: string; port: number }
 /* channel: which code this hub follows — 'release' (version tags, what a house runs), or 'main' or
@@ -329,6 +329,12 @@ export type Strip = {
        second strip; and for a light that is outside, whether it is more of the Roofline, and its
        evenings, asked once. */
     | 'second' | 'roofline' | 'evenings'
+    /* a garage door's: which door it is, then seeing it open and shut once */
+    | 'door' | 'seen'
+    /* and for one the house can move: seeing its safety sensors turn it back, then one open from here */
+    | 'stop' | 'try'
+  /** What is knocking, when it is not a strip: 'garage' for a garage door board (knock.ts). */
+  kind?: string
   name?: string
   /* Which strip on a controller with two the question is about, and what the second one is to be. */
   run?: 2
@@ -356,6 +362,15 @@ export type Strip = {
   order?: string                           // which of the six it turned out to be
   white?: boolean                          // it carries a separate white channel (the "stripes" answer)
   rooms?: { id: string; name: string }[]
+  /** A garage door's beats after the press (design/garage-door-setup/): the names to offer, the one
+      chosen, and what the house has seen the door do so far. */
+  names?: string[]
+  door?: string
+  seen?: { open: boolean; shut: boolean; again?: boolean; stopped?: boolean }
+  /** A board that can move its door, and what its last beats have settled. */
+  moves?: boolean
+  nobeam?: boolean
+  opened?: boolean
   strips?: number                          // how many are set up and working, job or no job
   text?: string
   /* A strip no longer gets its Wi-Fi from us at all -- commissioning carries it -- so this is only
@@ -405,6 +420,9 @@ export const stripSaw = (saw: string) => post<Strip>('/strip/saw', { saw })
 export const stripEnds = () => post<Strip>('/strip/ends')
 export const stripAgain = () => post<Strip>('/strip/again')
 export const stripRoom = (room: string) => post<Strip>('/strip/room', { room })
+export const stripDoor = (name: string, room: string) => post<Strip>('/strip/door', { name, room })
+export const stripNoBeam = () => post<Strip>('/strip/nobeam', {})
+export const stripOpen = () => post<Strip>('/strip/open', {})
 /** Done with a strip: it goes from the house, and is told to forget the house with it -- the same
  *  thing the ten-second hold on its own button does, asked from here because that button is very
  *  often taped behind a television. `heard` is false when the strip was unplugged: the house lets
@@ -654,6 +672,8 @@ export async function forgetDevice(id: string): Promise<{ kept_by?: string }> {
   const r = await request(`/devices/${encodeURIComponent(id)}`, { method: 'DELETE' }); if (!r.ok) await fail(r)
   return r.json().catch(() => ({}))
 }
+/** The light a garage door board is found by in the dark (design/garage-board-light/). */
+export const setFind = (id: string, on: boolean) => post<{ ok: boolean; find: boolean }>(`/devices/${encodeURIComponent(id)}/find`, { on })
 export const setFan = (id: string, minutes: number) => post<{ ok: boolean; fan_until: number | null }>(`/devices/${encodeURIComponent(id)}/fan`, { minutes })
 /** On now, off again in `minutes`; 0 cancels the timer and leaves it on. A plug, a lamp, a heater. */
 export const runFor = (id: string, minutes: number) => post<{ ok: boolean; off_at: number | null }>(`/devices/${encodeURIComponent(id)}/timer`, { minutes })
@@ -1024,6 +1044,12 @@ export type Said = ({ kind: 'done'; text: string; said: string; count?: number }
    is the sentence either way, which is what makes it something a test can read without an engine running. */
 export type Spoken = { url: string; text: string }
 type Answered = { spoken?: string; speak?: Spoken }
+/** One spoken sentence to the hub, its words back; '' where nobody spoke. Only a hub that says it hears has this. */
+export async function hear(recording: ArrayBuffer, signal?: AbortSignal): Promise<string> {
+  const r = await request('/say/audio', { method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: recording, signal })
+  if (!r.ok) await fail(r)
+  return String((await r.json()).said ?? '')
+}
 export const say = (text: string, room?: string | null, spoken = false) =>
   post<Said>('/say', { text, room: room ?? undefined, ...(spoken ? { spoken: true } : {}) })
 /* What the sentence being typed could finish as, in the house's words: the wall keyboard's row above its letters

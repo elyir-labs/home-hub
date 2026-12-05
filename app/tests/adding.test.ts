@@ -3,6 +3,7 @@
 import { describe, expect, it, beforeEach } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import type { Device } from '../src/api'
+import { DOOR, MOVES, knockWords } from '../src/knock'
 import { SHOUTS_FOR, SLOW_LINE, SWITCH_AT, SWITCH_STAGES, asThing, caughtFrom, doors, kindOf, stagesOf, stripSheetOpen, stripWaiting, waitingBand } from '../src/adding'
 import { store } from '../src/store'
 
@@ -152,8 +153,33 @@ describe('the press, and the rung below it', () => {
   it('asks for the press with nothing to read, count or type', () => {
     const press = beat('press')
     expect(press).toContain('Waiting for the press')
-    expect(press).toMatch(/nothing to read, count or type/)
+    expect(press).toContain('words.press')          // the sentence is knock.ts's, one for each thing that knocks
+    for (const kind of [undefined, 'garage']) expect(knockWords(kind).press).toMatch(/nothing to read, count or type/)
     expect(press).not.toMatch(/rhythm-count|input|field/)
+  })
+
+  it('asks a garage door which door and where, then waits to see it open and shut', () => {
+    const which = beat('door')
+    const at = sheet.indexOf(`b.state === 'seen'">`), seen = sheet.slice(at, sheet.indexOf('<template v-else', at + 20))
+    expect(which).toContain('b.names') ; expect(which).toContain('b.rooms'); expect(which).toContain('DOOR.other')
+    expect(seen).toContain('b.seen?.open'); expect(seen).toContain('b.seen?.shut'); expect(seen).toContain('DOOR.later')
+    expect([DOOR.title, DOOR.where, DOOR.seenTitle, DOOR.done('Left door')]).toEqual(['Which door is it for?', 'Where is that?', 'Use the door once.', 'Left door is in the house.'])
+    for (const w of Object.values(DOOR)) if (typeof w === 'string') expect(w).not.toMatch(/strip|sensor|beam|broker|state/i)
+  })
+
+  it('never draws a light strip while a garage door opener\'s box is being set up', () => {
+    for (const name of ['knocking', 'press', 'working'])
+      expect(beat(name), `the ${name} beat`).toMatch(/<div class="stage" v-if="!garage">\s*<StripArt/)
+  })
+
+  it('sees a door the house can move go there and back, turn back for a broom, and open once from here', () => {
+    const sheet = beat('seen')
+    expect(sheet).toContain("b.state === 'seen' && b.moves")
+    expect(beat('stop')).toContain('MOVES.noBeam'); expect(beat('stop')).toContain('b.seen?.stopped')
+    expect(beat('try')).toContain('openHere'); expect(beat('try')).toContain('DOOR.later')
+    expect([MOVES.stopTitle, MOVES.tryButton, MOVES.done('Shop door')]).toEqual(['Start it closing. Slide a broom across the doorway.', 'Open it from here', 'Shop door is working.'])
+    expect(MOVES.stopLede).toMatch(/never a hand or a foot/i)
+    for (const w of Object.values(MOVES)) if (typeof w === 'string') expect(w).not.toMatch(/beam|contact|broker|state|lost/i)
   })
 
   it('offers one button, and it is the way down a rung rather than the way on', () => {
@@ -317,6 +343,14 @@ describe('the line in the band', () => {
   it('gives a fresh knock its own sentence, which opens the conversation', () => {
     expect(waitingBand([], knock(5 * 60 * 1000), now))
       .toEqual([{ id: 'knock', opens: 'strip', title: 'A light strip is here', sub: expect.any(String) }])
+  })
+
+  it('says what is knocking: a garage door\'s box is not a light strip', () => {
+    expect(waitingBand([], { ...knock(5 * 60 * 1000), kind: 'garage' }, now))
+      .toEqual([{ id: 'knock', opens: 'strip', title: 'A garage door opener’s box is here', sub: 'Tap to set it up. Its light is breathing white.' }])
+    expect(knockWords('garage').press).toContain('by the opener')
+    expect(knockWords(undefined).row).toBe('A light strip is here')
+    for (const w of Object.values(knockWords('garage'))) expect(String(w)).not.toMatch(/strip|lit,|controller/i)
   })
 
   it('does not take the other line away while it shouts', () => {

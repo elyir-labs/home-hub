@@ -1930,6 +1930,9 @@ tiers() {
   is "an old two-core box with 4 GB is a small hub" "$(gets x86_64 2 3900000 intel none)" "small music"
   is "a mini PC with no encoder plays no films" "$(gets x86_64 4 7900000 none none)" "large music"
 
+  is "a small hub listens with the smallest speech model" "$("$t" hears small)" "tiny.en"
+  is "...and a mini PC with the one measured to answer in a second" "$("$t" hears large)" "base.en"
+
   local d; d="$(mktemp -d)"
   cp "$t" "$d/"; echo "HOST_PINNED=1" > "$d/.env"; echo "HOST_TIER=small" >> "$d/.env"
   "$d/host-tier.sh" >/dev/null 2>&1

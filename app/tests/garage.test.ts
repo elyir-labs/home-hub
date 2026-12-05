@@ -9,10 +9,10 @@
    opened together. */
 import { describe, expect, it } from 'vitest'
 import type { Device, Room } from '../src/api'
-import { closeAllLine, howLong, isGarage, nextFor, openDoors, raised, tileWords } from '../src/garage'
+import { closeAllLine, hasFind, howLong, isGarage, nextFor, notKnown, openDoors, raised, tileWords, watched, WATCHED } from '../src/garage'
 import { asksTwice } from '../src/twice'
-import { paneKind } from '../src/pane'
-import { activity, iconFor, restingParts } from '../src/store'
+import { paneKind, reading, whyLine } from '../src/pane'
+import { activity, iconFor, isDead, restingParts } from '../src/store'
 import { kindFor } from '../src/art'
 
 const NOW = 1_800_000_000_000
@@ -88,5 +88,51 @@ describe('Close every door', () => {
   it('leaves alone a door already closing, one that is not answering, and anything that is not a door', () => {
     const r = room(door('l', 'open'), door('m', 'closing'), door('r', 'unavailable'), blind('open'), door('s', 'open'))
     expect(openDoors(r).map(d => d.id)).toEqual(['l', 's'])
+  })
+})
+
+/* A door the house can see and can't move (design/garage-door-watched/, A, chosen 2 December 2026). What is
+   pinned is that nothing on it promises a tap will move it, that it still counts as open, that Close every
+   door never counts it, and that a door not seen to move yet is not guessed at and not called broken. */
+describe('a door the house only watches', () => {
+  const seen = (id: string, state: string, more: Partial<Device> = {}) => door(id, state, more, { watches: true })
+  it('is the house saying so, and only of a garage door', () => {
+    expect(watched(seen('a', 'open'))).toBe(true)
+    expect(watched(door('a', 'open'))).toBe(false)
+    expect(watched({ ...blind(), attrs: { device_class: 'blind', watches: true } })).toBe(false)
+  })
+  it('says where it is and never that a tap would stop it', () => {
+    expect(tileWords(seen('a', 'open', { since: NOW / 1000 - 40 * 60 }), NOW)).toBe('Open · 40 min')
+    expect(tileWords(seen('a', 'closed'), NOW)).toBe('Closed')
+    expect([tileWords(seen('a', 'closing'), NOW), tileWords(seen('a', 'opening'), NOW)]).toEqual(['Closing', 'Opening'])
+  })
+  it('is not known until it moves: said so, drawn shut, and not a thing that stopped answering', () => {
+    const d = seen('a', 'unknown')
+    expect([notKnown(d), isDead(d), tileWords(d, NOW), raised(d), reading(d)]).toEqual([true, false, 'Not known yet', 0, 'Not known yet'])
+    expect(whyLine(d, [], room(d), NOW)).toBe(WATCHED.notKnown)
+    expect(isDead(seen('a', 'unavailable'))).toBe(true)                        // the board itself gone quiet is still that
+    expect([notKnown(door('a', 'unknown')), isDead(door('a', 'unknown'))]).toEqual([false, true])   // an ordinary door is as before
+  })
+  it('counts as open in the room, and is never one Close every door would close', () => {
+    const r = room(seen('l', 'open'), seen('m', 'closing'), seen('r', 'unknown'))
+    expect(activity(r)).toBe('Door open')
+    expect([openDoors(r), closeAllLine(r)]).toEqual([[], null])
+    const mixed = room(seen('l', 'open'), door('m', 'open'), door('r', 'open'))
+    expect([openDoors(mixed).map(d => d.id), closeAllLine(mixed)]).toEqual([['m', 'r'], 'Two doors open'])
+  })
+  it('says what to use instead, in a household\'s words', () => {
+    expect(WATCHED.use).toBe('Opens and closes from its remote, or the button by the door')
+    expect(WATCHED.why).toBe("The house can see this door and can't move it.")
+    for (const w of Object.values(WATCHED)) expect(w).not.toMatch(/listen|wire|state|sensor|beam|contact/i)
+  })
+})
+
+describe('the light its box is found by', () => {
+  it('is offered only for a board that says it has one', () => {
+    expect(hasFind(door('a', 'closed', {}, { watches: true, find: true }))).toBe(true)
+    expect(hasFind(door('a', 'closed', {}, { watches: true, find: false }))).toBe(true)   // off is still a switch
+    expect(hasFind(door('a', 'closed', {}, { watches: true }))).toBe(false)
+    expect(hasFind({ ...blind(), attrs: { device_class: 'blind', find: true } })).toBe(false)
+    expect([WATCHED.find, WATCHED.findWhy]).toEqual(['Light on its box', 'So it can be found in the dark'])
   })
 })

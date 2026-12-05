@@ -84,10 +84,11 @@ def should_speak(reply: dict, room, home_intent: str | None, spoken: bool) -> bo
 
 
 # ---------- the Wyoming wire ----------
-async def _write_event(writer, kind: str, data: dict | None = None):
+async def _write_event(writer, kind: str, data: dict | None = None, payload: bytes = b""):
     body = json.dumps(data or {}, ensure_ascii=False).encode()
-    head = json.dumps({"type": kind, "data_length": len(body)}, ensure_ascii=False).encode()
-    writer.write(head + b"\n" + body)
+    head = {"type": kind, "data_length": len(body)}
+    if payload: head["payload_length"] = len(payload)
+    writer.write(json.dumps(head, ensure_ascii=False).encode() + b"\n" + body + payload)
     await writer.drain()
 
 

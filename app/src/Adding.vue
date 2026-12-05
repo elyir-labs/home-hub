@@ -7,6 +7,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { finishSwitch, getSuggestions, moveDevice, renameDevice, type Device } from './api'
 import { store, cap, notify, refreshFound, loadHealth, keepLooking, foundCount, deviceById } from './store'
 import { doors, FITS, SLOW_AFTER, SLOW_HOW_LONG, stagesOf, stripWaiting, unitKind, type Act, type Caught, type Door, type Proof, type Stopped, type Working } from './adding'
+import { isGarageKnock, knockWords } from './knock'
 import { switchStopped, switchWaiting } from './addingSwitch'
 import { partWord, unitsOf, type UnitRow } from './units'
 import Icon from './Icon.vue'
@@ -303,10 +304,10 @@ if (props.resume) open_('signin', props.resume, store.resumeName || 'Sign in aga
                waits to be asked now, and this row is one of the two ways of asking. The other is
                the line in the band. -->
           <li v-if="waitingStrip">
-            <span class="found-icon"><Icon name="light" :size="18" /></span>
+            <span class="found-icon"><Icon :name="isGarageKnock(store.strip?.kind) ? 'garage' : 'light'" :size="18" /></span>
             <span class="found-text">
-              <span class="found-title">A light strip is here</span>
-              <span class="found-kind">{{ heldUp ? 'It will ask as soon as the one on screen is done' : 'It’s lit, so you can see which one' }}</span>
+              <span class="found-title">{{ knockWords(store.strip?.kind).row }}</span>
+              <span class="found-kind">{{ heldUp ? 'It will ask as soon as the one on screen is done' : knockWords(store.strip?.kind).rowSub }}</span>
             </span>
             <button class="button small" v-if="!heldUp" @click="store.stripAsked = true">Set up</button>
           </li>

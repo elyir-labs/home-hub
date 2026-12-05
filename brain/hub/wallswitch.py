@@ -14,6 +14,15 @@ house's own routine, not a setting on the switch.
 
 A switch's own key comes back once, when it joins, and is the only way to set it up again later.
 It is kept beside the house's mesh keys and never leaves the hub.
+
+AN ADDRESS A SWITCH HAD BEFORE. The house hands out a fresh address every time a switch is let in, and a
+switch can only be let in again after it was started over at the wall, which is when it stops being its
+old address. So the moment a switch has a newer address, every older one is nobody: a light in a room that
+no switch works, and a line on the Light switches sheet that never answers. A real house had 22 addresses
+for 12 switches (1 December 2026). `tidy()` forgets them the way that holds (hub/bridge.py
+forget_switch()) and drops their rows, after a switch is let in and once each time the bridge is first
+heard. It only ever acts on the same switch's own word, its uuid: an address the house cannot tie to a
+newer one is a person's to remove.
 """
 import asyncio, json, logging, os, time
 
@@ -44,6 +53,7 @@ class WallSwitches:
         self._listeners: list[tuple[str, asyncio.Future]] = []
         self._shows: dict[str, asyncio.Task] = {}
         self._one_at_a_time = asyncio.Lock()
+        self._tidied = False
         self.adding: dict | None = None   # the switch being added and the part the house is on, for the screen that waits
 
     # ---- what the house keeps about each switch ----
@@ -66,6 +76,49 @@ class WallSwitches:
         sw[addr.lower()] = row
         p.write_text(json.dumps(k, indent=1)); os.chmod(p, 0o600)
         return row
+
+    def old(self) -> dict[str, str]:
+        """Each address a switch had before it was let in again, and the address it has now."""
+        rows = {a.lower(): r for a, r in self.all().items() if r.get("uuid")}
+        newest: dict[str, str] = {}
+        for a, r in rows.items():
+            b = newest.get(r["uuid"])
+            if not b or (r.get("since") or 0, int(a, 16)) > (rows[b].get("since") or 0, int(b, 16)): newest[r["uuid"]] = a
+        return {a: newest[r["uuid"]] for a, r in rows.items() if newest[r["uuid"]] != a}
+
+    def _drop(self, addr: str) -> None:
+        p = self._path()
+        k = json.loads(p.read_text())
+        sw = k.get("switches") or {}
+        sw.pop(addr, None)
+        for r in sw.values():
+            if r.get("partner") == addr: r["partner"] = None
+        p.write_text(json.dumps(k, indent=1)); os.chmod(p, 0o600)
+
+    async def tidy(self) -> list[str]:
+        """Forget every address a switch had before. One the bridge could not be told about is kept for next time."""
+        net, gone = self.net(), []
+        if not net or self.adding: return gone
+        self._tidied = True
+        for addr, now in sorted(self.old().items()):
+            try: await self.bridge.forget_switch(net, addr, source="hub")
+            except Exception as e:
+                log.info("wallswitch: %s, an older address of %s, could not be forgotten yet (%s)", addr, now, e)
+                continue
+            self._drop(addr)
+            gone.append(addr)
+            log.info("wallswitch: forgot %s, the address %s had before", addr, now)
+        if gone:
+            if (reach := getattr(self.hub, "switch_reach", None)): reach.forget(gone)
+            self.fold()
+        return gone
+
+    def tidy_soon(self) -> None:
+        """Once each run, the first time the house's bridge is there to be told."""
+        if self._tidied or not self.net(): return
+        try: loop = asyncio.get_running_loop()
+        except RuntimeError: return
+        self._tidying = loop.create_task(self.tidy())
 
     # ---- one light in its room ----
     def fold(self) -> None:
@@ -152,7 +205,10 @@ class WallSwitches:
                 return {"state": "failed", "stopped": "join",
                         "text": "The bridge didn't say where the switch joined. Try adding it again."}
             return await self.finish(addr)
-        finally: self._at(None)
+        finally:
+            self._at(None)
+            try: await self.tidy()
+            except Exception as e: log.info("wallswitch: older addresses not tidied (%s)", e)
 
     async def finish(self, addr: str) -> dict:
         """The bridge's half: the key to take commands with, its controls, and telling the house when it is
