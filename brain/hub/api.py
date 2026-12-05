@@ -1370,7 +1370,7 @@ async def forget_device(device_id: str):
             # this to the bridge instead, where it holds; hub/bridge.py forget_switch().
             mine = things.ours(row)
             if mine and mine[0] == "switch":
-                await hub.bridge.forget_switch(*mine[1])
+                await hub.wallswitch.remove(mine[1][1], mine[1][0])
             elif mine and mine[0] == "strip":
                 # A LIGHT STRIP IS OURS, NOT AN ACCOUNT'S, and it leaves the way things.py already
                 # offers on the page of everything the house has: the strip is told to forget the
@@ -2208,6 +2208,30 @@ async def bridge_reach_links():
     setting to every switch and takes minutes; GET /bridge/reach says how far it has got under `linking`."""
     hub.ready()
     try: return await hub.switch_reach.links()
+    except ValueError as e: raise HTTPException(400, str(e))
+
+
+def _switches(body: dict) -> list[str]:
+    got = [str(a).lower() for a in (body or {}).get("switches") or []]
+    if not got or any(len(a) != 4 or any(c not in "0123456789abcdef" for c in a) for a in got):
+        raise HTTPException(400, "The hub does not know that switch.")
+    return got
+
+
+@app.post("/bridge/reach/remove")
+async def bridge_reach_remove(body: dict):
+    """Take switches that are not reaching the hub out of the house (design/switch-remove/, B). Behind the
+    passcode, like removing any device."""
+    hub.ready()
+    try: return await hub.switch_reach.remove(_switches(body))
+    except ValueError as e: raise HTTPException(400, str(e))
+
+
+@app.post("/bridge/reach/restore")
+async def bridge_reach_restore(body: dict):
+    """Put back switches that were just taken out."""
+    hub.ready()
+    try: return await hub.switch_reach.restore(_switches(body))
     except ValueError as e: raise HTTPException(400, str(e))
 
 

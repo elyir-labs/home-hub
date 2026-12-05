@@ -618,6 +618,9 @@ export async function getSwitchReach(): Promise<Reach> {
 export const checkSwitches = (one: string | null) => post<Reach>('/bridge/reach/check', one ? { switch: one } : {})
 /* Each switch in turn calls out while the others listen. Minutes, and no light changes (design/switch-links-ask/). */
 export const findSwitchLinks = () => post<Reach>('/bridge/reach/links', {})
+/* Taking out switches that aren't reaching the hub, and putting one back (design/switch-remove/). Behind the passcode. */
+export const removeSwitches = (switches: string[]) => post<Reach>('/bridge/reach/remove', { switches })
+export const restoreSwitches = (switches: string[]) => post<Reach>('/bridge/reach/restore', { switches })
 /* A bridge's own light. Leaving a field out means "do not touch it", which is what lets the card
    send one change at a time rather than restating the whole state on every tap. */
 export const setBridgeLight = (chip: string, what: { night?: boolean; level?: number; lift?: boolean }) =>
