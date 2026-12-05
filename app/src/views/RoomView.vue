@@ -3,7 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { store, activity, cap, openWhy, isDead, scenesFor, printersIn } from '../store'
 import { hasCard, printerChip } from '../printers'
 import PrinterTile from '../tiles/PrinterTile.vue'
@@ -195,6 +195,26 @@ const heldHere = computed(() => heldIn(props.room))
 let tick: number | undefined
 onMounted(() => { tick = window.setInterval(() => (now.value = Date.now()), 30000) })
 onUnmounted(() => clearInterval(tick))
+
+/* A room ends at the screen's edge (design/polish/, Nothing cut off, MoreC): when its columns would run past it,
+   they narrow until they fit, down to a floor a tile can still be read at. */
+const tiles = ref<HTMLElement | null>(null)
+const NARROWEST = 200, GAP = 20, END = 40
+async function fitColumns() {
+  const el = tiles.value
+  if (!el) return
+  el.style.removeProperty('--room-col')
+  await nextTick()
+  if (el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth - END + 1) return
+  const lefts = new Set([...el.children].map(k => (k as HTMLElement).offsetLeft))
+  const avail = Math.min(el.clientWidth, innerWidth - END - el.getBoundingClientRect().left)
+  const col = Math.floor((avail - GAP * (lefts.size - 1)) / lefts.size)
+  if (col >= NARROWEST) el.style.setProperty('--room-col', `${col}px`)
+}
+watch(plan, fitColumns, { flush: 'post' })
+let resized: ResizeObserver | undefined
+onMounted(() => { resized = new ResizeObserver(() => fitColumns()); if (tiles.value) resized.observe(tiles.value.parentElement ?? tiles.value) })
+onUnmounted(() => resized?.disconnect())
 </script>
 
 <template>
@@ -243,7 +263,7 @@ onUnmounted(() => clearInterval(tick))
       <SceneBar v-if="pills" :room="room" class="scenes-pills" />
     </header>
 
-    <div class="tiles" v-if="devices.length || machines.length || printers.length">
+    <div class="tiles" ref="tiles" v-if="devices.length || machines.length || printers.length">
       <template v-for="c in plan" :key="c.key">
         <div v-if="c.key === 'scenes'" class="tile room-scenes" :data-size="c.size">
           <span class="room-scenes-head">In the {{ /'s\b|’s\b/.test(room.name) ? room.name : room.name.toLowerCase() }}</span>

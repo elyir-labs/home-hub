@@ -178,9 +178,6 @@ async function room(r: { id: string; on: boolean }) {
 .media-sub {
   color: var(--muted);
   font-size: 14px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .media-when {
   display: none;
@@ -250,13 +247,7 @@ async function room(r: { id: string; on: boolean }) {
   align-items: center;
   gap: 8px;
   max-width: 180px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.music-again span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  text-align: left;
 }
 .music-again img {
   width: 20px;

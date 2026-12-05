@@ -80,6 +80,17 @@ const short = computed(() => {
   const moving = a.value.hvac_action === 'heating' || a.value.hvac_action === 'cooling'
   return cur === '–' ? `${unit.value} · ${act}` : moving ? `${unit.value} · ${act}, ${cur} now` : `${unit.value} · now ${cur}`
 })
+/* What the card on Home says, in the one line its width has (design/polish/, Nothing cut off): what the house
+   is doing and the number it is doing it from. Two lines would cost the dial its size, so the humidity is left
+   to the pane and the room. */
+const glance = computed(() => {
+  if (dead.value) return 'Not answering'
+  const cur = fmt(a.value.current_temperature)
+  const now = cur === '–' ? '' : `${cur}${unit.value} now`
+  if (off.value) return now ? `Off · ${now}` : 'Off'
+  const act = ACTION[a.value.hvac_action] ?? MODES[mode.value] ?? mode.value
+  return now ? `${act}, ${now}` : act
+})
 function nudge(dir: 1 | -1) {
   if (dead.value || off.value) return
   const s = climateStep(props.device, dir)
@@ -154,6 +165,7 @@ async function fan(minutes: number) {
           </div>
           <span class="clim-doing">{{ off && !dead ? `Off · ${doing}` : doing }}</span>
           <span class="clim-short">{{ short }}</span>
+          <span class="clim-glance">{{ glance }}</span>
         </div>
         <button class="clim-btn" :disabled="off || dead" @click="nudge(1)" aria-label="Raise the target"><Icon name="plus" :size="20" /></button>
       </div>

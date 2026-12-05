@@ -25,7 +25,7 @@
  */
 import { computed, onMounted, onUnmounted, ref, watch, type Component } from 'vue'
 import { linkNow, store, updateReady, loadSignals } from './store'
-import { adjusted, feelFrom } from './look'
+import { own, styleFrom } from './style'
 import Icon from './Icon.vue'
 import LocationPage from './LocationPage.vue'
 import LookPage from './LookPage.vue'
@@ -101,11 +101,11 @@ const lit = computed<PageId>(() => LIT[page.value] ?? page.value)
 
 /* each door says where it leads and how things stand there, so most questions
    are answered from the list without opening anything */
-/* One feel, not four dials. The old line read "Follow the light · Stack · Side ·
+/* One style, not four dials. The old line read "Follow the light · Stack · Side ·
    Paper", which is four answers to a question nobody asked and, since the
    arrangement went automatic, one of them was a guess: it said Stack on a wall
    panel laying itself out as a wall. A door says where it leads. */
-const look = computed(() => feelFrom(store.ambient.look).label + (adjusted(store.ambient.look) ? ', adjusted' : ''))
+const look = computed(() => own.value ? `${styleFrom(store.ambient.look).label}, ${styleFrom(null, own.value).label} on this screen` : styleFrom(store.ambient.look).label)
 const routines = computed(() => {
   const n = store.routines.length, off = store.routines.filter(r => r.enabled === false).length
   return n ? `${n === 1 ? '1 routine' : `${n} routines`}${off ? `, ${off} off` : ''}` : 'None yet'

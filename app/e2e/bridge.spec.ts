@@ -164,7 +164,7 @@ test('a bridge that has never spoken is not drawn with its light off', async ({ 
 
 test('a bridge with no link yet is not called strong', async ({ page }) => {
   await toTheHub(page, [])
-  await page.getByRole('button', { name: /Kitchen/ }).click()
+  await page.locator('.hub-bridge', { hasText: 'Kitchen' }).click()
 
   const card = page.getByRole('dialog', { name: 'Kitchen bridge' })
   await expect(card).toBeVisible()
@@ -175,7 +175,7 @@ test('a bridge with no link yet is not called strong', async ({ page }) => {
 
 test('a hub that cannot say what it ships does not call a puck current', async ({ page }) => {
   await toTheHub(page, [])
-  await page.getByRole('button', { name: /Kitchen/ }).click()
+  await page.locator('.hub-bridge', { hasText: 'Kitchen' }).click()
   const card = page.getByRole('dialog', { name: 'Kitchen bridge' })
   await expect(card.getByText(/current/)).toBeHidden()
   await expect(card.getByText(/can.t say whether that is the latest/)).toBeVisible()

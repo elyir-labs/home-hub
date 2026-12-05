@@ -1,0 +1,292 @@
+/* Five kits on one Home. A kit is a whole style a household can choose: its own surfaces, its own way of
+   saying "on", its own type. The markup is the same in every kit (polish.js), which is the promise that
+   makes a picker possible: choosing a style restyles the house, it never rearranges it. Keyed on
+   [data-kit] rather than body, so the kit sheet can put five side by side on one board. */
+
+[data-kit] { background: var(--kbg); color: var(--ink); }
+[data-kit] .screen { background: var(--kbg); font-family: var(--kfont); }
+[data-kit] .stars, [data-kit] .hills { display: none; }
+[data-kit="sky"] .stars, [data-kit="sky"] .hills { display: block; }
+.tg { display: none; width: 50px; height: 30px; border-radius: 999px; position: relative; flex: none; }
+.tg i { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; }
+.tg.on i { left: 24px; }
+.dial { display: none; }
+
+/* ---------------- Sky: B, lit tiles, as the house's own style ---------------- */
+[data-kit="sky"] { --kbg: radial-gradient(90% 55% at 72% 0%, #18203a 0%, transparent 70%), linear-gradient(#0c1020, #0a0d16 62%, #0b0e14);
+  --kfont: "Instrument Sans", system-ui, sans-serif; }
+[data-kit="sky"] .t { background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.08); }
+[data-kit="sky"] .t.win { background: rgba(22,25,34,.66); border-color: rgba(255,255,255,.1); box-shadow: 0 24px 40px -24px rgba(0,0,0,.7); }
+[data-kit="sky"] .t .chip { color: var(--ink-2); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.16); }
+[data-kit="sky"] .t .state, [data-kit="sky"] .t .lvl { color: var(--muted); }
+[data-kit="sky"] .t .bar { background: rgba(255,255,255,.1); }
+[data-kit="sky"] .t .bar i { background: var(--ink-2); }
+[data-kit="sky"] .t.on { background: linear-gradient(175deg, #f8efdf, #eedcbc); border-color: rgba(255,240,210,.6); color: var(--lamp-ink);
+  box-shadow: 0 0 36px -8px rgba(var(--lamp-rgb), .45), 0 24px 40px -24px rgba(0,0,0,.6); }
+[data-kit="sky"] .t.on .chip { background: rgba(42,28,7,.08); color: #8a5a14; box-shadow: none; }
+[data-kit="sky"] .t.on .state { color: rgba(42,28,7,.62); }
+[data-kit="sky"] .t.on .lvl { color: #8a5a14; }
+[data-kit="sky"] .t.on .bar { background: rgba(42,28,7,.1); }
+[data-kit="sky"] .t.on .bar i { background: #c48a3a; }
+[data-kit="sky"] .btn { background: var(--ink); color: #15171c; }
+
+/* ---------------- Glass: frosted panes over a soft gray, blue for on, a cyan ring for warmth ---------------- */
+[data-kit="glass"] {
+  --kbg: radial-gradient(45% 55% at 82% 70%, rgba(25,30,40,.55), transparent 70%), radial-gradient(60% 60% at 8% 0%, #f2f5f9, transparent 70%),
+         linear-gradient(135deg, #e6ebf1 0%, #c4cdd8 48%, #8f9aa8 100%);
+  --kfont: "Instrument Sans", system-ui, sans-serif;
+  --ink: #14171d; --ink-2: #4b5363; --muted: #7b8494; --acc: #3d6ff5; --acc-rgb: 61, 111, 245; --ring: #3fe0ff;
+}
+[data-kit="glass"] .t { background: rgba(255,255,255,.5); backdrop-filter: blur(20px) saturate(1.4); border: 1px solid rgba(255,255,255,.8);
+  border-radius: 26px; box-shadow: inset 0 1px 0 #fff, 0 22px 40px -18px rgba(30,40,60,.45); }
+[data-kit="glass"] .t .chip { background: linear-gradient(#fff, #edf1f5); color: #4a5466; box-shadow: 0 6px 12px -6px rgba(30,40,60,.4); }
+[data-kit="glass"] .t .state { color: var(--ink-2); }
+[data-kit="glass"] .t .lvl { display: none; }
+[data-kit="glass"] .tg { display: block; background: rgba(30,40,60,.14); box-shadow: inset 0 2px 4px rgba(30,40,60,.18); }
+[data-kit="glass"] .tg i { background: #fff; box-shadow: 0 3px 8px rgba(30,40,60,.35); }
+[data-kit="glass"] .tg.on { background: var(--acc); box-shadow: inset 0 2px 4px rgba(0,0,0,.15), 0 6px 14px -4px rgba(var(--acc-rgb), .6); }
+[data-kit="glass"] .t .bar { background: rgba(30,40,60,.12); height: 5px; }
+[data-kit="glass"] .t .bar i { background: linear-gradient(90deg, var(--acc), #7aa5ff); }
+[data-kit="glass"] .t.off .bar i { background: #aab3c0; }
+[data-kit="glass"] .t.on .chip { background: var(--acc); color: #fff; box-shadow: 0 8px 18px -6px rgba(var(--acc-rgb), .7); }
+[data-kit="glass"] .t.on { box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(var(--acc-rgb), .18), 0 22px 40px -18px rgba(30,40,60,.45); }
+[data-kit="glass"] .play .pp { background: var(--acc); color: #fff; box-shadow: 0 8px 18px -6px rgba(var(--acc-rgb), .7); }
+[data-kit="glass"] .play .track { background: rgba(30,40,60,.14); }
+[data-kit="glass"] .play .track i { background: var(--acc); }
+[data-kit="glass"] .clim .what b { color: #1a8fb8; }
+[data-kit="glass"] .clim .pm span { background: linear-gradient(#fff, #e9edf2); box-shadow: 0 6px 14px -6px rgba(30,40,60,.45); }
+[data-kit="glass"] .weather .hours { border-color: rgba(30,40,60,.12); }
+[data-kit="glass"] .remind { background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.85); backdrop-filter: blur(14px); box-shadow: 0 10px 24px -14px rgba(30,40,60,.5); }
+[data-kit="glass"] .remind .i { color: var(--acc); }
+[data-kit="glass"] .btn { background: var(--acc); color: #fff; }
+[data-kit="glass"] .scene { background: linear-gradient(#fff, #e9edf2); border: 0; box-shadow: 0 10px 20px -10px rgba(30,40,60,.5); }
+[data-kit="glass"] .scene .i { color: var(--ink-2); }
+[data-kit="glass"] .dock, [data-kit="glass"] .ph-dock { background: rgba(255,255,255,.55); border: 1px solid rgba(255,255,255,.85); box-shadow: 0 20px 40px -18px rgba(30,40,60,.5); }
+[data-kit="glass"] .tab.on { background: var(--acc); color: #fff; box-shadow: 0 8px 18px -6px rgba(var(--acc-rgb), .6); }
+[data-kit="glass"] .sep { background: rgba(30,40,60,.15); }
+[data-kit="glass"] .ph-fade { background: linear-gradient(transparent, #a9b3c0 80%); }
+[data-kit="glass"] .face { border-color: #e6ebf1; }
+[data-kit="glass"] .clim.hasdial .dial { display: block; }
+[data-kit="glass"] .dial .dt { stroke: rgba(30,40,60,.1); }
+[data-kit="glass"] .dial .da { stroke: var(--ring); filter: drop-shadow(0 0 6px var(--ring)); }
+[data-kit="glass"] .dial .dk { fill: #fff; stroke: var(--ring); }
+
+/* ---------------- Clay: soft, rounded, playful; each kind of thing has its own clay ---------------- */
+[data-kit="clay"] {
+  --kbg: radial-gradient(70% 50% at 20% 0%, #c9d4e0, transparent 70%), linear-gradient(160deg, #b5c2d0, #98a9bc 60%, #8597ac);
+  --kfont: "Nunito", "Instrument Sans", system-ui, sans-serif;
+  --ink: #1d2d44; --ink-2: #45566e; --muted: #687a90; --navy: #2f4560; --teal: #2f7d86;
+  --clay: 12px 16px 30px rgba(45,65,90,.35), -8px -8px 18px rgba(255,255,255,.25), inset 3px 3px 4px rgba(255,255,255,.6), inset -4px -5px 8px rgba(70,90,115,.22);
+}
+[data-kit="clay"] .screen { font-weight: 600; }
+[data-kit="clay"] .t { background: #c6d1dd; border-radius: 30px; box-shadow: var(--clay); }
+[data-kit="clay"] .t .name { font-weight: 800; }
+[data-kit="clay"] .t .chip { border-radius: 14px; width: 44px; height: 44px; background: rgba(255,255,255,.35); color: var(--navy);
+  box-shadow: inset 2px 2px 3px rgba(255,255,255,.75), inset -2px -3px 5px rgba(60,80,105,.25), 3px 5px 10px rgba(45,65,90,.25); }
+[data-kit="clay"] .t .chip .i { stroke-width: 2.2; }
+[data-kit="clay"] .t .state { color: var(--ink-2); }
+[data-kit="clay"] .t .lvl { font-weight: 800; color: var(--navy); }
+[data-kit="clay"] .t .bar { height: 8px; border-radius: 4px; background: rgba(45,65,90,.16); box-shadow: inset 1px 2px 3px rgba(45,65,90,.25); }
+[data-kit="clay"] .t .bar i { border-radius: 4px; background: var(--navy); box-shadow: inset 1px 1px 1px rgba(255,255,255,.35); }
+[data-kit="clay"] .t.on.k-bulb { background: linear-gradient(150deg, #f6e1a4, #e8c56c); }
+[data-kit="clay"] .t.on.k-bulb .bar i { background: #a8741e; }
+[data-kit="clay"] .t.on.k-fan { background: linear-gradient(150deg, #b9b4e6, #8f89c9); }
+[data-kit="clay"] .t.k-blind { background: linear-gradient(150deg, #c5e3f2, #a3c9df); }
+[data-kit="clay"] .t.off { background: #b9c5d2; }
+[data-kit="clay"] .weather { background: linear-gradient(170deg, #a9cbe3, #8fb4d2); }
+[data-kit="clay"] .weather .deg { font-weight: 800; letter-spacing: -.03em; }
+[data-kit="clay"] .weather .hours { border-color: rgba(45,65,90,.18); }
+[data-kit="clay"] .clim { background: linear-gradient(150deg, #9fd3cf, #74b6b1); }
+[data-kit="clay"] .clim .deg { font-weight: 800; letter-spacing: -.03em; }
+[data-kit="clay"] .clim .what b { color: #14505a; }
+[data-kit="clay"] .clim .pm span { background: rgba(255,255,255,.35); font-weight: 700; box-shadow: inset 2px 2px 3px rgba(255,255,255,.7), 3px 5px 10px rgba(45,65,90,.25); }
+[data-kit="clay"] .play .pp { background: var(--teal); color: #fff; box-shadow: 4px 6px 12px rgba(30,60,70,.35), inset 2px 2px 3px rgba(255,255,255,.35); }
+[data-kit="clay"] .play .track { background: rgba(45,65,90,.18); height: 8px; border-radius: 4px; }
+[data-kit="clay"] .play .track i { background: var(--navy); border-radius: 4px; }
+[data-kit="clay"] .play .title { font-weight: 800; }
+[data-kit="clay"] .remind { background: #d3dce6; border: 0; box-shadow: var(--clay); }
+[data-kit="clay"] .remind .i { color: var(--teal); }
+[data-kit="clay"] .btn { background: var(--teal); color: #fff; font-weight: 800; box-shadow: 3px 5px 10px rgba(30,60,70,.35), inset 2px 2px 3px rgba(255,255,255,.3); }
+[data-kit="clay"] .scene { background: #c6d1dd; border: 0; font-weight: 700; box-shadow: var(--clay); }
+[data-kit="clay"] .scene .i { color: var(--navy); }
+[data-kit="clay"] .dock, [data-kit="clay"] .ph-dock { background: var(--navy); border: 0; box-shadow: 10px 14px 30px rgba(30,45,65,.45), inset 2px 2px 3px rgba(255,255,255,.15), inset -3px -4px 8px rgba(0,0,0,.25); }
+[data-kit="clay"] .tab { color: #c9d6e5; font-weight: 700; }
+[data-kit="clay"] .tab.on { background: #c6d1dd; color: var(--navy); box-shadow: inset 2px 2px 3px rgba(255,255,255,.6), inset -2px -3px 5px rgba(60,80,105,.25); }
+[data-kit="clay"] .door { color: #c9d6e5; }
+[data-kit="clay"] .sep { background: rgba(255,255,255,.18); }
+[data-kit="clay"] .ph-fade { background: linear-gradient(transparent, #8a9cb1 80%); }
+[data-kit="clay"] .face { border-color: #b5c2d0; }
+[data-kit="clay"] .clock { font-weight: 800; letter-spacing: -.02em; }
+
+/* ---------------- Midnight: dark, carved, quiet; violet for on, a dial for warmth ---------------- */
+[data-kit="midnight"] {
+  --kbg: radial-gradient(80% 60% at 50% 0%, #26272f, #18191e 70%);
+  --kfont: "Manrope", "Instrument Sans", system-ui, sans-serif;
+  --ink: #ecebf4; --ink-2: #9b9aa8; --muted: #6c6b78; --vio: #8f6bff; --vio-rgb: 143, 107, 255; --vio-hi: #c3b2ff; --cyan: #5bd0ff;
+  --raise: 12px 12px 26px rgba(0,0,0,.55), -8px -8px 22px rgba(255,255,255,.035), inset 1px 1px 0 rgba(255,255,255,.05);
+  --well: inset 4px 4px 8px rgba(0,0,0,.55), inset -3px -3px 7px rgba(255,255,255,.04);
+}
+[data-kit="midnight"] .t { background: linear-gradient(145deg, #25262d, #1c1d23); border-radius: 30px; border: 1px solid rgba(255,255,255,.035); box-shadow: var(--raise); }
+[data-kit="midnight"] .t .name { font-weight: 600; }
+[data-kit="midnight"] .t .chip { width: 46px; height: 46px; background: linear-gradient(145deg, #2b2c34, #1d1e24); color: #cfcde0;
+  box-shadow: 6px 6px 12px rgba(0,0,0,.5), -4px -4px 10px rgba(255,255,255,.04); }
+[data-kit="midnight"] .t .state { color: var(--ink-2); }
+[data-kit="midnight"] .t .lvl { display: none; }
+[data-kit="midnight"] .tg { display: block; background: #15161b; box-shadow: var(--well); }
+[data-kit="midnight"] .tg i { background: #4a4a56; }
+[data-kit="midnight"] .tg.on i { background: radial-gradient(circle at 35% 35%, #fff, var(--vio-hi)); box-shadow: 0 0 12px rgba(var(--vio-rgb), .9); }
+[data-kit="midnight"] .t .bar { height: 6px; background: #15161b; box-shadow: var(--well); }
+[data-kit="midnight"] .t .bar i { background: linear-gradient(90deg, #6d4dff, var(--vio-hi)); box-shadow: 0 0 10px rgba(var(--vio-rgb), .7); }
+[data-kit="midnight"] .t.off .bar i { background: #3a3a44; box-shadow: none; }
+[data-kit="midnight"] .t.on .chip { color: var(--vio-hi); }
+[data-kit="midnight"] .t.on .chip .i { filter: drop-shadow(0 0 6px rgba(var(--vio-rgb), .9)); }
+[data-kit="midnight"] .play .pp { background: linear-gradient(145deg, #2b2c34, #1d1e24); color: var(--vio-hi); box-shadow: 6px 6px 12px rgba(0,0,0,.5), -4px -4px 10px rgba(255,255,255,.04); }
+[data-kit="midnight"] .play .track { background: #15161b; box-shadow: var(--well); height: 6px; }
+[data-kit="midnight"] .play .track i { background: linear-gradient(90deg, #6d4dff, var(--vio-hi)); box-shadow: 0 0 10px rgba(var(--vio-rgb), .7); }
+[data-kit="midnight"] .clim .what b { color: var(--cyan); }
+[data-kit="midnight"] .clim .pm span { background: linear-gradient(145deg, #2b2c34, #1d1e24); box-shadow: 6px 6px 12px rgba(0,0,0,.5), -4px -4px 10px rgba(255,255,255,.04); }
+[data-kit="midnight"] .clim.hasdial .dial { display: block; }
+[data-kit="midnight"] .dial .dt { stroke: #15161b; }
+[data-kit="midnight"] .dial .da { stroke: var(--vio); filter: drop-shadow(0 0 6px rgba(var(--vio-rgb), .9)); }
+[data-kit="midnight"] .dial .dk { fill: #1d1e24; stroke: var(--vio-hi); filter: drop-shadow(0 0 6px rgba(var(--vio-rgb), .9)); }
+[data-kit="midnight"] .weather .hours { border-color: rgba(255,255,255,.06); }
+[data-kit="midnight"] .remind { background: #17181d; border: 0; box-shadow: var(--well); }
+[data-kit="midnight"] .remind .i { color: var(--vio-hi); }
+[data-kit="midnight"] .btn { background: var(--vio); color: #fff; box-shadow: 0 0 18px rgba(var(--vio-rgb), .5); }
+[data-kit="midnight"] .scene { background: linear-gradient(145deg, #25262d, #1c1d23); border: 0; box-shadow: var(--raise); }
+[data-kit="midnight"] .dock, [data-kit="midnight"] .ph-dock { background: linear-gradient(145deg, #25262d, #1c1d23); border: 0; box-shadow: var(--raise); }
+[data-kit="midnight"] .tab.on { background: #17181d; color: var(--vio-hi); box-shadow: var(--well); }
+[data-kit="midnight"] .door .dot { background: var(--vio); box-shadow: 0 0 8px var(--vio); }
+[data-kit="midnight"] .ph-fade { background: linear-gradient(transparent, #18191e 75%); }
+[data-kit="midnight"] .face { border-color: #1e1f25; }
+
+/* ---------------- Porcelain: white and sculpted, with black lit displays set into it ---------------- */
+[data-kit="porcelain"] {
+  --kbg: linear-gradient(#eceef1, #dfe2e6);
+  --kfont: "Instrument Sans", system-ui, sans-serif;
+  --ink: #15171b; --ink-2: #565b64; --muted: #8a9099; --cy: #36c8ff; --cy-rgb: 54, 200, 255; --disp: #0c1017;
+  --pop: 14px 14px 28px #c3c7cd, -12px -12px 24px #ffffff;
+  --well: inset 4px 4px 8px #c6cad0, inset -4px -4px 8px #ffffff;
+}
+[data-kit="porcelain"] .t { background: #eceef1; border-radius: 34px; box-shadow: var(--pop); }
+[data-kit="porcelain"] .t .chip { width: 44px; height: 44px; background: #e6e8eb; color: #3d424a; box-shadow: var(--well); }
+[data-kit="porcelain"] .t .state { color: var(--ink-2); }
+[data-kit="porcelain"] .t .lvl { display: none; }
+[data-kit="porcelain"] .tg { display: block; background: #e3e5e8; box-shadow: var(--well); }
+[data-kit="porcelain"] .tg i { background: #f6f7f9; box-shadow: 2px 2px 5px #bfc3c9; }
+[data-kit="porcelain"] .tg.on { background: var(--disp); box-shadow: inset 0 2px 4px rgba(0,0,0,.4); }
+[data-kit="porcelain"] .tg.on i { background: var(--cy); box-shadow: 0 0 12px rgba(var(--cy-rgb), .9); }
+[data-kit="porcelain"] .t .bar { height: 6px; background: #e3e5e8; box-shadow: var(--well); }
+[data-kit="porcelain"] .t .bar i { background: var(--cy); box-shadow: 0 0 8px rgba(var(--cy-rgb), .7); }
+[data-kit="porcelain"] .t.off .bar i { background: #c9cdd3; box-shadow: none; }
+[data-kit="porcelain"] .t.on .chip { background: var(--disp); color: var(--cy); box-shadow: 4px 4px 10px #c3c7cd, -4px -4px 10px #fff; }
+[data-kit="porcelain"] .t.on .chip .i { filter: drop-shadow(0 0 5px rgba(var(--cy-rgb), .9)); }
+/* the windows are black displays set into a porcelain frame */
+[data-kit="porcelain"] .t.win { background: var(--disp); color: #e8f4fb; --ink: #e8f4fb; --ink-2: #8fa4b4; --muted: #5d6e7c;
+  box-shadow: 0 0 0 9px #eceef1, 0 0 0 10px #dfe2e6, 14px 14px 30px #b9bec5, -12px -12px 24px #fff; }
+[data-kit="porcelain"] .t.win .lbl, [data-kit="porcelain"] .t.win .state { color: var(--ink-2); }
+[data-kit="porcelain"] .weather .deg, [data-kit="porcelain"] .clim .deg { color: #bff0ff; text-shadow: 0 0 18px rgba(var(--cy-rgb), .55); }
+[data-kit="porcelain"] .weather .hours { border-color: rgba(255,255,255,.08); }
+[data-kit="porcelain"] .clim .what b { color: var(--cy); }
+[data-kit="porcelain"] .clim .pm span { background: rgba(255,255,255,.07); color: #e8f4fb; }
+[data-kit="porcelain"] .clim.hasdial .dial { display: block; }
+[data-kit="porcelain"] .dial .dt { stroke: rgba(255,255,255,.08); }
+[data-kit="porcelain"] .dial .da { stroke: var(--cy); filter: drop-shadow(0 0 6px rgba(var(--cy-rgb), .9)); }
+[data-kit="porcelain"] .dial .dk { fill: var(--disp); stroke: #bff0ff; }
+[data-kit="porcelain"] .play .pp { background: var(--cy); color: var(--disp); box-shadow: 0 0 16px rgba(var(--cy-rgb), .6); }
+[data-kit="porcelain"] .play .track i { background: var(--cy); }
+[data-kit="porcelain"] .clock { background: var(--disp); color: #bff0ff; padding: 6px 22px 8px; border-radius: 999px; text-shadow: 0 0 14px rgba(var(--cy-rgb), .6);
+  box-shadow: 0 0 0 6px #eceef1, 8px 8px 18px #c3c7cd, -8px -8px 16px #fff; }
+[data-kit="porcelain"] .clock small { color: #8fc9dd; }
+[data-kit="porcelain"] .clock .date { color: #8fa4b4; }
+[data-kit="porcelain"] .remind { background: #eceef1; border: 0; box-shadow: 8px 8px 18px #c3c7cd, -8px -8px 16px #fff; }
+[data-kit="porcelain"] .remind .i { color: #1f9fd0; }
+[data-kit="porcelain"] .btn { background: var(--disp); color: #fff; }
+[data-kit="porcelain"] .scene { background: #eceef1; border: 0; box-shadow: 8px 8px 18px #c3c7cd, -8px -8px 16px #fff; }
+[data-kit="porcelain"] .dock, [data-kit="porcelain"] .ph-dock { background: #eceef1; border: 0; box-shadow: 12px 12px 26px #c3c7cd, -10px -10px 22px #fff; }
+[data-kit="porcelain"] .tab.on { background: #e6e8eb; color: var(--ink); box-shadow: var(--well); }
+[data-kit="porcelain"] .sep { background: #d3d6db; }
+[data-kit="porcelain"] .door .dot { background: var(--cy); box-shadow: 0 0 8px var(--cy); }
+[data-kit="porcelain"] .ph-fade { background: linear-gradient(transparent, #dfe2e6 75%); }
+[data-kit="porcelain"] .face { border-color: #eceef1; }
+
+/* the thermostat as a dial, in the kits that draw one */
+.clim.hasdial .dial { position: absolute; left: 50%; top: 44px; width: 170px; height: 170px; transform: translateX(-50%); fill: none; stroke-width: 7; stroke-linecap: round; }
+.clim.hasdial .dial .dk { stroke-width: 3; }
+.clim.hasdial .read { position: absolute; left: 0; right: 0; top: 96px; justify-content: center; margin: 0; }
+.clim.hasdial .deg { font-size: 56px; }
+.clim.hasdial .pm { position: absolute; right: 18px; bottom: 16px; }
+.clim.hasdial .pm span { width: 42px; height: 42px; font-size: 22px; }
+.ph .clim.hasdial .dial { display: none !important; }
+.ph .clim.hasdial .read { position: static; justify-content: flex-start; margin-top: 6px; }
+.ph .t .tg { display: none !important; }
+
+/* ---------------- trying a style: one bar, Keep it or Go back ---------------- */
+.trying { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); height: 48px; display: flex; align-items: center; gap: 14px; padding: 0 8px 0 20px;
+  border-radius: 999px; background: #15171c; color: #f1eee8; font-family: "Instrument Sans", system-ui, sans-serif; font-size: 15px; z-index: 5;
+  box-shadow: 0 18px 40px -12px rgba(0,0,0,.6); }
+.trying .left { color: #9a978f; font-variant-numeric: tabular-nums; }
+.trying .keep { height: 36px; padding: 0 16px; border-radius: 999px; background: #f1eee8; color: #15171c; display: grid; place-items: center; font-weight: 500; }
+.trying .back { height: 36px; padding: 0 14px; border-radius: 999px; display: grid; place-items: center; color: #f1eee8; background: rgba(255,255,255,.1); }
+
+/* ---------------- the kit sheet: five columns, the same parts ---------------- */
+.sheet5 { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
+.sheet5 .col { padding: 32px 22px; display: flex; flex-direction: column; gap: 18px; font-family: var(--kfont); position: relative; overflow: hidden; }
+.sheet5 .kn { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+.sheet5 .kh { font-size: 14px; color: var(--ink-2); margin-top: -12px; min-height: 38px; line-height: 1.35; }
+.sheet5 .t.small { height: 84px; padding: 0 14px; gap: 12px; }
+.sheet5 .t.small .name { font-size: 16px; }
+.sheet5 .t.small .state { font-size: 13px; }
+.sheet5 .t.small .tg { display: none !important; }
+.sheet5 .t.small .lvl { display: none !important; }
+.sheet5 .t .bar { left: 14px; right: 14px; bottom: 10px; }
+.sheet5 .row { display: flex; gap: 10px; align-items: center; }
+.sheet5 .row .tg { display: block; }
+.sheet5 .cap { font-size: 12px; color: var(--muted); }
+.sheet5 .btn { height: 42px; padding: 0 18px; font-size: 15px; }
+.sheet5 .scene { height: 42px; font-size: 14px; }
+.sheet5 .tab { height: 44px; font-size: 15px; padding: 0 16px; }
+.sheet5 .clim { height: 220px; }
+
+/* ---------------- choosing a style: the Look page ---------------- */
+.pick { position: absolute; left: 40px; right: 40px; top: 100px; bottom: 116px; border-radius: 28px; background: rgba(20,22,28,.9); border: 1px solid rgba(255,255,255,.1);
+  backdrop-filter: blur(22px); padding: 36px 44px; color: #f1eee8; font-family: "Instrument Sans", system-ui, sans-serif; z-index: 3; }
+.pick h1 { margin: 0; font-size: 40px; font-weight: 500; letter-spacing: -.025em; }
+.pick .lede { font-size: 18px; color: #b9b5ad; margin-top: 8px; }
+.pick .x { position: absolute; right: 28px; top: 28px; width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.08); display: grid; place-items: center; }
+.pick .kits { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; margin-top: 30px; }
+.pick .kc { border-radius: 20px; padding: 10px 10px 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+.pick .kc.on { border-color: rgba(var(--lamp-rgb), .8); box-shadow: 0 0 0 1px rgba(var(--lamp-rgb), .8); }
+.pick .pv { width: 100%; aspect-ratio: 1440 / 900; border-radius: 12px; overflow: hidden; position: relative; background: #000; }
+.pick .pv iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; pointer-events: none; }
+.pick .kn { font-size: 18px; font-weight: 500; margin: 12px 4px 2px; display: flex; align-items: center; justify-content: space-between; }
+.pick .kn .tick { width: 22px; height: 22px; border-radius: 50%; background: var(--lamp); color: var(--lamp-ink); display: grid; place-items: center; }
+.pick .kh { font-size: 14px; color: #b9b5ad; margin: 0 4px; line-height: 1.35; }
+.pick .rows { margin-top: 30px; border-top: 1px solid rgba(255,255,255,.08); }
+.pick .pr { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 16px; }
+.pick .pr .s { color: #b9b5ad; font-size: 14px; }
+.pick .pr .seg { margin-left: auto; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.06); }
+.pick .pr .seg span { padding: 8px 16px; border-radius: 999px; font-size: 14px; color: #b9b5ad; }
+.pick .pr .seg span.on { background: #f1eee8; color: #15171c; }
+
+/* fixes after looking */
+.t.small .tg { margin-left: auto; }
+.clim.hasdial .what { position: absolute; left: 20px; bottom: 26px; }
+.ph .clim.hasdial .what { position: static; }
+.cam .label .name { color: #f1eee8; }
+.cam .label .state { color: #b9b5ad; }
+[data-kit="porcelain"] .clock { font-size: 30px; padding: 4px 18px 6px; }
+[data-kit="porcelain"] .clock small { font-size: 15px; }
+[data-kit="porcelain"] .clock .date { font-size: 14px; }
+[data-kit="porcelain"] .t.win { box-shadow: 0 0 0 6px #eceef1, 0 0 0 7px #dfe2e6, 14px 14px 30px #b9bec5, -12px -12px 24px #fff; }
+[data-kit="sky"] .tg { background: rgba(255,255,255,.14); }
+[data-kit="sky"] .tg i { background: #d9d6cf; }
+[data-kit="sky"] .tg.on { background: var(--lamp); }
+[data-kit="sky"] .tg.on i { background: #fff; }
+[data-kit="clay"] .tg { background: #aebccb; box-shadow: inset 2px 3px 5px rgba(45,65,90,.35), inset -2px -2px 3px rgba(255,255,255,.4); }
+[data-kit="clay"] .tg i { background: #e3e9ef; box-shadow: 2px 3px 6px rgba(45,65,90,.35), inset 1px 1px 2px #fff; }
+[data-kit="clay"] .tg.on { background: var(--teal); }
+.sheet5 .row .tg { display: block !important; }
+.tab { white-space: nowrap; }
+.sheet5 .tab { font-size: 14px; padding: 0 12px; gap: 8px; }
+.sheet5 .clim .pm { display: none; }
