@@ -46,6 +46,12 @@ nobody has measured, and for saying which switch the bridge talks to: 0 is the o
 The sheet offers it once, in words (design/switch-links-ask/, B): what the hub can find out, how long it takes
 and that no light changes, with the asking counted while it runs and one line afterward saying when.
 
+TAKING OUT A SWITCH THAT IS GONE (design/switch-remove/, B with A's button). The hub cannot tell a switch that
+is gone from one that is out of reach or has lost power, so a person says. When more than one is not answering
+the sheet lists them, each with since when, and one that has never answered reads differently from one that
+stopped. One button takes out every switch that has never answered a check; one that ever answered is only
+removed by name. Removing is `forget_switch`, with the row kept and marked so Put it back can undo it.
+
 WHAT THIS NEVER SAYS: which switch passed a message on, because switches repeat everything they hear to
 everybody and there is no route; and why a switch went silent, which is as likely a breaker as distance,
 so the card gives both.
@@ -137,8 +143,9 @@ class SwitchReach:
     # ---- what the house makes of it ----
     def addrs(self) -> list[str]:
         net = self.wallswitch.net()
-        known = {a.lower() for a in self.wallswitch.all()} | {a.lower() for (n, a) in self.bridge.switches if n == net}
-        return sorted(known - self._old())
+        rows = self.wallswitch.all()
+        known = {a.lower() for a in rows} | {a.lower() for (n, a) in self.bridge.switches if n == net}
+        return sorted(known - self._old() - {a.lower() for a, r in rows.items() if r.get("removed")})
 
     def _old(self) -> set[str]:
         """Addresses a switch had before it was added again, until the house has forgotten them (wallswitch.tidy())."""
@@ -237,9 +244,16 @@ class SwitchReach:
             rows.append(["Reaches the hub", STEPS.get(step, f"through {step} other switches")])
         if state == "none":
             since = f"No answer since {when(rec['at'], self.hub.tz)}." if rec.get("at") else "It has not answered."
+            out = f"the {room.lower()}" if room else "the house"
             return {"title": f"{label} isn’t reaching the hub", "bad": True, "rows": [], "text": [
                 since, "It may have no power, or be too far from the other switches for them to pass its messages on. "
-                       f"If its light works from the wall, a bridge nearer {there} would bring it in."]}
+                       f"If its light works from the wall, a bridge nearer {there} would bring it in."],
+                "remove": {"button": "Remove it from the house",
+                           "text": "If this switch is gone, or was added again under a new name, take it out. "
+                                   f"Its light leaves {out} and the hub stops waiting for it."},
+                "removed": {"title": f"{label} was removed", "button": "Put it back", "text": [
+                    f"Just now. Its light is out of {out}, and the hub no longer waits for it.",
+                    "A switch still on the wall keeps working its light by hand. To use it from the hub, add it again."]}}
         leans = None
         if hears and state in ("ok", "slow"):
             names = [called(a) for a in hears]
@@ -281,6 +295,40 @@ class SwitchReach:
             return "ok", ("Your switch is reaching the hub." if m == 1 else f"All {m} switches are reaching the hub.") + more
         return "look", f"{reaching} of {m} switches are reaching the hub." + more
 
+    def _never(self, addr: str) -> bool:
+        """A check asked it and it has never once answered. Only these are ever removed together."""
+        rec = self.seen.get(addr) or {}
+        return bool(rec.get("asked")) and not rec.get("at")
+
+    def _gone(self, out: list[dict], label: dict) -> dict | None:
+        """Every switch that is not answering, in one list (design/switch-remove/, B)."""
+        if not self.can(): return None
+        rows = []
+        for s in out:
+            if s["state"] != "none": continue
+            at = (self.seen.get(s["switch"]) or {}).get("at")
+            rows.append({"switch": s["switch"], "label": label[s["switch"]],
+                         "since": f"No answer since {when(at, self.hub.tz)}" if at else "Has never answered"})
+        n, never = len(rows), [r["switch"] for r in rows if self._never(r["switch"])]
+        title = ("All the rest are reaching the hub" if not n else "1 switch isn’t reaching the hub" if n == 1
+                 else f"{n} switches aren’t reaching the hub")
+        return {"title": title, "rows": rows, "remove": "Remove", "removed": "Removed just now", "back": "Put it back",
+                "text": "One that answered before may have lost power. One that never has is most likely gone, "
+                        "or was added again as another switch.",
+                "all": {"button": f"Remove the {len(never)} that never answered", "switches": never} if len(never) > 1 else None}
+
+    async def remove(self, addrs: list[str]) -> dict:
+        if self.checking or self.linking: raise ValueError("The hub is asking the switches. Try again when it is done.")
+        known = set(self.addrs())
+        if any(a not in known or self.state(a) != "none" for a in addrs):
+            raise ValueError("Only a switch that isn’t reaching the hub can be removed here.")
+        for a in addrs: await self.wallswitch.remove(a)
+        return await self.status()
+
+    async def restore(self, addrs: list[str]) -> dict:
+        for a in addrs: await self.wallswitch.restore(a)
+        return await self.status()
+
     async def status(self) -> dict:
         addrs = self.addrs()
         names = await self._names(addrs)
@@ -299,7 +347,7 @@ class SwitchReach:
         tone, say = self._say([s["state"] for s in out])
         reaching = sum(s["state"] in ("ok", "slow") for s in out)
         return {"can": self.can(), "checking": bool(self.checking), "linking": self.linking,
-                "links": self._offer(reaching), "tone": tone, "say": say,
+                "links": self._offer(reaching), "gone": self._gone(out, label), "tone": tone, "say": say,
                 "checked": (ago(self.now() - self.checked) or None) if self.checked else None, "switches": out}
 
     # ---- asking ----

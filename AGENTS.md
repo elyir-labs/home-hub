@@ -616,6 +616,13 @@ Do not reopen these, and do not propose around them.
   is, so nobody is asked. One that can join by itself is expected by the radio and comes in when it has power, at long
   reach when the switch and the radio both can; the page says it can be left. `codeKind()` in `adding.ts`. Not yet run on
   a real switch.
+- **A switch that is gone is taken out by a person, on the Light switches sheet** (1 December 2026, `design/switch-remove/`, B with
+  A's button). An address a switch had before it was added again is forgotten by the hub itself, because it knows it is the
+  same switch (`WallSwitches.tidy()`). Anything else the hub cannot tell from a switch that is out of reach or has lost
+  power, so it never removes one by itself. Several not answering are one list, each with since when; one button takes
+  out the ones that have never answered a check, and one that ever answered is only removed by name. What was removed
+  stays, drained, and puts it back. Behind the passcode, like removing any device. Pinned by `app/e2e/switch-reach.spec.ts`
+  and `brain/tests/test_switch_reach.py`; the words are `brain/hub/switch_reach.py`'s.
 
 ---
 

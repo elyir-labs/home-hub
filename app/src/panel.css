@@ -17843,3 +17843,46 @@ html[data-wall] [data-moving] *::after {
   align-items: center;
   gap: 9px;
 }
+
+/* Taking out a switch that is gone (design/switch-remove/, B with A's button). */
+.sr-act {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 16px;
+}
+.sr-gone.out h3,
+.sr-gone.out p,
+.sr-gone li.out b {
+  color: var(--muted);
+}
+.sr-gone ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.sr-gone li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 14px;
+  align-items: center;
+  padding: 9px 0;
+  border-top: 1px solid rgba(var(--wash-rgb), .1);
+}
+.sr-gone li b {
+  font-weight: 500;
+  font-size: 15px;
+  cursor: pointer;
+}
+.sr-gone li small {
+  grid-column: 1;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sr-gone li .button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.sr-gone > .button {
+  margin-top: 18px;
+}
