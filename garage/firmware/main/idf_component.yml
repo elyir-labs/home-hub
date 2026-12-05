@@ -1,0 +1,14 @@
+## esp-mqtt left IDF core in v6 (strip/firmware/main/idf_component.yml), and the door program
+## reaches the hub's broker with it.
+dependencies:
+  espressif/mqtt:
+    version: "*"
+  ## The board's one light is a WS2812 (main/light.h).
+  espressif/led_strip:
+    version: "^3.0.0"
+  ## The board is let into a house by a press (main/way_in.h): this is the manager, the endpoints
+  ## and the SRP6a the hub already speaks to a light strip. Only the Bluetooth under it is ours.
+  espressif/network_provisioning:
+    version: "*"
+  idf:
+    version: ">=5.4"

@@ -70,10 +70,19 @@ say() { echo "$(date -Is) $*" >> "$LOG"; }
 # nmcli's terse output, one field, for one device.
 dev_field() { nmcli -t -g "$1" device show "$2" 2>/dev/null | head -1; }
 
+# The name this hub answers to on the network, which is avahi's to say and not the machine's own: a second hub
+# in a house is still called hub, and answers as hub-2 because the first one has hub.local. A page that sent a
+# phone to the machine's name sent it to the other hub.
+mdns_name() {
+  local n
+  n="$(busctl --system call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostName 2>/dev/null | sed -n 's/^s "\([A-Za-z0-9-]*\)"$/\1/p')"
+  printf '%s' "${n:-$(hostname -s 2>/dev/null || echo hub)}"
+}
+
 write_state() {
   local tmp="$STATE.tmp" first=1
   {
-    printf '{"at": %s, "hostname": "%s", "links": [' "$(date +%s)" "$(hostname -s 2>/dev/null || echo hub)"
+    printf '{"at": %s, "hostname": "%s", "links": [' "$(date +%s)" "$(mdns_name)"
     # Every wired and wireless device NetworkManager admits to, with what it is doing. A device that
     # is present but down still belongs here: "this hub has a radio and is not using it" is a
     # different sentence from "this hub has no radio", and the panel has to tell them apart.
@@ -331,9 +340,14 @@ LOOK="${HUB_LOOK_AGAIN:-/var/lib/home-hub/look-again}"
 ROLE_REQ="${ELYIR_ROLE_REQUEST:-/var/lib/elyir-screen/role.request}"
 look_again() {
   [ -f "$LOOK" ] && [ -f "${HUB_FIRSTBOOT_MARK:-/var/lib/home-hub/firstboot.done}" ] && at_home || return 0
+  grep -qs '"setup_done": *true' "$DATA/settings.json" && { rm -f "$LOOK"; return 0; }
+  # Nothing to look with is not a look (find-hub.sh says 2): fetch it now there is a network, and keep the mark
+  # until a look has really been made.
+  have avahi-browse || apt-get install -y --no-install-recommends avahi-utils >/dev/null 2>&1 || dnf install -y avahi-tools >/dev/null 2>&1 || true
+  local hub found=0; hub="$(FIND_FOR="${HOME_HUB_LOOK_FOR:-15}" "$DIR/startup/find-hub.sh" 2>/dev/null)" || found=$?
+  [ "$found" = 2 ] && { say "online: nothing to look for the house's hub with yet, so it looks again shortly"; return 0; }
   rm -f "$LOOK"
-  grep -qs '"setup_done": *true' "$DATA/settings.json" && return 0
-  local hub; hub="$(FIND_FOR="${HOME_HUB_LOOK_FOR:-15}" "$DIR/startup/find-hub.sh" 2>/dev/null)" || { say "online: no other hub on this network, so this one runs the house"; return 0; }
+  [ "$found" = 0 ] || { say "online: no other hub on this network, so this one runs the house"; return 0; }
   [ -d "$(dirname "$ROLE_REQ")" ] || return 0
   say "online: this house already has a hub at $hub, so this unit becomes its screen"
   printf screen > "$ROLE_REQ"

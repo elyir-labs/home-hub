@@ -120,11 +120,8 @@ def _hostname() -> str:
 
     Read rather than assumed: install.sh sets `hub`, but a second hub on the same LAN becomes
     `hub-2`, and a puck told the wrong name eventually resolves somebody else's machine."""
-    try:
-        n = socket.gethostname().split(".")[0].strip()
-        return n or "hub"
-    except Exception:
-        return "hub"
+    from .network import hostname      # the host's name service says which; the machine's own name is hub on both
+    return hostname()
 
 
 def lan_ip() -> str:
