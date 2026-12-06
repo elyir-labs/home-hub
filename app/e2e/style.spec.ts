@@ -15,7 +15,7 @@ test('a tap tries a style on this screen, and Go back leaves the house as it was
   const told: unknown[] = []
   await page.route('**/look', route => { if (route.request().method() === 'POST') told.push(route.request().postDataJSON()); return route.continue() })
   await page.goto('/?sheet=look&at=19:40', { waitUntil: 'networkidle' })
-  await expect(page.locator('.look-style')).toHaveCount(6)
+  await expect(page.locator('.look-style')).toHaveCount(7)
   await page.locator('.look-style', { hasText: 'Clay' }).click()
   await expect(page.locator('.try-style')).toContainText('Trying Clay')
   expect(await styleOf(page)).toBe('clay')
@@ -62,9 +62,9 @@ test('Just this screen keeps a style here alone, and the Look page says so and l
   await page.reload({ waitUntil: 'networkidle' })
   expect(await styleOf(page), 'it stays on this screen').toBe('clay')
   const lede = page.locator('.page-lede')
-  await expect(lede).toContainText('This screen shows Clay, just here. Every other screen shows Sky')
+  await expect(lede).toContainText('This screen shows Clay, just here. The house’s style is Sky')
   await expect(page.locator('.look-style', { hasText: 'Clay' }).locator('.look-whose')).toHaveText('This screen')
-  await expect(page.locator('.look-style', { hasText: 'Sky' }).locator('.look-whose')).toHaveText('Everyone else')
+  await expect(page.locator('.look-style', { hasText: 'Sky' }).locator('.look-whose')).toHaveText('House default')
 
   await page.locator('.look-style', { hasText: 'Sky' }).click()
   await expect(page.getByRole('button', { name: 'Just this screen' }), 'the house\'s own style needs no question').toHaveCount(0)

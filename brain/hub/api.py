@@ -144,7 +144,7 @@ class Hub:
         self.driver, self.reason = "down", ""
         self.location = self.settings.get("location")   # {"name", "lat", "lon"}: chosen in the panel, else HA's config, else HOME_LAT/HOME_LON in .env
         self.entry: list = list(self.settings.get("entry") or [])   # room ids the family comes in through; rules for "entry" run there
-        self.look = {**LOOK, **(self.settings.get("look") or {})}   # how the panel looks: one house, one answer, every screen
+        self.look = self.settings.initial_look(LOOK)   # how the panel looks: one house, one answer, every screen
         # What language the house is in. One answer for the whole house, like the look and the
         # location -- not a per-screen preference, because a phone and the wall must not disagree
         # about what the thermostat's maker calls itself. It is NOT what the panel's own words are

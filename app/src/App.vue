@@ -57,7 +57,7 @@ import WeatherArt from './WeatherArt.vue'
 import { glassVars, isTone, toneVars, type ToneName } from './tone'
 import { isFace, isLayout, isNav, type FaceName, type LayoutName, type NavName } from './layout'
 import { placeOf, TOUCHED_AT, READ_AT, TALL_AT } from './look'
-import { isNightAnswer, nightFrom, own, styleFrom, trying, veilAt } from './style'
+import { isNightAnswer, nightFrom, own, setupLookPreview, styleFrom, trying, veilAt } from './style'
 import TryStyle from './TryStyle.vue'
 import { picked, shade, shadeOf } from './shade'
 import RailView from './views/RailView.vue'
@@ -85,6 +85,8 @@ const setup = computed(() => !!store.status && (store.previewSetup || needsSetup
 /* The house is not showing: either this phone is not in it yet, or it is being reached from outside and
    the house did not open. Both put a screen of their own up in place of everything. */
 /* A screen in the house with no room yet is asked for one before anything else shows. */
+const previewingSetup = computed(() => setup.value && setupLookPreview.value && !!trying.value)
+const showingHome = computed(() => !setup.value || previewingSetup.value)
 const placing = computed(() => screen && !lock.unpaired && !lock.away && !store.moving && !setup.value && needsRoom(rooms.value))
 const shut = computed(() => lock.unpaired || !!lock.away || store.moving || placing.value)   // a page that is the whole screen: nothing of the house under it
 const panel = computed(() => isPage(store.sheet))   // This house is open, on one of its pages
@@ -418,7 +420,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="shell" :data-ringing="tv && store.ringing ? '' : null" :data-held="wall && !idle ? '' : null" :data-ambient="ambient" :data-nav="nav" :data-face="face" :data-layout="layout" :data-flat="face === 'glass' && flat ? '' : null" :style="[tone, glass, openTint]" :class="{ resting: idle, 'in-setup': setup || shut, 'opened-shell': !!store.opened || !!store.printer || store.outside || panel || asking, 'house-open': panel && docked, 'pane-open': !!store.opened && docked }">
+  <div class="shell" :data-ringing="tv && store.ringing ? '' : null" :data-held="wall && !idle ? '' : null" :data-ambient="ambient" :data-nav="nav" :data-face="face" :data-layout="layout" :data-flat="face === 'glass' && flat ? '' : null" :style="[tone, glass, openTint]" :class="{ resting: idle, 'in-setup': (setup && !previewingSetup) || shut, 'opened-shell': !!store.opened || !!store.printer || store.outside || panel || asking, 'house-open': panel && docked, 'pane-open': !!store.opened && docked }">
     <Sky :quiet="!idle && !setup" :held="wall && !idle" :resting="idle" />
     <!-- glass lays its blooms on the sky the canvas just painted, under the veil -->
     <div class="sky-bloom" v-if="face === 'glass'"></div>
@@ -430,8 +432,8 @@ onUnmounted(() => {
     <Setup v-else-if="setup" />
     <ScreenRoom v-else-if="placing" :home="store.status?.home || 'the house'" :locked="!!store.status?.locked" :rooms="rooms" :screens="store.phones" @placed="open" />
     <TryStyle />
-    <TopBar v-if="!setup && !shut && !tv && nav === 'top'" :clock="clock" :day="day" :now="shown" :tab="tab" :in-room="!!room" :docked="docked" @go="go" />
-    <aside class="rail" v-if="!setup && !shut && !tv && nav === 'side'">
+    <TopBar :inert="previewingSetup || undefined" v-if="showingHome && !shut && !tv && nav === 'top'" :clock="clock" :day="day" :now="shown" :tab="tab" :in-room="!!room" :docked="docked" @go="go" />
+    <aside class="rail" :inert="previewingSetup || undefined" v-if="showingHome && !shut && !tv && nav === 'side'">
       <div class="rail-clock">
         <div class="rail-time">{{ clock }}</div>
         <div class="rail-day">{{ day }}</div>
@@ -463,7 +465,7 @@ onUnmounted(() => {
       </div>
     </aside>
 
-    <main class="stage" :class="{ hushed: band?.hushed }" v-if="!setup && !shut && (!tv || offline)">
+    <main class="stage" :inert="previewingSetup || undefined" :class="{ hushed: band?.hushed }" v-if="showingHome && !shut && (!tv || offline)">
 
       <div class="offline" v-if="offline">
         <!-- A restart is the one thing this panel does that destroys the thing doing it, and it is
@@ -517,7 +519,7 @@ onUnmounted(() => {
     </main>
     <TvView v-if="tv && !setup && !shut && !offline && !idle" :rooms="rooms" :here="tvRoom" :home="tvHome" :now="shown" @open="open" />
 
-    <Household v-if="!setup && !shut && !tv && nav === 'top'" :room="room?.id ?? null" :docked="docked" :tab="tab" :in-room="!!room" :now="shown" @go="go" />
+    <Household :inert="previewingSetup || undefined" v-if="showingHome && !shut && !tv && nav === 'top'" :room="room?.id ?? null" :docked="docked" :tab="tab" :in-room="!!room" :now="shown" @go="go" />
 
     <Viewer />
     <Opened v-if="store.opened" :class="{ docked }" />

@@ -682,7 +682,7 @@
 /* ---------------- At night: a warm veil over a style that dims (style.ts, veilAt) ----------------
    Over everything, sheets and the keyboard included, so nothing on the screen stays at daytime
    brightness; never in the way of a tap. */
-:root[data-night]::after {
+:root[data-night]:not([data-style='warm'])::after {
   content: '';
   position: fixed;
   inset: 0;
@@ -695,10 +695,10 @@
 .try-style {
   position: fixed;
   left: 50%;
-  top: 22px;
+  top: calc(var(--safe-top) + 84px);
   transform: translateX(-50%);
   z-index: 80;
-  height: 48px;
+  min-height: 56px;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -718,7 +718,7 @@
 }
 .try-style-keep,
 .try-style-back {
-  height: 36px;
+  height: 44px;
   padding: 0 16px;
   border-radius: 999px;
   border: 0;
@@ -823,7 +823,7 @@
 /* ---------------- the Look page's own pictures of each style ---------------- */
 .look-styles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 .look-style {
@@ -1009,3 +1009,120 @@
 .band-more .nudge-title {
   white-space: nowrap;
 }
+
+/* B's shared catalog: a recommended look, then the six established alternatives. */
+.look-style-caption { display: flex; flex-direction: column; gap: 6px; padding: 6px; }
+.look-style-picture { display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; border-radius: var(--r-sm); object-fit: cover; }
+.look-style.featured { grid-column: 1 / -1; display: grid; grid-template-columns: 54% 1fr; align-items: center; gap: 24px; padding: 10px; }
+.look-style.featured .look-feel-name { font-size: 28px; }
+.look-recommended { display: block; color: var(--ink-2); font-size: 11px; letter-spacing: 1.4px; text-transform: uppercase; }
+.try-style-error { position: absolute; top: calc(100% + 8px); left: 0; right: 0; padding: 18px; background: rgb(21 23 28); color: rgb(241 238 232); border: 1px solid var(--danger); border-radius: var(--r-md); line-height: 1.5; }
+@media (max-width: 620px) {
+  .look-styles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .look-style.featured { grid-template-columns: 1fr; gap: 8px; }
+  .look-style.featured .look-feel-name { font-size: 24px; }
+}
+
+/* Warm — design/home-experience/, approved December 6. Same house, mineral materials.
+   Dimming changes the surfaces, never a veil over text or camera/media pictures. */
+:root[data-style='warm'] {
+  --warm-field: linear-gradient(120deg, #232624, #171b1b);
+  --warm-surface: color-mix(in srgb, #303530, #202622 calc(var(--night-veil, 0) * 70%));
+  --warm-light: color-mix(in srgb, #e9dfcd, #b9b09c calc(var(--night-veil, 0) * 55%));
+  --surface-rgb: 38, 43, 39;
+  --surface: rgb(var(--surface-rgb));
+  --ink: #f0eee7;
+  --ink-2: #c0c1b8;
+  --muted: #a3a89c;
+  --edge: #c7c3b724;
+  --bg: #1b201e;
+  --bg-2: #242b26;
+}
+:root[data-style='warm'][data-shade='light'] {
+  --warm-field: linear-gradient(120deg, #f3f0e7, #e0e2d7);
+  --warm-surface: color-mix(in srgb, #eeece4, #cecec1 calc(var(--night-veil, 0) * 50%));
+  --surface-rgb: 238, 236, 228;
+  --ink: #34362f;
+  --ink-2: #5d6357;
+  --muted: #666d60;
+  --edge: #6a665b30;
+  --bg: #eeece4;
+  --bg-2: #e1e3d8;
+}
+:root[data-style='warm'] .shell {
+  --sans: 'Instrument Sans Variable', 'Instrument Sans', -apple-system, system-ui, sans-serif;
+  font-family: var(--sans);
+  background: var(--warm-field);
+}
+:root[data-style='warm'] .sky,
+:root[data-style='warm'] .sky-bloom,
+:root[data-style='warm'] .sky-veil { display: none; }
+:root[data-style='warm'] .shell .tile:not(.media):not(.camera),
+:root[data-style='warm'] .shell .nudge,
+:root[data-style='warm'] .shell .scene,
+:root[data-style='warm'] .shell .bento-rest {
+  background: var(--warm-surface);
+  border: 1px solid var(--edge);
+  box-shadow: 0 18px 34px rgb(0 0 0 / 0.12);
+  --card-ink: var(--ink);
+  --card-ink-2: var(--ink-2);
+  color: var(--ink);
+}
+:root[data-style='warm'] .shell .tile { border-radius: 24px; }
+:root[data-style='warm'] .shell .tile:not(.media):not(.camera)::after { display: none; }
+:root[data-style='warm'] .shell .tile.light.on,
+:root[data-style='warm'] .shell .tile.plain.on:not(.cover) {
+  background: var(--warm-light);
+  --card-ink: var(--lamp-ink);
+  --card-ink-2: rgba(var(--lamp-ink-rgb), 0.75);
+  --card-lamp-ink: var(--lamp-deep);
+  --card-track: rgba(var(--lamp-ink-rgb), 0.16);
+  color: var(--lamp-ink);
+}
+:root[data-style='warm'] .shell .tile.light.on .fill { background: none; }
+:root[data-style='warm'] .shell .tile.light.on .tile-icon { background: rgba(var(--lamp-ink-rgb), 0.08); color: var(--lamp-deep); }
+:root[data-style='warm'] .shell .tile.climate.act-cooling { background: linear-gradient(145deg, #405753, #2d4043); --card-ink: #e1eeee; --card-ink-2: #c4d8d5; color: #e1eeee; --ink: #e1eeee; --ink-2: #c4d8d5; --wash-rgb: 225, 238, 238; }
+:root[data-style='warm'] .shell .wall-loz {
+  background: transparent; backdrop-filter: none; box-shadow: none;
+  border: 0; border-left: 1px solid var(--edge); border-radius: 0;
+  left: 28px; bottom: 15px; width: calc(100% - 42px); height: 250px; padding: 10px 24px;
+  align-items: flex-start; text-align: left; color: var(--ink); --card-ink-2: var(--ink-2);
+}
+:root[data-style='warm'] .shell .wall-loz::after { display: none; }
+:root[data-style='warm'] .shell .wall-temp { font-size: 100px; font-weight: 400; }
+:root[data-style='warm'] .shell .wall-says { font-weight: 450; }
+:root[data-style='warm'] .shell .dock-body { border-radius: 26px; background: var(--surface); border: 1px solid var(--edge); box-shadow: 0 18px 34px rgb(0 0 0 / 0.16); }
+:root[data-style='warm'] .shell .dock-place.active { background: var(--surface-hi); color: var(--ink); }
+
+:root[data-style='warm'] .shell .scene::after,
+:root[data-style='warm'] .shell .nudge::after,
+:root[data-style='warm'] .shell .dock-body::after,
+:root[data-style='warm'] .shell .media-foot::after { display: none; }
+:root[data-style='warm'] .shell .bottombar { background: none; border: 0; }
+:root[data-style='warm'] .shell .wall-stage .bento .tile.media .media-foot {
+  background: #232824; border: 0; box-shadow: none; backdrop-filter: none; border-radius: 0; padding: 22px;
+  --ink: #f0eee7; --ink-2: #c0c1b8; --wash-rgb: 240, 238, 231; color: var(--ink);
+}
+:root[data-style='warm'] .shell .tile.media,
+:root[data-style='warm'] .shell .tile.camera { box-shadow: 0 18px 34px rgb(0 0 0 / 0.12); border: 1px solid var(--edge); }
+:root[data-style='warm'] .shell .scene { border-radius: 18px; }
+:root[data-style='warm'] .shell .scene-icon { background: none; }
+:root[data-style='warm'] .shell .onnow-chip { border-radius: 15px; background: var(--warm-surface); border-color: var(--edge); padding: 9px 10px; min-height: 58px; }
+:root[data-style='warm'] .shell .onnow-chip:not(.kept):not(.unlit):not(.fixed) .onnow-icon { color: var(--lamp-text); background: rgba(var(--lamp-rgb), 0.08); }
+@media (max-width: 620px) {
+  :root[data-style='warm'] .shell .onnow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  :root[data-style='warm'] .shell .onnow-more { grid-column: 1 / -1; }
+  :root[data-style='warm'] .shell .onnow-name { font-size: 12px; white-space: normal; }
+  :root[data-style='warm'] .shell .onnow-place { font-size: 11px; white-space: normal; }
+}
+:root[data-style='warm'] .shell .tile.light.on .tile-state { color: var(--lamp-ink); }
+:root[data-style='warm'] .shell .wall-stage { --wx-end: clamp(300px, 29.2vw, 520px); }
+:root[data-style='warm'] .shell .wall-stage .bento .tile.media { padding: 0; background: #232824; }
+:root[data-style='warm'] .shell .wall-stage .bento .tile.media .media-art { bottom: 43%; }
+:root[data-style='warm'] .shell .tile.media::after,
+:root[data-style='warm'] .shell .tile.camera::after { display: none; }
+/* The narrower weather field gives its space to the light, keeping the final column flush. */
+:root[data-style='warm'] .shell .wall-stage .bento .tile.light {
+  width: calc(var(--tall-card) * 0.715 + clamp(300px, 33.6vw, 520px) - clamp(300px, 29.2vw, 520px));
+}
+:root[data-style='warm'] .shell .wall-stage .bento .tile.media .media-art img { height: 100%; object-fit: cover; }

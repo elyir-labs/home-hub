@@ -546,6 +546,14 @@ Do not reopen these, and do not propose around them.
   and leaves pictures unpainted; Ember's orange ends under the greeting, so cards are never read on it. A style
   added later is drawn on the kit sheet first. Pinned by `app/tests/style.test.ts` and `app/e2e/style.spec.ts`;
   the words are `app/src/style.ts`'s.
+  **Warm joins the six, and starts new houses** (6 December 2026, `design/home-experience/`, B invitation and Warm).
+  Existing house choices, screen overrides and older houses without a style remain as they were. Warm follows each
+  screen's light/dark choice and dims its surfaces at night without a veil over text. Setup's ready page offers
+  Choose a look without adding a required step or moving the address offer. The same picker is on Look later.
+  Trying is local for a minute; cancel or timeout returns to ready without saving. Keeping asks Every screen or
+  Just this screen, and never completes setup. A failed save stays in preview with an error and retry. The existing
+  device order, three destinations, Add door and ranked Rooms stay. Pinned by `app/e2e/setup-look.spec.ts` and
+  `brain/tests/test_settings.py`; the material kit is `design/home-experience/Warm-Kit.dc.html`.
 - **Home says one reminder, in one place** (4 December 2026, `design/polish/`, One reminder, MoreC). On every screen what
   needs a person now keeps its own line in the band (a phone asking, the power out, the hub updating, a knock in its
   first hour, the strip controller, a signal being tried, Needs a look). Everything else -- news, things found nearby,

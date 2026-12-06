@@ -6,7 +6,7 @@
    enlarges a card is exactly what pushes the last one over the edge. */
 import { expect, test, type Page } from '@playwright/test'
 
-const STYLES = ['sky', 'glass', 'clay', 'midnight', 'neon', 'ember']
+const STYLES = ['warm', 'sky', 'glass', 'clay', 'midnight', 'neon', 'ember']
 const WALL = { width: 1440, height: 900 }, SMALL_WALL = { width: 1280, height: 800 }, PHONE = { width: 390, height: 844 }
 const SCREENS: [string, string, { width: number; height: number }][] = [
   ['wall Home', '?layout=wall&nav=top&at=19:40', WALL],

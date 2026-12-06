@@ -1,14 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /*
- * The house's style: one of six whole looks a household picks on the Look page (design/polish/,
+ * The house's style: one of seven whole looks a household picks on the Look page (design/polish/,
  * "Styles to choose from" and "Styles with depth", both decided 3 December 2026). A style
  * restyles the house and never rearranges it -- the markup is the same in every one, and
  * styles.css is the only place a style is drawn. Each one also settles the older dials under it (what the panel is made of, which way
  * the cards lean, and light or dark where it has an opinion), so a style is one answer rather
  * than several to keep in step.
  *
- * Sky is the house as it was, with what is on lit up, and is the only style that follows the
+ * Sky is the house as it was, with what is on lit up, and follows the
  * hour and lets each screen choose light or dark for itself.
  *
  * A screen may keep a style of its own (design/polish/, A style for just this screen, AskA, chosen
@@ -21,7 +21,7 @@ import type { FaceName } from './layout'
 import type { Shade } from './shade'
 import type { ToneName } from './tone'
 
-export type StyleName = 'sky' | 'glass' | 'clay' | 'midnight' | 'neon' | 'ember'
+export type StyleName = 'warm' | 'sky' | 'glass' | 'clay' | 'midnight' | 'neon' | 'ember'
 
 export type Style = {
   id: StyleName
@@ -36,6 +36,7 @@ export type Style = {
 }
 
 export const STYLES: Style[] = [
+  { id: 'warm', label: 'Warm', hint: 'Quiet surfaces. A little warmth where the lights are on.', face: 'glass', tone: 'follow', shade: null, dims: true },
   { id: 'sky', label: 'Sky', hint: 'The evening sky behind it, and what’s on lights up.', face: 'glass', tone: 'follow', shade: null, dims: false },
   { id: 'glass', label: 'Glass', hint: 'Frosted panes, bright and crisp.', face: 'glass', tone: 'pastel', shade: 'light', dims: true },
   { id: 'clay', label: 'Clay', hint: 'Soft, rounded and playful.', face: 'paper', tone: 'pastel', shade: 'light', dims: true },
@@ -44,6 +45,7 @@ export const STYLES: Style[] = [
   { id: 'ember', label: 'Ember', hint: 'Black, with an orange layer the house sits under.', face: 'paper', tone: 'follow', shade: 'dark', dims: true },
 ]
 
+// Compatibility fallback: new houses receive an explicit Warm from the hub.
 export const DEFAULT_STYLE: StyleName = 'sky'
 
 export function isStyle(v: unknown): v is StyleName {
@@ -79,12 +81,15 @@ export function keepHere(id: StyleName | null) {
 export const TRY_FOR = 60_000
 
 export const trying = ref<{ id: StyleName; until: number } | null>(null)
+// Only the optional detour from setup uses this; it never marks setup complete.
+export const setupLookPreview = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
 export function tryStyle(id: StyleName, now = Date.now()) {
   clearTimeout(timer)
   trying.value = { id, until: now + TRY_FOR }
   timer = setTimeout(() => { trying.value = null }, TRY_FOR)
 }
+export function holdTrying() { clearTimeout(timer) }
 export function stopTrying() {
   clearTimeout(timer)
   trying.value = null
