@@ -55,7 +55,8 @@ from .roofline import Roofline
 from .glow import Glow, GlowError
 from . import glow as glow_mod
 from .printers import Printers
-from .photos import Photos
+from .photos import Photos, MAX_BYTES as PHOTO_MAX
+from .backgrounds import Backgrounds
 from .screens import Screens
 from .art import Art
 from .board import Board
@@ -168,6 +169,7 @@ class Hub:
         self.glow = Glow(self)             # the light behind the TV, following the picture (design/tv-glow/)
         self.roofline = Roofline(self)     # several strip controllers as one light outside, its evenings and its holidays
         self.printers = Printers(self)     # 3D printers on the Wi-Fi, let in at the printer and followed: hub/printers.py
+        self.backgrounds = Backgrounds()
         self.photos = Photos()             # the household's own photos, for a TV at rest: design/rest-tv/
         self.screens = Screens()           # the house's screens, which are TVs and which show photos: design/which-tv/
         self.board = Board()               # notes and countdowns the household leaves for its screens: design/tv-moments/
@@ -453,7 +455,8 @@ class Hub:
                 "wind_speed": a.get("wind_speed"), "wind_unit": a.get("wind_speed_unit")}
 
     def ambient(self):
-        return {"location": self.location, "weather": self.weather, "forecast": self.forecast, "look": self.look}
+        return {"location": self.location, "weather": self.weather, "forecast": self.forecast, "look": self.look,
+                "backgrounds": self.backgrounds.choices() if hasattr(self, "backgrounds") else {}}
 
     def set_look(self, look):
         """How the panel looks, kept by the house rather than by the screen: one
@@ -3335,6 +3338,45 @@ def art_file(painting_id: str):
     path = hub.art.file(painting_id)
     if not path: raise HTTPException(404, "no such painting")
     return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
+# Backgrounds are taste, like /look, and use the same household access gate as photos.
+@app.get("/backgrounds/photos/{photo_id}")
+def background_file(photo_id: str):
+    found = hub.backgrounds.file(photo_id)
+    if not found: raise HTTPException(404, "no such photo")
+    path, ctype = found
+    return FileResponse(path, media_type=ctype, headers={"Cache-Control": "private, max-age=31536000, immutable"})
+
+
+def _background_target(target):
+    if target != "home" and not (target.startswith("room:") and target[5:] in hub.home.rooms and target[5:] != "unassigned"):
+        raise HTTPException(404, "That room is no longer here.")
+
+
+def _background_changed():
+    hub._broadcast(json.dumps({"type": "ambient", "ambient": hub.ambient()}))
+    return hub.backgrounds.choices()
+
+
+@app.post("/backgrounds/{target}")
+async def background_keep(target: str, request: Request):
+    _background_target(target)
+    # Stop at the limit while receiving, rather than allocating an unbounded request first.
+    data = bytearray()
+    async for chunk in request.stream():
+        if len(data) + len(chunk) > PHOTO_MAX: raise HTTPException(413, "That photo is too large to keep.")
+        data.extend(chunk)
+    try: hub.backgrounds.keep(target, bytes(data))
+    except ValueError as e: raise HTTPException(400, str(e))
+    return _background_changed()
+
+
+@app.delete("/backgrounds/{target}")
+def background_forget(target: str):
+    _background_target(target)
+    hub.backgrounds.forget(target)
+    return _background_changed()
 
 
 @app.get("/photos/{photo_id}")

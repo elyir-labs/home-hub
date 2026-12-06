@@ -39,7 +39,7 @@ const server = http.createServer((req, res) => {
   req.on('data', c => chunks.push(c))
   req.on('end', async () => {
     if (artRoute(req, res)) return
-    const answer = await house.handle({ method: req.method, url: req.url, headers: req.headers, body: Buffer.concat(chunks).toString() })
+    const answer = await house.handle({ method: req.method, url: req.url, headers: req.headers, body: req.url.startsWith('/backgrounds/') ? Buffer.concat(chunks) : Buffer.concat(chunks).toString() })
     if (!answer.pass) { res.writeHead(answer.status, answer.headers); return res.end(answer.body) }
     for (const [k, v] of Object.entries(answer.headers)) res.setHeader(k, v)
     const p = new URL(req.url, 'http://x').pathname

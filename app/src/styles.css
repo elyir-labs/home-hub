@@ -82,7 +82,7 @@
   background: none;
 }
 
-/* ---------------- Glass: frosted panes over a soft gray, blue for on ---------------- */
+/* ---------------- Glass: frosted panes over the room (design/glass-background/, D), blue for on ---------------- */
 :root[data-style='glass'] {
   --st-acc-rgb: 61, 111, 245;
   --st-acc: rgb(var(--st-acc-rgb));
@@ -92,10 +92,17 @@
   --st-lift: 0 22px 40px -18px rgb(30 40 60 / 0.45);
 }
 :root[data-style='glass'] .shell {
-  background:
-    radial-gradient(45% 55% at 82% 70%, rgb(25 30 40 / 0.4), transparent 70%),
-    radial-gradient(60% 60% at 8% 0%, rgb(242 245 249), transparent 70%),
-    linear-gradient(135deg, rgb(230 235 241), rgb(196 205 216) 48%, rgb(143 154 168));
+  background: #d6d1c3 url('/looks/glass-light.svg') center / cover no-repeat;
+}
+:root[data-style='glass'] .shell[data-room-photo] {
+  background: linear-gradient(180deg, rgb(250 248 242 / 0.78), rgb(250 248 242 / 0.38) 30%, rgb(250 248 242 / 0.24) 70%, rgb(250 248 242 / 0.68)), var(--room-photo) center / cover no-repeat;
+}
+@media (max-width: 620px) {
+  :root[data-style='glass'] .shell { background-position: 40% center; }
+  :root[data-style='glass'] .shell[data-room-photo] {
+    background-image: linear-gradient(180deg, rgb(250 248 242 / 0.88) 0, rgb(250 248 242 / 0.82) 260px, rgb(250 248 242 / 0.50) 460px, rgb(250 248 242 / 0.40) 844px), var(--room-photo);
+    background-position: 64% center;
+  }
 }
 :root[data-style='glass'] .sky,
 :root[data-style='glass'] .sky-bloom,
@@ -691,6 +698,8 @@
   background: rgb(20 11 2 / calc(var(--night-veil, 0) * 0.42));
 }
 
+:root[data-night][data-style='glass']::after { background: rgb(20 17 29 / calc(var(--night-veil, 0) * 0.30)); }
+
 /* ---------------- the bar that says a style is being tried (TryStyle.vue) ---------------- */
 .try-style {
   position: fixed;
@@ -1126,3 +1135,27 @@
   width: calc(var(--tall-card) * 0.715 + clamp(300px, 33.6vw, 520px) - clamp(300px, 29.2vw, 520px));
 }
 :root[data-style='warm'] .shell .wall-stage .bento .tile.media .media-art img { height: 100%; object-fit: cover; }
+
+/* Optional background photos: the chosen compact rows, design/glass-background/, A. */
+.background-photo-heading { font-size: 28px; margin: 18px 0 12px; letter-spacing: -0.6px; }
+.background-photo-intro { font-size: 16px; line-height: 1.5; color: var(--ink-2); margin: 0 0 24px; max-width: 580px; }
+.background-photo-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--edge); }
+.background-photo-row img { width: 88px; height: 62px; object-fit: cover; border-radius: var(--r-sm); flex: none; }
+.background-photo-copy { flex: 1; display: grid; gap: 6px; }
+.background-photo-copy b { font-size: 18px; font-weight: 500; }
+.background-photo-copy small { color: var(--ink-2); font-size: 13px; }
+.background-photo-actions { display: flex; gap: 14px; align-items: center; }
+.background-photo-actions .button { min-width: 124px; }
+.background-photo-actions .linkish { font-size: 13px; }
+.background-photo-back { color: var(--ink-2); text-decoration: none; }
+.background-photo-foot { font-size: 13px; line-height: 1.6; color: var(--ink-2); margin-top: 24px; }
+.background-photo-error { flex-basis: 100%; color: var(--danger); font-size: 14px; line-height: 1.5; }
+.background-photo-door { width: 100%; padding: 18px 20px; border-radius: var(--r-md); border: 1px solid var(--edge); background: var(--surface); color: var(--ink); display: flex; justify-content: space-between; font: inherit; text-align: left; margin: 20px 0; cursor: pointer; }
+.background-photo-door small { display: block; color: var(--ink-2); font-size: 13px; margin-top: 5px; }
+@media (max-width: 620px) {
+  .background-photo-row { gap: 12px; }
+  .background-photo-row img { width: 66px; height: 56px; }
+  .background-photo-copy { min-width: 180px; }
+  .background-photo-actions { flex-basis: calc(100% - 78px); margin-left: 78px; }
+  .background-photo-heading { font-size: 26px; }
+}

@@ -554,6 +554,16 @@ Do not reopen these, and do not propose around them.
   Just this screen, and never completes setup. A failed save stays in preview with an error and retry. The existing
   device order, three destinations, Add door and ranked Rooms stay. Pinned by `app/e2e/setup-look.spec.ts` and
   `brain/tests/test_settings.py`; the material kit is `design/home-experience/Warm-Kit.dc.html`.
+
+  **Glass looks through to the room** (6 December 2026, `design/glass-background/`, D; photo controls A).
+  An opened room uses its own optional photo; Home on an assigned wall uses that room's, and whole-house Home
+  uses a chosen house photo. A room with no photo never borrows another room's: Architectural light is the
+  fallback. Photos stay still, use a pale readability veil (stronger on phones), and follow the existing night
+  dimming timing. Background photos on How it looks uses compact room rows, optional uploads and Undo in place.
+  Photos stay on the hub, separate from the resting-screen album, travel in backups and leave with the people
+  at handover. `backgrounds.ts`, `BackgroundPhotos.vue`, `brain/hub/backgrounds.py`; pinned by the background
+  unit/browser tests and `brain/tests/test_backgrounds.py`.
+
 - **Home says one reminder, in one place** (4 December 2026, `design/polish/`, One reminder, MoreC). On every screen what
   needs a person now keeps its own line in the band (a phone asking, the power out, the hub updating, a knock in its
   first hour, the strip controller, a signal being tried, Needs a look). Everything else -- news, things found nearby,

@@ -1,0 +1,26 @@
+/* SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+SPDX-License-Identifier: AGPL-3.0-or-later
+Background-only studies: preserve Glass's blue signals, 52% white panes and 20px blur. */
+:root[data-study='garden'] .shell { background: #d4ddd0 url('assets/garden.svg') center / cover no-repeat; }
+:root[data-study='light'] .shell { background: #d6d1c3 url('assets/light.svg') center / cover no-repeat; }
+:root[data-study='atmosphere'] .shell { background: #cbd4df url('assets/atmosphere.svg') center / cover no-repeat; }
+@media(max-width:620px){
+ :root[data-study='garden'] .shell { background-position: 68% center; }
+ :root[data-study='light'] .shell { background-position: 40% center; }
+ :root[data-study='atmosphere'] .shell { background-position: 52% center; }
+}
+
+/* D: illustrative room photo. A pale veil protects the existing dark ink.
+   The photograph is static; only the existing panes apply backdrop blur. */
+:root[data-study='room-photo'] .shell,
+:root[data-study='room-photo-night'] .shell {
+ background: linear-gradient(180deg,rgba(250,248,242,.78) 0%,rgba(250,248,242,.38) 30%,rgba(250,248,242,.24) 70%,rgba(250,248,242,.68) 100%), url('assets/living-room-generated.png') center / cover no-repeat;
+}
+/* A whole-screen evening veil: the photograph does not pretend to be live. */
+:root[data-study='room-photo-night'] body::after {
+ content:'';position:fixed;inset:0;background:rgba(20,17,29,.30);pointer-events:none;z-index:9999;
+}
+@media(max-width:620px){
+ :root[data-study='room-photo'] .shell,
+ :root[data-study='room-photo-night'] .shell {background-image:linear-gradient(180deg,rgba(250,248,242,.88) 0px,rgba(250,248,242,.82) 260px,rgba(250,248,242,.50) 460px,rgba(250,248,242,.40) 844px),url('assets/living-room-generated.png');background-position:64% center;}
+}

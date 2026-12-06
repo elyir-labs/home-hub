@@ -31,6 +31,7 @@ import { bedtime, loadRestPhotos, localDay, nightOf, reportScreen, rest, SLEEP_A
 import { sleepTv } from './thisScreen'
 import type { Device } from './api'
 import { countPress } from './api'
+import { backgroundFor, useBackgroundPhoto } from './backgrounds'
 import { lock } from './code'
 import Sky from './Sky.vue'
 import ArtDefs from './ArtDefs.vue'
@@ -169,6 +170,13 @@ const toneParam = params.get('tone'), layoutParam = params.get('layout')
 const styleParam = params.get('style')
 const style = computed(() => styleFrom(store.ambient.look, trying.value?.id ?? styleParam, own.value))
 watch(() => style.value.id, id => { document.documentElement.dataset.style = id }, { immediate: true })
+// Load the chosen photo before showing it. A late response from the previous room cannot
+// paint over the current room; a missing image leaves the architectural fallback visible.
+const backgroundId = computed(() => style.value.id === 'glass'
+  ? backgroundFor(store.ambient.backgrounds, room.value?.id ?? null, homeRoom(rooms.value, screen)) : null)
+const backgroundPhoto = useBackgroundPhoto(backgroundId)
+const backgroundStyle = computed(() => backgroundPhoto.value ? { '--room-photo': `url("${backgroundPhoto.value}")` } : {})
+
 const nightParam = params.get('night')
 const veil = computed(() => veilAt(style.value, isNightAnswer(nightParam) ? nightParam : nightFrom(store.ambient.look), store.sky.elevation))
 watch(veil, v => {
@@ -420,7 +428,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="shell" :data-ringing="tv && store.ringing ? '' : null" :data-held="wall && !idle ? '' : null" :data-ambient="ambient" :data-nav="nav" :data-face="face" :data-layout="layout" :data-flat="face === 'glass' && flat ? '' : null" :style="[tone, glass, openTint]" :class="{ resting: idle, 'in-setup': (setup && !previewingSetup) || shut, 'opened-shell': !!store.opened || !!store.printer || store.outside || panel || asking, 'house-open': panel && docked, 'pane-open': !!store.opened && docked }">
+  <div class="shell" :data-room-photo="backgroundPhoto ? backgroundId : null" :data-ringing="tv && store.ringing ? '' : null" :data-held="wall && !idle ? '' : null" :data-ambient="ambient" :data-nav="nav" :data-face="face" :data-layout="layout" :data-flat="face === 'glass' && flat ? '' : null" :style="[tone, glass, openTint, backgroundStyle]" :class="{ resting: idle, 'in-setup': (setup && !previewingSetup) || shut, 'opened-shell': !!store.opened || !!store.printer || store.outside || panel || asking, 'house-open': panel && docked, 'pane-open': !!store.opened && docked }">
     <Sky :quiet="!idle && !setup" :held="wall && !idle" :resting="idle" />
     <!-- glass lays its blooms on the sky the canvas just painted, under the veil -->
     <div class="sky-bloom" v-if="face === 'glass'"></div>

@@ -1,0 +1,451 @@
+{
+  "name": "Glass \u2014 something behind the panes",
+  "areas": [
+    "Wall screens",
+    "Phones"
+  ],
+  "pages": [
+    {
+      "id": "compare",
+      "name": "D \u2014 Your rooms behind the glass: not chosen"
+    },
+    {
+      "id": "rooms",
+      "name": "D \u2014 Your rooms behind the glass",
+      "decided": {
+        "on": "2026-12-06",
+        "chose": "D \u2014 Your rooms behind the glass, including the no-photo fallback and phone readability veil"
+      }
+    },
+    {
+      "id": "photos",
+      "name": "Choosing the photos: rows or gallery",
+      "decided": {
+        "on": "2026-12-06",
+        "chose": "A \u2014 compact room rows, with the shared entry on How it looks"
+      }
+    },
+    {
+      "id": "gallery-held",
+      "name": "Choosing the photos: rows or gallery: not chosen"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "title": "Today",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 0,
+      "page": "compare"
+    },
+    {
+      "file": "Today-Phone.dc.html",
+      "title": "Today-Phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 0,
+      "page": "compare"
+    },
+    {
+      "file": "GardenA.dc.html",
+      "title": "GardenA",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 1250,
+      "page": "compare"
+    },
+    {
+      "file": "GardenA-Phone.dc.html",
+      "title": "GardenA-Phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 1250,
+      "page": "compare"
+    },
+    {
+      "file": "LightB.dc.html",
+      "title": "LightB",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 2500,
+      "page": "compare"
+    },
+    {
+      "file": "LightB-Phone.dc.html",
+      "title": "LightB-Phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 2500,
+      "page": "compare"
+    },
+    {
+      "file": "AtmosphereC.dc.html",
+      "title": "AtmosphereC",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 3750,
+      "page": "compare"
+    },
+    {
+      "file": "AtmosphereC-Phone.dc.html",
+      "title": "AtmosphereC-Phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 3750,
+      "page": "compare"
+    },
+    {
+      "file": "HomeD.dc.html",
+      "title": "Home \u00b7 assigned room or chosen house photo \u00b7 wall",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 0,
+      "page": "rooms"
+    },
+    {
+      "file": "HomeD-Phone.dc.html",
+      "title": "Home \u00b7 assigned room or chosen house photo \u00b7 phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 0,
+      "page": "rooms"
+    },
+    {
+      "file": "RoomToday.dc.html",
+      "title": "Room \u00b7 today \u00b7 wall",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 1250,
+      "page": "rooms"
+    },
+    {
+      "file": "RoomToday-Phone.dc.html",
+      "title": "Room \u00b7 today \u00b7 phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 1250,
+      "page": "rooms"
+    },
+    {
+      "file": "RoomD.dc.html",
+      "title": "Room \u00b7 its own photo \u00b7 wall",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 2500,
+      "page": "rooms"
+    },
+    {
+      "file": "RoomD-Phone.dc.html",
+      "title": "Room \u00b7 its own photo \u00b7 phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 2500,
+      "page": "rooms"
+    },
+    {
+      "file": "RoomFallbackD.dc.html",
+      "title": "Room \u00b7 no photo \u00b7 wall",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 3750,
+      "page": "rooms"
+    },
+    {
+      "file": "RoomFallbackD-Phone.dc.html",
+      "title": "Room \u00b7 no photo \u00b7 phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 3750,
+      "page": "rooms"
+    },
+    {
+      "file": "HomeNightD.dc.html",
+      "title": "Home \u00b7 evening dimming study \u00b7 wall",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 5000,
+      "page": "rooms"
+    },
+    {
+      "file": "HomeNightD-Phone.dc.html",
+      "title": "Home \u00b7 evening dimming study \u00b7 phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 5000,
+      "page": "rooms"
+    },
+    {
+      "file": "HomeFallbackD.dc.html",
+      "title": "Home \u00b7 no image chosen \u00b7 wall",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 6250,
+      "page": "rooms"
+    },
+    {
+      "file": "HomeFallbackD-Phone.dc.html",
+      "title": "Home \u00b7 no image chosen \u00b7 phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 6250,
+      "page": "rooms"
+    },
+    {
+      "file": "LookToday.dc.html",
+      "title": "LookToday",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 0,
+      "page": "photos"
+    },
+    {
+      "file": "LookToday-Phone.dc.html",
+      "title": "LookToday-Phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 0,
+      "page": "photos"
+    },
+    {
+      "file": "PhotoEntry.dc.html",
+      "title": "PhotoEntry",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 1250,
+      "page": "photos"
+    },
+    {
+      "file": "PhotoEntry-Phone.dc.html",
+      "title": "PhotoEntry-Phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 1250,
+      "page": "photos"
+    },
+    {
+      "file": "PhotoRowsA.dc.html",
+      "title": "PhotoRowsA",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 2500,
+      "page": "photos"
+    },
+    {
+      "file": "PhotoRowsA-Phone.dc.html",
+      "title": "PhotoRowsA-Phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 2500,
+      "page": "photos"
+    },
+    {
+      "file": "PhotoGridB.dc.html",
+      "title": "PhotoGridB",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 3750,
+      "page": "gallery-held"
+    },
+    {
+      "file": "PhotoGridB-Phone.dc.html",
+      "title": "PhotoGridB-Phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 3750,
+      "page": "gallery-held"
+    },
+    {
+      "file": "PhotoRemovedA.dc.html",
+      "title": "A \u2014 removed, with Undo",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 5000,
+      "page": "photos"
+    },
+    {
+      "file": "PhotoRemovedA-Phone.dc.html",
+      "title": "A \u2014 removed, with Undo-Phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 5000,
+      "page": "photos"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "Today",
+      "x": 0,
+      "y": 930,
+      "w": 1200,
+      "page": "compare",
+      "text": "TODAY \u2014 WHY THE GLASS FEELS FLAT\n\nThe current implementation explicitly hides the sky and puts a low-detail gray gradient behind 52% white panes with a 20px blur. There is transparency, but little to reveal. Captured from the mock house at 7:40 PM, Stay as is, to compare the materials without the night veil."
+    },
+    {
+      "id": "GardenA",
+      "x": 0,
+      "y": 2180,
+      "w": 1200,
+      "page": "compare",
+      "text": "A \u2014 GARDEN LIGHT\n\nSoft green foliage, pale sky, a window edge and a warm floor give the blur something spatial to reveal. A decorative, locally rendered SVG, not a photograph of this house or a camera view.\n\nFor: strongest feeling of looking through glass into a residential setting. Against: the suggestion of a room or garden can feel like wallpaper; it does not depict the weather outside."
+    },
+    {
+      "id": "LightB",
+      "x": 0,
+      "y": 3430,
+      "w": 1200,
+      "page": "compare",
+      "text": "B \u2014 ARCHITECTURAL LIGHT\n\nBroad shafts of warm daylight and restrained structural shadows cross behind the panes. Static, local and architectural, without a literal room photograph.\n\nFor: the calmest fit with premium residential minimalism; recognizable edges show what the glass blurs. Against: less immediate depth than Garden. Recommended starting point."
+    },
+    {
+      "id": "AtmosphereC",
+      "x": 0,
+      "y": 4680,
+      "w": 1200,
+      "page": "compare",
+      "text": "C \u2014 ATMOSPHERIC COLOR\n\nLarge blue, lilac, warm sand and sage fields provide visible color through frosted cards. A static abstract background, not an animation or a weather indicator.\n\nFor: unmistakable translucency, responsive without a photographic crop, inexpensive to render. Against: less residential and closer to a familiar software wallpaper."
+    },
+    {
+      "id": "brief",
+      "x": -620,
+      "y": 0,
+      "w": 520,
+      "page": "compare",
+      "text": "GLASS NEEDS SOMETHING TO SEE THROUGH\n\nDecember 6, 2026: the user finds Glass plain gray and expects a visible background. These are actual Home markup frozen into noninteractive artboards. Only the background changes between candidates: same geometry, typography, blue on-state, white opacity, blur and navigation. Camera and media pictures keep their colors. No application source changed.\n\nPick A, B, C, or something else \u2014 describe it. After selection, carry the chosen treatment to the original Glass kit and draw night behavior before building. Existing automatic night dimming and the six other looks remain unchanged. Each background is decorative, ships locally, and needs neither internet nor a house photo."
+    },
+    {
+      "id": "HomeD-case",
+      "x": 0,
+      "y": 930,
+      "w": 1200,
+      "page": "rooms",
+      "text": "HOME \u00b7 ASSIGNED ROOM OR CHOSEN HOUSE PHOTO\n\nA wall screen assigned to Living room uses that room\u2019s image on Home. Whole-house Home on a phone uses the chosen house image. The photo here is AI-generated illustration, not a photograph of the household. The architecture, furniture and greenery remain visible between frosted panes. Existing Home composition and navigation stay intact."
+    },
+    {
+      "id": "RoomToday-case",
+      "x": 0,
+      "y": 2180,
+      "w": 1200,
+      "page": "rooms",
+      "text": "ROOM \u00b7 TODAY\n\nThe current Living room, captured from the mock panel. Compare this with the next row: same content and geometry."
+    },
+    {
+      "id": "RoomD-case",
+      "x": 0,
+      "y": 3430,
+      "w": 1200,
+      "page": "rooms",
+      "text": "ROOM \u00b7 ITS OWN PHOTO\n\nOpening Living room uses Living room\u2019s photo, on wall and phone. Opening another room would use that room\u2019s image. This is navigation context, not automatic physical location tracking. The static picture is decorative, never a live camera or an indication that lights are on."
+    },
+    {
+      "id": "RoomFallbackD-case",
+      "x": 0,
+      "y": 4680,
+      "w": 1200,
+      "page": "rooms",
+      "text": "ROOM \u00b7 NO PHOTO\n\nWhen a room has no image, use Architectural light as the proposed built-in fallback. Do not show another room\u2019s photograph under this room\u2019s name. Adding a photo is optional; setup remains complete without one."
+    },
+    {
+      "id": "HomeNightD-case",
+      "x": 0,
+      "y": 5930,
+      "w": 1200,
+      "page": "rooms",
+      "text": "HOME \u00b7 EVENING DIMMING STUDY\n\nThe same photograph remains still in the evening. A whole-screen veil reduces brightness while retaining Glass\u2019s existing light panes and blue signals. This is a static treatment study, not a verification of the application\u2019s automatic night transition."
+    },
+    {
+      "id": "HomeFallbackD-case",
+      "x": 0,
+      "y": 7180,
+      "w": 1200,
+      "page": "rooms",
+      "text": "HOME \u00b7 NO IMAGE CHOSEN\n\nAn unassigned screen or whole-house phone Home with no chosen house image uses the same architectural fallback. Choosing Glass does not require uploading a photo."
+    },
+    {
+      "id": "D-brief",
+      "x": -620,
+      "y": 0,
+      "w": 520,
+      "page": "rooms",
+      "text": "D \u2014 YOUR ROOMS BEHIND THE GLASS\n\nExploration requested December 6, 2026. Approved December 6, 2026. Photo selection A was also approved and is implemented. The built-in image generation tool supplied an illustrative living room; the final household experience would allow optional personal photos kept on the hub and available offline. Local storage and optional upload controls are implemented; images use the approved automatic wall/phone crops.\n\nProposed precedence: opened room \u2192 its photo or fallback; Home on an assigned wall \u2192 assigned room photo or fallback; whole-house Home \u2192 chosen house photo or fallback. No inferred physical location. Keep pictures still during controls. Preserve existing navigation, ranked Rooms, camera/media colors and all other looks.\n\nA pale readability veil leaves room shapes visible while protecting dark headings. Mobile gets its own crop. Real household photos vary: eventual implementation needs brightness extremes and contrast checks, with stronger backing where needed.\n\nReview D on wall and phone, or choose A/B/C, or something else \u2014 describe it. AGENTS.md \u00a71 requires review of this drawing before application code changes."
+    },
+    {
+      "id": "LookToday-case",
+      "x": 0,
+      "y": 930,
+      "w": 1200,
+      "page": "photos",
+      "text": "TODAY \u2014 The existing How it looks page has no way to assign a background photo."
+    },
+    {
+      "id": "PhotoEntry-case",
+      "x": 0,
+      "y": 2180,
+      "w": 1200,
+      "page": "photos",
+      "text": "SHARED ENTRY \u2014 One Background photos row on How it looks. This opens a focused view without adding a navigation destination or another setup step. The photo controls remain available even when this particular screen uses another style."
+    },
+    {
+      "id": "PhotoRowsA-case",
+      "x": 0,
+      "y": 3430,
+      "w": 1200,
+      "page": "photos",
+      "text": "A \u2014 COMPACT ROOM ROWS (RECOMMENDED)\n\nOne image and one action per room. Add photo opens the device\u2019s file picker, strips original metadata using the existing photo preparation, and saves locally. Change replaces only after a successful upload; a failed upload leaves the old image and offers retry. Remove keeps the row in place, saying Architectural light. No camera feed or physical location detection. Photos are optional. Home is the whole-house photo; a wall assigned to a room uses that room instead.\n\nFor: easy to scan, shorter on phones, grows to many rooms. Against: thumbnails are smaller. A wall can show these choices, but households will normally add photos from their phones.\n\nDECIDED 6 DECEMBER 2026 \u2014 A. Removal keeps the row and an Undo action using the existing done-map lifetime. A failed replacement keeps the old photograph with Retry beside the error."
+    },
+    {
+      "id": "PhotoGridB-case",
+      "x": 0,
+      "y": 4680,
+      "w": 1200,
+      "page": "gallery-held",
+      "text": "B \u2014 PHOTO GALLERY\n\nThe same behavior, with large previews first. For: more visual when comparing pictures. Against: much more scrolling on phones and in houses with many rooms; an empty gallery emphasizes a task that should remain optional. Both alternatives retain the existing How it looks navigation."
+    },
+    {
+      "id": "PhotoRemovedA-case",
+      "x": 0,
+      "y": 5930,
+      "w": 1200,
+      "page": "photos",
+      "text": "A \u2014 REMOVAL STAYS WHERE IT WAS\n\nThe row remains. Its thumbnail switches to Architectural light, the line says when the photo was removed, and Remove becomes Undo in the same place. Undo follows the existing done map, cleared when the screen rests or goes behind another, with the established backstop. A new photo supersedes this undo."
+    },
+    {
+      "id": "built-validation",
+      "x": -620,
+      "y": 1600,
+      "w": 520,
+      "page": "rooms",
+      "text": "BUILT AND COMPARED \u2014 6 DECEMBER 2026\n\nThe wall and phone retain the chosen composition, white panes, blue signals, visible room and static image. Phone headings use the stronger veil. No new navigation destination. The generated living room is an illustration used in the mock only; households start with Architectural light until they choose photos.\n\nActual uploads through the mock controls: previews/UploadedRoomD.png and UploadedRoomD-Phone.png. Controls: BuiltPhotoRowsA.png and BuiltPhotoRowsA-Phone.png. Home/day/night and fallback captures: BuiltHomeD, BuiltHomeNightD and BuiltRoomFallbackD (both sizes).\n\nPanel: 1,075 unit tests pass, 14 background/style browser tests pass, build and lint pass with existing warnings. Brain: 2,126 tests and 334 subtests pass; one pre-existing GlanceWords low-storage assertion fails on this machine. Background, backup, handover and room tests pass. Matter: 15 pass. Collection metadata checks pass. Photographic contrast varies with the supplied image; this review used the illustrative living-room photograph, not every possible household image."
+    }
+  ]
+}

@@ -38,6 +38,7 @@ import { keepHere, nightFrom, own, styleFrom, trying, tryStyle, type Night, type
 import { defaultChoice, pick as pickShade, picked, type ShadeChoice } from './shade'
 import Icon from './Icon.vue'
 import StylePicker from './StylePicker.vue'
+import BackgroundPhotos from './BackgroundPhotos.vue'
 import { isScreen } from './screen'
 
 const stored = computed<Partial<Look>>(() => store.ambient.look ?? {})
@@ -45,6 +46,7 @@ const houses = computed(() => styleFrom(stored.value))
 const style = computed(() => styleFrom(stored.value, null, own.value))
 const busy = ref('')
 const more = ref(false)
+const showPhotos = ref(false)
 
 /* what the four dials are actually set to, once the feel and the screen have
    had their say: the same resolution App.vue does, so the rows below can never
@@ -107,10 +109,12 @@ const AROUND = computed(() => place.value.nav === 'top' ? 'with the dock along t
 </script>
 
 <template>
-  <div class="page">
+  <BackgroundPhotos v-if="showPhotos" @back="showPhotos = false" />
+  <div v-else class="page">
     <p class="page-lede" v-if="own">This screen shows <b>{{ style.label }}</b>, just here. The house’s style is {{ houses.label }}. Other screens can keep their own. <button class="linkish" @click="keepHere(null)">Show {{ houses.label }} here too</button></p>
     <p class="page-lede" v-else>The style you keep shows on every screen in the house, unless you keep it for just this one.<template v-if="!style.shade"> With {{ style.label }}, light or dark is the one thing each screen picks for itself.</template></p>
 
+    <button v-if="store.ambient.backgrounds" class="background-photo-door" @click="showPhotos = true"><span>Background photos<small>For Glass · Home and each room</small></span><span aria-hidden="true">›</span></button>
     <StylePicker :current="style.id" :house="houses.id" :own="!!own" @pick="pickStyle" />
     <p class="look-place">Tap one to try it here for a minute. When you keep it, you’ll be asked whether it’s for every screen or just this one. This screen is laid out as a <b>{{ AUTO_LAYOUT.label.toLowerCase() }}</b>, {{ AROUND }}.</p>
     <div class="look-night" v-if="style.dims">
