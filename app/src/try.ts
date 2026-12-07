@@ -28,7 +28,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   if (!forHouse(url)) return realFetch(input, init)
   const headers: Record<string, string> = { referer: location.href }   // printers and power read the page's own address off it
   req.headers.forEach((v, k) => { headers[k] = v })
-  const body = req.method === 'GET' || req.method === 'HEAD' ? '' : await req.text()
+  const body = req.method === 'GET' || req.method === 'HEAD' ? '' : url.pathname.startsWith('/backgrounds/') ? new Uint8Array(await req.arrayBuffer()) : await req.text()
   const answer = await house.handle({ method: req.method, url: url.pathname + url.search, headers, body })
   if (answer.pass) {
     /* A hub that does not know a route says 404, and the panel already reads that as an older hub. */

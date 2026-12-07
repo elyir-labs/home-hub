@@ -50,6 +50,33 @@ class SettingsTests(unittest.TestCase):
         self.assertTrue(deep.exists())
 
 
+class InitialLookTests(unittest.TestCase):
+    def test_only_a_new_house_starts_warm_and_keeps_it_across_restarts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "settings.json"
+            settings = Settings(path)
+            # Startup can write the hub id before resolving the look.
+            settings.hub_id()
+            self.assertEqual(settings.initial_look({"style": "sky", "night": "dim"})["style"], "warm")
+            self.assertEqual(Settings(path).initial_look({"style": "sky"})["style"], "warm")
+
+    def test_old_houses_and_saved_choices_are_not_migrated(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "settings.json"
+            for data in [{}, {"setup_done": True}, {"look": {"night": "as-is"}},
+                         *[{"look": {"style": s}} for s in ["sky", "glass", "clay", "midnight", "neon", "ember"]]]:
+                path.write_text(json.dumps(data))
+                before = path.read_text()
+                self.assertEqual(Settings(path).initial_look({"style": "sky"})["style"], data.get("look", {}).get("style", "sky"))
+                self.assertEqual(path.read_text(), before)
+
+    def test_a_damaged_existing_file_does_not_count_as_new(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "settings.json"
+            path.write_text("{not json")
+            self.assertEqual(Settings(path).initial_look({"style": "sky"})["style"], "sky")
+
+
 class EnvFileTests(unittest.TestCase):
     def test_the_developers_way_in_is_read_from_the_process(self):
         with mock.patch.dict(os.environ, {"HA_URL": "http://ha:8123", "HOME_LAT": "41.88", "PATH": "/bin"}):

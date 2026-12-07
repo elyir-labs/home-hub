@@ -20,11 +20,22 @@ DATA = Path(os.environ.get("HUB_DATA") or ROOT)
 class Settings:
     def __init__(self, path: Path = DATA / "settings.json"):
         self.path = path
+        self.was_new = not path.exists()
         try: self.data = json.loads(path.read_text()) if path.exists() else {}
         except Exception: self.data = {}
 
     def get(self, key, default=None):
         return self.data.get(key, default)
+
+    def initial_look(self, defaults: dict) -> dict:
+        """Warm starts a new house; a file already on disk keeps the old fallback.
+
+        Test existence before startup writes an id. Missing style is not evidence of a new
+        house: older homes, including unfinished setup and damaged files, keep Sky.
+        """
+        if self.was_new and not self.get("look"):
+            self.set(look={**defaults, "style": "warm"})
+        return {**defaults, **(self.get("look") or {})}
 
     def hub_id(self) -> str:
         """This hub's own name for itself. Made once, at random, and kept.

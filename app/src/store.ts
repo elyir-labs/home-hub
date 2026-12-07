@@ -482,6 +482,9 @@ export function dismissToast() { store.toast = null; clearTimeout(toastTimer) }
  * emptying is the confirmation; ten gray cards would argue with it.
  */
 export const done = reactive<Record<string, { verb: string; at: number }>>({})
+// Only held for the same lifetime as the visible Undo, never persisted on this screen.
+export const keptBackgrounds = new Map<string, Blob>()
+function sweepBackgrounds() { for (const id of keptBackgrounds.keys()) if (!done[`background:${id}`]) keptBackgrounds.delete(id) }
 const QUIETED: Record<string, string> = { off: 'Off', close: 'Closed', lock: 'Locked', pause: 'Paused' }
 const WOKEN = new Set(['on', 'open', 'unlock', 'play'])
 /* Held high on purpose: this is a stop on memory, not a policy about the screen. A cap a person can
@@ -493,6 +496,7 @@ export function markDone(id: string, verb: string, at = Date.now()) {
   const ids = Object.keys(done)
   if (ids.length > DONE_KEEP)
     for (const old of ids.sort((a, b) => done[a].at - done[b].at).slice(0, ids.length - DONE_KEEP)) delete done[old]
+  sweepBackgrounds()
 }
 /** Something other than a device that should stay on screen the same way: a signal's last try. */
 export const keepDone = (id: string, line: string, at?: number) => markDone(id, line, at)
@@ -500,6 +504,7 @@ export const keepDone = (id: string, line: string, at?: number) => markDone(id, 
 export function forgetDone(all = false) {
   const now = Date.now()
   for (const id of Object.keys(done)) if (all || now - done[id].at > DONE_FOR) delete done[id]
+  sweepBackgrounds()
 }
 /** A room taken out of shared music from a card keeps its chip there, drained, and is the way to put it back. */
 export const keepLeft = (here: string, room: string) => keepDone(`music:${here}:${room}`, 'left')

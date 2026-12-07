@@ -5,11 +5,11 @@
    each one settles, that a house that never chose is on Sky, and that a style being tried goes back
    on its own. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { DUSK, STYLES, TRY_FOR, isStyle, keepHere, nightFrom, own, stopTrying, styleFrom, styleOf, trying, tryStyle, veilAt } from '../src/style'
+import { DUSK, STYLES, TRY_FOR, holdTrying, isStyle, keepHere, nightFrom, own, stopTrying, styleFrom, styleOf, trying, tryStyle, veilAt } from '../src/style'
 
 describe('the styles', () => {
   it('are the ones that were picked, in the order the Look page shows them', () => {
-    expect(STYLES.map(s => s.label)).toEqual(['Sky', 'Glass', 'Clay', 'Midnight', 'Neon', 'Ember'])
+    expect(STYLES.map(s => s.label)).toEqual(['Warm', 'Sky', 'Glass', 'Clay', 'Midnight', 'Neon', 'Ember'])
   })
   it('a house that never chose one is on Sky, and so is one that stored a style this panel does not know', () => {
     expect(styleFrom(undefined).id).toBe('sky')
@@ -17,8 +17,8 @@ describe('the styles', () => {
     expect(styleFrom({ style: 'porcelain' }).id).toBe('sky')
     expect(styleFrom({ style: 'lime' }).id).toBe('sky')
   })
-  it('only Sky leaves light or dark to the screen', () => {
-    expect(STYLES.filter(s => s.shade === null).map(s => s.id)).toEqual(['sky'])
+  it('Warm and Sky leave light or dark to the screen', () => {
+    expect(STYLES.filter(s => s.shade === null).map(s => s.id)).toEqual(['warm', 'sky'])
     expect(styleFrom({ style: 'glass' }).shade).toBe('light')
     expect(styleFrom({ style: 'clay' }).shade).toBe('light')
     expect(styleFrom({ style: 'midnight' }).shade).toBe('dark')
@@ -61,6 +61,15 @@ describe('trying one', () => {
     vi.advanceTimersByTime(1)
     expect(trying.value).toBeNull()
   })
+  it('a pending save holds its preview until the request finishes', () => {
+    vi.useFakeTimers()
+    tryStyle('warm')
+    holdTrying()
+    vi.advanceTimersByTime(TRY_FOR * 2)
+    expect(trying.value?.id).toBe('warm')
+    stopTrying()
+    expect(trying.value).toBeNull()
+  })
   it('trying another starts the minute again', () => {
     vi.useFakeTimers()
     tryStyle('clay')
@@ -73,7 +82,7 @@ describe('trying one', () => {
 
 describe('at night', () => {
   it('the bright styles dim, and the dark ones and Sky do not', () => {
-    expect(STYLES.filter(s => s.dims).map(s => s.id)).toEqual(['glass', 'clay', 'ember'])
+    expect(STYLES.filter(s => s.dims).map(s => s.id)).toEqual(['warm', 'glass', 'clay', 'ember'])
   })
   it('a house that never answered dims, and Stay as is keeps it bright', () => {
     expect(nightFrom(undefined)).toBe('dim')

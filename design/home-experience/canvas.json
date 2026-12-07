@@ -1,0 +1,729 @@
+{
+  "name": "Home experience \u2014 residential directions",
+  "areas": [
+    "Wall screens",
+    "Phones"
+  ],
+  "pages": [
+    {
+      "id": "explore",
+      "name": "Home experience: three directions"
+    },
+    {
+      "id": "personalize",
+      "name": "Choosing a look: during setup and later",
+      "decided": {
+        "on": "2026-12-06",
+        "chose": "B \u2014 show the default, offer a change. Setup entry point only; Warm and the seven-style lineup remain proposals.",
+        "board": "Setup-B.dc.html"
+      }
+    },
+    {
+      "id": "personalize-rejected",
+      "name": "Choosing a look: during setup and later: not chosen"
+    },
+    {
+      "id": "b-complete",
+      "name": "B: picker, return, and Warm across screens",
+      "decided": {
+        "on": "2026-12-06",
+        "chose": "Proceed: Warm as seventh look and default for new houses; B optional setup invitation, shared picker and local preview. Preserve existing house and screen choices.",
+        "board": "Warm-Day.dc.html"
+      }
+    },
+    {
+      "id": "built",
+      "name": "Built: Warm and setup B"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today \u2014 Current Home \u00b7 wall",
+      "page": "explore"
+    },
+    {
+      "file": "Today-Phone.dc.html",
+      "x": 1540,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today \u2014 Current Home \u00b7 phone",
+      "page": "explore"
+    },
+    {
+      "file": "A.dc.html",
+      "x": 0,
+      "y": 1260,
+      "w": 1440,
+      "h": 900,
+      "title": "A \u2014 Warm architectural \u00b7 wall",
+      "page": "explore"
+    },
+    {
+      "file": "A-Phone.dc.html",
+      "x": 1540,
+      "y": 1260,
+      "w": 390,
+      "h": 844,
+      "title": "A \u2014 Warm architectural \u00b7 phone",
+      "page": "explore"
+    },
+    {
+      "file": "B.dc.html",
+      "x": 0,
+      "y": 2520,
+      "w": 1440,
+      "h": 900,
+      "title": "B \u2014 Evening atmosphere \u00b7 wall",
+      "page": "explore"
+    },
+    {
+      "file": "B-Phone.dc.html",
+      "x": 1540,
+      "y": 2520,
+      "w": 390,
+      "h": 844,
+      "title": "B \u2014 Evening atmosphere \u00b7 phone",
+      "page": "explore"
+    },
+    {
+      "file": "C.dc.html",
+      "x": 0,
+      "y": 3780,
+      "w": 1440,
+      "h": 900,
+      "title": "C \u2014 Tactile residential \u00b7 wall",
+      "page": "explore"
+    },
+    {
+      "file": "C-Phone.dc.html",
+      "x": 1540,
+      "y": 3780,
+      "w": 390,
+      "h": 844,
+      "title": "C \u2014 Tactile residential \u00b7 phone",
+      "page": "explore"
+    },
+    {
+      "file": "Setup-Today.dc.html",
+      "title": "Setup Today",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "page": "personalize"
+    },
+    {
+      "file": "Look-Today.dc.html",
+      "title": "Look Today",
+      "x": 1540,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "page": "personalize"
+    },
+    {
+      "file": "Look-Today-Phone.dc.html",
+      "title": "Look Today Phone",
+      "x": 3080,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "page": "personalize"
+    },
+    {
+      "file": "Setup-A.dc.html",
+      "title": "A \u2014 A quiet link",
+      "x": 0,
+      "y": 1260,
+      "w": 1440,
+      "h": 900,
+      "page": "personalize-rejected"
+    },
+    {
+      "file": "Setup-A-Phone.dc.html",
+      "title": "A \u2014 A quiet link \u00b7 phone",
+      "x": 1540,
+      "y": 1260,
+      "w": 390,
+      "h": 844,
+      "page": "personalize-rejected"
+    },
+    {
+      "file": "Setup-B.dc.html",
+      "title": "B \u2014 Show the default",
+      "x": 0,
+      "y": 2540,
+      "w": 1440,
+      "h": 900,
+      "page": "personalize"
+    },
+    {
+      "file": "Setup-B-Phone.dc.html",
+      "title": "B \u2014 Show the default \u00b7 phone",
+      "x": 1540,
+      "y": 2540,
+      "w": 390,
+      "h": 844,
+      "page": "personalize"
+    },
+    {
+      "file": "Setup-C.dc.html",
+      "title": "C \u2014 Choose inline",
+      "x": 0,
+      "y": 3820,
+      "w": 1440,
+      "h": 900,
+      "page": "personalize-rejected"
+    },
+    {
+      "file": "Setup-C-Phone.dc.html",
+      "title": "C \u2014 Choose inline \u00b7 phone",
+      "x": 1540,
+      "y": 3820,
+      "w": 390,
+      "h": 844,
+      "page": "personalize-rejected"
+    },
+    {
+      "file": "Look-Proposed.dc.html",
+      "title": "One picker during setup and later",
+      "x": 0,
+      "y": 5160,
+      "w": 1440,
+      "h": 900,
+      "page": "personalize"
+    },
+    {
+      "file": "Look-Proposed-Phone.dc.html",
+      "title": "One picker during setup and later \u00b7 phone",
+      "x": 1540,
+      "y": 5160,
+      "w": 390,
+      "h": 844,
+      "page": "personalize"
+    },
+    {
+      "file": "Try-Look.dc.html",
+      "title": "Preview before keeping",
+      "x": 0,
+      "y": 6500,
+      "w": 1440,
+      "h": 900,
+      "page": "personalize"
+    },
+    {
+      "file": "Try-Look-Phone.dc.html",
+      "title": "Preview before keeping \u00b7 phone",
+      "x": 1540,
+      "y": 6500,
+      "w": 390,
+      "h": 844,
+      "page": "personalize"
+    },
+    {
+      "file": "Own-Look-Phone.dc.html",
+      "title": "After keeping a look just here",
+      "x": 2070,
+      "y": 6500,
+      "w": 390,
+      "h": 844,
+      "page": "personalize"
+    },
+    {
+      "file": "B-Picker.dc.html",
+      "title": "B \u2014 shared picker during setup",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 0,
+      "page": "b-complete"
+    },
+    {
+      "file": "B-Picker-Phone.dc.html",
+      "title": "B \u2014 shared picker during setup-Phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 0,
+      "page": "b-complete"
+    },
+    {
+      "file": "B-Returned.dc.html",
+      "title": "B \u2014 Returned",
+      "w": 390,
+      "h": 844,
+      "x": 2070,
+      "y": 0,
+      "page": "b-complete"
+    },
+    {
+      "file": "B-Timeout.dc.html",
+      "title": "B \u2014 Timeout",
+      "w": 390,
+      "h": 844,
+      "x": 2560,
+      "y": 0,
+      "page": "b-complete"
+    },
+    {
+      "file": "Warm-Day.dc.html",
+      "title": "Warm Day",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 1260,
+      "page": "b-complete"
+    },
+    {
+      "file": "Warm-Night.dc.html",
+      "title": "Warm Night",
+      "w": 1440,
+      "h": 900,
+      "x": 1540,
+      "y": 1260,
+      "page": "b-complete"
+    },
+    {
+      "file": "Warm-Day-Phone.dc.html",
+      "title": "Warm Day Phone",
+      "w": 390,
+      "h": 844,
+      "x": 3080,
+      "y": 1260,
+      "page": "b-complete"
+    },
+    {
+      "file": "Warm-Desktop.dc.html",
+      "title": "Warm Desktop",
+      "w": 1920,
+      "h": 1080,
+      "x": 0,
+      "y": 2600,
+      "page": "b-complete"
+    },
+    {
+      "file": "Warm-Tablet.dc.html",
+      "title": "Warm \u2014 portrait tablet",
+      "w": 820,
+      "h": 1180,
+      "x": 2070,
+      "y": 2600,
+      "page": "b-complete"
+    },
+    {
+      "file": "Warm-Kit.dc.html",
+      "title": "Warm material kit",
+      "w": 1440,
+      "h": 900,
+      "x": 3080,
+      "y": 2600,
+      "page": "b-complete"
+    },
+    {
+      "file": "Built-Warm-Wall.dc.html",
+      "title": "Built \u00b7 Warm-Wall",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 0,
+      "page": "built"
+    },
+    {
+      "file": "Built-Warm-Phone.dc.html",
+      "title": "Built \u00b7 Warm-Phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 0,
+      "page": "built"
+    },
+    {
+      "file": "Built-Setup-B.dc.html",
+      "title": "Built \u00b7 Setup-B",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 1300,
+      "page": "built"
+    },
+    {
+      "file": "Built-Setup-B-Phone.dc.html",
+      "title": "Built \u00b7 Setup-B-Phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 1300,
+      "page": "built"
+    },
+    {
+      "file": "Built-Check-Setup-Picker.dc.html",
+      "title": "Built \u00b7 Check-Setup-Picker",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 2600,
+      "page": "built"
+    },
+    {
+      "file": "Built-Check-Setup-Picker-Phone.dc.html",
+      "title": "Built \u00b7 Check-Setup-Picker-Phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 2600,
+      "page": "built"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "brief",
+      "x": -600,
+      "y": 0,
+      "w": 500,
+      "page": "explore",
+      "text": "HOME EXPERIENCE \u2014 REVIEW BRIEF\n\nElyir Home Hub. Premium residential, warm minimalism and ambient depth. The flagship is 1440 \u00d7 900; each answer is also drawn at 390 \u00d7 844. No application source has changed. These are static drawings, not functional controls.\n\nKEEP: three destinations in the bottom dock; Add and This house remain separate doors. Whole cards and an overflow card on the wall. Rooms remains ranked. Urgent messages stay visible; other reminders fold. A touched device keeps its place and undo. Existing six styles and per-screen choice remain supported. No manual dashboard builder, learned rearrangement, or new Home tab.\n\nThese alternatives are candidates for refinement, not automatic replacement styles. Before building: draw the selected direction in daylight and at night, tablet and desktop, all-off, urgent, disconnected, long-name and overflow states.\n\nCHOOSE A, B, C, keep Today, or something else \u2014 I\u2019ll describe it. Nothing is selected yet."
+    },
+    {
+      "id": "Today",
+      "x": 0,
+      "y": 935,
+      "w": 700,
+      "page": "explore",
+      "text": "TODAY \u2014 THE CURRENT HOME\n\nCaptured from this checkout on December 6, 2026, using tools/dev.sh up and the mock house at 7:40 PM, default Sky, dark appearance. This is the comparison, not a proposal. The wall is one screen; the phone scrolls. The phone capture does not include device browser chrome or a physical safe area.\n\nAll alternatives keep the same evening, house, devices, scenes, and destination order. The media and camera artwork is schematic mock content, not new product photography."
+    },
+    {
+      "id": "Today-Phone",
+      "x": 1540,
+      "y": 879,
+      "w": 390,
+      "page": "explore",
+      "text": "Today \u2014 PHONE COMPANION\n\n390 \u00d7 844. The same scenes and device order as Today, with the established dock. The page scrolls; the camera begins below the active-device chips. This board changes material, rhythm, legibility and touch area, not the navigation or which features exist."
+    },
+    {
+      "id": "A",
+      "x": 0,
+      "y": 2195,
+      "w": 700,
+      "page": "explore",
+      "text": "A \u2014 WARM ARCHITECTURAL\n\nMineral charcoal, softly illuminated ivory, low-gloss surfaces, and a precise sans-serif. Warmth comes from the active light and the edges of the material rather than a wash across every control. Weather stays off-card. The composition keeps its media lead and paired glance cards. The phone keeps its Stack order with clearer scene text and calmer device chips.\n\nFOR: the closest fit to a quiet, permanent fixture in a well-designed home. State and content do the work; decoration steps back.\n\nAGAINST: less theatrical at a distance. Subtle separation needs daylight and physical-screen checks. This is the leading hypothesis, not a decision."
+    },
+    {
+      "id": "A-Phone",
+      "x": 1540,
+      "y": 2139,
+      "w": 390,
+      "page": "explore",
+      "text": "A \u2014 PHONE COMPANION\n\n390 \u00d7 844. The same scenes and device order as Today, with the established dock. The page scrolls; the camera begins below the active-device chips. This board changes material, rhythm, legibility and touch area, not the navigation or which features exist."
+    },
+    {
+      "id": "B",
+      "x": 0,
+      "y": 3455,
+      "w": 700,
+      "page": "explore",
+      "text": "B \u2014 EVENING ATMOSPHERE\n\nSmoked glass in deep aubergine air, warm edge light and richer depth. The weather is suspended in the field; the media and camera retain their own pictures. Active lighting supplies the brightest warm surface. The phone carries the same glass and localized light without a new layout.\n\nFOR: the most atmospheric evening experience, with a clear family resemblance to Sky.\n\nAGAINST: reflections and low light can make too many glass edges compete. This evening board is not proof of a successful daytime version; that must be drawn before selection is implemented."
+    },
+    {
+      "id": "B-Phone",
+      "x": 1540,
+      "y": 3399,
+      "w": 390,
+      "page": "explore",
+      "text": "B \u2014 PHONE COMPANION\n\n390 \u00d7 844. The same scenes and device order as Today, with the established dock. The page scrolls; the camera begins below the active-device chips. This board changes material, rhythm, legibility and touch area, not the navigation or which features exist."
+    },
+    {
+      "id": "C",
+      "x": 0,
+      "y": 4715,
+      "w": 700,
+      "page": "explore",
+      "text": "C \u2014 TACTILE RESIDENTIAL\n\nWarm porcelain, mineral ink and softly inset controls. A broad matte field replaces the sense of looking through glass. The device illustration and cooling state retain their meaning, while a stronger type weight and generous controls make this feel approachable. The phone uses the same material rather than a separate visual system.\n\nFOR: clear, welcoming and tactile in a bright kitchen or living room.\n\nAGAINST: a light field is more present in a dark room. Night dimming needs a companion board, and depth must remain restrained to avoid toy-like controls."
+    },
+    {
+      "id": "C-Phone",
+      "x": 1540,
+      "y": 4659,
+      "w": 390,
+      "page": "explore",
+      "text": "C \u2014 PHONE COMPANION\n\n390 \u00d7 844. The same scenes and device order as Today, with the established dock. The page scrolls; the camera begins below the active-device chips. This board changes material, rhythm, legibility and touch area, not the navigation or which features exist."
+    },
+    {
+      "id": "Setup-Today",
+      "x": 0,
+      "y": 928,
+      "w": 690,
+      "page": "personalize",
+      "text": "TODAY \u2014 CAPTURED FROM THE CURRENT PANEL\n\nMock house, December 6, 2026. Setup currently has no appearance choice. Look already offers six styles, a one-minute preview, and a choice of every screen or this screen. These are screenshots, not proposals."
+    },
+    {
+      "id": "Look-Today",
+      "x": 1540,
+      "y": 928,
+      "w": 690,
+      "page": "personalize",
+      "text": "TODAY \u2014 CAPTURED FROM THE CURRENT PANEL\n\nMock house, December 6, 2026. Setup currently has no appearance choice. Look already offers six styles, a one-minute preview, and a choice of every screen or this screen. These are screenshots, not proposals."
+    },
+    {
+      "id": "Look-Today-Phone",
+      "x": 3080,
+      "y": 872,
+      "w": 390,
+      "page": "personalize",
+      "text": "TODAY \u2014 CAPTURED FROM THE CURRENT PANEL\n\nMock house, December 6, 2026. Setup currently has no appearance choice. Look already offers six styles, a one-minute preview, and a choice of every screen or this screen. These are screenshots, not proposals."
+    },
+    {
+      "id": "Setup-A",
+      "x": 0,
+      "y": 2188,
+      "w": 690,
+      "page": "personalize-rejected",
+      "text": "A \u2014 A QUIET LINK\n\nThe existing completion screen gains one optional text link beside the main action. No new step, no timer, no mandatory choice. Open the shared picker; go back returns to this completed screen.\n\nFOR: the fastest way into the house. AGAINST: it asks people to imagine what a look means. The default is named but not shown."
+    },
+    {
+      "id": "Setup-A-Phone",
+      "x": 1540,
+      "y": 2132,
+      "w": 390,
+      "page": "personalize-rejected",
+      "text": "PHONE COMPANION\n\nThe same optional invitation at 390 \u00d7 844. Content can scroll, while Start using the house stays available. No appearance choice is required. The preview returns here; it does not finish setup or grant access to another screen."
+    },
+    {
+      "id": "Setup-B",
+      "x": 0,
+      "y": 3468,
+      "w": 690,
+      "page": "personalize",
+      "text": "B \u2014 SHOW THE DEFAULT, OFFER A CHANGE\n\nRecommended entry point. The existing completion screen gains one picture of the default and Choose a look. Start using the house remains the primary action. The service/address offer stays in its established position before completion; this is not another setup step.\n\nFOR: the default is tangible and the invitation easy to understand. AGAINST: spends more space on appearance. Phone content scrolls; the main action remains reachable without choosing."
+    },
+    {
+      "id": "Setup-B-Phone",
+      "x": 1540,
+      "y": 3412,
+      "w": 390,
+      "page": "personalize",
+      "text": "PHONE COMPANION\n\nThe same optional invitation at 390 \u00d7 844. Content can scroll, while Start using the house stays available. No appearance choice is required. The preview returns here; it does not finish setup or grant access to another screen."
+    },
+    {
+      "id": "Setup-C",
+      "x": 0,
+      "y": 4748,
+      "w": 690,
+      "page": "personalize-rejected",
+      "text": "C \u2014 A SMALL PICKER AT THE END\n\nShow Warm plus Sky and Glass inline; See all seven opens the full collection. Tapping any alternative previews it without saving. The main action bypasses the entire choice.\n\nFOR: the possibilities are immediately visible. AGAINST: a partial selection privileges three styles, creates a second picker surface, and may make an optional choice feel required. Not recommended."
+    },
+    {
+      "id": "Setup-C-Phone",
+      "x": 1540,
+      "y": 4692,
+      "w": 390,
+      "page": "personalize-rejected",
+      "text": "PHONE COMPANION\n\nThe same optional invitation at 390 \u00d7 844. Content can scroll, while Start using the house stays available. No appearance choice is required. The preview returns here; it does not finish setup or grant access to another screen."
+    },
+    {
+      "id": "Look-Proposed",
+      "x": 0,
+      "y": 6088,
+      "w": 690,
+      "page": "personalize",
+      "text": "ONE SHARED PICKER\n\nSeven choices, not nine: Warm is ONE proposed addition; Sky, Glass, Clay, Midnight, Neon and Ember keep their names and behavior. Evening and Tactile stay design studies, not extra product entries. Existing six thumbnails are captured from the real app.\n\nThe illustrated default is a hypothesis for NEW houses only. Existing homes and screen overrides keep their choices. No stored setting is silently rewritten. Warm\u2019s day/night behavior still needs drawings before approval; the proposed Dim row is not implemented.\n\nDuring setup: the same content opens without the This house sidebar or dock; Back returns to completion. Later: This house \u2192 Look. A different selection previews on Home, as today. Keep offers Every screen or Just this screen. No action grants new permissions. Existing settings authorization still applies. The advanced arrangement controls remain below the page, not replaced by this design."
+    },
+    {
+      "id": "Look-Proposed-Phone",
+      "x": 1540,
+      "y": 6032,
+      "w": 390,
+      "page": "personalize",
+      "text": "ONE SHARED PICKER\n\nSeven choices, not nine: Warm is ONE proposed addition; Sky, Glass, Clay, Midnight, Neon and Ember keep their names and behavior. Evening and Tactile stay design studies, not extra product entries. Existing six thumbnails are captured from the real app.\n\nThe illustrated default is a hypothesis for NEW houses only. Existing homes and screen overrides keep their choices. No stored setting is silently rewritten. Warm\u2019s day/night behavior still needs drawings before approval; the proposed Dim row is not implemented.\n\nDuring setup: the same content opens without the This house sidebar or dock; Back returns to completion. Later: This house \u2192 Look. A different selection previews on Home, as today. Keep offers Every screen or Just this screen. No action grants new permissions. Existing settings authorization still applies. The advanced arrangement controls remain below the page, not replaced by this design."
+    },
+    {
+      "id": "Try-Look",
+      "x": 0,
+      "y": 7428,
+      "w": 690,
+      "page": "personalize",
+      "text": "PREVIEW, THEN KEEP\n\nThe existing one-minute contract is preserved. Every screen saves the household style; Just this screen saves only here. Go back or time running out restores the prior appearance without persisting either choice. If the preview is already the house\u2019s style, Keep it simply returns this screen to following the house, with no scope question.\n\nShown on the actual Clay Home. The timer here is a static review state, not a running timer. Buttons are drawings. During setup, finishing or backing out of the try returns to the completed setup page."
+    },
+    {
+      "id": "Try-Look-Phone",
+      "x": 1540,
+      "y": 7372,
+      "w": 390,
+      "page": "personalize",
+      "text": "PREVIEW, THEN KEEP\n\nThe existing one-minute contract is preserved. Every screen saves the household style; Just this screen saves only here. Go back or time running out restores the prior appearance without persisting either choice. If the preview is already the house\u2019s style, Keep it simply returns this screen to following the house, with no scope question.\n\nShown on the actual Clay Home. The timer here is a static review state, not a running timer. Buttons are drawings. During setup, finishing or backing out of the try returns to the completed setup page."
+    },
+    {
+      "id": "Own-Look-Phone",
+      "x": 2070,
+      "y": 7372,
+      "w": 390,
+      "page": "personalize",
+      "text": "MAKE THE DIFFERENCE EXPLICIT\n\nThe page says which style this screen keeps, what the household default is, and offers one action to follow it again. It does not claim every other screen shares one style, because other screens may also have overrides. This clarifies the existing behavior; it does not change the persistence model."
+    },
+    {
+      "id": "personalize-brief",
+      "x": -620,
+      "y": 0,
+      "w": 520,
+      "page": "personalize",
+      "text": "CHOOSING A LOOK \u2014 OPEN QUESTIONS\n\nThe user wants a reasonable default and a choice during and after setup. These boards explore the invitation; they do not approve a new default. B was chosen December 6, 2026. A and C are retained on the not-chosen page. The approval is for the setup invitation, not for the proposed seventh style or a new default.\n\nSTYLE FAMILY PROPOSAL\nWarm architectural \u2192 one potential new style, named Warm in the product. Evening atmosphere \u2192 further study for ambient treatments, not an automatic new option. Tactile residential \u2192 further study alongside Clay and Glass, not a replacement for either. All six current styles remain available unchanged.\n\nWHY SEVEN HERE? Calling Warm \u201cSky\u201d would silently change an established style. One extra named choice makes the cost explicit. This needs approval separately from where the invitation appears. Warm is not yet complete enough to ship: day, night, shade rules, contrast and responsive states remain to be drawn.\n\nNO CHANGE TO: the address offer\u2019s order and eligibility; setup completion; authorization; three dock destinations; separate Add; one-minute local preview; per-screen overrides. No saved household choice is migrated. These static boards neither save preferences nor control devices."
+    },
+    {
+      "id": "B-Picker",
+      "x": 0,
+      "y": 930,
+      "w": 700,
+      "page": "b-complete",
+      "text": "B \u2014 THE OPTIONAL DETOUR\n\nThe same seven candidate styles as the proposed Look page, in setup\u2019s own frame. No household sidebar or dock before setup is complete. Back returns to the ready page, without finishing setup or changing a preference. Tapping a different style tries it locally for a minute. Existing permissions still govern any household-wide save.\n\nThis page\u2019s structure follows the approved B invitation. Warm and seven choices remain unapproved proposals; their presence in these drawings is not a recorded product decision."
+    },
+    {
+      "id": "B-Picker-Phone",
+      "x": 1540,
+      "y": 874,
+      "w": 390,
+      "page": "b-complete",
+      "text": "B \u2014 THE OPTIONAL DETOUR\n\nThe same seven candidate styles as the proposed Look page, in setup\u2019s own frame. No household sidebar or dock before setup is complete. Back returns to the ready page, without finishing setup or changing a preference. Tapping a different style tries it locally for a minute. Existing permissions still govern any household-wide save.\n\nThis page\u2019s structure follows the approved B invitation. Warm and seven choices remain unapproved proposals; their presence in these drawings is not a recorded product decision."
+    },
+    {
+      "id": "B-Returned",
+      "x": 2070,
+      "y": 874,
+      "w": 390,
+      "page": "b-complete",
+      "text": "B \u2014 RETURN WITHOUT RESTARTING SETUP\n\nJust this screen was selected during the Clay preview. Return to the same completed setup screen, now naming Clay and the household\u2019s unchanged default. Start using the house is still a separate action. Every screen would instead say Clay is the house\u2019s look, preserving other local overrides.\n\nStatic outcome illustration. A real save failure must leave the preview open with a readable error and retry; it must not claim that the style was kept."
+    },
+    {
+      "id": "B-Timeout",
+      "x": 2560,
+      "y": 874,
+      "w": 390,
+      "page": "b-complete",
+      "text": "B \u2014 RETURN WITHOUT RESTARTING SETUP\n\nThe minute elapsed, or Go back was tapped. Return to the same completed setup screen with its original appearance and no preference write. Nothing is marked saved. No new compulsory question appears.\n\nStatic outcome illustration. A real save failure must leave the preview open with a readable error and retry; it must not claim that the style was kept."
+    },
+    {
+      "id": "Warm-Day",
+      "x": 0,
+      "y": 2190,
+      "w": 700,
+      "page": "b-complete",
+      "text": "WARM \u2014 DAY STUDY\n\nA bright-room treatment: mineral ivory field, dark ink, restrained amber. The same weather and devices are used to compare the material, not a busier house. The light mode is a screen-level appearance proposal; it is not an automatic change to Sky.\n\nNeither Warm nor its light/dark and night behavior is approved yet. Existing six styles keep their current semantics. Do not implement these mode rules until reviewed."
+    },
+    {
+      "id": "Warm-Night",
+      "x": 1540,
+      "y": 2190,
+      "w": 700,
+      "page": "b-complete",
+      "text": "WARM \u2014 NIGHT STUDY\n\nA low-luminance field and less luminous active-light surface, with readable labels retained. Dim affects appearance, never an emitter or device level. This is a proposed night treatment, not a claim about a measured display brightness.\n\nNeither Warm nor its light/dark and night behavior is approved yet. Existing six styles keep their current semantics. Do not implement these mode rules until reviewed."
+    },
+    {
+      "id": "Warm-Day-Phone",
+      "x": 3080,
+      "y": 2134,
+      "w": 390,
+      "page": "b-complete",
+      "text": "WARM \u2014 DAY STUDY\n\nA bright-room treatment: mineral ivory field, dark ink, restrained amber. The same weather and devices are used to compare the material, not a busier house. The light mode is a screen-level appearance proposal; it is not an automatic change to Sky.\n\nNeither Warm nor its light/dark and night behavior is approved yet. Existing six styles keep their current semantics. Do not implement these mode rules until reviewed."
+    },
+    {
+      "id": "Warm-Desktop",
+      "x": 0,
+      "y": 3710,
+      "w": 700,
+      "page": "b-complete",
+      "text": "WARM \u2014 DESKTOP STUDY\n\n1920 \u00d7 1080. The flagship Wall composition expands as a composition, not a sidebar dashboard. The established dock, media lead, glance column, active light and overflow stay in order.\n\nNeither Warm nor its light/dark and night behavior is approved yet. Existing six styles keep their current semantics. Do not implement these mode rules until reviewed."
+    },
+    {
+      "id": "Warm-Tablet",
+      "x": 2070,
+      "y": 3810,
+      "w": 700,
+      "page": "b-complete",
+      "text": "WARM \u2014 TABLET, 820 \u00d7 1180\n\nRetains portrait Rail: a greeting, media spanning two columns, three columns of smaller devices, and the scene card in the grid. The overflow opens Rooms. This is the tablet\u2019s own arrangement from every-screen, not the phone stretched or a tall wall product promise.\n\nThe house, scene meanings and device state match the evening study; more devices fit because the tablet\u2019s composition fits more cards. Tablet style and hierarchy still need approval."
+    },
+    {
+      "id": "b-next",
+      "x": -620,
+      "y": 0,
+      "w": 520,
+      "page": "b-complete",
+      "text": "B WAS CHOSEN \u2014 WHAT THAT MEANS\n\nDecember 6, 2026: the user chose setup B, the visual invitation. The optional choice lives on the completed setup screen; Start using the house stays the primary action. The address service\u2019s existing optional final question is not moved or replaced. A and C remain on the prior page\u2019s not-chosen section.\n\nNOT YET CHOSEN\nWarm as a seventh style or default; its day/night behavior; the new picker treatment; desktop and tablet refinements. These boards make those concrete for review. Existing homes retain their saved choices.\n\nThe setup preview uses the existing local one-minute contract. Timeout and Go back do not save. Every screen requires the same authority as any household appearance change. A failed write never reports success; Just this screen never changes the hub. Returning from preview never runs setup completion.\n\nNEXT REVIEW\nConfirm whether Warm should be an additional look and the default for new houses, then approve its appearance rules. The B invitation itself does not need to be chosen again."
+    },
+    {
+      "id": "implementation-decision",
+      "page": "b-complete",
+      "x": -620,
+      "y": 1000,
+      "w": 520,
+      "text": "DECIDED 6 DECEMBER 2026\n\nThe subsequent proceed approves these completed drawings for implementation. Earlier proposal notes remain the historical review record. Warm is added alongside all six existing looks. New houses start Warm; existing saved choices, old houses without a style, and local overrides are preserved.\n\nWarm follows the screen\u2019s existing light/dark choice. Its night setting reduces surface luminance without dimming text through a full-screen veil. Setup B stays optional on the ready page. Preview is local for one minute; cancel or timeout returns to ready without writing. Saving a house style uses the existing endpoint and authority. A failed save stays in preview and shows the error. Start using the house remains the only completion action.\n\nThe approved drawings above are the material kit: mineral field, ivory active light, cool climate, Instrument Sans, restrained edges and 24px cards. Existing camera/media artwork, device ordering, navigation and safety states remain intact."
+    },
+    {
+      "id": "warm-kit",
+      "page": "b-complete",
+      "x": 3080,
+      "y": 3530,
+      "w": 700,
+      "text": "WARM MATERIAL KIT\n\nThe approved Home values shown together before implementation, as required for a new style. This extracts the material from the selected boards, rather than proposing another look."
+    },
+    {
+      "id": "built-Warm-Wall",
+      "page": "built",
+      "x": 0,
+      "y": 930,
+      "w": 700,
+      "text": "BUILT 6 DECEMBER 2026\n\nCaptured from this checkout against the mock house, not a live household. Static screenshot of the working application. Compare with the approved Home and B invitation pages. The phone scrolls; the wall Home does not. Setup remains optional and never completes through the look picker."
+    },
+    {
+      "id": "built-Warm-Phone",
+      "page": "built",
+      "x": 1540,
+      "y": 874,
+      "w": 390,
+      "text": "BUILT 6 DECEMBER 2026\n\nCaptured from this checkout against the mock house, not a live household. Static screenshot of the working application. Compare with the approved Home and B invitation pages. The phone scrolls; the wall Home does not. Setup remains optional and never completes through the look picker."
+    },
+    {
+      "id": "built-Setup-B",
+      "page": "built",
+      "x": 0,
+      "y": 2230,
+      "w": 700,
+      "text": "BUILT 6 DECEMBER 2026\n\nCaptured from this checkout against the mock house, not a live household. Static screenshot of the working application. Compare with the approved Home and B invitation pages. The phone scrolls; the wall Home does not. Setup remains optional and never completes through the look picker."
+    },
+    {
+      "id": "built-Setup-B-Phone",
+      "page": "built",
+      "x": 1540,
+      "y": 2174,
+      "w": 390,
+      "text": "BUILT 6 DECEMBER 2026\n\nCaptured from this checkout against the mock house, not a live household. Static screenshot of the working application. Compare with the approved Home and B invitation pages. The phone scrolls; the wall Home does not. Setup remains optional and never completes through the look picker."
+    },
+    {
+      "id": "built-Check-Setup-Picker",
+      "page": "built",
+      "x": 0,
+      "y": 3530,
+      "w": 700,
+      "text": "BUILT 6 DECEMBER 2026\n\nCaptured from this checkout against the mock house, not a live household. Static screenshot of the working application. Compare with the approved Home and B invitation pages. The phone scrolls; the wall Home does not. Setup remains optional and never completes through the look picker."
+    },
+    {
+      "id": "built-Check-Setup-Picker-Phone",
+      "page": "built",
+      "x": 1540,
+      "y": 3474,
+      "w": 390,
+      "text": "BUILT 6 DECEMBER 2026\n\nCaptured from this checkout against the mock house, not a live household. Static screenshot of the working application. Compare with the approved Home and B invitation pages. The phone scrolls; the wall Home does not. Setup remains optional and never completes through the look picker."
+    },
+    {
+      "id": "built-validation",
+      "page": "built",
+      "x": -620,
+      "y": 0,
+      "w": 520,
+      "text": "IMPLEMENTATION AND VALIDATION\n\nWarm is the seventh look. Only fresh settings files receive it; existing households, old missing-style preferences, and per-screen overrides are preserved. Setup B and Look share a catalog. Preview is local and inert during setup, lasts one minute, and supports every-screen or just-this-screen saves. A failed save holds the preview and offers retry.\n\nBuild, lint and CSS checks pass with existing warnings. Panel: 1,060 unit tests pass. Setup/style browser checks pass, as do Warm\u2019s clipping checks across eight Home/room/settings viewports and disconnected-screen checks. The address sequence tests pass; its unrelated Network-row loading race failed once and passed on isolated rerun.\n\nBrain: 2,120 pass, 334 subtests pass; one existing glance test fails because this machine triggers its low-storage warning. Artboard collection/selection checks pass; the full suite still has an existing duplicate name in design/wall/attach-motion and design/attach-motion.\n\nLayout tracing: wall media arrives through 33 distinct positions, ending x440/y216; no vertical wall overflow. Checked 1440\u00d7900, 390\u00d7844, 820\u00d71180 and 1920\u00d71080, light and dark. See built/layout-checks.json. Existing media/weather drawings remain real application content rather than the schematic artwork in the proposals. At-night settings remain on Look, keeping the setup detour to choosing a style.\n\nNo commit, push or deployment. Local preview: http://localhost:5174/?style=warm. Artboards: http://localhost:8402, collection home-experience."
+    }
+  ]
+}

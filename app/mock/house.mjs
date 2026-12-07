@@ -22,6 +22,7 @@ import { checkSwitches, findSwitchLinks, removeSwitches, restoreSwitches, switch
 import { printerNotes, printersAsked, printersRoute } from './printers.mjs'
 import { powerRoute } from './power.mjs'
 import { photosRoute } from './photos.mjs'
+import { roomBackgrounds } from './backgrounds.mjs'
 import { developerRoute, developerStatus } from './developer.mjs'
 
 export function createHouse({ env = {}, qr = null } = {}) {
@@ -274,6 +275,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
   const ambient = { location: { name: 'Cedar Falls, IA', lat: 42.53, lon: -92.45 }, weather: { id: 'w', condition: env.WX || 'partlycloudy', temperature: 78, unit: '°F', humidity: 48, wind_speed: 6, wind_unit: 'mph' },
     forecast: env.FORECAST === '0' ? null : { hourly: forecastHours(), daily: forecastDays() },
     look: { style: env.STYLE || 'sky', night: env.NIGHT || 'dim', feel: env.FEEL || 'nightfall', tone: env.TONE || 'follow', face: env.FACE || 'glass', layout: env.LAYOUT || 'auto', nav: env.NAV || 'auto' } }   // the default a fresh house gets; STYLE=clay FEEL=calm LAYOUT=rail TONE=pastel NAV=top FACE=paper start it somewhere else
+  const backgroundRoute = roomBackgrounds(ambient, rooms, push)
   if (env.FRESH === '1') {
     outOfTheBox()
     const offline = /^(setup|screen)/.test(env.NET ?? '')
@@ -644,6 +646,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     }
     if (printersRoute(req, res, p, env)) return    // 3D printers, only for a page that asked for them: mock/printers.mjs
     if (powerRoute(req, res, p, env)) return       // a Tesla gateway, the same way: mock/power.mjs
+    if (backgroundRoute(req, res, p)) return
     if (photosRoute(req, res, p, env)) return      // the photos a resting TV shows: mock/photos.mjs
     if (developerRoute(req, res, p)) return        // For working on the hub, ?dev= on the page: mock/developer.mjs
     if (p === '/setup/status') return json(res, developerStatus(req, status))
@@ -1635,7 +1638,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
   function handle({ method = 'GET', url = '/', headers = {}, body = '' }) {
     return new Promise((resolve) => {
       const req = {
-        method, url, headers,
+        method, url, headers, bytes: body instanceof Uint8Array ? body : null,
         on(event, fn) {
           if (event === 'data' && body) queueMicrotask(() => fn(body))
           if (event === 'end') queueMicrotask(fn)

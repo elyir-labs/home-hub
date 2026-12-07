@@ -36,7 +36,7 @@ test('what is in the house shows the machinery only where it needs the person', 
 test('the last screen keeps one tip, and names only places that exist', async ({ page }) => {
   await page.goto('/?setup=1&page=done')
   await expect(page.locator('.tips li')).toHaveCount(1)
-  await expect(page.locator('.tips li')).toContainText('Tell the house…')
+  await expect(page.locator('.tips li')).toHaveText('Try typing “Living room lights off” in the command box.')
   for (const gone of ['Found nearby', 'on the Home screen', 'top of Home', 'Open Home']) await expect(page.locator('.setup-page')).not.toContainText(gone)
   await expect(page.getByRole('button', { name: 'Start using the house' })).toBeInViewport()
 })

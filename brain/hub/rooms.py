@@ -189,6 +189,9 @@ async def remove(hub, room_id: str, to: str | None) -> dict:
     try: await hub.ha.send("config/area_registry/delete", area_id=room_id)
     except Exception as e: raise RoomError(502, f"could not remove the room: {e}")
     hub.home.rooms.pop(room_id, None)
+    if hasattr(hub, 'backgrounds'):
+        hub.backgrounds.move('room:' + room_id, 'removed:' + room_id)
+        hub._broadcast(json.dumps({"type": "ambient", "ambient": hub.ambient()}))
 
     gone = _removed(hub)
     gone[room_id] = kept
@@ -239,6 +242,9 @@ async def bring_back(hub, room_id: str) -> dict:
     if kept["entry"]: hub.set_entry([*hub.entry, new])
 
     _removed(hub).pop(room_id, None)
+    if hasattr(hub, 'backgrounds'):
+        hub.backgrounds.move('removed:' + room_id, 'room:' + new)
+        hub._broadcast(json.dumps({"type": "ambient", "ambient": hub.ambient()}))
     hub.log.add("home", "room-back", None, kept["name"], source="user")
     hub._broadcast(json.dumps({"type": "home", "home": hub.home_dict()}))
     return {"ok": True, "id": new, "name": kept["name"]}

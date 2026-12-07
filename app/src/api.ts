@@ -79,7 +79,7 @@ export type Look = { style?: string; night?: string; feel?: string; tone: string
 export type Hour = { at: string; condition: string; temperature: number | null; rain: number | null }
 export type Day = { at: string; condition: string; high: number | null; low: number | null; rain: number | null }
 export type Forecast = { hourly: Hour[]; daily: Day[] }
-export type Ambient = { location: Place | null; weather: Weather | null; forecast?: Forecast | null; look?: Look }
+export type Ambient = { backgrounds?: import('./backgrounds').Backgrounds; location: Place | null; weather: Weather | null; forecast?: Forecast | null; look?: Look }
 export type Event = { ts: number; kind: string; subject: string; old: string | null; new: string | null; source: string; detail: string | null }
 /* Who is home, as the brain sees it: null while it cannot tell (no people, no alarm). */
 export type Presence = { somebody: boolean | null; since: number | null; source: 'people' | 'alarm' | null; people: { name: string; home: boolean | null }[]; alarm: string | null }
@@ -1214,3 +1214,22 @@ export async function removeKey(fingerprint: string): Promise<Developer> {
 export const turnSsh = (on: boolean) => post<Developer>('/developer/ssh', { on })
 export const updateScreen = (id: string) => post<Developer>(`/developer/screens/${encodeURIComponent(id)}/update`)
 export const updateScreens = () => post<Developer>('/developer/screens/update')
+
+/** Room backgrounds are hub-local files, separate from the photos shown on resting screens. */
+export async function sendBackground(target: string, blob: Blob): Promise<import('./backgrounds').Backgrounds> {
+  const r = await request(`/backgrounds/${encodeURIComponent(target)}`, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob })
+  if (!r.ok) await fail(r)
+  return r.json()
+}
+export async function removeBackground(target: string): Promise<import('./backgrounds').Backgrounds> {
+  const r = await request(`/backgrounds/${encodeURIComponent(target)}`, { method: 'DELETE' })
+  if (!r.ok) await fail(r)
+  return r.json()
+}
+
+export async function readBackground(id: string): Promise<Blob | null> {
+  const r = await request(`/backgrounds/photos/${encodeURIComponent(id)}`)
+  if (r.status === 404) return null
+  if (!r.ok) await fail(r)
+  return r.blob()
+}

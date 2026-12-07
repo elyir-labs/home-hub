@@ -21,6 +21,8 @@ import Restore from './Restore.vue'
 import PhoneSteps from './PhoneSteps.vue'
 import AddressStep from './AddressStep.vue'
 import TurnPill from './TurnPill.vue'
+import StylePicker from './StylePicker.vue'
+import { own, setupLookPreview, styleFrom, trying, tryStyle, type StyleName } from './style'
 
 /* First run. One question per screen, in this order: who you are, where home is, which rooms,
    what to add. Every step after the first can be skipped and finished later from Home -- except the
@@ -132,6 +134,24 @@ const readyLine = computed(() => {   // "Robin's house is ready." or "Home is re
   const h = store.homeName || 'Home', f = firstName.value
   return f && !h.toLowerCase().includes(f.toLowerCase()) ? `${h} is ready, ${f}.` : `${h} is ready.`
 })
+// B: an optional detour on the ready page, never a setup step.
+const choosingLook = ref(false)
+const houseStyle = computed(() => styleFrom(store.ambient.look))
+const currentStyle = computed(() => styleFrom(store.ambient.look, null, own.value))
+function previewLook(id: StyleName) {
+  if (id === currentStyle.value.id) return
+  setupLookPreview.value = true
+  tryStyle(id)
+}
+watch(trying, (value, was) => {
+  if (!value && was && setupLookPreview.value) {
+    choosingLook.value = false
+    setupLookPreview.value = false
+    nextTick(() => scroller.value?.querySelector<HTMLButtonElement>('.setup-ready-choice button')?.focus())
+  }
+})
+onUnmounted(() => { setupLookPreview.value = false })
+
 /* The numbered part of first run: every screen that asks something, in order. It used to
    count only the last four, so a person typed their name, chose a passcode, and was then told
    they were on "Step 1 of 4" -- two answers in and apparently at the beginning. */
@@ -151,6 +171,7 @@ function measure() {
 }
 let ro: ResizeObserver | undefined
 onMounted(() => {
+  document.fonts.ready.then(measure)
   measure()
   ro = new ResizeObserver(measure)
   if (scroller.value) ro.observe(scroller.value)
@@ -160,7 +181,7 @@ watch(scroller, (el, was) => { if (was) ro?.unobserve(was); if (el) ro?.observe(
 onUnmounted(() => { ro?.disconnect(); window.removeEventListener('resize', measure) })
 /* A step change swaps the whole page under the transition, so re-measure once it has
    landed -- and again when what is on it grows, which `Adding` does as it goes. */
-watch([page, adding, () => store.found.length], () => nextTick(measure))
+watch([page, adding, choosingLook, () => store.found.length], () => nextTick(measure))
 
 /* the passcode on the settings */
 const pin = ref(''), again = ref('')
@@ -176,7 +197,7 @@ async function saveCode() {
 
 <template>
   <SetupWifi v-if="wifiHere" here @online="ssid => (joinedHere = ssid)" />
-  <main v-else class="setup" :class="{ docked }" ref="scroller">
+  <main v-else v-show="!setupLookPreview" class="setup" @load.capture="measure" :class="{ docked, 'setup-choosing-look': choosingLook }" ref="scroller">
     <Transition name="view" mode="out-in" @after-enter="measure">
       <!-- the drive beside a hub on its stick, before anything else (design/move-to-drive/, A) -->
       <section class="setup-page" v-if="onDrive && drive" :key="page">
@@ -300,22 +321,43 @@ async function saveCode() {
       <!-- the house's web address: optional, and only when the address service is offering it -->
       <AddressStep v-else-if="page === 'address' && address" :state="address" key="address" @done="page = 'done'" />
 
-      <!-- done -->
-      <section class="setup-page" v-else-if="page === 'done'" key="done">
-        <span class="setup-mark done"><Icon name="check" :size="30" /></span>
-        <h1 class="display">{{ readyLine }}</h1>
-        <p class="setup-lede">Leave this screen up. It dims after a few minutes; touch it to wake it.</p>
-        <PhoneSteps compact />
-        <ul class="tips">
-          <li><span class="tip-icon"><Icon name="sparkle" :size="18" /></span><span>Try it: type <b>“{{ firstRoom }} lights off”</b> into <b>Tell the house…</b> at the top of the screen.</span></li>
-        </ul>
-        <p class="error" v-if="error">{{ error }}</p>
-        <div class="setup-actions"><button class="button big" :class="{ busy }" @click="finish">Start using the house</button></div>
+      <!-- The invitation comes after the address offer; choosing never completes setup. -->
+      <section class="setup-page setup-look-picker" v-else-if="page === 'done' && choosingLook" key="look">
+        <p class="setup-lede">Your house is ready</p>
+        <h1 class="display">Choose a look</h1>
+        <p class="setup-lede">Try a look on this screen for a minute.<br>Nothing changes elsewhere until you keep it.</p>
+        <StylePicker :current="currentStyle.id" :house="houseStyle.id" :own="!!own" @pick="previewLook" />
+        <p class="setup-look-later">You can change this later in This house → Look.</p>
+        <div class="setup-actions"><button class="button big" @click="choosingLook = false">Back to setup</button></div>
+      </section>
+      <section class="setup-page setup-ready" v-else-if="page === 'done'" key="done">
+        <div class="setup-ready-copy">
+          <span class="setup-mark done"><Icon name="check" :size="30" /></span>
+          <h1 class="display">{{ readyLine }}</h1>
+          <p class="setup-lede">Leave this screen up. It dims after a few minutes; touch it to wake it.</p>
+          <PhoneSteps compact />
+          <ul class="tips"><li><span class="tip-icon"><Icon name="sparkle" :size="18" /></span><span>Try typing <b>“{{ firstRoom }} lights off”</b> in the command box.</span></li></ul>
+        </div>
+        <div class="setup-ready-choice">
+          <div class="setup-look-invitation">
+            <img :src="`/looks/${currentStyle.id}.png`" :alt="`${currentStyle.label} look illustration`" width="720" height="450" />
+            <div class="setup-look-description">
+              <span class="look-recommended">{{ own ? 'Just this screen' : 'Your starting look' }}</span>
+              <h2>{{ currentStyle.label }}</h2>
+              <p>{{ currentStyle.hint }}</p>
+              <p v-if="own">The house’s look is {{ houseStyle.label }}.</p>
+              <button class="linkish" @click="choosingLook = true">Choose a look <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+          <p class="setup-look-later">You can always change it in This house → Look.</p>
+          <p class="error" v-if="error">{{ error }}</p>
+          <div class="setup-actions"><button class="button big" :class="{ busy }" :disabled="busy" @click="finish">Start using the house</button><small>No need to choose a look now.</small></div>
+        </div>
       </section>
     </Transition>
   </main>
   <!-- the hub's own first start can be hung upside down too, and a tall glass's guess can be wrong (design/sideways-start/, B) -->
-  <TurnPill />
+  <TurnPill v-if="!setupLookPreview" />
 </template>
 
 <style scoped>
@@ -324,4 +366,44 @@ async function saveCode() {
 .setup-kept li + li { border-top: 1px solid var(--edge); }
 .setup-kept li::before { content: ''; position: absolute; left: 2px; top: 16px; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .setup-kept li.keep::before { background: var(--live); }
+.setup-ready { max-width: 1080px; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 70px; align-items: center; }
+.setup-ready-copy { min-width: 0; }
+.setup-ready :deep(.phone) { font-size: 13px; line-height: 1.5; }
+.setup-ready :deep(.phone-foot) { display: none; }
+.setup-ready :deep(.phone-qr img) { width: 96px; height: 96px; }
+.setup-look-invitation { overflow: hidden; border: 1px solid var(--edge); border-radius: 24px; background: var(--surface); }
+.setup-look-invitation img { display: block; width: 100%; height: auto; }
+.setup-look-description { padding: 24px; }
+.setup-look-description h2 { font-size: 30px; margin: 8px 0; }
+.setup-look-description p { color: var(--ink-2); line-height: 1.5; margin: 8px 0; }
+.setup-look-description button { min-height: 44px; margin-top: 8px; }
+.setup-look-later { color: var(--ink-2); font-size: 13px; line-height: 1.5; margin: 18px 0 26px; }
+.setup-ready-choice .setup-actions { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+.setup-ready-choice small { color: var(--ink-2); text-align: center; }
+.setup-look-picker { width: min(900px, 100%); max-width: 900px; }
+.setup-look-picker .display { font-size: 40px; margin: 0; }
+.setup-look-picker .setup-lede { font-size: 16px; margin: 8px 0 20px; }
+@media (min-width: 701px) {
+  .setup-look-picker :deep(.look-style-picture) { height: 80px; object-fit: contain; }
+  .setup-look-picker :deep(.featured .look-style-picture) { height: 150px; }
+  .setup-look-picker :deep(.look-hint) { font-size: 12px; }
+  .setup-look-picker .setup-look-later { margin: 14px 0; }
+}
+@media (max-width: 700px) {
+  .setup-ready { grid-template-columns: 1fr; gap: 18px; }
+  .setup-ready .setup-mark { width: 48px; height: 48px; margin-bottom: 18px; }
+  .setup-ready .display { font-size: 36px; }
+  .setup-ready .setup-lede { margin-bottom: 18px; }
+  .setup-ready .tips { margin: 14px 0 0; font-size: 13px; }
+  .setup-ready :deep(.phone) { padding: 14px; }
+  .setup-ready :deep(.phone-text) { font-size: 12px; line-height: 1.4; }
+  .setup-ready :deep(.phone-os) { margin-top: 8px; }
+  .setup-ready .setup-look-description { padding: 14px; font-size: 13px; }
+  .setup-ready .setup-look-description p { line-height: 1.35; }
+  .setup-ready .setup-look-description button { margin-top: 0; }
+  .setup-look-invitation { display: grid; grid-template-columns: 38% 1fr; }
+  .setup-look-invitation img { height: 100%; object-fit: cover; object-position: 60%; }
+  .setup-look-description { padding: 18px; }
+  .setup-look-description h2 { font-size: 25px; }
+}
 </style>

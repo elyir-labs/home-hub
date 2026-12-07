@@ -30,11 +30,14 @@ class BackupTests(unittest.TestCase):
         backup.DATA, backup.DRIVER, backup.REQUEST, backup.STATE, backup.ARCHIVE = self.keep; self.dir.cleanup()
 
     def test_the_archive_holds_the_right_things_and_not_the_rest(self):
+        (backup.DATA / 'backgrounds').mkdir()
+        (backup.DATA / 'backgrounds' / 'photos.json').write_text('{"photos": []}')
         out = self.b.make()
         self.assertTrue(out.name.startswith("home-hub-maple-court-") and out.name.endswith(".tar.gz"))
         with tarfile.open(out) as tar:
             names = set(tar.getnames())
             manifest = json.loads(tar.extractfile("manifest.json").read())
+        self.assertIn('data/backgrounds/photos.json', names)
         self.assertLessEqual({"manifest.json", "data/settings.json", "data/events.db", "data/rules.json", "driver/.env",
                               "driver/homeassistant/.storage/core.config", "driver/homeassistant/configuration.yaml",
                               "driver/zigbee2mqtt/configuration.yaml", "driver/ring-mqtt/ring-state.json"}, names)

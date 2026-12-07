@@ -6,7 +6,34 @@
    no question about dimming, the other switch, or walking in, and no name to find it by afterward. Now the
    house tries each thing on the light and asks what was seen, and ends on the switch's settings. This
    fails on purpose if the order or the questions drift. */
-import { expect, test } from '@playwright/test'
+import { expect, test as base } from '@playwright/test'
+import { spawn } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+
+// Every worker needs its own switches: start-over in a neighboring test used to
+// remove the light between Done and opening its room, including across spec files.
+const test = base.extend<object, { switchHub: string }>({
+  // Playwright requires the fixture argument to be destructured.
+  // eslint-disable-next-line no-empty-pattern
+  switchHub: [async ({}, use) => {
+    const mock = spawn(process.execPath, [fileURLToPath(new URL('../mock/brain.mjs', import.meta.url))], {
+      env: { ...process.env, PORT: '0' }, stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    try {
+      const url = await new Promise<string>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('The isolated switch mock did not start')), 10_000)
+        mock.once('error', e => { clearTimeout(timer); reject(e) })
+        mock.once('exit', code => { clearTimeout(timer); reject(new Error(`The switch mock exited: ${code}`)) })
+        mock.stdout.on('data', data => {
+          const found = String(data).match(/http:\/\/localhost:\d+/)
+          if (found) { clearTimeout(timer); resolve(found[0]) }
+        })
+      })
+      await use(url)
+    } finally { mock.kill() }
+  }, { scope: 'worker' }],
+  baseURL: async ({ switchHub }, use) => { await use(switchHub) },
+})
 
 test.beforeEach(async ({ page }) => { await page.request.post('/bridge/switches/start-over') })
 

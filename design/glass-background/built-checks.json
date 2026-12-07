@@ -1,0 +1,74 @@
+[
+  {
+    "name": "HomeD",
+    "size": [
+      1440,
+      900
+    ],
+    "background": "linear-gradient(rgba(250, 248, 242, 0.78), rgba(250, 248, 242, 0.38) 30%, rgba(250, 248, 242, 0.24) 70%, rgba(250, 248, 242, 0.68)), url(\"http://localhost:5174/backgrounds/photos/1111111111111111\")",
+    "night": "rgba(0, 0, 0, 0)"
+  },
+  {
+    "name": "RoomD",
+    "size": [
+      1440,
+      900
+    ],
+    "background": "linear-gradient(rgba(250, 248, 242, 0.78), rgba(250, 248, 242, 0.38) 30%, rgba(250, 248, 242, 0.24) 70%, rgba(250, 248, 242, 0.68)), url(\"http://localhost:5174/backgrounds/photos/2222222222222222\")",
+    "night": "rgba(0, 0, 0, 0)"
+  },
+  {
+    "name": "HomeNightD",
+    "size": [
+      1440,
+      900
+    ],
+    "background": "linear-gradient(rgba(250, 248, 242, 0.78), rgba(250, 248, 242, 0.38) 30%, rgba(250, 248, 242, 0.24) 70%, rgba(250, 248, 242, 0.68)), url(\"http://localhost:5174/backgrounds/photos/1111111111111111\")",
+    "night": "rgba(20, 17, 29, 0.3)"
+  },
+  {
+    "name": "RoomFallbackD",
+    "size": [
+      1440,
+      900
+    ],
+    "background": "url(\"http://localhost:5174/looks/glass-light.svg\")",
+    "night": "rgba(0, 0, 0, 0)"
+  },
+  {
+    "name": "HomeD-Phone",
+    "size": [
+      390,
+      844
+    ],
+    "background": "linear-gradient(rgba(250, 248, 242, 0.88) 0px, rgba(250, 248, 242, 0.82) 260px, rgba(250, 248, 242, 0.5) 460px, rgba(250, 248, 242, 0.4) 844px), url(\"http://localhost:5174/backgrounds/photos/1111111111111111\")",
+    "night": "rgba(0, 0, 0, 0)"
+  },
+  {
+    "name": "RoomD-Phone",
+    "size": [
+      390,
+      844
+    ],
+    "background": "linear-gradient(rgba(250, 248, 242, 0.88) 0px, rgba(250, 248, 242, 0.82) 260px, rgba(250, 248, 242, 0.5) 460px, rgba(250, 248, 242, 0.4) 844px), url(\"http://localhost:5174/backgrounds/photos/2222222222222222\")",
+    "night": "rgba(0, 0, 0, 0)"
+  },
+  {
+    "name": "HomeNightD-Phone",
+    "size": [
+      390,
+      844
+    ],
+    "background": "linear-gradient(rgba(250, 248, 242, 0.88) 0px, rgba(250, 248, 242, 0.82) 260px, rgba(250, 248, 242, 0.5) 460px, rgba(250, 248, 242, 0.4) 844px), url(\"http://localhost:5174/backgrounds/photos/1111111111111111\")",
+    "night": "rgba(20, 17, 29, 0.3)"
+  },
+  {
+    "name": "RoomFallbackD-Phone",
+    "size": [
+      390,
+      844
+    ],
+    "background": "url(\"http://localhost:5174/looks/glass-light.svg\")",
+    "night": "rgba(0, 0, 0, 0)"
+  }
+]

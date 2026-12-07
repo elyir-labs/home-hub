@@ -30,10 +30,9 @@
 [data-kit="sky"] .t.on .bar i { background: #c48a3a; }
 [data-kit="sky"] .btn { background: var(--ink); color: #15171c; }
 
-/* ---------------- Glass: frosted panes over a soft gray, blue for on, a cyan ring for warmth ---------------- */
+/* ---------------- Glass: frosted panes over a room photo (glass-background/, D), blue for on, a cyan ring for warmth ---------------- */
 [data-kit="glass"] {
-  --kbg: radial-gradient(45% 55% at 82% 70%, rgba(25,30,40,.55), transparent 70%), radial-gradient(60% 60% at 8% 0%, #f2f5f9, transparent 70%),
-         linear-gradient(135deg, #e6ebf1 0%, #c4cdd8 48%, #8f9aa8 100%);
+  --kbg: linear-gradient(180deg,rgba(250,248,242,.78),rgba(250,248,242,.38) 30%,rgba(250,248,242,.24) 70%,rgba(250,248,242,.68)), url('../glass-background/assets/living-room-generated.png') center / cover;
   --kfont: "Instrument Sans", system-ui, sans-serif;
   --ink: #14171d; --ink-2: #4b5363; --muted: #7b8494; --acc: #3d6ff5; --acc-rgb: 61, 111, 245; --ring: #3fe0ff;
 }
