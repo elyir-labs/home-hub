@@ -74,4 +74,4 @@ server.on('upgrade', (req, socket) => {
   socket.on('close', () => live.delete(socket))
   socket.on('error', () => { live.delete(socket); })
 })
-server.listen(PORT, () => console.log(`mock brain on http://localhost:${PORT}/`))
+server.listen(PORT, () => console.log(`mock brain on http://localhost:${server.address().port}/`))
