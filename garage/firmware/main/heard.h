@@ -31,10 +31,16 @@
 
 namespace heard {
 
+// True when the message is the opener's own word about its door, whatever the word: what a wall
+// unit takes as the answer to a press (keys.h).
+static inline bool opener(const secplus2::Message &m) {
+    const uint8_t first = m.data >> 24, third = (m.data >> 8) & 0xff;
+    return (first & 0xbf) == 0x20 && third == 0x81;
+}
+
 // True when the message is the opener saying where its door is, with `door` set to it.
 static inline bool door(const secplus2::Message &m, contact::State &door) {
-    const uint8_t first = m.data >> 24, third = (m.data >> 8) & 0xff;
-    if ((first & 0xbf) != 0x20 || third != 0x81) return false;
+    if (!opener(m)) return false;
     switch (m.data & 0x0f) {
         case 1: door = contact::OPEN; return true;
         case 2: door = contact::CLOSED; return true;
