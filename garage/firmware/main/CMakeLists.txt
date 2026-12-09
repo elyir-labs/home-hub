@@ -1,18 +1,19 @@
-# Four programs share this directory, one built at a time: `listen` (the default) reads a
+# Five programs share this directory, one built at a time: `listen` (the default) reads a
 # LiftMaster wire and cannot transmit, `watch` does the same and tells the hub where the door is,
-# `door` works an opener that only has a button, and `speak` is a wall button of its own on a bench.
+# `door` works an opener that only has a button, `speak` is a wall button of its own on a bench,
+# and `unit` is the wall unit, a key per door for one or two LiftMaster doors.
 # `idf.py -DAPP=door build`.
 if(NOT DEFINED APP OR "${APP}" STREQUAL "")
     set(APP listen)
 endif()
-if(NOT APP STREQUAL "listen" AND NOT APP STREQUAL "door" AND NOT APP STREQUAL "watch" AND NOT APP STREQUAL "speak")
-    message(FATAL_ERROR "APP is '${APP}': it is listen, watch, door or speak")
+if(NOT APP MATCHES "^(listen|door|watch|speak|unit)$")
+    message(FATAL_ERROR "APP is '${APP}': it is listen, watch, door, speak or unit")
 endif()
 
 set(srcs "${APP}.cpp")
 # A board that reaches the hub also takes its fixes from it, the light strip's way and with the light
 # strip's own code (strip/firmware/main/fwupdate.h), so there is one of these to keep right.
-if(APP STREQUAL "door" OR APP STREQUAL "watch")
+if(APP MATCHES "^(door|watch|unit)$")
     list(APPEND srcs "link.cpp" "../../../strip/firmware/main/fwupdate.cpp")
     # And a board not built with a Wi-Fi is told one over Bluetooth, after a press (way_in.h).
     list(APPEND srcs "way_in.cpp")
@@ -26,14 +27,19 @@ idf_component_register(SRCS ${srcs} INCLUDE_DIRS ""
 
 # Forwarded so `idf.py -DRX_PIN=5 build` means what it says (strip/firmware/main/CMakeLists.txt has
 # the story of the build that ignored one).
-foreach(opt RX_PIN TX_PIN RX_INVERT BAUD DOORS CONTACT_PIN CLOSED_PIN OPEN_PIN CONTACT2_PIN CLOSED2_PIN OPEN2_PIN BEEP_PIN LIGHT_PIN BEAM GLOW_PIN BUTTON_PIN)
+foreach(opt RX_PIN TX_PIN RX2_PIN TX2_PIN KEYLIGHT_PIN RX_INVERT BAUD DOORS CONTACT_PIN CLOSED_PIN OPEN_PIN CONTACT2_PIN CLOSED2_PIN OPEN2_PIN BEEP_PIN LIGHT_PIN BEAM GLOW_PIN BUTTON_PIN)
     if(DEFINED ${opt} AND NOT "${${opt}}" STREQUAL "")
         target_compile_definitions(${COMPONENT_LIB} PRIVATE ${opt}=${${opt}})
     endif()
 endforeach()
 
-if(APP STREQUAL "watch")
+# Neither takes an ask from the house: watch cannot move its door, and the unit moves one only from
+# its own keys until its warning is wired (unit.cpp).
+if(APP MATCHES "^(watch|unit)$")
     target_compile_definitions(${COMPONENT_LIB} PRIVATE MOVES=0)
+endif()
+if(APP STREQUAL "unit" AND (NOT DEFINED DOORS OR "${DOORS}" STREQUAL ""))
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE DOORS=2)
 endif()
 
 # The version this build is, which is what an update is measured against. The strip's update code

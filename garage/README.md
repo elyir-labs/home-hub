@@ -324,6 +324,54 @@ What the house hears is less than the board knows. A door stopped half way, one 
 switches, and one the board refused to move all read as Open on the panel, and only the monitor
 says why. Those words are the panel's next boards.
 
+## The wall unit: a key per door
+
+The product moved to the wall on 9 December 2026 (hardware `garage/unit/`, A quiet, with a light to
+find each key by): a unit of ours on the wall surface, like the maker's wall button, for one, two
+or three doors. `-DAPP=unit` is its firmware, for one or two LiftMaster doors on one devkit.
+
+Each door is a wall button of ours to its opener, on that opener's own pair of wires: tapped at the
+maker's wall button's screws where one is already on the wall, or run to the red and white terminals
+on the opener, as a maker's button is wired. The maker's button can stay on the same pair.
+
+    idf.py -B build-unit -DAPP=unit build flash monitor            # two doors
+    idf.py -B build-unit -DAPP=unit -DDOORS=1 build flash monitor  # one
+
+| What | Door 1 | Door 2 |
+|---|---|---|
+| Hearing (100 kΩ / 33 kΩ divider from red, as Bench 1) | GPIO 4 | GPIO 6 |
+| Speaking (2N7000 gate through 1 kΩ, 100 kΩ to white, as Bench 2) | GPIO 5 | GPIO 7 |
+| Door key, to ground | GPIO 8 | GPIO 11 |
+| Light key, to ground | GPIO 9 | GPIO 12 |
+| Lock key, to ground | GPIO 10 | GPIO 13 |
+
+Both doors' white wires go to the board's ground, so **measure between the two white wires first**,
+DC and AC, with both openers on: it must read 0 V. If it does not, the doors cannot share a board
+without an isolator, and the unit is built for one door.
+
+The key lights are one chain of five WS2812s on GPIO 14: door 1's key, door 1's lock, door 2's key,
+door 2's lock, the warning light. The shop's round WS2812B boards will do. Power them from 5 V through
+one 1N4148 (about 4.3 V), so the devkit's 3.3 V data is high enough for them without a level shifter.
+The devkit's own light shows what door 1's key shows, and BOOT is the press that lets the unit into
+the house, as on every board.
+
+What the keys do now:
+
+- **A door key** says the door button on its wire as it goes down. Its light is bright for a moment,
+  then low and warm again once the opener says anything about its door. If the opener says nothing
+  within three seconds, or the press could not be said, it is red for five: press again only then.
+- **A light key** says the light button. It is never judged: the opener's answer to it is not known.
+- **A lock key** does nothing yet. What locks an opener's remotes has not been heard on the wire:
+  listen while pressing the maker's lock button to find it.
+- **The house** sees each door as a watched door, and cannot move one from here. Closing a door
+  nobody is watching waits for the unit's beeper and warning light.
+
+**Power.** The unit runs from a USB charger for now. The wall-button wire rests at 12.4 V, and a
+unit fed from it would need no outlet, but that wire is also how the opener and its buttons talk:
+whatever the unit draws comes through the opener's pull-up and lowers the same voltage the messages
+ride on. Whether it can supply a Wi-Fi radio's bursts without garbling them is unmeasured. The test
+is a known load across red and white while the door is worked and the messages are read.
+
 ## The tests
 
     cd garage/firmware
@@ -335,3 +383,4 @@ says why. Those words are the panel's next boards.
     c++ -std=c++17 -O1 -o /tmp/light test_light_native.cpp && /tmp/light
     c++ -std=c++17 -O1 -o /tmp/speak test_speak_native.cpp && /tmp/speak
     c++ -std=c++17 -O1 -o /tmp/way_in test_way_in_native.cpp && /tmp/way_in
+    c++ -std=c++17 -O1 -o /tmp/keys test_keys_native.cpp && /tmp/keys
