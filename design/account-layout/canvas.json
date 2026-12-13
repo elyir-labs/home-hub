@@ -1,0 +1,132 @@
+{
+  "name": "The Elyir account page, laid out for the screen it's on",
+  "areas": [
+    "Phones and away",
+    "The maker's services"
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Using the width, and saying less"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today \u00b7 a 520px column on a 1440 screen, every row two lines",
+      "page": "page-1"
+    },
+    {
+      "file": "Today-Phone.dc.html",
+      "x": 1560,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today \u00b7 on a phone",
+      "page": "page-1"
+    },
+    {
+      "file": "ColumnsA.dc.html",
+      "x": 0,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "A \u00b7 Two columns: what you have, how you get in",
+      "page": "page-1"
+    },
+    {
+      "file": "ColumnsA-Phone.dc.html",
+      "x": 1560,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A \u00b7 on a phone",
+      "page": "page-1"
+    },
+    {
+      "file": "SidebarB.dc.html",
+      "x": 0,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "B \u00b7 Sections in a sidebar, one at a time",
+      "page": "page-1"
+    },
+    {
+      "file": "SidebarB-Phone.dc.html",
+      "x": 1560,
+      "y": 2200,
+      "w": 390,
+      "h": 844,
+      "title": "B \u00b7 on a phone",
+      "page": "page-1"
+    },
+    {
+      "file": "OverviewC.dc.html",
+      "x": 0,
+      "y": 3300,
+      "w": 1440,
+      "h": 900,
+      "title": "C \u00b7 Your services lead, as tiles; signing in and devices beneath",
+      "page": "page-1"
+    },
+    {
+      "file": "OverviewC-Phone.dc.html",
+      "x": 1560,
+      "y": 3300,
+      "w": 390,
+      "h": 844,
+      "title": "C \u00b7 on a phone",
+      "page": "page-1"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "today",
+      "x": 2080,
+      "y": 0,
+      "w": 420,
+      "page": "page-1",
+      "text": "WHAT'S WRONG TODAY\n\nThe page is a phone column centered on any screen. On a computer two thirds of it is empty gray, and it still scrolls: every row is two lines, and three whole cards only explain (Coming later, Nothing paid yet, an email code that can't be turned off). The same Mac and iPhone appear once per app.\n\nShared by all three directions: rows on one compact line with an icon; the email code as a sentence; one row per device with its apps as chips (and \"1 hour ago\", not \"1 hours ago\"); the big Sign out button folded into the top line or the device row."
+    },
+    {
+      "id": "a",
+      "x": 2080,
+      "y": 1100,
+      "w": 420,
+      "page": "page-1",
+      "text": "A \u2014 the cheapest change. Same order, same lists, two columns. Uses the width without deciding anything new. It still reads as a settings list: the services don't stand out from the sign-in rows."
+    },
+    {
+      "id": "b",
+      "x": 2080,
+      "y": 2200,
+      "w": 420,
+      "page": "page-1",
+      "text": "B \u2014 built for an account with much more in it than this one has. Today it hides ten rows behind four clicks, and leaves the right two thirds mostly empty again."
+    },
+    {
+      "id": "c",
+      "x": 2080,
+      "y": 3300,
+      "w": 420,
+      "page": "page-1",
+      "text": "C \u2014 the services are what the account is for, so they lead, each with its state and its one button. Everything fits one 1440\u00d7900 screen, and a second house is a fourth tile rather than a longer list."
+    },
+    {
+      "id": "rec",
+      "x": 2080,
+      "y": 4100,
+      "w": 420,
+      "page": "page-1",
+      "text": "RECOMMENDED: C. It fixes the space and also makes the page say something: what you use, and the one thing to do next (Turn on away from home). Its cost is a tile component and the tile words per state; A could ship in an hour but leaves the services looking like settings. A mix is fine: C's tiles with A's single-column phone.\n\nPICK ONE: A, B, C, a mix, or something else \u2014 describe it."
+    }
+  ]
+}
