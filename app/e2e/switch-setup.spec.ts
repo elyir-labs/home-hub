@@ -181,7 +181,7 @@ test('a light that can dim can still be on and off only, chosen from the light i
   await page.getByRole('button', { name: 'Done' }).click()
 
   await page.goto('/?room=office')
-  const card = page.getByText('Stair light', { exact: true }).first()
+  const card = page.locator('.tile').getByText('Stair light', { exact: true }).first()   // the room's own tile, not a chip on Home's rest card
   const box = (await card.boundingBox())!
   await page.mouse.move(box.x + 10, box.y + 10); await page.mouse.down(); await page.waitForTimeout(900); await page.mouse.up()
   await expect(page.locator('.pane-switch')).toContainText('Wall switch · dims · comes on when someone walks in')

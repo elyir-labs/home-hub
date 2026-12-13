@@ -268,7 +268,7 @@ onUnmounted(() => clearTimeout(settle))
       </div>
     </template>
     <div v-if="fitted.left.length && edge" class="bento-card tile bento-left bento-rest" role="group" :aria-label="restHead(fitted.left)" :class="{ beside: !!beside }" :style="{ '--flow-i': fitted.shown.length, '--beside': beside ? `${beside}px` : undefined, '--across': places.across }">
-      <span class="bento-rest-head">{{ restHead(fitted.left) }}<button type="button" class="bento-rest-rooms" @click="emit('rooms')">Rooms<Icon name="chevron" :size="16" /></button></span>
+      <span class="bento-rest-head">{{ restHead(fitted.left) }}<button type="button" class="bento-rest-rooms" aria-label="Everything on, in Rooms" @click="emit('rooms')">Rooms<Icon name="chevron" :size="16" /></button></span>
       <span class="bento-rest-grid" ref="restGrid">
         <button v-for="d in chips.shown" :key="d.id" type="button" class="rest-chip" :class="{ kept: !!keptLine(d) }" @click="chipTap(d)" v-hold="() => (store.opened = d)">
           <span class="rest-dot" :class="chipLook(d)" :style="{ '--l': chipLevel(d) ?? 1 }"><Icon :name="iconFor(d)" :size="16" /></span>
