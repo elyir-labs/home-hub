@@ -5,9 +5,19 @@
 Use the photo store's local files and bounded retention, in a separate folder: a room
 background must never appear in the family's TV slideshow just because it was uploaded.
 Like family photos, these leave with the people when the house is handed over.
+
+Without a photo, Glass shows a built-in picture of the room's kind (design/room-pictures/, B).
+The panel matches the kind from the room's name; the hub keeps only what a household chose
+instead, which stays with the rooms when the people move out.
 """
+import json
 from .photos import Photos
 from .settings import DATA
+
+# The pictures the panel ships in app/public/rooms/; app/tests/roomPictures.test.ts holds the two lists together.
+KINDS = ("living", "kitchen", "dining", "bedroom", "kids", "bathroom", "office", "hallway", "laundry",
+         "garage", "garden", "basement", "house")
+PLAIN = "plain"
 
 
 class Backgrounds(Photos):
@@ -37,3 +47,24 @@ class Backgrounds(Photos):
         for p in list(self.items):
             if p.get('scope') == scope: self._drop(p)
         self._save()
+
+
+class RoomPictures:
+    """A household's own choice of built-in picture for Home or a room: a kind, or plain."""
+
+    def __init__(self, path=None):
+        self.path = path or DATA / 'room-pictures.json'
+        try: self.chosen = {k: v for k, v in json.loads(self.path.read_text()).items() if v in KINDS or v == PLAIN}
+        except (OSError, ValueError, AttributeError): self.chosen = {}
+
+    def choose(self, scope, picture):
+        if picture is None: self.chosen.pop(scope, None)
+        elif picture in KINDS or picture == PLAIN: self.chosen[scope] = picture
+        else: raise ValueError("There is no such picture.")
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_suffix('.tmp')
+        tmp.write_text(json.dumps(self.chosen, indent=1))
+        tmp.replace(self.path)
+
+    def move(self, was, now):
+        if was in self.chosen: self.choose(now, self.chosen.pop(was))

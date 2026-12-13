@@ -557,12 +557,19 @@ Do not reopen these, and do not propose around them.
 
   **Glass looks through to the room** (6 December 2026, `design/glass-background/`, D; photo controls A).
   An opened room uses its own optional photo; Home on an assigned wall uses that room's, and whole-house Home
-  uses a chosen house photo. A room with no photo never borrows another room's: Architectural light is the
-  fallback. Photos stay still, use a pale readability veil (stronger on phones), and follow the existing night
+  uses a chosen house photo. A room with no photo never borrows another room's. Photos stay still, use a pale readability veil (stronger on phones), and follow the existing night
   dimming timing. Background photos on How it looks uses compact room rows, optional uploads and Undo in place.
   Photos stay on the hub, separate from the resting-screen album, travel in backups and leave with the people
   at handover. `backgrounds.ts`, `BackgroundPhotos.vue`, `brain/hub/backgrounds.py`; pinned by the background
   unit/browser tests and `brain/tests/test_backgrounds.py`.
+  **A room with no photo shows a built-in picture of its kind** (12 December 2026, `design/room-pictures/`, B,
+  Soft clay). Twelve kinds of room, matched from the room's name, the most particular first, and the house for Home. They
+  ship with the panel (`app/public/rooms/`), so they work without internet. A name that matches no kind, or a household that
+  chose Plain background, keeps Architectural light. Other pictures, under the row on Background photos, changes the
+  picture in place. Choosing the kind the name already matches goes back to following the name. The hub keeps only
+  those choices (`room-pictures.json`), which stay with the rooms at Moving out. A picture never shows while a photo is
+  loading, only instead of one. The kinds are `KINDS` in `brain/hub/backgrounds.py` and `app/src/roomPictures.ts`, held
+  together by `app/tests/roomPictures.test.ts`. Pinned by that test, `app/e2e/room-pictures.spec.ts` and `brain/tests/test_backgrounds.py`.
 
 - **Home says one reminder, in one place** (4 December 2026, `design/polish/`, One reminder, MoreC). On every screen what
   needs a person now keeps its own line in the band (a phone asking, the power out, the hub updating, a knock in its

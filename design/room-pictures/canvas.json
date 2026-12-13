@@ -318,6 +318,13 @@
       "w": 1930,
       "page": "rows",
       "text": "THE CHOOSER — drawn alongside the build, not picked separately\n\nOther pictures (or Choose a picture) opens the set under its own row. A tap changes the picture at once, and the ring moves with it. Choosing the kind the name already matches goes back to following the name. Plain background is the last choice, and Done closes the chooser. Nothing on the row moves away while it is open."
+    },
+    {
+      "x": 0,
+      "y": 2400,
+      "w": 1930,
+      "page": "rows",
+      "text": "BUILT AND COMPARED — 12 DECEMBER 2026\n\nThe built panel on the mock house, at wall and phone size: previews/BuiltLiving, BuiltKitchen, BuiltHome, BuiltHome-Phone, BuiltGarage-Phone, BuiltChoose and BuiltChoose-Phone. The composition, panes and bar are unchanged from Glass with a photo, and the chooser is drawn as on RowsB-Choose.\n\nReadability, measured with app/e2e/readable.ts on the built screens and on the same screens set to Plain background: the pictures lift the top bar (Connected 2.2 to 4.0 on the wall). Glass's own gray second lines stay where they were. The house picture first took phone Home's section labels below the plain background (Cameras 1.9), so it is washed toward cream from the middle down. Measured again: Cameras 3.3, and 2 more 3.2, Humidity 3.2, all at or above Plain; On right now 3.5 against Plain's 3.7."
     }
   ]
 }

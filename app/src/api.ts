@@ -79,7 +79,7 @@ export type Look = { style?: string; night?: string; feel?: string; tone: string
 export type Hour = { at: string; condition: string; temperature: number | null; rain: number | null }
 export type Day = { at: string; condition: string; high: number | null; low: number | null; rain: number | null }
 export type Forecast = { hourly: Hour[]; daily: Day[] }
-export type Ambient = { backgrounds?: import('./backgrounds').Backgrounds; location: Place | null; weather: Weather | null; forecast?: Forecast | null; look?: Look }
+export type Ambient = { backgrounds?: import('./backgrounds').Backgrounds; pictures?: import('./roomPictures').Pictures; location: Place | null; weather: Weather | null; forecast?: Forecast | null; look?: Look }
 export type Event = { ts: number; kind: string; subject: string; old: string | null; new: string | null; source: string; detail: string | null }
 /* Who is home, as the brain sees it: null while it cannot tell (no people, no alarm). */
 export type Presence = { somebody: boolean | null; since: number | null; source: 'people' | 'alarm' | null; people: { name: string; home: boolean | null }[]; alarm: string | null }
@@ -1223,6 +1223,13 @@ export async function sendBackground(target: string, blob: Blob): Promise<import
 }
 export async function removeBackground(target: string): Promise<import('./backgrounds').Backgrounds> {
   const r = await request(`/backgrounds/${encodeURIComponent(target)}`, { method: 'DELETE' })
+  if (!r.ok) await fail(r)
+  return r.json()
+}
+
+/** A built-in picture the household chose for Home or a room: a kind, 'plain', or null to follow the name. */
+export async function choosePicture(target: string, picture: string | null): Promise<import('./roomPictures').Pictures> {
+  const r = await request(`/backgrounds/${encodeURIComponent(target)}/picture`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ picture }) })
   if (!r.ok) await fail(r)
   return r.json()
 }
