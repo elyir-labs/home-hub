@@ -80,12 +80,12 @@ const foot = computed(() => done.value
 /* Scoped: every name here is the yard's and nothing else draws one (AGENTS.md §4). A phone is the
    screen this was drawn for (390 x 844): there the sheet is the whole screen, the way TapA draws it. */
 .yard-sheet {
-  display: flex; flex-direction: column; width: 420px; max-height: calc(100dvh - 48px);
+  display: flex; flex-direction: column; width: 420px; max-height: calc(var(--app-h, 100dvh) - 48px);
   padding: 22px 22px 24px; overflow: auto;
 }
 @media (max-width: 520px) {
   .yard-back { padding: 0; }
-  .yard-sheet { width: 100%; height: 100dvh; max-height: none; border-radius: 0; padding: 64px 22px 30px; }
+  .yard-sheet { width: 100%; height: var(--app-h, 100dvh); max-height: none; border-radius: 0; padding: 64px 22px 30px; }
 }
 .yard-back-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-size: 15px; color: var(--ink-2); background: none; border: 0; padding: 0; }
 .yard-title { flex: none; margin: 18px 0 0; font-size: 30px; }
