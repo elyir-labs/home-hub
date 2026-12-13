@@ -37,21 +37,22 @@ variable "relay_name" {
 variable "relay_server_type" {
   description = <<-EOT
     The smallest thing that does this job. An idle house is one held-open TCP connection, so the
-    constraint is bandwidth and not cores -- docs/service.md has the arithmetic. `cax11` is ARM,
-    which frps is happy on, being a single Go binary.
+    constraint is bandwidth and not cores -- docs/service.md has the arithmetic. `cpx11` (2 vCPU,
+    2 GB) is the smallest Ashburn offers; the relay used about 1 GB on 13 December 2026.
   EOT
   type        = string
-  default     = "cax11"
+  default     = "cpx11"
 }
 
 variable "relay_location" {
   description = <<-EOT
-    Decided 19 September 2026: the EU, both because it is cheapest here and because the connection
-    metadata this box necessarily holds is then held under the rules docs/service.md was written
-    against. `fsn1` is Falkenstein; `hel1` is Helsinki and works identically.
+    Decided 13 December 2026: Ashburn, because the maker and most houses are in the US and every
+    request from a phone away from home crossed the Atlantic twice from the EU. Hetzner's US
+    locations include less traffic (1 TB on a cpx11, then $1.20/TB) than its EU ones (20 TB).
+    Moving it again is relay/README.md, *Moving the relay to another location*.
   EOT
   type        = string
-  default     = "fsn1"
+  default     = "ash"
 }
 
 variable "relay_image" {
@@ -166,35 +167,4 @@ variable "apns_team_id" {
     condition     = var.apns_team_id == "" || can(regex("^[A-Z0-9]{10}$", var.apns_team_id))
     error_message = "apns_team_id is ten capital letters and digits, or empty."
   }
-}
-
-variable "relay_next_location" {
-  description = <<-EOT
-    Moving the relay: a second box and volume are made here, beside the current one, and nothing
-    points at them until relay_use_next. Empty when no move is under way. relay/README.md has the
-    steps. 13 December 2026: "ash" (Ashburn), because the maker and most houses are in the US.
-  EOT
-  type        = string
-  default     = ""
-}
-
-variable "relay_next_server_type" {
-  description = "The next box's size. `cpx11` (2 vCPU, 2 GB) is what Ashburn offers smallest; the relay uses about 1 GB."
-  type        = string
-  default     = "cpx11"
-}
-
-variable "relay_next_service_ref" {
-  description = <<-EOT
-    The registration service the next box builds, when it differs from relay_service_ref: the box
-    running today may have been updated in place by relay/deploy-service.sh since it was made.
-  EOT
-  type        = string
-  default     = ""
-}
-
-variable "relay_use_next" {
-  description = "Point every record at the next box. Set only after its volume holds a copy of the current one."
-  type        = bool
-  default     = false
 }

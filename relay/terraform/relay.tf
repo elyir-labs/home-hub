@@ -12,13 +12,9 @@
 locals {
   make_box = var.relay_ipv4 == ""
 
-  # A move to another location: a second box and volume beside this one (relay/README.md, *Moving the relay*).
-  make_next = local.make_box && var.relay_next_location != ""
-  point_at  = local.make_next && var.relay_use_next ? hcloud_server.next : hcloud_server.relay
-
   # What the records in dns.tf actually point at: the box made here, or the address you brought.
-  relay_ipv4 = local.make_box ? one(local.point_at[*].ipv4_address) : var.relay_ipv4
-  relay_ipv6 = local.make_box ? one(local.point_at[*].ipv6_address) : var.relay_ipv6
+  relay_ipv4 = local.make_box ? one(hcloud_server.relay[*].ipv4_address) : var.relay_ipv4
+  relay_ipv6 = local.make_box ? one(hcloud_server.relay[*].ipv6_address) : var.relay_ipv6
 
   box = {
     frp_version = var.frp_version
@@ -171,58 +167,19 @@ resource "hcloud_volume_attachment" "data" {
   automount = false # cloud-init mounts it at /var/lib/relay, where the units expect it
 }
 
-# The box a move goes to, made beside the one above and holding nothing until the move copies the volume
-# across. The records point here once relay_use_next is set. After the old box is gone, these become the
-# relay above by `moved` blocks, so the name "next" never outlives the move.
-resource "hcloud_volume" "next" {
-  count = local.make_next ? 1 : 0
-
-  name     = "${var.relay_name}-${var.relay_next_location}-data"
-  size     = 10
-  location = var.relay_next_location
-  format   = "ext4"
-
-  labels = {
-    role = "relay"
-  }
+# 13 December 2026: the relay moved from Helsinki to Ashburn. The Ashburn box was made beside the old one as
+# `next` and took its place here once the old one was gone (relay/README.md, *Moving the relay to another location*).
+moved {
+  from = hcloud_server.next
+  to   = hcloud_server.relay
 }
 
-resource "hcloud_server" "next" {
-  count = local.make_next ? 1 : 0
-
-  name         = "${var.relay_name}-${var.relay_next_location}"
-  server_type  = var.relay_next_server_type
-  location     = var.relay_next_location
-  image        = var.relay_image
-  ssh_keys     = [one(hcloud_ssh_key.admin[*].id)]
-  firewall_ids = [one(hcloud_firewall.relay[*].id)]
-
-  public_net {
-    ipv4_enabled = true
-    ipv6_enabled = true
-  }
-
-  user_data = templatefile("${path.module}/cloud-init.yaml.tftpl", merge(local.box, {
-    service_ref   = coalesce(var.relay_next_service_ref, var.relay_service_ref)
-    volume_device = one(hcloud_volume.next[*].linux_device)
-  }))
-
-  labels = {
-    role = "relay"
-  }
+moved {
+  from = hcloud_volume.next
+  to   = hcloud_volume.data
 }
 
-resource "hcloud_volume_attachment" "next" {
-  count = local.make_next ? 1 : 0
-
-  volume_id = one(hcloud_volume.next[*].id)
-  server_id = one(hcloud_server.next[*].id)
-  automount = false
-}
-
-check "next_before_use" {
-  assert {
-    condition     = !var.relay_use_next || local.make_next
-    error_message = "relay_use_next points the records at a box that relay_next_location has not made."
-  }
+moved {
+  from = hcloud_volume_attachment.next
+  to   = hcloud_volume_attachment.data
 }
