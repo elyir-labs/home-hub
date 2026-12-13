@@ -311,6 +311,13 @@ Do not reopen these, and do not propose around them.
   how its switches are found and set up, and every note about them stay in `home-hub-brilliant`. The rule
   above is unchanged: nothing here includes, imports or names a file there. Moved so far: the crypto and the
   provisioner. Still to carve out of the private `mesh.cpp`: the proxy link and message handling.
+- **Brilliant switches are what one house happens to have, never what the hub is built around** (30 November 2026).
+  Most houses will have none. A feature starts from the standard (Bluetooth Mesh as specified, Matter, Zigbee) and
+  from a house with no Brilliant switch in it. What is Brilliant's own -- its vendor model, its field numbers, its
+  dimming scale, how its switches pair -- stays in its module, and never reaches shared code, the brain's model of
+  the house, or the firmware of a device we make. Our own mains-powered devices must be able to carry the mesh
+  without a Brilliant switch to repeat for them. A design that only works because of something Brilliant does says
+  so, and comes with the general version.
 - **There are two hubs, one image, and the house always comes first** (20 October, `docs/host-tiers.md`). **Hub**
   (CM5 or Pi 5) runs the house, the voice and music to the speakers. **Hub Plus** is an off-the-shelf N100/N150 mini
   PC, 16 GB and 512 GB, flashed with our image, with no ODM. It adds films, camera recording and the assistant. A box is
@@ -532,7 +539,9 @@ Do not reopen these, and do not propose around them.
   `design/door-sensor/`, B ending on its one line). It shows under Found nearby, one press on its button lets it in,
   the house asks which door rather than a name, and the last screen is the door itself, live, on a phone at the door.
   Finish later keeps it in its room saying Not on a door yet. The page ends by pointing at What the lights tell you
-  and switches nothing on. Not built yet: there is no sensor to add.
+  and switches nothing on. The sensor is a coin cell bar on the frame and a magnet on the door, speaking Bluetooth first
+  because every hub and puck has that radio; the same chip speaks Thread, the planned second firmware (2 December,
+  `door/door-sensor.md` in the hardware repository). Not built yet: there is no sensor to add.
 - **A house picks one of six styles, and a style restyles the house without rearranging it** (3 December 2026,
   `design/polish/`: Sky, Glass, Clay and Midnight from Styles to choose from; Neon and Ember from Styles with depth,
   Lime held). The Look page offers them in place of Calm, Daylight and Nightfall; a tap tries one on that screen for
