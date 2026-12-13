@@ -47,6 +47,12 @@ test.describe('on a phone', () => {
     await expect(door).toBeVisible()
     await door.click()
     await expect(page.locator('main.move h1')).toHaveText('One app for your houses.')
+    // This house closes, so the page is what the tap shows and not something behind it (12 December).
+    await expect(page.locator('.house-panel, [role="dialog"]')).toHaveCount(0)
+    const go = page.locator('main.move').getByRole('button', { name: 'Switch this phone' })
+    const box = (await go.boundingBox())!
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('button')?.textContent?.trim(), [box.x + box.width / 2, box.y + box.height / 2])
+    expect(hit, 'nothing lies over the switch').toBe('Switch this phone')
   })
 
   test('a phone that is in the app, and the wall, get no line', async ({ page }) => {
