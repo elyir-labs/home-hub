@@ -1,0 +1,247 @@
+{
+  "name": "The Elyir account page, laid out for the screen it's on",
+  "areas": [
+    "Phones and away",
+    "The maker's services"
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Using the width, and saying less"
+    },
+    {
+      "id": "page-2",
+      "name": "With six services",
+      "decided": {
+        "on": "2026-12-13",
+        "chose": "D",
+        "board": "Many-MixD.dc.html"
+      }
+    },
+    {
+      "id": "page-3",
+      "name": "With six services: not chosen"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today \u00b7 a 520px column on a 1440 screen, every row two lines",
+      "page": "page-1"
+    },
+    {
+      "file": "Today-Phone.dc.html",
+      "x": 1560,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today \u00b7 on a phone",
+      "page": "page-1"
+    },
+    {
+      "file": "ColumnsA.dc.html",
+      "x": 0,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "A \u00b7 Two columns: what you have, how you get in",
+      "page": "page-1"
+    },
+    {
+      "file": "ColumnsA-Phone.dc.html",
+      "x": 1560,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A \u00b7 on a phone",
+      "page": "page-1"
+    },
+    {
+      "file": "SidebarB.dc.html",
+      "x": 0,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "B \u00b7 Sections in a sidebar, one at a time",
+      "page": "page-1"
+    },
+    {
+      "file": "SidebarB-Phone.dc.html",
+      "x": 1560,
+      "y": 2200,
+      "w": 390,
+      "h": 844,
+      "title": "B \u00b7 on a phone",
+      "page": "page-1"
+    },
+    {
+      "file": "OverviewC.dc.html",
+      "x": 0,
+      "y": 3300,
+      "w": 1440,
+      "h": 900,
+      "title": "C \u00b7 Your services lead, as tiles; signing in and devices beneath",
+      "page": "page-1"
+    },
+    {
+      "file": "OverviewC-Phone.dc.html",
+      "x": 1560,
+      "y": 3300,
+      "w": 390,
+      "h": 844,
+      "title": "C \u00b7 on a phone",
+      "page": "page-1"
+    },
+    {
+      "file": "Many-ColumnsA.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "A with six services \u00b7 the left column becomes a long list",
+      "page": "page-3"
+    },
+    {
+      "file": "Many-SidebarB.dc.html",
+      "x": 0,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "B with six services \u00b7 one section scrolls; nothing else on the first screen",
+      "page": "page-3"
+    },
+    {
+      "file": "Many-OverviewC.dc.html",
+      "x": 0,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "C with six services \u00b7 tiles for what's in use, names for what isn't",
+      "page": "page-3"
+    },
+    {
+      "file": "Many-OverviewC-Phone.dc.html",
+      "x": 1560,
+      "y": 2200,
+      "w": 390,
+      "h": 844,
+      "title": "C with six services \u00b7 on a phone",
+      "page": "page-3"
+    },
+    {
+      "file": "Many-MixD.dc.html",
+      "x": 0,
+      "y": 3300,
+      "w": 1440,
+      "h": 900,
+      "title": "D \u00b7 C's overview as the first page, a sidebar naming each service",
+      "page": "page-2"
+    },
+    {
+      "file": "Many-MixD-Phone.dc.html",
+      "x": 1560,
+      "y": 3300,
+      "w": 390,
+      "h": 844,
+      "title": "D \u00b7 on a phone",
+      "page": "page-2"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "today",
+      "x": 2080,
+      "y": 0,
+      "w": 420,
+      "page": "page-1",
+      "text": "WHAT'S WRONG TODAY\n\nThe page is a phone column centered on any screen. On a computer two thirds of it is empty gray, and it still scrolls: every row is two lines, and three whole cards only explain (Coming later, Nothing paid yet, an email code that can't be turned off). The same Mac and iPhone appear once per app.\n\nShared by all three directions: rows on one compact line with an icon; the email code as a sentence; one row per device with its apps as chips (and \"1 hour ago\", not \"1 hours ago\"); the big Sign out button folded into the top line or the device row."
+    },
+    {
+      "id": "a",
+      "x": 2080,
+      "y": 1100,
+      "w": 420,
+      "page": "page-1",
+      "text": "A \u2014 the cheapest change. Same order, same lists, two columns. Uses the width without deciding anything new. It still reads as a settings list: the services don't stand out from the sign-in rows."
+    },
+    {
+      "id": "b",
+      "x": 2080,
+      "y": 2200,
+      "w": 420,
+      "page": "page-1",
+      "text": "B \u2014 built for an account with much more in it than this one has. Today it hides ten rows behind four clicks, and leaves the right two thirds mostly empty again."
+    },
+    {
+      "id": "c",
+      "x": 2080,
+      "y": 3300,
+      "w": 420,
+      "page": "page-1",
+      "text": "C \u2014 the services are what the account is for, so they lead, each with its state and its one button. Everything fits one 1440\u00d7900 screen, and a second house is a fourth tile rather than a longer list."
+    },
+    {
+      "id": "next",
+      "x": 2080,
+      "y": 4100,
+      "w": 420,
+      "page": "page-1",
+      "text": "There will be more services than these two, so the pick is made on the next page, With six services, where every direction holds six and a fourth, D, mixes B and C. The recommendation is there."
+    },
+    {
+      "id": "m-why",
+      "x": -560,
+      "y": 0,
+      "w": 460,
+      "page": "page-2",
+      "text": "WHY THIS PAGE\n\nThere are two services today and there will be more. Every board here holds the same account with six: Elyir Bench on a plan, the home hub with two houses, and four stand-ins drawn striped and gray, because they are not products, only how much the page must hold. Two of the six are in use but free or paid, two are not set up.\n\nWhat has to scale: the services (some with several things inside, like houses), the plans across them, and the page staying one look rather than one long list."
+    },
+    {
+      "id": "m-a",
+      "x": 1560,
+      "y": 0,
+      "w": 420,
+      "page": "page-3",
+      "text": "A \u2014 doesn't scale: a row per house and per unused service, columns out of balance."
+    },
+    {
+      "id": "m-b",
+      "x": 1560,
+      "y": 1100,
+      "w": 420,
+      "page": "page-3",
+      "text": "B \u2014 scales, but hides: each section is its own page, so the first screen says nothing about cost or a stray signed-in iPad."
+    },
+    {
+      "id": "m-c",
+      "x": 2080,
+      "y": 2200,
+      "w": 420,
+      "page": "page-3",
+      "text": "C \u2014 scales to about four services in use on one screen. Past that, the account's own cards fall below the fold, and a service has nowhere to put more than a tile's worth."
+    },
+    {
+      "id": "m-rec",
+      "x": 2080,
+      "y": 3300,
+      "w": 420,
+      "page": "page-2",
+      "text": "D. It's C for the first look and B for the growth. The overview stays one screen at any number of services: tiles for what's in use, a line of names for what isn't, and the account as three summaries that each say the one thing worth knowing. Each service gets its own page from the sidebar (on a phone, from its tile) for its plan, its things and its settings, so a new service never makes the overview longer than one more tile. Cost: a page per service and per account section, where today there is one page. With two services it can ship with Overview, Payments, Signing in and Phones and computers, and a service's page at first is its plan plus its Open button."
+    },
+    {
+      "id": "decided",
+      "page": "page-2",
+      "x": -560,
+      "y": 3300,
+      "w": 460,
+      "text": "DECIDED 13 DECEMBER 2026: D.\n\nBuilt in elyir-account (web/app.js and app.css, PR #7), merged and live at account.elyir.com since 13 December.\n\nAlso decided the same day: phones and computers are one line per kind of device, with its apps as chips, whatever the number of sign-ins behind it. The browser gives no more than the kind, so two iPhones share a line."
+    }
+  ]
+}
