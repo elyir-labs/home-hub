@@ -24,6 +24,18 @@ export const inApp = (() => {
   try { return window.parent !== window && new URLSearchParams(location.search).has('app') } catch { return false }
 })()
 
+/* Inside the app the frame is the screen, and the panel sizes itself to the frame rather than to 100dvh: in the
+   Home Screen app on an iPhone, 100dvh inside the frame came out about 52pt short of it, so the sky stopped above
+   the bottom of the screen and the dock floated over an empty band (12 December). --app-h is the frame's own
+   height; panel.css reads it wherever it would have used 100dvh, and keeps 100dvh everywhere else. */
+export function fitFrame(root = document.documentElement) {
+  const fit = () => root.style.setProperty('--app-h', `${root.clientHeight}px`)
+  fit()
+  window.addEventListener('resize', fit)
+  return fit
+}
+if (inApp) fitFrame()
+
 /** The store app around the Houses app, and its storefront as two letters ('' when it could not say). Read only
     inside the app: design/store-app/ (C) is about what the stores allow, and a browser is not a store. */
 export type Shell = { os: 'ios' | 'android'; store: string }

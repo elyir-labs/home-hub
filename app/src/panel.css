@@ -277,7 +277,7 @@ input:focus-visible {
   position: relative;
   display: grid;
   grid-template-columns: 256px 1fr;
-  height: 100dvh;
+  height: var(--app-h, 100dvh);
   /* clip, not hidden: the sky's drifting bloom reaches past the edges, and a hidden box with something past its edge
      can still be scrolled -- a field focused during first run once left Home drawn 256px up and to the left. */
   overflow: clip;
@@ -2971,7 +2971,7 @@ input:focus-visible {
 }
 .viewer-frame {
   position: relative;
-  width: min(100%, 1280px, calc((100dvh - 48px) * 16 / 9));
+  width: min(100%, 1280px, calc((var(--app-h, 100dvh) - 48px) * 16 / 9));
   aspect-ratio: 16 / 9;
   border-radius: 24px;
   overflow: hidden;
@@ -4502,7 +4502,7 @@ input:focus-visible {
 .sheet {
   position: relative;
   width: min(100%, 560px);
-  max-height: calc(100dvh - 48px);
+  max-height: calc(var(--app-h, 100dvh) - 48px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -4678,7 +4678,7 @@ input:focus-visible {
   }
   .sheet {
     width: 100%;
-    max-height: 92dvh;
+    max-height: calc(var(--app-h, 100dvh) * 0.92);
     border-radius: 24px 24px 0 0;
   }
   .sheet-head {
@@ -4728,10 +4728,10 @@ input:focus-visible {
   overflow-x: hidden;
   min-width: 0;
   /* The scroller is the screen, exactly. It is the shell's only child while first run is
-     up, and the shell is 100dvh with nothing spilling out of it -- but the grid row it
+     up, and the shell is the screen's height with nothing spilling out of it -- but the grid row it
      sits in resolves to its own content height here, which left the column shorter than
      the wall and defeated the centering below. Said outright rather than inherited. */
-  height: 100dvh;
+  height: var(--app-h, 100dvh);
   /* Was a flat 8vh top / 60px bottom, which on a 1280x800 wall spent 124px on air
      and then pushed Continue off the bottom of the two tallest steps. */
   padding: clamp(28px, 6vh, 72px) 24px clamp(24px, 4vh, 48px);
@@ -8042,7 +8042,7 @@ select.input {
     align-items: center;
   }
   .rail-home .bento {
-    --row: clamp(80px, calc((100dvh - 352px) / 2), 196px);
+    --row: clamp(80px, calc((var(--app-h, 100dvh) - 352px) / 2), 196px);
     flex: 1;
     margin: 0 -24px;
     padding-left: 24px;
@@ -10117,7 +10117,7 @@ select.input {
   /* 548 of the board's 900, which is what there is room for once the greeting is
      gone: two rows and the gap between them, and taller than the Rail's by the
      whole height of the header it does not have */
-  --row: clamp(168px, calc((100dvh - 332px) / 2), 264px);
+  --row: clamp(168px, calc((var(--app-h, 100dvh) - 332px) / 2), 264px);
 }
 
 /* On a phone there is no left third to give away: the screen is already a
@@ -11238,7 +11238,7 @@ select.input {
 .bento {
   --row: clamp(
     150px,
-    calc((100dvh - 500px) / 2),
+    calc((var(--app-h, 100dvh) - 500px) / 2),
     196px
   ); /* 196 on a 900-tall wall, as drawn; smaller rather than scrolling on a shorter screen */
   display: grid;
