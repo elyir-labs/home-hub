@@ -6,7 +6,6 @@ import json, os, tempfile
 from pathlib import Path
 from unittest import mock
 
-from hub.phones import COOKIE
 from tests.apptest import ApiTest
 
 AWAY = {"X-Hub-Via": "relay"}
