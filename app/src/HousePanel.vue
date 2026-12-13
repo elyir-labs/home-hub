@@ -161,6 +161,8 @@ const power = computed(() => {
   return p.charge != null ? `${sun} · battery ${Math.round(p.charge)}%` : sun
 })
 function openPower() { store.sheet = null; store.powerOpen = true }
+/* The switch is a whole page; left open, This house sat over it and the tap looked like it did nothing (12 December). */
+function toTheApp() { store.sheet = null; store.moving = true }
 const version = computed(() => versionLabel(store.status?.version))
 const hub = computed(() => ready.value ? `${version.value} · an update is ready` : version.value)
 const code = computed(() => locked.value ? 'Needed to change the house' : 'Not set: anyone on your Wi‑Fi can change the house')
@@ -254,7 +256,7 @@ onUnmounted(() => window.removeEventListener('keydown', key))
             </div>
           </template>
         </section>
-        <button v-if="toApp" class="door to-app" @click="store.moving = true">
+        <button v-if="toApp" class="door to-app" @click="toTheApp">
           <span class="door-icon"><Icon name="home" :size="18" /></span>
           <span class="door-text"><span class="door-name">Add this phone to Houses</span><span class="door-hint">One app for every house you join</span></span>
           <Icon name="chevron" :size="16" />
