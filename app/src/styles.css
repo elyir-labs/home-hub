@@ -38,7 +38,9 @@
 }
 :root[data-style='warm'] .shell .tiles {
   padding-block: 16px 52px;
+  padding-left: 34px;
   margin-block: -16px -52px;
+  margin-left: -34px;
 }
 :root[data-style='warm'] .shell[data-nav='top'][data-layout='wall'] .wall-home > .nudges {
   padding: 16px 34px 52px;
