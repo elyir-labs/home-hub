@@ -1,0 +1,170 @@
+{
+ "name": "One address for every house",
+ "areas": [
+  "Phones and away"
+ ],
+ "reading": [
+  "rec",
+  "why",
+  "today",
+  "Today.dc.html",
+  "under",
+  "Underneath.dc.html",
+  "app",
+  "AppAll.dc.html",
+  "a",
+  "SetupA.dc.html",
+  "HubA.dc.html",
+  "b",
+  "AskB.dc.html",
+  "HubB.dc.html",
+  "c",
+  "HubC.dc.html"
+ ],
+ "pages": [
+  {
+   "id": "one",
+   "name": "One address for every house"
+  }
+ ],
+ "artboards": [
+  {
+   "file": "Today.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today: a house’s own web address, and the five places besides setup where it shows",
+   "page": "one"
+  },
+  {
+   "file": "Underneath.dc.html",
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Underneath, in all three: each house keeps a name of its own, given by the account and never shown",
+   "page": "one"
+  },
+  {
+   "file": "AppAll.dc.html",
+   "x": 3120,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "All three, in the Houses app: a code is all a house needs, and no name is asked for or shown",
+   "page": "one"
+  },
+  {
+   "file": "SetupA.dc.html",
+   "x": 0,
+   "y": 1200,
+   "w": 1440,
+   "h": 900,
+   "title": "A, setup: the last step asks about away from home, and asks for nothing to be named",
+   "page": "one"
+  },
+  {
+   "file": "HubA.dc.html",
+   "x": 1560,
+   "y": 1200,
+   "w": 1440,
+   "h": 900,
+   "title": "A, The hub: the row is Away from home, on or off, and never shows a name",
+   "page": "one"
+  },
+  {
+   "file": "AskB.dc.html",
+   "x": 0,
+   "y": 2400,
+   "w": 1440,
+   "h": 900,
+   "title": "B, People: the first time somebody picks Anywhere, the house asks to turn away from home on, and it is paid on a phone",
+   "page": "one"
+  },
+  {
+   "file": "HubB.dc.html",
+   "x": 1560,
+   "y": 2400,
+   "w": 1440,
+   "h": 900,
+   "title": "B, The hub: away from home is said as a fact, with no button, until somebody wants it",
+   "page": "one"
+  },
+  {
+   "file": "HubC.dc.html",
+   "x": 0,
+   "y": 3600,
+   "w": 1440,
+   "h": 900,
+   "title": "C, The hub: away from home comes with the hub, so there is nothing to offer, pay for or turn on",
+   "page": "one"
+  }
+ ],
+ "annotations": [
+  {
+   "id": "rec",
+   "x": -620,
+   "y": -760,
+   "w": 500,
+   "page": "one",
+   "text": "RECOMMENDED: B\n\nAway from home is asked for at the moment somebody wants it, on People, and paid on the phone of whoever wants it. Setup ends one step sooner and the house is complete when it does. The wall never holds a price except beside a code to scan. The hub says what is true (Off, and how it turns on) instead of offering a button for something nobody in the room has asked for yet.\n\nA is the closest to today if you want every household to see the offer once, at setup. C is the simplest of all, but it is a pricing decision rather than a design one: what we run per house would come out of the hub's price."
+  },
+  {
+   "id": "why",
+   "x": -620,
+   "y": -300,
+   "w": 500,
+   "page": "one",
+   "text": "WHY\n\nA house's name on elyir.app was the way a phone found a house from outside, so it was chosen, checked and paid for, and then shown wherever away from home came up. Since 12 December a person signs in and the account knows their houses, so the name has nothing left to do on screen. It still does two jobs underneath, which all three keep: our service carries a house's traffic without being able to read it, and the browser keeps each house apart from the others."
+  },
+  {
+   "id": "today",
+   "x": -620,
+   "y": 200,
+   "w": 500,
+   "page": "one",
+   "text": "TODAY\n\nOne setup step and five other places a household meets the name: The hub's Web address row, a sentence on People, the one-time \"A new link for the house\" on every phone, the Houses app's Which house field, and the house being reachable at two addresses. Every one goes in all three directions."
+  },
+  {
+   "id": "under",
+   "x": 1560,
+   "y": -620,
+   "w": 500,
+   "page": "one",
+   "text": "UNDERNEATH\n\nOne name per house, given by the service when the house goes on an Elyir account, made of letters nobody chose, and never drawn on a screen. The hub alone holds its certificate; the service routes by it and reads nothing. At home, phones still reach the hub directly. A house that already chose a name keeps it working beside the new one, and nothing asks its household anything."
+  },
+  {
+   "id": "app",
+   "x": 3120,
+   "y": -620,
+   "w": 500,
+   "page": "one",
+   "text": "THE APP, IN ALL THREE\n\nAdd a house is the code and nothing else. The house tells the service which code it is showing, so the code alone finds it; that is one new thing the service does. Signing in remains the way most people never see a code at all."
+  },
+  {
+   "id": "a",
+   "x": -620,
+   "y": 1200,
+   "w": 500,
+   "page": "one",
+   "text": "A: ASKED IN SETUP, WITH NO NAME\n\nThe last step of setup stays where it is, says what it is for, and keeps its price and Not now. There is no field: nothing to choose, nothing taken, no suggestions. Paying is still on a phone, from the Elyir account. On The hub the row is called Away from home and says On or Off. People's sentence loses the address.\n\nThe case for it: every household hears about away from home once, at the moment they are already answering questions, which is the most people the offer will ever reach."
+  },
+  {
+   "id": "b",
+   "x": -620,
+   "y": 2400,
+   "w": 500,
+   "page": "one",
+   "text": "B: ASKED WHEN SOMEBODY WANTS IT\n\nNo setup step. The first time anybody sets a phone, or an invite, to Anywhere, the house says away from home isn't on yet, gives the price, and shows a code to finish on a phone; until then that phone works at home. The hub's row says Off and how it turns on, with no button.\n\nThe case for it: the question comes when it means something to the person reading it, setup is shorter, and nobody pays for a service before anyone in the house has wanted it. It is already how a house that said Not now is asked today."
+  },
+  {
+   "id": "c",
+   "x": -620,
+   "y": 3600,
+   "w": 500,
+   "page": "one",
+   "text": "C: INCLUDED WITH THE HUB\n\nNo step, no price, no switch. Anywhere on People just works for anybody set to it, and The hub says Included. The account still knows who may come in from outside.\n\nThe case for it: it is the fewest words and the fewest screens. Against it: the service costs us something per house every month, so this one changes the price of the hub rather than a screen, and that is your call before it is a design."
+  }
+ ]
+}
