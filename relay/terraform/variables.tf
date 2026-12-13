@@ -167,3 +167,34 @@ variable "apns_team_id" {
     error_message = "apns_team_id is ten capital letters and digits, or empty."
   }
 }
+
+variable "relay_next_location" {
+  description = <<-EOT
+    Moving the relay: a second box and volume are made here, beside the current one, and nothing
+    points at them until relay_use_next. Empty when no move is under way. relay/README.md has the
+    steps. 13 December 2026: "ash" (Ashburn), because the maker and most houses are in the US.
+  EOT
+  type        = string
+  default     = ""
+}
+
+variable "relay_next_server_type" {
+  description = "The next box's size. `cpx11` (2 vCPU, 2 GB) is what Ashburn offers smallest; the relay uses about 1 GB."
+  type        = string
+  default     = "cpx11"
+}
+
+variable "relay_next_service_ref" {
+  description = <<-EOT
+    The registration service the next box builds, when it differs from relay_service_ref: the box
+    running today may have been updated in place by relay/deploy-service.sh since it was made.
+  EOT
+  type        = string
+  default     = ""
+}
+
+variable "relay_use_next" {
+  description = "Point every record at the next box. Set only after its volume holds a copy of the current one."
+  type        = bool
+  default     = false
+}

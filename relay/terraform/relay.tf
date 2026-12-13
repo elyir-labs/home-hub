@@ -12,9 +12,34 @@
 locals {
   make_box = var.relay_ipv4 == ""
 
+  # A move to another location: a second box and volume beside this one (relay/README.md, *Moving the relay*).
+  make_next = local.make_box && var.relay_next_location != ""
+  point_at  = local.make_next && var.relay_use_next ? hcloud_server.next : hcloud_server.relay
+
   # What the records in dns.tf actually point at: the box made here, or the address you brought.
-  relay_ipv4 = local.make_box ? one(hcloud_server.relay[*].ipv4_address) : var.relay_ipv4
-  relay_ipv6 = local.make_box ? one(hcloud_server.relay[*].ipv6_address) : var.relay_ipv6
+  relay_ipv4 = local.make_box ? one(local.point_at[*].ipv4_address) : var.relay_ipv4
+  relay_ipv6 = local.make_box ? one(local.point_at[*].ipv6_address) : var.relay_ipv6
+
+  box = {
+    frp_version = var.frp_version
+    auth_token  = var.relay_auth_token
+    zone        = var.zone_name
+    repository  = var.relay_service_repository
+    offer_open  = var.relay_offer_open ? "1" : "0"
+    # The service's own name has a secret like any house's. Derived rather than chosen, so there is
+    # nothing more to mint or keep: whoever has the relay token already holds the box.
+    self_secret = sha256("api:${var.relay_auth_token}")
+    # The printer app's name, carried the same way and derived the same way.
+    printers_secret = sha256("printers:${var.relay_auth_token}")
+    # The Houses app's name, the same way: one more set of static files on this box.
+    houses_secret = sha256("houses:${var.relay_auth_token}")
+    # And the name that answers "which printers are on this Wi-Fi", the same way again.
+    nearby_secret = sha256("nearby:${var.relay_auth_token}")
+    # The sender's key for Apple, one line so it fits the env file; empty leaves the sender off.
+    apns_key_b64 = base64encode(var.apns_key)
+    apns_key_id  = var.apns_key_id
+    apns_team_id = var.apns_team_id
+  }
 }
 
 resource "hcloud_ssh_key" "admin" {
@@ -88,34 +113,21 @@ resource "hcloud_server" "relay" {
     ipv6_enabled = true
   }
 
-  user_data = templatefile("${path.module}/cloud-init.yaml.tftpl", {
-    frp_version   = var.frp_version
-    auth_token    = var.relay_auth_token
-    zone          = var.zone_name
-    repository    = var.relay_service_repository
+  user_data = templatefile("${path.module}/cloud-init.yaml.tftpl", merge(local.box, {
     service_ref   = var.relay_service_ref
-    offer_open    = var.relay_offer_open ? "1" : "0"
     volume_device = one(hcloud_volume.data[*].linux_device)
-    # The service's own name has a secret like any house's. Derived rather than chosen, so there is
-    # nothing more to mint or keep: whoever has the relay token already holds the box.
-    self_secret = sha256("api:${var.relay_auth_token}")
-    # The printer app's name, carried the same way and derived the same way.
-    printers_secret = sha256("printers:${var.relay_auth_token}")
-    # The Houses app's name, the same way: one more set of static files on this box.
-    houses_secret = sha256("houses:${var.relay_auth_token}")
-    # And the name that answers "which printers are on this Wi-Fi", the same way again.
-    nearby_secret = sha256("nearby:${var.relay_auth_token}")
-    # The sender's key for Apple, one line so it fits the env file; empty leaves the sender off.
-    apns_key_b64 = base64encode(var.apns_key)
-    apns_key_id  = var.apns_key_id
-    apns_team_id = var.apns_team_id
-  })
+  }))
 
   labels = {
     role = "relay"
   }
 
   lifecycle {
+    # A change to cloud-init no longer replaces the box by surprise. The live box drifted from the template
+    # (the service is updated in place by deploy-service.sh), so every unrelated apply planned to rebuild it.
+    # A new template reaches the box with `terraform apply -replace='hcloud_server.relay[0]'`.
+    ignore_changes = [user_data]
+
     precondition {
       condition     = var.admin_ssh_public_key != ""
       error_message = "admin_ssh_public_key is required to make a box: a relay you cannot log in to is a relay you cannot fix. Set relay_ipv4 instead if the box is already yours."
@@ -132,8 +144,8 @@ resource "hcloud_server" "relay" {
 }
 
 # What the box must not forget when it is rebuilt: the registration service's file -- every house's
-# name, the hash of its secret, and its entitlement -- and the certificate for api.elyir.app. Changing
-# anything in cloud-init replaces the server; this outlives it and is attached to the next one.
+# name, the hash of its secret, and its entitlement -- and the certificate for api.elyir.app. Replacing
+# the server (-replace, above) leaves this in place, and it is attached to the next one.
 resource "hcloud_volume" "data" {
   count = local.make_box ? 1 : 0
 
@@ -157,4 +169,60 @@ resource "hcloud_volume_attachment" "data" {
   volume_id = one(hcloud_volume.data[*].id)
   server_id = one(hcloud_server.relay[*].id)
   automount = false # cloud-init mounts it at /var/lib/relay, where the units expect it
+}
+
+# The box a move goes to, made beside the one above and holding nothing until the move copies the volume
+# across. The records point here once relay_use_next is set. After the old box is gone, these become the
+# relay above by `moved` blocks, so the name "next" never outlives the move.
+resource "hcloud_volume" "next" {
+  count = local.make_next ? 1 : 0
+
+  name     = "${var.relay_name}-${var.relay_next_location}-data"
+  size     = 10
+  location = var.relay_next_location
+  format   = "ext4"
+
+  labels = {
+    role = "relay"
+  }
+}
+
+resource "hcloud_server" "next" {
+  count = local.make_next ? 1 : 0
+
+  name         = "${var.relay_name}-${var.relay_next_location}"
+  server_type  = var.relay_next_server_type
+  location     = var.relay_next_location
+  image        = var.relay_image
+  ssh_keys     = [one(hcloud_ssh_key.admin[*].id)]
+  firewall_ids = [one(hcloud_firewall.relay[*].id)]
+
+  public_net {
+    ipv4_enabled = true
+    ipv6_enabled = true
+  }
+
+  user_data = templatefile("${path.module}/cloud-init.yaml.tftpl", merge(local.box, {
+    service_ref   = coalesce(var.relay_next_service_ref, var.relay_service_ref)
+    volume_device = one(hcloud_volume.next[*].linux_device)
+  }))
+
+  labels = {
+    role = "relay"
+  }
+}
+
+resource "hcloud_volume_attachment" "next" {
+  count = local.make_next ? 1 : 0
+
+  volume_id = one(hcloud_volume.next[*].id)
+  server_id = one(hcloud_server.next[*].id)
+  automount = false
+}
+
+check "next_before_use" {
+  assert {
+    condition     = !var.relay_use_next || local.make_next
+    error_message = "relay_use_next points the records at a box that relay_next_location has not made."
+  }
 }

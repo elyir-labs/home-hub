@@ -56,7 +56,7 @@ it, and `terraform apply`. The wildcard and the CAA pair land at the same time a
 Identifiers & Profiles → Keys, with Apple Push Notifications service), a `.p8` file Apple shows exactly once,
 with a ten-character key id beside it and the team id on the membership page. All three go in the operator's
 `terraform.tfvars` (`apns_key`, `apns_key_id`, `apns_team_id`; the example shows the shape) and nowhere else --
-never in the repository, never on a hub. `terraform apply` then writes them into `/etc/relay/apns.env` on the
+never in the repository, never on a hub. `terraform apply -replace='hcloud_server.relay[0]'` then writes them into `/etc/relay/apns.env` on the
 box (0600, read by the service through `--env-file`, so they never appear on its command line), which is a
 change to cloud-init and so a new box: the volume carries every house across and open tunnels drop for the
 minute it takes, as with any new `relay_service_ref`. Like `relay_auth_token`, the key also sits in the box's
@@ -144,6 +144,41 @@ The box's ssh host keys live on the volume as well, so a rebuild is the same hos
 has connected before.
 
 **Moving the box to new service code** is a new `relay_service_ref` -- a commit, ideally -- and
-`terraform apply`, which replaces the server. The volume is detached and attached to the new one, so
+`terraform apply -replace='hcloud_server.relay[0]'`. Since 13 December 2026 a change to cloud-init no longer
+replaces the server by itself: the live box had drifted from the template, so every unrelated apply planned to
+rebuild it, and a rebuild is now always asked for by name. The volume is detached and attached to the new one, so
 every house and the api certificate come across; open tunnels drop for the minute the box takes, and
 every hub's frpc dials back in on its own.
+
+**Moving the relay to another location** (13 December 2026: Helsinki to Ashburn, because the maker and most
+houses are in the US and every request from a phone away from home crossed the Atlantic twice). A volume can't
+leave its location, so the new box is made beside the old one, the volume's contents are copied across, and the
+names are pointed at it. Nothing is destroyed until a week later. Run it where the state is
+(`~/dev/home-hub-public/relay/terraform` until the state moves to a backend), with this branch's `.tf` files.
+
+1. **Make the box.** In `terraform.tfvars`: `relay_next_location = "ash"`, and `relay_next_service_ref` set to the
+   commit the old box runs (`docker ps` there shows `relay-service:<commit>`; 13 December it was `3f320cd2`).
+   `terraform plan` shows three things to add (the server `elyir-relay-ash`, its volume, the attachment) and
+   nothing else; apply that. Cloud-init takes a few minutes. Its Caddy asks for certificates for names that
+   still point at the old box and fails; it keeps trying, and step 2 gives it the old box's certificates anyway.
+2. **Copy the volume**, with the service stopped on both boxes so the house file is still:
+   ```sh
+   OLD=root@relay.elyir.app NEW=root@<the new box's IPv4, from the plan's output or the Hetzner API>
+   ssh $OLD 'systemctl stop relay-service'
+   ssh $NEW 'systemctl stop relay-service relay-api-door frps'
+   ssh $OLD 'tar -C /var/lib/relay --exclude=lost+found -cf - .' | ssh $NEW 'tar -C /var/lib/relay -xpf -'
+   ssh $NEW 'cp -p /var/lib/relay/ssh/ssh_host_* /etc/ssh/ && systemctl restart ssh; systemctl start frps relay-api-door relay-service'
+   ssh $OLD 'systemctl start relay-service'
+   ```
+   About 45 MB on 13 December. The old box's ssh host keys come across with it and are put in place, so the
+   new box is the same host to everyone who has connected before (cloud-init does the same at every boot).
+3. **Point the names at it.** `relay_use_next = true`. The plan changes five records (`*.elyir.app` and
+   `ns1.elyir.app`, IPv4 and IPv6, and `nearby.elyir.app`) and nothing else; apply it.
+4. **Move the hubs.** After five minutes (the records' TTL), `ssh $OLD 'systemctl stop frps'`. Every hub's
+   frpc drops, looks the name up again and dials the new box. Watch them arrive in `/alive` on the new box. Leave
+   the old box's name server up for an hour, the life of an `ns1` answer.
+5. **A week later, the old box goes, in a change of its own.** Its volume carries `prevent_destroy`, so the destroy
+   is planned with that line lifted for one command and the saved plan applied
+   (`-destroy -target` the server, its attachment and its volume). Then the `next` resources become the relay
+   with `moved` blocks, `relay_location = "ash"`, `relay_server_type = "cpx11"` and the `next` variables are
+   removed. The plan after that renames the server and the volume in place and changes nothing else.
