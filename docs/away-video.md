@@ -30,11 +30,10 @@ in `docs/away.md` for reasons that still hold.
 **Direct when possible, our own TURN server when not, never motion JPEG through the relay.** This is how UniFi
 Protect, Nest and Tailscale all handle it.
 
-1. **A TURN server we run.** coturn on its own small server, made by Terraform next to the relay
-   (`relay/terraform/`). It listens on UDP 3478 and TLS 5349, and on TLS 443 for networks that let nothing else out.
-   It gets its own server rather than a second process on the relay box: the relay's 443 is taken by `frps`, the
-   traffic is kept separate from the relay's allowance, and a TURN server can then sit in the US without moving the
-   relay.
+1. **A TURN server we run.** coturn, made by Terraform with the relay (`relay/terraform/`), on the same US box as
+   the relay (see *Where to run it*). It listens on UDP 3478 and TLS 5349. TLS on 443, for networks that let nothing
+   else out, needs an address of its own because `frps` holds the box's 443, so it waits for a second IPv4 or for
+   the numbers to show it is needed.
 2. **Short-lived credentials, minted by the registration service.** coturn's standard shared-secret scheme
    (`use-auth-secret`): the username is `<expiry>:<house>` and the password is an HMAC of it. The secret is a Terraform
    `random_password` handed to both coturn and `relay/service`, so there is no per-house account and nothing to
@@ -68,45 +67,79 @@ the relay's `/alive`. Nothing new leaves a hub.
 
 Most sessions connect directly and cost us nothing. A carrier network often defeats a direct connection, so assume
 the worst: a third of away viewing goes through TURN. At 30 minutes a day of the smaller picture, that's about 5 GB
-a month per house through our server, and about 14 GB if every minute went through it. One server with 20 TB a month
-covers well over a thousand houses before it costs anything extra.
+a month per house through our server, and about 14 GB if every minute went through it. A box with unlimited traffic, or
+20 TB a month at Hetzner in Europe, covers well over a thousand houses before it costs anything extra.
 
 ## Where to run it
 
-**Europe: Hetzner, as the relay.** A `cax11` in `fsn1`: about €6.49 a month with 20 TB included, then about €1/TB.
-No new vendor and the same Terraform provider.
+**The question is now where the relay itself lives, not only TURN.** The maker is in the US and so will most houses be,
+and the relay carries every request from a phone away from home, not just video. Today that is a CX23 in Helsinki
+(`hel1`, about €5.99 a month plus its IPv4 and a 10 GB volume, about $8 all in, at the prices of 15 June 2026). A US
+house and a US phone cross the Atlantic twice for every tap, about 100 to 150 ms. The 19 September reasons for the EU
+were Hetzner's 20 TB of included traffic and UK/EU data rules, and neither weighs much for a US business with US
+customers. So the plan is **one US box for the relay, the registration service and TURN**.
 
-**The US: only once US houses need it, and only for latency.** A US house watched from a US phone through Germany
-adds roughly 150 ms. That's fine for watching and poor for talking back through a doorbell. Checked 13 December
-2026; prices move, so read them again before applying:
+Checked 13 December 2026; prices move, so read them again before applying:
 
 | | Monthly | Included | Past that | 10 TB month | Notes |
 |---|---|---|---|---|---|
+| OVHcloud US VPS-1 / VPS-2 | $4.54 / $8.50 "starting at" | Unlimited | Port: 500 Mbps / 1 Gbps | $4.54 | New vendor; see the three checks below |
 | Hetzner Ashburn/Hillsboro (CPX11) | $20.49 | 1 TB | ~$1.20/TB | ~$31 | Same vendor and provider; US prices rose 15 June 2026 |
-| OVHcloud US VPS-1 / VPS-2 | $4.54 / $8.50 | Unmetered | Port: 500 Mbps / 1 Gbps | $4.54 | New vendor; `ovh_vps` exists in the Terraform provider, ordering through it unverified; no fair-use limit stated for the US |
 | Akamai (Linode) | ~$5 | ~1 TB | ~$5/TB | ~$50 | |
 | DigitalOcean, Vultr | ~$6 | 1-2 TB | ~$10/TB | ~$90 | |
 | Cloudflare Realtime TURN | none | none | $0.05/GB | ~$500 | Managed, but a vendor on the video path and the dearest |
 
-**Recommended: Hetzner Ashburn first, OVHcloud once US TURN traffic passes about 5 TB a month.** While volumes are
-small, $16 a month is less than the cost of another vendor's account, billing and Terraform provider. Past that,
-Hetzner US charges per TB and OVHcloud doesn't, which is the same reasoning that put the relay in the EU on 19
-September. A 500 Mbps port carries about 250 smaller pictures at once.
+**Recommended: OVHcloud US VPS-2, if it passes three checks. Otherwise Hetzner Ashburn.**
+
+What was confirmed about OVHcloud US:
+
+- **Terraform orders the box.** `ovh_vps` in the `ovh/ovh` provider goes through OVHcloud's order workflow (it needs
+  a default payment method on the account) and deletes it through termination. The provider has an `ovh-us`
+  endpoint. Required: `ovh_subsidiary` and a `plan` (`plan_code`, `duration`, `pricing_mode`); the OS and datacenter
+  are `plan.configuration` entries (`vps_os`, `vps_datacenter`).
+- **It is its own company and account:** OVH US LLC, a subsidiary of OVH Group, signed up at us.ovhcloud.com.
+- **Traffic is unlimited, with no quota stated for the US** (only Asia-Pacific has one). The bandwidth is not
+  guaranteed: the terms ask that it not be used "in an intensive manner" and let OVHcloud limit it.
+- IPv6 and anti-DDoS are included. The SLA is 99.9% a month.
+
+The three checks, in this order, before any `apply`:
+
+1. **The proxy clause.** The VPS terms (Service-Specific Terms 3.2.4) forbid "anonymization services or public proxy
+   (including VPN, Tor, P2P, IRC)". The relay is none of those: it carries only paired phones to their own house,
+   anonymizes nobody, and is closed to everyone else. But "public proxy" is not defined, and a TURN server is not
+   mentioned. **Ask OVHcloud US in writing** whether an SNI pass-through for registered customers and a TURN server
+   with per-session credentials are allowed, and keep the answer here.
+2. **The real price and term.** The page shows "starting at" prices, and the terms say rates "may be linked to a
+   commitment", renew automatically for the same period, and charge the remaining months on early termination. Read
+   the configurator for VPS-2's monthly, no-commitment price and any setup fee. Prefer month to month even at a higher
+   price, since Terraform deleting a box mid-commitment would still be billed.
+3. **A plan, not an apply.** A `terraform plan` against `ovh-us` with the US plan code (`vps-2027-model2` on the
+   configurator) and a named US datacenter, to see which US locations `vps_datacenter` takes. The page names none, and
+   the "Local Zone" VPS cities lack extra IPs and load balancers.
+
+If any check fails, Hetzner Ashburn costs about $20 a month and changes nothing but the location. A 500 Mbps port
+carries about 250 smaller pictures at once, and 1 Gbps twice that.
+
+**Moving the relay** is mostly re-pointing: `frps` keeps no state, hubs dial `relay.elyir.app` and find the new box once
+its record changes, and certificates are each hub's own. Two things move with care: the registration service's data
+on the relay's volume (`/var/lib/relay/service`, the registry and the payers file), and the Terraform state, which
+lives only in `~/dev/home-hub-public/relay/terraform` (the copy in `~/dev/home-hub` is stale). The EU box is
+destroyed only after a week of hubs on the new one.
 
 ## The order to build it
 
-1. Terraform: the TURN server in `fsn1`, its DNS name (DNS-only, like the relay), the shared secret. Ask before
-   applying.
+1. The three OVHcloud checks, then Terraform: the US box, its DNS names (DNS-only, like the relay), the TURN shared
+   secret. Move the relay onto it. Ask before applying.
 2. `relay/service`: `POST /houses/{name}/turn`, with tests beside `/carry`'s.
 3. Brain: fetch and cache the credentials, add them to the ICE configuration for away requests. HA's `ice_servers`.
 4. Panel: no motion JPEG away, the stills line, then the picked direction from `design/away-video/`, pinned by a test.
 5. A real check on a phone on mobile data with Wi-Fi off: the candidate pair WebRTC picked (`getStats`), time to the
    first frame, and the bytes coturn counted. Report what was seen, not "it works".
-6. The US server, when US houses ask for it.
 
 ## Open decisions
 
 - **Which face from `design/away-video/`.** Recommended B with A's line.
-- **Hetzner Ashburn or OVHcloud for the US**, and when. Recommended above.
+- **Where the US box runs.** Recommended above: OVHcloud US VPS-2 if it passes the three checks, otherwise Hetzner
+  Ashburn.
 - **TURN for houses the service doesn't carry.** Recommended no: a house without the service has no way in from
   away at all, so it has nothing to fall back from. Self-hosters run their own coturn, documented in `relay/README.md`.
