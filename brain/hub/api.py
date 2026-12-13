@@ -56,7 +56,7 @@ from .glow import Glow, GlowError
 from . import glow as glow_mod
 from .printers import Printers
 from .photos import Photos, MAX_BYTES as PHOTO_MAX
-from .backgrounds import Backgrounds
+from .backgrounds import Backgrounds, RoomPictures
 from .screens import Screens
 from .art import Art
 from .board import Board
@@ -170,6 +170,7 @@ class Hub:
         self.roofline = Roofline(self)     # several strip controllers as one light outside, its evenings and its holidays
         self.printers = Printers(self)     # 3D printers on the Wi-Fi, let in at the printer and followed: hub/printers.py
         self.backgrounds = Backgrounds()
+        self.room_pictures = RoomPictures()
         self.photos = Photos()             # the household's own photos, for a TV at rest: design/rest-tv/
         self.screens = Screens()           # the house's screens, which are TVs and which show photos: design/which-tv/
         self.board = Board()               # notes and countdowns the household leaves for its screens: design/tv-moments/
@@ -456,7 +457,8 @@ class Hub:
 
     def ambient(self):
         return {"location": self.location, "weather": self.weather, "forecast": self.forecast, "look": self.look,
-                "backgrounds": self.backgrounds.choices() if hasattr(self, "backgrounds") else {}}
+                "backgrounds": self.backgrounds.choices() if hasattr(self, "backgrounds") else {},
+                "pictures": dict(self.room_pictures.chosen) if hasattr(self, "room_pictures") else {}}
 
     def set_look(self, look):
         """How the panel looks, kept by the house rather than by the screen: one
@@ -3405,6 +3407,16 @@ def background_forget(target: str):
     _background_target(target)
     hub.backgrounds.forget(target)
     return _background_changed()
+
+
+@app.put("/backgrounds/{target}/picture")
+def background_picture(target: str, body: dict):
+    """A built-in picture the household chose: a kind, "plain", or null to follow the room's name again."""
+    _background_target(target)
+    try: hub.room_pictures.choose(target, body.get("picture"))
+    except ValueError as e: raise HTTPException(400, str(e))
+    _background_changed()
+    return hub.room_pictures.chosen
 
 
 @app.get("/photos/{photo_id}")

@@ -3,7 +3,7 @@
 """Room photographs stay on the hub, separate from the family's picture frame."""
 import tempfile, unittest
 from pathlib import Path
-from hub.backgrounds import Backgrounds
+from hub.backgrounds import Backgrounds, RoomPictures
 from tests.apptest import ApiTest
 from tests.test_photos import JPEG, PNG
 
@@ -34,7 +34,42 @@ class Keeping(unittest.TestCase):
             self.assertFalse(Path(root).exists())
 
 
+class Choosing(unittest.TestCase):
+    def test_a_choice_is_a_kind_or_plain_kept_across_restarts_and_moved_with_its_room(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'room-pictures.json'
+            p = RoomPictures(path)
+            p.choose('room:den', 'garden'); p.choose('home', 'plain')
+            with self.assertRaises(ValueError): p.choose('room:den', 'castle')
+            self.assertEqual(RoomPictures(path).chosen, {'room:den': 'garden', 'home': 'plain'})
+            p.move('room:den', 'removed:den'); p.move('removed:den', 'room:den-2')
+            self.assertEqual(p.chosen, {'home': 'plain', 'room:den-2': 'garden'})
+            p.choose('home', None)
+            self.assertEqual(RoomPictures(path).chosen, {'room:den-2': 'garden'})
+
+    def test_a_damaged_file_means_every_room_follows_its_name(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'room-pictures.json'
+            path.write_text('{"home": "castle", "room:a": "kitchen"')
+            self.assertEqual(RoomPictures(path).chosen, {})
+            path.write_text('{"home": "castle", "room:a": "kitchen"}')
+            self.assertEqual(RoomPictures(path).chosen, {'room:a': 'kitchen'})
+
+
 class Routes(ApiTest):
+    def test_a_chosen_picture_reaches_every_screen_and_null_goes_back_to_the_name(self):
+        r = self.client.put('/backgrounds/room:living/picture', json={'picture': 'garden'})
+        self.assertEqual((r.status_code, r.json()), (200, {'room:living': 'garden'}), r.text)
+        self.assertEqual(self.client.get('/ambient').json()['pictures'], {'room:living': 'garden'})
+        self.assertEqual(self.client.put('/backgrounds/home/picture', json={'picture': 'castle'}).status_code, 400)
+        self.assertEqual(self.client.put('/backgrounds/room:missing/picture', json={'picture': 'garden'}).status_code, 404)
+        self.assertEqual(self.client.put('/backgrounds/room:living/picture', json={'picture': None}).json(), {})
+        self.assertEqual(self.client.get('/ambient').json()['pictures'], {})
+
+    def test_strangers_cannot_choose_pictures(self):
+        self.lock_the_house('4821'); self.client.cookies.clear()
+        self.assertIn(self.client.put('/backgrounds/home/picture', json={'picture': 'plain'}).status_code, (401, 403))
+
     def test_room_photos_are_independent_and_bad_replacements_leave_them_intact(self):
         first = self.client.post('/backgrounds/room:living', content=JPEG)
         self.assertEqual(first.status_code, 200, first.text)

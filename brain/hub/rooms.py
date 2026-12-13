@@ -191,6 +191,7 @@ async def remove(hub, room_id: str, to: str | None) -> dict:
     hub.home.rooms.pop(room_id, None)
     if hasattr(hub, 'backgrounds'):
         hub.backgrounds.move('room:' + room_id, 'removed:' + room_id)
+        hub.room_pictures.move('room:' + room_id, 'removed:' + room_id)
         hub._broadcast(json.dumps({"type": "ambient", "ambient": hub.ambient()}))
 
     gone = _removed(hub)
@@ -244,6 +245,7 @@ async def bring_back(hub, room_id: str) -> dict:
     _removed(hub).pop(room_id, None)
     if hasattr(hub, 'backgrounds'):
         hub.backgrounds.move('removed:' + room_id, 'room:' + new)
+        hub.room_pictures.move('removed:' + room_id, 'room:' + new)
         hub._broadcast(json.dumps({"type": "ambient", "ambient": hub.ambient()}))
     hub.log.add("home", "room-back", None, kept["name"], source="user")
     hub._broadcast(json.dumps({"type": "home", "home": hub.home_dict()}))

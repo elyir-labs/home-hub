@@ -29,15 +29,17 @@ for (const [width, height] of [[1440, 900], [390, 844]]) {
   })
 }
 
-test('no room image never borrows the house photo, and a broken photo falls back', async ({ page }) => {
+test('a room with no photo shows its own built-in picture, never the house photo, and a broken photo falls back to it', async ({ page }) => {
   await house(page)
   await page.goto('/?style=glass&room=kitchen&night=as-is', { waitUntil: 'networkidle' })
-  await expect(page.locator('.shell')).not.toHaveAttribute('data-room-photo')
-  expect(await page.locator('.shell').evaluate(e => getComputedStyle(e).backgroundImage)).toContain('glass-light.svg')
+  await expect(page.locator('.shell')).toHaveAttribute('data-room-photo', 'picture:kitchen')
+  const kitchen = await page.locator('.shell').evaluate(e => getComputedStyle(e).backgroundImage)
+  expect(kitchen).toContain('/rooms/kitchen.webp')
+  expect(kitchen).not.toContain('blob:')
   await page.unroute('**/backgrounds/photos/*')
   await page.route('**/backgrounds/photos/*', route => route.fulfill({ status: 404 }))
   await page.goto('/?style=glass&room=living&night=as-is', { waitUntil: 'networkidle' })
-  await expect(page.locator('.shell')).not.toHaveAttribute('data-room-photo')
+  await expect(page.locator('.shell')).toHaveAttribute('data-room-photo', 'picture:living')
 })
 
 test('other styles never request the room image', async ({ page }) => {
