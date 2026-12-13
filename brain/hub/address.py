@@ -17,9 +17,10 @@ them again before it writes a line of .env -- the same arrangement restart.reque
 reason. Nothing here is on the path of a tap, a light or the panel coming up: with the service down the
 house is exactly as it is now.
 
-Paying is the Elyir account's (design/account/, B): the page the offer names is account.elyir.com/hub, and the
-hub makes itself known at that page's own origin once, keeping a token for it beside the relay's secret. The
-wall's code carries a short-lived code for that page, never the token. Once somebody has paid, the hub asks the
+Paying is the Elyir account's (design/paying/, B): the page the offer names is account.elyir.com/hub. The hub's one
+token on the account is elyir.py's: a house already on an account asks it for the wall's code, and one that isn't
+is made known there first, with nobody in it, and whoever pays becomes its owner. The wall's code carries a
+short-lived code for that page, never the token. Once somebody has paid, the hub asks the
 account for a ticket every day and takes it to the relay itself, with its own secret, so the hub still has no
 opinion about money: a ticket either carries the name or the name runs out.
 """
@@ -155,56 +156,60 @@ class Address:
         u = urllib.parse.urlsplit(pay)
         return f"https://{u.netloc}" if u.scheme == "https" and u.netloc else None
 
+    def _token(self) -> tuple[str, str] | None:
+        """Where the account answers and the house's token there, once the house is known to it."""
+        el = self.hub.elyir
+        return (self._account() or el.api, el.token) if el.token else None
+
     def pay_link(self) -> str | None:
         """The page the wall's code opens: the offer's payment page, told this house by a code that runs out within the
-        hour. Made known to the account the first time; a fresh code every time after."""
+        hour. A house not on an account is made known to it the first time; a fresh code every time after."""
         s, api, pay = self._state(), self._account(), self.offer().get("pay")
         if not s.get("house") or not api: return None
-        acct = s.get("account") or {}
-        named = {"name": s["house"], "home": self.hub.settings.get("home_name") or ""}
-        if acct.get("api") == api and acct.get("token"):
-            code, body = self.fetch("POST", f"{api}/v1/hub/code", named, secret=acct["token"])
+        door = {"name": self.hub.settings.get("home_name") or "Home", "label": s["house"], "lan": self.lan_name() or ""}
+        if self.hub.elyir.token:
+            code, body = self.fetch("POST", f"{api}/v1/hub/code", door, secret=self.hub.elyir.token)
         else:
-            code, body = self.fetch("POST", f"{api}/v1/hubs", named)
-            if code == 200 and body and SECRET.match(str(body.get("hub_token", "")).removeprefix("hb_")):
-                s["account"] = {"api": api, "token": body["hub_token"]}
-                self._save(s)
+            code, body = self.fetch("POST", f"{api}/v1/hub", door)
+            if code == 200 and body and SECRET.match(str(body.get("token", "")).removeprefix("hb_")):
+                self.hub.elyir.adopt(str(body.get("hub") or ""), body["token"])
         if code != 200 or not body or not body.get("code"): raise Unreachable("The payment page is not answering right now. Try again in a while.")
         self._paying_until = self.now() + 3600
         return f"{pay}{'&' if '?' in pay else '?'}{urllib.parse.urlencode({'c': body['code']})}"
 
     def carry(self) -> bool:
         """Ask the account for a ticket and take it to the relay. False, quietly, when nothing is paid or nobody answers."""
-        s = self._state()
-        acct = s.get("account") or {}
-        if not s.get("house") or not acct.get("token"): return False
+        s, acct = self._state(), self._token()
+        if not s.get("house") or not acct: return False
         self._tried = self.now()
         try:
-            code, body = self.fetch("POST", f"{acct['api']}/v1/hub/ticket", {}, secret=acct["token"])
+            code, body = self.fetch("POST", f"{acct[0]}/v1/hub/ticket", {}, secret=acct[1])
             if code != 200 or not body or not body.get("ticket"): return False
             code, _ = self.fetch("POST", f"/houses/{s['house']}/carry", {"ticket": body["ticket"]}, secret=s["secret"])
         except Unreachable:
             return False
-        if code == 200: self._status = self._paid = None
+        if code == 200:
+            self._status = self._paid = None
+            self.hub.elyir.owned()        # whoever paid is in the house now
         return code == 200
 
     def renew(self) -> bool:
         """Every few hours from the hub's own loop: a ticket once the name is carried for less than RENEW_BEFORE."""
         s = self._state()
-        if not s.get("house") or not (s.get("account") or {}).get("token"): return False
+        if not s.get("house") or not self._token(): return False
         until = self.status().get("entitled_until") or 0
         return until - self.now() < RENEW_BEFORE and self.carry()
 
     def paid(self) -> dict:
         """Who pays, how much and until when, as the account says: for This hub. Cached for ten minutes."""
-        acct = self._state().get("account") or {}
-        if not acct.get("token"): return {}
+        acct = self._token()
+        if not acct: return {}
         if self._paid and self.now() - self._paid[0] < PAID_EVERY: return self._paid[1]
-        try: code, body = self.fetch("GET", f"{acct['api']}/v1/hub", secret=acct["token"])
+        try: code, body = self.fetch("GET", f"{acct[0]}/v1/hub", secret=acct[1])
         except Unreachable: return self._paid[1] if self._paid else {}
         plan = (body or {}).get("plan") or {}
         out = {"payer": body.get("payer"), "price": plan.get("price"), "paid_until": plan.get("until"),
-               "cancels": bool(plan.get("cancels"))} if code == 200 and body else {}
+               "cancels": bool(plan.get("cancels")), "free": bool(plan.get("free"))} if code == 200 and body else {}
         self._paid = (self.now(), out)
         return out
 
@@ -242,9 +247,9 @@ class Address:
         # Nobody keeps paying for a name the house gave back. The account ends the plan at the end of what is paid; and
         # if it never hears this (the hub was offline, or erased mid-way), it ends a plan whose house has stopped asking
         # for tickets on its own (docs/service.md, When a house stops).
-        acct = s.get("account") or {}
-        if acct.get("api") and acct.get("token"):
-            try: self.fetch("DELETE", f"{acct['api']}/v1/hub", secret=acct["token"])
+        acct = self._token()
+        if acct:
+            try: self.fetch("DELETE", f"{acct[0]}/v1/hub", secret=acct[1])
             except Unreachable: pass
         self._ask_host("forget", {})      # off, and the secret taken out of .env as well
         STATE.unlink(missing_ok=True)
