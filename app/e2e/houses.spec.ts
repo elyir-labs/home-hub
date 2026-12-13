@@ -181,6 +181,21 @@ test('inside the app, the house is named where Connected was, and the name opens
   await expect.poll(() => page.evaluate(() => (window as any).said)).toContain('houses:open')
 })
 
+test('inside the app the house fills its frame to the bottom, with the dock at the foot', async ({ page, baseURL }) => {
+  await app(page, APP, baseURL!)
+  const house = page.frameLocator('#f')
+  await expect(house.locator('.dock-body')).toBeVisible()
+  const got = await house.locator('html').evaluate(() => ({
+    frame: document.documentElement.clientHeight,
+    said: getComputedStyle(document.documentElement).getPropertyValue('--app-h'),
+    shell: document.querySelector('.shell')!.getBoundingClientRect().bottom,
+    dock: document.querySelector('.dock-body')!.getBoundingClientRect().bottom,
+  }))
+  expect(got.said).toBe(`${got.frame}px`)
+  expect(Math.round(got.shell)).toBe(got.frame)
+  expect(got.frame - got.dock, 'the dock sits at the foot, not over an empty band').toBeLessThan(24)
+})
+
 test('the panel takes a pass only from the app', async ({ page, baseURL }) => {
   await app(page, ELSE, baseURL!)
   const frame = page.frameLocator('#f')
