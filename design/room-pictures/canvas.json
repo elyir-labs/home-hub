@@ -7,11 +7,23 @@
   "pages": [
     {
       "id": "styles",
-      "name": "Which kind of drawing"
+      "name": "Which kind of drawing",
+      "decided": {
+        "on": "2026-12-12",
+        "chose": "B, Soft clay"
+      }
+    },
+    {
+      "id": "styles-held",
+      "name": "Which kind of drawing: not chosen"
     },
     {
       "id": "rows",
-      "name": "Background photos, with built-in pictures"
+      "name": "Background photos, with built-in pictures",
+      "decided": {
+        "on": "2026-12-12",
+        "chose": "B, with the picture chooser drawn alongside the build"
+      }
     }
   ],
   "artboards": [
@@ -58,7 +70,7 @@
       "h": 900,
       "x": 0,
       "y": 1250,
-      "page": "styles"
+      "page": "styles-held"
     },
     {
       "file": "PaintedA-Phone.dc.html",
@@ -67,7 +79,7 @@
       "h": 844,
       "x": 1540,
       "y": 1250,
-      "page": "styles"
+      "page": "styles-held"
     },
     {
       "file": "PaintedA-Home.dc.html",
@@ -76,7 +88,7 @@
       "h": 900,
       "x": 2030,
       "y": 1250,
-      "page": "styles"
+      "page": "styles-held"
     },
     {
       "file": "PaintedA-Home-Phone.dc.html",
@@ -85,7 +97,7 @@
       "h": 844,
       "x": 3570,
       "y": 1250,
-      "page": "styles"
+      "page": "styles-held"
     },
     {
       "file": "PaintedA-Set.dc.html",
@@ -94,7 +106,7 @@
       "h": 900,
       "x": 4060,
       "y": 1250,
-      "page": "styles"
+      "page": "styles-held"
     },
     {
       "file": "ClayB.dc.html",
@@ -148,7 +160,7 @@
       "h": 900,
       "x": 0,
       "y": 3750,
-      "page": "styles"
+      "page": "styles-held"
     },
     {
       "file": "PaperC-Phone.dc.html",
@@ -157,7 +169,7 @@
       "h": 844,
       "x": 1540,
       "y": 3750,
-      "page": "styles"
+      "page": "styles-held"
     },
     {
       "file": "PaperC-Home.dc.html",
@@ -166,7 +178,7 @@
       "h": 900,
       "x": 2030,
       "y": 3750,
-      "page": "styles"
+      "page": "styles-held"
     },
     {
       "file": "PaperC-Home-Phone.dc.html",
@@ -175,7 +187,7 @@
       "h": 844,
       "x": 3570,
       "y": 3750,
-      "page": "styles"
+      "page": "styles-held"
     },
     {
       "file": "PaperC-Set.dc.html",
@@ -184,7 +196,7 @@
       "h": 900,
       "x": 4060,
       "y": 3750,
-      "page": "styles"
+      "page": "styles-held"
     },
     {
       "file": "RowsToday.dc.html",
@@ -221,6 +233,33 @@
       "x": 3570,
       "y": 0,
       "page": "rows"
+    },
+    {
+      "file": "ClayB-AllKinds.dc.html",
+      "title": "ClayB-AllKinds",
+      "w": 1440,
+      "h": 900,
+      "x": 5600,
+      "y": 2500,
+      "page": "styles"
+    },
+    {
+      "file": "RowsB-Choose.dc.html",
+      "title": "RowsB-Choose",
+      "w": 1440,
+      "h": 900,
+      "x": 0,
+      "y": 1250,
+      "page": "rows"
+    },
+    {
+      "file": "RowsB-Choose-Phone.dc.html",
+      "title": "RowsB-Choose-Phone",
+      "w": 390,
+      "h": 844,
+      "x": 1540,
+      "y": 1250,
+      "page": "rows"
     }
   ],
   "annotations": [
@@ -235,7 +274,7 @@
       "x": 0,
       "y": 990,
       "w": 1440,
-      "page": "styles",
+      "page": "styles-held",
       "text": "A — PAINTED\n\nA gouache illustration: soft brushwork, warm, full of light. It is the most beautiful of the three, and the closest to a photograph. That is its problem: from across a room it reads as a real house, so a kitchen that is not yours looks like a showroom, the very thing this change is meant to avoid. Its brushwork is also the busiest texture behind the cards.\n\nReadability: close to Today on the room board. On Home, the house's bright sky takes Humidity to 2.9 and the phone's On right now to 2.9."
     },
     {
@@ -243,13 +282,13 @@
       "y": 2240,
       "w": 1440,
       "page": "styles",
-      "text": "B — SOFT CLAY (RECOMMENDED)\n\nA matte 3D miniature: rounded furniture, soft light, a toy-like house. Nobody mistakes it for their own room, yet it still says kitchen or bedroom at a glance. It is the same family as the panel's own drawings (the soft 3D lamps on the cards, the clay cloud on the weather), so Glass reads as one made thing, and blurred behind the panes it turns into soft depth rather than edges.\n\nReadability: the most demanding of the three on the phone's Home (On right now 2.8, Cameras 2.0, both already under on Today). Because we make these pictures, the fix belongs in the pictures: lighter lower thirds when the rest of the set is drawn, then measured again, rather than a heavier veil for everyone."
+      "text": "DECIDED 12 DECEMBER 2026 — B, SOFT CLAY\n\nA matte 3D miniature: rounded furniture, soft light, a toy-like house. Nobody mistakes it for their own room, yet it still says kitchen or bedroom at a glance. It is the same family as the panel's own drawings (the soft 3D lamps on the cards, the clay cloud on the weather), so Glass reads as one made thing, and blurred behind the panes it turns into soft depth rather than edges.\n\nReadability: the most demanding of the three on the phone's Home (On right now 2.8, Cameras 2.0, both already under on Today). Because we make these pictures, the fix belongs in the pictures: lighter lower thirds when the rest of the set is drawn, then measured again, rather than a heavier veil for everyone."
     },
     {
       "x": 0,
       "y": 3490,
       "w": 1440,
-      "page": "styles",
+      "page": "styles-held",
       "text": "C — CUT PAPER\n\nFlat layered paper shapes with a fine grain. It measures best of the three: on the room board most words come out about where they are on Today or better. It is clearly an illustration and the calmest behind text. Against it: its crisp silhouettes stay crisp through the glass (the plant and the window frame read as hard lines behind the cards), and its flatness sits apart from the soft 3D art on the cards themselves."
     },
     {
@@ -265,6 +304,20 @@
       "w": 1930,
       "page": "rows",
       "text": "B — THE ROWS WITH BUILT-IN PICTURES (shown in Soft clay; the words are the same in any style)\n\nEvery row now shows a picture, so the page explains itself: each room starts with a picture of its kind. A built-in picture says what it is (Built-in picture: a kitchen); Add photo stays the first action, and Other pictures lets a household swap it for another kind when the name fooled us. A room whose name matches no kind (Robin's room) keeps the plain background and says why, with Choose a picture beside Add photo. Your photo works as it does today. The kinds come from the room words the command box already knows (brain/hub/commands.py ROOM_ALIASES): living room, kitchen, dining room, bedroom, kids' room, bathroom, office, hallway, laundry, garage, garden, basement, and the house for Home."
+    },
+    {
+      "x": 5600,
+      "y": 2240,
+      "w": 1440,
+      "page": "styles",
+      "text": "EVERY KIND\n\nThe set the panel ships (app/public/rooms/): twelve kinds of room and the house for Home, about 50 KB each. The nine drawn after the pick ask for a paler, lower-contrast floor, so cards and the bar sit on calm ground."
+    },
+    {
+      "x": 0,
+      "y": 990,
+      "w": 1930,
+      "page": "rows",
+      "text": "THE CHOOSER — drawn alongside the build, not picked separately\n\nOther pictures (or Choose a picture) opens the set under its own row. A tap changes the picture at once, and the ring moves with it. Choosing the kind the name already matches goes back to following the name. Plain background is the last choice, and Done closes the chooser. Nothing on the row moves away while it is open."
     }
   ]
 }
