@@ -500,6 +500,15 @@ export function createHouse({ env = {}, qr = null } = {}) {
     { id: 'p1', name: "Jordan's iPhone", kind: 'phone', joined: now - 86400 * 20, expires: null, remote: false, last_seen: now - 3600, how: 'code', me: false, push: false },
     { id: 'p2', name: "Robin's Android phone", kind: 'phone', joined: now - 3600, expires: now + 86400 * 2, remote: false, last_seen: now - 600, how: 'wall', me: false, push: true },
   ], asks: env.ASK ? [{ id: 'a1', name: "Sam's iPhone", kind: 'phone', asked: now - 30 }] : [] }
+  /* The house on an Elyir account (design/account-signin/, B). ELYIR=1 puts it on one, with a phone that came in
+     with an account a few minutes ago; without it the house is on none, as every house is until somebody adds it. */
+  const elyir = env.ELYIR ? { linked: true, checked: now, members: [
+    { email: 'jordan@example.com', role: 'owner', place: 'anywhere', state: 'member' },
+    { email: 'robin@example.com', role: 'change', place: 'home', state: 'member' },
+    { email: 'sam@example.com', role: 'use', place: 'home', state: 'invited', invited_by: 'Jordan' },
+  ] } : { linked: false, members: [] }
+  if (env.ELYIR) phones.phones.push({ id: 'p3', name: "Sam's iPhone", kind: 'phone', joined: now - 240, expires: null, remote: false,
+    last_seen: now - 60, how: 'account', me: false, push: false, account: { email: 'sam@example.com', role: 'use' } })
 
   /* ---------- a bridge being set up ----------
      The real brain watches a thing on a cable; this walks a clock, so the sheet can be seen moving.
@@ -1227,6 +1236,19 @@ export function createHouse({ env = {}, qr = null } = {}) {
       const ph = phones.phones.find(x => x.id === remote[1]); let on = false; try { on = !!JSON.parse(b).remote } catch {}
       if (ph) ph.remote = on
       json(res, ph ?? {})
+    }) }
+    if (p === '/elyir' && req.method === 'GET') return json(res, elyir)
+    if (p.startsWith('/elyir/')) { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
+      let o = {}; try { o = JSON.parse(b || '{}') } catch {}
+      const gone = p.match(/^\/elyir\/members\/(.+)$/)
+      if (p === '/elyir/invites' && req.method === 'POST') elyir.members.push({ email: o.email, role: o.role, place: o.place, state: 'invited', invited_by: 'This wall' })
+      else if (p === '/elyir/members' && req.method === 'PATCH') Object.assign(elyir.members.find(x => x.email === o.email) ?? {}, o.role ? { role: o.role } : {}, o.place ? { place: o.place } : {})
+      else if (gone && req.method === 'DELETE') {
+        const email = decodeURIComponent(gone[1])
+        elyir.members = elyir.members.filter(x => x.email !== email)
+        phones.phones = phones.phones.filter(x => x.account?.email !== email)
+      }
+      json(res, elyir)
     }) }
     // the screen asking is seen as it asks, as on a hub, rather than when the mock started
     if (p === '/phones') return json(res, { ...phones, phones: phones.phones.map(x => x.me ? { ...x, last_seen: Math.floor(Date.now() / 1000) } : x) })

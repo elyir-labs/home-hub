@@ -6,8 +6,11 @@
 /*
  * People and phones. Who the house knows and who is in, as the house sees it;
  * the phones that belong to it, with one way out each; and how one more person
- * joins. A person is a phone, not an account: the house goes onto their phone
- * and that phone is theirs from then on (docs/settings.md, People).
+ * joins. A person is still a phone -- the house goes onto their phone and that
+ * phone is theirs from then on (docs/settings.md, People) -- but since 12 December
+ * 2026 a phone can come in with its person's Elyir account rather than a code
+ * (design/account-signin/, B): who the house belongs to, who is invited, and each
+ * phone let in that way, said at the top while it is new.
  *
  * The phones used to live on the hub page. They are about who, not about the
  * little computer, so they moved here with the people they belong to.
@@ -24,18 +27,22 @@ import { initials, personTone } from './people'
 import Icon from './Icon.vue'
 import PhoneSteps from './PhoneSteps.vue'
 import HandOverSheet from './HandOverSheet.vue'
+import InviteSheet from './InviteSheet.vue'
+import { arrivals, arrivalLine, belongsTo, initialOf, memberLine, removeMember, linkElyir, PLACE, ROLE, type Member } from './elyir'
+import { inApp, linkCode } from './inapp'
 import { locale } from './lang'
 
 const people = computed(() => store.presence?.people ?? [])
 const state = (home: boolean | null) => home === true ? 'Home' : home === false ? 'Away' : 'Not sure'
 
 /* the phones that belong to the house: who, since when, for how long, and one way out each */
-const HOW: Record<string, string> = { code: 'joined with the passcode', wall: 'allowed from the wall screen', setup: 'set up the house', 'plugged in': 'plugged into the hub' }
+const HOW: Record<string, string> = { code: 'joined with the passcode', wall: 'allowed from the wall screen', setup: 'set up the house', 'plugged in': 'plugged into the hub', open: 'joined from the Houses app' }
 /* the wall was named "This wall" when the house was set up; to anyone else it is the screen on the wall */
 const phoneName = (p: Phone) => p.kind === 'wall' && p.name === 'This wall' ? 'Wall screen' : p.name
 const day = (ts: number) => new Date(ts * 1000).toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric' })
 function phoneLine(p: Phone) {
-  const bits = [`${HOW[p.how] ?? 'joined'} ${day(p.joined)}`, seen(p.last_seen)]   // seen: what tells five rows of the same name apart
+  const how = p.how === 'account' ? `signed in as ${p.account?.email ?? 'its person'}` : (HOW[p.how] ?? 'joined')
+  const bits = [`${how} ${day(p.joined)}`, seen(p.last_seen)]   // seen: what tells five rows of the same name apart
   if (p.expires) bits.push(`until ${day(p.expires)}`)
   if (p.push) bits.push('told when something needs it')    // read only: only the phone itself turns it on, in Houses (design/notify/, B)
   return bits.join(' · ')
@@ -83,11 +90,45 @@ async function awayIsOn(p: Phone) {
    not yours to see. */
 const keys = computed(() => holdsKeys())
 
+/* The Elyir account (design/account-signin/, B). Only a phone that can let others in sees who the house belongs
+   to; the hub sends nobody else the list. */
+const elyir = computed(() => store.elyir)
+const members = computed(() => belongsTo(elyir.value?.members ?? []))
+const fresh = computed(() => keys.value ? arrivals(store.phones) : [])
+const inviting = ref(false), changing = ref<Member | null>(null)
+const time = (ts: number) => new Date(ts * 1000).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })
+const memberOf = (p: Phone) => members.value.find(m => m.email === p.account?.email)
+function arrivalSub(p: Phone) {
+  const m = memberOf(p)
+  return m ? `${ROLE[m.role]}, ${PLACE[m.place]}.` : ''
+}
+const ousting = ref('')
+async function notRight(p: Phone) {
+  if (!p.account) return
+  if (ousting.value !== p.id) { ousting.value = p.id; return }
+  try { store.elyir = await removeMember(p.account.email); notify(`${p.name} is out, and ${p.account.email} is off the house.`) }
+  catch (e: any) { if (!e?.canceled) notify(e.message, 'error') }
+  ousting.value = ''
+}
+const linking = ref(false)
+async function putOnAccount() {
+  if (linking.value) return
+  linking.value = true
+  try { store.elyir = await linkElyir(await linkCode()); notify('The house is on your Elyir account. Invite people from here.') }
+  catch (e: any) { if (!e?.canceled && e.message) notify(e.message, 'error') }
+  linking.value = false
+}
+
 </script>
 
 <template>
   <div class="page">
-    <p class="page-lede">Who lives here, and the phones that can use the house. No accounts or passwords: each person’s phone is their way in.</p>
+    <p class="page-lede">Who lives here, and the phones that can use the house. Each person’s phone is their way in: signed in with their Elyir account, or added with the passcode.</p>
+
+    <div class="arrival" v-for="p in fresh" :key="p.id">
+      <span><span class="arrival-t">{{ arrivalLine(p) }}, at {{ time(p.joined) }}</span><span class="arrival-s">{{ arrivalSub(p) }}</span></span>
+      <button class="button small ghost" :class="{ warn: ousting === p.id }" @click="notRight(p)">{{ ousting === p.id ? 'Take them off?' : 'Not right? Remove it' }}</button>
+    </div>
 
     <ul class="hub-rows">
       <li class="hub-wide" v-if="people.length">
@@ -104,6 +145,31 @@ const keys = computed(() => holdsKeys())
         <span class="hub-v">Nobody yet.<span class="hub-sub line">Once the house knows who lives here it can say who is in, and greet them by name.</span></span>
         <span></span>
       </li>
+      <template v-if="elyir && keys">
+        <li v-if="!elyir.linked">
+          <span class="hub-k">Elyir account</span>
+          <span class="hub-v">Not on one yet.<span class="hub-sub line">{{ inApp ? 'Put the house on your Elyir account, and the people you invite open it by signing in, with no code.' : 'Open the house in the Houses app on your phone and sign in there, and the people you invite open it with no code.' }}</span></span>
+          <button class="button small" v-if="inApp" :class="{ busy: linking }" @click="putOnAccount">Put it on my account</button>
+          <span v-else></span>
+        </li>
+        <template v-else>
+          <li class="hub-wide">
+            <span class="hub-k belongs-k">Belongs to</span>
+            <ul class="phones">
+              <li v-for="(m, i) in members" :key="m.email" class="people-row">
+                <span class="person" :class="{ unknown: m.state === 'invited' }" :style="{ background: personTone(i) }">{{ initialOf(m.email) }}</span>
+                <span class="phones-text"><span class="phones-name">{{ m.email }}</span><span class="phones-sub">{{ memberLine(m) }}</span></span>
+                <button class="button small ghost" @click="changing = m">Change</button>
+              </li>
+              <li class="people-row">
+                <span class="person invite-plus"><Icon name="plus" :size="14" /></span>
+                <span class="phones-text"><span class="phones-name">Invite someone</span><span class="phones-sub">By email. The passcode still lets in anyone without an account.</span></span>
+                <button class="button small ghost" @click="inviting = true">Invite</button>
+              </li>
+            </ul>
+          </li>
+        </template>
+      </template>
       <li>
         <span class="hub-k">Add</span>
         <span class="hub-v">Add someone’s phone.<span class="hub-sub line">They scan the code once, and the house opens like an app from their home screen.</span></span>
@@ -144,9 +210,17 @@ const keys = computed(() => holdsKeys())
       </li>
     </ul>
     <HandOverSheet v-if="handing" @close="handing = false" />
+    <InviteSheet v-if="inviting || changing" :member="changing" @close="inviting = false; changing = null" />
   </div>
 </template>
 
 <style scoped>
 .phones-ask { grid-column: 1 / -1; }
+.arrival { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; margin: 0 0 14px; padding: 14px 18px; border-radius: 20px;
+  background: rgba(var(--lamp-rgb), .08); border: 1px solid rgba(var(--lamp-rgb), .3); }
+@media (max-width: 560px) { .arrival { grid-template-columns: 1fr; gap: 10px; } .arrival .button { justify-self: start; } }
+.arrival-t { display: block; font-size: 16px; line-height: 22px; }
+.arrival-s { display: block; font-size: 13.5px; line-height: 19px; color: var(--ink-2); margin-top: 2px; }
+.belongs-k { display: block; margin-bottom: 4px; }
+.invite-plus { background: transparent; border: 1px dashed var(--edge-hi); color: var(--ink-2); display: grid; place-items: center; }
 </style>

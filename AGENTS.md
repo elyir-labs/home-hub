@@ -414,14 +414,23 @@ Do not reopen these, and do not propose around them.
   switched on and nothing on screen offers them, until there is a partnership. Pinned by `app/tests/music.test.ts`,
   `app/e2e/music.spec.ts` and `brain/tests/test_music.py`; the engine and its setup are `brain/hub/music.py` and
   `docs/music.md`.
-- **The Elyir account pays for a house's address, and the house belongs to it; nobody signs in to use the house**
-  (21 October, `design/account/`, B). It is the same account as Elyir Bench, at `account.elyir.com`. The code at the end
-  of the address step opens it instead of a bare payment page, and it pays the relay as a ticket payer beside Bench
-  Cloud, so the relay stays the only place that checks money. A house belongs to one or more accounts, which buys two
-  things only: getting back in when the code is forgotten -- a signed-in phone, at home only, said on the wall and told
-  to every phone that can change things -- and handing the house over when somebody moves out. A person in a house is
-  still a phone: phones at home and the wall never sign in, and the Houses app keeps its list without an account. On
-  the wall it is never called "Account", which is already the page for the services the house signed into. Not built yet.
+- **The Elyir account pays for a house's address, and the house belongs to it** (21 October, `design/account/`, B).
+  It is the same account as Elyir Bench, at `account.elyir.com`. The code at the end of the address step opens it
+  instead of a bare payment page, and it pays the relay as a ticket payer beside Bench Cloud, so the relay stays the
+  only place that checks money. On the wall it is never called "Account", which is already the page for the services
+  the house signed into; it is "Elyir account" in full.
+  **Signing in opens the house; the code stays for anyone without an account** (12 December 2026,
+  `design/account-signin/`, B; this takes back "nobody signs in to use the house"). In the Houses app, Continue with
+  Apple, Google or email lists every house the person belongs to or was invited to, and Open asks the account for a
+  pass good once for two minutes, which the house checks with the account before it lets the phone in. The account
+  remembers houses and vouches for people; each house decides, keeps its own list, and drops an account's phone only
+  on a list from the account, never on a failure to reach it. People says who the house belongs to and invites by
+  email (uses it, or changes things too; at home only, or anywhere); a phone that came in that way is said at the top
+  of People and in the band for an hour, with the way to take it out. Somebody who can change things skips the
+  passcode on their own phone; the wall still asks. The wall never signs in, and a house added with a code works with
+  no account at all. The account service is `bench-cloud`'s `cloud/hubs.py`; the hub's half is `brain/hub/elyir.py`,
+  the panel's `app/src/elyir.ts` and `PeoplePage.vue`, the app's `app/houses/src/account.ts` and `mine.ts`. Pinned by
+  `brain/tests/test_elyir.py` and `app/tests/signin.test.ts`.
 - **A TV is worked from the sofa with a remote: rows on its own room, and the room as a band over the picture**
   (19 November, `design/living-room/`, B with C's band). A screen for the hub that nobody can touch is a TV (`onTV` in
   `tv.ts`; `?tv=1` previews it). It opens on its room in rows -- this room's things, its scenes, the other rooms, the

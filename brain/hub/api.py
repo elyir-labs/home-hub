@@ -71,7 +71,8 @@ from .ears import Ears
 from .relay import Relay
 from .wallswitch import WallSwitches
 from .switch_reach import SwitchReach
-from .phones import Phones, COOKIE, holds_keys, open_to_strangers, from_away, from_setup, from_screen, SETUP_OPEN, away_refused, away_refusal
+from .elyir import ElyirAccount, AccountError
+from .phones import Phones, COOKIE, holds_keys, signed_in_to_change, open_to_strangers, from_away, from_setup, from_screen, SETUP_OPEN, away_refused, away_refusal
 from .pusher import NEEDS_ADDRESS as PUSH_NEEDS_ADDRESS, Pusher, checked as push_checked
 from . import camera
 
@@ -200,6 +201,7 @@ class Hub:
         self.handover = Handover(self)                 # moving out: the house to the next people, kept as it is (design/leaving/)
         self.restart = Restart(self)                   # turning it off and on again, at the smallest rung that could help
         self.address = Address(self)                   # the house's own name outside, and the switch for it: hub/address.py
+        self.elyir = ElyirAccount(self)                # the house on an Elyir account, so people sign in rather than type codes
         self.developer = Developer(self)               # for working on the hub: what it follows, SSH, the screens (design/developer/)
         self.sounds = Sounds(self)                     # noise and rain on a speaker, looped here, with a sleep timer
         self.music = Music(self)                       # radio and the household's own music, on any speaker the engine reaches
@@ -336,6 +338,7 @@ class Hub:
         asyncio.create_task(self.strip.listen())         # the strips the house already has
         asyncio.create_task(self.garage.listen())        # and the garage door boards, so a fix can reach them
         asyncio.create_task(self.strip.watch())          # and any that start knocking
+        if not getattr(self, "_elyir_task", None) or self._elyir_task.done(): self._elyir_task = asyncio.create_task(self.elyir.watch())
         self._broadcast(json.dumps({"type": "home", "home": self.home_dict()}))
         self._broadcast(json.dumps({"type": "ambient", "ambient": self.ambient()}))
         self.power_changed(force=True)
@@ -917,7 +920,7 @@ async def settings_lock(request: Request, call_next):
             if not phone: return JSONResponse({"detail": "phone"}, status_code=401)
             request.state.phone = phone
             if phone.get("kind") == "screen" and request.client: hub.developer.saw_screen(phone, request.client.host)
-        if needs_code(m, path):
+        if needs_code(m, path) and not signed_in_to_change(phone):
             who = request.client.host if request.client else ""
             wait = hub.lock.waiting(who)
             if wait > 0: return JSONResponse({"detail": f"Too many tries. Wait {int(wait) + 1} seconds."}, status_code=429)
@@ -3083,6 +3086,78 @@ def phones_withdraw(ask_id: str):
     return {"ok": True}
 
 
+# ---------- the house on an Elyir account (design/account-signin/, B) ----------
+def _account_error(e: AccountError) -> HTTPException:
+    return HTTPException(e.status if e.status in (400, 403, 404, 409, 429) else 503, str(e))
+
+
+@app.post("/phones/account")
+async def phones_account(body: dict, request: Request):
+    """{"pass", "name"}: a phone its person signed in on, with the pass their Elyir account gave it for this house.
+    Open, because the phone has nothing else yet; the pass is the proof, checked once with the account. From away
+    only for somebody the house was opened to anywhere."""
+    try: phone, token = await hub.elyir.admit(str(body.get("pass") or ""), str(body.get("name") or ""),
+                                              _device_kind(request, body), request.state.away)
+    except AccountError as e: raise _account_error(e)
+    return _with_cookie({"token": token, "phone": hub.phones._public(phone, phone), "lan": hub.address.lan_name(),
+                         "address": hub.address.public_origin()}, request, phone, token)
+
+
+@app.get("/elyir")
+def elyir_get(request: Request):
+    """Whether the house is on an Elyir account, and, for a phone that can let others in, who it belongs to."""
+    return hub.elyir.public(not hub.lock.locked or holds_keys(request.state.phone))
+
+
+@app.post("/elyir/link")
+async def elyir_link(body: dict, request: Request):
+    """{"code"}: put the house on the account of the signed-in phone that made the code. Only a phone that can already
+    let others in, because from now on that account can."""
+    _keys(request)
+    try: return await hub.elyir.link(str(body.get("code") or ""))
+    except AccountError as e: raise _account_error(e)
+
+
+@app.delete("/elyir/link")
+async def elyir_unlink(request: Request):
+    _keys(request)
+    await hub.elyir.unlink()
+    return hub.elyir.public(True)
+
+
+def _inviter(phone: dict | None) -> str:
+    acct = (phone or {}).get("account") or {}
+    return acct.get("email") or f"Someone at {hub.settings.get('home_name') or 'the house'}"
+
+
+@app.post("/elyir/invites")
+async def elyir_invite(body: dict, request: Request):
+    """{"email", "role": "use" | "change", "place": "home" | "anywhere"}: the person signs in with that email and the
+    house is in their list. Only a phone that can let others in."""
+    _keys(request)
+    try: await hub.elyir.invite(str(body.get("email") or ""), str(body.get("role") or "use"),
+                                str(body.get("place") or "home"), _inviter(request.state.phone))
+    except AccountError as e: raise _account_error(e)
+    return hub.elyir.public(True)
+
+
+@app.patch("/elyir/members")
+async def elyir_member_change(body: dict, request: Request):
+    _keys(request)
+    try: await hub.elyir.change(str(body.get("email") or ""), body.get("role"), body.get("place"))
+    except AccountError as e: raise _account_error(e)
+    return hub.elyir.public(True)
+
+
+@app.delete("/elyir/members/{email}")
+async def elyir_member_remove(email: str, request: Request):
+    """Off the house: the person, their invite, and every phone they signed in on, at once."""
+    _keys(request)
+    try: await hub.elyir.remove(email)
+    except AccountError as e: raise _account_error(e)
+    return hub.elyir.public(True)
+
+
 @app.post("/phones/code")
 def phones_code(body: dict, request: Request):
     """The code, typed on the phone itself: the owner's way in. Wrong codes count against the address like anywhere else."""
@@ -3575,20 +3650,24 @@ async def handover(request: Request):
     """Moving out: the people go, the house stays, for the next people. Behind the code, and only in the house."""
     if request.state.away:
         raise HTTPException(403, "Handing the house over has to be done in the house.")
-    try: return await hub.handover.run(who=_who(request))
+    try: done = await hub.handover.run(who=_who(request))
     except PermissionError as e: raise HTTPException(403, str(e))
     except ValueError as e: raise HTTPException(409, str(e))
+    await hub.elyir.unlink()   # the account was the people's, and they are the ones leaving
+    return done
 
 
 @app.post("/reset")
-def reset(request: Request):
+async def reset(request: Request):
     """Start over: erase the house and open on Welcome (design/leaving/, B). Behind the code, and only in the house:
     a phone outside could not see what it was erasing, and nobody would be there to set the hub up again."""
     if request.state.away:
         raise HTTPException(403, "Starting the hub over has to be done in the house.")
-    try: return hub.backup.start_over(who=_who(request))
+    try: done = await asyncio.to_thread(hub.backup.start_over, who=_who(request))
     except PermissionError as e: raise HTTPException(403, str(e))
     except ValueError as e: raise HTTPException(409, str(e))
+    await hub.elyir.unlink()
+    return done
 
 # ---------- updates ----------
 @app.get("/alive")

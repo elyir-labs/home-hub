@@ -159,6 +159,8 @@ services:
       # of your own. docs/away.md, step 4.
       - HUB_AWAY_OFFER=${HUB_AWAY_OFFER:-}
       - HUB_RELAY_API=${HUB_RELAY_API:-https://api.elyir.app}
+      # The Elyir account a house can be put on, so its people sign in rather than type codes (hub/elyir.py).
+      - HUB_ACCOUNT_API=${HUB_ACCOUNT_API:-https://cloud.elyir.app}
       # Whether this house can answer out loud, and in whose voice. Empty is off and is every house
       # today: the panel then answers on the glass exactly as it does now. Set VOICE_TTS=piper with
       # COMPOSE_PROFILES=voice to turn the pair on together. docs/voice.md.

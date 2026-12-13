@@ -67,7 +67,8 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .hs-link { color: var(--lamp); font-size: 15px; margin-top: 22px; align-self: flex-start; }
 
 /* a phone with no house: what the app is, then two ways on, stacked (design/pretend-in-app/, B) */
-.hs-doors { margin: auto 0; color: var(--lamp); }
+.hs-doors { margin: auto 0; color: var(--ink-2); text-align: center; }
+.hs-doors > svg { margin: 0 auto; display: block; }
 .hs-doors .hs-title { margin-top: 22px; color: var(--ink); }
 .hs-doors-go { margin-top: 0; flex-direction: column; gap: 12px; }
 
@@ -169,3 +170,22 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .hs-asking i { width: 8px; height: 8px; border-radius: 50%; background: var(--lamp); box-shadow: 0 0 10px 2px rgba(var(--lamp-rgb), 0.45); animation: hs-breathe 2.4s ease-in-out infinite; }
 @keyframes hs-breathe { 50% { opacity: 0.35; } }
 @media (prefers-reduced-motion: reduce) { .hs-asking i { animation: none; } }
+
+/* Signing in with the Elyir account (design/account-signin/, B) */
+.hs-signin { display: flex; flex-direction: column; gap: 12px; }
+.hs-signin-else { text-align: center; margin-top: 18px; }
+.hs-under { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; font-size: inherit; }
+.hs-acct { margin-top: 12px; }
+.hs-acct-cap { margin: 26px 0 0; padding: 0 0 0 4px; }
+.hs-acct-row { grid-template-columns: 36px minmax(0, 1fr) auto; }
+.hs-acct-s { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
+.hs-acct-s .new { color: var(--lamp); }
+.hs-acct-no { font-size: inherit; color: inherit; }
+.hs-mine .hs-acct { padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.hs-mine .hs-acct-row { min-height: 74px; padding: 14px 14px 14px 16px; background: var(--surface); border: 1px solid var(--edge); border-radius: 18px; }
+.hs-mine .hs-acct-cap { margin: 26px 0 0; padding: 0; }
+.hs-pill.lit { background: var(--ink); color: var(--bg); border-color: transparent; font-weight: 500; }
+.hs-acct-none { margin-top: 22px; }
+.hs-acct-error { padding: 0 20px; }
+.hs-acct-in { margin: 18px 20px 0; padding: 14px 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--edge); }
+.hs-acct-in .hs-signin { margin-top: 12px; }

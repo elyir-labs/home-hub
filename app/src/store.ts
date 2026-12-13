@@ -1,4 +1,5 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+import { getElyir, type Elyir } from './elyir'
 import { learnLan, look, moved, watchDoor } from './door'
 import { hubHears } from './ear'
 import { carried, tell } from './inapp'
@@ -67,6 +68,7 @@ export const store = reactive({
   /* What this house gives out to other apps as Matter devices: its own page, and its own door, which
      says how things stand there without anybody opening it. Null until the hub has answered once. */
   share: null as Share | null,
+  elyir: null as Elyir | null,   // the house on an Elyir account (design/account-signin/, B)
   /* For working on the hub (design/developer/, B): null on a hub too old to have it, and then there is no door. */
   developer: null as Developer | null,
   devKey: new URLSearchParams(location.search).get('key') === '1',   // ?sheet=developer&key=1: the key form a phone opens from the wall's code
@@ -895,7 +897,14 @@ export async function loadPhones(tell = false) {
   for (const x of store.phones) if (!known.has(x.id) && !x.me && known.size) notify(`${x.kind === 'wall' && x.name === 'This wall' ? 'Wall screen' : x.name} was added.`)   // told on every screen that can see them; the newcomer already knows
 }
 /** May this screen decide who else gets in? The house's answer, in the row it keeps for this phone. */
-export const holdsKeys = () => !store.status?.locked || ['setup', 'code'].includes(store.phones.find(p => p.me)?.how ?? '')
+export const holdsKeys = () => {
+  if (!store.status?.locked) return true
+  const me = store.phones.find(p => p.me)
+  return ['setup', 'code'].includes(me?.how ?? '') || (me?.how === 'account' && ['owner', 'change'].includes(me.account?.role ?? ''))
+}
+export async function loadElyir() {
+  try { store.elyir = await getElyir() } catch { /* an older hub: People says nothing about accounts */ }
+}
 /* ---------- a bridge being set up ----------
 
    Asked for rather than streamed, because it only matters while somebody is standing there: the poll
@@ -1045,7 +1054,7 @@ export async function load() {
   await refreshStatus()
   if (lock.unpaired) return                    // the join screen is up; the house answers once this phone is in
   try { applyHome(await getHome()) } catch { store.error = 'The hub is not answering.' }
-  loadAmbient(); loadRules(); loadRoutines(); loadAssistant(); loadPresence(); loadHealth(); loadSounds(); loadMusic(); loadPhones(); loadAccounts(); loadShare(); loadDeveloper(); loadRoofline(); loadPrinters(); loadPower()
+  loadAmbient(); loadRules(); loadRoutines(); loadAssistant(); loadPresence(); loadHealth(); loadSounds(); loadMusic(); loadPhones(); loadElyir(); loadAccounts(); loadShare(); loadDeveloper(); loadRoofline(); loadPrinters(); loadPower()
 }
 let foundPoll: number | undefined
 /* The hub came back on a different build from the one this page was reading. Until it reloads, the
@@ -1087,7 +1096,7 @@ export async function start() {
   refreshBridge()
   refreshStrip()
   watchReach()
-  stop = connect({ device: applyDevice, home: applyHome, intent: applyIntent, drafts: d => { store.drafts = d; eventsSoon() }, presence: p => { store.presence = p; eventsSoon() }, phones: () => loadPhones(true), share: () => { store.shareTick++; loadShare() }, rest: () => { store.restTick++ }, signals: t => { store.signalTry = t; if (store.signals) loadSignals() }, roofline: r => { if (!ROOF_PARAM) store.roofline = r }, printers: applyPrinters, power: p => { store.power = p }, ring: rang, note: m => notify(m.text), ambient: a => { store.ambient = a; updateSky() }, status: s => {
+  stop = connect({ device: applyDevice, home: applyHome, intent: applyIntent, drafts: d => { store.drafts = d; eventsSoon() }, presence: p => { store.presence = p; eventsSoon() }, phones: () => loadPhones(true), elyir: loadElyir, share: () => { store.shareTick++; loadShare() }, rest: () => { store.restTick++ }, signals: t => { store.signalTry = t; if (store.signals) loadSignals() }, roofline: r => { if (!ROOF_PARAM) store.roofline = r }, printers: applyPrinters, power: p => { store.power = p }, ring: rang, note: m => notify(m.text), ambient: a => { store.ambient = a; updateSky() }, status: s => {
     const was = store.status?.driver, version = store.status?.version
     store.status = s
     if (newBuild(version, s.version)) {
