@@ -14,7 +14,16 @@
     },
     {
       "id": "page-2",
-      "name": "With six services"
+      "name": "With six services",
+      "decided": {
+        "on": "2026-12-13",
+        "chose": "D",
+        "board": "Many-MixD.dc.html"
+      }
+    },
+    {
+      "id": "page-3",
+      "name": "With six services: not chosen"
     }
   ],
   "artboards": [
@@ -97,7 +106,7 @@
       "w": 1440,
       "h": 900,
       "title": "A with six services \u00b7 the left column becomes a long list",
-      "page": "page-2"
+      "page": "page-3"
     },
     {
       "file": "Many-SidebarB.dc.html",
@@ -106,7 +115,7 @@
       "w": 1440,
       "h": 900,
       "title": "B with six services \u00b7 one section scrolls; nothing else on the first screen",
-      "page": "page-2"
+      "page": "page-3"
     },
     {
       "file": "Many-OverviewC.dc.html",
@@ -115,7 +124,7 @@
       "w": 1440,
       "h": 900,
       "title": "C with six services \u00b7 tiles for what's in use, names for what isn't",
-      "page": "page-2"
+      "page": "page-3"
     },
     {
       "file": "Many-OverviewC-Phone.dc.html",
@@ -124,7 +133,7 @@
       "w": 390,
       "h": 844,
       "title": "C with six services \u00b7 on a phone",
-      "page": "page-2"
+      "page": "page-3"
     },
     {
       "file": "Many-MixD.dc.html",
@@ -199,7 +208,7 @@
       "x": 1560,
       "y": 0,
       "w": 420,
-      "page": "page-2",
+      "page": "page-3",
       "text": "A \u2014 doesn't scale: a row per house and per unused service, columns out of balance."
     },
     {
@@ -207,7 +216,7 @@
       "x": 1560,
       "y": 1100,
       "w": 420,
-      "page": "page-2",
+      "page": "page-3",
       "text": "B \u2014 scales, but hides: each section is its own page, so the first screen says nothing about cost or a stray signed-in iPad."
     },
     {
@@ -215,7 +224,7 @@
       "x": 2080,
       "y": 2200,
       "w": 420,
-      "page": "page-2",
+      "page": "page-3",
       "text": "C \u2014 scales to about four services in use on one screen. Past that, the account's own cards fall below the fold, and a service has nowhere to put more than a tile's worth."
     },
     {
@@ -224,7 +233,15 @@
       "y": 3300,
       "w": 420,
       "page": "page-2",
-      "text": "RECOMMENDED: D. It's C for the first look and B for the growth. The overview stays one screen at any number of services: tiles for what's in use, a line of names for what isn't, and the account as three summaries that each say the one thing worth knowing. Each service gets its own page from the sidebar (on a phone, from its tile) for its plan, its things and its settings, so a new service never makes the overview longer than one more tile. Cost: a page per service and per account section, where today there is one page. With two services it can ship with Overview, Payments, Signing in and Phones and computers, and a service's page at first is its plan plus its Open button.\n\nPICK ONE: A, B, C, D, a mix, or something else \u2014 describe it."
+      "text": "D. It's C for the first look and B for the growth. The overview stays one screen at any number of services: tiles for what's in use, a line of names for what isn't, and the account as three summaries that each say the one thing worth knowing. Each service gets its own page from the sidebar (on a phone, from its tile) for its plan, its things and its settings, so a new service never makes the overview longer than one more tile. Cost: a page per service and per account section, where today there is one page. With two services it can ship with Overview, Payments, Signing in and Phones and computers, and a service's page at first is its plan plus its Open button."
+    },
+    {
+      "id": "decided",
+      "page": "page-2",
+      "x": -560,
+      "y": 3300,
+      "w": 460,
+      "text": "DECIDED 13 DECEMBER 2026: D.\n\nBuilt in elyir-account (web/app.js and app.css, PR #7).\n\nAlso decided the same day: phones and computers are one line per kind of device, with its apps as chips, whatever the number of sign-ins behind it. The browser gives no more than the kind, so two iPhones share a line."
     }
   ]
 }
