@@ -55,12 +55,13 @@ import { printerChip } from './printers'
 import { kw } from './chargers'
 import PhoneSteps from './PhoneSteps.vue'
 import { dismissHomeScreen, narrow, setupLeft, setupNow, type SetupStep } from './band'
-import { offerMove } from './move'
+import { toAppDoor } from './move'
 import { inApp } from './inapp'
 
 /* The way into the Houses app from This house, for whoever closed the band line or was told to look here
-   (design/houses/, AppFirst: "open This house, then Add this phone to Houses"). It opens the same move. */
-const toApp = computed(() => offerMove(store.me, inApp))
+   (design/houses/, AppFirst: "open This house, then Add this phone to Houses"). It opens the same move, and stays
+   after the phone has switched once (design/houses-code/, A's button). */
+const toApp = computed(() => toAppDoor(store.me, inApp))
 defineProps<{ docked?: boolean }>()
 
 /* FINISH SETTING UP, on a phone (design/band/, KindsB-house): the three things the house would like

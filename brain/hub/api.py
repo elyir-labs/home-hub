@@ -3041,18 +3041,46 @@ def phones_move_claim(body: dict, request: Request):
 def phones_list(request: Request): return hub.phones.list(request.state.phone)
 
 
+def _from_app(request: Request) -> bool:
+    origin = request.headers.get("origin")
+    return bool(origin) and origin == hub.address.app_origin()
+
+
+@app.get("/phones/here")
+def phones_here():
+    """Where the Houses app finds this house at home before it holds a pass (design/houses-code/, B): asking to join
+    is refused through the relay, so the app asks at the house's name at home. Open, because the app has nothing
+    yet; it says no more than the house's own certificate already says in public."""
+    return {"lan": hub.address.lan_name()}
+
+
 @app.post("/phones/ask")
 def phones_ask(body: dict, request: Request):
-    """A phone asks to join. Someone at a paired screen answers; the phone polls /phones/claim meanwhile."""
-    if not hub.lock.locked: raise HTTPException(409, "The house has no passcode, so every phone on the Wi‑Fi can already use it.")
-    return hub.phones.ask(str(body.get("name") or ""), _device_kind(request, body))
+    """A phone asks to join. Someone at a paired screen answers; the phone polls /phones/claim meanwhile. The Houses
+    app asking a house with no passcode is let in at once, as every phone on that Wi‑Fi already is."""
+    app_asks = _from_app(request)
+    if not hub.lock.locked:
+        if not app_asks: raise HTTPException(409, "The house has no passcode, so every phone on the Wi‑Fi can already use it.")
+        phone, token = hub.phones.open_to_app(str(body.get("name") or ""), _device_kind(request, body))
+        return _with_cookie({"state": "allowed", "phone": hub.phones._public(phone), "token": token, "lan": hub.address.lan_name()},
+                            request, phone, token)
+    return hub.phones.ask(str(body.get("name") or ""), _device_kind(request, body), via="app" if app_asks else None)
 
 
 @app.get("/phones/claim/{ask_id}")
 def phones_claim(ask_id: str, request: Request):
+    """The token comes back in the body as well as the cookie for the Houses app, which keeps it itself."""
     state, phone, token = hub.phones.claim(ask_id)
     if state != "allowed": return {"state": state}
-    return _with_cookie({"state": state, "phone": hub.phones._public(phone)}, request, phone, token)
+    return _with_cookie({"state": state, "phone": hub.phones._public(phone), "token": token, "lan": hub.address.lan_name()},
+                        request, phone, token)
+
+
+@app.delete("/phones/claim/{ask_id}")
+def phones_withdraw(ask_id: str):
+    """The asking phone gives up. The id is known only to the phone that asked, and to the walls it is asking."""
+    hub.phones.withdraw(ask_id)
+    return {"ok": True}
 
 
 @app.post("/phones/code")

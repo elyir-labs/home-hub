@@ -587,6 +587,12 @@ Do not reopen these, and do not propose around them.
   "the overflow goes sideways" down to the 200px floor. On Home's card the thermostat says "Cooling, 74°F now"
   (`glance` in `ClimateTile.vue`). The Rail (a 7-inch hung wide, a tablet) keeps its sweeping row for now. `BentoRow.vue` (`edgeFit`) and `RoomView.vue` (`fitColumns`),
   pinned by `app/e2e/cut.spec.ts` in all six styles.
+- **A phone with no code asks the house from the Houses app** (12 December, `design/houses-code/`, B with A's button).
+  A house on this Wi-Fi has Ask to join: the app asks at the house's name at home (`/phones/here`, never through the
+  relay) and a screen in the house says yes on the ask it already shows, saying it came from the app. Add this phone to
+  Houses stays on This house for any phone opened outside the app, however often it has switched (`toAppDoor()` in
+  `app/src/move.ts`). The wall never shows a code. Pinned by `brain/tests/test_ask_from_app.py`, `app/tests/move.test.ts`
+  and `app/e2e/houses.spec.ts`.
 - **A hub being worked on has a page for it, and a hub in a house does not show one** (22 October, `design/developer/`,
   B with C's rule). For working on the hub is a page on This house's list, there from the start on a hub following
   development, main or a branch, and on a release hub only after seven taps on the version and the passcode; Take this
