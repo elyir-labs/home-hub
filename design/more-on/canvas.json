@@ -1,0 +1,39 @@
+{
+  "name": "The rest of what is on, on Home",
+  "areas": ["Home"],
+  "pages": [
+    { "id": "page-1", "name": "The rest of what is on" }
+  ],
+  "artboards": [
+    { "file": "Today.dc.html", "x": 0, "y": 0, "w": 1440, "h": 900, "title": "Today: the rest of what is on, as a list of words", "page": "page-1" },
+    { "file": "SwitchesA.dc.html", "x": 1560, "y": 0, "w": 1440, "h": 900, "title": "A: each one its own switch", "page": "page-1" },
+    { "file": "RoomsB.dc.html", "x": 0, "y": 1500, "w": 1440, "h": 900, "title": "B: where they are", "page": "page-1" },
+    { "file": "GlanceC.dc.html", "x": 1560, "y": 1500, "w": 1440, "h": 900, "title": "C: the house at a glance", "page": "page-1" }
+  ],
+  "annotations": [
+    {
+      "id": "why", "x": -620, "y": 0, "w": 500, "page": "page-1",
+      "text": "THE QUESTION, 12 DECEMBER 2026: \"IT LOOKS LIKE AN AFTERTHOUGHT\"\n\nNothing cut off (design/polish/, MoreC, 4 December) ended the wall's Home at the screen's edge, with one card listing the rest of what is on. It does its job: nothing is lost off the edge. But beside cards that are pictures of the things they control, it is the only card on Home made of words, the only one you cannot act on, and it says nothing about how much is on. Four names, four rooms, a footnote, and a gap.\n\nTwo things decide it:\n\nWHAT A TAP DOES. Today the whole card opens Rooms. A makes each thing a switch, like every other card on Home. B makes each room a way into that room. C keeps one tap to Rooms and spends the card on showing, not doing.\n\nHOW IT IS ORDERED. By thing, in the row's own order (A), or by room (B and C).\n\nThe rule that fits the rest stays: as many cards as fit whole, then this one, under the last card or beside it given 230px. Every direction is drawn in the halved place, 324x264, which is the tighter one. Drawn on the mock house in Midnight, 7:40 PM, nine things left over."
+    },
+    {
+      "id": "today", "x": 0, "y": 960, "w": 700, "page": "page-1",
+      "text": "TODAY, FROM THE SHIPPED PANEL\n\n\"And 9 more on\", then four names with their rooms beside them, then \"and 5 more in Rooms\" pinned to the foot, with the space between. The whole card is one button that opens Rooms.\n\nWhat it gets wrong: it reads as a footnote, not a card. A name and a room are all it knows, so a light at 5% and one at 100% read the same, and a light named \"Light\" is only told apart by its room. It has no picture, so on a wall of pictures it looks unfinished. And it is the one place on Home where seeing a thing does not let you touch it."
+    },
+    {
+      "id": "a", "x": 1560, "y": 960, "w": 700, "page": "page-1",
+      "text": "A: EACH ONE ITS OWN SWITCH\n\nThe list becomes small switches, two across. Each has its kind as a lit circle (a light glows in the lamp's color, as strongly as it is on; anything else wears the quieter green), its name, its room, and a bar for how far on it is, the same bar the Ceiling light card above carries. A tap turns that one thing off, and it keeps its place, drained, saying Off, which is also the undo, as every card on Home does (the done map). A hold opens its pane. The last place is \"4 more\" with three of them as dots, and it and Rooms in the corner open Rooms.\n\nFOR: it is Home's own rule in small: every card is the thing and its switch. Nothing on the card needs explaining, because it is the big cards again at a third of the size. The lit circles and bars give the card a picture of its own, so it stops reading as words. Five things you can act on in one glance, where today there are four you can only read.\n\nAGAINST: five, not every one. Chips are 138px wide, so a long name wraps to two lines and a third line would not fit; a house of long names shows fewer. Turning a thing off from a card this small asks for care with the finger, though each chip is 62px tall, past the 48px floor."
+    },
+    {
+      "id": "b", "x": 0, "y": 2460, "w": 700, "page": "page-1",
+      "text": "B: WHERE THEY ARE\n\nThe nine things are counted by room: \"9 more on, in 6 rooms\". Each row is a room with its things as overlapping lit circles, and under the room's name what is on there and how far (\"Floor lamp 24%, Blinds\"). A tap opens that room. The rooms with most on come first, and the last row gathers the rest (\"3 more rooms: Kitchen, Backyard, Garage\") and opens Rooms.\n\nFOR: it answers the question a person at the wall usually has: where is everything on? Grouping by room fits far more in the same space (nine things in four rows), and a name like \"Light\" never stands alone, because its room is its heading. It leads to the room, where every control is already full size.\n\nAGAINST: two taps to turn one thing off. A room's line can still wrap in a house with long names. It reads as a list, nicer than today's, but a list."
+    },
+    {
+      "id": "c", "x": 1560, "y": 2460, "w": 700, "page": "page-1",
+      "text": "C: THE HOUSE AT A GLANCE\n\nA large 9, then one lit circle for each thing still on, glowing as strongly as it is on, and a sentence naming the rooms they are in. The whole card opens Rooms, as today.\n\nFOR: the calmest of the three, and the most like a picture: at a distance it reads as how much of the house is still lit, which is the thing a wall is for. Nothing on it can wrap or be cut off however long the names are. Changes least about how it works.\n\nAGAINST: the circles say what kind of thing, never which one; you still go to Rooms to find out. It shows more and lets you do no more than today, so it fixes how it looks and not how it works, and you asked for both."
+    },
+    {
+      "id": "rec", "x": 3120, "y": 0, "w": 520, "page": "page-1",
+      "text": "RECOMMENDED: A\n\nIt is the only one that fixes why the card feels bolted on: everywhere else on Home, a card is the thing and its switch, and this one was the exception. A makes it the same card at a smaller size, with the same lit color and the same bar, so it needs no explaining. B is the better answer if what you want from it is where things are, and it is the one to take if A's small switches feel risky on the wall. C is the prettiest and does the least.\n\nIn every direction the card keeps today's place, today's two sizes (under the last card, or beside it given 230px, where A grows to three across) and its count."
+    }
+  ]
+}
