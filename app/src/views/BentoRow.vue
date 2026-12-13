@@ -21,7 +21,8 @@
  */
 import { TALL_AT, TALL_ROW } from '../look'
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
-import { ago, cap, deviceById, done, justDone, keptPrints, roomOf, scenesFor, shortName, store, whatsOn } from '../store'
+import { ago, cap, deviceById, done, doneLine, iconFor, justDone, keptPrints, perform, roomOf, scenesFor, shortName, store, whatsOn } from '../store'
+import { chipAct, chipFit, chipLevel, chipLook, chipPlaces, restHead } from '../restcard'
 import { follows } from '../music'
 import { printCards } from '../printers'
 import PrintCard from '../tiles/PrintCard.vue'
@@ -174,9 +175,24 @@ const fitted = computed(() => {
   return { shown: cards.value, left: [] as Device[] }
 })
 const left = computed(() => leftLine(fitted.value.left))
-const LISTED = 4
-const listed = computed(() => fitted.value.left.slice(0, LISTED).map(d => ({ id: d.id, name: shortName(d, roomOf(d)), room: roomOf(d)?.name ?? '' })))
-const unlisted = computed(() => fitted.value.left.length - listed.value.length)
+/* The rest card's places come from its own size: two across under the last card, more beside it. */
+const restGrid = ref<HTMLElement | null>(null)
+const places = ref({ across: 2, rows: 3 })
+let placed: ResizeObserver | undefined
+watch(restGrid, el => {
+  placed?.disconnect()
+  if (!el) return
+  placed = new ResizeObserver(() => (places.value = chipPlaces(el.clientWidth, el.clientHeight)))
+  placed.observe(el)
+})
+onUnmounted(() => placed?.disconnect())
+const chips = computed(() => chipFit(fitted.value.left, places.value.across * places.value.rows))
+const chipLine = (d: Device) => keptLine(d) ? doneLine(d.id, tick.value) : roomOf(d)?.name ?? ''
+function chipTap(d: Device) {
+  const act = chipAct(d)
+  if (!act) { store.opened = d; return }
+  perform(d, act[0], undefined, { state: act[1] })
+}
 watch(() => cards.value.map(c => c.key).join(), edgeFit, { flush: 'post' })
 onMounted(() => {
   tallMq.addEventListener('change', onTall)
@@ -251,11 +267,20 @@ onUnmounted(() => clearTimeout(settle))
         <SceneBar :room="null" />
       </div>
     </template>
-    <button v-if="fitted.left.length && edge" class="bento-card tile bento-left bento-rest" type="button" :class="{ beside: !!beside }" :style="{ '--flow-i': fitted.shown.length, '--beside': beside ? `${beside}px` : undefined }" @click="emit('rooms')">
-      <span class="bento-rest-head">And {{ fitted.left.length }} more on<Icon name="chevron" :size="18" /></span>
-      <span class="bento-rest-row" v-for="d in listed" :key="d.id"><span>{{ d.name }}</span><span>{{ d.room }}</span></span>
-      <span class="bento-rest-foot" v-if="unlisted">and {{ unlisted }} more in Rooms</span>
-    </button>
+    <div v-if="fitted.left.length && edge" class="bento-card tile bento-left bento-rest" role="group" :aria-label="restHead(fitted.left)" :class="{ beside: !!beside }" :style="{ '--flow-i': fitted.shown.length, '--beside': beside ? `${beside}px` : undefined, '--across': places.across }">
+      <span class="bento-rest-head">{{ restHead(fitted.left) }}<button type="button" class="bento-rest-rooms" @click="emit('rooms')">Rooms<Icon name="chevron" :size="16" /></button></span>
+      <span class="bento-rest-grid" ref="restGrid">
+        <button v-for="d in chips.shown" :key="d.id" type="button" class="rest-chip" :class="{ kept: !!keptLine(d) }" @click="chipTap(d)" v-hold="() => (store.opened = d)">
+          <span class="rest-dot" :class="chipLook(d)" :style="{ '--l': chipLevel(d) ?? 1 }"><Icon :name="iconFor(d)" :size="16" /></span>
+          <span class="rest-chip-words"><span>{{ shortName(d, roomOf(d)) }}</span><span>{{ chipLine(d) }}</span></span>
+          <span class="rest-bar" v-if="chipLevel(d) != null"><i :style="{ width: `${Math.round(chipLevel(d)! * 100)}%` }" /></span>
+        </button>
+        <button v-if="chips.more.length" type="button" class="rest-chip rest-more" @click="emit('rooms')">
+          <span class="rest-stack"><span v-for="d in chips.more.slice(0, 3)" :key="d.id" class="rest-dot" :class="chipLook(d)" :style="{ '--l': chipLevel(d) ?? 1 }"><Icon :name="iconFor(d)" :size="12" /></span></span>
+          {{ chips.more.length }} more
+        </button>
+      </span>
+    </div>
     <button v-else-if="fitted.left.length" class="bento-card tile bento-left" type="button" @click="emit('rooms')">
       <span class="bento-left-count">{{ left.count }}</span>
       <span class="bento-left-go">In Rooms</span>
