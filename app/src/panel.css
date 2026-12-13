@@ -9882,12 +9882,11 @@ select.input {
   contain: inline-size;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   padding: 18px 20px;
   text-align: left;
   font: inherit;
   color: var(--ink);
-  cursor: pointer;
 }
 .wall-stage .bento .bento-rest.beside {
   grid-row: span 2;
@@ -9898,27 +9897,111 @@ select.input {
 }
 .bento-rest-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
+  gap: 12px;
   font-size: 17px;
   font-weight: 500;
 }
-.bento-rest-head svg,
-.bento-rest-row > :last-child,
-.bento-rest-foot {
+/* The rest as small switches (design/more-on/, A): the big cards at a third of the size, two across under the
+   last card and as many as fit beside it. The grid's own size says how many places there are (restcard.ts). */
+.bento-rest-rooms {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.bento-rest-grid {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(var(--across, 2), minmax(0, 1fr));
+  grid-auto-rows: minmax(58px, 1fr);
+  align-content: start;
+  gap: 8px;
+}
+.rest-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 4px 10px 8px;
+  border-radius: var(--r-md);
+  border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.rest-dot {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
   color: var(--ink-2);
 }
-.bento-rest-row {
+.rest-dot.lit {
+  background: rgba(var(--lamp-rgb), calc(0.12 + var(--l, 1) * 0.2));
+  color: var(--lamp);
+  box-shadow: 0 0 calc(6px + var(--l, 1) * 14px) rgba(var(--lamp-rgb), calc(0.15 + var(--l, 1) * 0.3));
+}
+.rest-dot.run {
+  background: rgba(var(--live-rgb), 0.14);
+  color: var(--live);
+}
+.rest-chip-words {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  column-gap: 12px;
-  font-size: 15px;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  margin-bottom: 2px;
 }
-.bento-rest-foot {
-  margin-top: auto;
-  font-size: 13.5px;
+.rest-chip-words > :first-child { font-size: 13.5px; font-weight: 500; }
+.rest-chip-words > :last-child { font-size: 12px; color: var(--ink-2); }
+.rest-chip.kept .rest-chip-words > :first-child { color: var(--ink-2); }
+.rest-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 4px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
+.rest-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--live);
+}
+.rest-chip:has(.lit) .rest-bar i { background: var(--lamp); }
+.rest-more {
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  background: none;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--ink) 16%, transparent);
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.rest-stack { display: flex; }
+.rest-stack .rest-dot { width: 22px; height: 22px; }
+.rest-stack .rest-dot + .rest-dot { margin-left: -8px; }
 /* the house's scenes, which the row no longer carries on a wall, as buttons beside the reminder */
 .nudges > .band-scenes {
   grid-column: auto;

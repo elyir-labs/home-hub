@@ -584,7 +584,7 @@ Do not reopen these, and do not propose around them.
   on") that opens Rooms, under the last card or, given 230px, beside it. The house's scenes are buttons in the band
   there. A room narrows its columns to fit, down to 200px; on a phone the cameras and a room's scenes wrap. This takes
   back Home's sideways sweep on a wall, design/home-keep/'s place for the scenes card there, and design/room/'s
-  "the overflow goes sideways" down to the 200px floor. On Home's card the thermostat says "Cooling, 74°F now"
+  "the overflow goes sideways" down to the 200px floor. The card listing the rest is small switches, two across, each the thing's lit kind, name, room and level bar; a tap does what the big card's does (anything that needs a second tap or its own controls opens its pane) and keeps its place, drained, and the last place is the rest, opening Rooms (12 December 2026, `design/more-on/`, A; `app/src/restcard.ts`, pinned by `app/tests/restcard.test.ts` and `app/e2e/more-on.spec.ts`). On Home's card the thermostat says "Cooling, 74°F now"
   (`glance` in `ClimateTile.vue`). The Rail (a 7-inch hung wide, a tablet) keeps its sweeping row for now. `BentoRow.vue` (`edgeFit`) and `RoomView.vue` (`fitColumns`),
   pinned by `app/e2e/cut.spec.ts` in all six styles.
 - **A phone with no code asks the house from the Houses app** (12 December, `design/houses-code/`, B with A's button).
