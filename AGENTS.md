@@ -423,7 +423,7 @@ Do not reopen these, and do not propose around them.
   the wall it is never called "Account", which is already the page for the services the house signed into. Not built yet.
   **Away from home is $3 a month or $30 a year, paid on the account's page in one price** (13 December 2026,
   `design/paying/`, B). The wall's code opens `account.elyir.com/hub`: the price the wall said, Pay yearly instead as a
-  switch, then Stripe's own page. A year comes with a hub bought from us; there is no free tier, since running your own
+  switch, then Stripe's own page. A year comes with a hub bought from us (not built: it waits on boxes being recorded when packed); there is no free tier, since running your own
   relay is the free way; testers and our own hubs are given it free from the admin console's Home hubs, with a reason,
   never by an invite code. Each house is a row on the account saying how it is paid, and its plan shares the card and
   receipts with Elyir Bench. A house not on an account is made known to it to be paid for, and whoever pays owns it. The
