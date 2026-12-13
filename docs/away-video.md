@@ -83,42 +83,23 @@ Checked 13 December 2026; prices move, so read them again before applying:
 
 | | Monthly | Included | Past that | 10 TB month | Notes |
 |---|---|---|---|---|---|
-| OVHcloud US VPS-1 / VPS-2 | $4.54 / $8.50 "starting at" | Unlimited | Port: 500 Mbps / 1 Gbps | $4.54 | New vendor; see the three checks below |
+| OVHcloud US VPS-1 / VPS-2 | $4.54 / $8.50 "starting at" | Unlimited | Port: 500 Mbps / 1 Gbps | $4.54 | Not chosen: see below |
 | Hetzner Ashburn/Hillsboro (CPX11) | $20.49 | 1 TB | ~$1.20/TB | ~$31 | Same vendor and provider; US prices rose 15 June 2026 |
 | Akamai (Linode) | ~$5 | ~1 TB | ~$5/TB | ~$50 | |
 | DigitalOcean, Vultr | ~$6 | 1-2 TB | ~$10/TB | ~$90 | |
 | Cloudflare Realtime TURN | none | none | $0.05/GB | ~$500 | Managed, but a vendor on the video path and the dearest |
 
-**Recommended: OVHcloud US VPS-2, if it passes three checks. Otherwise Hetzner Ashburn.**
+**Recommended: Hetzner Ashburn (`ash`, CPX11, about $20.49 a month with 1 TB, then about $1.20/TB).** Same account,
+same Terraform provider, same `relay/terraform/`: the move is `relay_location = "ash"` and `relay_server_type =
+"cpx11"`, hourly billing, and a box that stops costing anything the moment Terraform deletes it. At 10 TB a month
+it is about $31. Revisit only if US traffic through it grows past a few TB a month for long.
 
-What was confirmed about OVHcloud US:
-
-- **Terraform orders the box.** `ovh_vps` in the `ovh/ovh` provider goes through OVHcloud's order workflow (it needs
-  a default payment method on the account) and deletes it through termination. The provider has an `ovh-us`
-  endpoint. Required: `ovh_subsidiary` and a `plan` (`plan_code`, `duration`, `pricing_mode`); the OS and datacenter
-  are `plan.configuration` entries (`vps_os`, `vps_datacenter`).
-- **It is its own company and account:** OVH US LLC, a subsidiary of OVH Group, signed up at us.ovhcloud.com.
-- **Traffic is unlimited, with no quota stated for the US** (only Asia-Pacific has one). The bandwidth is not
-  guaranteed: the terms ask that it not be used "in an intensive manner" and let OVHcloud limit it.
-- IPv6 and anti-DDoS are included. The SLA is 99.9% a month.
-
-The three checks, in this order, before any `apply`:
-
-1. **The proxy clause.** The VPS terms (Service-Specific Terms 3.2.4) forbid "anonymization services or public proxy
-   (including VPN, Tor, P2P, IRC)". The relay is none of those: it carries only paired phones to their own house,
-   anonymizes nobody, and is closed to everyone else. But "public proxy" is not defined, and a TURN server is not
-   mentioned. **Ask OVHcloud US in writing** whether an SNI pass-through for registered customers and a TURN server
-   with per-session credentials are allowed, and keep the answer here.
-2. **The real price and term.** The page shows "starting at" prices, and the terms say rates "may be linked to a
-   commitment", renew automatically for the same period, and charge the remaining months on early termination. Read
-   the configurator for VPS-2's monthly, no-commitment price and any setup fee. Prefer month to month even at a higher
-   price, since Terraform deleting a box mid-commitment would still be billed.
-3. **A plan, not an apply.** A `terraform plan` against `ovh-us` with the US plan code (`vps-2027-model2` on the
-   configurator) and a named US datacenter, to see which US locations `vps_datacenter` takes. The page names none, and
-   the "Local Zone" VPS cities lack extra IPs and load balancers.
-
-If any check fails, Hetzner Ashburn costs about $20 a month and changes nothing but the location. A 500 Mbps port
-carries about 250 smaller pictures at once, and 1 Gbps twice that.
+**OVHcloud US: not chosen (13 December 2026).** Cheaper on paper ($8.50 for VPS-2, unlimited traffic), and Terraform
+can order and cancel its boxes. Turned down because it is not self-serve all the way through: its VPS terms forbid a
+"public proxy" without defining one, so running the relay and TURN there would rest on a written answer from their
+support; its prices "may be linked to a commitment" that renews automatically and bills the remaining months when a
+box is cancelled early, so a Terraform destroy would not end the bill; and its bandwidth is not guaranteed. Every
+piece of the maker's infrastructure is to be made, changed and removed by Terraform alone, with nothing to ask anyone.
 
 **Moving the relay** is mostly re-pointing: `frps` keeps no state, hubs dial `relay.elyir.app` and find the new box once
 its record changes, and certificates are each hub's own. Two things move with care: the registration service's data
@@ -128,8 +109,8 @@ destroyed only after a week of hubs on the new one.
 
 ## The order to build it
 
-1. The three OVHcloud checks, then Terraform: the US box, its DNS names (DNS-only, like the relay), the TURN shared
-   secret. Move the relay onto it. Ask before applying.
+1. Terraform: the box in Ashburn, its DNS names (DNS-only, like the relay), the TURN shared secret. Move the relay
+   onto it. Ask before applying.
 2. `relay/service`: `POST /houses/{name}/turn`, with tests beside `/carry`'s.
 3. Brain: fetch and cache the credentials, add them to the ICE configuration for away requests. HA's `ice_servers`.
 4. Panel: no motion JPEG away, the stills line, then the picked direction from `design/away-video/`, pinned by a test.
@@ -139,7 +120,6 @@ destroyed only after a week of hubs on the new one.
 ## Open decisions
 
 - **Which face from `design/away-video/`.** Recommended B with A's line.
-- **Where the US box runs.** Recommended above: OVHcloud US VPS-2 if it passes the three checks, otherwise Hetzner
-  Ashburn.
+- **Where the US box runs.** Recommended above: Hetzner Ashburn. OVHcloud US was turned down on 13 December.
 - **TURN for houses the service doesn't carry.** Recommended no: a house without the service has no way in from
   away at all, so it has nothing to fall back from. Self-hosters run their own coturn, documented in `relay/README.md`.
