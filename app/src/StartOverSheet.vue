@@ -48,7 +48,7 @@ onUnmounted(() => clearInterval(poll))
             <li class="hard"><b>Erased:</b> everything. Rooms, routines, phones, the passcode, the services the house signed into, what happened here and camera recordings.</li>
             <li class="hard">Lights that joined through the hub itself have to be reset, one by one, before they can join again. Ones on your Wi‑Fi are found again.</li>
             <li class="hard">The Wi‑Fi password goes too. On a cable the hub stays online; on Wi‑Fi it comes back on a Wi‑Fi of its own, which the code on its label joins.</li>
-            <li>If the house has a web address, its name is given up and its payments stop.</li>
+            <li>If the house works away from home, that stops and its payments stop.</li>
             <li>Switches on the wall keep working. The hub restarts and opens on Welcome, in about four minutes.</li>
           </ul>
           <p class="error" v-if="error">{{ error }}</p>

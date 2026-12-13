@@ -313,7 +313,7 @@ class Changes:
                     "left": f"ended {name}'s visit, as planned.",
                     "home only": f"set {name} to Home only.",
                     "not now": f"turned down {name}'s request to be added.",
-                    "moved": f"switched {name} to the house's web address.",
+                    "moved": f"switched {name} to the Houses app.",
                     "can reach the house from outside": f"set {name} to Anywhere.",
                     }.get(new) or self.fallback(r, detail)
         if kind == "draft":
@@ -369,8 +369,8 @@ class Changes:
             if new == "back": return f"came back from {rung}."
             return self.fallback(r, detail)
         if subject == "address":
-            return {"claimed": "took a web address for the house.", "on": "turned the web address on.",
-                    "off": "turned the web address off.", "released": "gave the web address back."}.get(new) or self.fallback(r, detail)
+            return {"claimed": "set the house up to work away from home.", "on": "turned away from home on.",
+                    "off": "turned away from home off.", "released": "stopped away from home for good."}.get(new) or self.fallback(r, detail)
         if subject == "network":
             if new.startswith("joining "): return f"moved the hub to the Wi‑Fi {new[len('joining '):]}."
             if new.startswith("bridges moving to "): return f"moved the bridges to the Wi‑Fi {new[len('bridges moving to '):]}."

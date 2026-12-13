@@ -4,13 +4,11 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { setupOwner, setupLogin, setupDone, addRoom, setPin, getAddress, getDrive, getNetwork, type AddressState, type DriveState, type NetState } from './api'
+import { setupOwner, setupLogin, setupDone, addRoom, setPin, getDrive, getNetwork, type DriveState, type NetState } from './api'
 import { firstPage } from './drive'
 import { askHere, fetchingLine } from './wifi'
 import DriveStep from './DriveStep.vue'
 import SetupWifi from './SetupWifi.vue'
-import { offersOutside } from './address'
-import { shell } from './inapp'
 import { remember } from './code'
 import { store, load } from './store'
 import Icon from './Icon.vue'
@@ -19,7 +17,6 @@ import Adding from './Adding.vue'
 import Drivers from './Drivers.vue'
 import Restore from './Restore.vue'
 import PhoneSteps from './PhoneSteps.vue'
-import AddressStep from './AddressStep.vue'
 import TurnPill from './TurnPill.vue'
 import StylePicker from './StylePicker.vue'
 import { own, setupLookPreview, styleFrom, trying, tryStyle, type StyleName } from './style'
@@ -27,10 +24,9 @@ import { own, setupLookPreview, styleFrom, trying, tryStyle, type StyleName } fr
 /* First run. One question per screen, in this order: who you are, where home is, which rooms,
    what to add. Every step after the first can be skipped and finished later from Home -- except the
    code, which cannot, because a house that is still open to the whole Wi-Fi is not set up yet.
-   And one more after what to add, only when the address service is offering it: whether the house
-   wants an address of its own for reaching it from outside (AddressStep.vue, design/address/). */
-type Page = 'drive' | 'erase' | 'moving' | 'moved' | 'welcome' | 'login' | 'owner' | 'starting' | 'code' | 'location' | 'rooms' | 'devices' | 'address' | 'done'
-const PAGES: Page[] = ['drive', 'erase', 'moving', 'moved', 'welcome', 'login', 'owner', 'starting', 'code', 'location', 'rooms', 'devices', 'address', 'done']
+   Away from home is not a step: it is asked the first time somebody sets a phone to Anywhere (design/one-address/, B). */
+type Page = 'drive' | 'erase' | 'moving' | 'moved' | 'welcome' | 'login' | 'owner' | 'starting' | 'code' | 'location' | 'rooms' | 'devices' | 'done'
+const PAGES: Page[] = ['drive', 'erase', 'moving', 'moved', 'welcome', 'login', 'owner', 'starting', 'code', 'location', 'rooms', 'devices', 'done']
 const preview = new URLSearchParams(location.search).get('page') as Page | null   // ?setup=1&page=rooms previews one screen
 const page = ref<Page>(preview && PAGES.includes(preview) ? preview : 'welcome')
 const status = computed(() => store.status)
@@ -47,8 +43,6 @@ const name = ref(''), home = ref(''), username = ref(''), password = ref('')
 const advanced = `${location.protocol}//${location.hostname}:8123/`
 /* Asked for once, at the start: whether the last step is offered at all. A hub that cannot reach the
    service, or a brain that predates it, simply never shows the step -- the house is complete without it. */
-const address = ref<AddressState | null>(null)
-getAddress().then(a => (address.value = a)).catch(() => {})
 /* A hub on its USB stick beside a drive with something on it asks about the drive before anything else, and
    one that just moved onto its drive says so once (design/move-to-drive/, A). */
 const drive = ref<DriveState | null>(null)
@@ -79,10 +73,10 @@ function next(after: Page) {
   if (after === 'login') return (page.value = 'owner')
   if (after === 'owner') return (page.value = driver.value === 'ready' ? 'code' : 'starting')
   if (after === 'starting') return (page.value = s?.owner ? 'code' : 'owner')
-  if (after === 'code') return (page.value = handedOver.value ? (offersOutside(address.value, shell) ? 'address' : 'done') : 'location')
+  if (after === 'code') return (page.value = handedOver.value ? 'done' : 'location')
   if (after === 'location') return (page.value = 'rooms')
   if (after === 'rooms') return (page.value = 'devices')
-  if (after === 'devices') return (page.value = offersOutside(address.value, shell) ? 'address' : 'done')
+  if (after === 'devices') return (page.value = 'done')
 }
 watch(driver, d => { if (d === 'ready' && page.value === 'starting') next('starting') })
 watch(() => store.status?.owner, o => { if (o && !name.value) name.value = o })
@@ -318,10 +312,7 @@ async function saveCode() {
         <div class="setup-actions" v-if="!adding"><button class="button big" @click="next('devices')">{{ status?.devices ? 'Continue' : 'Skip for now' }}</button></div>
       </section>
 
-      <!-- the house's web address: optional, and only when the address service is offering it -->
-      <AddressStep v-else-if="page === 'address' && address" :state="address" key="address" @done="page = 'done'" />
-
-      <!-- The invitation comes after the address offer; choosing never completes setup. -->
+      <!-- Choosing a look never completes setup. -->
       <section class="setup-page setup-look-picker" v-else-if="page === 'done' && choosingLook" key="look">
         <p class="setup-lede">Your house is ready</p>
         <h1 class="display">Choose a look</h1>

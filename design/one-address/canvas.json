@@ -25,6 +25,10 @@
   {
    "id": "one",
    "name": "One address for every house"
+  },
+  {
+   "id": "lost",
+   "name": "One address for every house: not chosen"
   }
  ],
  "artboards": [
@@ -58,25 +62,25 @@
   {
    "file": "SetupA.dc.html",
    "x": 0,
-   "y": 1200,
+   "y": 0,
    "w": 1440,
    "h": 900,
    "title": "A, setup: the last step asks about away from home, and asks for nothing to be named",
-   "page": "one"
+   "page": "lost"
   },
   {
    "file": "HubA.dc.html",
    "x": 1560,
-   "y": 1200,
+   "y": 0,
    "w": 1440,
    "h": 900,
    "title": "A, The hub: the row is Away from home, on or off, and never shows a name",
-   "page": "one"
+   "page": "lost"
   },
   {
    "file": "AskB.dc.html",
    "x": 0,
-   "y": 2400,
+   "y": 1200,
    "w": 1440,
    "h": 900,
    "title": "B, People: the first time somebody picks Anywhere, the house asks to turn away from home on, and it is paid on a phone",
@@ -85,7 +89,7 @@
   {
    "file": "HubB.dc.html",
    "x": 1560,
-   "y": 2400,
+   "y": 1200,
    "w": 1440,
    "h": 900,
    "title": "B, The hub: away from home is said as a fact, with no button, until somebody wants it",
@@ -94,11 +98,11 @@
   {
    "file": "HubC.dc.html",
    "x": 0,
-   "y": 3600,
+   "y": 1200,
    "w": 1440,
    "h": 900,
    "title": "C, The hub: away from home comes with the hub, so there is nothing to offer, pay for or turn on",
-   "page": "one"
+   "page": "lost"
   }
  ],
  "annotations": [
@@ -108,7 +112,7 @@
    "y": -760,
    "w": 500,
    "page": "one",
-   "text": "RECOMMENDED: B\n\nAway from home is asked for at the moment somebody wants it, on People, and paid on the phone of whoever wants it. Setup ends one step sooner and the house is complete when it does. The wall never holds a price except beside a code to scan. The hub says what is true (Off, and how it turns on) instead of offering a button for something nobody in the room has asked for yet.\n\nA is the closest to today if you want every household to see the offer once, at setup. C is the simplest of all, but it is a pricing decision rather than a design one: what we run per house would come out of the hub's price."
+   "text": "DECIDED 13 DECEMBER 2026: B (recommended, and picked)\n\nAway from home is asked for at the moment somebody wants it, on People, and paid on the phone of whoever wants it. Setup ends one step sooner and the house is complete when it does. The wall never holds a price except beside a code to scan. The hub says what is true (Off, and how it turns on) instead of offering a button for something nobody in the room has asked for yet.\n\nA is the closest to today if you want every household to see the offer once, at setup. C is the simplest of all, but it is a pricing decision rather than a design one: what we run per house would come out of the hub's price."
   },
   {
    "id": "why",
@@ -145,15 +149,15 @@
   {
    "id": "a",
    "x": -620,
-   "y": 1200,
+   "y": 0,
    "w": 500,
-   "page": "one",
+   "page": "lost",
    "text": "A: ASKED IN SETUP, WITH NO NAME\n\nThe last step of setup stays where it is, says what it is for, and keeps its price and Not now. There is no field: nothing to choose, nothing taken, no suggestions. Paying is still on a phone, from the Elyir account. On The hub the row is called Away from home and says On or Off. People's sentence loses the address.\n\nThe case for it: every household hears about away from home once, at the moment they are already answering questions, which is the most people the offer will ever reach."
   },
   {
    "id": "b",
    "x": -620,
-   "y": 2400,
+   "y": 1200,
    "w": 500,
    "page": "one",
    "text": "B: ASKED WHEN SOMEBODY WANTS IT\n\nNo setup step. The first time anybody sets a phone, or an invite, to Anywhere, the house says away from home isn't on yet, gives the price, and shows a code to finish on a phone; until then that phone works at home. The hub's row says Off and how it turns on, with no button.\n\nThe case for it: the question comes when it means something to the person reading it, setup is shorter, and nobody pays for a service before anyone in the house has wanted it. It is already how a house that said Not now is asked today."
@@ -161,10 +165,15 @@
   {
    "id": "c",
    "x": -620,
-   "y": 3600,
+   "y": 1200,
    "w": 500,
-   "page": "one",
+   "page": "lost",
    "text": "C: INCLUDED WITH THE HUB\n\nNo step, no price, no switch. Anywhere on People just works for anybody set to it, and The hub says Included. The account still knows who may come in from outside.\n\nThe case for it: it is the fewest words and the fewest screens. Against it: the service costs us something per house every month, so this one changes the price of the hub rather than a screen, and that is your call before it is a design."
   }
- ]
+ ],
+ "decided": {
+  "on": "2026-12-13",
+  "chose": "B",
+  "board": "AskB.dc.html"
+ }
 }

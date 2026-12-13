@@ -57,7 +57,7 @@ onUnmounted(() => clearInterval(poll))
             <li class="hard"><b>Erased:</b> {{ erased }}.</li>
             <li class="hard">The Wi‑Fi password goes too. On a cable the hub stays online; on Wi‑Fi it comes back on a Wi‑Fi of its own, which the code on its label joins.</li>
             <li class="keep"><b>Stays:</b> {{ stays }}. Things a service brought go back to their rooms when the next people sign in to it.</li>
-            <li>If the house has a web address, its name is given up and its payments stop.</li>
+            <li>If the house works away from home, that stops and its payments stop.</li>
             <li>Then this screen asks the new people who they are and for a passcode of their own.</li>
           </ul>
           <p class="error" v-if="error">{{ error }}</p>

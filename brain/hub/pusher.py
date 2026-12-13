@@ -38,7 +38,7 @@ GONE = (404, 410)
 APNS_TOKEN = re.compile(r"^[0-9a-fA-F]{64,200}$")
 B64URL = re.compile(r"^[A-Za-z0-9_-]+=*$")
 ENVS = ("sandbox", "production")
-NEEDS_ADDRESS = "This house needs its web address to tell this phone."
+NEEDS_ADDRESS = "This house tells this phone things once it works away from home."
 
 
 def b64(raw: bytes) -> str:

@@ -569,7 +569,7 @@ class ApnsPushTests(PushTests):
         self.assertEqual(self.client.post("/phones/me/push", json=self.body()).status_code, 200)
         me = self.client.get("/phones/me").json()["phone"]
         self.assertTrue(me["push"])
-        self.assertEqual(me["push_note"], "This house needs its web address to tell this phone.")
+        self.assertEqual(me["push_note"], "This house tells this phone things once it works away from home.")
         self.give_address()
         self.assertNotIn("push_note", self.client.get("/phones/me").json()["phone"])
 

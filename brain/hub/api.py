@@ -3696,17 +3696,11 @@ def _who(request: Request) -> str:
 def address(): return hub.address.summary()
 
 
-@app.get("/address/names/{name}")
-def address_look(name: str):
-    """As somebody types the address: free, or why not and three that are."""
-    try: return hub.address.look(name)
-    except Unreachable as e: raise HTTPException(503, str(e))
-
-
 @app.post("/address")
 def address_claim(body: dict, request: Request):
-    """{"name": "jordan"}: take that address for this house. For the screens that keep the house, like a restart."""
-    if not _may_restart(request): raise HTTPException(403, "The house's web address is chosen on the wall screen, or on a phone that joined with the passcode.")
+    """Set the house up to work away from home, under a name made up here ({"name"} only for a hub's own tools). For
+    the screens that keep the house, like a restart."""
+    if not _may_restart(request): raise HTTPException(403, "Away from home is turned on from the wall screen, or a phone that joined with the passcode.")
     try: return hub.address.claim(str(body.get("name") or ""), _who(request))
     except LookupError as e: raise HTTPException(409, e.args[0])
     except ValueError as e: raise HTTPException(422, str(e))
@@ -3715,8 +3709,8 @@ def address_claim(body: dict, request: Request):
 
 @app.post("/address/pay")
 def address_pay(request: Request):
-    """A fresh link for the wall's code to the payment page, for a house that has its address and is paying for it now."""
-    if not _may_restart(request): raise HTTPException(403, "The house's web address is paid for from the wall screen, or a phone that joined with the passcode.")
+    """A fresh link for the wall's code to the payment page, for a house being set up to work away from home."""
+    if not _may_restart(request): raise HTTPException(403, "Away from home is paid for from the wall screen, or a phone that joined with the passcode.")
     try: pay = hub.address.pay_link()
     except Unreachable as e: raise HTTPException(503, str(e))
     if not pay: raise HTTPException(409, "There is nothing to pay for here.")
@@ -3727,7 +3721,7 @@ def address_pay(request: Request):
 def address_turn(want: str, request: Request):
     """on or off: whether the house can be reached from outside. The address is kept either way."""
     if want not in ("on", "off"): raise HTTPException(404)
-    if not _may_restart(request): raise HTTPException(403, "Turning the web address on or off needs the passcode.")
+    if not _may_restart(request): raise HTTPException(403, "Turning away from home on or off needs the passcode.")
     try: return hub.address.turn(want == "on", _who(request))
     except ValueError as e: raise HTTPException(409, str(e))
 
@@ -3735,7 +3729,7 @@ def address_turn(want: str, request: Request):
 @app.delete("/address")
 def address_forget(request: Request):
     """Give the address back. Anyone may have it after this."""
-    if not _may_restart(request): raise HTTPException(403, "Giving the web address back needs the passcode.")
+    if not _may_restart(request): raise HTTPException(403, "Stopping away from home for good needs the passcode.")
     return hub.address.forget(_who(request))
 
 

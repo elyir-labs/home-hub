@@ -1,11 +1,16 @@
 # SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The house's own address -- jordan.elyir.app -- and the switch that lets it be reached from outside.
+"""Away from home: the house's own name on the maker's relay, and the switch that lets it be reached from outside.
+
+Nobody chooses the name and no screen shows it (design/one-address/, B, 13 December 2026). People use the house
+at houses.elyir.app with their Elyir account; underneath, each house still needs a name of its own so the relay can
+carry its traffic without reading it and the browser keeps one house apart from another. The hub makes one up the
+first time away from home is turned on. A house that chose a name before keeps it.
 
 The house is complete without any of this. Reaching it away from home goes through the maker's relay,
 which is an optional service somebody pays for (docs/service.md), and this module is the hub's half of
-that conversation: is a name free, take it, keep the secret it came with, and ask the host to bring the
-tunnel up or down. design/address/ is what a household sees; docs/away.md, step 4, is the build.
+that conversation: take a name, keep the secret it came with, and ask the host to bring the tunnel up or down.
+docs/away.md, step 4, is the build.
 
 The secret is the house's whole credential to the relay and the service shows it exactly once, in the
 answer to the claim. It is kept in brain-data, beside the passcode's hash, so a backup restored onto new
@@ -23,7 +28,7 @@ wall's code carries a short-lived code for that page, never the token. Once some
 account for a ticket every day and takes it to the relay itself, with its own secret, so the hub still has no
 opinion about money: a ticket either carries the name or the name runs out.
 """
-import json, logging, os, re, time, urllib.error, urllib.parse, urllib.request
+import json, logging, os, re, secrets, time, urllib.error, urllib.parse, urllib.request
 
 from .settings import DATA
 
@@ -44,13 +49,12 @@ SECRET = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
 HOST = re.compile(r"^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$")
 
 
-def first_guess(home: str | None) -> str:
-    """The address the field starts with, from what the house was called in setup: Jordan's house -> jordan."""
-    t = (home or "").strip().lower()
-    t = re.sub(r"['’]s\b", "", t)
-    t = re.sub(r"\b(the|house|home|place)\b", " ", t)
-    t = re.sub(r"[^a-z0-9]+", "-", t).strip("-")
-    return t[:30].strip("-") or "home-hub"
+HIDDEN_LETTERS = "abcdefghjkmnpqrstvwxyz23456789"
+
+
+def hidden_name() -> str:
+    """h-7f3k2qmx: a name nobody reads, so it is made of letters nobody would pick, and is never anybody else's guess."""
+    return "h-" + "".join(secrets.choice(HIDDEN_LETTERS) for _ in range(8))
 
 
 class Unreachable(Exception):
@@ -72,7 +76,7 @@ def _http(method: str, path: str, body: dict | None = None, secret: str | None =
         try: return e.code, json.loads(raw) if raw else None
         except ValueError: return e.code, None
     except (urllib.error.URLError, TimeoutError, OSError) as e:
-        raise Unreachable("The address service is not answering right now. The house is fine; try again in a while.") from e
+        raise Unreachable("Away from home isn’t answering right now. The house is fine; try again in a while.") from e
 
 
 class Address:
@@ -112,29 +116,17 @@ class Address:
         self._offer = (self.now(), out)
         return out
 
-    def hints(self) -> list[str]:
-        """What the service may build suggestions from: the town, and the owner's name."""
-        out = []
-        place = (self.hub.location or {}).get("name") if getattr(self.hub, "location", None) else None
-        if place: out.append(place.split(",")[0])
-        owner = (self.hub.settings.get("owner") or {}).get("name")
-        if owner: out.append(owner.split()[-1])
-        return out
-
-    def look(self, name: str) -> dict:
-        code, body = self.fetch("GET", f"/names/{urllib.parse.quote(name.strip().lower(), safe='')}?" +
-                                urllib.parse.urlencode([("also", h) for h in self.hints()]))
-        if code != 200: raise Unreachable("The address service could not check that name just now.")
-        return body
-
     # ---- taking one, and keeping it ----
-    def claim(self, name: str, who: str = "the wall") -> dict:
-        if self._state().get("house"): raise ValueError("This house already has an address.")
-        code, body = self.fetch("POST", "/houses", {"name": name.strip().lower()})
+    def claim(self, name: str = "", who: str = "the wall") -> dict:
+        """Take a name for the house: the one given, or one made up here when none is (every new house since B)."""
+        if self._state().get("house"): raise ValueError("This house is already set up to work away from home.")
+        for _ in range(1 if name else 4):
+            code, body = self.fetch("POST", "/houses", {"name": (name or hidden_name()).strip().lower()})
+            if code != 409: break
         if code == 409: raise LookupError((body or {}).get("detail") or {"why": "taken", "suggestions": []})
         if code == 422: raise ValueError((body or {}).get("detail") or "That cannot be an address.")
         if code == 429: raise ValueError((body or {}).get("detail") or "Too many tries today. Try again tomorrow.")
-        if code != 201 or not body: raise Unreachable("The address service could not take that name just now.")
+        if code != 201 or not body: raise Unreachable("Away from home couldn’t be set up just now. Try again in a while.")
         relay = body.get("relay") or {}
         state = {"house": body["name"], "secret": body["secret"], "zone": body["address"].split(".", 1)[1],
                  "relay": {"addr": relay.get("addr") or "", "token": relay.get("token") or ""}, "claimed": self.now(), "want": "on"}
@@ -226,7 +218,7 @@ class Address:
 
     def turn(self, on: bool, who: str = "the wall") -> dict:
         s = self._state()
-        if not s.get("house"): raise ValueError("This house has no address yet.")
+        if not s.get("house"): raise ValueError("This house isn’t set up to work away from home yet.")
         s["want"] = "on" if on else "off"
         self._save(s)
         self.hub.log.add("home", "address", None, "on" if on else "off", source="hub", detail={"who": who})
@@ -306,7 +298,7 @@ class Address:
         s = self._state()
         try: done = json.loads(DONE.read_text()) if DONE.exists() else {}
         except ValueError: done = {}
-        out = {"offer": self.offer(), "guess": first_guess(self.hub.settings.get("home_name")), "house": s.get("house")}
+        out = {"offer": self.offer(), "house": s.get("house")}
         if s.get("house"):
             if self.now() < self._paying_until and self.now() - self._tried >= CARRY_WAITING and not self.status().get("carried"):
                 self.carry()      # somebody may have just paid on their phone: the wall moves on without waiting for the day's ticket

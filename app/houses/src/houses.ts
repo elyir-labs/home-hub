@@ -62,11 +62,6 @@ export function originOf(label: string, here: { hostname: string; protocol: stri
 export const pretendAt = (here: { hostname: string }, dev = devHouse()) =>
   here.hostname === 'localhost' || here.hostname === '127.0.0.1' ? dev : 'https://hub.elyir.com/try'
 
-/** The house a house's address names: `jordan` of https://jordan.elyir.app or jordan.elyir.app. */
-export function labelOf(address: string): string {
-  const host = address.replace(/^https?:\/\//, '').split('/')[0].toLowerCase()
-  return host.split('.')[0].replace(/[^a-z0-9-]/g, '')
-}
 
 /** B, where you are: the house whose Wi-Fi this phone is on; else the one opened last. */
 export function houseToOpen(houses: Pick<House, 'id' | 'reach' | 'opened'>[]): string | null {

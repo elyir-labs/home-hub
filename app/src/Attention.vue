@@ -118,7 +118,7 @@ const folded = computed<Folded[]>(() => [
   ...(setupHere.value && store.ambientLoaded && !store.ambient.location ? [{ id: 'location', icon: 'pin', title: 'Where is home?', sub: 'Set a location once and the sky, sunrise and weather will follow it.', open: () => { store.sheet = 'location' } }] : []),
   ...(updateReady.value ? [{ id: 'update', icon: 'sparkle', title: 'An update is ready', sub: `${update.value?.latest?.title || 'New for the hub.'} Tap to install: ${howLong.value}, and the lights keep working throughout.`, open: openUpdate }] : []),
   ...(whatsNew.value ? [{ id: 'whats-new', icon: 'sparkle', title: "What's new", sub: whatsNew.value.what.join(' '), open: () => { store.sheet = 'hub' } }] : []),
-  ...(moveTo.value ? [{ id: 'move', icon: 'globe', title: 'A new link for the house', sub: `Switch this phone to ${moveTo.value}`, open: () => { store.moving = true } }] : []),
+  ...(moveTo.value ? [{ id: 'move', icon: 'globe', title: 'The house works away from home now', sub: `Switch this phone to ${moveTo.value} once`, open: () => { store.moving = true } }] : []),
   ...found.value.map(w => ({ id: w.id, icon: 'sparkle', title: w.title, sub: w.sub, open: () => openWaiting(w) })),
   ...charging.value.map(c => ({ id: 'charger:' + c.id, icon: 'charger', title: c.title, sub: c.sub, cls: 'charging', open: () => { store.opened = c.device } })),
   ...powerNews.value.map(l => ({ id: 'power:' + l.id, icon: l.id === 'spare' ? 'sun' : 'grid', title: l.title, sub: l.sub, open: () => { store.powerOpen = true } })),

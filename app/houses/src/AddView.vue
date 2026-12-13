@@ -15,7 +15,7 @@
  * name at home and waits (asking) while somebody says yes on a screen in the house.
  */
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { add, addLink, askingAt, askState, askToJoin, claim, codeOf, deviceOf, iphoneSafari, labelOf, nearby, originOf, phoneName,
+import { add, addLink, askingAt, askState, askToJoin, claim, codeOf, deviceOf, iphoneSafari, nearby, originOf, phoneName,
   standalone, state, stopAsking, type Asked } from './houses'
 import { tellNew } from './push'
 
@@ -25,13 +25,11 @@ const emit = defineEmits<{ added: [id: string]; cancel: [] }>()
 const mode = ref<'carry' | 'code' | 'asking' | 'name'>('code')
 const link = ref<{ house: string; code: string } | null>(null)
 const typed = ref('')
-const address = ref('')
 const near = ref<string[]>([])
 const busy = ref(false)
 const error = ref('')
 const got = ref<{ id: string; origin: string; token: string; lan: string | null } | null>(null)
 const name = ref('')
-const zone = location.hostname.split('.').slice(1).join('.') || 'elyir.app'
 
 const cells = computed(() => {
   const c = codeOf(typed.value).slice(0, 8).padEnd(8, ' ')
@@ -50,14 +48,15 @@ async function take(house: string, code: string): Promise<boolean> {
   } catch (e: any) { error.value = e.message; return false }
 }
 
-/* The typed code, tried at the house it was for: one named by its address, or the houses on this Wi-Fi in turn. */
+/* The typed code, tried at each house on this Wi-Fi in turn. Nobody types which house it is: a house's own name is
+   never shown (design/one-address/, B), and the house showing the code is on the Wi-Fi the phone is on. */
 async function submit() {
   const code = codeOf(typed.value)
   if (code.length !== 8 || busy.value) return
   busy.value = true; error.value = ''
-  const where = address.value.trim() ? [labelOf(address.value)] : near.value
-  if (!where.length) { error.value = 'Which house is it? Type its web address.'; busy.value = false; return }
-  for (const h of where) if (await take(h, code)) break
+  if (!near.value.length) near.value = (await nearby(location)).filter(n => !state.houses.some(h => h.id === n))
+  if (!near.value.length) { error.value = 'Connect this phone to the house’s Wi‑Fi, then add it again.'; busy.value = false; return }
+  for (const h of near.value) if (await take(h, code)) break
   busy.value = false
 }
 
@@ -188,15 +187,11 @@ onMounted(async () => {
       <p class="hs-cap">On this Wi‑Fi</p>
       <div class="hs-near" v-for="n in near" :key="n">
         <span class="hs-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 11l8-6 8 6v8a1 1 0 01-1 1H5a1 1 0 01-1-1z"/></svg></span>
-        <span class="hs-near-words"><span class="hs-near-t">{{ n }}</span><span class="hs-near-s">On the Wi‑Fi you’re on</span></span>
+        <span class="hs-near-words"><span class="hs-near-t">{{ near.length === 1 ? 'The house on this Wi‑Fi' : 'A house on this Wi‑Fi' }}</span><span class="hs-near-s">Somebody says yes on its screen</span></span>
         <button class="hs-pill lit" :disabled="busy" @click="ask(n)">Ask to join</button>
       </div>
     </template>
-    <template v-else>
-      <p class="hs-small">No code? In Safari on this phone, open hub.local, then This house, then Add this phone to Houses.</p>
-      <p class="hs-cap">Which house</p>
-      <input class="hs-field-input" v-model="address" :placeholder="`yourhouse.${zone}`" autocapitalize="none" spellcheck="false" aria-label="The house’s web address" />
-    </template>
+    <p class="hs-small" v-else>No code? In Safari on this phone, open hub.local, then This house, then Add this phone to Houses.</p>
     <p class="hs-error" v-if="error">{{ error }}</p>
     <div class="hs-actions">
       <button class="hs-btn wide" :disabled="busy || codeOf(typed).length !== 8" @click="submit">Add it</button>

@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The house's own address: offered only when it can be paid for, claimed once, its secret kept here and
-never shown, and outside turned on and off through a file the host checks again (host/away.sh)."""
+"""Away from home: offered only when it can be paid for, set up once under a name the hub makes up and no screen
+shows, its secret kept here and never shown, and outside turned on and off through a file the host checks again (host/away.sh)."""
 import json, os, unittest
 from pathlib import Path
 from unittest import mock
 
-from hub.address import Unreachable, first_guess
+from hub.address import HIDDEN_LETTERS, Unreachable, hidden_name
 from hub.lock import needs_code
 from tests.apptest import ApiTest
 
@@ -33,10 +33,6 @@ class Service:
             if body.get("ticket") != f"ticket-for-{name}": return 403, {"detail": "That ticket is not good here."}
             self.carried.add(name)
             return 200, {"name": name, "entitled_until": 1.9e9}
-        if path.startswith("/names/"):
-            name = path.split("/")[2].split("?")[0]
-            return 200, ({"name": name, "free": False, "why": "taken", "suggestions": ["jordans-house", "jordan-cedar", "jordan-lee"]}
-                         if name in self.houses else {"name": name, "free": True, "address": f"{name}.elyir.app"})
         if path == "/houses" and method == "POST":
             name = body["name"]
             if name in self.houses: return 409, {"detail": {"why": "taken", "suggestions": ["jordans-house"]}}
@@ -83,13 +79,13 @@ class Account:
         return 404, None
 
 
-class Guess(unittest.TestCase):
-    def test_the_field_starts_from_what_the_house_was_called(self):
-        self.assertEqual(first_guess("Jordan's house"), "jordan")
-        self.assertEqual(first_guess("Maple Court"), "maple-court")
-        self.assertEqual(first_guess("The Lee Home"), "lee")
-        self.assertEqual(first_guess(None), "home-hub")
-        self.assertEqual(first_guess("House"), "home-hub")
+class HiddenName(unittest.TestCase):
+    def test_a_made_up_name_is_one_the_relay_takes_and_nobody_would_pick(self):
+        names = {hidden_name() for _ in range(200)}
+        self.assertEqual(len(names), 200)
+        for n in names:
+            self.assertRegex(n, r"^h-[a-z0-9]{8}$")
+            self.assertTrue(set(n[2:]) <= set(HIDDEN_LETTERS))
 
 
 class Addressing(ApiTest):
@@ -104,22 +100,29 @@ class Addressing(ApiTest):
         self.service.offer = {"open": False, "price": None, "pay": None}
         seen = self.client.get("/address").json()
         self.assertFalse(seen["offer"]["open"]); self.assertIsNone(seen["house"])
-        self.assertEqual(seen["guess"], "jordan")
+        self.assertNotIn("guess", seen)
 
     def test_a_service_that_is_down_offers_nothing_and_breaks_nothing(self):
         self.hub.address.fetch = mock.Mock(side_effect=Unreachable("down"))
         self.assertFalse(self.client.get("/address").json()["offer"]["open"])
-        self.assertEqual(self.client.get("/address/names/jordan").status_code, 503)
+        self.assertEqual(self.client.post("/address", json={}).status_code, 503)
 
     def test_the_makers_own_hub_is_offered_it_by_hand(self):
         self.service.offer = {"open": False, "price": None, "pay": None}
         with mock.patch.dict(os.environ, {"HUB_AWAY_OFFER": "on"}):
             self.assertEqual(self.client.get("/address").json()["offer"], {"open": True, "price": None, "pay": None, "by_hand": True})
 
-    def test_looking_sends_the_town_and_the_surname_as_hints(self):
-        self.client.get("/address/names/jordan")
-        path = self.service.calls[-1][1]
-        self.assertIn("also=Cedar+Falls", path); self.assertIn("also=Lee", path)
+    def test_turning_it_on_takes_a_name_nobody_chose(self):
+        out = self.client.post("/address", json={}).json()
+        self.assertRegex(out["house"], r"^h-[a-z0-9]{8}$")
+        self.assertEqual(out["address"], f"{out['house']}.elyir.app")
+        self.assertEqual(json.loads((self.data / "address.json").read_text())["house"], out["house"])
+
+    def test_a_made_up_name_another_house_has_is_tried_again(self):
+        names = iter(["h-taken000", "h-free0000"])
+        self.service.houses["h-taken000"] = "someone else"
+        with mock.patch("hub.address.hidden_name", lambda: next(names)):
+            self.assertEqual(self.client.post("/address", json={}).json()["house"], "h-free0000")
 
     def test_claiming_keeps_the_secret_here_and_never_shows_it(self):
         out = self.client.post("/address", json={"name": "jordan"})
@@ -199,7 +202,6 @@ class Addressing(ApiTest):
         for m, p in (("POST", "/address"), ("POST", "/address/pay"), ("POST", "/address/on"), ("POST", "/address/off"), ("DELETE", "/address")):
             self.assertTrue(needs_code(m, p), (m, p))
         self.assertFalse(needs_code("GET", "/address"))
-        self.assertFalse(needs_code("GET", "/address/names/jordan"))
 
     def test_claiming_hands_the_wall_a_code_for_the_payment_page_and_keeps_the_token(self):
         out = self.client.post("/address", json={"name": "jordan"}).json()
