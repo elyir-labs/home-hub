@@ -207,7 +207,8 @@ async function fitColumns() {
   await nextTick()
   if (el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth - END + 1) return
   const lefts = new Set([...el.children].map(k => (k as HTMLElement).offsetLeft))
-  const avail = Math.min(el.clientWidth, innerWidth - END - el.getBoundingClientRect().left)
+  const pad = parseFloat(getComputedStyle(el).paddingLeft) || 0   // a style's room for the shadow, not for cards
+  const avail = Math.min(el.clientWidth - pad, innerWidth - END - el.getBoundingClientRect().left - pad)
   const col = Math.floor((avail - GAP * (lefts.size - 1)) / lefts.size)
   if (col >= NARROWEST) el.style.setProperty('--room-col', `${col}px`)
 }
