@@ -15,7 +15,7 @@ function out() { signOut(); emit('out') }
 
 <template>
   <div class="hs-field"></div>
-  <main class="hs-page">
+  <main class="hs-page hs-mine">
     <h1 class="hs-title">Your houses</h1>
     <p class="hs-small">{{ mine.session?.email }}</p>
     <AccountHouses @opened="id => emit('opened', id)" />

@@ -148,12 +148,12 @@ async function putOnAccount() {
                 <span class="phones-text"><span class="phones-name">{{ m.email }}</span><span class="phones-sub">{{ memberLine(m) }}</span></span>
                 <button class="button small ghost" @click="changing = m">Change</button>
               </li>
+              <li class="people-row">
+                <span class="person invite-plus"><Icon name="plus" :size="14" /></span>
+                <span class="phones-text"><span class="phones-name">Invite someone</span><span class="phones-sub">By email. The passcode still lets in anyone without an account.</span></span>
+                <button class="button small ghost" @click="inviting = true">Invite</button>
+              </li>
             </ul>
-          </li>
-          <li>
-            <span class="hub-k">Invite</span>
-            <span class="hub-v">Invite someone by email.<span class="hub-sub line">They sign in to the Houses app and the house opens, no code. The passcode still lets in anyone without an account.</span></span>
-            <button class="button small" @click="inviting = true">Invite</button>
           </li>
         </template>
       </template>
@@ -203,7 +203,9 @@ async function putOnAccount() {
 <style scoped>
 .arrival { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; margin: 0 0 14px; padding: 14px 18px; border-radius: 20px;
   background: rgba(var(--lamp-rgb), .08); border: 1px solid rgba(var(--lamp-rgb), .3); }
+@media (max-width: 560px) { .arrival { grid-template-columns: 1fr; gap: 10px; } .arrival .button { justify-self: start; } }
 .arrival-t { display: block; font-size: 16px; line-height: 22px; }
 .arrival-s { display: block; font-size: 13.5px; line-height: 19px; color: var(--ink-2); margin-top: 2px; }
 .belongs-k { display: block; margin-bottom: 4px; }
+.invite-plus { background: transparent; border: 1px dashed var(--edge-hi); color: var(--ink-2); display: grid; place-items: center; }
 </style>
