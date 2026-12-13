@@ -138,10 +138,12 @@ class Phones:
         and no others: reaching the HDMI port is proof enough to use the house, not to let other phones into it."""
         return self._admit("A screen", "screen", "plugged in")
 
-    def ask(self, name: str, kind: str = "phone") -> dict:
-        """A phone on the Wi‑Fi asks to join. Nothing is issued until a paired screen allows it."""
+    def ask(self, name: str, kind: str = "phone", via: str | None = None) -> dict:
+        """A phone on the Wi‑Fi asks to join. Nothing is issued until a paired screen allows it. `via` is "app" when
+        the Houses app asked (design/houses-code/, B), so the wall can say where it came from."""
         self._sweep()
-        a = {"id": uuid.uuid4().hex[:12], "name": self._clean(name) or "A phone", "kind": kind, "asked": time.time(), "token": None, "denied": False, "expires": None}
+        a = {"id": uuid.uuid4().hex[:12], "name": self._clean(name) or "A phone", "kind": kind, "asked": time.time(), "token": None, "denied": False, "expires": None,
+             "via": via}
         self.asks[a["id"]] = a
         self.hub.log.add("phone", a["id"], None, "asked", source="user", detail={"name": a["name"]})
         self._changed()
@@ -159,6 +161,19 @@ class Phones:
         self._changed()
         return self._public(p)
 
+    def open_to_app(self, name: str, kind: str = "phone") -> tuple[dict, str]:
+        """The Houses app joining a house with no passcode, where every phone on the Wi‑Fi can already use it: in at
+        once, with no keys, as a phone that is in the app (design/houses-code/, B)."""
+        p, token = self._admit(self._clean(name) or "A phone", kind, "open")
+        p["moved_to"] = {"at": time.time(), "hashes": [], "app": True}
+        self._save()
+        return p, token
+
+    def withdraw(self, ask_id: str):
+        """The asking phone stopped asking: off every wall at once, not ten minutes later."""
+        a = self.asks.get(ask_id)
+        if a and not a.get("token"): self.asks.pop(ask_id, None); self._changed()
+
     def deny(self, ask_id: str):
         a = self.asks.pop(ask_id, None)
         if a: self.hub.log.add("phone", a["id"], None, "not now", source="user", detail={"name": a["name"]}); self._changed()
@@ -170,7 +185,11 @@ class Phones:
         if not a or a.get("denied"): return "gone", None, None
         if not a.get("token"): return "waiting", None, None
         self.asks.pop(ask_id, None)
-        return "allowed", self.get(a["phone"]), a["token"]
+        p = self.get(a["phone"])
+        if p and a.get("via") == "app":
+            p["moved_to"] = {"at": time.time(), "hashes": [], "app": True}
+            self._save()
+        return "allowed", p, a["token"]
 
     # ---- leaving ----
     # ---- moving to the house's own name (design/away/, C) ----
@@ -274,7 +293,7 @@ class Phones:
 
     @staticmethod
     def _ask_public(a: dict) -> dict:
-        return {"id": a["id"], "name": a["name"], "kind": a.get("kind"), "asked": a["asked"]}
+        return {"id": a["id"], "name": a["name"], "kind": a.get("kind"), "asked": a["asked"], "via": a.get("via")}
 
     def _changed(self):
         """Tell the panels the phones changed -- and only that.
@@ -292,7 +311,7 @@ class Phones:
 # carries no secret -- the shipped image is blank until the cable writes to it -- and the only name
 # that answers is the hash the hub is offering today (hub/bridge_updates.py).
 OPEN_PREFIXES = ("/phones/claim/", "/assets/", "/sounds/", "/icons/", "/bridge/firmware/")
-OPEN_PATHS = {"/", "/alive", "/phones/me", "/phones/ask", "/phones/code", "/phones/plugged-in", "/phones/move/claim", "/qr.svg", "/phone", "/index.html", "/manifest.webmanifest", "/sw.js", "/favicon.ico", "/favicon.svg", "/robots.txt",
+OPEN_PATHS = {"/", "/alive", "/phones/here", "/phones/me", "/phones/ask", "/phones/code", "/phones/plugged-in", "/phones/move/claim", "/qr.svg", "/phone", "/index.html", "/manifest.webmanifest", "/sw.js", "/favicon.ico", "/favicon.svg", "/robots.txt",
               "/screens/report"}   # a screen's own unit, which has no cookie: hub/developer.py names it by a key of its own
 OPEN_SUFFIXES = (".js", ".css", ".svg", ".png", ".ico", ".woff2", ".webmanifest", ".json", ".html", ".txt", ".map")
 NOT_THE_APP = {"/openapi.json"}

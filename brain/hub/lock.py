@@ -89,6 +89,8 @@ def needs_code(method: str, path: str) -> bool:
     # changes, and the page on the new name has no code yet to send with the claim. A screen saying which room it
     # hangs in changes only itself (design/companion/, C), and one let in from another screen has no code to send.
     # Nor is a phone asking to be told things, or to stop: it changes only how that one phone hears about the house.
+    # Nor is a phone giving up its own ask (design/houses-code/, B): it has nothing yet, and no code to send.
+    if path.startswith("/phones/claim/") and m == "DELETE": return False
     if path.startswith("/phones") and m != "GET":
         return path not in ("/phones/ask", "/phones/code", "/phones/plugged-in", "/phones/move", "/phones/move/claim", "/phones/me/room", "/phones/me/push")
     return False
