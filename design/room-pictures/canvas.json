@@ -1,0 +1,16 @@
+{
+  "name": "Room pictures — a picture of its kind behind every room",
+  "areas": ["Wall screens", "Phones"],
+  "pages": [
+    {"id": "styles", "name": "Which kind of drawing"}
+  ],
+  "artboards": [
+    {"file": "Today.dc.html", "title": "Today", "w": 1440, "h": 900, "x": 0, "y": 0, "page": "styles"},
+    {"file": "Today-Phone.dc.html", "title": "Today-Phone", "w": 390, "h": 844, "x": 1540, "y": 0, "page": "styles"},
+    {"file": "TodayHome.dc.html", "title": "TodayHome", "w": 1440, "h": 900, "x": 2030, "y": 0, "page": "styles"},
+    {"file": "TodayHome-Phone.dc.html", "title": "TodayHome-Phone", "w": 390, "h": 844, "x": 3570, "y": 0, "page": "styles"}
+  ],
+  "annotations": [
+    {"x": 0, "y": -260, "w": 1440, "page": "styles", "text": "TODAY\n\nGlass as shipped on 6 December (design/glass-background/, D). A room with no photo of its own, and Home with no house photo, stand on Architectural light. Most households will never upload a photo, so for them every room looks the same and Glass never looks through to anything."}
+  ]
+}
