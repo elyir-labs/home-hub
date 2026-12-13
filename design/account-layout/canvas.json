@@ -241,7 +241,7 @@
       "x": -560,
       "y": 3300,
       "w": 460,
-      "text": "DECIDED 13 DECEMBER 2026: D.\n\nBuilt in elyir-account (web/app.js and app.css, PR #7).\n\nAlso decided the same day: phones and computers are one line per kind of device, with its apps as chips, whatever the number of sign-ins behind it. The browser gives no more than the kind, so two iPhones share a line."
+      "text": "DECIDED 13 DECEMBER 2026: D.\n\nBuilt in elyir-account (web/app.js and app.css, PR #7), merged and live at account.elyir.com since 13 December.\n\nAlso decided the same day: phones and computers are one line per kind of device, with its apps as chips, whatever the number of sign-ins behind it. The browser gives no more than the kind, so two iPhones share a line."
     }
   ]
 }
