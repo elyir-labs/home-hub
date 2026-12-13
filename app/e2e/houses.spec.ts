@@ -123,6 +123,51 @@ test('the Home Screen app asks for the code, and a wrong one says so', async ({ 
   await expect(page.getByRole('heading', { name: 'Added.' })).toBeVisible()
 })
 
+/* design/houses-code/, B: with no code, the house on this Wi-Fi is asked, and somebody says yes on its screen. The mock
+   says yes on its second look. Open, which led to a page that refused the phone, is gone. */
+async function near(page: Page) {
+  await page.evaluate(() => localStorage.setItem('houses:near', JSON.stringify(['maple-court'])))
+  await page.goto(`${APP}/add`)
+  await expect(page.getByRole('heading', { name: 'Add a house' })).toBeVisible()
+}
+
+test('with no code the house on this Wi-Fi is asked, and a yes on its screen adds it', async ({ page }) => {
+  await fresh(page)
+  await near(page)
+  await expect(page.getByText('No code? Ask the house you’re in. Somebody says yes on its screen.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Ask to join' }).click()
+  await expect(page.getByRole('heading', { name: 'Say yes on the house’s screen.' })).toBeVisible()
+  await expect(page.getByText('Waiting for a yes')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Added.' })).toBeVisible({ timeout: 10_000 })
+  await page.getByRole('button', { name: 'Open Home' }).click()
+  await expect(page.frameLocator('.hs-frame').locator('.house-switch')).toHaveClass(/\bup\b/)
+})
+
+test('a new name is a new ask, and Stop asking takes it off the house\'s screen', async ({ page }) => {
+  await fresh(page)
+  await near(page)
+  await page.getByRole('button', { name: 'Ask to join' }).click()
+  await page.getByRole('button', { name: 'Change' }).click()
+  const back = page.waitForRequest(r => r.method() === 'DELETE' && r.url().includes('/phones/claim/'))
+  const asked = page.waitForRequest(r => r.method() === 'POST' && r.url().endsWith('/phones/ask'))
+  await page.getByLabel('Your first name').fill('Jordan')
+  await page.getByRole('button', { name: 'Ask', exact: true }).click()
+  await back
+  expect(JSON.parse((await asked).postData() || '{}').name).toMatch(/^Jordan’s /)
+  const stopped = page.waitForRequest(r => r.method() === 'DELETE' && r.url().includes('/phones/claim/'))
+  await page.getByRole('button', { name: 'Stop asking' }).click()
+  await stopped
+  await expect(page.getByRole('heading', { name: 'Add a house' })).toBeVisible()
+})
+
+test('with no house on this Wi-Fi the way to a code is said, on this phone in Safari', async ({ page }) => {
+  await fresh(page)
+  await page.evaluate(() => localStorage.removeItem('houses:near'))
+  await page.goto(`${APP}/add`)
+  await expect(page.getByText('No code? In Safari on this phone, open hub.local, then This house, then Add this phone to Houses.')).toBeVisible()
+})
+
 // ---- the panel inside it -------------------------------------------------------------------------
 
 test('inside the app, the house is named where Connected was, and the name opens the houses', async ({ page, baseURL }) => {

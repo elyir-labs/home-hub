@@ -120,7 +120,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 
       <div class="opened-body">
         <div class="opened-step s0">
-          <div class="opened-room">A phone on the Wi‑Fi</div>
+          <div class="opened-room">{{ ask.via === 'app' ? 'From the Houses app, on the Wi‑Fi' : 'A phone on the Wi‑Fi' }}</div>
           <h2 class="display opened-name">{{ ask.name }} wants to be added</h2>
         </div>
 

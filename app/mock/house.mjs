@@ -481,6 +481,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     }
   }
   const mockAddress = { house: null, claimedAt: 0, want: 'on' }
+  const appAsk = { looks: 0, withdrawn: false }
   const phones = { phones: [
     { id: 'w', name: 'This wall', kind: 'wall', joined: now - 86400 * 30, expires: null, remote: false, last_seen: now, how: 'setup', me: true },
     { id: 'p1', name: "Jordan's iPhone", kind: 'phone', joined: now - 86400 * 20, expires: null, remote: false, last_seen: now - 3600, how: 'code', me: false, push: false },
@@ -1304,6 +1305,22 @@ export function createHouse({ env = {}, qr = null } = {}) {
       share.opened = Date.now(); return json(res, shareState())
     }
     if (p === '/share/qr.svg') { res.writeHead(200, { 'Content-Type': 'image/svg+xml' }); return res.end(FAKE_QR) }
+    /* The Houses app asking with no code (design/houses-code/, B): it finds the house's name at home, asks, and the
+       mock says yes on its second look, as somebody at the wall would. Stop asking takes it back. Told apart from the
+       panel's own join screen by coming from the app's origin (the app's dev server, or houses.<zone>). */
+    if (p === '/phones/here') return json(res, { lan: '192-168-1-53.maple-court.home.elyir.app' })
+    const fromApp = /:5174$|^https:\/\/houses\./.test(String(req.headers.origin || ''))
+    if (p === '/phones/ask' && req.method === 'POST' && fromApp) { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
+      let name = 'A phone'; try { name = JSON.parse(b).name || name } catch {}
+      appAsk.looks = 0; appAsk.withdrawn = false
+      json(res, { id: 'fromapp', name, kind: 'phone', asked: now, via: 'app' })
+    }) }
+    if (p === '/phones/claim/fromapp' && req.method === 'DELETE') { appAsk.withdrawn = true; return json(res, { ok: true }) }
+    if (p === '/phones/claim/fromapp') {
+      if (appAsk.withdrawn) return json(res, { state: 'gone' })
+      if (++appAsk.looks < 2) return json(res, { state: 'waiting' })
+      return json(res, { state: 'allowed', token: 'mocktoken', lan: '192-168-1-53.maple-court.home.elyir.app', phone: { ...phones.phones[1], in_app: true } })
+    }
     if (p === '/phones/ask' && req.method === 'POST') return json(res, { id: 'ask1', name: "Sam's iPhone", kind: 'phone', asked: now })
     if (p.startsWith('/phones/claim/')) return json(res, { state: 'waiting' })
     /* A real code where the server around the house can draw one (brain.mjs says why), and a picture of one where it cannot. */
