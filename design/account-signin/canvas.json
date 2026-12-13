@@ -1,0 +1,171 @@
+{
+ "name": "Signing in instead of codes",
+ "areas": [
+  "Phones and away"
+ ],
+ "reading": [
+  "why",
+  "today",
+  "Today.dc.html",
+  "Today-app.dc.html",
+  "shared",
+  "a",
+  "RemembersA-1.dc.html",
+  "b",
+  "OpensB-1.dc.html",
+  "OpensB-2.dc.html",
+  "OpensB-3.dc.html",
+  "OpensB-4.dc.html",
+  "rec",
+  "c",
+  "OwnsC-1.dc.html",
+  "OwnsC-2.dc.html"
+ ],
+ "pages": [
+  {
+   "id": "signin",
+   "name": "Signing in instead of codes"
+  }
+ ],
+ "artboards": [
+  {
+   "file": "Today.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today: every code a household meets, from the box to a second phone",
+   "page": "signin"
+  },
+  {
+   "file": "Today-app.dc.html",
+   "x": 1520,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today, in the Houses app: a house comes in with the code its screen shows you",
+   "page": "signin"
+  },
+  {
+   "file": "RemembersA-1.dc.html",
+   "x": 0,
+   "y": 1100,
+   "w": 390,
+   "h": 844,
+   "title": "A, in the Houses app: signed in, every house is listed, and each still lets the phone in itself",
+   "page": "signin"
+  },
+  {
+   "file": "OpensB-1.dc.html",
+   "x": 0,
+   "y": 2200,
+   "w": 390,
+   "h": 844,
+   "title": "B, the Houses app's first screen: sign in, and your houses are there",
+   "page": "signin"
+  },
+  {
+   "file": "OpensB-2.dc.html",
+   "x": 470,
+   "y": 2200,
+   "w": 390,
+   "h": 844,
+   "title": "B, signed in: your houses open with no code, and an invite is one tap",
+   "page": "signin"
+  },
+  {
+   "file": "OpensB-3.dc.html",
+   "x": 940,
+   "y": 2200,
+   "w": 390,
+   "h": 844,
+   "title": "B, inviting from inside the house: an email, what they can do, and where",
+   "page": "signin"
+  },
+  {
+   "file": "OpensB-4.dc.html",
+   "x": 1410,
+   "y": 2200,
+   "w": 1440,
+   "h": 900,
+   "title": "B, on the wall: a phone that came in with an account is said, named, and one tap from gone",
+   "page": "signin"
+  },
+  {
+   "file": "OwnsC-1.dc.html",
+   "x": 0,
+   "y": 3300,
+   "w": 390,
+   "h": 844,
+   "title": "C, setting up: the first question is whose hub this is",
+   "page": "signin"
+  },
+  {
+   "file": "OwnsC-2.dc.html",
+   "x": 470,
+   "y": 3300,
+   "w": 1440,
+   "h": 900,
+   "title": "C, on the wall: no passcode; a change made here waits for a yes on an owner's phone",
+   "page": "signin"
+  }
+ ],
+ "annotations": [
+  {
+   "id": "why",
+   "x": -620,
+   "y": 0,
+   "w": 500,
+   "page": "signin",
+   "text": "WHY THIS EXISTS (12 DECEMBER 2026)\n\nGetting a phone into a house takes a code, and a different one at each step: the label, the passcode, a square on the wall, eight letters that last ten minutes, another square to pay. Each made sense when it was added. Together they are a puzzle, and a new phone does most of it again for every house. Elyir Bench already lets a person sign in once and see their printers; the hub should feel the same.\n\nThis reopens part of design/account/ (21 October, B). There, the account paid for the web address and owned the house, but nobody signed in to use it; its C, the Houses app signing in, was not chosen because it would save \"one code per house, once per new phone\". The Today map shows it saves more than that, and the lockout on 12 December (design/houses-code/) showed what a missed code costs.\n\nThe question is how much the account does once a person signs in: remembers the houses (A), opens them (B), or is the only way into a house from the box on (C)."
+  },
+  {
+   "id": "today",
+   "x": 1990,
+   "y": 0,
+   "w": 520,
+   "page": "signin",
+   "text": "TODAY\n\nThe map counts what one household meets from the box to a second person's phone: five codes, two waits for somebody at a screen, and one dead end. Every new phone does steps 3 and 4 again, for every house.\n\nThe Houses app's first screen, beside it: (1) a house comes in only with the code its screen shows, and (2) the list lives on this phone alone, so a new phone starts empty."
+  },
+  {
+   "id": "shared",
+   "x": -620,
+   "y": 1100,
+   "w": 500,
+   "page": "signin",
+   "text": "IN EVERY DIRECTION\n\n- The same Elyir account as Elyir Bench, at account.elyir.com: Apple, Google or a code by email. One account for every Elyir product.\n- The hub has the final word. The account hands a phone a signed pass; the house checks it, keeps its own list of phones, and any phone that can change things can take one away. Our service being down never stops a house that is already on a phone, and never stops the lights.\n- The wall screen never signs in. It is the house's, not a person's.\n- A hub somebody runs on their own computer needs no account, as today.\n- The hub's own Wi-Fi password on the label stays: it is needed before there is any internet. A phone app with Bluetooth can retire it later (design/setup-network/, B).\n- The App Store asks that an account can be deleted from inside the app, and that Sign in with Apple sits beside Google. account.elyir.com cannot delete accounts yet; that comes first in every direction.\n- On the wall it is never called Account: that page is already the services the house signed into."
+  },
+  {
+   "id": "a",
+   "x": 470,
+   "y": 1100,
+   "w": 600,
+   "page": "signin",
+   "text": "A: THE ACCOUNT REMEMBERS\n\nThe Houses app signs in, and every house the account belongs to or was invited to is already in the list. Nothing is opened: each house still lets the phone in itself, with a yes from somebody there or its passcode (1, 2). This is design/account/'s C as drawn on 21 October.\n\nFOR: the least change to who decides. Nothing outside the house can let a phone in, so \"a person in a house is still a phone\" holds as it was. A new phone stops starting from an empty list.\n\nAGAINST: most of the codes stay. A new phone still waits at each house for a yes, or types each passcode, and the Lake house can only be added while somebody is there. It fixes the list and leaves the puzzle."
+  },
+  {
+   "id": "b",
+   "x": 2930,
+   "y": 2200,
+   "w": 600,
+   "page": "signin",
+   "text": "B: THE ACCOUNT OPENS  ·  RECOMMENDED\n\nSign in, and every house you belong to opens (first board, 1). Opening Maple Court needs nothing more (second board, 1): the hub sees the account's pass and the phone is in, with what that person was given. Somebody without an account still adds a house with its code (first board, 2).\n\nInviting is how somebody else gets in (third board): their email, what they can do (Use the house, or Change things too) and where (At home only, or Anywhere). They sign in and the house is in their list with Add it (second board, 2). Or share a link.\n\nOn the wall (fourth board), People and phones says each phone that came in with an account, by name, at the top while it is new, with Not right? Remove it (1). Belongs to (2) is design/account/'s B: whoever set up the hub and anybody they made an owner. Phones without an account stay, saying how they came in, and the passcode still lets one in (3).\n\nFOR: nearly every code in the Today map goes. Steps 3, 4 and 6 become signing in; a new phone has every house at once; a forgotten passcode is no longer a dead end, because an owner signs in and sets a new one. Inviting replaces reading a passcode out across a kitchen, and gives each person their own way in that can be taken back without changing anybody else's.\n\nAGAINST: for the first time something outside the house can let a phone in, so a stolen account is a way into the house. The answers: the hub still decides and says each one on every screen and to every phone that can change things; an invite says At home only unless somebody chose Anywhere; sign-in is Apple, Google or a passkey, never a password of ours. And our service learns which houses each account belongs to (their names and web addresses, nothing about what happens in them), which the privacy page has to say plainly."
+  },
+  {
+   "id": "rec",
+   "x": -620,
+   "y": 2200,
+   "w": 500,
+   "page": "signin",
+   "text": "RECOMMENDED: B\n\nB is the only one that takes the codes out of the everyday path and still keeps a house working with no account at all. A fixes the list and leaves the puzzle. C goes further than the problem: it makes the wall wait on a phone for every change, which is the shared screen's whole job, and takes away the one way in that works when our service doesn't.\n\nWhichever is picked, account.elyir.com learns to delete an account before any of it reaches the App Store."
+  },
+  {
+   "id": "c",
+   "x": 1990,
+   "y": 3300,
+   "w": 600,
+   "page": "signin",
+   "text": "C: THE ACCOUNT OWNS THE HOUSE FROM THE BOX\n\nSetting up starts with signing in: the hub belongs to that account from its first minute, and there is no passcode to choose (first board, 1). Everybody else comes in by invite, or by Ask to join answered on an owner's phone. A change made on the wall, such as removing a light, waits for a yes on an owner's phone (first board, 2; second board, 1), and Belongs to takes the passcode's place on This house (2). A hub run without us keeps a way to set up without an account, in small print.\n\nFOR: no codes at all after the label. One rule for every way in: an account, or an owner's yes. Nothing to forget.\n\nAGAINST: the wall stops being able to change the house by itself, so a household not holding their phones cannot add a light. If our service is down, a new hub can't be set up. It is the most like Google Home and Apple Home, and the furthest from \"plug it in, open hub.local, answer a few questions\". And it gives up the house working with no account, which every earlier decision kept."
+  }
+ ]
+}
