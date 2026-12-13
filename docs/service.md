@@ -164,15 +164,15 @@ customer reference, nothing more.
 Nothing else in the tree moves. No change to the hub, the panel, the gate, or the pairing model is required by any of
 this, which is the sign that the check was put in the right place.
 
+## Decided 13 December 2026 (`design/paying/`)
+
+- **The price:** $3 a month or $30 a year, in US dollars, through the Elyir account's Stripe beside Elyir Bench, with
+  Stripe working out the tax.
+- **A box ships with a year**, counted from the day it joins an account.
+- **No free tier.** Self-hosting the relay is the free way. Testers and the maker's own hubs are given it free from the
+  admin console, for a set time and with a reason in the audit log.
+
 ## Open decisions
 
-- **The actual price, and in what currency**, which depends on where the service is sold from and drags VAT on
-  cross-border digital subscriptions with it. Decide whether a payment provider acts as merchant of record before the
-  first sale, because changing it afterwards is much harder than choosing it now.
-- **How many years of relay ship with a box**, which is really a question about what the hardware costs and how long
-  a household keeps one.
-- **Whether there is a free tier for people who did not buy hardware.** Generous to the community it is built for,
-  and the one thing that would hand the name-squatting question straight back. Self-hosting may be the honest answer
-  to the same impulse.
 - **Who answers when it breaks at midnight.** The stated expectation is best-effort with no SLA, and that is
   defensible precisely because the house does not depend on it — but somebody still has to be the one who looks.

@@ -421,6 +421,13 @@ Do not reopen these, and do not propose around them.
   to every phone that can change things -- and handing the house over when somebody moves out. A person in a house is
   still a phone: phones at home and the wall never sign in, and the Houses app keeps its list without an account. On
   the wall it is never called "Account", which is already the page for the services the house signed into. Not built yet.
+  **Away from home is $3 a month or $30 a year, paid on the account's page in one price** (13 December 2026,
+  `design/paying/`, B). The wall's code opens `account.elyir.com/hub`: the price the wall said, Pay yearly instead as a
+  switch, then Stripe's own page. A year comes with a hub bought from us; there is no free tier, since running your own
+  relay is the free way; testers and our own hubs are given it free from the admin console's Home hubs, with a reason,
+  never by an invite code. Each house is a row on the account saying how it is paid, and its plan shares the card and
+  receipts with Elyir Bench. A house not on an account is made known to it to be paid for, and whoever pays owns it. The
+  account side is bench-cloud's `cloud/hubpay.py`; the hub's is `address.py` through `elyir.py`'s one token.
 - **A TV is worked from the sofa with a remote: rows on its own room, and the room as a band over the picture**
   (19 November, `design/living-room/`, B with C's band). A screen for the hub that nobody can touch is a TV (`onTV` in
   `tv.ts`; `?tv=1` previews it). It opens on its room in rows -- this room's things, its scenes, the other rooms, the

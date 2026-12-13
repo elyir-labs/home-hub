@@ -28,15 +28,17 @@
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "Today: the code on the wall opens a page that isn't there, and the account says nothing about paying"
+   "title": "Today: the code on the wall opens a page that isn't there, and the account says nothing about paying",
+   "page": "pay"
   },
   {
    "file": "PayA.dc.html",
    "x": 0,
-   "y": 1200,
+   "y": 0,
    "w": 390,
    "h": 844,
-   "title": "A, two plans side by side: the year is picked to start, the month beside it"
+   "title": "A, two plans side by side: the year is picked to start, the month beside it",
+   "page": "lost"
   },
   {
    "file": "PayB.dc.html",
@@ -44,15 +46,17 @@
    "y": 1200,
    "w": 390,
    "h": 844,
-   "title": "B, one price said plainly, and the year as a quiet switch under it"
+   "title": "B, one price said plainly, and the year as a quiet switch under it",
+   "page": "pay"
   },
   {
    "file": "PayC.dc.html",
-   "x": 1040,
-   "y": 1200,
+   "x": 1600,
+   "y": 0,
    "w": 390,
    "h": 844,
-   "title": "C, a month free first: the card now, the first $3 a month later, and a reminder before it"
+   "title": "C, a month free first: the card now, the first $3 a month later, and a reminder before it",
+   "page": "lost"
   },
   {
    "file": "Done.dc.html",
@@ -60,7 +64,8 @@
    "y": 2400,
    "w": 390,
    "h": 844,
-   "title": "All three, after paying: the phone comes back to the account, and the house is already on"
+   "title": "All three, after paying: the phone comes back to the account, and the house is already on",
+   "page": "pay"
   },
   {
    "file": "Account.dc.html",
@@ -68,7 +73,8 @@
    "y": 2400,
    "w": 390,
    "h": 844,
-   "title": "All three, later: each house on the account says how it is paid for, and stopping is one tap away"
+   "title": "All three, later: each house on the account says how it is paid for, and stopping is one tap away",
+   "page": "pay"
   },
   {
    "file": "Admin.dc.html",
@@ -76,7 +82,8 @@
    "y": 3600,
    "w": 1440,
    "h": 900,
-   "title": "All three, for us: a house is given away from home free from the admin console, with a date and a note, instead of an invite code"
+   "title": "All three, for us: a house is given away from home free from the admin console, with a date and a note, instead of an invite code",
+   "page": "pay"
   }
  ],
  "annotations": [
@@ -85,63 +92,87 @@
    "x": -620,
    "y": -760,
    "w": 500,
-   "text": "RECOMMENDED: B\n\nThe wall has already said \"$3 a month\" (design/one-address/, B). B opens on the same number and asks nothing else of somebody who just pointed a camera at a wall: one price, one button. The year is there for whoever wants it, as a switch, not as a choice everybody has to make.\n\nA sells the year harder, which is better for us and one more decision for them. C lowers the first step, but it takes a card for something free, and a month is short for a household to notice they need it."
+   "text": "DECIDED 13 DECEMBER 2026: B (recommended, and picked)\n\nThe wall has already said \"$3 a month\" (design/one-address/, B). B opens on the same number and asks nothing else of somebody who just pointed a camera at a wall: one price, one button. The year is there for whoever wants it, as a switch, not as a choice everybody has to make.\n\nA sells the year harder, which is better for us and one more decision for them. C lowers the first step, but it takes a card for something free, and a month is short for a household to notice they need it.",
+   "page": "pay"
   },
   {
    "id": "prices",
    "x": -620,
    "y": -300,
    "w": 500,
-   "text": "DECIDED 13 DECEMBER 2026: THE PRICES (docs/service.md's open decisions)\n\n- $3 a month, or $30 a year. The same in every direction.\n- A year of away from home comes with a hub bought from us, counted from the day it joins an account.\n- No free tier. Running your own relay (relay/README.md) is the free way, and stays supported.\n- Testers and our own hubs are given it free from the admin console, with a date and a reason, never by code.\n\nPaid through the Elyir account's Stripe, beside Elyir Bench, on the same customer and the same Card and receipts."
+   "text": "DECIDED 13 DECEMBER 2026: THE PRICES (docs/service.md's open decisions)\n\n- $3 a month, or $30 a year. The same in every direction.\n- A year of away from home comes with a hub bought from us, counted from the day it joins an account.\n- No free tier. Running your own relay (relay/README.md) is the free way, and stays supported.\n- Testers and our own hubs are given it free from the admin console, with a date and a reason, never by code.\n\nPaid through the Elyir account's Stripe, beside Elyir Bench, on the same customer and the same Card and receipts.",
+   "page": "pay"
   },
   {
    "id": "today",
    "x": -620,
    "y": 200,
    "w": 500,
-   "text": "TODAY\n\nThe wall's ask (AwayAsk.vue) shows a code for account.elyir.com/hub, and the hub already knows how to join the account, ask it for a pass every day and take that pass to the relay (brain/hub/address.py). The account side was never built: /hub isn't a page, /v1/hub/code, /v1/hub/ticket and /v1/hub don't answer, and the relay's /offer stays closed. Every house that is carried today was carried by hand with cli.py on the relay's computer, and every tester needed a hand invite."
+   "text": "TODAY\n\nThe wall's ask (AwayAsk.vue) shows a code for account.elyir.com/hub, and the hub already knows how to join the account, ask it for a pass every day and take that pass to the relay (brain/hub/address.py). The account side was never built: /hub isn't a page, /v1/hub/code, /v1/hub/ticket and /v1/hub don't answer, and the relay's /offer stays closed. Every house that is carried today was carried by hand with cli.py on the relay's computer, and every tester needed a hand invite.",
+   "page": "pay"
   },
   {
    "id": "a",
    "x": -620,
-   "y": 1200,
+   "y": 0,
    "w": 500,
-   "text": "A: TWO PLANS SIDE BY SIDE\n\nYearly and monthly as two cards, the year picked to start and marked two months free. The two facts that make it safe to say yes, then Continue to payment, which opens Stripe's own page.\n\nThe case for it: it is how most subscriptions are sold, and starting on the year means most households pay once a year and never think about it again."
+   "text": "A: TWO PLANS SIDE BY SIDE\n\nYearly and monthly as two cards, the year picked to start and marked two months free. The two facts that make it safe to say yes, then Continue to payment, which opens Stripe's own page.\n\nThe case for it: it is how most subscriptions are sold, and starting on the year means most households pay once a year and never think about it again.",
+   "page": "lost"
   },
   {
    "id": "b",
    "x": 1560,
    "y": 1200,
    "w": 500,
-   "text": "B: ONE PRICE, AND THE YEAR AS A SWITCH  ·  RECOMMENDED\n\n$3 a month, the number the wall gave, as large as anything on the page. Under it, Pay yearly instead, off, with what it costs. The same two facts, the same button.\n\nThe case for it: the phone was opened from a sentence on the wall, and the page continues that sentence instead of starting a new decision. Fewest things to read before the button."
+   "text": "B: ONE PRICE, AND THE YEAR AS A SWITCH  ·  CHOSEN\n\n$3 a month, the number the wall gave, as large as anything on the page. Under it, Pay yearly instead, off, with what it costs. The same two facts, the same button.\n\nThe case for it: the phone was opened from a sentence on the wall, and the page continues that sentence instead of starting a new decision. Fewest things to read before the button.",
+   "page": "pay"
   },
   {
    "id": "c",
-   "x": 1560,
-   "y": 1400,
+   "x": 1000,
+   "y": 0,
    "w": 500,
-   "text": "C: A MONTH FREE FIRST\n\nThe card is asked for now and nothing is charged for a month. An email a week before the first payment says what is coming and how to stop.\n\nThe case for it: \"Free\" is the easiest yes there is. Against it: it is a card for something free, which reads as a trap to the very people this is for, and a free month also brings back the free-tier question docs/service.md warned about."
+   "text": "C: A MONTH FREE FIRST\n\nThe card is asked for now and nothing is charged for a month. An email a week before the first payment says what is coming and how to stop.\n\nThe case for it: \"Free\" is the easiest yes there is. Against it: it is a card for something free, which reads as a trap to the very people this is for, and a free month also brings back the free-tier question docs/service.md warned about.",
+   "page": "lost"
   },
   {
    "id": "shared",
    "x": -620,
    "y": 2400,
    "w": 500,
-   "text": "ALL THREE: AFTER PAYING, AND LATER\n\nStripe returns to account.elyir.com/hub, which says it is on, the price and the next date, and opens the house. Within a minute the hub has its first pass, the wall's band line goes and the phone that asked reads Anywhere.\n\nOn the account, each house is a row of its own under Your Elyir services, saying how it is paid for: monthly with the next date, came with the hub until a date, or at home only with Turn on. Manage opens Stripe's portal, shared with Elyir Bench, to switch to yearly or stop at the end of what is paid. Stopping never stops the house: phones set to Anywhere keep working at home, and the wall says away from home has ended, when, and how to turn it on again."
+   "text": "ALL THREE: AFTER PAYING, AND LATER\n\nStripe returns to account.elyir.com/hub, which says it is on, the price and the next date, and opens the house. Within a minute the hub has its first pass, the wall's band line goes and the phone that asked reads Anywhere.\n\nOn the account, each house is a row of its own under Your Elyir services, saying how it is paid for: monthly with the next date, came with the hub until a date, or at home only with Turn on. Manage opens Stripe's portal, shared with Elyir Bench, to switch to yearly or stop at the end of what is paid. Stopping never stops the house: phones set to Anywhere keep working at home, and the wall says away from home has ended, when, and how to turn it on again.",
+   "page": "pay"
   },
   {
    "id": "admin",
    "x": -620,
    "y": 3600,
    "w": 500,
-   "text": "ALL THREE, FOR US: GIVING IT FREE\n\nThe admin console gains Home hubs: every hub on an account and how its away from home is paid. On a hub that isn't paying, Give away from home free for a month, three months, a year or always, with a reason that goes in the audit log. It is on within a minute, through the same daily pass a paying house gets, so nothing is typed on the relay's computer and nothing is passed on to the tester. This replaces hand invites for hubs; Bench's tester invites stay as they are."
+   "text": "ALL THREE, FOR US: GIVING IT FREE\n\nThe admin console gains Home hubs: every hub on an account and how its away from home is paid. On a hub that isn't paying, Give away from home free for a month, three months, a year or always, with a reason that goes in the audit log. It is on within a minute, through the same daily pass a paying house gets, so nothing is typed on the relay's computer and nothing is passed on to the tester. This replaces hand invites for hubs; Bench's tester invites stay as they are.",
+   "page": "pay"
   },
   {
    "id": "under",
    "x": 1560,
    "y": 3600,
    "w": 500,
-   "text": "UNDERNEATH, AND NOT DRAWN\n\n- Stripe: a second product, Away from home, with lookup keys hub_away_monthly and hub_away_yearly, made by infra/stripe-setup.py like Bench's. One Stripe customer per account for both.\n- Bench Cloud (the account service): /hub, /v1/hub/code, /v1/hub/ticket, GET and DELETE /v1/hub, the plan on each hub's row, and passes signed with the relay key Bench already holds. Built after bench-cloud #1 and staging are back (the off-Supabase work).\n- The relay's /offer opens with the price and the pay page once all of that is live on staging and then production.\n- A year with a hub bought from us: the box's serial is recorded when it is packed, and the account starts the year when that box joins one. Not drawn, because nobody sees it but us.\n- The wall's words for a house that stopped paying are the existing ones (address.ts), checked against this page before building."
+   "text": "UNDERNEATH, AND NOT DRAWN\n\n- Stripe: a second product, Away from home, with lookup keys hub_away_monthly and hub_away_yearly, made by infra/stripe-setup.py like Bench's. One Stripe customer per account for both.\n- Bench Cloud (the account service): /hub, /v1/hub/code, /v1/hub/ticket, GET and DELETE /v1/hub, the plan on each hub's row, and passes signed with the relay key Bench already holds. Built after bench-cloud #1 and staging are back (the off-Supabase work).\n- The relay's /offer opens with the price and the pay page once all of that is live on staging and then production.\n- A year with a hub bought from us: the box's serial is recorded when it is packed, and the account starts the year when that box joins one. Not drawn, because nobody sees it but us.\n- The wall's words for a house that stopped paying are the existing ones (address.ts), checked against this page before building.",
+   "page": "pay"
   }
- ]
+ ],
+ "pages": [
+  {
+   "id": "pay",
+   "name": "Paying for away from home"
+  },
+  {
+   "id": "lost",
+   "name": "Paying for away from home: not chosen"
+  }
+ ],
+ "decided": {
+  "on": "2026-12-13",
+  "chose": "B",
+  "board": "PayB.dc.html"
+ }
 }
