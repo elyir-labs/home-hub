@@ -4,6 +4,7 @@
   "Phones and away"
  ],
  "reading": [
+  "decided",
   "why",
   "today",
   "Today.dc.html",
@@ -24,7 +25,16 @@
  "pages": [
   {
    "id": "signin",
-   "name": "Signing in instead of codes"
+   "name": "Signing in instead of codes",
+   "decided": {
+    "on": "2026-12-12",
+    "chose": "B",
+    "board": "OpensB-2.dc.html"
+   }
+  },
+  {
+   "id": "signin-rejected",
+   "name": "Signing in instead of codes: not chosen"
   }
  ],
  "artboards": [
@@ -53,7 +63,7 @@
    "w": 390,
    "h": 844,
    "title": "A, in the Houses app: signed in, every house is listed, and each still lets the phone in itself",
-   "page": "signin"
+   "page": "signin-rejected"
   },
   {
    "file": "OpensB-1.dc.html",
@@ -98,7 +108,7 @@
    "w": 390,
    "h": 844,
    "title": "C, setting up: the first question is whose hub this is",
-   "page": "signin"
+   "page": "signin-rejected"
   },
   {
    "file": "OwnsC-2.dc.html",
@@ -107,10 +117,18 @@
    "w": 1440,
    "h": 900,
    "title": "C, on the wall: no passcode; a change made here waits for a yes on an owner's phone",
-   "page": "signin"
+   "page": "signin-rejected"
   }
  ],
  "annotations": [
+  {
+   "id": "decided",
+   "x": -620,
+   "y": -760,
+   "w": 500,
+   "page": "signin",
+   "text": "DECIDED 12 DECEMBER 2026: B\n\nThe account opens the house. A person signs in to the Houses app with their Elyir account and every house they belong to opens without a code; somebody else gets in by an invite to their email, saying what they can do and where. The hub has the final word: the account hands a phone a pass good once for two minutes, the house checks it with the account and lets the phone in, says so on every screen, and can take it away. The passcode stays for the wall and for anybody without an account, and a house with no account works as before. This takes back design/account/'s \"nobody signs in to use the house\". A and C are on Not chosen."
+  },
   {
    "id": "why",
    "x": -620,
@@ -140,7 +158,7 @@
    "x": 470,
    "y": 1100,
    "w": 600,
-   "page": "signin",
+   "page": "signin-rejected",
    "text": "A: THE ACCOUNT REMEMBERS\n\nThe Houses app signs in, and every house the account belongs to or was invited to is already in the list. Nothing is opened: each house still lets the phone in itself, with a yes from somebody there or its passcode (1, 2). This is design/account/'s C as drawn on 21 October.\n\nFOR: the least change to who decides. Nothing outside the house can let a phone in, so \"a person in a house is still a phone\" holds as it was. A new phone stops starting from an empty list.\n\nAGAINST: most of the codes stay. A new phone still waits at each house for a yes, or types each passcode, and the Lake house can only be added while somebody is there. It fixes the list and leaves the puzzle."
   },
   {
@@ -149,7 +167,7 @@
    "y": 2200,
    "w": 600,
    "page": "signin",
-   "text": "B: THE ACCOUNT OPENS  ·  RECOMMENDED\n\nSign in, and every house you belong to opens (first board, 1). Opening Maple Court needs nothing more (second board, 1): the hub sees the account's pass and the phone is in, with what that person was given. Somebody without an account still adds a house with its code (first board, 2).\n\nInviting is how somebody else gets in (third board): their email, what they can do (Use the house, or Change things too) and where (At home only, or Anywhere). They sign in and the house is in their list with Add it (second board, 2). Or share a link.\n\nOn the wall (fourth board), People and phones says each phone that came in with an account, by name, at the top while it is new, with Not right? Remove it (1). Belongs to (2) is design/account/'s B: whoever set up the hub and anybody they made an owner. Phones without an account stay, saying how they came in, and the passcode still lets one in (3).\n\nFOR: nearly every code in the Today map goes. Steps 3, 4 and 6 become signing in; a new phone has every house at once; a forgotten passcode is no longer a dead end, because an owner signs in and sets a new one. Inviting replaces reading a passcode out across a kitchen, and gives each person their own way in that can be taken back without changing anybody else's.\n\nAGAINST: for the first time something outside the house can let a phone in, so a stolen account is a way into the house. The answers: the hub still decides and says each one on every screen and to every phone that can change things; an invite says At home only unless somebody chose Anywhere; sign-in is Apple, Google or a passkey, never a password of ours. And our service learns which houses each account belongs to (their names and web addresses, nothing about what happens in them), which the privacy page has to say plainly."
+   "text": "B: THE ACCOUNT OPENS  ·  CHOSEN\n\nSign in, and every house you belong to opens (first board, 1). Opening Maple Court needs nothing more (second board, 1): the hub sees the account's pass and the phone is in, with what that person was given. Somebody without an account still adds a house with its code (first board, 2).\n\nInviting is how somebody else gets in (third board): their email, what they can do (Use the house, or Change things too) and where (At home only, or Anywhere). They sign in and the house is in their list with Add it (second board, 2). Or share a link.\n\nOn the wall (fourth board), People and phones says each phone that came in with an account, by name, at the top while it is new, with Not right? Remove it (1). Belongs to (2) is design/account/'s B: whoever set up the hub and anybody they made an owner. Phones without an account stay, saying how they came in, and the passcode still lets one in (3).\n\nFOR: nearly every code in the Today map goes. Steps 3, 4 and 6 become signing in; a new phone has every house at once; a forgotten passcode is no longer a dead end, because an owner signs in and sets a new one. Inviting replaces reading a passcode out across a kitchen, and gives each person their own way in that can be taken back without changing anybody else's.\n\nAGAINST: for the first time something outside the house can let a phone in, so a stolen account is a way into the house. The answers: the hub still decides and says each one on every screen and to every phone that can change things; an invite says At home only unless somebody chose Anywhere; sign-in is Apple, Google or a passkey, never a password of ours. And our service learns which houses each account belongs to (their names and web addresses, nothing about what happens in them), which the privacy page has to say plainly."
   },
   {
    "id": "rec",
@@ -157,14 +175,14 @@
    "y": 2200,
    "w": 500,
    "page": "signin",
-   "text": "RECOMMENDED: B\n\nB is the only one that takes the codes out of the everyday path and still keeps a house working with no account at all. A fixes the list and leaves the puzzle. C goes further than the problem: it makes the wall wait on a phone for every change, which is the shared screen's whole job, and takes away the one way in that works when our service doesn't.\n\nWhichever is picked, account.elyir.com learns to delete an account before any of it reaches the App Store."
+   "text": "WHY B WAS RECOMMENDED\n\nB is the only one that takes the codes out of the everyday path and still keeps a house working with no account at all. A fixes the list and leaves the puzzle. C goes further than the problem: it makes the wall wait on a phone for every change, which is the shared screen's whole job, and takes away the one way in that works when our service doesn't.\n\nWhichever is picked, account.elyir.com learns to delete an account before any of it reaches the App Store."
   },
   {
    "id": "c",
    "x": 1990,
    "y": 3300,
    "w": 600,
-   "page": "signin",
+   "page": "signin-rejected",
    "text": "C: THE ACCOUNT OWNS THE HOUSE FROM THE BOX\n\nSetting up starts with signing in: the hub belongs to that account from its first minute, and there is no passcode to choose (first board, 1). Everybody else comes in by invite, or by Ask to join answered on an owner's phone. A change made on the wall, such as removing a light, waits for a yes on an owner's phone (first board, 2; second board, 1), and Belongs to takes the passcode's place on This house (2). A hub run without us keeps a way to set up without an account, in small print.\n\nFOR: no codes at all after the label. One rule for every way in: an account, or an owner's yes. Nothing to forget.\n\nAGAINST: the wall stops being able to change the house by itself, so a household not holding their phones cannot add a light. If our service is down, a new hub can't be set up. It is the most like Google Home and Apple Home, and the furthest from \"plug it in, open hub.local, answer a few questions\". And it gives up the house working with no account, which every earlier decision kept."
   }
  ]

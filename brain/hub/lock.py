@@ -90,9 +90,13 @@ def needs_code(method: str, path: str) -> bool:
     # hangs in changes only itself (design/companion/, C), and one let in from another screen has no code to send.
     # Nor is a phone asking to be told things, or to stop: it changes only how that one phone hears about the house.
     # Nor is a phone giving up its own ask (design/houses-code/, B): it has nothing yet, and no code to send.
+    # Who the house belongs to, who is invited, and the house joining or leaving an Elyir account: the same size of
+    # decision as letting a phone in (design/account-signin/, B). A phone its person signed in on to change things
+    # sends no code; api.py says why, beside the gate.
+    if path.startswith("/elyir/") and m in ("POST", "PATCH", "DELETE"): return True
     if path.startswith("/phones/claim/") and m == "DELETE": return False
     if path.startswith("/phones") and m != "GET":
-        return path not in ("/phones/ask", "/phones/code", "/phones/plugged-in", "/phones/move", "/phones/move/claim", "/phones/me/room", "/phones/me/push")
+        return path not in ("/phones/ask", "/phones/code", "/phones/account", "/phones/plugged-in", "/phones/move", "/phones/move/claim", "/phones/me/room", "/phones/me/push")
     return False
 
 

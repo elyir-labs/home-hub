@@ -17,6 +17,10 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { baseOf, glance, reach, save, state, type House } from './houses'
 import { fineFor, lineFor, look, pushShown, pushing, turnOff, turnOn } from './push'
 import { osOf, postToShell, shell } from './shell'
+import { linkCode } from './account'
+import { mine, signOut } from './mine'
+import AccountHouses from './AccountHouses.vue'
+import SignIn from './SignIn.vue'
 
 const props = defineProps<{ id: string; base: string }>()
 const emit = defineEmits<{ switch: [id: string]; add: []; reached: [id: string, base: string] }>()
@@ -42,6 +46,10 @@ function onMessage(ev: MessageEvent) {
     tellHouse('houses:token', { token: house.value.token, lan: house.value.lan || null, name: house.value.name, others: others.value })
   } else if (m?.type === 'houses:status') {
     connected.value = !!m.connected
+  } else if (m?.type === 'houses:link') {
+    // People asked to put this house on the account signed in here (design/account-signin/, B).
+    if (!mine.session) tellHouse('houses:link-code', { error: 'Sign in to the Houses app first: tap the house’s name at the top, then sign in.' })
+    else linkCode(mine.session).then(code => tellHouse('houses:link-code', { code }), (e: any) => tellHouse('houses:link-code', { error: e.message }))
   } else if (m?.type === 'houses:open') {
     sheet.value = true
     look()
@@ -115,6 +123,7 @@ function line(h: House): { here: boolean; text: string; needs: boolean } {
           </button>
         </li>
       </ul>
+      <AccountHouses @opened="id => { sheet = false; emit('switch', id) }" />
       <div class="hs-rule"></div>
       <ul class="hs-rows" style="margin-top: 0">
         <li>
@@ -125,6 +134,12 @@ function line(h: House): { here: boolean; text: string; needs: boolean } {
           </button>
         </li>
       </ul>
+      <section class="hs-acct-in" v-if="!mine.session" aria-label="Your Elyir account">
+        <span class="hs-row-t">Your houses on any phone</span>
+        <span class="hs-acct-s">Sign in with your Elyir account, and every house you belong to opens without a code.</span>
+        <SignIn />
+      </section>
+      <p class="hs-small hs-signin-else" v-else>{{ mine.session.email }} · <button class="hs-under" @click="signOut">Sign out</button></p>
       <section class="hs-phone" v-if="pushShown(os)" aria-label="This phone">
         <p class="hs-phone-cap">This phone</p>
         <div class="hs-phone-row">
