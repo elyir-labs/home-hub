@@ -321,10 +321,8 @@ write_files:
       realm=${zone}
       fingerprint
       no-tls
-      no-dtls
       no-tcp-relay
       no-multicast-peers
-      no-cli
       no-software-attribute
       stale-nonce=600
       max-bps=500000
@@ -347,6 +345,20 @@ write_files:
       log-file=stdout
       simple-log
 
+  # Left to itself coturn listens and relays on every address, docker's bridge and loopback included, and the
+  # public ones are only known once the box exists.
+  - path: /usr/local/sbin/relay-turn-addresses
+    permissions: '0755'
+    owner: root:root
+    content: |
+      #!/bin/sh
+      set -e
+      v4=$(ip -4 -o addr show scope global dev eth0 | awk '{print $4}' | cut -d/ -f1 | head -n1)
+      v6=$(ip -6 -o addr show scope global dev eth0 | awk '{print $4}' | cut -d/ -f1 | head -n1)
+      args="--listening-ip=$v4 --relay-ip=$v4"
+      [ -n "$v6" ] && args="$args --listening-ip=$v6 --relay-ip=$v6"
+      echo "TURN_ADDRESSES=$args" > /run/relay-turn.env
+
   - path: /etc/systemd/system/relay-turn.service
     permissions: '0644'
     owner: root:root
@@ -361,10 +373,12 @@ write_files:
       RestartSec=5
       ExecStartPre=-/usr/bin/docker rm -f relay-turn
       ExecStartPre=/usr/bin/docker pull coturn/coturn:${coturn_version}
+      ExecStartPre=/usr/local/sbin/relay-turn-addresses
+      EnvironmentFile=-/run/relay-turn.env
       ExecStart=/usr/bin/docker run --rm --name relay-turn \
         --network host \
         -v /etc/coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro \
-        coturn/coturn:${coturn_version} -c /etc/coturn/turnserver.conf
+        coturn/coturn:${coturn_version} -c /etc/coturn/turnserver.conf $TURN_ADDRESSES
       ExecStop=/usr/bin/docker stop relay-turn
 
       [Install]
