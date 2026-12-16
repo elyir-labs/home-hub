@@ -116,7 +116,11 @@ destroyed only after a week of hubs on the new one.
 2. ~~`relay/service`: `POST /houses/{name}/turn`.~~ Built 15 December, tested beside `/carry`'s.
 3. ~~Brain: fetch and cache the credentials, add them to the ICE configuration for away requests.~~ Built 15 December.
    Still open: HA's `ice_servers` (step 4 of the plan), which only changes what a phone at home asks.
-4. Panel: no motion JPEG away, the stills line, then the picked direction from `design/away-video/`, pinned by a test.
+4. ~~Panel: no motion JPEG away, the stills line, then the picked direction.~~ Built 15 December: the viewer and the
+   camera sheet never try motion JPEG away; the viewer says A's line when nothing gets through, and B's row and
+   Sharper for a camera whose smaller stream the brain found (`camera.smaller_streams`: Reolink's Clear and Fluent,
+   UniFi Protect's High and Low, ONVIF's MainStream and SubStream; anything unclear is left as one stream). Pinned by
+   `app/e2e/away-video.spec.ts` and `CameraStreams` in `brain/tests/test_model.py`.
 5. A real check on a phone on mobile data with Wi-Fi off: the candidate pair WebRTC picked (`getStats`), time to the
    first frame, and the bytes coturn counted. Report what was seen, not "it works".
 

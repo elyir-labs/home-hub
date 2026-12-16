@@ -8,12 +8,42 @@ HA's go2rtc talk to each other directly; the brain never sees a frame. Motion JP
 browsers that cannot do WebRTC. Stills (`/devices/{id}/image`) remain the floor under both, and
 `Frames` below dates them: a still is only as new as the frame HA happens to be holding.
 """
-import asyncio, hashlib, json, logging, time, urllib.request
+import asyncio, hashlib, json, logging, re, time, urllib.request
 
 log = logging.getLogger(__name__)
 CONNECT_TIMEOUT = 15      # seconds to wait for HA to start an MJPEG stream
 SESSION_WAIT = 10         # seconds a candidate waits for HA to name the session before it is dropped
 CHUNK = 64 * 1024
+
+
+BIG, SMALL = {"main", "clear", "high", "mainstream"}, {"sub", "fluent", "low", "substream"}
+NOT_A_STREAM = {"snapshots", "autotrack", "insecure"}
+
+
+def _size(entity: dict) -> int | None:
+    """0 for a camera's full stream, 1 for its smaller one, None when its words don't say: Reolink's Clear and
+    Fluent (by translation key), UniFi Protect's High and Low resolution channels, an ONVIF MainStream and SubStream."""
+    said = " ".join(str(entity.get(k) or "") for k in ("translation_key", "original_name")).lower()
+    words = set(re.split(r"[^a-z0-9]+", said)) | set(re.split(r"[^a-z0-9]+", str(entity.get("unique_id") or "").lower())[-2:])
+    if words & NOT_A_STREAM: return None
+    if words & BIG and not words & SMALL: return 0
+    if words & SMALL and not words & BIG: return 1
+    return None
+
+
+def smaller_streams(entities: list[dict], cameras: set[str]) -> dict[str, str]:
+    """Each camera that also has a smaller stream turned on, and that stream's entity (design/away-video/, B): a phone
+    away watches the smaller one until somebody taps Sharper. Two streams of one camera are one unit in HA, told
+    apart by their words; a two-lens camera is paired lens by lens. Anything unclear is left as it is."""
+    groups: dict[tuple, dict[int, list[str]]] = {}
+    for e in entities:
+        eid = e["entity_id"]
+        if eid not in cameras or not e.get("device_id"): continue
+        size = _size(e)
+        if size is None: continue
+        lens = re.search(r"lens_?(\d+)", f"{e.get('translation_key') or ''} {e.get('unique_id') or ''}".lower())
+        groups.setdefault((e["device_id"], lens and lens.group(1)), {}).setdefault(size, []).append(eid)
+    return {g[0][0]: sorted(g[1])[0] for g in groups.values() if len(g.get(0, [])) == 1 and g.get(1)}
 
 
 async def relay(ha, entity_id: str, ws, ice: list | None = None):

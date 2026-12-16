@@ -17,6 +17,10 @@ import Icon from './Icon.vue'
    Sound comes with WebRTC and starts muted, as browsers insist; a speaker button turns it on. A camera
    with a lamp built in (Ring's floodlight and spotlight cams) gets a light button beside it.
 
+   Away from home (design/away-video/, B with A's line) motion JPEG is never tried: through the relay it is the
+   dearest picture there is. If WebRTC can't get through, a line under the still says so. A camera with a smaller
+   stream starts on it, said under the picture, and Sharper gives the full one until the viewer closes.
+
    While it plays, a frame is copied out of the video every few seconds and left where the cards can
    find it. A cloud camera's still route only ever returns the last thing it recorded, so this is the
    one current picture of the house there is: glance at the doorbell and the card behind you stops
@@ -32,6 +36,10 @@ const playing = ref(false), trying = ref(false), audio = ref(false), sound = ref
    "Connecting" for all of that is true and useless: it reads the same at second 2 and at second 23,
    which is exactly how a screen that is working comes to look like a screen that is stuck. */
 const second = ref(false)
+const away = computed(() => !!store.me?.away)
+const blocked = ref(false), sharper = ref(false)
+const smaller = computed(() => away.value && !!dev.value?.attrs?.smaller && !sharper.value)
+const sizeRow = computed(() => away.value && !!dev.value?.attrs?.smaller && !blocked.value && !dead.value)
 let live: Live | null = null
 
 /* The still is asked for more often here than on a card -- this is the screen somebody is standing in
@@ -56,7 +64,8 @@ function toggleLamp() { if (lamp.value && !lampBusy.value) perform(lamp.value, l
 function close() { store.viewer = null }
 function key(e: KeyboardEvent) { if (e.key === 'Escape') close() }
 
-function drop() { live?.stop(); live = null; playing.value = false; trying.value = false; second.value = false; audio.value = false; hush() }
+function drop() { live?.stop(); live = null; playing.value = false; trying.value = false; second.value = false; blocked.value = false; audio.value = false; hush() }
+function sharpen() { if (sharper.value) return; sharper.value = true; start() }
 function hush() { sound.value = false; if (video.value) video.value.muted = true }
 function toggleSound() { if (!video.value) return; sound.value = !sound.value; video.value.muted = !sound.value }
 async function start() {
@@ -72,9 +81,11 @@ async function start() {
     audio: () => { if (store.viewer?.id === id) audio.value = true },
   })
   // Neither moving picture could be had: the still is already being watched underneath, so stop trying.
-  const stills = () => { live = null; trying.value = false }
-  const fallback = () => { second.value = true; live = mjpeg(id, moving.value!, on(stills)) }
-  live = 'RTCPeerConnection' in window ? webrtc(id, video.value, on(fallback)) : mjpeg(id, moving.value, on(stills))
+  const stills = () => { live = null; trying.value = false; blocked.value = away.value }
+  const fallback = () => { if (away.value) return stills(); second.value = true; live = mjpeg(id, moving.value!, on(stills)) }
+  if ('RTCPeerConnection' in window) live = webrtc(id, video.value, on(fallback), smaller.value)
+  else if (away.value) stills()
+  else live = mjpeg(id, moving.value, on(stills))
 }
 
 /* One frame out of the live picture, kept where every card showing this camera can find it. Every few
@@ -91,7 +102,7 @@ onMounted(() => {
   window.addEventListener('keydown', key)
 })
 onUnmounted(() => { drop(); clearInterval(grab); window.removeEventListener('keydown', key) })
-watch(dev, () => { loading.value = true; start() })
+watch(dev, (d, was) => { loading.value = true; if (d?.id !== was?.id) sharper.value = false; start() })
 watch(dead, (d) => { if (d) drop(); else start() })
 </script>
 
@@ -114,6 +125,11 @@ watch(dead, (d) => { if (d) drop(); else start() })
         </div>
       </header>
       <span class="chip viewer-live" :class="{ live: playing }">{{ label }}</span>
+    </div>
+    <p v-if="blocked" class="viewer-under viewer-say"><b>Live video can’t get through from where you are.</b> A new picture comes every few seconds instead.</p>
+    <div v-else-if="sizeRow" class="viewer-under viewer-size">
+      <p class="viewer-say">{{ sharper ? 'Sharper until you close it. Next time it starts smaller again.' : 'Smaller picture while you’re away, to spare your data.' }}</p>
+      <button class="chip-btn" :class="{ on: sharper }" :aria-pressed="sharper" @click="sharpen">Sharper</button>
     </div>
   </div>
 </template>

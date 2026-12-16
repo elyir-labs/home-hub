@@ -3040,6 +3040,47 @@ input:focus-visible {
   right: 24px;
   bottom: 22px;
 }
+/* Under the picture, away from home (design/away-video/): what the picture is and Sharper, or why it is a still. */
+.viewer:has(.viewer-under) {
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 24px;
+}
+.viewer:has(.viewer-under) .viewer-frame {
+  width: min(100%, 1280px, calc((var(--app-h, 100dvh) - 140px) * 16 / 9));
+}
+.viewer-under {
+  width: min(100%, 1280px);
+  margin: 0;
+}
+.viewer-size {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.viewer-say {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+.viewer-say b {
+  color: #fff;
+  font-weight: 500;
+}
+/* Over the dark veil in every style, as drawn: a dark chip, and the lamp's when Sharper is on. */
+.viewer-size .chip-btn {
+  flex: none;
+  background: rgba(18, 20, 25, 0.72);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.72);
+}
+.viewer-size .chip-btn.on {
+  background: var(--lamp);
+  color: var(--lamp-ink);
+  border-color: transparent;
+}
 .viewer-actions {
   display: flex;
   gap: 10px;
@@ -4400,6 +4441,9 @@ input:focus-visible {
     width: 100%;
     border-radius: 0;
     border: 0;
+  }
+  .viewer-under {
+    padding: 0 24px;
   }
   .viewer-name {
     font-size: 22px;
