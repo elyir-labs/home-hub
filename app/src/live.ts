@@ -2,14 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /* A moving picture from a camera, best way first. WebRTC: the brain relays our offer to HA's go2rtc and
    the video comes straight from it. Motion JPEG: the brain passes HA's stream through an <img>. Each
-   attempt reports once, playing or failed; the viewer decides what to try next. */
+   attempt reports once, playing or failed; the viewer decides what to try next. `smaller` asks for the camera's
+   smaller stream, which the brain knows by its words (camera.smaller_streams). */
 import { wsProtocols, wsUrl } from './door'
 
 export type Live = { stop(): void }
 const WAIT = 12000   // ms before an attempt that has shown nothing is given up on
 
-export function webrtc(id: string, video: HTMLVideoElement, on: { playing(): void; failed(why: string): void; audio?(): void }): Live {
-  const ws = new WebSocket(wsUrl(`/devices/${encodeURIComponent(id)}/webrtc`), wsProtocols())
+export function webrtc(id: string, video: HTMLVideoElement, on: { playing(): void; failed(why: string): void; audio?(): void }, smaller = false): Live {
+  const ws = new WebSocket(wsUrl(`/devices/${encodeURIComponent(id)}/webrtc${smaller ? '?stream=smaller' : ''}`), wsProtocols())
   const stream = new MediaStream()
   let pc: RTCPeerConnection | null = null, ended = false, played = false, remote = false
   const held: RTCIceCandidateInit[] = []     // HA's candidates that arrive before its answer

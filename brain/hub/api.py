@@ -2744,7 +2744,8 @@ def _ws_accept_kwargs(ws: WebSocket) -> dict:
 
 @app.websocket("/devices/{device_id}/webrtc")
 async def device_webrtc(ws: WebSocket, device_id: str):
-    """WebRTC signaling for one viewer: see hub/camera.py for the messages. A camera is the house's to show."""
+    """WebRTC signaling for one viewer: see hub/camera.py for the messages. A camera is the house's to show.
+    `?stream=smaller` asks for its smaller stream, when it has one (design/away-video/, B)."""
     refused = _ws_refused(ws)
     if refused: await ws.close(code=refused); return
     await ws.accept(**_ws_accept_kwargs(ws))
@@ -2752,7 +2753,9 @@ async def device_webrtc(ws: WebSocket, device_id: str):
     if not dev or dev.capability != "camera":
         await ws.send_text(json.dumps({"type": "error", "code": "unknown", "message": "not a camera"}))
         await ws.close(); return
-    try: await camera.relay(hub.ha, dev.id, ws)
+    ice = await asyncio.to_thread(hub.address.video_relay) if from_away(ws.headers) else None
+    stream = hub.home.smaller.get(dev.id, dev.id) if ws.query_params.get("stream") == "smaller" else dev.id
+    try: await camera.relay(hub.ha, stream, ws, ice)
     except WebSocketDisconnect: return
     except Exception as e: log.warning("live view of %s ended: %s", dev.id, e)
     try: await ws.close()

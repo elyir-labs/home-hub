@@ -31,6 +31,9 @@ locals {
     houses_secret = sha256("houses:${var.relay_auth_token}")
     # And the name that answers "which printers are on this Wi-Fi", the same way again.
     nearby_secret = sha256("nearby:${var.relay_auth_token}")
+    # The video relay's shared secret, which the service signs logins with and coturn checks them by.
+    turn_secret    = sha256("turn:${var.relay_auth_token}")
+    coturn_version = var.coturn_version
     # The sender's key for Apple, one line so it fits the env file; empty leaves the sender off.
     apns_key_b64 = base64encode(var.apns_key)
     apns_key_id  = var.apns_key_id
@@ -45,7 +48,7 @@ resource "hcloud_ssh_key" "admin" {
   public_key = var.admin_ssh_public_key
 }
 
-# Two ports and nothing else. 443 is the whole service: frpc dials in on it and phones arrive on it,
+# Two ports for the relay, and the video relay's below. 443 is the whole service: frpc dials in on it and phones arrive on it,
 # because frps detects the protocol and multiplexes both onto one port (checked against the frp
 # documentation, 19 September 2026). That matters more than it sounds -- a hub that could only dial
 # out on an odd port would fail in exactly the places away-from-home is for: hotels, offices and
@@ -83,6 +86,32 @@ resource "hcloud_firewall" "relay" {
     port        = "53"
     source_ips  = ["0.0.0.0/0", "::/0"]
     description = "home.elyir.app over TCP."
+  }
+
+  # The video relay (docs/away-video.md): logins on 3478 over UDP, or TCP where UDP is blocked, and the
+  # picture on a port coturn picks from the range.
+  rule {
+    direction   = "in"
+    protocol    = "udp"
+    port        = "3478"
+    source_ips  = ["0.0.0.0/0", "::/0"]
+    description = "The video relay."
+  }
+
+  rule {
+    direction   = "in"
+    protocol    = "tcp"
+    port        = "3478"
+    source_ips  = ["0.0.0.0/0", "::/0"]
+    description = "The video relay over TCP, where UDP is blocked."
+  }
+
+  rule {
+    direction   = "in"
+    protocol    = "udp"
+    port        = "49152-65535"
+    source_ips  = ["0.0.0.0/0", "::/0"]
+    description = "The video relay's pictures."
   }
 
   rule {

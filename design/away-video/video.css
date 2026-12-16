@@ -1,0 +1,63 @@
+/* Watching a camera away from home (design/away-video/). The phone is on mobile data with the camera viewer open
+   over a room, at the viewer's shipped values (.viewer, .viewer-frame, .viewer-head, .viewer-sub, .round in
+   app/src/panel.css): a 16:9 frame 24px in from each side, centered, on the dimmed room. The picture is porch.svg. */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; }
+body { font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #f1eee8; }
+
+.phone { position: relative; width: 390px; height: 844px; overflow: hidden; background: #0c0d10; }
+/* the room behind the viewer, as .viewer leaves it: rgba(6,7,9,.86) over a 14px blur */
+.phone .room { position: absolute; inset: 0; filter: blur(14px);
+  background:
+    radial-gradient(160px 120px at 90px 210px, rgba(233,184,114,.35), transparent 70%),
+    radial-gradient(150px 120px at 300px 240px, rgba(255,255,255,.12), transparent 70%),
+    radial-gradient(180px 140px at 110px 650px, rgba(255,255,255,.1), transparent 70%),
+    radial-gradient(160px 130px at 290px 700px, rgba(233,184,114,.22), transparent 70%),
+    linear-gradient(180deg, #1a1d24, #0f1116); }
+.phone .dim { position: absolute; inset: 0; background: rgba(6,7,9,.86); }
+
+/* the phone's own status bar: mobile data, no Wi-Fi, which is the whole premise */
+.status { position: absolute; top: 0; left: 0; right: 0; height: 50px; display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 30px 0 36px; font-size: 16px; font-weight: 600; color: #fff; z-index: 2; }
+.status .net { display: flex; align-items: center; gap: 7px; font-size: 14px; }
+.status .bars { display: flex; align-items: flex-end; gap: 2px; height: 12px; }
+.status .bars i { width: 3px; background: #fff; border-radius: 1px; }
+.status .batt { width: 25px; height: 12px; border: 1.5px solid rgba(255,255,255,.6); border-radius: 4px; padding: 1.5px; }
+.status .batt i { display: block; height: 100%; width: 70%; background: #fff; border-radius: 1.5px; }
+
+.frame { position: absolute; left: 24px; top: 326px; width: 342px; height: 192px; border-radius: 24px; overflow: hidden;
+  background: #16181d; border: 1px solid rgba(255,255,255,.18); box-shadow: 0 30px 80px -30px rgba(0,0,0,.9); }
+.frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.frame.still > img { filter: saturate(.85); }
+.frame.small > img { filter: blur(.6px); }
+.frame.paused > img { filter: brightness(.55) saturate(.7); }
+.veil { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(6,7,9,.55), transparent 30%, transparent 70%, rgba(6,7,9,.55)); }
+.head { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 22px 24px; }
+.vname { font-size: 26px; font-weight: 500; letter-spacing: -.015em; line-height: 1.1; color: #fff; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+.vsub { color: rgba(255,255,255,.75); font-size: 14px; margin-top: 6px; text-shadow: 0 1px 6px rgba(0,0,0,.5); white-space: nowrap; }
+.acts { display: flex; gap: 10px; }
+.round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); color: #fff; }
+.round svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.label { position: absolute; right: 24px; bottom: 22px; font-size: 14px; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.label.live::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: rgb(116,198,157); margin-right: 7px; vertical-align: 1px; }
+/* .viewer-frame.connecting::after, caught mid-sweep */
+.frame.connecting::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent 30%, rgb(116,198,157) 50%, transparent 70%); }
+.play { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
+  background: rgba(255,255,255,.9); display: grid; place-items: center; }
+.play svg { width: 22px; height: 22px; fill: #111; margin-left: 3px; }
+
+/* what a direction adds under the picture, in the space a 16:9 frame leaves on a phone held upright */
+.under { position: absolute; left: 24px; right: 24px; top: 542px; }
+.say { font-size: 15px; line-height: 1.5; color: #b9b5ad; }
+.say b { color: #f1eee8; font-weight: 500; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+/* .chip-btn and .chip-btn.on, at their shipped values */
+.chip-btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border-radius: 999px; white-space: nowrap;
+  background: rgba(26,28,34,.68); border: 1px solid rgba(255,255,255,.1); color: #b9b5ad; font-size: 15px; }
+.chip-btn svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.chip-btn.on { background: rgb(233,184,114); color: rgb(42,28,7); border-color: transparent; }
+.button { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 22px; border-radius: 999px;
+  background: rgb(233,184,114); color: rgb(42,28,7); font-size: 16px; font-weight: 600; }
+.quiet { margin-top: 14px; font-size: 13px; line-height: 1.5; color: #7f7d77; }

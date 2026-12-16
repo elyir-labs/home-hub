@@ -47,6 +47,13 @@ class RelayTest(unittest.TestCase):
         self.assertIn(("camera/webrtc/candidate", {"entity_id": "camera.door", "session_id": "s1", "candidate": {"candidate": "a", "sdpMid": "0"}}), ha.sent)
         self.assertEqual(ha.unsubs, [i], "hanging up ends HA's session")
 
+    def test_a_phone_away_is_also_given_the_video_relay(self):
+        ha = FakeHA(); ha.results["camera/webrtc/get_client_config"] = {"configuration": {"iceServers": [{"urls": "stun:x"}]}}
+        ws = FakeWS(); ws.hang_up()
+        turn = {"urls": ["turn:relay.elyir.app:3478?transport=udp"], "username": "1:jordan", "credential": "c"}
+        with self.assertRaises(ConnectionError): run(camera.relay(ha, "camera.door", ws, [turn]))
+        self.assertEqual(ws.heard[0]["configuration"]["iceServers"], [{"urls": "stun:x"}, turn])
+
     def test_camera_without_webrtc_says_so(self):
         ha = FakeHA(); ha.fail.add("camera/webrtc/get_client_config")
         ws = FakeWS({"type": "offer", "offer": "x"})

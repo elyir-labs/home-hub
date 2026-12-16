@@ -430,6 +430,8 @@ door under test was the `:9443` site as it is actually written.*
   start. Letting a phone out is then only the switch on *People*, and it works while the phone is already away. Not
   chosen and kept on the canvas: a second outside icon (A), and moving each phone when it is let out (B). C makes **the
   alias that covers home** mandatory rather than nice: a phone on the public name must reach the hub directly at home.
+- **Camera video away from home** is `docs/away-video.md` (13 December 2026): our own TURN server, no motion JPEG
+  through the relay, and the face of it in `design/away-video/`.
 - **Does the wall panel ever get `remote`?** Recommended no: it never leaves the house, so it never needs the door.
 
 ## What this replaces
