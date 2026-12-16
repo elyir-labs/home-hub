@@ -1,7 +1,7 @@
 # Camera video away from home: the plan
 
-*Written 13 December 2026. Not started. What the phone shows is `design/away-video/`, still to be picked; this
-document is the plumbing underneath, which is the same whichever direction wins.*
+*Written 13 December 2026. What the phone shows is `design/away-video/`: B, with A's line, picked 15 December. This
+document is the plumbing underneath.*
 
 ## The problem
 
@@ -119,7 +119,7 @@ destroyed only after a week of hubs on the new one.
 
 ## Open decisions
 
-- **Which face from `design/away-video/`.** Recommended B with A's line.
+- ~~**Which face from `design/away-video/`.**~~ **B with A's line, 15 December 2026.**
 - **Where the US box runs.** Recommended above: Hetzner Ashburn. OVHcloud US was turned down on 13 December.
 - **TURN for houses the service doesn't carry.** Recommended no: a house without the service has no way in from
   away at all, so it has nothing to fall back from. Self-hosters run their own coturn, documented in `relay/README.md`.
