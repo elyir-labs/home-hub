@@ -2752,7 +2752,8 @@ async def device_webrtc(ws: WebSocket, device_id: str):
     if not dev or dev.capability != "camera":
         await ws.send_text(json.dumps({"type": "error", "code": "unknown", "message": "not a camera"}))
         await ws.close(); return
-    try: await camera.relay(hub.ha, dev.id, ws)
+    ice = await asyncio.to_thread(hub.address.video_relay) if from_away(ws.headers) else None
+    try: await camera.relay(hub.ha, dev.id, ws, ice)
     except WebSocketDisconnect: return
     except Exception as e: log.warning("live view of %s ended: %s", dev.id, e)
     try: await ws.close()

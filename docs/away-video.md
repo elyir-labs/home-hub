@@ -30,19 +30,21 @@ in `docs/away.md` for reasons that still hold.
 **Direct when possible, our own TURN server when not, never motion JPEG through the relay.** This is how UniFi
 Protect, Nest and Tailscale all handle it.
 
-1. **A TURN server we run.** coturn, made by Terraform with the relay (`relay/terraform/`), on the same US box as
-   the relay (see *Where to run it*). It listens on UDP 3478 and TLS 5349. TLS on 443, for networks that let nothing
-   else out, needs an address of its own because `frps` holds the box's 443, so it waits for a second IPv4 or for
-   the numbers to show it is needed.
+1. **A TURN server we run.** coturn (`relay-turn`), made by Terraform with the relay (`relay/terraform/`), on the
+   relay's box in Ashburn. It listens on 3478 over UDP, and over TCP for networks that block UDP, and relays on UDP
+   49152-65535 to public addresses only. A session is held to about 4 Mbit/s. TLS (5349, or 443 for networks that let
+   nothing else out) needs a certificate on the box, and 443 needs an address of its own because `frps` holds it, so
+   it waits for the numbers to show it is needed.
 2. **Short-lived credentials, minted by the registration service.** coturn's standard shared-secret scheme
-   (`use-auth-secret`): the username is `<expiry>:<house>` and the password is an HMAC of it. The secret is a Terraform
-   `random_password` handed to both coturn and `relay/service`, so there is no per-house account and nothing to
-   revoke. A new `POST /houses/{name}/turn`, signed with the house's key like `/carry`, returns
-   `{urls, username, credential, ttl}`, valid for a few hours, and only for a house the service already carries. **The
-   entitlement is checked at the service, never in the hub**, as for the relay.
+   (`use-auth-secret`): the username is `<expiry>:<house>` and the password is an HMAC of it. The secret is derived
+   from the relay token like the box's other secrets (`sha256("turn:<token>")`) and handed to both coturn and
+   `relay/service`, so there is no per-house account and nothing to revoke. `POST /houses/{name}/turn`, signed with
+   the house's key like `/carry`, returns `{iceServers: [{urls, username, credential}], until}`, good for six hours,
+   and only for a house the service already carries. **The entitlement is checked at the service, never in the
+   hub**, as for the relay.
 3. **The brain hands them to the phone.** `camera.py` already sends the phone an ICE configuration before the offer.
-   It adds our STUN and TURN entries there (cached until shortly before they expire) when the request arrives tagged as
-   away (`X-Hub-Via: relay`). Only the phone needs to allocate on TURN: go2rtc answers to the relayed address over
+   It adds our STUN and TURN entries there (`Address.video_relay`, kept until an hour before they run out) when the
+   request arrives tagged as away (`X-Hub-Via: relay`) and the house's address is switched on. Only the phone needs to allocate on TURN: go2rtc answers to the relayed address over
    ordinary outbound UDP. At home nothing changes.
 4. **Our STUN replaces Home Assistant's.** `webrtc: ice_servers:` in the HA configuration the hub writes points at the
    TURN server's STUN port, so no third party is asked for the house's addresses.
@@ -109,10 +111,11 @@ destroyed only after a week of hubs on the new one.
 
 ## The order to build it
 
-1. Terraform: the box in Ashburn, its DNS names (DNS-only, like the relay), the TURN shared secret. Move the relay
-   onto it. Ask before applying.
-2. `relay/service`: `POST /houses/{name}/turn`, with tests beside `/carry`'s.
-3. Brain: fetch and cache the credentials, add them to the ICE configuration for away requests. HA's `ice_servers`.
+1. ~~Terraform: the box in Ashburn.~~ The relay moved there on 13 December (#159). coturn, its firewall and the
+   shared secret were added on 15 December; the TURN name is `relay.elyir.app`, already the box's.
+2. ~~`relay/service`: `POST /houses/{name}/turn`.~~ Built 15 December, tested beside `/carry`'s.
+3. ~~Brain: fetch and cache the credentials, add them to the ICE configuration for away requests.~~ Built 15 December.
+   Still open: HA's `ice_servers` (step 4 of the plan), which only changes what a phone at home asks.
 4. Panel: no motion JPEG away, the stills line, then the picked direction from `design/away-video/`, pinned by a test.
 5. A real check on a phone on mobile data with Wi-Fi off: the candidate pair WebRTC picked (`getStats`), time to the
    first frame, and the bytes coturn counted. Report what was seen, not "it works".

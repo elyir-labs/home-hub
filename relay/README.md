@@ -12,6 +12,13 @@ gives it and everything on the Wi‑Fi carries on exactly as before.
   the pass-through property was checked against. It holds no certificate and no key for any house;
   it routes by SNI and forwards bytes it cannot read (checked, 12 September 2026 — `docs/away.md`,
   *What was verified*). Set `relay_ipv4` to bring your own box instead and nothing here is rented.
+  In Hetzner's Ashburn since 13 December 2026.
+
+- The video relay, since 15 December 2026: coturn on the same box (`relay-turn`, 3478 over UDP and
+  TCP, relaying on UDP 49152-65535 to public addresses only), for a phone away whose camera can't be
+  reached directly. The service mints six-hour logins for carried houses (`POST /houses/<name>/turn`)
+  with a secret derived from the relay token; coturn forwards WebRTC packets it cannot decrypt.
+  `docs/away-video.md`. A self-hosted relay runs its own coturn the same way, or none.
 
 **Applying it.** Two tokens, from the environment and never from a file. `CLOUDFLARE_API_TOKEN` is a
 *custom* token — not the "Edit zone DNS" template, which omits the zone read the lookup in `dns.tf`

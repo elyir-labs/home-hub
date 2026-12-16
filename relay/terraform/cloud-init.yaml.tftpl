@@ -11,6 +11,8 @@
 #   relay-printers-frpc  the same for printers.elyir.app, the printer app's static files, which that
 #                   Caddy also serves (relay/README.md, *The printer app*)
 #   relay-houses-frpc    and for houses.elyir.app, the Houses app, served the same way (*The Houses app*)
+#   relay-turn      the video relay (coturn): a phone away whose camera can't be reached directly sends
+#                   the picture through here, still encrypted end to end (docs/away-video.md)
 #
 # The service's file and Caddy's certificate live on a Hetzner volume mounted at /var/lib/relay, so a
 # rebuilt box comes back knowing every house, without asking Let's Encrypt for api.elyir.app again.
@@ -304,6 +306,70 @@ write_files:
       [Install]
       WantedBy=multi-user.target
 
+  # The video relay. Logins are minted by the service (POST /houses/<name>/turn) with this shared secret and
+  # checked here with no call back. Peers are only public addresses: nothing on this box or a private network
+  # can be reached through it. One session is held to about 4 Mbit/s, the most a camera's smaller stream needs.
+  - path: /etc/coturn/turnserver.conf
+    permissions: '0644'
+    owner: root:root
+    content: |
+      listening-port=3478
+      min-port=49152
+      max-port=65535
+      use-auth-secret
+      static-auth-secret=${turn_secret}
+      realm=${zone}
+      fingerprint
+      no-tls
+      no-dtls
+      no-tcp-relay
+      no-multicast-peers
+      no-cli
+      no-software-attribute
+      stale-nonce=600
+      max-bps=500000
+      bps-capacity=12500000
+      total-quota=200
+      user-quota=8
+      denied-peer-ip=0.0.0.0-0.255.255.255
+      denied-peer-ip=10.0.0.0-10.255.255.255
+      denied-peer-ip=100.64.0.0-100.127.255.255
+      denied-peer-ip=127.0.0.0-127.255.255.255
+      denied-peer-ip=169.254.0.0-169.254.255.255
+      denied-peer-ip=172.16.0.0-172.31.255.255
+      denied-peer-ip=192.0.0.0-192.0.0.255
+      denied-peer-ip=192.168.0.0-192.168.255.255
+      denied-peer-ip=198.18.0.0-198.19.255.255
+      denied-peer-ip=224.0.0.0-255.255.255.255
+      denied-peer-ip=::1
+      denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+      denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+      log-file=stdout
+      simple-log
+
+  - path: /etc/systemd/system/relay-turn.service
+    permissions: '0644'
+    owner: root:root
+    content: |
+      [Unit]
+      Description=coturn, the video relay
+      After=docker.service
+      Requires=docker.service
+
+      [Service]
+      Restart=always
+      RestartSec=5
+      ExecStartPre=-/usr/bin/docker rm -f relay-turn
+      ExecStartPre=/usr/bin/docker pull coturn/coturn:${coturn_version}
+      ExecStart=/usr/bin/docker run --rm --name relay-turn \
+        --network host \
+        -v /etc/coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro \
+        coturn/coturn:${coturn_version} -c /etc/coturn/turnserver.conf
+      ExecStop=/usr/bin/docker stop relay-turn
+
+      [Install]
+      WantedBy=multi-user.target
+
   - path: /etc/systemd/system/relay-service.service
     permissions: '0644'
     owner: root:root
@@ -330,6 +396,7 @@ write_files:
         -e RELAY_NEARBY_SECRET=${nearby_secret} \
         -e RELAY_NEARBY_ORIGINS=https://printers.${zone},https://houses.${zone} \
         -e RELAY_FRPS_TOKEN=${auth_token} \
+        -e RELAY_TURN_SECRET=${turn_secret} \
         -e RELAY_OFFER_OPEN=${offer_open} \
         -e RELAY_DNS_PORT=53 \
         -e RELAY_NS=ns1.${zone} \
@@ -479,3 +546,4 @@ runcmd:
   - systemctl enable --now relay-printers-frpc
   - systemctl enable --now relay-houses-frpc
   - systemctl enable --now relay-nearby-frpc
+  - systemctl enable --now relay-turn

@@ -61,6 +61,12 @@ variable "relay_image" {
   default     = "debian-12"
 }
 
+variable "coturn_version" {
+  description = "The video relay's image tag (coturn/coturn), pinned so a rebuilt box runs what was tested."
+  type        = string
+  default     = "4.19.2-debian"
+}
+
 variable "frp_version" {
   description = <<-EOT
     Pinned to what was tested on 12 September 2026. The pass-through property is the whole point of

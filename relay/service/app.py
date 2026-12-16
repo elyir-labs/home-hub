@@ -28,12 +28,23 @@ from registry import RESERVED, Payers, Registry, WrongKey, read_ticket
 CLAIMS_PER_DAY = 5               # per address: enough for a household changing its mind, not for a script
 WRONG_INVITES_PER_DAY = 10       # per house: typos, not guessing
 WRONG_VOUCHES_PER_DAY = 10       # per house: a box with a stale key, not somebody trying keys
+TURN_FOR = 6 * 3600              # how long a video relay login lasts; the hub asks again well before
 
 
 def watch_key(token: str) -> str:
     """The maker's watcher's key, derived from the relay token as the box's own names' secrets are, so a new route
     needs no new secret on the box. relay/terraform derives the same: sha256("watch:<token>")."""
     return hashlib.sha256(f"watch:{token}".encode()).hexdigest() if token else ""
+
+
+def turn_login(secret: str, name: str, host: str, until: float) -> dict:
+    """A login for the video relay on this box (coturn, relay/terraform), in coturn's shared-secret form: the
+    username says until when and for whom, and the password is that username signed. coturn checks it with no
+    call back here, so the service holds no session and a login simply runs out (docs/away-video.md)."""
+    user = f"{int(until)}:{name}"
+    password = base64.b64encode(hmac.new(secret.encode(), user.encode(), hashlib.sha1).digest()).decode()
+    return {"urls": [f"stun:{host}:3478", f"turn:{host}:3478?transport=udp", f"turn:{host}:3478?transport=tcp"],
+            "username": user, "credential": password}
 
 
 def box(data: Path | None) -> dict:
@@ -51,7 +62,7 @@ def box(data: Path | None) -> dict:
 
 def make(registry: Registry, now=time.time, relay: dict | None = None, offer: dict | None = None, home: Home | None = None,
          nearby_origins: tuple = (), payers: Payers | None = None, apns: Apns | None = None, limit: Limit | None = None,
-         data: Path | None = None) -> FastAPI:
+         data: Path | None = None, turn_secret: str = "") -> FastAPI:
     """`relay` is how a carried house reaches frps -- its address and the shared token, which is not the gate
     (the house's own secret is) but which frps wants, so the hub is handed it rather than anybody typing it.
     `offer` is what a household is shown: whether the service is open to them, at what price, and where to pay."""
@@ -168,6 +179,16 @@ def make(registry: Registry, now=time.time, relay: dict | None = None, offer: di
         owner(name, authorization)
         return {"name": name, "address": f"{name}.{registry.zone}", **registry.status(name), "relay": relay}
 
+    @app.post("/houses/{name}/turn")
+    def turn(name: str, authorization: str | None = Header(default=None)):
+        """A login for the video relay, for a house the relay carries: what a phone away uses when it cannot reach the
+        house's camera directly. Asked by the hub and handed to its own phones, never by a phone."""
+        owner(name, authorization)
+        if not turn_secret: raise HTTPException(503, "The video relay isn't running.")
+        if not registry.status(name)["carried"]: raise HTTPException(403, {"why": "carried", "message": "This address isn't being carried."})
+        until = now() + TURN_FOR
+        return {"iceServers": [turn_login(turn_secret, name, relay["addr"], until)], "until": until}
+
     @app.delete("/houses/{name}", status_code=204)
     def release(name: str, authorization: str | None = Header(default=None)):
         owner(name, authorization)
@@ -278,7 +299,8 @@ def main():
     payers = Payers(data / "payers", os.environ.get("RELAY_PAYERS", ""))
     # The sender's key (push.py): from an env file on the box only the service reads. Without it /push answers 503.
     apns = Apns.from_env()
-    uvicorn.run(make(registry, relay=relay, offer=offer, home=home, nearby_origins=nearby_origins(registry.zone), payers=payers, apns=apns, data=data),
+    uvicorn.run(make(registry, relay=relay, offer=offer, home=home, nearby_origins=nearby_origins(registry.zone), payers=payers, apns=apns, data=data,
+                     turn_secret=os.environ.get("RELAY_TURN_SECRET", "")),
                 host="127.0.0.1", port=int(os.environ.get("RELAY_PORT", "7100")),
                 proxy_headers=True, forwarded_allow_ips="127.0.0.1")
 

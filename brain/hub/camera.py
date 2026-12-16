@@ -16,18 +16,24 @@ SESSION_WAIT = 10         # seconds a candidate waits for HA to name the session
 CHUNK = 64 * 1024
 
 
-async def relay(ha, entity_id: str, ws):
+async def relay(ha, entity_id: str, ws, ice: list | None = None):
     """One viewer's WebRTC signaling, panel on one side and HA on the other. Returns when the panel hangs up.
 
     Panel → brain: {"type": "offer", "offer": sdp} once, then {"type": "candidate", "candidate": {…}} as ICE finds routes.
     Brain → panel: {"type": "config", "configuration": {"iceServers": […]}} first, then HA's own messages as
-    they come: session, answer, candidate, error. `ws` needs send_text() and receive_text().
+    they come: session, answer, candidate, error. `ws` needs send_text() and receive_text(). `ice` is added to HA's
+    ICE servers: the relay's video relay, for a phone away (Address.video_relay).
     """
     try:
         cfg = await ha.send("camera/webrtc/get_client_config", entity_id=entity_id)
     except Exception as e:
         await ws.send_text(json.dumps({"type": "error", "code": "no_webrtc", "message": str(e)})); return
-    await ws.send_text(json.dumps({"type": "config", **(cfg or {})}))
+    cfg = dict(cfg or {})
+    if ice:
+        conf = dict(cfg.get("configuration") or {})
+        conf["iceServers"] = list(conf.get("iceServers") or []) + list(ice)
+        cfg["configuration"] = conf
+    await ws.send_text(json.dumps({"type": "config", **cfg}))
     loop = asyncio.get_running_loop()
     session: asyncio.Future = loop.create_future()
     sub = None

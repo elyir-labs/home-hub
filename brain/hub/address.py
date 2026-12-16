@@ -82,6 +82,7 @@ class Address:
         self._status: tuple[float, dict] | None = None
         self._paid: tuple[float, dict] | None = None
         self._tried = self._paying_until = 0.0
+        self._turn: tuple[float, list] | None = None
 
     # ---- what is kept ----
     def _state(self) -> dict:
@@ -223,6 +224,20 @@ class Address:
             if s.get("want") == "on": self._ask_host("on", s)      # the relay moved or its token changed: follow it
         self._status = (self.now(), out)
         return out
+
+    def video_relay(self) -> list[dict]:
+        """The relay's video relay, as ICE servers, for a phone watching a camera away from home (docs/away-video.md).
+        Empty when the house isn't carried or the service can't say; the phone then tries without it. Each login
+        lasts hours, so one is kept until an hour before it runs out."""
+        s = self._state()
+        if not s.get("house") or s.get("want") != "on": return []
+        if self._turn and self.now() < self._turn[0]: return self._turn[1]
+        try: code, body = self.fetch("POST", f"/houses/{s['house']}/turn", {}, secret=s["secret"])
+        except Unreachable: return self._turn[1] if self._turn and self.now() < self._turn[0] + 3600 else []
+        if code != 200 or not isinstance((body or {}).get("iceServers"), list):
+            self._turn = (self.now() + 600, []); return []
+        self._turn = (float(body.get("until") or 0) - 3600, body["iceServers"])
+        return body["iceServers"]
 
     def turn(self, on: bool, who: str = "the wall") -> dict:
         s = self._state()

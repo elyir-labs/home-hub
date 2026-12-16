@@ -43,6 +43,12 @@ class Service:
             self.houses[name] = SECRET
             return 201, {"name": name, "address": f"{name}.elyir.app", "secret": SECRET, "carried": False,
                          "relay": {"addr": "relay.elyir.app", "token": TOKEN}}
+        if path.endswith("/turn") and method == "POST":
+            name = path.split("/")[2]
+            if self.houses.get(name) != secret: return 404, {"detail": "No house by that name holds that key."}
+            if name not in self.carried: return 403, {"detail": {"why": "carried"}}
+            return 200, {"iceServers": [{"urls": ["turn:relay.elyir.app:3478?transport=udp"], "username": f"1800021600:{name}", "credential": "c"}],
+                         "until": 1_800_021_600.0}
         if path.startswith("/houses/"):
             name = path.split("/")[2]
             if self.houses.get(name) != secret: return 404, {"detail": "No house by that name holds that key."}
@@ -155,6 +161,25 @@ class Addressing(ApiTest):
         (self.data / "away.request").unlink()
         seen = self.client.get("/address").json()
         self.assertTrue(seen["carried"]); self.assertTrue(seen["on"]); self.assertFalse(seen["waiting"])
+
+    def test_a_carried_house_gets_the_video_relay_and_keeps_its_login_for_hours(self):
+        a = self.hub.address
+        a.now = lambda: 1_800_000_000.0
+        self.assertEqual(a.video_relay(), [], "no address, no video relay")
+        self.client.post("/address", json={"name": "jordan"})
+        self.assertEqual(a.video_relay(), [], "not carried yet")
+        self.service.carried.add("jordan")
+        self.assertEqual(a.video_relay(), [], "a refusal is kept for ten minutes")
+        a.now = lambda: 1_800_000_700.0
+        got = a.video_relay()
+        self.assertEqual(got[0]["username"], "1800021600:jordan")
+        asked = len(self.service.calls)
+        a.now = lambda: 1_800_017_000.0
+        self.assertEqual(a.video_relay(), got); self.assertEqual(len(self.service.calls), asked)
+        a.now = lambda: 1_800_018_100.0
+        a.video_relay(); self.assertEqual(len(self.service.calls), asked + 1, "asked again within the last hour")
+        self.client.post("/address/off"); a._turn = None
+        self.assertEqual(a.video_relay(), [], "outside off, no video relay")
 
     def test_off_and_on_keep_the_address(self):
         self.client.post("/address", json={"name": "jordan"})
