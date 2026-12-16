@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<!-- A camera over the garage, looking down the driveway to the street. Drawn: no real house is shown on a board. -->
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9cbd8"/><stop offset="1" stop-color="#dfe4e2"/></linearGradient>
+<linearGradient id="conc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7a49d"/><stop offset="1" stop-color="#8c8981"/></linearGradient>
+<linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8a5c"/><stop offset="1" stop-color="#5d6b42"/></linearGradient></defs>
+<rect width="1600" height="300" fill="url(#sky)"/>
+<path d="M0 250 L180 170 L360 250 Z" fill="#5d5a55"/><rect x="40" y="250" width="300" height="70" fill="#b2a996"/>
+<path d="M1150 240 L1330 160 L1510 240 Z" fill="#4f4c48"/><rect x="1180" y="240" width="300" height="80" fill="#9fa7a6"/>
+<ellipse cx="560" cy="220" rx="90" ry="110" fill="#6c7a5c"/><rect x="552" y="300" width="16" height="30" fill="#4b3b2c"/>
+<ellipse cx="960" cy="230" rx="70" ry="90" fill="#7c7a66"/><rect x="954" y="300" width="12" height="30" fill="#4b3b2c"/>
+<rect y="300" width="1600" height="60" fill="#55575a"/><path d="M0 330H1600" stroke="#c9b86a" stroke-width="3" stroke-dasharray="40 30" opacity=".8"/>
+<rect y="360" width="1600" height="540" fill="url(#lawn)"/>
+<path d="M560 360 H1040 L1500 900 H100 Z" fill="url(#conc)"/>
+<path d="M800 360 L800 900" stroke="#77746d" stroke-width="3" opacity=".6"/><path d="M500 520H1100" stroke="#77746d" stroke-width="3" opacity=".6"/><path d="M330 700H1270" stroke="#77746d" stroke-width="3" opacity=".6"/>
+<rect x="1360" y="560" width="22" height="90" fill="#3a3a3a"/><rect x="1330" y="530" width="82" height="40" rx="4" fill="#4a4a4a"/>
+<g>
+<ellipse cx="820" cy="770" rx="330" ry="40" fill="#000" opacity=".3"/>
+<path d="M520 740 Q520 600 600 560 L680 470 Q700 450 740 448 L920 448 Q960 450 980 470 L1060 560 Q1130 600 1130 740 Z" fill="#41556e"/>
+<path d="M700 478 L740 470 L920 470 L960 478 L1020 556 L640 556 Z" fill="#1f2a36"/>
+<path d="M812 470 L808 556" stroke="#41556e" stroke-width="10"/>
+<rect x="520" y="640" width="610" height="80" rx="16" fill="#364860"/>
+<rect x="545" y="610" width="110" height="34" rx="8" fill="#c43b33"/><rect x="995" y="610" width="110" height="34" rx="8" fill="#c43b33"/>
+<rect x="770" y="660" width="110" height="38" rx="4" fill="#e8e6de"/>
+<rect x="540" y="720" width="90" height="60" rx="10" fill="#1b1b1b"/><rect x="1020" y="720" width="90" height="60" rx="10" fill="#1b1b1b"/>
+</g>
+<defs><radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>
+<rect width="1600" height="900" fill="url(#vig)"/></svg>
