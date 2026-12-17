@@ -317,3 +317,82 @@ describe("the hub's ear", () => {
     await vi.waitFor(() => expect(heard).toEqual(['(failed) This screen is not allowed to use its microphone. Allow it and try again, or type instead.']))
   })
 })
+
+/* The words as they are said (design/listening/, C, step 3): the same sound goes to the hub a tenth of a second at a
+   time while somebody talks, and the words that come back are only drawn. The sentence itself still goes whole to the
+   hub when it ends, whatever happened to the live words. */
+describe('the words as they are said', () => {
+  type Sock = { url: string; sent: (ArrayBuffer | string)[]; readyState: number; onopen: (() => void) | null; onmessage: ((e: { data: string }) => void) | null; close(): void }
+  let socks: Sock[]
+  let tap: { port: { onmessage: ((e: { data: Float32Array }) => void) | null } }
+  const words: string[] = []
+  const talker = { ...listener, hearing: (s: string) => words.push(s) }
+
+  beforeEach(() => {
+    socks = []; words.length = 0
+    vi.stubGlobal('isSecureContext', true)
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [{ stop() {} }] }) } })
+    vi.stubGlobal('AudioContext', class {
+      sampleRate = 16000
+      destination = {}
+      audioWorklet = { addModule: async () => {} }
+      createMediaStreamSource() { return { connect() {} } }
+      close() { return Promise.resolve() }
+    })
+    vi.stubGlobal('AudioWorkletNode', class { port = { onmessage: null }; constructor() { tap = this as never } connect() {} })
+    vi.stubGlobal('WebSocket', Object.assign(class {
+      sent: (ArrayBuffer | string)[] = []; readyState = 0; onopen: (() => void) | null = null; onmessage = null; binaryType = ''
+      constructor(public url: string) { socks.push(this as never) }
+      send(m: ArrayBuffer | string) { this.sent.push(m) }
+      close() { this.readyState = 3 }
+    }, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 }))
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ said: 'Kitchen lights off.' }), { headers: { 'Content-Type': 'application/json' } })))
+    URL.createObjectURL = () => 'blob:tap'
+    URL.revokeObjectURL = () => {}
+    at('')
+  })
+
+  const frames = (n: number, loud: number) => { for (let i = 0; i < n; i++) tap.port.onmessage?.({ data: new Float32Array(320).map((_, k) => (k % 2 ? loud : -loud) + 0.001 * Math.sin(k)) }) }
+  const started = () => vi.waitFor(() => expect(tap?.port.onmessage).toBeTruthy())
+
+  it('sends the sound as it comes, draws the words that come back, and still hears the whole sentence', async () => {
+    hubHears(true, true)
+    listen(talker)
+    await started()
+    const ws = socks[0]
+    expect(ws.url).toMatch(/\/say\/live$/)
+    frames(10, 0.001)
+    ws.readyState = 1; ws.onopen?.()
+    frames(50, 0.3)
+    const sound = ws.sent.filter((m) => m instanceof ArrayBuffer) as ArrayBuffer[]
+    expect(sound.length).toBeGreaterThan(5)
+    expect(sound[1].byteLength).toBe(1600 * 2)    // a tenth of a second at 16 kHz, 16-bit
+    ws.onmessage?.({ data: JSON.stringify({ sofar: 'kitchen lights' }) })
+    expect(words).toEqual(['kitchen lights'])
+    frames(60, 0)
+    expect(ws.sent.at(-1)).toBe('end')
+    await vi.waitFor(() => expect(heard).toEqual(['Kitchen lights off.']))
+    expect(ws.readyState).toBe(3)
+    ws.onmessage?.({ data: JSON.stringify({ sofar: 'too late' }) })
+    expect(words).toEqual(['kitchen lights'])
+  })
+
+  it('opens nothing on a hub that cannot show them, and the sentence is heard as before', async () => {
+    hubHears(true)
+    listen(talker)
+    await started()
+    frames(10, 0.001); frames(50, 0.3); frames(60, 0)
+    await vi.waitFor(() => expect(heard).toEqual(['Kitchen lights off.']))
+    expect(socks).toEqual([])
+  })
+
+  it('a hub that never answers on the live words still hears the sentence', async () => {
+    hubHears(true, true)
+    listen(talker)
+    await started()
+    frames(10, 0.001); frames(50, 0.3); frames(60, 0)
+    await vi.waitFor(() => expect(heard).toEqual(['Kitchen lights off.']))
+    expect(socks[0].sent).toEqual([])
+    expect(words).toEqual([])
+  })
+})

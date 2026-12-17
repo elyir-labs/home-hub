@@ -31,6 +31,7 @@ log = logging.getLogger("hub.things")
 # (strip/firmware/main/app_main.cpp announce_the_light()).
 MESH_SWITCH = re.compile(r"^mesh_([0-9a-f]{16})_([0-9a-f]{4})$")
 LIGHT_STRIP = re.compile(r"^strip_([0-9a-f]+)$")
+ZIGBEE = re.compile(r"^zigbee2mqtt_(0x[0-9a-f]{16})$")     # Zigbee2MQTT's name for a device, by its radio address
 
 # The brain set these up itself: they are the engine, not somebody's account, and a thing that came
 # in through one of them was set up in this house rather than brought by a sign-in.
@@ -47,6 +48,13 @@ def ours(row: dict | None) -> tuple[str, tuple] | None:
     for name in _identifiers(row):
         if (m := MESH_SWITCH.match(name)): return "switch", m.groups()
         if (m := LIGHT_STRIP.match(name)): return "strip", m.groups()
+    return None
+
+
+def zigbee(row: dict | None) -> str | None:
+    """The radio address of a device that came in through the hub's Zigbee radio, or None."""
+    for name in _identifiers(row):
+        if (m := ZIGBEE.match(name)): return m.group(1)
     return None
 
 

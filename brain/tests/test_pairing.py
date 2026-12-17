@@ -107,6 +107,33 @@ class ZigbeeTests(unittest.TestCase):
             self.assertEqual(p.status()["state"], "done")
         run(go())
 
+    def test_one_the_house_switched_off_comes_back_under_new_devices(self):
+        async def go():
+            hub = FakeHub(); p = Pairing(hub)
+            hub.ha.results["config/device_registry/list"] = [
+                {"id": "other", "identifiers": [["mqtt", "zigbee2mqtt_0x00000000000000aa"]], "disabled_by": "user"},
+                {"id": "hw1", "identifiers": [["mqtt", "zigbee2mqtt_0xa4c1382c6dd0ffff"]], "disabled_by": "user",
+                 "area_id": "main_garage", "name_by_user": "Roofline Switch"}]
+            await p.start("zigbee")
+            (_, cb, kw), = hub.ha.subs.values()
+            self.interviewed(cb, kw, "0xa4c1382c6dd0ffff"); await asyncio.sleep(0.1)
+            self.assertEqual(p.status()["state"], "done")
+            self.assertEqual([kw for ty, kw in hub.ha.sent if ty == "config/device_registry/update"],
+                             [{"device_id": "hw1", "disabled_by": None, "area_id": None, "name_by_user": None}])
+        run(go())
+
+    def test_one_that_was_never_switched_off_is_left_where_it_is(self):
+        async def go():
+            hub = FakeHub(); p = Pairing(hub)
+            hub.ha.results["config/device_registry/list"] = [
+                {"id": "hw1", "identifiers": [["mqtt", "zigbee2mqtt_0xa4c1382c6dd0ffff"]], "disabled_by": None, "area_id": "kitchen"}]
+            await p.start("zigbee")
+            (_, cb, kw), = hub.ha.subs.values()
+            self.interviewed(cb, kw, "0xa4c1382c6dd0ffff"); await asyncio.sleep(0.1)
+            self.assertEqual(p.status()["state"], "done")
+            self.assertFalse([ty for ty, kw in hub.ha.sent if ty == "config/device_registry/update"])
+        run(go())
+
     def test_stop_closes_the_window(self):
         async def go():
             hub = FakeHub(); p = Pairing(hub)

@@ -113,6 +113,32 @@ test.describe('a panel that can hear', () => {
     await expect(page.locator('.say-hint')).toHaveText('Working it out…')
   })
 
+  test('the words appear above the bar as they are said, and stay while the house works it out', async ({ page }) => {
+    await tapTheBar(page)
+    await page.waitForTimeout(400)
+    const words = (s: string) => page.evaluate((w) => (window as any).__words(w), s)
+    await words('kitchen')
+    await expect(page.locator('.say-hint .say-words')).toHaveText('kitchen')
+    await expect(page.locator('.say-hint .say-wait')).toHaveCount(0)
+    await words('kitchen lights off')
+    await expect(page.locator('.say-hint .say-words')).toHaveText('kitchen lights off')
+    await page.evaluate(() => (window as any).__sent())
+    await expect(page.locator('.say-hint .say-words')).toHaveText('kitchen lights off')
+    await expect(page.locator('.say-hint .say-work')).toHaveText('Working it out…')
+    // what runs is the hub's own reading of the whole sentence, and the card says that one
+    await hear(page, 'kitchen lights on')
+    await expect(page.locator('.say-heard .say-heard-said')).toHaveText('“kitchen lights on”')
+  })
+
+  test('Type it carries the words heard so far into the box', async ({ page }) => {
+    await tapTheBar(page)
+    await page.waitForTimeout(400)
+    await page.evaluate(() => (window as any).__words('dim the den land'))
+    await page.getByRole('button', { name: 'Type instead' }).click()
+    await expect(page.getByLabel('Tell the house')).toBeFocused()
+    await expect(page.getByLabel('Tell the house')).toHaveValue('dim the den land')
+  })
+
   test('a sentence lands: one ring, and a card with what was heard above what was done', async ({ page }) => {
     await tapTheBar(page)
     await page.waitForTimeout(400)
