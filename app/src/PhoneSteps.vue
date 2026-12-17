@@ -40,7 +40,7 @@ const STEPS = {
         <Words v-if="onPhone" k="people.stepsYouAreAt"><template #url><b>{{ url }}</b></template></Words>
         <Words v-else-if="code" k="people.stepsPointCamera"><template #url><b>{{ url }}</b></template></Words>
         <Words v-else k="people.stepsOpen"><template #url><b>{{ url }}</b></template></Words>
-        <span v-if="ip"> · <Words k="people.stepsFallback"><template #address><b>http://{{ ip }}</b></template></Words></span>
+        <span v-if="ip"> · <Words k="people.stepsFallback"><template #address><b>{{ `http://${ip}` }}</b></template></Words></span>
       </p>
       <div class="phone-os" v-for="k in shown" :key="k">
         <span class="phone-os-name" v-if="!onPhone">{{ STEPS[k].name }}</span>

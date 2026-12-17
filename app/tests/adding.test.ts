@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it, beforeEach } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
+import { readSource } from './source'
 import type { Device } from '../src/api'
 import { DOOR, MOVES, TWO, knockWords } from '../src/knock'
 import { SHOUTS_FOR, SLOW_LINE, SWITCH_AT, SWITCH_STAGES, asThing, caughtFrom, doors, kindOf, stagesOf, stripSheetOpen, stripWaiting, waitingBand, tapTurns, FIRST_TRY, TAP, TAP_SAID, codeKind, BY_CODE } from '../src/adding'
@@ -62,7 +63,7 @@ describe('what it turned out to be', () => {
 })
 
 describe('the word list', () => {
-  const src = (p: string) => readFileSync(`src/${p}`, 'utf8')
+  const src = (p: string) => readSource(`src/${p}`)
   const pieces = readdirSync('src/prove').filter(f => f.endsWith('.vue'))
   /* The sheet a bridge knocks on is part of this vocabulary too. It is a different SURFACE -- an
      arrival opens itself, rather than being navigated to -- but an arrival that spoke its own
@@ -150,7 +151,7 @@ describe('a light strip waiting its turn', () => {
    And the rhythm below it, which shipped for a few hours as what everybody got and is now reached
    one way only. design/strip/ReachRhythm.dc.html. */
 describe('the press, and the rung below it', () => {
-  const sheet = readFileSync('src/StripSheet.vue', 'utf8')
+  const sheet = readSource('src/StripSheet.vue')
   const beat = (name: string) => {
     const at = sheet.indexOf(`b.state === '${name}'`)
     expect(at, `no ${name} beat in StripSheet.vue`).toBeGreaterThan(-1)
@@ -229,7 +230,7 @@ describe('the press, and the rung below it', () => {
    What these hold is that it stays TWO rows and nothing more. The board's loudest argument is the one
    about what is absent: no effects, no segments, no zones. */
 describe('asking a strip again, afterwards', () => {
-  const pane = readFileSync('src/panes/LightPane.vue', 'utf8')
+  const pane = readSource('src/panes/LightPane.vue')
   /* The strip-shaped part of the pane: the one row, and the sheet behind it. It runs to the end of
      the template now rather than as far as the three levels -- the three come FIRST since 22
      September, and the strip's row sits under them (design/strip/OneDoor.dc.html). A boundary drawn
@@ -482,7 +483,7 @@ describe('a switch on the wall, tapped', () => {
     const one = board('OneDoorA.dc.html'), two = board('ClearsA.dc.html')
     for (const w of [TAP.first.head, TAP.first.desc, TAP.first.note, TAP_SAID, 'One switch is waiting', 'It blinks, so you can see which one']) expect(one).toContain(w)
     for (const w of [TAP.again.head, TAP.again.desc, TAP.freed.head, TAP.freed.desc]) expect(two).toContain(w)
-    const piece = readFileSync('src/prove/Tap.vue', 'utf8')
+    const piece = readSource('src/prove/Tap.vue')
     for (const w of ['One switch is waiting', 'It blinks, so you can see which one']) expect(piece).toContain(w)
   })
 
@@ -512,7 +513,7 @@ describe('the code on a switch', () => {
 
   it('says what the board says', () => {
     for (const w of [BY_CODE.point, BY_CODE.wait, BY_CODE.later, 'I can reach the code', 'No code on it?']) expect(board).toContain(w)
-    const piece = readFileSync('src/prove/Code.vue', 'utf8'), tap = readFileSync('src/prove/Tap.vue', 'utf8')
+    const piece = readSource('src/prove/Code.vue'), tap = readSource('src/prove/Tap.vue')
     expect(piece).toContain("'No code on it?'"); expect(tap).toContain("'I can reach the code'")
   })
 

@@ -145,7 +145,7 @@ async function letIn(code: string) {
 }
 function stop() { clearTimeout(hunting); stream?.getTracks().forEach(t => t.stop()); stream = null }
 
-const noCode = { label: 'No code on it?', run: () => { stop(); emit('proof', 'tap') } }
+const noCode = { label: t('adding.noCodeOnIt'), run: () => { stop(); emit('proof', 'tap') } }
 watch([canScan, typed], () => {
   if (matter) emit('acts', [{ label: t('adding.addIt'), primary: true, run: addTyped }])
   else emit('acts', [noCode])

@@ -107,7 +107,7 @@ async function room(r: { id: string; on: boolean }) {
     <!-- which player, because a house has several. Only the wall draws it; everywhere else the
          name is the line above the title, as it was -->
     <span class="media-which" aria-hidden="true">{{ name }}</span>
-    <span class="tile-maker tile-always" v-if="always" title="Always on Home"><Icon name="keep" :size="13" /></span>
+    <span class="tile-maker tile-always" v-if="always" :title="t('tiles.alwaysOnHome')"><Icon name="keep" :size="13" /></span>
     <!-- the pane of glass the wall lays over the cover's foot. Nothing to any other arrangement:
          it is display: contents there, so the words and the buttons are the grid's own children -->
     <div class="media-foot">

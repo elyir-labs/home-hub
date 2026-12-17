@@ -6,9 +6,10 @@
    on these pages -- the little computer, the door that opens for five minutes, the bridge that
    carries what is shared -- stay gone. These fail on purpose if a second name grows back. */
 import { readFileSync } from 'node:fs'
+import { readSource } from './source'
 import { describe, expect, it } from 'vitest'
 
-const src = (p: string) => readFileSync(p, 'utf8')
+const src = (p: string) => p.startsWith('src/') ? readSource(p) : readFileSync(p, 'utf8')
 const panel = src('src/HousePanel.vue')
 
 describe('one name each', () => {

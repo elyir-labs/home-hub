@@ -3,6 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script setup lang="ts">
+import { CANCELED } from './code'
 /*
  * People and phones. Who the house knows and who is in, as the house sees it;
  * the phones that belong to it, with one way out each; and how one more person
@@ -44,7 +45,7 @@ async function remove(p: Phone) {
   if (sure.value !== p.id) { sure.value = p.id; return }         // one tap asks, the second does
   removing.value = p.id
   try { await removePhone(p.id); notify(p.me ? t('people.removedMe') : t('people.removed', { name: phoneName(p) })) }
-  catch (e: any) { if (e.message !== 'That needs the passcode.') notify(e.message, 'error') }
+  catch (e: any) { if (e.message !== CANCELED) notify(e.message, 'error') }
   sure.value = ''; removing.value = ''
 }
 const adding = ref(new URLSearchParams(location.search).get('add') === '1')

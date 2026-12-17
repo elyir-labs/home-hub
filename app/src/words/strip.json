@@ -29,6 +29,9 @@
     "notMine": { "text": "Not mine", "where": "Second button on the first screen of strip setup: this strip is not ours, stop asking" },
 
     "pressCaption": { "text": "It is lit, steady, so you can see which one you have", "where": "Caption under the drawn strip while waiting for its button to be pressed" },
+    "waitingPress": { "text": "Waiting for the press…", "where": "Line under the picture while a new light strip's controller waits for its button to be pressed" },
+    "noButton": { "text": "It has no button I can reach", "where": "Button under Waiting for the press, for a controller whose button can't be reached; leads to counting flashes instead" },
+    "rhythmLede": { "text": "It has started flashing in four groups, over and over. Count each group and tap the numbers. There is still nothing to read off a label.", "where": "First line of the counting step, when a strip controller proves it is in reach by flashing", "note": "Four groups of 1 to 6 flashes (strip.py)" },
 
     "rhythmCaption": { "text": "Watch it, then tap what you counted", "where": "Caption under the drawn strip on the counting step" },
     "groupCounted": { "text": "Group {group}, {n}", "where": "Screen reader label of one of the four counting buttons once tapped; {group} is 1 to 4, {n} is the count so far" },

@@ -285,16 +285,16 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
             <StripArt show="lit" />
             <span class="caption">{{ t('strip.pressCaption') }}</span>
           </div>
-          <p class="waiting"><span class="pulse-dot"></span>Waiting for the press…</p>
+          <p class="waiting"><span class="pulse-dot"></span>{{ t('strip.waitingPress') }}</p>
           <!-- a garage door's box has no flashes to count instead: its button is the only way in -->
           <div class="flow-actions" v-if="!garage">
-            <button class="button ghost wide" :class="{ busy }" @click="reach">It has no button I can reach</button>
+            <button class="button ghost wide" :class="{ busy }" @click="reach">{{ t('strip.noButton') }}</button>
           </div>
         </template>
 
         <!-- THE RUNG BELOW, and the only way here is the button above (design/strip/ReachRhythm.dc.html). -->
         <template v-else-if="b.state === 'rhythm'">
-          <p class="sheet-lede">It has started flashing in four groups, over and over. Count each group and tap the numbers. There is still nothing to read off a label.</p>
+          <p class="sheet-lede">{{ t('strip.rhythmLede') }}</p>
           <div class="stage">
             <StripArt show="lit" />
             <span class="caption"><span class="pulse-dot"></span>{{ t('strip.rhythmCaption') }}</span>

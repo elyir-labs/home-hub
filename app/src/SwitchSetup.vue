@@ -310,7 +310,7 @@ onUnmounted(stopShowing)
         <button class="sw-pick" @click="lightCame(false)"><span class="sw-pi"><Icon name="switch" :size="20" /></span>
           <span>{{ t('switches.lightNo') }}<small>{{ t('switches.lightNoSub') }}</small></span></button>
         <button class="sw-pick" @click="show('light')"><span class="sw-pi"><Icon name="eye" :size="20" /></span>
-          <span>I can’t see it from here<small>{{ t('switches.cantSeeSub') }}</small></span></button>
+          <span>{{ t('switches.cantSee') }}<small>{{ t('switches.cantSeeSub') }}</small></span></button>
       </div>
     </template>
 
@@ -324,13 +324,13 @@ onUnmounted(stopShowing)
       </div>
       <div class="sw-picks">
         <button class="sw-pick" :disabled="busy" @click="dimmed(true)"><span class="sw-pi"><Icon name="sun" :size="20" /></span>
-          <span>It got dimmer, smoothly, all the way down<small>{{ t('switches.dimSmoothSub') }}</small></span></button>
+          <span>{{ t('switches.dimSmooth') }}<small>{{ t('switches.dimSmoothSub') }}</small></span></button>
         <button class="sw-pick" :disabled="busy" @click="dimmed(false)"><span class="sw-pi"><Icon name="power" :size="20" /></span>
-          <span>It stayed bright, then went off near the end<small>{{ t('switches.dimOffSub') }}</small></span></button>
+          <span>{{ t('switches.dimOff') }}<small>{{ t('switches.dimOffSub') }}</small></span></button>
         <button class="sw-pick" :disabled="busy" @click="dimmed(false)"><span class="sw-pi"><Icon name="wave" :size="20" /></span>
-          <span>It flickered or buzzed<small>{{ t('switches.dimFlickerSub') }}</small></span></button>
+          <span>{{ t('switches.dimFlicker') }}<small>{{ t('switches.dimFlickerSub') }}</small></span></button>
         <button class="sw-pick" :disabled="busy" @click="show('dim')"><span class="sw-pi"><Icon name="eye" :size="20" /></span>
-          <span>I can’t see it from here<small>{{ t('switches.cantSeeSub') }}</small></span></button>
+          <span>{{ t('switches.cantSee') }}<small>{{ t('switches.cantSeeSub') }}</small></span></button>
       </div>
     </template>
 
@@ -403,7 +403,7 @@ onUnmounted(stopShowing)
         <span class="sw-seg plain"><b>{{ lightName }}</b><span class="chip-btn on"><Icon name="check" :size="14" />{{ rooms.find(r => r.id === room)?.name }}</span><button class="button small ghost" @click="go('room')">{{ t('common.change') }}</button></span>
       </div>
       <div class="sw-set" v-if="a.light !== false">
-        <span class="sw-k">From the switch<small v-if="pending?.row === 'dims'" class="sw-going">{{ partnerAddr ? t('switches.settingAll') : t('switches.settingOne') }}</small><small v-else-if="refused?.row === 'dims'" class="sw-refused">{{ refused.text }}</small><small v-else-if="foundLine(a)">{{ foundLine(a) }}</small></span>
+        <span class="sw-k">{{ t('switches.fromSwitch') }}<small v-if="pending?.row === 'dims'" class="sw-going">{{ partnerAddr ? t('switches.settingAll') : t('switches.settingOne') }}</small><small v-else-if="refused?.row === 'dims'" class="sw-refused">{{ refused.text }}</small><small v-else-if="foundLine(a)">{{ foundLine(a) }}</small></span>
         <span class="sw-seg"><button :class="{ on: dimsShown, 'sw-going': pending?.row === 'dims' && dimsShown }" :disabled="a.canDim === false || (!!pending && !dimsShown)" @click="changeDims(true)">{{ t('switches.dim') }}</button><button :class="{ on: dimsShown === false, 'sw-going': pending?.row === 'dims' && dimsShown === false }" :disabled="!!pending && dimsShown !== false" @click="changeDims(false)">{{ t('switches.onOffOnly') }}</button></span>
       </div>
       <div class="sw-set">

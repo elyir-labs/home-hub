@@ -29,7 +29,7 @@ const off = computed(() => mode.value === 'off')
 const range = computed(() => mode.value === 'heat_cool' && a.value.target_temp_low != null && a.value.target_temp_high != null)
 const fmt = (t: number | null | undefined) => t == null ? '–' : String(step.value === 1 ? Math.round(t) : Math.round(t * 2) / 2)
 const ACTION: Record<string, string> = { heating: t('tiles.climateHeating'), cooling: t('tiles.climateCooling'), idle: t('tiles.climateIdle'), fan: t('tiles.climateFanRunning'), drying: t('tiles.climateDrying'), preheating: t('tiles.climatePreheating'), defrosting: t('tiles.climateDefrosting') }
-const MODES: Record<string, string> = { heat: 'Heat', cool: 'Cool', heat_cool: 'Auto', auto: 'Auto', off: 'Off', fan_only: 'Fan', dry: 'Dry' }
+const MODES: Record<string, string> = { heat: t('tiles.climateModeHeat'), cool: t('tiles.climateModeCool'), heat_cool: t('tiles.climateModeAuto'), auto: t('tiles.climateModeAuto'), off: t('common.off'), fan_only: t('tiles.climateModeFan'), dry: t('tiles.climateModeDry') }
 const modes = computed(() => ((a.value.hvac_modes ?? []) as string[]).filter(m => m in MODES))
 /* sensing from another room: the big number is what that room should reach; the hub moves the thermostat */
 const sensing = computed(() => !!a.value.sense_from && !range.value)

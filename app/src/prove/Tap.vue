@@ -87,7 +87,7 @@ async function sendPin() {
 /* One code button, never two. Where a switch can carry a code the house reads with a camera -- a
    bridge's own, or one that joins by itself -- it is that; anywhere else it is the code some things
    that talk over the Wi-Fi come with, which is short enough to type. */
-const code = bridged() || pressRadios().includes('zwave') ? { label: 'I can reach the code', run: () => emit('proof', 'code', 'switch') }
+const code = bridged() || pressRadios().includes('zwave') ? { label: t('adding.reachCode'), run: () => emit('proof', 'code', 'switch') }
   : matterUp() ? { label: t('adding.qrCode'), run: () => emit('proof', 'code', 'matter') } : null
 watch([pair, step], ([p]) => {
   if (p.needs === 'pin') emit('acts', [{ label: t('common.continue'), primary: true, run: sendPin }])
@@ -149,8 +149,8 @@ onUnmounted(() => { clearTimeout(poll); if (live.value) stopPair().catch(() => {
     <li>
       <span class="found-icon"><Icon name="switch" :size="18" /></span>
       <span class="found-text">
-        <span class="found-title">{{ waiting === 1 ? 'One switch is waiting' : `${waiting} switches are waiting` }}</span>
-        <span class="found-kind">It blinks, so you can see which one</span>
+        <span class="found-title">{{ t('adding.switchesWaiting', { n: waiting }) }}</span>
+        <span class="found-kind">{{ t('adding.blinksSee') }}</span>
       </span>
       <button class="button small" @click="emit('proof', 'blink')">{{ t('adding.setUp') }}</button>
     </li>
