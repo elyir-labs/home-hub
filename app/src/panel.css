@@ -11105,7 +11105,7 @@ select.input {
 }
 /* only while somebody is in it: a sentence left unsent keeps the box wide, and the dock grows to hold it
    rather than leaving no way out of it */
-.dock-body:has(.say:focus-within, .say.listening) > :not(.say) {
+.dock-body:has(.say-box:focus-within, .say.listening) > :not(.say) {
   display: none;
 }
 /* the bar above it keeps what a glance wants: the time, whether the house is connected, and who is home */
@@ -14364,33 +14364,165 @@ button.reading[data-held] {
   transition: transform 0.18s var(--ease);
 }
 
-/* ---------- move 6: the house is listening ----------
+/* ---------- the house is listening (design/listening/, C, chosen 17 December 2026) ----------
  *
- * The last of the eight to find somewhere to live. design/nightfall Motion, 6 -
- * Listening: the orb held at 1.18 while somebody is talking, 320ms in and 520ms
- * out, and one ring when the sentence lands -- scale(.86) out to scale(2.2),
- * opacity peaking at .55 and gone by the end. Once per sentence, not a pulse: a
- * pulse is a loading spinner, and this is the house hearing one thing.
+ * Move 6 held the orb at 1.18 for the whole turn, and on a wall that read as frozen: waiting for
+ * somebody to start, the sentence itself, the quiet that ends it and the hub working out the words all
+ * looked the same. Now the bar becomes the wave for the turn. It opens wider than it does for typing,
+ * the orb and the field step aside, the wave (Say.vue, wave.ts) fills it and follows the voice, and the
+ * keyboard sits at one end for typing instead with Stop at the other. The words stand on the sheet
+ * above the bar, big enough to check from across the room. One ring still marks the sentence landing.
  *
- * The held state is the half the canvas was NOT drawn with, and it is here
- * because a tap has no letting go: the board's ring is the mark at the end, so
- * something has to say the house is still there while the sentence is being
- * said. Under reduced motion that is all that is left of this move, and it is
- * carried in words -- Say.vue puts "Listening…" in the line under the box --
- * because a state that persists cannot say itself by moving.
- *
- * The scale is on the orb ITSELF and the ring is a sibling, never a wrapper
- * around the two: the orb's blooms are blurred with `filter` behind their own
- * `backdrop-filter`, and this file has three entries already for what happens
- * when an ancestor forms a backdrop root. Keeping the scale here means never
- * having to find out whether a transform makes one more.
+ * Under reduced motion the wave does not move (wave.ts draws the line brightening with the voice), and
+ * the words on the sheet still say Listening… and Working it out…, which is what a state that persists
+ * has to do when it cannot say itself by moving.
  */
-.say-orb {
-  transition: transform 520ms var(--settle, var(--ease));
+.say-wave,
+.say-kbd,
+.say-stop {
+  display: none;
 }
-.say.listening .say-orb {
-  transform: scale(1.18);
-  transition-duration: 320ms;
+.say.listening .say-box {
+  position: relative;
+  box-shadow: 0 10px 44px -12px rgba(139, 123, 255, 0.5);
+}
+.say.listening .say-wave {
+  display: block;
+  position: absolute;
+  inset: 0 58px;
+  width: calc(100% - 116px);
+  height: 100%;
+  pointer-events: none;
+}
+.say.listening :is(.say-orb, .say-box input, .say-box .button) {
+  visibility: hidden;
+}
+.say.listening :is(.say-kbd, .say-stop) {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: rgba(var(--wash-rgb), 0.08);
+  color: var(--ink-2);
+}
+.say-kbd {
+  left: 6px;
+}
+.say-stop {
+  right: 6px;
+}
+.bottombar.dock .say.listening {
+  max-width: none;
+}
+.bottombar.dock .say.listening .say-box {
+  width: min(920px, calc(100vw - 80px));
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+[data-face='glass'] .bottombar.dock .say.listening .say-box {
+  background-image: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+[data-face='glass'] .bottombar.dock .say.listening .say-box::after {
+  display: none;
+}
+.dock-body:has(.say.listening) {
+  box-shadow:
+    0 24px 60px -18px rgba(0, 0, 0, 0.7),
+    0 10px 44px -12px rgba(139, 123, 255, 0.5);
+}
+@media (max-width: 639px) {
+  .bottombar.dock:has(.say.listening) {
+    padding-inline: 10px;
+  }
+  .bottombar.dock .say.listening .say-box {
+    width: calc(100vw - 38px);
+  }
+}
+/* the words on the sheet above, as wide as the bar */
+.bottombar .say.listening .say-hint {
+  right: 0;
+  padding: 16px 24px 18px;
+  border-radius: var(--r-lg);
+  white-space: normal;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.say-wait {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.say-work {
+  display: block;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.say-words + .say-work {
+  margin-top: 6px;
+}
+@media (max-width: 639px), (max-width: 860px) and (orientation: landscape) {
+  .bottombar .say.listening .say-hint {
+    font-size: 23px;
+    padding: 14px 18px 16px;
+  }
+}
+/* what was heard, above what came of it: on the answer's own sheet, so it is made of what every face makes
+   that sheet of */
+.say-answer.say-heard {
+  flex-direction: column;
+  gap: 5px;
+  min-width: 320px;
+  max-width: min(60ch, 80vw);
+}
+.say-heard-said {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.say-answer .say-heard-said svg {
+  color: var(--muted);
+  margin: 0;
+}
+.say-heard-did {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.say-heard-tick {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(var(--live-rgb), 0.18);
+  color: var(--live-text);
+}
+.say-answer .say-heard-tick svg {
+  color: inherit;
+  margin: 0;
+}
+.say-heard-again {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
 }
 /* A sibling of the box, not a child: the pill is `overflow: hidden` under glass
    and would clip the ring at 56px, and the orb is clipped tighter still to keep
@@ -14433,12 +14565,6 @@ button.reading[data-held] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .say-orb {
-    transition: none;
-  }
-  .say.listening .say-orb {
-    transform: none;
-  }
   /* the move collapses to the fade every one of the eight collapses to -- and it
      keeps an animation rather than losing one, because Say.vue takes the ring
      off on its own animationend and a ring that never ended would never go */
