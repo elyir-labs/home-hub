@@ -112,7 +112,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 
 /* a house, framed: the whole screen is that house's panel, which leaves the status bar its own room. Every layer
    that is the whole screen reaches down by --short-by, which is how far short iOS lays out the Home Screen app
-   (src/screen.ts). */
+   (../src/fullScreen.ts). */
 .hs-house { position: fixed; inset: 0 0 calc(-1 * var(--short-by, 0px)); background: var(--bg); }
 .hs-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
 .hs-wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 15px; pointer-events: none; }
