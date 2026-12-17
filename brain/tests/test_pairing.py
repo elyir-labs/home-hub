@@ -1,6 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 # SPDX-License-Identifier: AGPL-3.0-or-later
 import asyncio, json, unittest
+from unittest import mock
+from hub import pairing
 from hub.pairing import Pairing, TOPIC_JOIN
 
 
@@ -45,6 +47,13 @@ async def settle(): await asyncio.sleep(0.01)
 
 
 class ZigbeeTests(unittest.TestCase):
+    def setUp(self):
+        p = mock.patch.object(pairing, "SETTLE", 0.05); p.start(); self.addCleanup(p.stop)
+
+    def interviewed(self, cb, kw, ieee="0xabc"):
+        cb({"topic": kw["topic"], "payload": json.dumps({"type": "device_interview", "data": {"friendly_name": ieee, "ieee_address": ieee, "status": "successful", "supported": True,
+                                                          "definition": {"vendor": "SONOFF", "model": "S61SZBTPB", "description": "Zigbee smart plug"}}})})
+
     def test_opens_window_then_hears_a_bulb_join(self):
         async def go():
             hub = FakeHub(); p = Pairing(hub)
@@ -60,11 +69,42 @@ class ZigbeeTests(unittest.TestCase):
             cb({"topic": kw["topic"], "payload": json.dumps({"type": "device_interview", "data": {"friendly_name": "0xabc", "ieee_address": "0xabc", "status": "successful", "supported": True,
                                                               "definition": {"vendor": "IKEA", "model": "LED1624G9", "description": "TRADFRI LED bulb"}}})})
             await settle()
+            self.assertEqual(p.status()["state"], "found")
+            self.assertEqual(json.loads(hub.ha.calls[-1][3]["payload"])["time"], 240)    # still open while it finishes joining
+            await asyncio.sleep(0.1)
             s = p.status()
             self.assertEqual(s["state"], "done"); self.assertIn("IKEA TRADFRI LED bulb", s["text"]); self.assertEqual(s["device"]["name"], "IKEA TRADFRI LED bulb")
             self.assertEqual(json.loads(hub.ha.calls[-1][3]["payload"])["time"], 0)     # window closed after the join
             self.assertEqual(len(hub.ha.subs), 0)
             self.assertTrue(any(a[3] == "IKEA TRADFRI LED bulb" for a, k in hub.log.rows))
+        run(go())
+
+    def test_one_that_leaves_while_settling_has_not_joined(self):
+        async def go():
+            hub = FakeHub(); p = Pairing(hub)
+            await p.start("zigbee")
+            (_, cb, kw), = hub.ha.subs.values()
+            self.interviewed(cb, kw); await settle()
+            cb({"topic": kw["topic"], "payload": json.dumps({"type": "device_leave", "data": {"ieee_address": "0xabc", "friendly_name": "0xabc"}})})
+            await asyncio.sleep(0.1)
+            s = p.status()
+            self.assertEqual(s["state"], "listening"); self.assertIn("dropped off", s["text"])
+            self.assertFalse(any(json.loads(c[3]["payload"])["time"] == 0 for c in hub.ha.calls))
+            self.assertEqual(hub.log.rows, [])
+            self.interviewed(cb, kw); await asyncio.sleep(0.1)
+            self.assertEqual(p.status()["state"], "done")
+        run(go())
+
+    def test_a_join_near_the_end_keeps_the_window_open_long_enough(self):
+        async def go():
+            hub = FakeHub(); p = Pairing(hub)
+            await p.start("zigbee")
+            p.session["until"] -= pairing.WINDOW - 5
+            (_, cb, kw), = hub.ha.subs.values()
+            self.interviewed(cb, kw); await settle()
+            self.assertEqual(json.loads(hub.ha.calls[-1][3]["payload"])["time"], pairing.SETTLE + 10)
+            await asyncio.sleep(0.1)
+            self.assertEqual(p.status()["state"], "done")
         run(go())
 
     def test_stop_closes_the_window(self):
