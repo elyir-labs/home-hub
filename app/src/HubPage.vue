@@ -23,6 +23,7 @@ import Icon from './Icon.vue'
 import { locale, languageName, LANGUAGES } from './lang'
 import { showDeveloper } from './api'
 import { tapper, versionLabel } from './developer'
+import { t } from './words'
 
 /* This hub: which build it is, whether a newer one exists, a backup to take away and a way to put one back.
    The phones that belong to the house are on the People page: they are about who, not about this computer. */
@@ -36,7 +37,7 @@ const busy = ref(false)
 async function backup() {
   if (busy.value) return
   busy.value = true
-  try { await downloadBackup(); notify('Your backup is on its way. Keep it somewhere safe; it holds the house’s passwords and sign-ins.') }
+  try { await downloadBackup(); notify(t('drive.backupSent')) }
   catch (e: any) { notify(e.message, 'error') }
   busy.value = false
 }
@@ -69,15 +70,15 @@ const busyUpdating = computed(() => !!store.updating || !!update.value?.requeste
 /* A version that was installed, would not start, and was put back by the host (docs/updates.md,
    piece 1). Home stops nudging for it; here it is still one tap, because this page is where a person
    is the one choosing, and trying it a second time is often what fixes it. */
-const rolledBack = computed(() => update.value?.state?.state === 'reverted' ? (update.value?.state?.bad || update.value?.rejected || 'That update') : '')
+const rolledBack = computed(() => update.value?.state?.state === 'reverted' ? (update.value?.state?.bad || update.value?.rejected || t('hub.thatUpdate')) : '')
 /* One the installer couldn't finish, or that came back on the brain it already had, and was put back. Said, because
    otherwise the row reads exactly as it did before the tap, and a hub flashed from a branch was tapped five times. */
-const unfinished = computed(() => update.value?.state?.state === 'failed' ? (update.value?.state?.bad || 'The update') : '')
+const unfinished = computed(() => update.value?.state?.state === 'failed' ? (update.value?.state?.bad || t('hub.theUpdate')) : '')
 /* A release the hub would not vouch for: no signed record of what it is, or one signed by a key this
    hub does not know (docs/updates.md, piece 2). Nothing was installed and nothing is broken, and no
    button appears -- the same tap would refuse the same release, and this one is not the household's
    to fix. */
-const refused = computed(() => update.value?.state?.state === 'refused' ? (update.value?.state?.bad || 'That update') : '')
+const refused = computed(() => update.value?.state?.state === 'refused' ? (update.value?.state?.bad || t('hub.thatUpdate')) : '')
 /* The people who make the hub have pulled this release since signing it (docs/updates.md, piece 5).
    No button, and not because this hub failed at anything: it is the one case where somebody tapping
    Install would be overruled on purpose, and saying so is better than a tap that goes nowhere. */
@@ -124,17 +125,12 @@ async function loadBridges() {
 }
 function changed(rows: BridgeRow[]) { bridges.value = rows }
 const line = (b: BridgeRow) =>
-  !b.online ? 'Quiet' : b.signal === 'weak' ? 'Faint' : b.night ? 'Working, light on' : 'Working'
+  !b.online ? t('hub.bridgeQuiet') : b.signal === 'weak' ? t('hub.bridgeFaint') : b.night ? t('hub.bridgeLightOn') : t('hub.bridgeWorking')
 const behindLine = computed(() => {
   const named = behind.value.map(b => b.room).filter(Boolean) as string[]
-  const are = behind.value.length === 1 ? 'is' : 'are'
-  if (named.length === behind.value.length) {
-    const list = named.length === 1 ? named[0]
-      : named.slice(0, -1).join(', ') + ' and ' + named[named.length - 1]
-    return `The ${list} bridge${behind.value.length === 1 ? '' : 's'} ${are} on older software.`
-  }
-  const n = behind.value.length === 1 ? 'One' : behind.value.length === 2 ? 'Two' : String(behind.value.length)
-  return `${n} of your bridges ${are} on older software.`
+  const n = behind.value.length
+  if (named.length === n) return t('hub.behindNamed', { n, rooms: n === 1 ? named[0] : named.slice(0, -1).join(', '), last: named[named.length - 1] })
+  return n === 1 ? t('hub.behindOne') : n === 2 ? t('hub.behindTwo') : t('hub.behindMany', { n })
 })
 
 /* What changed. Opening this page is what marks the morning-after card read: nothing vanishes under
@@ -206,28 +202,28 @@ const netOpen = ref(false)
 const netLine = computed(() => {
   const n = net.value
   if (!n) return ''
-  if (n.moving) return `Moving to ${n.moving.ssid}…`
-  if (n.how === 'cable') return 'On a cable.'
-  if (n.how === 'wifi') return `On ${n.ssid}.${n.signal === 'strong' ? ' Strong.' : n.signal === 'faint' ? ' Faint.' : ''}`
-  if (n.how === 'none') return 'Not connected to a network.'
-  return 'Looked after by the machine this runs on.'
+  if (n.moving) return t('hub.netMoving', { ssid: n.moving.ssid })
+  if (n.how === 'cable') return t('hub.netCable')
+  if (n.how === 'wifi') return t(n.signal === 'strong' ? 'hub.netWifiStrong' : n.signal === 'faint' ? 'hub.netWifiFaint' : 'hub.netWifi', { ssid: n.ssid ?? '' })
+  if (n.how === 'none') return t('hub.netNone')
+  return t('hub.netElsewhere')
 })
 const netSub = computed(() => {
   const n = net.value
   if (!n) return ''
-  if (n.reverted) return `${n.reverted} didn’t answer, so the one that was working was put back.`
+  if (n.reverted) return t('hub.netReverted', { ssid: n.reverted })
   const b = n.bridges
-  if (!b.count && !b.ssid) return 'No bridges yet. The first one set up will be given this.'
+  if (!b.count && !b.ssid) return t('hub.netNoBridges')
   /* `bridges.ssid` is the network the hub WOULD GIVE a bridge -- which is not the same claim as
      where the bridges are, and the hub cannot honestly make the second one about a puck it has not
      heard from. So the past tense: they were given this. */
-  const them = b.count === 1 ? 'Your bridge was' : b.count ? `Your ${b.count} bridges were` : 'Bridges are'
-  if (n.how === 'wifi' && b.known) return `${b.count ? `Your ${b.count === 1 ? 'bridge is' : `${b.count} bridges are`} on it too. ` : ''}Change it here and they come with it.`
-  if (!b.known) return `The hub has moved to ${n.ssid} and hasn’t got the password for it. Setting up a bridge will ask you once.`
+  const count = b.count || 0
+  if (n.how === 'wifi' && b.known) return t('hub.netAlsoOn', { n: count })
+  if (!b.known) return t('hub.netNoPassword', { ssid: n.ssid ?? '' })
   // Why it cannot check is not always the cable: a hub whose machine has no network script cannot
   // check anything, and telling that household about a cable they may not have is a small nonsense.
-  if (!b.checked) return `${them} given ${b.ssid}. ${n.how === 'cable' ? 'The hub can’t check that one from a cable' : 'Nothing here can check that one'}, so it takes your word for it.`
-  return `${them} given ${b.ssid}.`
+  if (!b.checked) return t(n.how === 'cable' ? 'hub.netGivenCable' : 'hub.netGivenUnchecked', { n: count, ssid: b.ssid ?? '' })
+  return t('hub.netGiven', { n: count, ssid: b.ssid ?? '' })
 })
 /* The house's own address, once it has one (design/address/, All three after). A house without one
    shows nothing here: it is asked once in setup, and where else it is offered is not this page. */
@@ -262,7 +258,7 @@ async function pickLanguage(code: string) {
     const r = await setLanguage(code)
     if (store.status) store.status = { ...store.status, language: r.language }
     langOpen.value = false
-    notify('The house is in ' + languageName(r.language) + ' now.')
+    notify(t('hub.languageSet', { language: languageName(r.language) }))
   } catch (e: any) { notify(e.message, 'error') }
   langBusy.value = false
 }
@@ -283,16 +279,16 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
 
 <template>
   <div class="page">
-    <p class="page-lede">The small computer running the house. It looks after itself; this is where you check on it.</p>
+    <p class="page-lede">{{ t('hub.lede') }}</p>
 
     <ul class="hub-rows">
       <li v-if="drive?.from === 'stick' && drive.drive">
-        <span class="hub-k">Runs from</span>
-        <span class="hub-v">The USB stick.<span class="hub-sub line">{{ rowLine(drive.drive) }}</span></span>
-        <button class="button small" @click="driveOpen = true">Move…</button>
+        <span class="hub-k">{{ t('drive.runsFrom') }}</span>
+        <span class="hub-v">{{ t('drive.theStick') }}<span class="hub-sub line">{{ rowLine(drive.drive) }}</span></span>
+        <button class="button small" @click="driveOpen = true">{{ t('drive.move') }}</button>
       </li>
       <li :class="{ asking: !!uask }">
-        <span class="hub-k">Software</span>
+        <span class="hub-k">{{ t('hub.softwareRow') }}</span>
         <template v-if="uask">
           <span class="hub-v">
             <b>{{ uask.title }}</b>
@@ -301,7 +297,7 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
                  line, like the What's new row: split into a list they stop reading as the reason and
                  start reading as another column of costs. -->
             <span class="hub-sub line" v-if="uask.what.length">{{ uask.what.join(' ') }}</span>
-            <span class="hub-sub line">{{ uask.keeps }} It takes {{ uask.how_long }}, and the screen is away for {{ uask.dark_how_long }} of that.</span>
+            <span class="hub-sub line">{{ t('hub.updateTakes', { keeps: uask.keeps, howLong: uask.how_long, dark: uask.dark_how_long }) }}</span>
             <span class="hub-sub line" v-for="(l, i) in uask.stops" :key="'s' + i">{{ l }}</span>
             <span class="hub-sub line warn" v-for="(l, i) in uask.flight" :key="'f' + i">{{ l }}</span>
             <span class="hub-sub line warn" v-if="uask.warn">{{ uask.warn }}</span>
@@ -309,47 +305,47 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
           </span>
           <span class="note-ask">
             <button class="button small" v-if="!uask.blocked" :class="{ busy: installBusy }" @click="goInstall">{{ uask.yes }}</button>
-            <button class="button small ghost" @click="uask = null">Not now</button>
+            <button class="button small ghost" @click="uask = null">{{ t('common.notNow') }}</button>
           </span>
         </template>
         <template v-else>
-        <span class="hub-v"><span class="hub-version" @click="tapVersion">{{ versionLabel(store.status?.version) }}</span><span class="hub-sub" v-if="held"> · {{ update?.latest?.version }} was paused by the people who make the hub</span><span class="hub-sub" v-else-if="refused"> · {{ refused }} couldn’t be checked, so it wasn’t installed</span><span class="hub-sub" v-else-if="rolledBack"> · {{ rolledBack }} didn’t start, so this one was put back</span><span class="hub-sub" v-else-if="unfinished"> · {{ unfinished }} didn’t finish installing, so this one was put back</span><span class="hub-sub" v-else-if="update?.checked"> · checked {{ when(update.checked) }}</span>
+        <span class="hub-v"><span class="hub-version" @click="tapVersion">{{ versionLabel(store.status?.version) }}</span><span class="hub-sub" v-if="held"> · {{ t('hub.paused', { version: update?.latest?.version ?? '' }) }}</span><span class="hub-sub" v-else-if="refused"> · {{ t('hub.refused', { name: refused }) }}</span><span class="hub-sub" v-else-if="rolledBack"> · {{ t('hub.rolledBack', { name: rolledBack }) }}</span><span class="hub-sub" v-else-if="unfinished"> · {{ t('hub.unfinished', { name: unfinished }) }}</span><span class="hub-sub" v-else-if="update?.checked"> · {{ t('hub.checked', { when: when(update.checked) }) }}</span>
           <!-- What the hub is doing right now, said in its own words rather than three dots. It is a
                line here and not a screen over the panel because the house still works: for all of
                this but the last stretch the brain is up and every light still answers. -->
-          <span class="hub-sub line" v-if="busyUpdating">{{ phase?.says || 'Starting.' }} {{ (phase?.notices ?? []).join(' ') }}</span></span>
-        <button class="button small" v-if="update?.available && !refused && !held && !busyUpdating" @click="openInstall">{{ rolledBack || unfinished ? 'Try again' : 'Install the update' }}</button>
-        <span class="hub-sub" v-else-if="busyUpdating">{{ phase?.step ? `Step ${phase.step} of ${phase.steps}` : 'Updating…' }}</span>
-        <span class="hub-sub" v-else-if="update?.available === false">Up to date</span>
-        <span class="hub-sub" v-else-if="update?.error">Couldn't check: no internet?</span>
+          <span class="hub-sub line" v-if="busyUpdating">{{ phase?.says || t('hub.starting') }} {{ (phase?.notices ?? []).join(' ') }}</span></span>
+        <button class="button small" v-if="update?.available && !refused && !held && !busyUpdating" @click="openInstall">{{ rolledBack || unfinished ? t('common.tryAgain') : t('hub.install') }}</button>
+        <span class="hub-sub" v-else-if="busyUpdating">{{ phase?.step ? t('hub.step', { step: phase.step, steps: phase.steps ?? '' }) : t('hub.updating') }}</span>
+        <span class="hub-sub" v-else-if="update?.available === false">{{ t('hub.upToDate') }}</span>
+        <span class="hub-sub" v-else-if="update?.error">{{ t('hub.couldntCheck') }}</span>
         <span v-else></span>
         </template>
       </li>
       <li v-if="notes?.notes?.what?.length || earlierReleases.length">
-        <span class="hub-k">What's new</span>
-        <span class="hub-v">{{ notes?.notes?.what?.length ? notes.notes.what.join(' ') : 'Nothing was written down for this build.' }}
+        <span class="hub-k">{{ t('hub.whatsNew') }}</span>
+        <span class="hub-v">{{ notes?.notes?.what?.length ? notes.notes.what.join(' ') : t('hub.noNotes') }}
           <template v-if="earlier">
             <span class="was" v-for="r in earlierReleases" :key="r.version"><b>{{ r.version }}</b> {{ r.what.join(' ') }}</span>
           </template>
         </span>
-        <button class="button small" v-if="earlierReleases.length" @click="earlier = !earlier">{{ earlier ? 'Hide' : 'Earlier' }}</button>
+        <button class="button small" v-if="earlierReleases.length" @click="earlier = !earlier">{{ earlier ? t('hub.hide') : t('hub.earlier') }}</button>
         <span v-else></span>
       </li>
       <li v-if="net">
-        <span class="hub-k">Network</span>
+        <span class="hub-k">{{ t('hub.networkRow') }}</span>
         <span class="hub-v">{{ netLine }}<span class="hub-sub line">{{ netSub }}</span></span>
-        <button class="button small" v-if="!net.moving" @click="netOpen = true">Change</button>
-        <span class="hub-sub" v-else>Moving…</span>
+        <button class="button small" v-if="!net.moving" @click="netOpen = true">{{ t('common.change') }}</button>
+        <span class="hub-sub" v-else>{{ t('hub.netMovingButton') }}</span>
       </li>
       <li v-if="outside">
-        <span class="hub-k">Web address</span>
+        <span class="hub-k">{{ t('hub.addressRow') }}</span>
         <span class="hub-v">{{ outside.value }}<span class="hub-sub line">{{ outside.sub }}</span></span>
         <button class="button small ghost" :class="{ busy: turning }" @click="turnOutside">{{ outside.action }}</button>
       </li>
       <li :class="{ asking: langOpen }">
-        <span class="hub-k">Language</span>
+        <span class="hub-k">{{ t('hub.languageRow') }}</span>
         <span class="hub-v">{{ languageName(lang) }}
-          <span class="hub-sub line">Dates, place names and device makers&rsquo; names follow it. The panel&rsquo;s own words are English for now.</span>
+          <span class="hub-sub line">{{ t('hub.languageSub') }}</span>
           <span class="hub-langs" v-if="langOpen">
             <button v-for="l in LANGUAGES" :key="l.code" class="chip-btn" :class="{ on: l.code === lang }"
                     :disabled="langBusy" @click="pickLanguage(l.code)">
@@ -357,23 +353,23 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
             </button>
           </span>
         </span>
-        <button class="button small" :class="{ ghost: langOpen }" @click="langOpen = !langOpen">{{ langOpen ? 'Cancel' : 'Change' }}</button>
+        <button class="button small" :class="{ ghost: langOpen }" @click="langOpen = !langOpen">{{ langOpen ? t('common.cancel') : t('common.change') }}</button>
       </li>
       <li>
-        <span class="hub-k">Updates</span>
-        <span class="hub-v">{{ update?.auto ? 'Installed overnight, on their own.' : 'Installed when you tap, and not before.' }}<span class="hub-sub line">{{ update?.verified ? 'Only ones this hub can check, and it puts back any that won’t start.' : 'This hub can’t check an update yet, so it waits to be asked.' }}</span></span>
-        <button class="toggle" role="switch" :aria-checked="!!update?.auto" aria-label="Install updates overnight" :class="{ on: update?.auto, busy: autoBusy }" @click="flipAuto"><span class="knob"></span></button>
+        <span class="hub-k">{{ t('hub.updatesRow') }}</span>
+        <span class="hub-v">{{ update?.auto ? t('hub.autoOn') : t('hub.autoOff') }}<span class="hub-sub line">{{ update?.verified ? t('hub.verified') : t('hub.unverified') }}</span></span>
+        <button class="toggle" role="switch" :aria-checked="!!update?.auto" :aria-label="t('hub.autoLabel')" :class="{ on: update?.auto, busy: autoBusy }" @click="flipAuto"><span class="knob"></span></button>
       </li>
       <li v-if="reach?.switches.length" class="hub-switches">
-        <span class="hub-k">Light switches</span>
+        <span class="hub-k">{{ t('hub.switchesRow') }}</span>
         <span class="hub-v">{{ reach.say }}</span>
-        <button class="button small" @click="reachOpen = true">Look</button>
+        <button class="button small" @click="reachOpen = true">{{ t('hub.look') }}</button>
       </li>
       <li v-if="bridges.length || behind.length">
-        <span class="hub-k">Bridges</span>
+        <span class="hub-k">{{ t('hub.bridgesRow') }}</span>
         <span class="hub-v">
-          <span v-if="behind.length">{{ behindLine }}<span class="hub-sub line">They keep working, and nothing they do is affected. Catching one up needs a cable for now — the hub can’t do it over the air yet.</span></span>
-          <span v-else>They bring in the switches that have no Wi‑Fi of their own.</span>
+          <span v-if="behind.length">{{ behindLine }}<span class="hub-sub line">{{ t('hub.behindSub') }}</span></span>
+          <span v-else>{{ t('hub.bridgesAbout') }}</span>
           <span class="hub-bridges" v-if="bridges.length">
             <button v-for="b in bridges" :key="b.chip" class="hub-bridge" @click="open = b.chip">
               <span class="hub-bridge-name">{{ b.where }}</span>
@@ -384,26 +380,26 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
         <span></span>
       </li>
       <li>
-        <span class="hub-k">Backup</span>
-        <span class="hub-v">Everything the house knows, in one file.<span class="hub-sub line">Settings, rooms, routines, connections and the radios' keys. It holds the house's keys, so keep the file private.</span></span>
-        <button class="button small" :class="{ busy }" @click="backup">{{ busy ? 'Packing…' : 'Back up' }}</button>
+        <span class="hub-k">{{ t('drive.backupRow') }}</span>
+        <span class="hub-v">{{ t('drive.backupValue') }}<span class="hub-sub line">{{ t('drive.backupSub') }}</span></span>
+        <button class="button small" :class="{ busy }" @click="backup">{{ busy ? t('drive.packing') : t('drive.backUp') }}</button>
       </li>
       <li>
-        <span class="hub-k">Restore</span>
-        <span class="hub-v">Put a backup back, here or on a new hub.<span class="hub-sub line">Everything running now is replaced by what is in the file.</span></span>
+        <span class="hub-k">{{ t('drive.restoreRow') }}</span>
+        <span class="hub-v">{{ t('drive.restoreValue') }}<span class="hub-sub line">{{ t('drive.restoreSub') }}</span></span>
         <Restore small />
       </li>
       <li :class="{ asking: !!ask, 'restart-owed': !!owed && !ask }">
-        <span class="hub-k">Restart</span>
+        <span class="hub-k">{{ t('hub.restartRow') }}</span>
         <template v-if="!ask && owed">
           <span class="hub-v">{{ owed.text }}<span class="hub-sub line">{{ owed.more }}</span></span>
-          <button class="button small" v-if="!store.restarting" @click="openRestart('machine')">Restart now</button>
-          <span class="hub-sub" v-else>Restarting…</span>
+          <button class="button small" v-if="!store.restarting" @click="openRestart('machine')">{{ t('hub.restartNow') }}</button>
+          <span class="hub-sub" v-else>{{ t('hub.restarting') }}</span>
         </template>
         <template v-else-if="!ask">
-          <span class="hub-v">If something's stuck, restart the hub.<span class="hub-sub line">Lights and switches keep working. It takes under a minute and this screen comes back on its own.</span></span>
-          <button class="button small" v-if="!store.restarting" @click="openRestart()">Restart</button>
-          <span class="hub-sub" v-else>Restarting…</span>
+          <span class="hub-v">{{ t('hub.restartLede') }}<span class="hub-sub line">{{ t('hub.restartSub') }}</span></span>
+          <button class="button small" v-if="!store.restarting" @click="openRestart()">{{ t('hub.restartButton') }}</button>
+          <span class="hub-sub" v-else>{{ t('hub.restarting') }}</span>
         </template>
         <template v-else>
           <span class="hub-v">
@@ -411,29 +407,29 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
             <!-- Why the button is bigger than last time: the last restart was minutes ago and they are back. -->
             <span class="hub-sub line" v-if="ask.again">{{ ask.again }}</span>
             <!-- What is still true while it is away, first: it is the thing people are actually asking. -->
-            <span class="hub-sub line">{{ ask.keeps }} The screen goes dark for {{ ask.how_long }}.</span>
+            <span class="hub-sub line">{{ t('hub.restartDark', { keeps: ask.keeps, howLong: ask.how_long }) }}</span>
             <span class="hub-sub line" v-for="(line, i) in ask.stops" :key="i">{{ line }}</span>
             <!-- Half-done things, named before they are lost. Nothing vanishes under a tap unsaid. -->
             <span class="hub-sub line warn" v-for="(line, i) in ask.flight" :key="'f' + i">{{ line }}</span>
             <span class="hub-sub line warn" v-if="ask.weary">{{ ask.weary }}</span>
             <span class="hub-sub line warn" v-if="ask.warn">{{ ask.warn }}</span>
             <span class="hub-sub line warn" v-if="ask.blocked">{{ ask.blocked }}</span>
-            <span class="hub-sub line warn" v-else-if="!ask.may">Restarting needs the passcode. Someone who joined with it can do it.</span>
+            <span class="hub-sub line warn" v-else-if="!ask.may">{{ t('hub.restartNeedsCode') }}</span>
           </span>
           <span class="note-ask">
             <button class="button small" v-if="ask.may && !ask.blocked" :class="{ busy: restartBusy }" @click="goRestart(!!ask.warn)">{{ ask.yes }}</button>
             <button class="button small ghost" v-if="ask.smaller && ask.may && !ask.blocked" @click="goSmaller">{{ ask.smaller.yes }}</button>
             <!-- The next rung up, and only once the hub says this one has stopped being the answer.
                  A ladder drawn as a menu is the diagnosis handed back to the household. -->
-            <button class="button small ghost" v-if="ask.harder" @click="openRestart(ask.harder)">{{ ask.harder === 'machine' ? 'Power off and on' : 'Full restart' }}</button>
-            <button class="button small ghost" @click="ask = null">Not now</button>
+            <button class="button small ghost" v-if="ask.harder" @click="openRestart(ask.harder)">{{ ask.harder === 'machine' ? t('hub.powerCycle') : t('hub.fullRestart') }}</button>
+            <button class="button small ghost" @click="ask = null">{{ t('common.notNow') }}</button>
           </span>
         </template>
       </li>
       <li>
-        <span class="hub-k">Start over</span>
-        <span class="hub-v">Erase everything and set the hub up as new.<span class="hub-sub line">For giving the hub away. Back up first if you might want this house back.</span></span>
-        <button class="button small ghost start-over" @click="startOverOpen = true">Start over…</button>
+        <span class="hub-k">{{ t('leaving.startOver') }}</span>
+        <span class="hub-v">{{ t('leaving.rowValue') }}<span class="hub-sub line">{{ t('leaving.rowSub') }}</span></span>
+        <button class="button small ghost start-over" @click="startOverOpen = true">{{ t('leaving.rowButton') }}</button>
       </li>
     </ul>
 
@@ -441,7 +437,7 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
          the four doors, where it answered a question nobody adding a lamp had asked, and where it
          went on listing itself underneath a half-finished one. design/adding/Under.dc.html. -->
     <div class="add-block">
-      <h3 class="label">Connections</h3>
+      <h3 class="label">{{ t('hub.connections') }}</h3>
       <Drivers />
     </div>
 

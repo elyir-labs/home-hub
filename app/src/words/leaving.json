@@ -1,4 +1,44 @@
 {
-  "about": "",
-  "words": {}
+  "about": "Leaving a house: Start over, the last row of The hub, which erases the house to give the hub away; and Moving out, on People, which hands the house to the next people who live there.",
+  "words": {
+    "startOver": { "text": "Start over", "where": "Label of the last row of The hub, and the heading of the sheet it opens" },
+    "rowValue": { "text": "Erase everything and set the hub up as new.", "where": "Start over row's value on The hub" },
+    "rowSub": { "text": "For giving the hub away. Back up first if you might want this house back.", "where": "Second line of the Start over row" },
+    "rowButton": { "text": "Start over…", "where": "Button on the Start over row, in red; opens the sheet" },
+
+    "startLede": { "text": "For giving the hub away, or for the next people to set up as their own.", "where": "First line of the Start over sheet" },
+    "erasedLabel": { "text": "Erased:", "where": "Bold label starting the first point on Start over and on Hand the house over" },
+    "startErased": { "text": "{label} everything. Rooms, routines, phones, the passcode, the services the house signed into, what happened here and camera recordings.", "where": "First point on the Start over sheet; {label} is Erased: in bold" },
+    "startLights": { "text": "Lights that joined through the hub itself have to be reset, one by one, before they can join again. Ones on your Wi‑Fi are found again.", "where": "Second point on the Start over sheet" },
+    "wifiGoes": { "text": "The Wi‑Fi password goes too. On a cable the hub stays online; on Wi‑Fi it comes back on a Wi‑Fi of its own, which the code on its label joins.", "where": "A point on both Start over and Hand the house over" },
+    "addressGoes": { "text": "If the house has a web address, its name is given up and its payments stop.", "where": "A point on both Start over and Hand the house over" },
+    "startAfter": { "text": "Switches on the wall keep working. The hub restarts and opens on Welcome, in about four minutes.", "where": "Last point on the Start over sheet" },
+    "holdToErase": { "text": "Hold to erase the hub", "where": "Hold button at the foot of the Start over sheet" },
+    "needsPasscode": { "text": "Needs the passcode", "where": "Small line under the hold button on Start over and Hand the house over", "note": "Start over is refused outright on a hub with no passcode" },
+    "backUpFirst": { "text": "Might you want this house back? {button}", "where": "Last line of the Start over sheet; {button} is Back up first" },
+    "backUpFirstButton": { "text": "Back up first", "where": "Link-style button at the end of Might you want this house back?; downloads a backup" },
+    "starting": { "text": "The hub is starting over.", "where": "Heading on the Start over sheet once the hold is done" },
+    "startingLede": { "text": "About four minutes. Switches on the wall keep working, and this screen opens on Welcome by itself. A hub on Wi‑Fi is out of reach of phones until it is set up again.", "where": "Under The hub is starting over." },
+
+    "handOver": { "text": "Hand the house over", "where": "Heading of the Moving out sheet, opened from People" },
+    "handLede": { "text": "For the next people who live here. The house keeps working the whole time.", "where": "First line of Hand the house over" },
+    "handErased": { "text": "{label} {erased}.", "where": "First point on Hand the house over; {label} is Erased: in bold, {erased} the list built from the entries below" },
+    "erasedPhones": { "one": "the 1 phone that can use the house", "other": "the {n} phones that can use the house", "where": "First item in the Erased list on Hand the house over" },
+    "erasedPhonesUnknown": { "text": "the phones that can use the house", "where": "First item in the Erased list before the hub has said how many phones there are" },
+    "erasedPasscode": { "text": "the passcode", "where": "Item in the Erased list on Hand the house over", "note": "After the passcode come the people's names, if any" },
+    "erasedServicesNamed": { "text": "the services the house signed into ({names})", "where": "Item in the Erased list; {names} are the services, like Nest and Ring" },
+    "erasedServices": { "text": "the services the house signed into", "where": "Item in the Erased list when the house signed into nothing, or before the hub has answered" },
+    "erasedHistory": { "text": "what happened here", "where": "Last item in the Erased list" },
+    "listAnd": { "text": "{rest} and {last}", "where": "How the Erased list, people's names and service names are joined; {rest} is every item but the last, joined by commas" },
+    "handStays": { "text": "{label} {stays}. Things a service brought go back to their rooms when the next people sign in to it.", "where": "Third point on Hand the house over; {label} is Stays: in bold, {stays} the sentence below" },
+    "staysLabel": { "text": "Stays:", "where": "Bold label starting the Stays point on Hand the house over" },
+    "stays": { "text": "{rooms}, the lights and switches in them, {routines}, and the screens on the wall", "where": "What stays, on Hand the house over; {rooms} and {routines} are counts from the entries below" },
+    "staysUnknown": { "text": "the rooms, the lights and switches in them, the routines, and the screens on the wall", "where": "What stays, before the hub has answered with counts" },
+    "rooms": { "one": "1 room", "other": "{n} rooms", "where": "Count of rooms in the Stays point" },
+    "routines": { "one": "1 routine", "other": "{n} routines", "where": "Count of routines in the Stays point" },
+    "handAfter": { "text": "Then this screen asks the new people who they are and for a passcode of their own.", "where": "Last point on Hand the house over" },
+    "holdToHand": { "text": "Hold to hand the house over", "where": "Hold button at the foot of Hand the house over" },
+    "handing": { "text": "The house is being handed over.", "where": "Heading on Hand the house over once the hold is done" },
+    "handingLede": { "text": "A few minutes. Switches on the wall keep working, and this screen opens for the next people by itself.", "where": "Under The house is being handed over." }
+  }
 }
