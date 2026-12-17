@@ -1,4 +1,54 @@
 {
-  "about": "",
-  "words": {}
+  "about": "The house's own web address for using it away from home: the optional last step of setup that offers it and takes payment, and the row about it on The hub.",
+  "words": {
+    "optional": { "text": "Optional", "where": "Small line over every heading of the web address step at the end of setup" },
+    "askHead": { "text": "Use it anywhere?", "where": "Heading of the web address step, the optional last step of setup" },
+    "askLede": { "text": "The house already works fully at home. To use it on your phones when you are out, we connect it for you, through a service we run.", "where": "Under Use it anywhere?" },
+    "fieldLabel": { "text": "The house’s web address", "where": "Label over the field where the household picks the address's name" },
+    "fieldAria": { "text": "The house's web address", "where": "Screen reader label for the address field" },
+    "free": { "text": "{address} is free", "where": "Line beside the address field when the name can be had; {address} is the whole address, like jordan.elyir.app" },
+    "taken": { "text": "{address} is another house’s", "where": "Line beside the address field when another house has the name; {address} is the whole address, like jordan.elyir.app" },
+    "cannot": { "text": "That cannot be an address.", "where": "Line beside the address field when the name is refused and the service gives no reason" },
+    "costRest": { "text": "{rest} · stop any time", "where": "After the large price on the web address step; {rest} is the rest of the price, like a month, after the amount, like $3" },
+    "costFree": { "text": "Free for now. We turn it on for you.", "where": "In place of the price on the web address step, on a hub the maker turns on by hand" },
+    "stop": { "text": "If you stop, phones go back to Home only. Everything at home carries on as it is, and we keep the web address for you for 60 days.", "where": "Under the price on the web address step" },
+    "takeByHand": { "text": "Give it this address", "where": "Main button on the web address step, on a hub the maker turns on by hand" },
+    "takeInBrowser": { "text": "Continue in {browser}", "where": "Main button on the web address step inside the phone app, followed by an opens-elsewhere icon; {browser} is Safari on an iPhone, your browser on Android" },
+    "takeOnPhone": { "text": "Continue on your phone", "where": "Main button on the web address step in a browser or on the wall", "note": "Paying never happens on the shared wall screen" },
+    "yourBrowser": { "text": "your browser", "where": "Fills {browser} on the web address step inside the Android app, where there is no one browser to name" },
+    "opensPayment": { "text": "Opens the payment page for {address}. You come back here when it’s done.", "where": "Under the buttons on the web address step inside the phone app; {address} is the whole address" },
+    "ownServer": { "text": "Have a server of your own? {link}, free.", "where": "Foot of the web address step; {link} is the Use it instead link" },
+    "useInstead": { "text": "Use it instead", "where": "Link at the foot of the web address step to instructions for running the relay yourself" },
+
+    "phoneHead": { "text": "Finish on your phone.", "where": "Heading of the web address step after the address is taken, while a code for paying is on screen" },
+    "phoneLede": { "text": "Point your phone’s camera here. It opens a payment page for {address}; this screen moves on by itself when it is done.", "where": "Under Finish on your phone.; {address} is the whole address in bold" },
+    "payCodeAlt": { "text": "A code the phone's camera opens the payment page from", "where": "Alt text of the payment code" },
+    "waitingPhone": { "text": "Waiting for your phone…", "where": "Status line with a pulsing dot beside the payment code", "note": "The screen asks the hub every 3 seconds whether the payment went through" },
+
+    "browserHead": { "text": "Finish in {browser}.", "where": "Heading of the web address step inside the phone app, after the payment page opened; {browser} is Safari or your browser" },
+    "browserLede": { "text": "The payment page for {address} is open in {browser}. This screen moves on by itself when it is done.", "where": "Under Finish in …; {address} is the whole address in bold, {browser} is Safari or your browser" },
+    "waitingPayment": { "text": "Waiting for the payment…", "where": "Status line with a pulsing dot while the payment page is open in the browser" },
+    "openAgain": { "text": "Open it again", "where": "Button that opens the payment page in the browser again" },
+
+    "nearlyHead": { "text": "Nearly there.", "where": "Heading of the web address step after the address is taken, on a hub the maker turns on by hand" },
+    "nearlyLede": { "text": "{address} is this house’s now. We are turning it on; this screen moves on by itself when it is done.", "where": "Under Nearly there.; {address} is the whole address in bold" },
+    "turningOn": { "text": "Turning it on…", "where": "Status line with a pulsing dot under Nearly there." },
+
+    "rowOn": { "text": "{address} · on", "where": "Value of the web address row on The hub while it is on; {address} is the whole address" },
+    "rowOff": { "text": "{address} · off", "where": "Value of the web address row on The hub while it is turned off" },
+    "lost": { "text": "Our service no longer recognizes this house. Get in touch and we will put it back.", "where": "Small line under the web address row on The hub, when the service no longer knows the house" },
+    "offSub": { "text": "The web address is kept. Turn it on again whenever you like.", "where": "Small line under the web address row on The hub, while it is turned off" },
+    "gettingReady": { "text": "Getting the web address ready — about a minute.", "where": "Small line under the web address row on The hub, while it is being set up" },
+    "turningOnSub": { "text": "We are turning it on.", "where": "Small line under the web address row on The hub, on a hub the maker turns on by hand, before it is on" },
+    "waitingPaymentSub": { "text": "Waiting for the payment to go through.", "where": "Small line under the web address row on The hub, before the payment arrives" },
+    "paidPriceNext": { "text": "{price} from the Elyir account {payer} · next on {date}. If it ever stops, everything at home carries on as it is.", "where": "Small line under the web address row on The hub, when an Elyir account pays; {price} is like $3 a month, {payer} the account's email with most of it hidden, {date} like November 1, 2026" },
+    "paidPriceEnds": { "text": "{price} from the Elyir account {payer} · ends on {date}. If it ever stops, everything at home carries on as it is.", "where": "Small line under the web address row on The hub, when an Elyir account paid and has canceled; {price} is like $3 a month, {payer} the masked email, {date} the last day" },
+    "paidNext": { "text": "from the Elyir account {payer} · next on {date}. If it ever stops, everything at home carries on as it is.", "where": "Small line under the web address row on The hub, when an Elyir account pays and the price is not known; {payer} is the masked email, {date} like November 1, 2026", "note": "Starts lowercase because it was written as the end of the line with the price" },
+    "paidEnds": { "text": "from the Elyir account {payer} · ends on {date}. If it ever stops, everything at home carries on as it is.", "where": "Small line under the web address row on The hub, when an Elyir account paid and has canceled and the price is not known; {payer} is the masked email, {date} the last day", "note": "Starts lowercase because it was written as the end of the line with the price" },
+    "freeUntil": { "text": "Free until {date}. If it ever stops, everything at home carries on as it is.", "where": "Small line under the web address row on The hub, on a hub the maker turned on by hand; {date} like October 1, 2027", "note": "The date is the day in UTC" },
+    "paidUntil": { "text": "Paid up until {date}. If it ever stops, everything at home carries on as it is.", "where": "Small line under the web address row on The hub, when it is paid up; {date} like October 1, 2027", "note": "The date is the day in UTC" },
+    "onSub": { "text": "On.", "where": "Small line under the web address row on The hub, when it is on and nothing more is known" },
+    "turnOff": { "text": "Turn off", "where": "Button on the web address row on The hub, while it is on" },
+    "turnOn": { "text": "Turn on", "where": "Button on the web address row on The hub, while it is turned off" }
+  }
 }

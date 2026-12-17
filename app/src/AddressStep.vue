@@ -19,6 +19,8 @@ import { claimAddress, getAddress, lookAddress, payLink, qrUrl, type AddressStat
 import { browserFor, cleanName, price, takeWords, verdict, ZONE } from './address'
 import { shell } from './inapp'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 const props = defineProps<{ state: AddressState }>()
 const emit = defineEmits<{ done: [] }>()
@@ -76,14 +78,14 @@ onUnmounted(() => { clearTimeout(timer); clearInterval(poll) })
 
 <template>
   <section class="setup-page address-step" v-if="moment === 'ask'">
-    <p class="setup-step">Optional</p>
-    <h1 class="display">Use it anywhere?</h1>
-    <p class="setup-lede">The house already works fully at home. To use it on your phones when you are out, we connect it for you, through a service we run.</p>
+    <p class="setup-step">{{ t('address.optional') }}</p>
+    <h1 class="display">{{ t('address.askHead') }}</h1>
+    <p class="setup-lede">{{ t('address.askLede') }}</p>
     <div class="address-form">
-      <span class="field-label">The house&rsquo;s web address</span>
+      <span class="field-label">{{ t('address.fieldLabel') }}</span>
       <div class="address-row">
         <label class="address-name">
-          <input class="input" v-model="typed" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" aria-label="The house's web address" @keydown.enter="take" />
+          <input class="input" v-model="typed" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" :aria-label="t('address.fieldAria')" @keydown.enter="take" />
           <span class="address-zone">.{{ ZONE }}</span>
         </label>
         <span class="address-said" :class="said.tone" role="status"><Icon v-if="said.tone === 'ok'" name="check" :size="16" />{{ said.text }}</span>
@@ -91,48 +93,48 @@ onUnmounted(() => { clearTimeout(timer); clearInterval(poll) })
       <div class="address-picks" v-if="suggestions.length">
         <button v-for="s in suggestions" :key="s" class="chip-btn" @click="pick(s)"><b>{{ s }}</b><span>.{{ ZONE }}</span></button>
       </div>
-      <p class="address-cost" v-if="cost"><span class="address-amount display">{{ cost.amount }}</span> {{ cost.rest }} &middot; stop any time</p>
-      <p class="address-cost" v-else>Free for now. We turn it on for you.</p>
-      <p class="address-stop">If you stop, phones go back to Home only. Everything at home carries on as it is, and we keep the web address for you for 60 days.</p>
+      <p class="address-cost" v-if="cost"><span class="address-amount display">{{ cost.amount }}</span> {{ t('address.costRest', { rest: cost.rest }) }}</p>
+      <p class="address-cost" v-else>{{ t('address.costFree') }}</p>
+      <p class="address-stop">{{ t('address.stop') }}</p>
       <p class="error" v-if="error">{{ error }}</p>
       <div class="setup-actions">
         <button class="button big" :class="{ busy }" :disabled="!free" @click="take">{{ takeWords(state.offer, shell) }}<Icon v-if="shell && state.offer.pay" name="opens" :size="17" /></button>
-        <button class="button ghost" @click="emit('done')">Not now</button>
+        <button class="button ghost" @click="emit('done')">{{ t('common.notNow') }}</button>
       </div>
-      <p class="address-out" v-if="shell && state.offer.pay">Opens the payment page for {{ cleanName(typed) }}.{{ ZONE }}. You come back here when it&rsquo;s done.</p>
+      <p class="address-out" v-if="shell && state.offer.pay">{{ t('address.opensPayment', { address: `${cleanName(typed)}.${ZONE}` }) }}</p>
     </div>
-    <p class="setup-foot">Have a server of your own? <a href="https://github.com/elyir-labs/home-hub/blob/main/relay/README.md" target="_blank" rel="noopener">Use it instead</a>, free.</p>
+    <p class="setup-foot"><Words k="address.ownServer"><template #link><a href="https://github.com/elyir-labs/home-hub/blob/main/relay/README.md" target="_blank" rel="noopener">{{ t('address.useInstead') }}</a></template></Words></p>
   </section>
 
   <section class="setup-page address-step" v-else-if="moment === 'phone'">
-    <p class="setup-step">Optional</p>
-    <h1 class="display">Finish on your phone.</h1>
-    <p class="setup-lede">Point your phone&rsquo;s camera here. It opens a payment page for <b>{{ house }}.{{ ZONE }}</b>; this screen moves on by itself when it is done.</p>
+    <p class="setup-step">{{ t('address.optional') }}</p>
+    <h1 class="display">{{ t('address.phoneHead') }}</h1>
+    <p class="setup-lede"><Words k="address.phoneLede"><template #address><b>{{ house }}.{{ ZONE }}</b></template></Words></p>
     <div class="address-pay">
-      <div class="phone-qr" v-if="pay"><img :src="qrUrl(pay)" alt="A code the phone's camera opens the payment page from" width="132" height="132" /></div>
+      <div class="phone-qr" v-if="pay"><img :src="qrUrl(pay)" :alt="t('address.payCodeAlt')" width="132" height="132" /></div>
       <div class="address-wait">
-        <p class="setup-status"><span class="pulse-dot"></span> Waiting for your phone&hellip;</p>
-        <button class="button ghost" @click="emit('done')">Not now</button>
+        <p class="setup-status"><span class="pulse-dot"></span> {{ t('address.waitingPhone') }}</p>
+        <button class="button ghost" @click="emit('done')">{{ t('common.notNow') }}</button>
       </div>
     </div>
   </section>
 
   <section class="setup-page address-step" v-else-if="moment === 'browser' && shell">
-    <p class="setup-step">Optional</p>
-    <h1 class="display">Finish in {{ browserFor(shell) }}.</h1>
-    <p class="setup-lede">The payment page for <b>{{ house }}.{{ ZONE }}</b> is open in {{ browserFor(shell) }}. This screen moves on by itself when it is done.</p>
-    <p class="setup-status"><span class="pulse-dot"></span> Waiting for the payment&hellip;</p>
+    <p class="setup-step">{{ t('address.optional') }}</p>
+    <h1 class="display">{{ t('address.browserHead', { browser: browserFor(shell) }) }}</h1>
+    <p class="setup-lede"><Words k="address.browserLede" :vars="{ browser: browserFor(shell) }"><template #address><b>{{ house }}.{{ ZONE }}</b></template></Words></p>
+    <p class="setup-status"><span class="pulse-dot"></span> {{ t('address.waitingPayment') }}</p>
     <div class="setup-actions">
-      <button class="button big" @click="openPay">Open it again</button>
-      <button class="button ghost" @click="emit('done')">Not now</button>
+      <button class="button big" @click="openPay">{{ t('address.openAgain') }}</button>
+      <button class="button ghost" @click="emit('done')">{{ t('common.notNow') }}</button>
     </div>
   </section>
 
   <section class="setup-page address-step" v-else>
-    <p class="setup-step">Optional</p>
-    <h1 class="display">Nearly there.</h1>
-    <p class="setup-lede"><b>{{ house }}.{{ ZONE }}</b> is this house&rsquo;s now. We are turning it on; this screen moves on by itself when it is done.</p>
-    <p class="setup-status"><span class="pulse-dot"></span> Turning it on&hellip;</p>
-    <div class="setup-actions"><button class="button ghost" @click="emit('done')">Not now</button></div>
+    <p class="setup-step">{{ t('address.optional') }}</p>
+    <h1 class="display">{{ t('address.nearlyHead') }}</h1>
+    <p class="setup-lede"><Words k="address.nearlyLede"><template #address><b>{{ house }}.{{ ZONE }}</b></template></Words></p>
+    <p class="setup-status"><span class="pulse-dot"></span> {{ t('address.turningOn') }}</p>
+    <div class="setup-actions"><button class="button ghost" @click="emit('done')">{{ t('common.notNow') }}</button></div>
   </section>
 </template>

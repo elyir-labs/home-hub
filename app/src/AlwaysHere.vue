@@ -11,12 +11,13 @@ import type { Device } from './api'
 import { cap, deviceById, isActive, perform, roomOf, shortName, store } from './store'
 import { alwaysIds } from './onhome'
 import Icon from './Icon.vue'
+import { t } from './words'
 
 const rows = computed(() => alwaysIds().map(deviceById).filter((d): d is Device => !!d && !d.attrs?.off_home))
 
 const place = (d: Device) => roomOf(d)?.name ?? ''
-const line = (d: Device) => isActive(d) ? place(d) : [place(d), 'Off'].filter(Boolean).join(' · ')
-const hint = (d: Device) => isActive(d) ? 'Tap to turn off' : 'Tap to turn on'
+const line = (d: Device) => isActive(d) ? place(d) : [place(d), t('common.off')].filter(Boolean).join(' · ')
+const hint = (d: Device) => isActive(d) ? t('people.alwaysTapOff') : t('people.alwaysTapOn')
 async function tap(d: Device) {
   if (store.pending[d.id]) return
   const on = isActive(d)
@@ -25,7 +26,7 @@ async function tap(d: Device) {
 </script>
 
 <template>
-  <div class="onnow" v-if="rows.length" role="group" aria-label="Always here">
+  <div class="onnow" v-if="rows.length" role="group" :aria-label="t('people.alwaysLabel')">
     <button v-for="d in rows" :key="d.id" class="onnow-chip" :class="[cap(d), { unlit: !isActive(d), pending: store.pending[d.id] }]"
             :title="hint(d)" :aria-label="`${shortName(d, roomOf(d))}, ${line(d)}. ${hint(d)}`" @click="tap(d)"
             v-hold="() => (store.opened = d)">

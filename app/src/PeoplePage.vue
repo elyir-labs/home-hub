@@ -22,26 +22,28 @@ import Icon from './Icon.vue'
 import PhoneSteps from './PhoneSteps.vue'
 import HandOverSheet from './HandOverSheet.vue'
 import { locale } from './lang'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 const people = computed(() => store.presence?.people ?? [])
-const state = (home: boolean | null) => home === true ? 'Home' : home === false ? 'Away' : 'Not sure'
+const state = (home: boolean | null) => home === true ? t('people.stateHome') : home === false ? t('people.stateAway') : t('people.stateNotSure')
 
 /* the phones that belong to the house: who, since when, for how long, and one way out each */
-const HOW: Record<string, string> = { code: 'joined with the passcode', wall: 'allowed from the wall screen', setup: 'set up the house', 'plugged in': 'plugged into the hub' }
+const HOW = { code: 'people.howCode', wall: 'people.howWall', setup: 'people.howSetup', 'plugged in': 'people.howPluggedIn' } as const
 /* the wall was named "This wall" when the house was set up; to anyone else it is the screen on the wall */
-const phoneName = (p: Phone) => p.kind === 'wall' && p.name === 'This wall' ? 'Wall screen' : p.name
+const phoneName = (p: Phone) => p.kind === 'wall' && p.name === 'This wall' ? t('people.wallScreen') : p.name
 const day = (ts: number) => new Date(ts * 1000).toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric' })
 function phoneLine(p: Phone) {
-  const bits = [`${HOW[p.how] ?? 'joined'} ${day(p.joined)}`, seen(p.last_seen)]   // seen: what tells five rows of the same name apart
-  if (p.expires) bits.push(`until ${day(p.expires)}`)
-  if (p.push) bits.push('told when something needs it')    // read only: only the phone itself turns it on, in Houses (design/notify/, B)
+  const bits = [t(HOW[p.how as keyof typeof HOW] ?? 'people.howJoined', { day: day(p.joined) }), seen(p.last_seen)]   // seen: what tells five rows of the same name apart
+  if (p.expires) bits.push(t('people.until', { day: day(p.expires) }))
+  if (p.push) bits.push(t('people.pushOn'))    // read only: only the phone itself turns it on, in Houses (design/notify/, B)
   return bits.join(' · ')
 }
 const sure = ref(''), removing = ref('')
 async function remove(p: Phone) {
   if (sure.value !== p.id) { sure.value = p.id; return }         // one tap asks, the second does
   removing.value = p.id
-  try { await removePhone(p.id); notify(p.me ? 'This phone is removed. To use the house again, ask to be added from the wall screen.' : `${phoneName(p)} is removed.`) }
+  try { await removePhone(p.id); notify(p.me ? t('people.removedMe') : t('people.removed', { name: phoneName(p) })) }
   catch (e: any) { if (e.message !== 'That needs the passcode.') notify(e.message, 'error') }
   sure.value = ''; removing.value = ''
 }
@@ -58,7 +60,7 @@ const handing = ref(false)
 async function pick(p: Phone, anywhere: boolean) {
   if (anywhere === p.remote || letting.value) return
   letting.value = p.id
-  try { await letOut(p.id, anywhere); await loadPhones(true); notify(anywhere ? `${phoneName(p)} works anywhere now.` : `${phoneName(p)} works at home only now.`) }
+  try { await letOut(p.id, anywhere); await loadPhones(true); notify(anywhere ? t('people.worksAnywhere', { name: phoneName(p) }) : t('people.worksHomeOnly', { name: phoneName(p) })) }
   catch (e: any) { notify(e.message, 'error') }
   letting.value = ''
 }   // ?sheet=people&add=1 previews the steps
@@ -74,7 +76,7 @@ const keys = computed(() => holdsKeys())
 
 <template>
   <div class="page">
-    <p class="page-lede">Who lives here, and the phones that can use the house. No accounts or passwords: each person’s phone is their way in.</p>
+    <p class="page-lede">{{ t('people.lede') }}</p>
 
     <ul class="hub-rows">
       <li class="hub-wide" v-if="people.length">
@@ -87,46 +89,46 @@ const keys = computed(() => holdsKeys())
         </ul>
       </li>
       <li v-else>
-        <span class="hub-k">Household</span>
-        <span class="hub-v">Nobody yet.<span class="hub-sub line">Once the house knows who lives here it can say who is in, and greet them by name.</span></span>
+        <span class="hub-k">{{ t('people.householdHead') }}</span>
+        <span class="hub-v">{{ t('people.nobodyYet') }}<span class="hub-sub line">{{ t('people.nobodyYetSub') }}</span></span>
         <span></span>
       </li>
       <li>
-        <span class="hub-k">Add</span>
-        <span class="hub-v">Add someone’s phone.<span class="hub-sub line">They scan the code once, and the house opens like an app from their home screen.</span></span>
-        <button class="button small" @click="adding = !adding">{{ adding ? 'Hide' : 'Show how' }}</button>
+        <span class="hub-k">{{ t('people.addHead') }}</span>
+        <span class="hub-v">{{ t('people.addPhone') }}<span class="hub-sub line">{{ t('people.addPhoneSub') }}</span></span>
+        <button class="button small" @click="adding = !adding">{{ adding ? t('people.hideHow') : t('people.showHow') }}</button>
       </li>
       <li class="hub-wide" v-if="adding"><PhoneSteps /></li>
       <li v-if="store.status?.locked && keys">
-        <span class="hub-k">Phones</span>
-        <span class="hub-v">{{ store.phones.length === 1 ? 'One phone can' : `${store.phones.length} phones can` }} use the house.<span class="hub-sub line">Each works at home, on your Wi‑Fi.<template v-if="address"> Set one to Anywhere and it works wherever you are, at <b>{{ address }}</b>.</template> Removing a phone locks it out straight away.</span></span>
+        <span class="hub-k">{{ t('people.phonesHead') }}</span>
+        <span class="hub-v">{{ t('people.phonesCount', { n: store.phones.length }) }}<span class="hub-sub line"><Words v-if="address" k="people.phonesSubAddress"><template #address><b>{{ address }}</b></template></Words><template v-else>{{ t('people.phonesSub') }}</template></span></span>
         <span></span>
       </li>
       <li v-else-if="store.status?.locked">
-        <span class="hub-k">This phone</span>
-        <span class="hub-v">This phone was allowed in from the wall screen, so it can use the house but not change who else can.<span class="hub-sub line">Adding or removing other phones takes the passcode. You can remove this one below whenever you like.</span></span>
+        <span class="hub-k">{{ t('people.thisPhoneHead') }}</span>
+        <span class="hub-v">{{ t('people.thisPhone') }}<span class="hub-sub line">{{ t('people.thisPhoneSub') }}</span></span>
         <span></span>
       </li>
       <li class="hub-wide" v-if="store.status?.locked && store.phones.length">
         <ul class="phones">
           <li v-for="p in store.phones" :key="p.id">
             <span class="phones-icon"><Icon :name="p.kind === 'wall' ? 'home' : 'phone'" :size="16" /></span>
-            <span class="phones-text"><span class="phones-name">{{ phoneName(p) }}<span class="phones-me" v-if="p.me"> · this one</span></span><span class="phones-sub">{{ phoneLine(p) }}</span></span>
-            <span class="phones-where" v-if="address && keys && p.kind === 'wall'"><span class="where-fixed">Home only</span></span>
-            <span class="phones-where" v-else-if="outside(p)"><span class="where-pick" :class="{ busy: letting === p.id }" role="radiogroup" :aria-label="`Where ${phoneName(p)} works`"><button role="radio" :aria-checked="!p.remote" @click="pick(p, false)">Home only</button><button role="radio" :aria-checked="p.remote" @click="pick(p, true)">Anywhere</button></span></span>
-            <button class="button small ghost" :class="{ busy: removing === p.id, warn: sure === p.id }" @click="remove(p)">{{ sure === p.id ? (p.me ? 'Remove this one?' : 'Sure?') : 'Remove' }}</button>
+            <span class="phones-text"><span class="phones-name">{{ phoneName(p) }}<span class="phones-me" v-if="p.me"> · {{ t('people.thisOne') }}</span></span><span class="phones-sub">{{ phoneLine(p) }}</span></span>
+            <span class="phones-where" v-if="address && keys && p.kind === 'wall'"><span class="where-fixed">{{ t('people.homeOnly') }}</span></span>
+            <span class="phones-where" v-else-if="outside(p)"><span class="where-pick" :class="{ busy: letting === p.id }" role="radiogroup" :aria-label="t('people.whereWorks', { name: phoneName(p) })"><button role="radio" :aria-checked="!p.remote" @click="pick(p, false)">{{ t('people.homeOnly') }}</button><button role="radio" :aria-checked="p.remote" @click="pick(p, true)">{{ t('people.anywhere') }}</button></span></span>
+            <button class="button small ghost" :class="{ busy: removing === p.id, warn: sure === p.id }" @click="remove(p)">{{ sure === p.id ? (p.me ? t('people.removeMeSure') : t('people.removeSure')) : t('common.remove') }}</button>
           </li>
         </ul>
       </li>
       <li v-else-if="store.status?.setup_done && !store.status?.locked">
-        <span class="hub-k">Phones</span>
-        <span class="hub-v">Without a passcode, any phone on your Wi‑Fi can use the house.<span class="hub-sub line">Set one, and only the phones you add can.</span></span>
-        <button class="button small" @click="store.sheet = 'code'">Set a passcode</button>
+        <span class="hub-k">{{ t('people.openHead') }}</span>
+        <span class="hub-v">{{ t('people.open') }}<span class="hub-sub line">{{ t('people.openSub') }}</span></span>
+        <button class="button small" @click="store.sheet = 'code'">{{ t('people.setPasscode') }}</button>
       </li>
       <li v-if="store.status?.setup_done">
-        <span class="hub-k">Moving out</span>
-        <span class="hub-v">Leaving the hub here for the next people?<span class="hub-sub line">Your phones, passcode and sign-ins are erased. The rooms, lights and routines stay for them.</span></span>
-        <button class="button small ghost" @click="handing = true">Hand it over…</button>
+        <span class="hub-k">{{ t('people.movingOutHead') }}</span>
+        <span class="hub-v">{{ t('people.movingOut') }}<span class="hub-sub line">{{ t('people.movingOutSub') }}</span></span>
+        <button class="button small ghost" @click="handing = true">{{ t('people.handOver') }}</button>
       </li>
     </ul>
     <HandOverSheet v-if="handing" @close="handing = false" />
