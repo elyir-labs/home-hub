@@ -8542,8 +8542,8 @@
       </tr>
       <tr>
         <td class="key">external</td>
-        <td><div class="text">This one finishes on the maker’s own page: sign in there and allow it. If their page asks for this hub’s address (it may call it a Home Assistant address), it is <span class="hole">{address}</span>. Come back here when it says it is done.</div></td>
-        <td class="where">Lede when a service finishes on its maker's own page; {address} is the hub's address, in bold<div class="note"><span class="hole">{address}</span> is the hub's address on port 8123, Home Assistant's own. This names Home Assistant, which AGENTS.md §5 says the panel never surfaces.</div></td>
+        <td><div class="text">This one finishes on the maker’s own page: sign in there and allow it. On the way back, a page may ask for this hub’s address (it may call it a Home Assistant URL): it is <span class="hole">{address}</span>. Come back here when it says it is done.</div></td>
+        <td class="where">Lede when a service finishes on its maker's own page; {address} is the hub's address, in bold<div class="note"><span class="hole">{address}</span> is the hub's address on port 8123. The page that asks, once per browser, is the sign-in's way back to the hub, not the maker's; Home Assistant is named only in brackets because that page uses the word (docs/wording.md's exception).</div></td>
       </tr>
       <tr>
         <td class="key">houseLede</td>
@@ -20993,8 +20993,8 @@
 1. Back on the credentials page choose **Create credentials**, then **OAuth client ID**, type **Web application**, and add this redirect: **<span class="hole">{redirect_url}</span>**
 1. Copy the client ID and client secret into the boxes below, or drop the key file Google offers.
 
-The next screens walk through the Nest side, one step at a time. If a page asks for your Home Assistant address, it is **<span class="hole">{ha_url}</span>**.</div><div class="flags"><span class="flag">Number spelled out</span></div></td>
-        <td class="where">Shown, as numbered steps with links, on the sign-in step on Add before signing in to Nest, which makes each home bring its own developer key; {oauth_creds_url} and {oauth_consent_url} are Google's pages, {redirect_url} the address to paste into Google, {ha_url} the hub's engine address like http://hub.local:8123<div class="note">Written in a small markdown: **bold**, [text](link) and '1.' numbered steps. Google's one-time Nest fee is US $5. Names 'your Home Assistant address' to the household, which AGENTS.md §5 rules out on screen.</div></td>
+The next screens walk through the Nest side, one step at a time. After you sign in, a page may ask for this hub's address (it may call it a Home Assistant URL). Type **<span class="hole">{ha_url}</span>**.</div><div class="flags"><span class="flag">Number spelled out</span></div></td>
+        <td class="where">Shown, as numbered steps with links, on the sign-in step on Add before signing in to Nest, which makes each home bring its own developer key; {oauth_creds_url} and {oauth_consent_url} are Google's pages, {redirect_url} the address to paste into Google, {ha_url} the hub's engine address like http://hub.local:8123<div class="note">Written in a small markdown: **bold**, [text](link) and '1.' numbered steps. Google's one-time Nest fee is US $5. Names Home Assistant only in brackets, because the page that asks once per browser (the sign-in's way back to the hub) uses that word: docs/wording.md's exception for words the household has to match.</div></td>
       </tr>
       <tr>
         <td class="key">guideGoogle</td>
@@ -21005,8 +21005,8 @@ The next screens walk through the Nest side, one step at a time. If a page asks 
 1. Back on the credentials page choose **Create credentials**, then **OAuth client ID**, type **Web application**, and add this redirect: **<span class="hole">{redirect_url}</span>**
 1. Copy the client ID and client secret into the boxes below.
 
-If a page asks for your Home Assistant address, it is **<span class="hole">{ha_url}</span>**.</div></td>
-        <td class="where">Shown, as numbered steps with links, on the sign-in step on Add before signing in to a Google service other than Nest, which makes each home bring its own developer key; {oauth_creds_url} and {oauth_consent_url} are Google's pages, {redirect_url} the address to paste into Google, {ha_url} the hub's engine address<div class="note">Written in a small markdown: **bold**, [text](link) and '1.' numbered steps. Names 'your Home Assistant address' to the household, which AGENTS.md §5 rules out on screen.</div></td>
+After you sign in, a page may ask for this hub's address (it may call it a Home Assistant URL). Type **<span class="hole">{ha_url}</span>**.</div></td>
+        <td class="where">Shown, as numbered steps with links, on the sign-in step on Add before signing in to a Google service other than Nest, which makes each home bring its own developer key; {oauth_creds_url} and {oauth_consent_url} are Google's pages, {redirect_url} the address to paste into Google, {ha_url} the hub's engine address<div class="note">Written in a small markdown: **bold**, [text](link) and '1.' numbered steps. Names Home Assistant only in brackets, because the page that asks once per browser (the sign-in's way back to the hub) uses that word: docs/wording.md's exception for words the household has to match.</div></td>
       </tr>
       <tr>
         <td class="key">guideOther</td>
@@ -21016,8 +21016,8 @@ If a page asks for your Home Assistant address, it is **<span class="hole">{ha_u
 1. Set its redirect address to **<span class="hole">{redirect_url}</span>**
 1. Copy the client ID and client secret into the boxes below.
 
-If a page asks for your Home Assistant address, it is **<span class="hole">{ha_url}</span>**.</div></td>
-        <td class="where">Shown, as numbered steps with links, on the sign-in step on Add before signing in to any other service, which makes each home bring its own developer key; {kind} is the service's name, {more_info_url} its help page, {redirect_url} the address to paste into its developer site, {ha_url} the hub's engine address<div class="note">Written in a small markdown: **bold**, [text](link) and '1.' numbered steps. Names 'your Home Assistant address' to the household, which AGENTS.md §5 rules out on screen.</div></td>
+After you sign in, a page may ask for this hub's address (it may call it a Home Assistant URL). Type **<span class="hole">{ha_url}</span>**.</div></td>
+        <td class="where">Shown, as numbered steps with links, on the sign-in step on Add before signing in to any other service, which makes each home bring its own developer key; {kind} is the service's name, {more_info_url} its help page, {redirect_url} the address to paste into its developer site, {ha_url} the hub's engine address<div class="note">Written in a small markdown: **bold**, [text](link) and '1.' numbered steps. Names Home Assistant only in brackets, because the page that asks once per browser (the sign-in's way back to the hub) uses that word: docs/wording.md's exception for words the household has to match.</div></td>
       </tr>
       <tr>
         <td class="key">needsKey</td>

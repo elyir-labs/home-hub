@@ -69,9 +69,9 @@ to clean it up.
   ("Running", "Stick on USB").
 - **Name a place only by what it says on screen.** The command box is *Tell the house…*; there is no page
   called *Home*. A tip that names a place has to be checked against the panel when the panel changes.
-- **Never *the engine*, never *Home Assistant*.** The way to its own settings is *Advanced*. One exception: when a maker's own sign-in page will ask for "your Home Assistant
-  address", the panel may say so in brackets, because the person has to *match* the word on somebody
-  else's page (AGENTS.md §6's exception for words the house matches rather than writes).
+- **Never *the engine*, never *Home Assistant*.** The way to its own settings is *Advanced*. One exception: when a sign-in's way back to the hub asks for a "Home Assistant
+  URL" (a page that is not ours, once per browser), the panel may say so in brackets, because the person
+  has to *match* the word on somebody else's page (AGENTS.md §6's exception for words the house matches rather than writes).
 
 ### What adding a thing settled
 
