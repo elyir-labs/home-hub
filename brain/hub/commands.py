@@ -16,6 +16,7 @@ from .intents import RoomState
 # kinds exist: a lamp on a plug shown as a light has to go off at "kitchen lights off", or only the picture
 # was ever fixed. What is then CALLED on it is picked from its capability, over in api.act(). docs/kinds.md.
 from .model import kind_of
+from .words import wording
 
 # The numbers people SAY, as against the ones they type. A typed sentence has "72" in it; a spoken one
 # never does, and speech-to-text hands over "seventy two". Reading the longest single word out of that
@@ -57,7 +58,8 @@ STATE_WORDS = {"on": "on", "off": "off", "open": "open", "opened": "open", "clos
                "playing": "playing", "paused": "paused", "running": "on", "home": "home", "in": "home", "here": "home", "out": "away", "away": "away"}
 SCENES = ((r"movie( time| night)?|film( night)?", RoomState.movie), (r"guests?|party( mode)?|company|entertain(ing)?", RoomState.guests),
           (r"sleep|asleep|bed ?time|good ?night|night night|lights out", RoomState.asleep))
-LABEL = {"occupied": "Here", "empty": "All off", "asleep": "Sleep", "away": "Everything off", "movie": "Movie", "guests": "Guests"}
+LABEL = {"occupied": wording("commands.sceneHere"), "empty": wording("commands.sceneAllOff"), "asleep": wording("commands.sceneSleep"),
+         "away": wording("commands.sceneAway"), "movie": wording("commands.sceneMovie"), "guests": wording("commands.sceneGuests")}
 
 
 class NotUnderstood(Exception):
@@ -168,8 +170,9 @@ def _plural(n: int, one: str, many: str | None = None) -> str:
 # text. Nothing in here changes a word of what the panel shows -- the screen keeps its own line, and
 # the voice is a second rendering of the same answer, never a different answer.
 
-NOUN = {"light": "light", "switch": "plug", "fan": "fan", "media": "screen", "climate": "thermostat",
-        "lock": "door", "cover": "blind", "alarm": "alarm", "appliance": "appliance"}
+NOUN = {"light": wording("commands.nounLight"), "switch": wording("commands.nounPlug"), "fan": wording("commands.nounFan"),
+        "media": wording("commands.nounScreen"), "climate": wording("commands.nounThermostat"), "lock": wording("commands.nounDoor"),
+        "cover": wording("commands.nounBlind"), "alarm": wording("commands.nounAlarm"), "appliance": wording("commands.nounAppliance")}
 # Which half of a split set is worth saying. A person asking "are the lights off?" is asking to find
 # out about the ones that are ON; the others are not news. docs/voice.md's own worked example.
 NOTABLE = {"light": "on", "switch": "on", "fan": "on", "media": "playing", "lock": "unlocked",
@@ -183,10 +186,11 @@ def _state_word(d) -> str:
     """What the state of a thing is called when somebody asks. Lifted out of `_state_line` so the
     spoken summary counts the very same words the written line prints."""
     s = d.state
-    if s in ("unavailable", "unknown"): return "not responding"
+    if s in ("unavailable", "unknown"): return wording("commands.notResponding")
+    # "open" stays here: NOTABLE compares against it for a contact
     if kind_of(d) == "contact": return "open" if s == "on" else "closed"
-    if kind_of(d) == "motion": return "seeing motion" if s == "on" else "seeing no motion"
-    if kind_of(d) == "alarm": return "sounding" if s == "on" else "silent"
+    if kind_of(d) == "motion": return wording("commands.seeingMotion") if s == "on" else wording("commands.seeingNoMotion")
+    if kind_of(d) == "alarm": return wording("commands.alarmSounding") if s == "on" else wording("commands.alarmSilent")
     return s.replace("_", " ")
 
 
@@ -205,10 +209,10 @@ def aloud(text: str) -> str:
 # What a voice says for the three kinds that must not be read out. docs/voice.md: refusing to read
 # them leaves a person standing there with their hands full hearing nothing at all, which is worse
 # than either -- so each gets a sentence saying WHERE the answer is, and never the answer.
-POINTERS = {"explain": "There's an answer on the screen.",
-            "action": "There's something to confirm on the screen.",
-            "rule": "I've written that up; it's waiting under Routines.",
-            "look": "It's playing on the roof. Keep it on the screen."}
+POINTERS = {"explain": wording("commands.pointerExplain"),
+            "action": wording("commands.pointerAction"),
+            "rule": wording("commands.pointerRule"),
+            "look": wording("commands.pointerLook")}
 
 
 # ---------------------------------------------------------------- a look, said (design/roofline/SaidC)
@@ -262,8 +266,7 @@ def read_look(text: str):
         else: rest.append(w)
     if rest: return None
     if refused and colors:
-        raise NotUnderstood(f"“{refused[0].upper() + refused[1:]}” isn't one the roof knows. It can be still, "
-                            "drifting, flickering, chasing or twinkling — try “red and white, twinkling”.")
+        raise NotUnderstood(wording("commands.lookUnknownMotion", word=refused[0].upper() + refused[1:]))
     if not colors or not (motion or occasion): return None
     return occasion, colors, motion, quick
 
@@ -300,7 +303,7 @@ def refusal_aloud(message: str) -> str:
     phrases to TYPE are not things to say to somebody whose hands are full, so past a breath's worth
     they fall back to the short form rather than reading out an essay nobody asked for."""
     line = aloud(message)
-    return line if 0 < len(line) <= 100 else "I didn't catch that."
+    return line if 0 < len(line) <= 100 else wording("commands.didntCatch")
 
 
 class Commands:
@@ -319,7 +322,7 @@ class Commands:
         docs/voice.md's rule. Keeping it in the log is what lets the grammar grow from speech separately
         from typing, which it will have to: people do not type the sentences they say."""
         said = " ".join((text or "").split())
-        if len(said) < 2: raise NotUnderstood("Say what you'd like the house to do.")
+        if len(said) < 2: raise NotUnderstood(wording("commands.sayWhat"))
         here = self.hub.home.rooms.get(room_id) if room_id and room_id != "unassigned" else None
         try:
             out = await self._grammar(said, here)
@@ -400,8 +403,7 @@ class Commands:
     async def _assistant(self, said, here) -> dict:
         a = self.hub.assistant
         if not a.status()["configured"]:
-            raise NotUnderstood("The house didn't catch that. Try \"kitchen lights off\", \"movie in the den\" or \"is the front door locked?\". "
-                                "Connect the assistant under Routines to ask in your own words.")
+            raise NotUnderstood(wording("commands.notCaughtNoAssistant"))
         if re.match(r"^(why|what|how|when|who|where|which|did|does|do|is|are|was|were|has|have|can|should)\b", _tidy(said)):
             room, _ = find_room(_tidy(said), self.hub.home.rooms)
             out = await a.explain(room.id if room else here.id if here else "home", said)
@@ -411,7 +413,7 @@ class Commands:
     # ---- the grammar ----
     async def _grammar(self, said: str, here):
         t = _tidy(said)
-        if not t: raise NotUnderstood("Say what you'd like the house to do.")
+        if not t: raise NotUnderstood(wording("commands.sayWhat"))
         home = self.hub.home
         # whole-house phrases first
         if re.fullmatch(r"(good ?night|bed ?time|night night|everyone to bed|time for bed|(i'?m |we'?re )?(going|off) to bed)", t):
@@ -456,40 +458,44 @@ class Commands:
             if re.fullmatch(rf"(set |put |make |start |go |it'?s |time for )?(the |a |to )?({pat})( mode| time| in here| here| now)?( please)?", t):
                 if room: return await self._room(room, state, said)
                 if state is RoomState.asleep: return await self._home(RoomState.asleep, said)
-                raise NotUnderstood(f"{LABEL[state.value]} for which room? Say the room's name.")
+                raise NotUnderstood(wording("commands.sceneWhichRoom", scene=LABEL[state.value]))
         # a room and a plain on/off: "kitchen off" is the All off scene; "kitchen on" is its lights
         if room and re.fullmatch(r"((turn |switch |shut |put )?(it |everything |all |things )?(off|out|down)|all off|everything off|off please|quiet)", t):
             return await self._room(room, RoomState.empty, said)
         if room and re.fullmatch(r"((turn |switch |put )?(it |everything |all )?(on|up)|on please|wake up|come on)", t):
             lights = [d for d in room.devices if kind_of(d) == "light"]
-            if lights: return await self._do(lights, "on", {}, said, f"{room.name} {_plural(len(lights), 'light')} on.")
+            if lights: return await self._do(lights, "on", {}, said, wording("commands.roomLightsOn", room=room.name, n=len(lights)))
         # a room and a bare verb: the kind is in the verb
         if room:
             for pat, kind in ((r"(open|close|shut|raise|lower)( up| it| them| the blinds)?", "cover"), (r"(lock|unlock)( it| them| up)?", "lock"),
                               (r"(make( it)? |a bit |a little |turn( it)? |it'?s )?(warmer|cooler|hotter|colder|too (hot|cold|warm|chilly)|up a bit|down a bit)( in here)?", "climate")):
                 if re.fullmatch(pat, t):
                     found = [d for d in room.devices if kind_of(d) == kind]
-                    if not found: raise NotUnderstood(f"There is no {dict(cover='blind or door', lock='lock', climate='thermostat')[kind]} in the {room.name}.")
+                    if not found:
+                        thing = {"cover": wording("commands.thingBlindOrDoor"), "lock": wording("commands.thingLock"),
+                                 "climate": wording("commands.thingThermostat")}[kind]
+                        raise NotUnderstood(wording("commands.noThingInRoom", thing=thing, room=room.name))
                     return await self._device(found, t, kind, None, said, room, False)
         # a thing, or a kind of thing, and what to do with it
         target, rest, kind, flavor = self._target(t, devices, room)
         if target is not None:
             return await self._device(target, rest, kind, flavor, said, room, everywhere or (room is None and len(scope) > 1))
         if room and not t:
-            raise NotUnderstood(f"What should the {room.name} do? Try \"{room.name} lights off\" or \"movie in the {room.name}\".")
+            raise NotUnderstood(wording("commands.whatShouldRoomDo", room=room.name))
         return None
 
     # ---- scenes ----
     async def _room(self, room, state, said):
         await self.hub.set_intent(room, state, source="user", detail={"said": said})
-        return {"kind": "done", "text": f"{room.name} · {LABEL[state.value]}", "spoken": f"{room.name}, {LABEL[state.value].lower()}.",
+        return {"kind": "done", "text": wording("commands.sceneSet", room=room.name, scene=LABEL[state.value]),
+                "spoken": wording("commands.sceneSetSpoken", room=room.name, scene=LABEL[state.value].lower()),
                 "room": room.id, "intent": state.value}
 
     async def _look(self, occasion, colors, motion, quick):
         """Play a said look on the roof, as a draft. Nothing is kept until somebody says Keep it."""
         from .roofline import OCCASIONS, said_look
         rl = getattr(self.hub, "roofline", None)
-        if rl is None or not rl.exists(): raise NotUnderstood("There's no roofline to show that on.")
+        if rl is None or not rl.exists(): raise NotUnderstood(wording("commands.noRoofline"))
         # No occasion named: it is for the one showing now, and with none showing it can still be played
         # and looked at -- keeping it is what needs an occasion to keep it for.
         if not occasion: occasion = rl.showing()
@@ -500,25 +506,25 @@ class Commands:
         name = OCCASIONS.get(occasion or "", {}).get("name")
         return {"kind": "look", "occasion": occasion, "occasion_name": name, "colors": colors, "motion": motion,
                 "pace": "quickly" if quick else ("slowly" if motion != "still" else ""), "words": look["words"],
-                "text": f"{look['words']}, on the roofline" + (f" for {name}." if name else "."),
-                "spoken": "It's playing on the roof now."}
+                "text": wording("commands.lookPlaying", look=look["words"], occasion=name) if name else wording("commands.lookPlayingNoOccasion", look=look["words"]),
+                "spoken": wording("commands.lookPlayingSpoken")}
 
     async def _occasion(self, verb, occasion):
         from .roofline import OCCASIONS
         rl = getattr(self.hub, "roofline", None)
-        if rl is None or not rl.exists(): raise NotUnderstood("There's no roofline to show that on.")
+        if rl is None or not rl.exists(): raise NotUnderstood(wording("commands.noRoofline"))
         name = OCCASIONS.get(occasion or "", {}).get("name")
         try:
             if verb == "start":
                 s = rl.start_early(occasion)
-                text = f"{name} has started on the roofline, until {s['occasion_dates'].split('– ')[-1]}."
+                text = wording("commands.occasionStarted", occasion=name, end=s["occasion_dates"].split("– ")[-1])
             elif verb == "end":
                 rl.end_now(occasion)
-                text = f"No more {name} on the roofline. Say “back to the dates” to bring it back."
+                text = wording("commands.occasionEnded", occasion=name)
             else:
                 rl.back_to_dates()
                 occ = rl.showing()
-                text = "The roofline is going by the dates again" + (f": {OCCASIONS[occ]['name']}." if occ else ".")
+                text = wording("commands.backToDates", occasion=OCCASIONS[occ]["name"]) if occ else wording("commands.backToDatesNone")
         except ValueError as e:
             raise NotUnderstood(str(e))
         await rl.send_looks()
@@ -528,12 +534,14 @@ class Commands:
 
     async def _home(self, state, said):
         await self.hub.set_home_intent(state, source="user", detail={"said": said})
-        return {"kind": "done", "text": "Good night. The house is off." if state is RoomState.asleep else "Everything is off.", "room": "home", "intent": state.value}
+        text = wording("commands.goodNight") if state is RoomState.asleep else wording("commands.everythingOff")
+        return {"kind": "done", "text": text, "room": "home", "intent": state.value}
 
     async def _all_locks(self, action, said):
         locks = [d for d in self.hub.home.devices.values() if kind_of(d) == "lock" and d.room_id != "unassigned"]
-        if not locks: raise NotUnderstood("There is no lock in the house yet.")
-        return await self._do(locks, action, {}, said, f"{_plural(len(locks), 'Door', 'All doors')} {action}ed.".replace("unlockeded", "unlocked").replace("lockeded", "locked"))
+        if not locks: raise NotUnderstood(wording("commands.noLocks"))
+        text = wording("commands.doorsUnlocked", n=len(locks)) if action == "unlock" else wording("commands.doorsLocked", n=len(locks))
+        return await self._do(locks, action, {}, said, text)
 
     # ---- devices ----
     def _by_name(self, t: str, devices: list):
@@ -575,8 +583,8 @@ class Commands:
             if flavor == "tv": found = [d for d in found if TV.search(d.name)] or found
             elif flavor == "speaker": found = [d for d in found if not TV.search(d.name)] or found
             if not found:
-                where = f" in the {room.name}" if room else ""
-                raise NotUnderstood(f"There is no {m.group(0).rstrip('s') if kind != 'media' else 'screen or speaker'}{where}.")
+                thing = m.group(0).rstrip("s") if kind != "media" else wording("commands.thingScreenOrSpeaker")
+                raise NotUnderstood(wording("commands.noThingInRoom", thing=thing, room=room.name) if room else wording("commands.noThing", thing=thing))
             return found, _cut(re.escape(m.group(0)), t), kind, flavor
         return None, t, None, None
 
@@ -589,65 +597,65 @@ class Commands:
         # Silencing answers to every word for it; sounding one needs a word that means it, and nothing else.
         if kind == "alarm":
             if _has("off|out|kill|down|shut|stop|silence|quiet|mute|cancel|enough", rest) and not _has("on", rest):
-                return await self._do(targets, "off", {}, said, f"{who} silenced.")
+                return await self._do(targets, "off", {}, said, wording("commands.silenced", who=who))
             if _has("sound|trigger|set off|go off|panic", rest) or _has("on", rest):
-                return await self._do(targets, "on", {}, said, f"{who} sounding.")
-            raise NotUnderstood(f"Say \"silence the {NOUN['alarm']}\" to stop it, or \"sound the {NOUN['alarm']}\" to set it off.")
+                return await self._do(targets, "on", {}, said, wording("commands.sounding", who=who))
+            raise NotUnderstood(wording("commands.alarmHow"))
         if kind in ("light", "switch", "fan", "media", "climate", "appliance"):
             pct = re.search(r"(\d+)\s*(%|percent)", rest)
             if kind == "light":
-                if pct: return await self._do(targets, "on", {"brightness_pct": max(1, min(100, int(pct.group(1))))}, said, f"{who} to {pct.group(1)}%.")
-                if _has("dim|dimmer|lower|low|soft|softer|down", rest): return await self._do(targets, "on", {"brightness_pct": 30}, said, f"{who} dimmed.")
-                if _has("bright|brighter|brighten|full|up|max|all the way", rest): return await self._do(targets, "on", {"brightness_pct": 100}, said, f"{who} up bright.")
+                if pct: return await self._do(targets, "on", {"brightness_pct": max(1, min(100, int(pct.group(1))))}, said, wording("commands.toPercent", who=who, pct=pct.group(1)))
+                if _has("dim|dimmer|lower|low|soft|softer|down", rest): return await self._do(targets, "on", {"brightness_pct": 30}, said, wording("commands.dimmed", who=who))
+                if _has("bright|brighter|brighten|full|up|max|all the way", rest): return await self._do(targets, "on", {"brightness_pct": 100}, said, wording("commands.upBright", who=who))
             if kind == "media":
-                if _has("pause|stop|hold", rest): return await self._do(targets, "pause", {}, said, f"{who} paused.")
-                if _has("play|resume|continue|unpause|start", rest) and not _has("off", rest): return await self._do(targets, "play", {}, said, f"{who} playing.")
-                if _has("next|skip", rest): return await self._do(targets, "next", {}, said, "Next track.")
-                if _has("previous|back|last track|again", rest): return await self._do(targets, "previous", {}, said, "Previous track.")
-                if _has("mute|silence|silent", rest): return await self._do(targets, "volume", {"volume_level": 0.0}, said, f"{who} muted.")
+                if _has("pause|stop|hold", rest): return await self._do(targets, "pause", {}, said, wording("commands.paused", who=who))
+                if _has("play|resume|continue|unpause|start", rest) and not _has("off", rest): return await self._do(targets, "play", {}, said, wording("commands.playing", who=who))
+                if _has("next|skip", rest): return await self._do(targets, "next", {}, said, wording("commands.nextTrack"))
+                if _has("previous|back|last track|again", rest): return await self._do(targets, "previous", {}, said, wording("commands.previousTrack"))
+                if _has("mute|silence|silent", rest): return await self._do(targets, "volume", {"volume_level": 0.0}, said, wording("commands.muted", who=who))
                 if pct or _has("volume|louder|quieter|softer|turn (it )?up|turn (it )?down|up|down", rest):
                     if pct: level = int(pct.group(1)) / 100
                     else:
                         now = float(first.attrs.get("volume_level") or 0.3)
                         level = now + (0.1 if _has("up|louder|more", rest) else -0.1)
                     level = max(0.0, min(1.0, round(level, 2)))
-                    return await self._do(targets, "volume", {"volume_level": level}, said, f"{who} volume {int(level * 100)}%.")
+                    return await self._do(targets, "volume", {"volume_level": level}, said, wording("commands.volume", who=who, pct=int(level * 100)))
             if kind == "climate":
                 n = _number(re.sub(r"\bac\b|a/c", "", rest))
                 if n is not None and 40 <= n <= 95 or (n is not None and 5 <= n <= 35):
-                    return await self._do(targets, "set", {"temperature": n}, said, f"{who} set to {n:g}°.")
+                    return await self._do(targets, "set", {"temperature": n}, said, wording("commands.setTo", who=who, temp=f"{n:g}"))
                 if _has("warmer|hotter|up|higher|more heat|too cold|too chilly", rest) or _has("cooler|colder|down|lower|too hot|too warm", rest):
                     cur = first.attrs.get("temperature")
-                    if cur is None: raise NotUnderstood(f"{first.name} has no set temperature to move from.")
+                    if cur is None: raise NotUnderstood(wording("commands.noSetTemperature", name=first.name))
                     want = float(cur) + (2 if _has("warmer|hotter|up|higher|more heat|too cold|too chilly", rest) else -2)
-                    return await self._do(targets, "set", {"temperature": want}, said, f"{who} set to {want:g}°.")
+                    return await self._do(targets, "set", {"temperature": want}, said, wording("commands.setTo", who=who, temp=f"{want:g}"))
                 for mode in ("heat", "cool", "auto", "off"):
                     if re.fullmatch(rf"(set |switch |put )?(to |on )?{mode}( mode)?", rest) and mode in (first.attrs.get("hvac_modes") or [mode]):
-                        if mode == "off": return await self._do(targets, "off", {}, said, f"{who} off.")
-                        return await self._do(targets, "mode", {"hvac_mode": mode}, said, f"{who} set to {mode}.")
-            if _has("off|out|kill|down|shut", rest) and not _has("on", rest): return await self._do(targets, "off", {}, said, f"{who} off.")
-            if _has("on|up|start|wake", rest) or rest == "": return await self._do(targets, "on", {}, said, f"{who} on.")
+                        if mode == "off": return await self._do(targets, "off", {}, said, wording("commands.off", who=who))
+                        return await self._do(targets, "mode", {"hvac_mode": mode}, said, wording("commands.setToMode", who=who, mode=mode))
+            if _has("off|out|kill|down|shut", rest) and not _has("on", rest): return await self._do(targets, "off", {}, said, wording("commands.off", who=who))
+            if _has("on|up|start|wake", rest) or rest == "": return await self._do(targets, "on", {}, said, wording("commands.on", who=who))
         if kind == "lock":
-            if _has("unlock|unlocked|open", rest): return await self._do(targets, "unlock", {}, said, f"{who} unlocked.")
-            if _has("lock|locked|close|shut|secure", rest) or rest == "": return await self._do(targets, "lock", {}, said, f"{who} locked.")
+            if _has("unlock|unlocked|open", rest): return await self._do(targets, "unlock", {}, said, wording("commands.unlocked", who=who))
+            if _has("lock|locked|close|shut|secure", rest) or rest == "": return await self._do(targets, "lock", {}, said, wording("commands.locked", who=who))
         if kind == "cover":
             # A door the house can only watch (design/garage-door-watched/) is said to be, never asked.
             if watched := [d for d in targets if d.attrs.get("watches")]:
                 if len(watched) == len(targets) and _has("open|raise|up|lift|close|shut|lower|down|drop", rest):
-                    raise NotUnderstood(f"The house can see the {watched[0].name[0].lower() + watched[0].name[1:]} and can't move it. Use its remote, or the button by the door.")
+                    raise NotUnderstood(wording("commands.watchedDoor", door=watched[0].name[0].lower() + watched[0].name[1:]))
                 targets = [d for d in targets if not d.attrs.get("watches")]
-            if _has("open|raise|up|lift", rest): return await self._do(targets, "open", {}, said, f"{who} opening.")
-            if _has("close|shut|lower|down|drop", rest): return await self._do(targets, "close", {}, said, f"{who} closing.")
-        raise NotUnderstood(f"What should {who[0].lower() + who[1:]} do? Try \"{first.name} off\".")
+            if _has("open|raise|up|lift", rest): return await self._do(targets, "open", {}, said, wording("commands.opening", who=who))
+            if _has("close|shut|lower|down|drop", rest): return await self._do(targets, "close", {}, said, wording("commands.closing", who=who))
+        raise NotUnderstood(wording("commands.whatShouldThingDo", who=who[0].lower() + who[1:], name=first.name))
 
     def _who(self, targets, kind, room, spread) -> str:
         if len(targets) == 1:
             d = targets[0]
             r = self.hub.home.rooms.get(d.room_id)
             return d.name if not r or norm(d.name).startswith(norm(r.name)) or not spread else f"{r.name} {d.name[0].lower() + d.name[1:]}"
-        noun = NOUN.get(kind, "thing")
+        noun = NOUN.get(kind) or wording("commands.nounThing")
         if room: return f"{room.name} {_plural(len(targets), noun)}"
-        return f"All {len(targets)} {_plural(len(targets), noun)}"
+        return wording("commands.whoAll", n=len(targets), things=_plural(len(targets), noun))
 
     async def _do(self, targets, action, data, said, text):
         failed = []
@@ -655,8 +663,8 @@ class Commands:
             try: await self.hub.act(d, action, data, source="user", said=said)
             except Exception: failed.append(d.name)
         if failed and len(failed) == len(targets):
-            raise NotUnderstood(f"{failed[0]} isn't answering." if len(failed) == 1 else "None of them are answering.")
-        if failed: text = f"{text[:-1]}; {', '.join(failed)} didn't answer."
+            raise NotUnderstood(wording("commands.notAnswering", name=failed[0]) if len(failed) == 1 else wording("commands.noneAnswering"))
+        if failed: text = wording("commands.someDidntAnswer", done=text[:-1], names=", ".join(failed))
         return {"kind": "done", "text": text, "devices": [d.id for d in targets], "action": action, "count": len(targets) - len(failed)}
 
     # ---- music ----
@@ -675,26 +683,28 @@ class Commands:
                 if source:
                     for r in rooms:
                         if r != source.room_id and not m.playing_in(r): await m.join(r, source.room_id)
-                    return {"kind": "done", "text": f"{source.attrs.get('media_title') or 'The music'}, everywhere.", "devices": [source.id], "action": "music"}
+                    title = source.attrs.get("media_title") or wording("commands.theMusic")
+                    return {"kind": "done", "text": wording("commands.musicEverywhere", name=title), "devices": [source.id], "action": "music"}
                 last = m.again(None, 1)
-                if not last: raise NotUnderstood("Nothing is playing. Say what to play: \"play jazz everywhere\".")
+                if not last: raise NotUnderstood(wording("commands.nothingPlayingSayWhat"))
                 await m.play(last[0], rooms, said=said)
-                return {"kind": "done", "text": f"{last[0]['name']}, everywhere.", "action": "music"}
+                return {"kind": "done", "text": wording("commands.musicEverywhere", name=last[0]["name"]), "action": "music"}
             except MusicError as e: raise NotUnderstood(str(e))
         g = re.fullmatch(r"(play|put on|listen to)( some| the)? (.+?)( here| in here)?", t)
         if not g: return None
         name = g.group(3).strip()
         if re.fullmatch(r"(the )?(music|something|anything|radio|speakers?|it)", name): return None   # carrying on, not choosing
         where = rooms if everywhere else [room.id] if room else []
-        if not where: raise NotUnderstood(f"Where should {name} play? Say the room, or \"everywhere\".")
-        if room and not everywhere and room.id not in rooms: raise NotUnderstood(f"There's no speaker in the {room.name} that can play music.")
+        if not where: raise NotUnderstood(wording("commands.musicWhere", name=name))
+        if room and not everywhere and room.id not in rooms: raise NotUnderstood(wording("commands.noMusicSpeaker", room=room.name))
         try:
             item = await m.resolve(name)
-            if not item: raise NotUnderstood(f"The house couldn't find \u201c{name}\u201d to play.")
+            if not item: raise NotUnderstood(wording("commands.musicNotFound", name=name))
             await m.play(item, where, said=said)
         except MusicError as e: raise NotUnderstood(str(e))
-        place = "everywhere" if everywhere else f"in the {room.name}"
-        return {"kind": "done", "text": f"{item['name']}, {place}.", "spoken": f"Playing {item['name']} {place}.", "action": "music"}
+        if everywhere: text, spoken = wording("commands.musicEverywhere", name=item["name"]), wording("commands.musicEverywhereSpoken", name=item["name"])
+        else: text, spoken = wording("commands.musicInRoom", name=item["name"], room=room.name), wording("commands.musicInRoomSpoken", name=item["name"], room=room.name)
+        return {"kind": "done", "text": text, "spoken": spoken, "action": "music"}
 
     # ---- sounds on a speaker ----
     def _sound_in(self, t) -> bool:
@@ -706,12 +716,12 @@ class Commands:
             playing = [d for d in devices if d.id in self.hub.sounds.sessions]
             m = getattr(self.hub, "music", None)
             music = [r.id for r in scope if m and m.playing_in(r.id)]
-            if not playing and not music: raise NotUnderstood("Nothing is playing from the hub right now.")
+            if not playing and not music: raise NotUnderstood(wording("commands.nothingPlaying"))
             for d in playing: await self.hub.act(d, "sound_off", {}, source="user", said=said)
             stopped = await m.stop(music, said=said) if music else []
             if not playing:
-                return {"kind": "done", "text": "Music off.", "devices": [d.id for d in stopped], "action": "music_stop", "count": len(stopped)}
-            return {"kind": "done", "text": f"{_plural(len(playing), 'Sound', 'Sounds')} off.", "devices": [d.id for d in playing], "action": "sound_off", "count": len(playing)}
+                return {"kind": "done", "text": wording("commands.musicOff"), "devices": [d.id for d in stopped], "action": "music_stop", "count": len(stopped)}
+            return {"kind": "done", "text": wording("commands.soundsOff", n=len(playing)), "devices": [d.id for d in playing], "action": "sound_off", "count": len(playing)}
         minutes, t2 = _minutes(t)
         best = None
         for s in catalog:
@@ -727,40 +737,43 @@ class Commands:
         speakers = [d for d in devices if kind_of(d) == "media" and not TV.search(d.name)] or [d for d in devices if kind_of(d) == "media"]
         named = [d for d in speakers if _has(re.escape(norm(d.name)), rest)]
         if named: speakers = named
-        if not speakers: raise NotUnderstood(f"There is no speaker{f' in the {room.name}' if room else ' in the house yet'}.")
+        if not speakers: raise NotUnderstood(wording("commands.noSpeakerInRoom", room=room.name) if room else wording("commands.noSpeaker"))
         if len(speakers) > 1 and not room:
-            raise NotUnderstood(f"Which speaker? Say the room: \"{sound['name'].lower()} in the {self.hub.home.rooms[speakers[0].room_id].name}\".")
+            raise NotUnderstood(wording("commands.whichSpeaker", sound=sound["name"].lower(), room=self.hub.home.rooms[speakers[0].room_id].name))
         dev = speakers[0]
         await self.hub.act(dev, "sound", {"sound": sound["id"], **({"minutes": minutes} if minutes else {})}, source="user", said=said)
         r = self.hub.home.rooms.get(dev.room_id)
-        where = f" in the {r.name}" if r else ""
-        for_ = f" for {minutes} minutes" if minutes and minutes < 60 else (f" for {minutes // 60} hour{'s' if minutes >= 120 else ''}" if minutes else "")
-        return {"kind": "done", "text": f"{sound['name']}{where}{for_}.", "devices": [dev.id], "action": "sound", "count": 1}
+        span = (wording("commands.minutesFor", n=minutes) if minutes < 60 else wording("commands.hoursFor", n=minutes // 60)) if minutes else None
+        if r: text = wording("commands.soundInRoomFor", sound=sound["name"], room=r.name, time=span) if span else wording("commands.soundInRoom", sound=sound["name"], room=r.name)
+        else: text = wording("commands.soundFor", sound=sound["name"], time=span) if span else wording("commands.sound", sound=sound["name"])
+        return {"kind": "done", "text": text, "devices": [dev.id], "action": "sound", "count": 1}
 
     # ---- questions answered from what the house knows right now ----
     async def _question(self, t, said, room, scope, devices, everywhere):
         p = self.hub.presence
         m = re.fullmatch(r"(is|are) (anyone|anybody|someone|somebody|everyone|everybody|nobody) (home|in|here|out|away|around)\??", t) or re.fullmatch(r"(who'?s|who is|whos) (home|in|here|out|away|around)\??", t)
         if m:
-            if p.somebody is None: return {"kind": "answer", "text": "The house can't tell who is home yet."}
+            if p.somebody is None: return {"kind": "answer", "text": wording("commands.cantTellWhoHome")}
             names = [x["name"] for x in p.as_dict().get("people", []) if x.get("home")]
-            if names: return {"kind": "answer", "text": f"{' and '.join(names)} {'is' if len(names) == 1 else 'are'} home."}
-            return {"kind": "answer", "text": "Someone is home." if p.somebody else "Nobody is home."}
+            if names: return {"kind": "answer", "text": wording("commands.peopleHome", names=" and ".join(names), n=len(names))}
+            return {"kind": "answer", "text": wording("commands.someoneHome") if p.somebody else wording("commands.nobodyHome")}
         if re.fullmatch(r"(what'?s|what is|whats|how (warm|cold|hot)( is)?|how is) (it |the temperature |the temp |temperature )?(like )?(outside|out|outdoors)\??", t):
             w = self.hub.weather
-            if not w or w.get("temperature") is None: return {"kind": "answer", "text": "The house has no weather yet. Set its location on Home."}
-            return {"kind": "answer", "text": f"{round(w['temperature'])}{(w.get('unit') or '°')[:1]} and {str(w.get('condition') or '').replace('-', ' ')} outside."}
+            if not w or w.get("temperature") is None: return {"kind": "answer", "text": wording("commands.noWeather")}
+            temp = f"{round(w['temperature'])}{(w.get('unit') or '°')[:1]}"
+            return {"kind": "answer", "text": wording("commands.weatherOutside", temp=temp, sky=str(w.get("condition") or "").replace("-", " "))}
         if re.fullmatch(r"(what'?s|what is|whats|how (warm|cold|hot)) (is )?(it |the temperature|the temp|temperature)( in here| here)?\??", t) or re.fullmatch(r"(what'?s|what is) (the )?(temperature|temp)\??", t):
             reads = [d for d in devices if d.capability == "sensor.temperature" and _num(d.state) is not None]
             if not reads:
                 reads = [d for d in devices if d.capability == "climate" and _num(d.attrs.get("current_temperature")) is not None]
                 vals = [(d, _num(d.attrs.get("current_temperature"))) for d in reads]
             else: vals = [(d, _num(d.state)) for d in reads]
-            if not vals: raise NotUnderstood(f"Nothing in the {room.name} reads a temperature." if room else "Nothing in the house reads a temperature.")
+            if not vals: raise NotUnderstood(wording("commands.noTempInRoom", room=room.name) if room else wording("commands.noTempInHouse"))
             if len(vals) == 1 or room:
                 d, v = vals[0]; r = self.hub.home.rooms.get(d.room_id)
-                return {"kind": "answer", "text": f"{round(v)}° in the {r.name if r else 'house'}."}
-            return {"kind": "answer", "text": ", ".join(f"{self.hub.home.rooms[d.room_id].name} {round(v)}°" for d, v in vals if d.room_id in self.hub.home.rooms) + "."}
+                return {"kind": "answer", "text": wording("commands.tempInRoom", temp=round(v), room=r.name) if r else wording("commands.tempInHouse", temp=round(v))}
+            return {"kind": "answer", "text": ", ".join(wording("commands.tempReading", room=self.hub.home.rooms[d.room_id].name, temp=round(v))
+                                                        for d, v in vals if d.room_id in self.hub.home.rooms) + "."}
         # "Is anything on?" is the command box's own hint, so it has to be asked the same way as "what's on?" -- it
         # used to fall through to "is the <thing> on" and come back as nothing called "anything".
         m = re.fullmatch(r"(what'?s|what is|whats|is anything|is there anything|anything) (still )?(on|playing|open|unlocked)( in here| here| at the moment)?\??", t)
@@ -769,19 +782,20 @@ class Commands:
             active = {"on": ("on", "playing"), "playing": ("playing",), "open": ("open",), "unlocked": ("unlocked",)}[want]
             hits = [d for d in devices if d.state in active and kind_of(d).split(".")[0] not in ("camera", "motion", "contact", "sensor")]
             if want == "open": hits += [d for d in devices if kind_of(d) == "contact" and d.state == "on"]
-            if not hits: return {"kind": "answer", "text": f"Nothing is {want}{f' in the {room.name}' if room else ''}."}
-            return {"kind": "answer", "text": ", ".join(self._named(d, room) for d in hits[:6]) + (f" and {len(hits) - 6} more" if len(hits) > 6 else "") + "."}
+            if not hits: return {"kind": "answer", "text": wording("commands.nothingIsInRoom", state=want, room=room.name) if room else wording("commands.nothingIs", state=want)}
+            things = ", ".join(self._named(d, room) for d in hits[:6])
+            return {"kind": "answer", "text": wording("commands.listedMore", things=things, n=len(hits) - 6) if len(hits) > 6 else wording("commands.listed", things=things)}
         m = room and re.fullmatch(r"(is|are) (it |everything |anything )?(open|opened|closed|shut|locked|unlocked|on|off)\??", t)
         if m:
             want = m.group(3)
             kinds = ("cover", "contact") if want in ("open", "opened", "closed", "shut") else ("lock",) if want in ("locked", "unlocked") else ("light",)
             found = [d for d in room.devices if kind_of(d) in kinds]
-            if not found: raise NotUnderstood(f"Nothing in the {room.name} can be {want}.")
+            if not found: raise NotUnderstood(wording("commands.nothingCanBe", room=room.name, state=want))
             return self._state_reply(found, kind_of(found[0]), room)
         m = re.fullmatch(r"(is|are) (the |my |our )?(.+?) (on|off|open|opened|closed|shut|locked|unlocked|playing|paused|running|still on|still open)\??", t)
         if m:
             target, _, kind, _ = self._target(m.group(3), devices, room)
-            if target is None: raise NotUnderstood(f"The house has nothing called \"{m.group(3)}\"{f' in the {room.name}' if room else ''}.")
+            if target is None: raise NotUnderstood(wording("commands.nothingCalledInRoom", name=m.group(3), room=room.name) if room else wording("commands.nothingCalled", name=m.group(3)))
             return self._state_reply(target, kind, room)
         m = re.fullmatch(r"(is|are) (the |my |our )?(.+?)\??", t)
         if m and not t.startswith(("is it", "is there", "is anything")):
@@ -798,12 +812,12 @@ class Commands:
     def _state_line(self, targets, kind, room) -> str:
         if len(targets) == 1:
             d = targets[0]
-            return f"{d.name} is {_state_word(d)}."
+            return wording("commands.isState", name=d.name, state=_state_word(d))
         states = {}
         for d in targets: states.setdefault(_state_word(d), []).append(d)
-        noun = NOUN.get(kind, "thing")
-        if len(states) == 1: return f"All {len(targets)} {_plural(len(targets), noun)} are {next(iter(states))}."
-        return ". ".join(f"{', '.join(self._named(d, room) for d in ds)} {'is' if len(ds) == 1 else 'are'} {s}" for s, ds in states.items()) + "."
+        noun = NOUN.get(kind) or wording("commands.nounThing")
+        if len(states) == 1: return wording("commands.allAre", n=len(targets), things=_plural(len(targets), noun), state=next(iter(states)))
+        return ". ".join(wording("commands.groupIs", names=", ".join(self._named(d, room) for d in ds), state=s, n=len(ds)) for s, ds in states.items()) + "."
 
     def _state_spoken(self, targets, kind, room) -> str:
         """The written line answers about each thing; out loud, answer the question instead.
@@ -819,8 +833,8 @@ class Commands:
         if want not in states: want = max(states, key=lambda s: len(states[s]))
         n = len(states[want])
         where = f"{room.name.lower()} " if room else ""
-        return (f"{_count(n).capitalize()} of the {_count(len(targets))} {where}"
-                f"{_plural(len(targets), NOUN.get(kind, 'thing'))} {'is' if n == 1 else 'are'} {want}.")
+        things = where + _plural(len(targets), NOUN.get(kind) or wording("commands.nounThing"))
+        return wording("commands.someOfAre", count=_count(n).capitalize(), total=_count(len(targets)), things=things, state=want, n=n)
 
     def _state_reply(self, targets, kind, room) -> dict:
         return {"kind": "answer", "text": self._state_line(targets, kind, room),

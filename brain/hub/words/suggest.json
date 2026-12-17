@@ -1,0 +1,8 @@
+{
+  "about": "New devices: the hub's reason for the name and room it suggests for something that just arrived. The suggested names themselves are made from the device's own name and the kind words in brain/hub/suggest.py, not from here.",
+  "words": {
+    "roomInName": { "text": "\"{room}\" is in its name", "where": "Reason after \"Looks like {name} in the {room} ·\" under a thing on New devices, when the room's own name is in the device's name, its hardware's name or its other parts' names; {room} is the room" },
+    "sameUnit": { "text": "the same unit as {name}", "where": "Reason after \"Looks like … ·\" on New devices, when another part of the same hardware is already in a room; {name} is the first device in that room", "note": "{name} is the room's first device, which may not be on this hardware at all. Also shown when the room was really found by one of its other names (\"lounge\" for Living Room) while another part is placed elsewhere." },
+    "plainerName": { "text": "a plainer name", "where": "Reason after \"Looks like {name} ·\" on New devices, when only the name was tidied (maker and model words taken out)" }
+  }
+}

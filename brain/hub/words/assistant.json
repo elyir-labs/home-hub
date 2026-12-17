@@ -1,0 +1,33 @@
+{
+  "about": "The assistant (the model behind Routines' ask box and the command box's fallback): what goes wrong connecting or asking it, why a draft it wrote was refused, and the names and reasons of routines the hub suggests from habits. What the model itself writes (a routine's name, its reasons, its explanations) is not here, and nor is the house's prompt to it.",
+  "words": {
+    "notInstalled": { "text": "The assistant is not installed on this hub.", "where": "Line under the key field when connecting the assistant on Routines, or under the command box or Routines' ask box, on a hub built without the assistant's library" },
+    "notConnected": { "text": "The assistant isn't connected yet.", "where": "Line under Routines' ask box, or in the Why sheet, when no key is set" },
+    "keyDidntWork": { "text": "That key didn't work. Check it was copied whole.", "where": "Line under the key field after Connect on Routines, when the key was refused" },
+    "cantReach": { "text": "Couldn't reach the assistant. Is the hub online?", "where": "Line under the key field on Routines, under the command box or Routines' ask box, or in the Why sheet, when the hub can't reach the model's service" },
+    "saidNo": { "text": "The assistant said no ({status}).", "where": "Line under the key field after Connect on Routines, when the model's service answered with an error; {status} is its HTTP status number" },
+    "refused": { "text": "The assistant wouldn't answer that.", "where": "Line under the command box or Routines' ask box, or in the Why sheet, when the model declined" },
+    "keyNoLongerWorks": { "text": "The assistant's key no longer works.", "where": "Line under the command box or Routines' ask box, or in the Why sheet, when a key that once worked is refused" },
+    "busy": { "text": "The assistant is busy. Try again in a minute.", "where": "As keyNoLongerWorks, when the model's service is rate limiting" },
+    "tooSlow": { "text": "The assistant took too long. Try again.", "where": "As keyNoLongerWorks, when the model didn't answer in time", "note": "The hub waits 90 seconds, with one retry." },
+    "problemStatus": { "text": "The assistant had a problem ({status}).", "where": "As keyNoLongerWorks, for any other error from the model's service; {status} is its HTTP status number" },
+    "problem": { "text": "The assistant had a problem.", "where": "As keyNoLongerWorks, for an error that is not the service's" },
+    "sayWhat": { "text": "Say what you'd like the house to do.", "where": "Line under Routines' ask box (or the command box) when the sentence is under 3 characters", "note": "Same words as commands.sayWhat." },
+    "cantBeOneRoutine": { "text": "That can't be one routine yet.", "where": "Line under Routines' ask box or the command box when the model said no without giving its own reason", "note": "Usually the model's own one-sentence reason shows instead." },
+    "couldntWrite": { "text": "The assistant couldn't write that as a routine the house can run: {errors}", "where": "Line under Routines' ask box or the command box when the model's routine failed the house's check twice; {errors} is the checker's reasons, joined with semicolons", "note": "The reasons are the rule checker's own and can be technical." },
+    "notAnAction": { "text": "The assistant's answer was not an action.", "where": "Line under Routines' ask box or the command box when the model's one-time action could not be read" },
+    "namedMissing": { "text": "The assistant named something the house does not have.", "where": "As notAnAction, when the action names a device the house doesn't have" },
+    "cannotDo": { "text": "The house cannot {action}.", "where": "As notAnAction, when the action is not one the house has; {action} is the model's raw action word" },
+    "cannotDoThat": { "text": "The house cannot do that.", "where": "As cannotDo, when the model gave no action word" },
+    "noSuchSound": { "text": "There is no such sound on the hub.", "where": "As notAnAction, when the action plays a sound the hub doesn't have" },
+    "notARule": { "text": "The assistant's answer was not a rule.", "where": "Line under Routines' ask box or the command box when the model's routine could not be read" },
+    "suggestionGone": { "text": "That suggestion is gone.", "where": "Error toast on Routines after Approve or Discard on a draft that was already approved or discarded elsewhere" },
+    "unknownRoom": { "text": "Unknown room.", "where": "In the Why sheet when the room asked about no longer exists" },
+    "bedtime": { "text": "Bedtime", "where": "The scene's name in a routine the hub suggests for putting the whole house to sleep (in place of Sleep)", "note": "Must match scenes.bedtime in the panel's catalog." },
+    "placeHouse": { "text": "the whole house", "where": "Fills {place} in a suggested routine's name and reason, for the whole house" },
+    "placeRoom": { "text": "the {room}", "where": "Fills {place} in a suggested routine's name and reason, for one room" },
+    "habitEvening": { "text": "{scene} for {place} at {time}, like most evenings", "where": "Name of a routine the hub suggests from a habit at 5 PM or later, on Routines under the drafts waiting for an OK; {scene} is the scene's name, {time} like \"9:30 pm\"", "note": "A habit is the same scene picked by hand in the same half hour on at least 4 of the last 14 days, so \"most evenings\" can mean 4 of 14." },
+    "habitDaily": { "text": "{scene} for {place} at {time} every day", "where": "Name of a routine the hub suggests from a habit before 5 PM; as habitEvening", "note": "\"Every day\" is what the routine will do, not what was seen: 4 of the last 14 days is enough." },
+    "habitWhy": { "text": "You chose {scene} for {place} around {time} on {days} of the last {lookback} days.", "where": "The reason under a suggested routine on Routines, after \"Noticed:\"; {days} is how many days, {lookback} is 14" }
+  }
+}
