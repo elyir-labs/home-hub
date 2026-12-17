@@ -3,11 +3,11 @@
 /* The pages of This house, and the store.sheet values that open the panel on
    one of them. 'house' is the panel's own front page. See HousePanel.vue. */
 import { t } from './words'
-export type PageId = 'house' | 'location' | 'look' | 'screen' | 'routines' | 'signals' | 'photos' | 'people' | 'accounts' | 'things' | 'printers' | 'add' | 'share' | 'hub' | 'code' | 'notes' | 'happened' | 'changes' | 'developer'
-export const PAGES: PageId[] = ['house', 'location', 'look', 'screen', 'routines', 'signals', 'photos', 'people', 'accounts', 'things', 'printers', 'add', 'share', 'hub', 'code', 'notes', 'happened', 'changes', 'developer']
+export type PageId = 'house' | 'location' | 'look' | 'screen' | 'routines' | 'signals' | 'photos' | 'people' | 'accounts' | 'things' | 'printers' | 'add' | 'share' | 'hub' | 'code' | 'notes' | 'happened' | 'changes' | 'developer' | 'heard'
+export const PAGES: PageId[] = ['house', 'location', 'look', 'screen', 'routines', 'signals', 'photos', 'people', 'accounts', 'things', 'printers', 'add', 'share', 'hub', 'code', 'notes', 'happened', 'changes', 'developer', 'heard']
 /* 'changes' has no door of its own: it is reached from inside What happened, and the door for that
    one stays lit while it is open. LIT says which door a page belongs to where it is not itself one. */
-export const LIT: Partial<Record<PageId, PageId>> = { changes: 'happened' }
+export const LIT: Partial<Record<PageId, PageId>> = { changes: 'happened', heard: 'hub' }
 export const isPage = (v: unknown): v is PageId => (PAGES as unknown[]).includes(v)
 
 /* The doors in four groups, in the words a household would use (design/every-screen/, This house B, chosen

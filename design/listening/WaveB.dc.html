@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<title>B: the foot of the screen becomes the voice</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="listen.css">
+<style>
+  .orbAt { position: absolute; left: 352px; top: 820px; width: 50px; height: 50px; transition: opacity 240ms, transform 400ms var(--ease); }
+  .orbAt .orb { width: 50px; height: 50px; }
+  .orb .cool { animation: turn 14s linear infinite; } .orb .warm { animation: turn 19s linear infinite reverse; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  .open .orbAt { opacity: 0; transform: scale(.4); }
+  /* the band: the bottom of the wall darkens up to the cards' lower third, so the words read on it at any
+     hour and under any style, and the cards above stay where they were */
+  .band { position: absolute; left: 0; right: 0; bottom: 0; height: 400px; pointer-events: none; opacity: 0; transition: opacity 360ms var(--ease);
+    background: linear-gradient(to top, rgb(13,13,12) 0%, rgb(13,13,12) 32%, rgba(13,13,12,.93) 54%, rgba(13,13,12,0) 100%); }
+  .open .band, .band.keep { opacity: 1; }
+  canvas { position: absolute; left: 0; bottom: 0; width: 1440px; height: 150px; }
+  .words { position: absolute; left: 160px; right: 160px; bottom: 138px; text-align: center; font-size: 40px; font-weight: 500; letter-spacing: -.01em;
+    line-height: 1.15; opacity: 0; transition: opacity 240ms; }
+  .words.on { opacity: 1; }
+  .words .ph { color: var(--ink-2); font-weight: 400; }
+  .sub { position: absolute; left: 0; right: 0; bottom: 108px; text-align: center; font-size: 16px; color: var(--ink-2); opacity: 0; transition: opacity 240ms; }
+  .sub.on { opacity: 1; }
+  .heardBig { position: absolute; left: 160px; right: 160px; bottom: 196px; text-align: center; font-size: 19px; color: var(--ink-2);
+    display: flex; justify-content: center; align-items: center; gap: 8px; opacity: 0; transition: opacity 240ms; }
+  .heardBig.on { opacity: 1; }
+  .didBig { position: absolute; left: 160px; right: 160px; bottom: 134px; text-align: center; font-size: 40px; font-weight: 500;
+    display: flex; justify-content: center; align-items: center; gap: 16px; opacity: 0; transform: translateY(10px); transition: opacity 320ms var(--ease), transform 320ms var(--ease); }
+  .didBig.on { opacity: 1; transform: none; }
+  .didBig .tick { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--live-rgb),.18); color: var(--live); }
+  .againBig { position: absolute; left: 0; right: 0; bottom: 64px; display: flex; justify-content: center; gap: 10px; opacity: 0; transition: opacity 240ms; }
+  .againBig.on { opacity: 1; }
+  .againBig span { height: 48px; padding: 0 22px; border-radius: 999px; display: grid; place-items: center; font-size: 17px; background: rgba(255,255,255,.1); }
+  .againBig span:first-child { background: #f1eee8; color: #1e1b24; }
+  .stop { position: absolute; right: 40px; bottom: 50px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255,255,255,.1); color: var(--ink-2); opacity: 0; transition: opacity 240ms; }
+  .open.asking .stop { opacity: 1; }
+  .answer { left: 340px; bottom: 96px; min-width: 360px; }
+</style>
+</head>
+<body>
+<div class="screen wall" id="s">
+  <div class="orbAt"><div class="orb"><i class="cool"></i><i class="warm"></i></div></div>
+  <div class="band" id="band"></div>
+  <canvas id="c" width="2880" height="300"></canvas>
+  <div class="words said" id="words"></div>
+  <div class="sub" id="sub">Working it out…</div>
+  <div class="heardBig" id="heardBig"><svg class="i" width="18" height="18" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span id="heardText"></span></div>
+  <div class="didBig" id="didBig"><span class="tick" id="tick"><svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="did"></span></div>
+  <div class="againBig" id="againBig"><span>Try again</span><span>Type it</span></div>
+  <div class="stop"><svg class="i" width="20" height="20" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+  <div class="answer off" id="answer">
+    <div class="heard"><svg class="i" width="15" height="15" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span id="heard"></span></div>
+    <div class="did"><span class="tick" id="tick2"><svg class="i" width="13" height="13" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="did2"></span></div>
+  </div>
+</div>
+<script src="listen.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const s = $('s'), c = $('c'), ctx = c.getContext('2d')
+  const W = 2880, H = 300, ORB = 377 * 2
+  let opened = 0
+  Turn.start((f) => {
+    const active = f.state === 'listening' || f.state === 'thinking' || f.state === 'done'
+    s.classList.toggle('open', active)
+    s.classList.toggle('asking', f.state === 'listening' || f.state === 'thinking')
+    /* the line grows out of the orb's place to the full width in 420 ms, so the wave is plainly the orb */
+    if (f.state === 'listening' && f.since < 30) opened = f.anim
+    const grow = f.state === 'listening' ? Math.min(1, (f.anim - opened) / 420) : 1
+    ctx.save(); ctx.clearRect(0, 0, W, H)
+    const e = 1 - Math.pow(1 - grow, 3), l = ORB - ORB * e, r = ORB + (W - ORB) * e
+    ctx.beginPath(); ctx.rect(l, 0, r - l, H); ctx.clip()
+    Turn.wave(ctx, W, H, f, { height: 0.46, line: 3 })
+    ctx.restore()
+
+    const w = f.words, listening = f.state === 'listening', thinking = f.state === 'thinking', done = f.state === 'done'
+    $('words').classList.toggle('on', listening || thinking)
+    if (listening && !w.final && !w.tail) $('words').innerHTML = '<span class="ph">Listening…</span>'
+    else if (listening) $('words').innerHTML = `${w.final}<span class="tail">${w.tail}</span><span class="caret"></span>`
+    else if (thinking) $('words').innerHTML = w.final
+    $('sub').classList.toggle('on', thinking)
+    $('heardBig').classList.toggle('on', done && f.since > 120)
+    $('didBig').classList.toggle('on', done && f.since > 120)
+    $('againBig').classList.toggle('on', done && !f.answer.ok && f.since > 120)
+    $('heardText').textContent = `“${f.heard}”`
+    $('did').textContent = f.answer.did
+    $('tick').style.display = f.answer.ok ? '' : 'none'
+    /* once the band goes, the answer stays as a card over the bar until the wall rests */
+    const after = f.state === 'rest' && f.rested
+    $('answer').classList.toggle('off', !after)
+    $('heard').textContent = `“${f.heard}”`
+    $('did2').textContent = f.answer.did
+    $('tick2').style.display = f.answer.ok ? '' : 'none'
+  })
+</script>
+</body>
+</html>

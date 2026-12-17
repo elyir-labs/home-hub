@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4663 entries</span><span>315 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 14</span><span>Vague amount or time: 70</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 99</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 118</span></div>
+  <div class="sum"><span>4677 entries</span><span>315 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 14</span><span>Vague amount or time: 70</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 98</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 119</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
@@ -58,8 +58,8 @@
     <a href="#panel-bridge">bridge <span>94</span></a>
     <a href="#panel-adding">adding <span>238</span></a>
     <a href="#panel-things">things <span>29</span></a>
-    <a href="#panel-house">house <span>93</span></a>
-    <a href="#panel-hub">hub <span>71</span></a>
+    <a href="#panel-house">house <span>100</span></a>
+    <a href="#panel-hub">hub <span>75</span></a>
     <a href="#panel-developer">developer <span>89</span></a>
     <a href="#panel-drive">drive <span>52</span></a>
     <a href="#panel-passcode">passcode <span>21</span></a>
@@ -82,7 +82,7 @@
     <a href="#panel-app">app <span>193</span></a>
     <a href="#panel-band">band <span>23</span></a>
     <a href="#panel-reach">reach <span>14</span></a>
-    <a href="#panel-command">command <span>36</span></a>
+    <a href="#panel-command">command <span>39</span></a>
     <a href="#panel-keyboard">keyboard <span>13</span></a>
     <a href="#panel-tv">tv <span>109</span></a>
     <a href="#panel-rest">rest <span>87</span></a>
@@ -9074,6 +9074,41 @@
         <td><div class="text">Who changed what</div></td>
         <td class="where">Heading of the page reached from inside What happened</td>
       </tr>
+      <tr class="flagged">
+        <td class="key">heardLede</td>
+        <td><div class="text">Everything said to a screen today and yesterday, as the hub heard it. This list is kept on the hub.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
+        <td class="where">Top of What the house heard</td>
+      </tr>
+      <tr>
+        <td class="key">heardNone</td>
+        <td><div class="text">Nothing has been said to the house today or yesterday.</div></td>
+        <td class="where">What the house heard, when nothing was said</td>
+      </tr>
+      <tr>
+        <td class="key">heardToday</td>
+        <td><div class="text">Today</div></td>
+        <td class="where">Heading over today's sentences on What the house heard</td>
+      </tr>
+      <tr>
+        <td class="key">heardYesterday</td>
+        <td><div class="text">Yesterday</div></td>
+        <td class="where">Heading over yesterday's sentences on What the house heard</td>
+      </tr>
+      <tr>
+        <td class="key">heardMissed</td>
+        <td><div class="text">Didn't understand</div></td>
+        <td class="where">On What the house heard, beside a sentence the house did not understand</td>
+      </tr>
+      <tr>
+        <td class="key">heardDone</td>
+        <td><div class="text">Done</div></td>
+        <td class="where">On What the house heard, beside a sentence the house understood when it said nothing back</td>
+      </tr>
+      <tr>
+        <td class="key">pageHeard</td>
+        <td><div class="text">What the house heard</div></td>
+        <td class="where">Title of the page that lists what was said to a screen today and yesterday, as the hub heard it (design/listening/)</td>
+      </tr>
       <tr>
         <td class="key">pageCode</td>
         <td><div class="text">Passcode</div></td>
@@ -9605,6 +9640,26 @@
         <td class="key">fullRestart</td>
         <td><div class="text">Full restart</div></td>
         <td class="where">Button under the restart question once a quick restart has not helped</td>
+      </tr>
+      <tr>
+        <td class="key">talking</td>
+        <td><div class="text">Talking</div></td>
+        <td class="where">Row name on The hub, only where the hub can hear</td>
+      </tr>
+      <tr>
+        <td class="key">talkingValue</td>
+        <td><div class="text">Tap the round button at the foot of a screen and say what you'd like.</div></td>
+        <td class="where">The Talking row on The hub</td>
+      </tr>
+      <tr>
+        <td class="key">talkingSub</td>
+        <td><div class="text">Check what the house heard, to see whether it is hearing you right.</div></td>
+        <td class="where">Small line under the Talking row on The hub</td>
+      </tr>
+      <tr>
+        <td class="key">talkingButton</td>
+        <td><div class="text">What it heard</div></td>
+        <td class="where">Button on the Talking row; opens What the house heard</td>
       </tr>
       <tr>
         <td class="key">connections</td>
@@ -15933,6 +15988,26 @@
         <td class="where">The Go button while the house works on a sentence</td>
       </tr>
       <tr>
+        <td class="key">workingItOut</td>
+        <td><div class="text">Working it out…</div></td>
+        <td class="where">Under the command box after a spoken sentence is sent, until the house answers</td>
+      </tr>
+      <tr>
+        <td class="key">typeIt</td>
+        <td><div class="text">Type it</div></td>
+        <td class="where">Button beside Try again when a spoken sentence was not understood; puts what was heard in the box to correct</td>
+      </tr>
+      <tr>
+        <td class="key">typeInstead</td>
+        <td><div class="text">Type instead</div></td>
+        <td class="where">Read aloud for the keyboard button beside the wave while the microphone is on</td>
+      </tr>
+      <tr>
+        <td class="key">stopListening</td>
+        <td><div class="text">Stop listening</div></td>
+        <td class="where">Read aloud for the close button beside the wave while the microphone is on</td>
+      </tr>
+      <tr>
         <td class="key">listening</td>
         <td><div class="text">Listening…</div></td>
         <td class="where">Under the command box while the microphone is on</td>
@@ -15966,11 +16041,6 @@
         <td class="key">openRoutines</td>
         <td><div class="text">Open Routines</div></td>
         <td class="where">Link after the line under the command box, when it mentions Routines</td>
-      </tr>
-      <tr class="flagged">
-        <td class="key">heardFailed</td>
-        <td><div class="text">“<span class="hole">{said}</span>” — <span class="hole">{why}</span></div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
-        <td class="where">Under the command box when a spoken sentence was not understood; {said} is what was heard, {why} the house's reason</td>
       </tr>
       <tr>
         <td class="key">proposalWhen</td>

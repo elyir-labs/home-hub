@@ -20,6 +20,7 @@
  * it is handed.
  */
 import type { Spoken } from './api'
+import { hushClip, playClip } from './chime'
 import { locale } from './lang'
 
 /* Only one thing ever speaks. Within a panel that is this variable: a second answer stops the first
@@ -31,6 +32,7 @@ const mode = () => new URLSearchParams(location.search).get('speak')
 
 /** Stop whatever the house is in the middle of saying. */
 export function hush() {
+  hushClip()
   if (mouth) { mouth.pause(); mouth.src = ''; mouth = null }
   if (browser) { browser = false; try { window.speechSynthesis?.cancel() } catch {} }
 }
@@ -48,6 +50,8 @@ export function speak(answer: { speak?: Spoken | null; spoken?: string | null } 
 }
 
 function play(url: string): boolean {
+  /* through the sound the tap woke, which an iPhone allows seconds later; a plain element where there is none */
+  if (playClip(url)) return true
   const a = new Audio(url)
   mouth = a
   a.addEventListener('ended', () => { if (mouth === a) mouth = null })

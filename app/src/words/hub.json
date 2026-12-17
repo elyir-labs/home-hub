@@ -81,6 +81,14 @@
     "powerCycle": { "text": "Power off and on", "where": "Button under the restart question once a full restart has not helped" },
     "fullRestart": { "text": "Full restart", "where": "Button under the restart question once a quick restart has not helped" },
 
+    "talking": { "text": "Talking", "where": "Row name on The hub, only where the hub can hear" },
+
+    "talkingValue": { "text": "Tap the round button at the foot of a screen and say what you'd like.", "where": "The Talking row on The hub" },
+
+    "talkingSub": { "text": "Check what the house heard, to see whether it is hearing you right.", "where": "Small line under the Talking row on The hub" },
+
+    "talkingButton": { "text": "What it heard", "where": "Button on the Talking row; opens What the house heard" },
+
     "connections": { "text": "Connections", "where": "Heading over the list of services the hub talks to, near the foot of The hub" }
   }
 }

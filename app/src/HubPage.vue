@@ -12,6 +12,7 @@ import Drivers from './Drivers.vue'
 import NetworkSheet from './NetworkSheet.vue'
 import DriveSheet from './DriveSheet.vue'
 import StartOverSheet from './StartOverSheet.vue'
+import { hubCanHear } from './ear'
 import { getDrive, type DriveState } from './api'
 import { rowLine } from './drive'
 import { getAddress, turnAddress, type AddressState } from './api'
@@ -425,6 +426,12 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
             <button class="button small ghost" @click="ask = null">{{ t('common.notNow') }}</button>
           </span>
         </template>
+      </li>
+      <!-- Only where the hub can hear: whether it hears this household well, sentence by sentence. -->
+      <li v-if="hubCanHear">
+        <span class="hub-k">{{ t('hub.talking') }}</span>
+        <span class="hub-v">{{ t('hub.talkingValue') }}<span class="hub-sub line">{{ t('hub.talkingSub') }}</span></span>
+        <button class="button small ghost" @click="store.sheet = 'heard'">{{ t('hub.talkingButton') }}</button>
       </li>
       <li>
         <span class="hub-k">{{ t('leaving.startOver') }}</span>

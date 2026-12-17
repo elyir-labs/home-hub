@@ -1,0 +1,87 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<title>C on a phone: the bar becomes the wave</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="listen.css">
+<style>
+  /* The phone's bar, as shipped in the light look: the same 64 px pill along the foot. Tapped, it keeps its
+     place and size, and its inside becomes the wave. */
+  /* At rest only the orb shows, in its place at the left of the tab bar (assets/phone.jpg). */
+  .pill { left: 10px; right: 10px; bottom: 10px; height: 64px; background: transparent; box-shadow: none; transition: background 200ms; }
+  .open .pill { background: #faf8f3; }
+  .pill .orb { width: 52px; height: 52px; transition: opacity 200ms, transform 300ms var(--ease); }
+  .pill .orb .cool { animation: turn 14s linear infinite; } .pill .orb .warm { animation: turn 19s linear infinite reverse; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  .pill .field, .pill .go { opacity: 0; }
+  .pill .go { background: #2a2824; color: #f6f2ea; }
+  .open .pill .orb, .open .pill .field, .open .pill .go { opacity: 0; }
+  .open .pill .orb { transform: scale(.5); }
+  .open .pill { box-shadow: inset 0 0 0 1px rgba(30,27,22,.1), 0 10px 36px -10px rgba(110,90,220,.45); }
+  .open .pill .orb { opacity: 0; }
+  .pill canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: inherit; }
+  .kbd, .stop { position: absolute; top: 8px; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(30,27,22,.07); color: var(--ink-2); opacity: 0; transition: opacity 200ms; }
+  .kbd { left: 8px; } .stop { right: 8px; }
+  .open .kbd, .open .stop { opacity: 1; }
+  .caption { position: absolute; left: 10px; right: 10px; bottom: 86px; padding: 14px 18px 16px; border-radius: var(--r-md);
+    background: rgba(252,250,246,.97); border: 1px solid rgba(30,27,22,.12); box-shadow: 0 12px 30px -14px rgba(60,50,30,.35);
+    font-size: 23px; font-weight: 500; line-height: 1.2; color: var(--ink); opacity: 0; transform: translateY(6px); transition: opacity 240ms var(--ease), transform 240ms var(--ease); }
+  .caption.on { opacity: 1; transform: none; }
+  .caption .ph { color: var(--ink-2); font-weight: 400; }
+  .caption .work { display: block; margin-top: 5px; font-size: 14px; font-weight: 400; color: var(--ink-2); }
+  .said .tail { color: var(--ink-2); }
+  .answer.lightcard { left: 10px; right: 10px; bottom: 86px; background: rgba(252,250,246,.97); border-color: rgba(30,27,22,.12); box-shadow: 0 12px 30px -14px rgba(60,50,30,.35); }
+  .answer.lightcard .did { color: var(--ink); }
+  .answer.lightcard .did .tick { background: rgba(60,150,105,.16); color: #2f8a5e; }
+  .answer.lightcard .again span { background: rgba(30,27,22,.08); color: var(--ink); }
+  .answer.lightcard .again span:first-child { background: #2a2824; color: #f6f2ea; }
+  /* Typing instead: the phone's own keyboard comes up under the shipped box, the words heard so far in it */
+  .typing { position: absolute; inset: 0; background: url(assets/typing-phone.jpg) center / cover; opacity: 0; z-index: 20; pointer-events: none; }
+  .typing.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="screen phone light" id="s">
+  <div class="pill"><canvas id="c" width="740" height="128"></canvas>
+    <div class="orb"><i class="cool"></i><i class="warm"></i></div><div class="field"><span class="ph">Tell the house…</span></div><div class="go">Go</div>
+    <span class="kbd"><svg class="i" width="19" height="19" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg></span>
+    <span class="stop"><svg class="i" width="17" height="17" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+  </div>
+  <div class="caption said" id="cap"></div>
+  <div class="answer lightcard off" id="answer">
+    <div class="heard"><svg class="i" width="15" height="15" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span id="heard"></span></div>
+    <div class="did"><span class="tick" id="tick"><svg class="i" width="13" height="13" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="did"></span></div>
+    <div class="again" id="again"><span>Try again</span><span>Type it</span></div>
+  </div>
+  <div class="typing" id="typing"></div>
+</div>
+<script src="listen.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const s = $('s'), ctx = $('c').getContext('2d')
+  Turn.start((f) => {
+    $('typing').classList.toggle('on', f.typing)
+    const listening = f.state === 'listening', thinking = f.state === 'thinking', done = f.state === 'done'
+    s.classList.toggle('open', listening || thinking || (done && f.since < 450))
+    ctx.save(); ctx.translate(120, 0)
+    Turn.wave(ctx, 500, 128, f, { height: 0.7, taper: 1.4, freq: 0.6, line: 2.5, light: true })
+    ctx.restore()
+    const w = f.words
+    $('cap').classList.toggle('on', listening || thinking)
+    if (listening && !w.final && !w.tail) $('cap').innerHTML = '<span class="ph">Listening…</span>'
+    else if (listening) $('cap').innerHTML = `${w.final}<span class="tail">${w.tail}</span><span class="caret"></span>`
+    else if (thinking) $('cap').innerHTML = `${w.final}<span class="work">Working it out…</span>`
+    const show = (done && f.since > 300) || (f.state === 'rest' && f.rested)
+    $('answer').classList.toggle('off', !show)
+    $('heard').textContent = `“${f.heard}”`
+    $('did').textContent = f.answer.did
+    $('tick').style.display = f.answer.ok ? '' : 'none'
+    $('again').style.display = f.answer.ok ? 'none' : ''
+  }, { extra: ['typing'] })
+</script>
+</body>
+</html>

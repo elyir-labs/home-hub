@@ -10,7 +10,8 @@ confirms, or a routine a person approves. So the model is never in the control l
 this file, and this file is deterministic. Every sentence is logged, understood or not, so the grammar can grow
 from what people actually say. The plan for the microphone is docs/voice.md.
 """
-import json, re
+import json, re, time
+from datetime import datetime, timedelta
 from .intents import RoomState
 # What a thing is SHOWN as. The grammar reads the owner's word throughout, and that is the whole reason
 # kinds exist: a lamp on a plug shown as a light has to go off at "kitchen lights off", or only the picture
@@ -347,6 +348,26 @@ def _room_sentences(r) -> list[str]:
     return out
 
 
+HEARD_MAX = 60
+
+
+def heard_rows(rows: list[dict], rooms: dict) -> list[dict]:
+    """The log's `said` lines that arrived out loud, as the page shows them: what was heard, what came of it, and
+    who heard it -- the screen or phone by name where the house knows it, otherwise the room it was said in."""
+    out = []
+    for r in rows:
+        d = r.get("detail") or {}
+        if isinstance(d, str):
+            try: d = json.loads(d)
+            except ValueError: d = {}
+        if not d.get("spoken") or not r.get("new"): continue
+        room = rooms.get(r.get("subject"))
+        out.append({"at": r["ts"], "said": r["new"], "understood": bool(d.get("understood")),
+                    "text": d.get("text") if d.get("understood") else None,
+                    "who": r.get("who"), "room": room.name if room else None})
+    return out
+
+
 class Commands:
     def __init__(self, hub):
         self.hub = hub
@@ -443,6 +464,14 @@ class Commands:
 
     def _log(self, said, here, detail):
         self.hub.log.add("said", here.id if here else "home", None, said, source="user", detail=detail)
+
+    def heard(self, now: float | None = None) -> list[dict]:
+        """What the house heard said to it today and yesterday, newest first (design/listening/, What the house heard).
+        Only spoken sentences: the point is to check the ear, and typing says nothing about it."""
+        now = now or time.time()
+        midnight = datetime.fromtimestamp(now).replace(hour=0, minute=0, second=0, microsecond=0)
+        rows = self.hub.log.recent(HEARD_MAX * 4, kinds=("said",), since=(midnight - timedelta(days=1)).timestamp())
+        return heard_rows(rows, self.hub.home.rooms)[:HEARD_MAX]
 
     async def _assistant(self, said, here) -> dict:
         a = self.hub.assistant

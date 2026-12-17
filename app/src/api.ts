@@ -1064,6 +1064,12 @@ export async function hear(recording: ArrayBuffer, signal?: AbortSignal): Promis
   if (!r.ok) await fail(r)
   return String((await r.json()).said ?? '')
 }
+/* What the house heard said to it today and yesterday (design/listening/): the spoken sentences only, newest first. */
+export type HeardRow = { at: number; said: string; understood: boolean; text: string | null; who: string | null; room: string | null }
+export async function getHeard(): Promise<HeardRow[]> {
+  const r = await request('/say/heard'); if (!r.ok) await fail(r)
+  return (await r.json()).heard ?? []
+}
 export const say = (text: string, room?: string | null, spoken = false) =>
   post<Said>('/say', { text, room: room ?? undefined, ...(spoken ? { spoken: true } : {}) })
 /* What the sentence being typed could finish as, in the house's words: the wall keyboard's row above its letters

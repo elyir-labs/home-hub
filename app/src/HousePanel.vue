@@ -45,6 +45,7 @@ import SharePage from './SharePage.vue'
 import HubPage from './HubPage.vue'
 import CodePage from './CodePage.vue'
 import NotesPage from './NotesPage.vue'
+import HeardPage from './HeardPage.vue'
 import HappenedPage from './HappenedPage.vue'
 import ChangesPage from './ChangesPage.vue'
 import DeveloperPage from './DeveloperPage.vue'
@@ -80,7 +81,7 @@ function step(s: SetupStep) {
 function homeScreenDone() { phoneSteps.value = false; store.homeScreenDone = true; dismissHomeScreen() }
 
 const page = computed<PageId>(() => isPage(store.sheet) ? store.sheet : 'house')
-const PAGE: Record<Exclude<PageId, 'house'>, Component> = { location: LocationPage, look: LookPage, screen: ScreenPage, routines: RoutinesPage, signals: SignalsPage, photos: PhotosPage, people: PeoplePage, accounts: AccountsPage, things: ThingsPage, printers: PrintersPage, add: AddPage, share: SharePage, hub: HubPage, code: CodePage, notes: NotesPage, happened: HappenedPage, changes: ChangesPage, developer: DeveloperPage }
+const PAGE: Record<Exclude<PageId, 'house'>, Component> = { location: LocationPage, look: LookPage, screen: ScreenPage, routines: RoutinesPage, signals: SignalsPage, photos: PhotosPage, people: PeoplePage, accounts: AccountsPage, things: ThingsPage, printers: PrintersPage, add: AddPage, share: SharePage, hub: HubPage, code: CodePage, notes: NotesPage, happened: HappenedPage, changes: ChangesPage, developer: DeveloperPage, heard: HeardPage }
 
 /* a conversation the house already has open (signing an account in again) is
    handed to the Add page on the way in, once, so the page reads as that one job */
@@ -92,7 +93,7 @@ const locked = computed(() => !!store.status?.locked)
 const title = computed(() => ({
   house: t('house.title'), location: t('house.pageLocation'), look: t('house.pageLook'), screen: t('house.pageScreen'), routines: t('house.pageRoutines'), signals: t('house.pageSignals'), photos: t('house.pagePhotos'), people: t('house.pagePeople'), accounts: t('house.pageAccounts'), things: t('house.pageThings'), printers: t('house.pagePrinters'),
   add: resume.value ? t('house.pageSignInAgain') : t('house.pageAdd'), share: t('house.pageShare'), hub: t('house.pageHub'), code: t('house.pageCode'),
-  notes: t('house.pageNotes'), happened: t('house.pageHappened'), changes: t('house.pageChanges'),
+  notes: t('house.pageNotes'), happened: t('house.pageHappened'), changes: t('house.pageChanges'), heard: t('house.pageHeard'),
   developer: store.devKey ? t('house.pageDevKey') : t('house.pageDeveloper'),
 }[page.value]))
 
