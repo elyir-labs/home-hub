@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<title>C: the bar becomes the wave, and the words ride above it</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="listen.css">
+<style>
+  .orbAt { position: absolute; left: 352px; top: 820px; width: 50px; height: 50px; transition: opacity 240ms, transform 360ms var(--ease); }
+  .orbAt .orb { width: 50px; height: 50px; }
+  .orb .cool { animation: turn 14s linear infinite; } .orb .warm { animation: turn 19s linear infinite reverse; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  .open .orbAt { opacity: 0; transform: scale(.5); }
+  /* the bar itself, widened, and dark enough inside for the wave's colors to glow */
+  .bar { position: absolute; left: 340px; top: 808px; width: 760px; height: 74px; border-radius: 37px; overflow: hidden;
+    background: #15151a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 0 0 0 rgba(139,123,255,0);
+    opacity: 0; transition: opacity 200ms, left 460ms var(--ease), width 460ms var(--ease), box-shadow 400ms; }
+  .open .bar { opacity: 1; left: 260px; width: 920px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 10px 50px -10px rgba(139,123,255,.45); }
+  .bar canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .stop { position: absolute; right: 8px; top: 11px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255,255,255,.1); color: var(--ink-2); }
+  .kbd { position: absolute; left: 11px; top: 11px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255,255,255,.06); color: var(--ink-2); }
+  /* the words, on a sheet of their own above the bar: as big as the bar is wide */
+  .caption { position: absolute; left: 260px; width: 920px; bottom: 104px; padding: 18px 26px 20px; border-radius: var(--r-lg);
+    background: rgba(18,18,20,.94); border: 1px solid var(--edge-hi); box-shadow: 0 20px 50px -16px rgba(0,0,0,.7);
+    font-size: 30px; font-weight: 500; line-height: 1.2; opacity: 0; transform: translateY(8px); transition: opacity 240ms var(--ease), transform 240ms var(--ease); }
+  .caption.on { opacity: 1; transform: none; }
+  .caption .ph { color: var(--ink-2); font-weight: 400; }
+  .caption .work { display: block; margin-top: 6px; font-size: 15px; font-weight: 400; color: var(--ink-2); }
+  .answer { left: 340px; bottom: 96px; min-width: 360px; }
+</style>
+</head>
+<body>
+<div class="screen wall" id="s">
+  <div class="bar"><canvas id="c" width="1840" height="148"></canvas>
+    <span class="kbd"><svg class="i" width="20" height="20" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg></span>
+    <span class="stop"><svg class="i" width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
+  </div>
+  <div class="orbAt"><div class="orb"><i class="cool"></i><i class="warm"></i></div></div>
+  <div class="caption said" id="cap"></div>
+  <div class="answer off" id="answer">
+    <div class="heard"><svg class="i" width="15" height="15" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span id="heard"></span></div>
+    <div class="did"><span class="tick" id="tick"><svg class="i" width="13" height="13" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="did"></span></div>
+    <div class="again" id="again"><span>Try again</span><span>Type it</span></div>
+  </div>
+</div>
+<script src="listen.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const s = $('s'), ctx = $('c').getContext('2d')
+  Turn.start((f) => {
+    const listening = f.state === 'listening', thinking = f.state === 'thinking', done = f.state === 'done'
+    const open = listening || thinking || (done && f.since < 450)
+    s.classList.toggle('open', open)
+    ctx.save(); ctx.translate(140, 0)
+    Turn.wave(ctx, 1560, 148, f, { height: 0.5, taper: 1.4, freq: 0.7, line: 2.5 })
+    ctx.restore()
+    const w = f.words
+    $('cap').classList.toggle('on', listening || thinking)
+    if (listening && !w.final && !w.tail) $('cap').innerHTML = '<span class="ph">Listening…</span>'
+    else if (listening) $('cap').innerHTML = `${w.final}<span class="tail">${w.tail}</span><span class="caret"></span>`
+    else if (thinking) $('cap').innerHTML = `${w.final}<span class="work">Working it out…</span>`
+    const show = (done && f.since > 300) || (f.state === 'rest' && f.rested)
+    $('answer').classList.toggle('off', !show)
+    $('heard').textContent = `“${f.heard}”`
+    $('did').textContent = f.answer.did
+    $('tick').style.display = f.answer.ok ? '' : 'none'
+    $('again').style.display = f.answer.ok ? 'none' : ''
+  })
+</script>
+</body>
+</html>
