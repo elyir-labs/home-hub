@@ -33,7 +33,7 @@ button, input { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
 
 /* the field behind every page of the app's own: no house's sky, the setup screens' night */
-.hs-field { position: fixed; inset: 0; background: linear-gradient(#171a2a 0%, #13151f 55%, #0f1016 100%); }
+.hs-field { position: fixed; inset: 0 0 calc(-1 * var(--short-by, 0px)); background: linear-gradient(#171a2a 0%, #13151f 55%, #0f1016 100%); }
 
 .hs-page {
   position: relative;
@@ -110,14 +110,16 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .hs-near-s { display: block; font-size: 13px; color: var(--muted); }
 .hs-pill { height: 36px; padding: 0 14px; border-radius: 999px; background: var(--surface-hi); border: 1px solid var(--edge); font-size: 15px; display: inline-grid; place-items: center; text-decoration: none; color: var(--ink); }
 
-/* a house, framed: the whole screen is that house's panel, which leaves the status bar its own room */
-.hs-house { position: fixed; inset: 0; background: var(--bg); }
+/* a house, framed: the whole screen is that house's panel, which leaves the status bar its own room. Every layer
+   that is the whole screen reaches down by --short-by, which is how far short iOS lays out the Home Screen app
+   (src/screen.ts). */
+.hs-house { position: fixed; inset: 0 0 calc(-1 * var(--short-by, 0px)); background: var(--bg); }
 .hs-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--bg); }
 .hs-wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 15px; pointer-events: none; }
 
 /* Houses (HereB-sheet): the whole screen on a phone, as This house is */
 .hs-sheet {
-  position: fixed; inset: 0; z-index: 10; overflow-y: auto;
+  position: fixed; inset: 0 0 calc(-1 * var(--short-by, 0px)); z-index: 10; overflow-y: auto;
   background: linear-gradient(#1b2232 0%, #171b26 50%, #12141b 100%);
   padding: calc(var(--safe-top) + 18px) 0 calc(var(--safe-bottom) + 24px);
 }
