@@ -43,6 +43,8 @@ def test_every_area_says_what_it_is_and_every_entry_where_it_shows():
 def test_every_entry_is_used_and_every_key_used_exists():
     code = "\n".join(p.read_text(encoding="utf-8") for p in HUB.glob("*.py"))
     have = {f"{area}.{k}" for area, a in words.catalog().items() for k in a["words"]}
-    used = set(re.findall(r"""wording\(\s*["'](\w+\.\w+)["']""", code))
-    assert sorted(used - have) == [], "keys used that the catalog does not have"
-    assert sorted(have - used) == [], "entries nothing uses (keys are written out in full at the call site)"
+    called = set(re.findall(r"""wording\(\s*["'](\w+\.\w+)["']""", code))
+    assert sorted(called - have) == [], "keys used that the catalog does not have"
+    # a key counts as used wherever it is written in full, so wording("a.x" if c else "a.y") uses both
+    unused = sorted(k for k in have if f'"{k}"' not in code and f"'{k}'" not in code)
+    assert unused == [], "entries nothing uses (keys are written out in full at the call site)"

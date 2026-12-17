@@ -24,6 +24,8 @@ Pure functions, so the words can be held to the board without a broker.
 """
 import json
 
+from .words import wording
+
 # The reasons that keep a run dark, as the firmware spells them (strip/firmware/main/guard.h, held_word).
 HELD = ("supply", "range", "trips", "wiring")
 # Above this the board eases its ceiling (guard.h, HOT_FROM_C). Said, quietly, never as a fault.
@@ -77,31 +79,26 @@ def runs(power: dict | None) -> list[dict]:
 def _supply_words(set_up: int | None, now: int | None, v) -> tuple[str, str, str]:
     """The sentence for a run set up on one kind of supply and given another. The burn is only true
     one way: a 12 V strip on 24 V is a strip on fire; a 24 V strip on 12 V is merely dark and dim."""
-    a, b = f"{set_up} V" if set_up else "another", f"{now} V" if now else volts(v)
-    if set_up and now and now > set_up:
-        why = f"A {a} strip would burn on {b}, so the controller is keeping it off."
-    else:
-        why = f"A {a} strip won’t light properly on {b}, so the controller is keeping it off."
-    if not set_up: why = f"A strip set up for another supply may not light properly on {b}, so the controller is keeping it off."
-    on = f"a {a}" if set_up else "another"   # never "a another power supply"
-    text = f"It was set up on {on} power supply, and it’s on a {b} one now. {why}"
-    row = (f"It was set up on {on} power supply and it’s on a {b} one now, so the controller is "
-           f"keeping it off to protect it.")
-    return text, row, a
+    a, b = f"{set_up} V" if set_up else wording("controller.anotherSupply"), f"{now} V" if now else volts(v)
+    if not set_up:
+        why = wording("controller.supplyUnknown", now=b)
+        return (wording("controller.supplyTextUnknown", now=b, why=why), wording("controller.supplyRowUnknown", now=b), a)
+    if now and now > set_up: why = wording("controller.supplyBurns", was=a, now=b)
+    else: why = wording("controller.supplyWontLight", was=a, now=b)
+    return wording("controller.supplyText", was=a, now=b, why=why), wording("controller.supplyRow", was=a, now=b), a
 
 
 def _range_words(v, both: bool) -> str:
     try: f = float(v)
     except (TypeError, ValueError): f = 0.0
     said = volts(v)
-    if f > 30: first = f"Its power supply gives {said}, more than any strip is made for."
-    elif f < 4.3: first = f"Its power supply gives only {said}, too little for any strip."
+    if f > 30: first = wording("controller.rangeHigh", volts=said)
+    elif f < 4.3: first = wording("controller.rangeLow", volts=said)
     else:
-        n = said.replace(" V", "")
-        first = f"Its power supply gives {said}. Strips are made for 5, 12 or 24 V, and {n} is none of them"
         # 19 V is a laptop brick, and that is the commonest wrong supply anybody has in a drawer.
-        first += " — it may be a laptop charger." if 15.5 < f < 21 else "."
-    return first + (" Both strips on this controller are off." if both else "")
+        n = said.replace(" V", "")
+        first = wording("controller.rangeLaptop", volts=said, number=n) if 15.5 < f < 21 else wording("controller.rangeOdd", volts=said, number=n)
+    return first + (" " + wording("controller.rangeBoth") if both else "")
 
 
 def held(reason: str, power: dict | None = None, run: int = 1, name: str = "") -> dict | None:
@@ -117,38 +114,36 @@ def held(reason: str, power: dict | None = None, run: int = 1, name: str = "") -
     rs = runs(power)
     me = next((r for r in rs if r["run"] == run), {})
     now = int(power.get("class") or 0) or None
-    name = name or "The strip"
+    name = name or wording("controller.defaultName")
     if reason == "supply":
         text, row, was = _supply_words(me.get("set_up_on"), now, power.get("v"))
-        out = {"state": "Staying off", "tile": "on a different power supply", "text": text,
-               "next": f"Plug the {was} supply back in", "after": "It comes on by itself as soon as it has the right one.",
-               "row": f"{name} is staying off. {row} Plug the {was} supply back in and it comes on by itself.",
+        out = {"state": wording("controller.stayingOff"), "tile": wording("controller.tileSupply"), "text": text,
+               "next": wording("controller.nextSupply", was=was), "after": wording("controller.afterSupply"),
+               "row": wording("controller.rowSupply", name=name, why=row, was=was),
                "set_up_on": f"{me['set_up_on']} V" if me.get("set_up_on") else None,
                "now_on": volts(power.get("v")) if power.get("v") is not None else None,
-               "chip": "The strip is staying off to protect itself"}
+               "chip": wording("controller.chipStayingOff")}
     elif reason == "range":
         both = sum(1 for r in rs if r["held"] == "range") > 1
         text = _range_words(power.get("v"), both)
-        out = {"state": "Staying off", "tile": "wrong kind of power supply", "text": text,
-               "next": "Use the power supply that came with the strip", "after": "It comes on by itself once it has one.",
-               "row": f"{name} is staying off. {text} Use the power supply that came with the strip.",
+        out = {"state": wording("controller.stayingOff"), "tile": wording("controller.tileRange"), "text": text,
+               "next": wording("controller.nextRange"), "after": wording("controller.afterRange"),
+               "row": wording("controller.rowRange", name=name, why=text),
                "set_up_on": f"{me['set_up_on']} V" if me.get("set_up_on") else None,
                "now_on": volts(power.get("v")) if power.get("v") is not None else None,
-               "chip": "The strip is staying off to protect itself"}
+               "chip": wording("controller.chipStayingOff")}
     elif reason == "trips":
-        text = ("It cut out five times in a minute, so the controller stopped trying. Something is drawing "
-                "more than it should — a pinched or wet cable, or a fault in the strip.")
-        out = {"state": "Switched off", "tile": "it kept cutting out", "text": text,
-               "next": "Check the cable, then unplug the controller and plug it back in", "after": "",
-               "row": f"{name} has switched off. {text} Check the cable, then unplug the controller and plug it back in.",
-               "chip": "The strip switched itself off to protect itself"}
+        text = wording("controller.textTrips")
+        out = {"state": wording("controller.switchedOff"), "tile": wording("controller.tileTrips"), "text": text,
+               "next": wording("controller.nextTrips"), "after": "",
+               "row": wording("controller.rowTrips", name=name, why=text),
+               "chip": wording("controller.chipSwitchedOff")}
     else:
-        text = ("Power was reaching the wire that carries the colors — usually two wires swapped where the "
-                "strip joins its cable. It was caught in time, and nothing is damaged.")
-        out = {"state": "Switched off", "tile": "a wire in the wrong place", "text": text,
-               "next": "Swap them back, then unplug the controller and plug it back in", "after": "",
-               "row": f"{name} has switched off. {text} Swap them back, then unplug the controller and plug it back in.",
-               "chip": "The strip switched itself off to protect itself"}
+        text = wording("controller.textWiring")
+        out = {"state": wording("controller.switchedOff"), "tile": wording("controller.tileWiring"), "text": text,
+               "next": wording("controller.nextWiring"), "after": "",
+               "row": wording("controller.rowWiring", name=name, why=text),
+               "chip": wording("controller.chipSwitchedOff")}
     return {"held": reason, **out}
 
 
@@ -162,8 +157,8 @@ def quiet(power: dict | None, run: int = 1) -> str | None:
     try: hot = float(power.get("board_c")) > HOT_FROM_C
     except (TypeError, ValueError): hot = False
     if hot:
-        return "A little dimmer than that for now. The controller is warm, and it eases off until it cools. More air around it helps."
-    return "At full white this much strip asks a little more than the controller can give, so it holds just under. Nothing needs doing."
+        return wording("controller.quietHot")
+    return wording("controller.quietFullWhite")
 
 
 def light(power: dict | None, of_runs: list[int], name: str = "") -> dict | None:

@@ -36,6 +36,7 @@ import logging, time
 from datetime import date, datetime, timedelta, time as dtime
 
 from . import sun
+from .words import wording
 
 log = logging.getLogger("hub.roofline")
 
@@ -82,14 +83,14 @@ PACE = {"still": 0, "drift": 14000, "flicker": 1600, "chase": 2800, "twinkle": 2
 
 # THE FOUR OCCASIONS, each drawn once by us. `block` is how many lights in a row share a color.
 OCCASIONS = {
-    "christmas": {"name": "Christmas", "colors": ["red", "green"], "motion": "chase", "block": 4, "ms": 2800,
-                  "words": "Red and green, chasing each other slowly"},
-    "halloween": {"name": "Halloween", "colors": ["orange", "orange", "purple"], "motion": "flicker", "block": 1, "ms": 1600,
-                  "words": "Orange and purple, unsteady like embers"},
-    "easter": {"name": "Easter", "colors": ["pink", "mint", "lilac"], "motion": "drift", "block": 1, "ms": 14000,
-               "words": "Spring colors, drifting slowly"},
-    "july4": {"name": "July 4th", "colors": ["red", "white", "blue"], "motion": "twinkle", "block": 5, "ms": 2400,
-              "words": "Red, white and blue, twinkling"},
+    "christmas": {"name": wording("roofline.christmas"), "colors": ["red", "green"], "motion": "chase", "block": 4, "ms": 2800,
+                  "words": wording("roofline.christmasLook")},
+    "halloween": {"name": wording("roofline.halloween"), "colors": ["orange", "orange", "purple"], "motion": "flicker", "block": 1, "ms": 1600,
+                  "words": wording("roofline.halloweenLook")},
+    "easter": {"name": wording("roofline.easter"), "colors": ["pink", "mint", "lilac"], "motion": "drift", "block": 1, "ms": 14000,
+               "words": wording("roofline.easterLook")},
+    "july4": {"name": wording("roofline.july4"), "colors": ["red", "white", "blue"], "motion": "twinkle", "block": 5, "ms": 2400,
+              "words": wording("roofline.july4Look")},
 }
 # What a household might call each one, for the command box. Matched, not written (AGENTS.md section 6).
 OCCASION_WORDS = {"christmas": ("christmas", "xmas", "the holidays"), "halloween": ("halloween",),
@@ -191,7 +192,10 @@ def said_look(colors: list[str], motion: str, quick: bool = False) -> dict:
     block = (3 if n >= 3 else 4) if motion in ("chase", "still", "twinkle") else 1
     ms = PACE.get(motion, 0)
     if quick: ms //= 2
-    words = f"{_and(colors)}, {MOTION_WORD.get(motion, motion)}{' quickly' if quick else (' slowly' if motion != 'still' else '')}"
+    said = {"colors": _and(colors), "motion": MOTION_WORD.get(motion, motion)}
+    if quick: words = wording("roofline.lookQuick", **said)
+    elif motion != "still": words = wording("roofline.lookSlow", **said)
+    else: words = wording("roofline.lookStill", **said)
     return {"colors": list(colors), "motion": motion, "block": block, "ms": ms, "words": words[0].upper() + words[1:]}
 
 
@@ -239,7 +243,8 @@ RUN_COLORS = (("Red", "red"), ("Blue", "blue"), ("Green", "green"), ("Pink", "pi
 # ---------------------------------------------------------------- evenings
 
 EVENINGS = ("every", "occasion", "never")
-EVENING_WORDS = {"every": "Every evening", "occasion": "Only for occasions", "never": "Not by itself"}
+EVENING_WORDS = {"every": wording("roofline.everyEvening"), "occasion": wording("roofline.onlyOccasions"),
+                 "never": wording("roofline.notByItself")}
 UNTIL = "23:00"
 # DUSK IS THE HOUSE'S OWN, a little after sunset, so the roof does not light in daylight: the sun four
 # degrees under the horizon, about twenty minutes after it sets. The boards drew 6:41 PM on Oct 24 in
@@ -307,7 +312,7 @@ class Roofline:
     def begin(self, chip: str, hw: str | None, place: str = "") -> dict:
         """The first outside strip becomes the roofline."""
         if self.exists(): return self.join(chip, hw, place)
-        self._keep(boxes=[{"chip": chip, "hw": hw, "place": place or "The first controller", "at": time.time()}],
+        self._keep(boxes=[{"chip": chip, "hw": hw, "place": place or wording("roofline.nthController", nth="first"), "at": time.time()}],
                    order=None, evenings=None, until=UNTIL, still=False, looks={})
         self.hub.log.add("roofline", chip, None, "begun", source="user")
         self._fold()
@@ -323,7 +328,7 @@ class Roofline:
         if not boxes: return self.begin(chip, hw, place)
         n = len(boxes) + 1
         word = ("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth")
-        boxes.append({"chip": chip, "hw": hw, "place": place or f"The {word[min(n, 8) - 1]} controller", "at": time.time()})
+        boxes.append({"chip": chip, "hw": hw, "place": place or wording("roofline.nthController", nth=word[min(n, 8) - 1]), "at": time.time()})
         self._keep(boxes=boxes, order=None)
         self.hub.log.add("roofline", chip, None, "joined", source="user", detail={"place": place})
         self._fold()
@@ -342,7 +347,7 @@ class Roofline:
 
     def rename(self, chip: str, place: str) -> dict:
         place = " ".join(str(place or "").split())[:40]
-        if not place: raise ValueError("Say where it is.")
+        if not place: raise ValueError(wording("roofline.sayWhere"))
         boxes = self.boxes()
         for b in boxes:
             if b["chip"] == chip: b["place"] = place
@@ -398,7 +403,7 @@ class Roofline:
 
     async def yard_begin(self) -> dict:
         parts = self.parts()
-        if len(parts) < 2: raise ValueError("A roofline of one strip already goes the only way it can.")
+        if len(parts) < 2: raise ValueError(wording("roofline.oneStrip"))
         known = self.data.get("order")
         pre = known or guess(parts)
         self._yard = {"tapped": [dict(o) for o in pre], "step": "tapping"}
@@ -421,20 +426,20 @@ class Roofline:
 
     async def yard_tap(self, chip: str, run: int) -> dict:
         """Tapped in the order they go round; tapped again, turned round."""
-        if not self._yard: raise ValueError("Nobody is showing the roof which way round just now.")
+        if not self._yard: raise ValueError(wording("roofline.nobodyInYard"))
         run = int(run)
         tapped = self._yard["tapped"]
         hit = next((o for o in tapped if o["chip"] == chip and int(o["run"]) == run), None)
         if hit: hit["dir"] = -int(hit.get("dir") or 1)
         elif any(p["chip"] == chip and p["run"] == run for p in self.parts()):
             tapped.append({"chip": chip, "run": run, "dir": 1})
-        else: raise ValueError("That is not a part of this roofline.")
+        else: raise ValueError(wording("roofline.notAPart"))
         self._yard["step"] = "tapping"
         await self._show_yard()
         return self.yard()
 
     async def yard_again(self) -> dict:
-        if not self._yard: raise ValueError("Nobody is showing the roof which way round just now.")
+        if not self._yard: raise ValueError(wording("roofline.nobodyInYard"))
         self._yard = {"tapped": [], "step": "tapping"}
         await self._show_yard()
         return self.yard()
@@ -442,13 +447,13 @@ class Roofline:
     async def yard_done(self) -> dict:
         """That's all of them: one white light goes round the whole roof the way they said."""
         if not self._yard or len(self._yard["tapped"]) != len(self.parts()):
-            raise ValueError("Tap every color first, in the order they go round.")
+            raise ValueError(wording("roofline.tapEveryColor"))
         self._yard["step"] = "done"
         await self._show_yard()
         return self.yard()
 
     def yard_keep(self) -> dict:
-        if not self._yard or self._yard["step"] != "done": raise ValueError("Watch it go round first.")
+        if not self._yard or self._yard["step"] != "done": raise ValueError(wording("roofline.watchFirst"))
         self._keep(order=[{"chip": o["chip"], "run": int(o["run"]), "dir": int(o.get("dir") or 1)} for o in self._yard["tapped"]])
         self._yard = None
         self.hub.log.add("roofline", "order", None, "kept", source="user")
@@ -517,11 +522,11 @@ class Roofline:
         today = today or self._today()
         name = OCCASIONS.get(occasion or "", {}).get("name")
         on = self.showing(today)
-        if on: raise ValueError(f"{OCCASIONS[on]['name']} is already showing.")
+        if on: raise ValueError(wording("roofline.alreadyShowing", name=OCCASIONS[on]["name"]))
         nxt = next_occasion(today)
         if not nxt or (occasion and nxt[0] != occasion):
-            if name: raise ValueError(f"{name} can only be started in the four weeks before it.")
-            raise ValueError("Nothing starts in the next four weeks.")
+            if name: raise ValueError(wording("roofline.onlyBefore", name=name))
+            raise ValueError(wording("roofline.nothingSoon"))
         occ, start = nxt
         self._keep(early={"occasion": occ, "on": today.isoformat(), "at": time.time(), "starts": start.isoformat()}, over=None)
         self.hub.log.add("roofline", occ, None, "started early", source="user")
@@ -533,7 +538,8 @@ class Roofline:
         today = today or self._today()
         on = self.showing(today)
         if not on or (occasion and on != occasion):
-            raise ValueError(f"{OCCASIONS.get(occasion or '', {}).get('name') or 'No occasion'} isn't showing.")
+            name = OCCASIONS.get(occasion or "", {}).get("name")
+            raise ValueError(wording("roofline.notShowing", name=name) if name else wording("roofline.noneShowing"))
         if self._early(today): self._keep(early=None)
         else: self._keep(over={"occasion": on, "through": last_day(on, today).isoformat()})
         self.hub.log.add("roofline", on, None, "ended early", source="user")
@@ -555,7 +561,7 @@ class Roofline:
         e = self._early(today)
         if occ and e and e["occasion"] == occ:
             end = short(last_day(occ, date.fromisoformat(e["starts"])))
-            return f"Now – {end}" if e["on"] == today.isoformat() else f"until {end}"
+            return wording("roofline.datesNow", end=end) if e["on"] == today.isoformat() else wording("roofline.datesUntil", end=end)
         return dates_of(occ, today.year)
 
     # ---- B: its colors, by hand ----
@@ -568,9 +574,9 @@ class Roofline:
         """Colors tapped on the pane, kept for the occasion showing (or its everyday light) at once. The motion
         stays the occasion's: Hold it still is still the only control over it, and the everyday light is still."""
         colors = list(dict.fromkeys(str(c).lower() for c in colors or []))
-        if not colors: raise ValueError("Pick at least one color.")
+        if not colors: raise ValueError(wording("roofline.pickAColor"))
         bad = [c for c in colors if c not in LED]
-        if bad: raise ValueError(f"“{bad[0]}” isn't one of the roof's colors.")
+        if bad: raise ValueError(wording("roofline.notAColor", color=bad[0]))
         occ = self.showing()
         key = occ or EVERYDAY
         ours = list(dict.fromkeys(OCCASIONS[occ]["colors"])) if occ else ["warm"]
@@ -603,7 +609,7 @@ class Roofline:
     # ---- C: a look, said ----
     def draft(self, occasion: str | None, look: dict, minutes: float = 5.0) -> dict:
         """Play a said look on the roof now. Kept only when told; walking away puts the roof back."""
-        if not self.exists(): raise ValueError("There's no roofline to show it on.")
+        if not self.exists(): raise ValueError(wording("roofline.noRoofline"))
         occasion = occasion or self.showing()
         self._draft = {**look, "occasion": occasion}
         self._draft_until = time.time() + minutes * 60
@@ -611,9 +617,9 @@ class Roofline:
         return {"occasion": occasion, "name": OCCASIONS.get(occasion or "", {}).get("name"), "look": look}
 
     def keep_draft(self) -> dict:
-        if not self._draft: raise ValueError("Nothing is playing on the roof to keep.")
+        if not self._draft: raise ValueError(wording("roofline.nothingToKeep"))
         occ = self._draft.get("occasion")
-        if not occ: raise ValueError("Which occasion is it for? Say “Christmas: red and white, twinkling”.")
+        if not occ: raise ValueError(wording("roofline.whichOccasion"))
         looks = dict(self.data.get("looks") or {})
         looks[occ] = {k: self._draft[k] for k in ("colors", "motion", "block", "ms", "words") if k in self._draft}
         self._keep(looks=looks)
@@ -637,7 +643,7 @@ class Roofline:
 
     # ---- B: evenings ----
     def set_evenings(self, mode: str, until: str | None = None) -> dict:
-        if mode not in EVENINGS: raise ValueError("Every evening, only for occasions, or not by itself.")
+        if mode not in EVENINGS: raise ValueError(wording("roofline.eveningsAnswers"))
         self._keep(evenings=mode, **({"until": _hhmm(until).strftime("%H:%M")} if until else {}))
         self.hub.log.add("roofline", "evenings", None, mode, source="user")
         return self.status()
@@ -673,19 +679,19 @@ class Roofline:
         """Why the roof is on or off right now, in one sentence. The wall can always answer this."""
         mode = self.data.get("evenings")
         if mode in (None, "never"):
-            return "Its evenings are off, so it is a light like any other: on when somebody turns it on."
+            return wording("roofline.whyEveningsOff")
         ev = self.evening(now)
         occ = self.showing(now.date())
         name = OCCASIONS.get(occ or "", {}).get("name")
         early = bool(occ and self._early(now.date()))
         end = said_time(_hhmm(self.data.get("until") or UNTIL))
         if on and ev and ev[0] <= now < ev[1]:
-            if early: return f"On at dusk because it keeps evenings. {name} started early, so that is how it looks."
-            if name: return f"On at dusk because it keeps evenings. {name} is on in the house, so that is how it looks."
-            return "On at dusk because it keeps evenings, in its everyday warm white. No occasion, no colors."
-        if mode == "occasion" and not occ: return "No occasion tonight, and its evenings are only for occasions."
-        if ev and now >= ev[1]: return f"Off at {end}, the end of its evenings."
-        return f"It comes on at dusk and goes off at {end}."
+            if early: return wording("roofline.whyStartedEarly", name=name)
+            if name: return wording("roofline.whyOccasion", name=name)
+            return wording("roofline.whyEveryday")
+        if mode == "occasion" and not occ: return wording("roofline.whyNoOccasion")
+        if ev and now >= ev[1]: return wording("roofline.whyEnded", end=end)
+        return wording("roofline.whyWillCome", end=end)
 
     async def tick(self, now: datetime | None = None) -> str | None:
         """Every half minute: come on at dusk and go off at the end, if it keeps evenings; and keep each
@@ -729,7 +735,7 @@ class Roofline:
         d = self.data
         at = d.get("came_on_at")
         if not at or time.time() - at > 3600 or d.get("went_off") == d.get("came_on"): return None
-        return {"at": at, "text": "The roofline came on at dusk"}
+        return {"at": at, "text": wording("roofline.cameOn")}
 
     # ---- telling the boxes ----
     async def send_looks(self, force: bool = False) -> None:
@@ -811,4 +817,4 @@ class Roofline:
         if not occ: return ((self.data.get("looks") or {}).get(EVERYDAY) or {}).get("words")
         kept = (self.data.get("looks") or {}).get(occ)
         base = (kept or OCCASIONS[occ]).get("words") or OCCASIONS[occ]["words"]
-        return base.split(",")[0] + ", held still" if self.data.get("still") else base
+        return wording("roofline.heldStill", colors=base.split(",")[0]) if self.data.get("still") else base
