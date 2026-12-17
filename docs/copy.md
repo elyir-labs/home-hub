@@ -126,6 +126,7 @@ Every word on screen is in a catalog file, one per area, with a note on where it
 | --- | --- | --- |
 | The panel | `app/src/words/<area>.json` | `t('area.key', { vars })`, or `<Words k="area.key">` for a sentence with a link inside |
 | The Houses app | `app/houses/src/words/<area>.json` | the same, from `houses/src/words` |
+| The hub's sentences | `brain/hub/words/<module>.json`, one per module | `wording('module.key', **holes)` from `hub/words.py` |
 | The brain's messages | `brain/hub/messages.py` (its `TABLE`) | `messages.say()` |
 
 An entry looks like this:
@@ -144,8 +145,8 @@ An entry looks like this:
 - Words that change with a count use `one` and `other` (and `zero` when zero reads differently):
   `{ "one": "1 thing needs a look", "other": "{n} things need a look" }`.
 - Keys are written out in full at the call site, `t('routines.lede')`, so a search finds every use.
-  `npm run typecheck` fails on a key that doesn't exist, and `tests/words.test.ts` fails on an entry
-  nothing uses or one without a `where`.
+  `npm run typecheck` fails on a key that doesn't exist, and `tests/words.test.ts` (and `brain/tests/test_wording.py` for
+  the hub) fails on an entry nothing uses or one without a `where`.
 - `npm run lint` fails on words written straight into a template (`vue/no-bare-strings-in-template`).
   What it allows is punctuation, digits, the keys printed on a TV remote, and words that must match
   something typed or printed.
@@ -155,6 +156,3 @@ An entry looks like this:
 **To change a line**, edit its `text` in the catalog. To review many at once, run `npm run words-sheet`
 in `app/` and open `design/Words.dc.html`: every entry by area, with its `where`, its `note` and any
 pattern from the table above that it matches.
-
-The brain's sentences outside `messages.py` (in `controller.py`, `switch_reach.py`, `api.py` errors
-and others) are not in a catalog yet. They move next, in the same format, under `brain/hub/words/`.

@@ -8,6 +8,7 @@
  */
 import { createServer } from 'vite'
 import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -34,9 +35,9 @@ export const LABEL = { ...Object.fromEntries(PATTERNS.map((p) => [p.id, p.label]
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.join(HERE, '..', '..')
 
-export const idOf = (x) => x.catalog === 'Brain messages' ? `brain ${x.key}` : `${x.catalog === 'Panel' ? '' : 'houses '}${x.area}.${x.key}`
+export const idOf = (x) => x.catalog === 'Brain messages' ? `messages ${x.key}` : `${{ Panel: '', 'Houses app': 'houses ', Hub: 'hub ' }[x.catalog]}${x.area}.${x.key}`
 
-/** Every catalog as one list: the panel's, the Houses app's and the brain's messages. */
+/** Every catalog as one list: the panel's, the Houses app's, the hub's, and the hub's messages table. */
 export async function everyEntry() {
   const server = await createServer({ root: path.join(HERE, '..'), server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
   const panel = (await server.ssrLoadModule('/src/words/index.ts')).AREAS
@@ -51,9 +52,17 @@ export async function everyEntry() {
   }
   add('Panel', panel)
   add('Houses app', houses)
+  add('Hub', hubAreas())
   for (const m of brainMessages()) out.push(m)
   for (const x of out) x.flags = [...new Set(x.forms.flatMap((f) => flags(f, x.key)))]
   return out
+}
+
+/* The hub's own catalog: one JSON file per module in brain/hub/words/, read with wording() there. */
+function hubAreas() {
+  const dir = path.join(ROOT, 'brain', 'hub', 'words')
+  return Object.fromEntries(fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort()
+    .map((f) => [f.replace(/\.json$/, ''), JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'))]))
 }
 
 /* The brain's messages are already one table in messages.py. It imports nothing from the hub, so
