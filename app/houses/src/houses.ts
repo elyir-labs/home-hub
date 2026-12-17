@@ -12,6 +12,7 @@
 import { reactive } from 'vue'
 import { all, put } from './db'
 import { handHouses } from './shell'
+import { t } from './words'
 
 export type HouseRecord = {
   id: string          // the house's label in the zone: `jordan` of jordan.elyir.app
@@ -89,7 +90,7 @@ const bearer = (token: string) => ({ Authorization: `Bearer ${token}` })
 export async function claim(origin: string, code: string): Promise<{ token: string; lan: string | null; home: string }> {
   const r = await fetch(`${origin}/phones/move/claim`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: codeOf(code) }) })
   const body = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(body.detail || 'The house did not answer. Try again in a moment.')
+  if (!r.ok) throw new Error(body.detail || t('adding.noAnswer'))
   let home = 'Home'
   try { home = (await (await fetch(`${origin}/phones/me`, { headers: bearer(body.token) })).json()).home || home } catch { /* the name is only a suggestion */ }
   return { token: body.token, lan: body.lan ?? null, home }
@@ -100,11 +101,11 @@ export async function claim(origin: string, code: string): Promise<{ token: stri
 export function deviceOf(ua: string, touch = false): string {
   if (/iPad/.test(ua) || (/Macintosh/.test(ua) && touch)) return 'iPad'
   if (/iPhone/.test(ua)) return 'iPhone'
-  if (/Android/.test(ua)) return /Mobile/.test(ua) ? 'Android phone' : 'Android tablet'
-  return 'phone'
+  if (/Android/.test(ua)) return /Mobile/.test(ua) ? t('adding.deviceAndroidPhone') : t('adding.deviceAndroidTablet')
+  return t('adding.devicePhone')
 }
 export const phoneName = (who: string, device: string) =>
-  who.trim() ? `${who.trim()}’s ${device}` : `${/^[AEIOU]/i.test(device) ? 'An' : 'A'} ${device}`
+  who.trim() ? t('adding.phoneOwned', { who: who.trim(), device }) : t(/^[AEIOU]/i.test(device) ? 'adding.phoneAn' : 'adding.phoneA', { device })
 
 /** Where to ask a house from (design/houses-code/, B): its name at home, which it tells anybody, because asking to
     join is refused through the internet. A house that has no name at home yet can't be asked from the app. On a
@@ -124,8 +125,8 @@ export type Asked = { id?: string; state?: 'allowed' | 'waiting' | 'gone'; token
 export async function askToJoin(base: string, name: string): Promise<Asked> {
   const r = await fetch(`${base}/phones/ask`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, kind: 'phone' }) })
   const body = await r.json().catch(() => ({}))
-  if (r.status === 403) throw new Error('Ask from the house’s own Wi‑Fi.')
-  if (!r.ok) throw new Error(body.detail || 'The house did not answer. Try again in a moment.')
+  if (r.status === 403) throw new Error(t('adding.askFromWifi'))
+  if (!r.ok) throw new Error(body.detail || t('adding.noAnswer'))
   return body
 }
 

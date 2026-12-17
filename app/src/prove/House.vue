@@ -7,6 +7,7 @@ import { computed } from 'vue'
 import { store } from '../store'
 import Icon from '../Icon.vue'
 import PhoneSteps from '../PhoneSteps.vue'
+import { t } from '../words'
 
 /*
  * A PART OF THE HOUSE. Beat two for the things the house is made of rather than the things it
@@ -28,19 +29,19 @@ const knocking = computed(() => store.bridge?.state === 'knocking')
 </script>
 
 <template>
-  <p class="flow-desc">Both of these come to you: plug a bridge in, or open the house on a tablet, and the house asks you about it.</p>
-  <h3 class="label">A bridge for your wall switches</h3>
-  <p class="flow-desc" v-if="knocking">One is blinking amber nearby already. The house is about to ask whether it is yours &mdash; nothing of yours is on it until you say so.</p>
-  <p class="flow-desc" v-else>Plug it into a socket between the hub and your wall switches. It blinks amber while it starts up, and the house asks you about it.</p>
+  <p class="flow-desc">{{ t('adding.houseLede') }}</p>
+  <h3 class="label">{{ t('adding.bridgeHead') }}</h3>
+  <p class="flow-desc" v-if="knocking">{{ t('adding.bridgeAsking') }}</p>
+  <p class="flow-desc" v-else>{{ t('adding.bridgePlug') }}</p>
   <div class="bridge-row" style="margin-bottom: 10px">
     <span class="bridge-icon"><Icon name="lock" :size="18" /></span>
-    <span class="bridge-text"><span class="bridge-name">Nothing is added until you say so</span><span class="bridge-sub">A bridge that’s blinking has nothing of yours on it.</span></span>
+    <span class="bridge-text"><span class="bridge-name">{{ t('adding.bridgeNothing') }}</span><span class="bridge-sub">{{ t('adding.bridgeNothingSub') }}</span></span>
   </div>
   <div class="bridge-row">
     <span class="bridge-icon"><Icon name="home" :size="18" /></span>
-    <span class="bridge-text"><span class="bridge-name">Then find it a spot</span><span class="bridge-sub">A socket where it can reach your switches. The house tells you when it’s in a good place.</span></span>
+    <span class="bridge-text"><span class="bridge-name">{{ t('adding.bridgeSpot') }}</span><span class="bridge-sub">{{ t('adding.bridgeSpotSub') }}</span></span>
   </div>
-  <h3 class="label">Another screen</h3>
-  <p class="flow-desc">Open the house on a tablet or phone and leave it there. Nothing to buy or install.</p>
+  <h3 class="label">{{ t('adding.screenHead') }}</h3>
+  <p class="flow-desc">{{ t('adding.screenLede') }}</p>
   <PhoneSteps />
 </template>

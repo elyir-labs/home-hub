@@ -18,6 +18,7 @@
 import type { Account, Device } from './api'
 import { cap } from './store'
 import type { UnitRow } from './units'
+import { t } from './words'
 
 /** What a maker is called, without the part that belongs to a registrar. HA carries the legal name
     off the device registry -- "Signify Netherlands B.V.", "TP-Link Corporation Limited" -- and on a
@@ -52,8 +53,8 @@ export function knownOf(d: Device, accounts: Record<string, Account> = {}): stri
     whole question. Not answering is the other, because it says in advance why blinking this one would
     show nobody anything. Everything else -- off, closed, idle -- is every other row on the screen too. */
 export function nowOf(d: Device): { text: string; live: boolean } | null {
-  if (d.state === 'unavailable') return { text: 'Not answering', live: false }
-  return d.state === 'on' ? { text: 'On now', live: true } : null
+  if (d.state === 'unavailable') return { text: t('adding.notAnswering'), live: false }
+  return d.state === 'on' ? { text: t('adding.onNow'), live: true } : null
 }
 
 /* ---------- the same, for a row ----------
@@ -72,4 +73,4 @@ const BLINKS = ['light', 'switch', 'fan']
 export const canBlink = (r: UnitRow) =>
   BLINKS.includes(r.lead.capability.split('.')[0]) && r.lead.state !== 'unavailable'
 /** The word for what it will do, so the button does not promise a light on a thing that has none. */
-export const blinkWord = (r: UnitRow) => ({ light: 'Blink it', fan: 'Spin it' } as Record<string, string>)[cap(r.lead)] ?? 'Flash it'
+export const blinkWord = (r: UnitRow) => ({ light: t('adding.blinkIt'), fan: t('adding.spinIt') } as Record<string, string>)[cap(r.lead)] ?? t('adding.flashIt')

@@ -18170,3 +18170,16 @@ html[data-wall] [data-moving] *::after {
 .sr-gone > .button {
   margin-top: 18px;
 }
+
+/* Needs a look, a row (design/words-band-messages/, B): the thing, its state in its tile's words, then the
+   sentence under them. */
+.note-head b {
+  font-weight: 600;
+}
+.note-state {
+  color: var(--lamp-text);
+}
+.note-sub {
+  font-size: 13px;
+  color: var(--ink-2);
+}

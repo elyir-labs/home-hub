@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Reach } from './switchReach'
 import { request, plainError } from './code'
+import { t } from './words'
 import type { MusicItem } from './music'
 import { apiUrl, withToken, wsProtocols, wsUrl } from './door'
 /* `capability` is the driver's word for what this is and it picks the Home Assistant service; `kind` is
@@ -59,6 +60,9 @@ export type Note = { kind: 'offline' | 'storage' | 'driver' | 'update' | 'restar
   class?: MessageClass
   band?: string       // a strip held dark: the band's few words for it ("The kitchen strip is staying off")
   more?: string       // the second sentence, quieter: what a pattern means, under the line that names it
+  head?: string       // the thing, its state in its tile's words, and the sentence under them (design/words-band-messages/, B);
+  state?: string      //   absent for somebody else's words, which are `text` alone. `text` is always the whole line
+  sub?: string
   where?: string      // an offline thing: which room, and what sort of thing it is -- enough to go and look at it
   name?: string       // an offline thing: what it is called, apart from the sentence it is in
   with?: Quiet[]      // what went quiet with this fault
@@ -68,7 +72,7 @@ export type CatalogItem = { domain: string; name: string; brand?: string | null;
 export type Field = { name: string; kind: 'text' | 'password' | 'number' | 'boolean' | 'select' | 'section'; label: string; hint: string; required: boolean; default: any; options?: { value: any; label: string }[]; fields?: Field[]; expanded?: boolean }
 export type Problem = { entry_id: string; domain: string; title: string; state: string; reason: string }
 export type Step = { flow_id: string | null; handler: string; kind: string; type: 'form' | 'menu' | 'abort' | 'create_entry' | 'progress' | 'external' | 'credentials'; step_id: string; title: string; description: string; last_step: boolean | null;
-  errors?: Record<string, string>; fields?: Field[]; options?: { id: string; label: string }[]; reason?: string; hint?: string; retry?: boolean; entry_title?: string; progress?: string; url?: string; redirect_url?: string }
+  errors?: Record<string, string>; fields?: Field[]; options?: { id: string; label: string }[]; reason?: string; hint?: string; retry?: boolean; entry_title?: string; progress?: string; url?: string; redirect_url?: string; ha_url?: string }
 export type Weather = { id: string; condition: string; temperature: number | null; unit: string; humidity: number | null; wind_speed: number | null; wind_unit: string | null }
 export type Place = { name: string; lat: number; lon: number; tz?: string | null }
 /* look: how the panel looks, decided once by the house rather than per screen */
@@ -94,7 +98,7 @@ async function fail(r: Response): Promise<never> {
      docs/voice.md has the house say "I didn't catch that" out loud ALWAYS, because silence there
      reads as being ignored. Every other caller sees the Error it has always seen. */
   try { const body = await r.json(); detail = body?.detail ?? detail; speak = body?.speak ?? undefined } catch {}
-  if (detail === 'code') detail = 'That passcode wasn’t right.'   // four wrong tries fall through to here
+  if (detail === 'code') detail = t('app.wrongPasscode')   // four wrong tries fall through to here
   throw Object.assign(plainError(detail), speak ? { speak } : {})
 }
 
@@ -1073,6 +1077,11 @@ export const say = (text: string, room?: string | null, spoken = false) =>
 export async function complete(text: string, room?: string | null): Promise<string[]> {
   const q = new URLSearchParams({ text, ...(room ? { room } : {}) })
   const r = await request(`/say/complete?${q}`); if (!r.ok) return []
+  return (await r.json()).sentences ?? []
+}
+/* A few sentences to show as examples, each one this house runs now, the room on screen first. */
+export async function examples(room?: string | null): Promise<string[]> {
+  const r = await request(`/say/examples${room ? `?${new URLSearchParams({ room })}` : ''}`); if (!r.ok) return []
   return (await r.json()).sentences ?? []
 }
 /* Names and rooms for things under New devices: proposed by the house, then the assistant; nothing moves until Use is tapped. */

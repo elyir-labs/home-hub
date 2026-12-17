@@ -20,6 +20,7 @@ import { clockNow, store } from '../store'
 import { doneAt, finishedLine, hasCard, layerLine, percent, timeLeft } from '../printers'
 import { locale } from '../lang'
 import Icon from '../Icon.vue'
+import { t } from '../words'
 
 const props = defineProps<{ printer: Printer }>()
 const p = computed(() => props.printer)
@@ -27,7 +28,7 @@ const tall = computed(() => hasCard(p.value))
 const fault = computed(() => p.value.state === 'problem')
 const pct = computed(() => percent(p.value))
 const word = computed(() => (p.value.word || '').replace(/^./, c => c.toUpperCase()))
-const since = computed(() => p.value.since ? `since ${new Date(p.value.since * 1000).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })}` : '')
+const since = computed(() => p.value.since ? t('printers.since', { time: new Date(p.value.since * 1000).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' }) }) : '')
 const camOk = ref(true)
 const open = () => (store.printer = p.value.id)
 </script>
@@ -37,7 +38,7 @@ const open = () => (store.printer = p.value.id)
     <template v-if="tall">
       <div class="printer-tile-cam">
         <img v-if="camOk" :src="apiUrl(p.camera)" alt="" @error="camOk = false" />
-        <span class="print-chip" :class="{ waiting: p.state === 'needs_you', fault }"><i></i>{{ p.state === 'needs_you' ? 'Waiting for you' : p.state === 'finished' ? 'Done' : fault ? 'Stopped' : 'Live' }}</span>
+        <span class="print-chip" :class="{ waiting: p.state === 'needs_you', fault }"><i></i>{{ p.state === 'needs_you' ? t('printers.chipWaiting') : p.state === 'finished' ? t('printers.chipDone') : fault ? t('printers.chipStopped') : t('printers.chipLive') }}</span>
       </div>
       <div class="printer-tile-body">
         <div class="printer-tile-head"><Icon name="printer" :size="18" /><span class="printer-tile-name">{{ p.name }}</span><span class="printer-tile-word">{{ word }}</span></div>
@@ -45,7 +46,7 @@ const open = () => (store.printer = p.value.id)
         <template v-if="p.state === 'printing' || p.state === 'preparing'">
           <div class="print-how">
             <span class="print-pct display">{{ pct ?? 0 }}%</span>
-            <span class="print-when" v-if="p.job?.remaining_s != null || p.job?.eta_clock">Done at<b>{{ doneAt(p, clockNow(), locale()) }}</b></span>
+            <span class="print-when" v-if="p.job?.remaining_s != null || p.job?.eta_clock">{{ t('printers.doneAtLabel') }}<b>{{ doneAt(p, clockNow(), locale()) }}</b></span>
           </div>
           <div class="print-bar"><i :style="{ width: `${pct ?? 0}%` }"></i></div>
           <div class="print-foot"><span>{{ layerLine(p) }}</span><span>{{ timeLeft(p) }}</span></div>

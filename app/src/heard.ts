@@ -5,21 +5,25 @@
  * The brain sends only spoken sentences from those two days; this file only words and groups them.
  */
 import type { HeardRow } from './api'
+import { t } from './words'
 
 export type HeardLine = { said: string; ok: boolean; result: string; where: string; when: string }
-export type HeardDay = { name: 'Today' | 'Yesterday'; lines: HeardLine[] }
+export type HeardDay = { day: 'today' | 'yesterday'; name: string; lines: HeardLine[] }
 
 const clock = (at: number) => new Date(at * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
 
 export function heardDays(rows: HeardRow[], now = new Date()): HeardDay[] {
   const midnight = new Date(now); midnight.setHours(0, 0, 0, 0)
-  const days: HeardDay[] = [{ name: 'Today', lines: [] }, { name: 'Yesterday', lines: [] }]
+  const days: HeardDay[] = [
+    { day: 'today', name: t('house.heardToday'), lines: [] },
+    { day: 'yesterday', name: t('house.heardYesterday'), lines: [] },
+  ]
   for (const r of [...rows].sort((a, b) => b.at - a.at)) {
     const line: HeardLine = {
       said: r.said,
       ok: r.understood,
       /* the brain's own words for what happened, without the full stop it ends a sentence with */
-      result: r.understood ? (r.text ?? 'Done').replace(/\.$/, '') : "Didn't understand",
+      result: r.understood ? (r.text ?? t('house.heardDone')).replace(/\.$/, '') : t('house.heardMissed'),
       where: r.who ?? r.room ?? '',
       when: clock(r.at),
     }

@@ -22,6 +22,8 @@ the one thing only the brain knows.
 """
 import logging, re
 
+from .words import wording
+
 log = logging.getLogger("hub.things")
 
 # The identifiers the two things of our own carry in Home Assistant's registry. A mesh switch's is
@@ -72,7 +74,7 @@ def _unit(parts: list) -> tuple[str, str]:
         # A part called exactly what the whole thing is called IS the thing -- a fan whose light is
         # its only other part reads "its light", not "its bedroom fan · its light". Saying the
         # object's own name back as one of its parts is how a list of things becomes a list of rows.
-        if w: short.append(f"its {w[:1].lower()}{w[1:]}")
+        if w: short.append(wording("things.its", part=f"{w[:1].lower()}{w[1:]}"))
     return name, " · ".join(short)
 
 
@@ -107,7 +109,7 @@ class Things:
         for _key, parts in sorted(units.items(), key=lambda kv: (kv[1][0].hw_name or kv[1][0].name).lower()):
             lead = parts[0]
             name, sub = _unit(parts)
-            where = room_name.get(lead.room_id) or "No room yet"
+            where = room_name.get(lead.room_id) or wording("things.noRoom")
             mine = ours(by_hw.get(lead.hw or ""))
             if mine and mine[0] == "switch":
                 net, addr = mine[1]
@@ -116,14 +118,14 @@ class Things:
                      "out": self._take_out(lead.id, name, "a wall switch")})
                 continue
             if mine and mine[0] == "strip":
-                strips.append({"id": lead.id, "name": name, "sub": sub or "A light strip",
+                strips.append({"id": lead.id, "name": name, "sub": sub or wording("things.aLightStrip"),
                                "where": where, "out": self._let_strip_go(mine[1][0], name)})
                 continue
             entry = lead.entry
             if entry and domains.get(entry) not in PLUMBING and entry in titles:
                 accounts.setdefault(entry, []).append(
                     {"id": lead.id, "name": name, "sub": sub, "where": where,
-                     "out": None, "why": f"Goes with {titles[entry]}"})
+                     "out": None, "why": wording("things.goesWith", account=titles[entry])})
             else:
                 here.append({"id": lead.id, "name": name, "sub": sub, "where": where,
                              "out": self._take_out(lead.id, name, None)})
@@ -132,14 +134,13 @@ class Things:
         for entry, things in sorted(accounts.items(), key=lambda kv: titles[kv[0]].lower()):
             title, n = titles[entry], len(things)
             groups.append({
-                "id": entry, "kind": "account", "name": f"{title} · signed in", "things": things,
-                "act": {"do": f"Remove {title}, and {self._with_it(n)}",
+                "id": entry, "kind": "account", "name": wording("things.signedIn", account=title), "things": things,
+                "act": {"do": wording("things.removeAccount", account=title, n=n),
                         "act": "account", "to": entry,
-                        "ask": f"Remove {title}? Everything it brought goes with it: "
-                               f"{self._and(t['name'] for t in things)}.",
-                        "yes": f"Yes, remove {title}", "no": "Keep it"}})
+                        "ask": wording("things.askAccount", account=title, things=self._and(t["name"] for t in things)),
+                        "yes": wording("things.yesRemove", name=title), "no": wording("things.keepIt")}})
         if here or strips:
-            groups.append({"id": "here", "kind": "here", "name": "Set up here", "act": None,
+            groups.append({"id": "here", "kind": "here", "name": wording("things.setUpHere"), "act": None,
                            "things": sorted(here + strips, key=lambda t: t["name"].lower())})
         for net, things in sorted(meshes.items()):
             chip = self.hub.bridge.carrying(net)
@@ -147,22 +148,22 @@ class Things:
             n = len(things)
             groups.append({
                 "id": f"mesh-{net}", "kind": "bridge", "things": things,
-                "name": f"On the bridge in the {where.lower()}" if where and where != "A bridge"
-                        else "On a bridge of this house",
+                # "A bridge" is bridge.where()'s word for one with no room, and has to match it
+                "name": wording("things.onTheBridge", room=where.lower()) if where and where != "A bridge"
+                        else wording("things.onABridge"),
                 "act": None if not chip else {
-                    "do": f"Remove the bridge, and {self._with_it(n)}",
+                    "do": wording("things.removeBridge", n=n),
                     "act": "bridge", "to": chip,
-                    "ask": f"Remove {where.lower() if where else 'this bridge'}? Its switches stop "
-                           f"working from here until a bridge is set up again.",
-                    "yes": "Yes, remove it", "no": "Keep it"}})
+                    "ask": wording("things.askBridge", bridge=where.lower() if where else wording("things.thisBridge")),
+                    "yes": wording("things.yesRemoveIt"), "no": wording("things.keepIt")}})
         engine = [p for p in (self.hub.provision.summary() if self.hub.provision else [])
                   if p.get("state") == "ready"]
         if engine:
             groups.append({
-                "id": "engine", "kind": "engine", "name": "The hub's connections", "act": None,
+                "id": "engine", "kind": "engine", "name": wording("things.engineGroup"), "act": None,
                 "things": [{"id": "engine", "name": self._and(p["name"] for p in engine),
-                            "sub": "", "where": "In the hub", "out": None,
-                            "why": "Part of the hub"}]})
+                            "sub": "", "where": wording("things.inTheHub"), "out": None,
+                            "why": wording("things.partOfHub")}]})
         return {"groups": groups, "count": sum(len(g["things"]) for g in groups if g["kind"] != "engine")}
 
     # ---- the words on the buttons, and the question before the one that cannot be taken back ----
@@ -173,28 +174,17 @@ class Things:
         THERE IS NO UNDO ON THIS ONE. Everywhere else in the panel what you just touched keeps its
         place and IS the undo (AGENTS.md). Here it cannot be, so the whole of the care goes into
         asking first, with the name in the question rather than in a toast afterwards."""
-        extra = (" The wall switch itself keeps working; it stops being something this house can "
-                 "see or set." if what == "a wall switch" else
-                 " Its routines go with it. If you plug it in again one day, it is added as "
-                 "something new.")
-        return {"do": "Remove", "act": "forget", "to": id_,
-                "ask": f"Remove {name} from the house?{extra}",
-                "yes": f"Yes, remove {name}", "no": "Keep it"}
+        ask = wording("things.askSwitch", name=name) if what == "a wall switch" else wording("things.askThing", name=name)
+        return {"do": wording("things.remove"), "act": "forget", "to": id_,
+                "ask": ask, "yes": wording("things.yesRemove", name=name), "no": wording("things.keepIt")}
 
     def _let_strip_go(self, strip_id: str, name: str) -> dict:
-        return {"do": "Remove", "act": "strip", "to": strip_id,
-                "ask": f"Remove {name} from the house? It is told to forget the house too, so it "
-                       f"can be set up again — here, or in somebody else's.",
-                "yes": f"Yes, remove {name}", "no": "Keep it"}
-
-    @staticmethod
-    def _with_it(n: int) -> str:
-        """"and all four with it" reads; "and all one with it" does not, and a door's words are
-        read far more often than they are written."""
-        return "the one thing with it" if n == 1 else f"all {n} with it"
+        return {"do": wording("things.remove"), "act": "strip", "to": strip_id,
+                "ask": wording("things.askStrip", name=name),
+                "yes": wording("things.yesRemove", name=name), "no": wording("things.keepIt")}
 
     @staticmethod
     def _and(names) -> str:
         n = list(names)
-        if len(n) <= 1: return n[0] if n else "nothing"
-        return f"{', '.join(n[:-1])} and {n[-1]}"
+        if len(n) <= 1: return n[0] if n else wording("things.nothing")
+        return wording("things.and", rest=", ".join(n[:-1]), last=n[-1])

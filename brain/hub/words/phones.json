@@ -1,0 +1,16 @@
+{
+  "about": "Phones and screens joining the house: the names they are given when they have none, the errors on People, and what a phone away from home is told when the house turns it away.",
+  "words": {
+    "aPhone": { "text": "A phone", "where": "Name of a phone on People, and on the wall's 'wants to join' card, when it joined or asked without a name of its own" },
+    "wallScreen": { "text": "Wall screen", "where": "Name on People of the wall screen that set the passcode during setup", "note": "phones.py's GENERIC tuple matches this exact name, so a wall screen still called this takes its room's name once a room is chosen. Changing it leaves screens named before as they are." },
+    "setupPhone": { "text": "The phone that set up the house", "where": "Name on People of the phone that set the passcode during setup" },
+    "aScreen": { "text": "A screen", "where": "Name on People of the screen plugged into the hub itself, until a room is chosen for it", "note": "phones.py's GENERIC tuple matches this exact name, so the screen takes its room's name once a room is chosen. Changing it leaves screens named before as they are." },
+    "roomScreen": { "text": "{room} screen", "where": "Name on People of a screen once its room is chosen, replacing A screen or Wall screen; {room} is the room's name, like Kitchen", "note": "The code recognizes a screen still named after its room by the ending ' screen', so a later room change renames it again. Keep that ending or change the check in phones.place()." },
+    "noLongerAsking": { "text": "That phone is no longer asking.", "where": "Error toast when Allow is tapped on a 'wants to join' card after the phone stopped asking, was turned down, or was let in from another screen", "note": "An unanswered ask is forgotten after 10 minutes." },
+    "badSpan": { "text": "For a day, for 3 days, or keep.", "where": "Error toast when letting a phone in for a length of time the hub doesn't offer; only a tampered request reaches it", "note": "The panel's buttons for the three lengths are its own words." },
+    "noSuchPhone": { "text": "No such phone.", "where": "Error toast on People when a phone was removed on another screen before this change reached it" },
+    "homeOnly": { "text": "This phone works on your home Wi‑Fi. Someone with the passcode can set it to Anywhere, in People.", "where": "Body of the screen a phone of the house sees when it opens the house away from home and isn't set to Anywhere", "note": "The panel recognizes this message by its start, 'This phone works on your home' (waitsToBeLetOut in app/src/move.ts), to show the heading and the 'opens by itself' line. Change both together." },
+    "notYours": { "text": "This house isn’t open to this phone.", "where": "Body of the screen shown to a phone that isn't one of the house's when it reaches the house's web address from away" },
+    "joinAtHome": { "text": "A phone can only join while it is at home, on the Wi‑Fi.", "where": "Body of the screen shown when a phone tries to join the house through its web address from away" }
+  }
+}

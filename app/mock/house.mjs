@@ -380,37 +380,40 @@ export function createHouse({ env = {}, qr = null } = {}) {
     { id: 'l8', name: 'Porch light', where: 'Porch · a light' },
     { id: 'l9', name: 'Garage sensor', where: 'Garage · a plug' },
   ]
+  /* The brain's way of saying a problem (brain/hub/messages.py, design/words-band-messages/, B): the thing, its state,
+     the sentence under them, and the whole as one line. */
+  const said = (head, state, sub = '') => ({ head, state, sub, text: `${head}: ${state[0].toLowerCase()}${state.slice(1)}.${sub ? ' ' + sub : ''}` })
   const notes = env.NEEDSLOOK ? [
-    { kind: 'driver', subject: 'nest', since: null, text: 'Google Nest needs signing in again: home-hub.', with: [],
+    { kind: 'driver', subject: 'nest', since: null, ...said('Google Nest (home-hub)', 'Needs you to sign in', 'Its devices don’t update until you do.'), with: [],
       acts: [{ do: 'Sign in again', act: 'flow', to: 'r1' }] },
-    { kind: 'driver', subject: 'zwave', since: null, text: 'Z-Wave radio is not running: could not connect.', with: quietOnes,
+    { kind: 'driver', subject: 'zwave', since: null, ...said('Z-Wave radio', 'Stopped', 'It couldn’t connect.'), with: quietOnes,
       acts: [{ do: 'Try again', act: 'part', to: 'zwave' }] },
-    { kind: 'driver', subject: 'e-hue', since: null, text: 'Hue bridge could not connect: no route to host', with: [],
+    { kind: 'driver', subject: 'e-hue', since: null, ...said('Hue bridge', 'Couldn’t connect', 'It said: no route to host.'), with: [],
       acts: [{ do: 'Try again', act: 'entry', to: 'e-hue' }] },
     { kind: 'offline', subject: 'l1', name: 'Bedroom TV', where: 'Bedroom · a speaker', since: now - 86400 * 9,
-      text: 'Bedroom TV has been offline since Sep 6.',
+      ...said('Bedroom TV', 'Not answering since Sep 6'),
       acts: [{ do: 'Check again', act: 'check', to: 'l1' },
              { do: "It's gone, remove it", act: 'forget', to: 'l1', yes: 'Yes, remove Bedroom TV',
                ask: 'Remove Bedroom TV from the house? It comes off the account that brought it.' }] },
     // A bridge that never came back (docs/network.md, piece 6). The recovery is a walk to a socket, so
     // it is in the sentence; the one button is the only thing the panel can actually perform.
     { kind: 'bridge', subject: 'c8ebba', name: 'The Hallway bridge', where: 'Hallway', since: now - 86400,
-      text: 'The Hallway bridge hasn’t been heard from since the Wi‑Fi changed to Downstairs. Its switches still work on the wall — the hub just can’t see them. Plug it into the hub for a minute to set it right.',
+      ...said('The Hallway bridge', 'Not answering since the Wi‑Fi changed to Downstairs', 'Its switches still work, but the hub can’t see them. Plug it into the hub for a minute to fix it.'),
       acts: [{ do: 'It’s gone, remove it', act: 'bridge', to: 'c8ebba', yes: 'Yes, remove it', no: 'Keep it',
-               ask: 'Remove the Hallway bridge? Its switches stop appearing on the panel; they keep working on the wall.' }] },
-    { kind: 'storage', subject: null, since: null, acts: [], text: "The hub's storage is nearly full: 35.5 GB left." },
+               ask: 'Remove the Hallway bridge? Its switches stop showing here, but they still work.' }] },
+    { kind: 'storage', subject: null, since: null, acts: [], ...said('The hub', 'Storage nearly full', '35.5 GB left.') },
   ] : []
   // HEALED=1: the hub has had to start Messages itself for the third time this week (healed.py,
   // design/healed/ direction C). Once is a line on What happened and nothing here; this is the repeat.
   if (env.HEALED === '1') notes.push({ kind: 'healed', subject: null, since: now - 3600,
-    text: 'The hub has lost power 3 times this week, and each time Messages did not start again by itself.',
+    ...said('The hub', 'Lost power 3 times this week', 'Each time, Messages didn’t start again by itself.'),
     more: "A power cut can wear out the hub's memory card. A backup now means nothing is lost if it goes.",
     acts: [{ do: 'Back up', act: 'backup', to: null }] })
   // NEEDSLOOK=many: a house where a lot has gone quiet with nothing in common, for the fold on the page.
   if (env.NEEDSLOOK === 'many') {
     for (const q of quietOnes.concat(quietOnes.map(q => ({ ...q, id: q.id + 'b', name: q.name + ' 2' })))) {
       notes.splice(-1, 0, { kind: 'offline', subject: q.id, name: q.name, where: q.where, since: now - 86400,
-        text: `${q.name} has been offline since yesterday.`,
+        ...said(q.name, 'Not answering since yesterday'),
         acts: [{ do: 'Check again', act: 'check', to: q.id },
                { do: "It's gone, remove it", act: 'forget', to: q.id, yes: `Yes, remove ${q.name}`,
                  ask: `Remove ${q.name} from the house? It comes off the account that brought it.` }] })
@@ -1339,14 +1342,20 @@ export function createHouse({ env = {}, qr = null } = {}) {
       return res.end(svg ?? FAKE_QR)
     }
     /* The wall keyboard's completions (design/keyboard/, C), the brain's way: the house's own sentences, typed words first. */
+    const sentences = (here) => rooms.filter((r) => r.id !== 'unassigned').sort((a, b) => (b.id === here) - (a.id === here)).flatMap((r) => {
+      const n = r.name.toLowerCase(), out = []
+      if (r.devices.some((d) => d.capability === 'light')) out.push(`${n} lights off`, `${n} lights on`, `dim the ${n} lights`)
+      if (r.devices.some((d) => d.capability === 'media' && /tv|roku|chromecast|apple tv/i.test(d.name))) out.push(`movie in the ${n}`, `${n} tv off`)
+      return out
+    }).concat('is anything on?')
+    /* The brain's examples: one sentence per kind of thing, the room on screen first, the question last. */
+    const examples = (here) => {
+      const all = sentences(here)
+      return [/ lights off$/, /^movie in the /].map((re) => all.find((s) => re.test(s))).filter(Boolean).concat('is anything on?')
+    }
+    if (p === '/say/examples') return json(res, { sentences: examples(url.searchParams.get('room')) })
     if (p === '/say/complete') {
-      const typed = (url.searchParams.get('text') || '').toLowerCase().replace(/\s+/g, ' ').trim(), here = url.searchParams.get('room')
-      const all = [...rooms].sort((a, b) => (b.id === here) - (a.id === here)).flatMap((r) => {
-        const n = r.name.toLowerCase(), out = []
-        if (r.devices.some((d) => d.capability === 'light')) out.push(`${n} lights off`, `${n} lights on`, `dim the ${n} lights`)
-        if (r.devices.some((d) => d.capability === 'media' && /tv|roku|chromecast|apple tv/i.test(d.name))) out.push(`movie in the ${n}`, `${n} tv off`)
-        return out
-      }).concat('is anything on?')
+      const typed = (url.searchParams.get('text') || '').toLowerCase().replace(/\s+/g, ' ').trim(), all = sentences(url.searchParams.get('room'))
       const hit = (s) => !typed ? 0 : s.startsWith(typed) ? 1 : new RegExp('\\b' + typed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(s) ? 2 : -1
       return json(res, { sentences: all.map((s, i) => [hit(s), i, s]).filter(([h]) => h >= 0).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , s]) => s).slice(0, 6) })
     }
@@ -1369,7 +1378,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
         return json(res, { kind: 'look', occasion: occ[0], occasion_name: occ[1], colors: cols, motion: ms[lk[1].toLowerCase()], pace, words: said[0].toUpperCase() + said.slice(1), text: said, said: t }) }
       if (/cosy|cozy|nice/i.test(t)) return json(res, { kind: 'action', device: 'l2', device_name: 'Floor lamp', action: 'on', data: { brightness_pct: 30 }, name: 'Floor lamp on, low', said: t })
       if (/when|every|whenever/i.test(t)) return json(res, { kind: 'rule', id: 'x', name: t, room: 'living', when: { time: '21:00' }, then: { intent: 'movie' }, said: t })
-      if (t.length < 4) { res.writeHead(422, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'The house didn\'t catch that. Try "kitchen lights off", "movie in the den" or "is the front door locked?". Connect the assistant under Routines to ask in your own words.' })) }
+      if (t.length < 4) { res.writeHead(422, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'The house didn\'t catch that. Try ' + examples().map((s) => `"${s}"`).join(', ').replace(/, ([^,]*)$/, ' or $1') + '. Connect the assistant under Routines to ask in your own words.' })) }
       return json(res, { kind: 'done', text: 'Kitchen lights off.', said: t, count: 2 }) }) }
     if (/^\/devices\/[^/]+\/stream/.test(p)) { res.writeHead(502); return res.end() }   // no video here: the viewer settles for stills
     const img = p.match(/^\/devices\/([^/]+)\/image/)

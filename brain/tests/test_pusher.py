@@ -107,7 +107,7 @@ class PusherTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.sender.to(), ["https://push.example/sam", "https://push.example/setup"])
         sent = next(c for c in self.sender.calls if c["to"].endswith("/sam"))
         self.assertEqual({k: v for k, v in sent["payload"].items() if k != "at"},
-                         {"id": "storage.low", "class": "attention", "text": "The hub's storage is nearly full: 1.2 GB left.",
+                         {"id": "storage.low", "class": "attention", "text": "The hub: storage nearly full. 1.2 GB left.",
                           "subject": None, "house": "Maple Street", "label": "maple", "tag": "Maple Street|storage.low|"})
         self.assertEqual(sent["payload"]["at"], self.clock[0])
         self.assertEqual(sent["headers"]["Urgency"], "normal")

@@ -18,6 +18,7 @@
  */
 import type { Device, Room } from './api'
 import { cap, deviceById, shortName } from './store'
+import { t } from './words'
 
 export type Machine = { key: string; name: string; devices: Device[] }
 
@@ -47,7 +48,7 @@ export function machineName(devices: Device[]): string {
   for (let i = 0; i < Math.min(...words.map(w => w.length)); i++) {
     if (words.every(w => w[i].toLowerCase() === words[0][i].toLowerCase())) shared.push(words[0][i]); else break
   }
-  return shared.join(' ') || 'Appliance'
+  return shared.join(' ') || t('devices.appliance')
 }
 
 /** A feature's own name on its machine's card: "Refrigerator Ice Maker" under "Refrigerator" is

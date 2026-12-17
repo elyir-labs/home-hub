@@ -12,6 +12,7 @@
  */
 import { ref } from 'vue'
 import type { Device } from './api'
+import { t } from './words'
 
 export type OnHome = 'always' | 'on' | 'never'
 
@@ -53,18 +54,18 @@ const NOT_OFFERED = new Set(['sensor', 'motion', 'contact', 'camera', 'charger',
 export const offersOnHome = (kind: string) => !NOT_OFFERED.has(kind)
 
 /* The row in the pane, said the way the board says it: closed, where the thing stands; open, what the choice means here. */
-export const ON_HOME_SAY: Record<OnHome, string> = { always: 'Always on Home', on: "On Home when it's on", never: 'Never on Home' }
+export const ON_HOME_SAY: Record<OnHome, string> = { always: t('home.onHomeAlways'), on: t('home.onHomeWhenOn'), never: t('home.onHomeNever') }
 
-const MORE = ['Nothing more', 'One more', 'Two more', 'Three more']
-const inRoom = (name: string | null) => !name ? 'its room' : /['’]/.test(name) ? name : `the ${name}`
-const listOf = (names: string[]) => names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+const MORE = [t('home.moreNothing'), t('home.moreOne'), t('home.moreTwo'), t('home.moreThree')]
+const inRoom = (name: string | null) => !name ? t('home.itsRoom') : /['’]/.test(name) ? name : t('home.theRoom', { name })
+const listOf = (names: string[]) => names.length < 2 ? names.join('') : t('home.listAnd', { list: names.slice(0, -1).join(', '), last: names[names.length - 1] })
 
 /** The line under the chips. `full` names what already stays here, when Always was asked for a fifth. */
 export function onHomeWhy(o: OnHome, room: string | null, full: string[] = []): string {
-  if (full.length) return `${listOf(full)} already stay here. Set one of them to When it's on first.`
-  if (o === 'never') return `Not on Home on any screen. It stays in ${inRoom(room)}.`
-  if (o === 'always') return `Stays on this screen's Home, even when it's off. ${MORE[Math.max(0, ALWAYS_MAX - ids.value.length)]} can stay here.`
-  return "Shows on Home while it's on, like everything else."
+  if (full.length) return t('home.onHomeFull', { names: listOf(full) })
+  if (o === 'never') return t('home.onHomeNeverWhy', { room: inRoom(room) })
+  if (o === 'always') return t('home.onHomeAlwaysWhy', { more: MORE[Math.max(0, ALWAYS_MAX - ids.value.length)] })
+  return t('home.onHomeWhenOnWhy')
 }
 
 export type RowCard<P> =
@@ -123,5 +124,5 @@ export function fitRow<P>(row: RowCard<P>[], cells: number): { shown: RowCard<P>
 /** What the last place says: how many more, and the first two by name. */
 export function leftLine(left: Device[]): { count: string; names: string } {
   const names = left.slice(0, 2).map(d => d.name)
-  return { count: `and ${left.length} more`, names: left.length > 2 ? `${names.join(', ')}, and others` : listOf(names) }
+  return { count: t('home.leftCount', { n: left.length }), names: left.length > 2 ? t('home.leftOthers', { names: names.join(', ') }) : listOf(names) }
 }

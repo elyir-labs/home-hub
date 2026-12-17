@@ -1,0 +1,12 @@
+{
+  "about": "The phone's home-screen widget: the house's name and the one or two short lines saying what is on and who is home. The store apps show these as they are and never write their own (design/widget/).",
+  "words": {
+    "defaultName": { "text": "Home", "where": "The widget's title when the household hasn't named the house" },
+    "allOff": { "text": "Everything is off", "where": "First line on the phone's home-screen widget when nothing is on", "note": "\"On\" means on, playing, open or unlocked, the same as the panel's On right now; sensors, cameras, chargers, appliances and things taken off Home don't count." },
+    "onInRoom": { "text": "On in the {room}", "where": "First line on the widget when things are on in one room; {room} is the room" },
+    "onInRooms": { "text": "On in {count} rooms", "where": "First line on the widget when things are on in several rooms; {count} is how many" },
+    "nobodyHome": { "text": "Nobody home", "where": "Second line on the widget when the house can see nobody is home", "note": "Only shown when the house can see people's phones; an alarm's mode alone shows no second line." },
+    "onePersonHome": { "text": "1 person home", "where": "Second line on the widget when one person is home" },
+    "peopleHome": { "text": "{count} people home", "where": "Second line on the widget when several people are home; {count} is how many" }
+  }
+}

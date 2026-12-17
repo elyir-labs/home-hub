@@ -10,9 +10,10 @@ import { choosePicture, readBackground, removeBackground, sendBackground } from 
 import { done, doneLine, keptBackgrounds, markDone, store, visibleRooms } from './store'
 import { prepare } from './photos'
 import BackgroundImage from './BackgroundImage.vue'
+import { t } from './words'
 import { KINDS, NAMES, choiceFor, pictureLine, pictureOf, pictureThumb, type Kind } from './roomPictures'
 defineEmits<{ back: [] }>()
-const rows = computed(() => [{ id: 'home', name: 'Home' }, ...visibleRooms().filter(r => r.id !== 'unassigned').map(r => ({ id: `room:${r.id}`, name: r.name }))])
+const rows = computed(() => [{ id: 'home', name: t('look.homeRow') }, ...visibleRooms().filter(r => r.id !== 'unassigned').map(r => ({ id: `room:${r.id}`, name: r.name }))])
 const busy = ref('')
 const errors = reactive<Record<string, string>>({})
 const retries = new Map<string, () => Promise<void>>()
@@ -28,7 +29,7 @@ async function act(id: string, run: () => Promise<void>) {
   busy.value = id
   delete errors[id]
   try { await run(); retries.delete(id) }
-  catch (e: any) { errors[id] = e.message || 'That photo couldn’t be saved.'; retries.set(id, run) }
+  catch (e: any) { errors[id] = e.message || t('look.saveFailed'); retries.set(id, run) }
   finally { busy.value = '' }
 }
 function picked(id: string, event: Event) {
@@ -48,7 +49,7 @@ function remove(id: string) {
     const image = await readBackground(before)
     store.ambient.backgrounds = await removeBackground(id)
     // A missing file can still be removed, but cannot promise an undo it cannot fulfill.
-    if (image) { keptBackgrounds.set(id, image); markDone(`background:${id}`, 'Photo removed') }
+    if (image) { keptBackgrounds.set(id, image); markDone(`background:${id}`, t('look.photoRemoved')) }
     else clear(id)
   })
 }
@@ -65,39 +66,39 @@ function retry(id: string) { const run = retries.get(id); if (run) return act(id
 
 <template>
   <div class="page background-photos">
-    <button class="linkish background-photo-back" @click="$emit('back')">‹ Back to how it looks</button>
-    <h2 class="background-photo-heading">Background photos</h2>
-    <p class="background-photo-intro">Each room starts with a picture of its kind of room. Add a photo of your own to see your room behind the glass instead.</p>
+    <button class="linkish background-photo-back" @click="$emit('back')">{{ t('look.photosBack') }}</button>
+    <h2 class="background-photo-heading">{{ t('look.photosDoor') }}</h2>
+    <p class="background-photo-intro">{{ t('look.photosIntro') }}</p>
     <div class="background-photo-list">
       <div v-for="row in rows" :key="row.id" class="background-photo-row" :aria-busy="busy === row.id">
         <BackgroundImage :id="photo(row.id)" :picture="picture(row) && pictureThumb(picture(row)!)" />
         <span class="background-photo-copy">
           <b>{{ row.name }}</b>
           <small v-if="removed(row.id)">{{ doneLine(`background:${row.id}`) }}</small>
-          <small v-else>{{ photo(row.id) ? (row.id === 'home' ? 'Your home photo' : 'Your room photo') : pictureLine(store.ambient.pictures, row.id, row.name) }}</small>
+          <small v-else>{{ photo(row.id) ? (row.id === 'home' ? t('look.yourHomePhoto') : t('look.yourRoomPhoto')) : pictureLine(store.ambient.pictures, row.id, row.name) }}</small>
         </span>
         <span class="background-photo-actions">
-          <button class="button small" :disabled="!!busy" @click="($event.currentTarget as HTMLElement).parentElement!.querySelector('input')!.click()">{{ busy === row.id ? 'Saving…' : photo(row.id) ? 'Change photo' : 'Add photo' }}</button>
-          <input type="file" accept="image/*" :aria-label="`Photo for ${row.name}`" hidden @change="picked(row.id, $event)">
-          <button v-if="photo(row.id)" class="linkish" :disabled="!!busy" @click="remove(row.id)">Remove</button>
-          <button v-else-if="removed(row.id)" class="linkish" :disabled="!!busy" @click="undo(row.id)">Undo</button>
-          <button v-if="!photo(row.id) && choosing !== row.id" class="linkish" :disabled="!!busy" @click="choosing = row.id">{{ picture(row) ? 'Other pictures' : 'Choose a picture' }}</button>
+          <button class="button small" :disabled="!!busy" @click="($event.currentTarget as HTMLElement).parentElement!.querySelector('input')!.click()">{{ busy === row.id ? t('look.saving') : photo(row.id) ? t('look.changePhoto') : t('look.addPhoto') }}</button>
+          <input type="file" accept="image/*" :aria-label="t('look.photoFor', { room: row.name })" hidden @change="picked(row.id, $event)">
+          <button v-if="photo(row.id)" class="linkish" :disabled="!!busy" @click="remove(row.id)">{{ t('common.remove') }}</button>
+          <button v-else-if="removed(row.id)" class="linkish" :disabled="!!busy" @click="undo(row.id)">{{ t('common.undo') }}</button>
+          <button v-if="!photo(row.id) && choosing !== row.id" class="linkish" :disabled="!!busy" @click="choosing = row.id">{{ picture(row) ? t('look.otherPictures') : t('look.choosePicture') }}</button>
         </span>
         <div v-if="choosing === row.id && !photo(row.id)" class="picture-pick">
-          <p class="picture-pick-head">Picture for {{ row.name }}. It changes as soon as you tap one.</p>
+          <p class="picture-pick-head">{{ t('look.pickHead', { room: row.name }) }}</p>
           <div class="picture-pick-grid">
             <button v-for="kind in KINDS" :key="kind" class="picture-pick-item" :aria-pressed="picture(row) === kind" :disabled="!!busy" @click="choose(row, kind)">
               <img :src="pictureThumb(kind)" alt=""><span>{{ NAMES[kind] }}</span>
             </button>
           </div>
           <div class="picture-pick-foot">
-            <button class="linkish" :aria-pressed="plain(row)" :disabled="!!busy" @click="choose(row, 'plain')">Plain background</button>
-            <button class="button small" @click="choosing = ''">Done</button>
+            <button class="linkish" :aria-pressed="plain(row)" :disabled="!!busy" @click="choose(row, 'plain')">{{ t('look.plainBackground') }}</button>
+            <button class="button small" @click="choosing = ''">{{ t('common.done') }}</button>
           </div>
         </div>
-        <div v-if="errors[row.id]" class="background-photo-error" role="alert">{{ errors[row.id] }} <button class="linkish" :disabled="!!busy" @click="retry(row.id)">Retry</button></div>
+        <div v-if="errors[row.id]" class="background-photo-error" role="alert">{{ errors[row.id] }} <button class="linkish" :disabled="!!busy" @click="retry(row.id)">{{ t('look.retry') }}</button></div>
       </div>
     </div>
-    <p class="background-photo-foot">Photos and built-in pictures stay on your hub and work without internet. They aren’t added to the photos shown on resting screens.<br>A wall screen uses its assigned room’s picture on Home.</p>
+    <p class="background-photo-foot">{{ t('look.photosFoot') }}<br>{{ t('look.photosFootWall') }}</p>
   </div>
 </template>

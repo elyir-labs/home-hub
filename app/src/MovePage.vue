@@ -18,6 +18,8 @@ import { startMove } from './api'
 import { store } from './store'
 import Icon from './Icon.vue'
 import { appHost } from './move'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 const busy = ref(false), error = ref('')
 const address = appHost(store.me?.address)
@@ -32,17 +34,17 @@ async function go() {
   <main class="setup move">
     <section class="setup-page">
       <span class="setup-mark"><Icon name="home" :size="30" /></span>
-      <h1 class="display">One app for your houses.</h1>
-      <p class="setup-lede">Switch this phone to <b>{{ address }}</b> once. This house is in it, and any other house you join goes there too.</p>
+      <h1 class="display">{{ t('join.moveHead') }}</h1>
+      <p class="setup-lede"><Words k="join.moveLede"><template #address><b>{{ address }}</b></template></Words></p>
       <ol class="move-steps">
-        <li><span class="move-n">1</span><span><b>Switch this phone</b><span class="move-s">It opens Houses, with this house in it.</span></span></li>
-        <li><span class="move-n">2</span><span><b>Add it to your Home Screen</b><span class="move-s">Share, then Add to Home Screen.</span></span></li>
-        <li><span class="move-n">3</span><span><b>Delete the old icon</b><span class="move-s">Houses works at home too.</span></span></li>
+        <li><span class="move-n">1</span><span><b>{{ t('join.moveStep1') }}</b><span class="move-s">{{ t('join.moveStep1Sub') }}</span></span></li>
+        <li><span class="move-n">2</span><span><b>{{ t('join.moveStep2') }}</b><span class="move-s">{{ t('join.moveStep2Sub') }}</span></span></li>
+        <li><span class="move-n">3</span><span><b>{{ t('join.moveStep3') }}</b><span class="move-s">{{ t('join.moveStep3Sub') }}</span></span></li>
       </ol>
       <p class="error" v-if="error">{{ error }}</p>
       <div class="setup-actions">
-        <button class="button big" :class="{ busy }" @click="go">Switch this phone</button>
-        <button class="button ghost" @click="store.moving = false">Not now</button>
+        <button class="button big" :class="{ busy }" @click="go">{{ t('join.moveGo') }}</button>
+        <button class="button ghost" @click="store.moving = false">{{ t('common.notNow') }}</button>
       </div>
     </section>
   </main>

@@ -11,6 +11,7 @@ import { sayScreen } from './api'
 import { pick, picked, defaultChoice } from './shade'
 import { ask, becomeRole, here, lastTurn, putBack, restartScreen, turn, turnedLine, WAYS, type Role, type Turn } from './thisScreen'
 import Icon from './Icon.vue'
+import { t } from './words'
 
 /* This screen (design/this-screen/, A): what belongs to this glass rather than the house. Which way up it
    is drawn, the room it opens on, light or dark, whether it runs the house or shows another hub's, and its
@@ -20,8 +21,9 @@ onMounted(ask)
 
 const room = computed(() => store.rooms.find(r => r.id === screenRoom())?.name ?? null)
 const shade = computed(() => picked.value === 'light' || picked.value === 'dark' ? picked.value : defaultChoice(true) === 'light' ? 'light' : 'dark')
-const home = computed(() => store.homeName || 'the house')
-const where = computed(() => !room.value ? '' : /['’]/.test(room.value) ? room.value : `the ${room.value.toLowerCase()}`)
+const home = computed(() => store.homeName || t('screen.theHouse'))
+const roomLine = computed(() => !room.value ? t('screen.roomOpensOnChosen')
+  : /['’]/.test(room.value) ? t('screen.roomOpensOn', { room: room.value }) : t('screen.roomOpensOnThe', { room: room.value.toLowerCase() }))
 
 const error = ref('')
 const busy = ref<string | null>(null)
@@ -54,91 +56,91 @@ const canShowOther = computed(() => here.value?.role === 'screen' || !!here.valu
 
 <template>
   <div class="page">
-    <p class="page-lede">What you set here is for this screen alone, not the house.</p>
+    <p class="page-lede">{{ t('screen.lede') }}</p>
 
     <template v-if="here?.turns">
-      <h3 class="label">Which way up</h3>
+      <h3 class="label">{{ t('screen.whichWayUp') }}</h3>
       <div class="ts-ways">
         <button v-for="w in WAYS" :key="w.by" class="ts-way" :class="['ts-by' + w.by, { on: w.by === 0, busy: busy === 'turn' }]" :disabled="!!busy" @click="turnBy(w.by)">
           <span class="ts-way-cell"><span class="ts-way-m" aria-hidden="true"><i class="roof"><Icon name="home" :size="11" /></i><i class="lit"></i><i class="wide"></i></span></span>
           <span class="ts-way-name">{{ w.name }}<span class="look-tick" v-if="w.by === 0"><Icon name="check" :size="11" /></span></span>
         </button>
       </div>
-      <p class="ts-hint" v-if="lastTurn">{{ turnedLine(lastTurn.by) }} <button class="linkish" :disabled="!!busy" @click="doing('turn', putBack)">Put it back</button></p>
-      <p class="ts-hint" v-else>Tap the one that looks the right way up from where you stand. Everything turns with it, and taps land where you touch.</p>
+      <p class="ts-hint" v-if="lastTurn">{{ turnedLine(lastTurn.by) }} <button class="linkish" :disabled="!!busy" @click="doing('turn', putBack)">{{ t('screen.putBack') }}</button></p>
+      <p class="ts-hint" v-else>{{ t('screen.turnHint') }}</p>
     </template>
 
     <ul class="hub-rows ts-rows">
       <li>
-        <span class="hub-k">Room</span>
-        <span class="hub-v">{{ room ?? 'Not chosen yet' }}<span class="hub-sub line">{{ room ? `It opens on ${where}, and goes back to it after resting.` : 'It opens on the room you choose, and goes back to it after resting.' }}</span></span>
-        <button class="button small" @click="keepScreenRoom(null)">{{ room ? 'Change' : 'Choose' }}</button>
+        <span class="hub-k">{{ t('screen.roomKey') }}</span>
+        <span class="hub-v">{{ room ?? t('screen.roomNone') }}<span class="hub-sub line">{{ roomLine }}</span></span>
+        <button class="button small" @click="keepScreenRoom(null)">{{ room ? t('common.change') : t('screen.roomChoose') }}</button>
       </li>
       <li>
-        <span class="hub-k">What it is</span>
-        <span class="hub-v">{{ kind === 'tv' ? 'A TV' : 'A screen on the wall' }}<span class="hub-sub line">{{ kind === 'tv' ? 'Worked from the sofa with its remote. When nobody is watching, it shows the household’s photos.' : 'Touched, up close. When nobody is using it, it shows the clock and how the house is.' }}</span></span>
+        <span class="hub-k">{{ t('screen.kindKey') }}</span>
+        <span class="hub-v">{{ kind === 'tv' ? t('screen.kindTv') : t('screen.kindWall') }}<span class="hub-sub line">{{ kind === 'tv' ? t('screen.kindTvLine') : t('screen.kindWallLine') }}</span></span>
         <span class="ts-pair">
-          <button class="button small" :class="{ ghost: kind !== 'tv', busy: busy === 'kind' }" :disabled="!!busy" @click="becomeKind('tv')">A TV</button>
-          <button class="button small" :class="{ ghost: kind !== 'wall', busy: busy === 'kind' }" :disabled="!!busy" @click="becomeKind('wall')">On the wall</button>
+          <button class="button small" :class="{ ghost: kind !== 'tv', busy: busy === 'kind' }" :disabled="!!busy" @click="becomeKind('tv')">{{ t('screen.kindTv') }}</button>
+          <button class="button small" :class="{ ghost: kind !== 'wall', busy: busy === 'kind' }" :disabled="!!busy" @click="becomeKind('wall')">{{ t('screen.kindWallButton') }}</button>
         </span>
       </li>
       <li>
-        <span class="hub-k">Light or dark</span>
-        <span class="hub-v">{{ shade === 'light' ? 'Light' : 'Dark' }}<span class="hub-sub line">Only this screen. Phones pick their own.</span></span>
+        <span class="hub-k">{{ t('screen.shadeKey') }}</span>
+        <span class="hub-v">{{ shade === 'light' ? t('screen.light') : t('screen.dark') }}<span class="hub-sub line">{{ t('screen.shadeLine') }}</span></span>
         <span class="ts-pair">
-          <button class="button small" :class="{ ghost: shade !== 'light' }" @click="pick('light')">Light</button>
-          <button class="button small" :class="{ ghost: shade !== 'dark' }" @click="pick('dark')">Dark</button>
+          <button class="button small" :class="{ ghost: shade !== 'light' }" @click="pick('light')">{{ t('screen.light') }}</button>
+          <button class="button small" :class="{ ghost: shade !== 'dark' }" @click="pick('dark')">{{ t('screen.dark') }}</button>
         </span>
       </li>
       <li v-if="here?.role === 'screen'">
-        <span class="hub-k">What it does</span>
-        <span class="hub-v">Shows {{ home }} from the hub.<span class="hub-sub line">The hub is the small computer that runs the house. This screen runs nothing itself, so unplugging it changes nothing in the house.</span></span>
-        <button class="button small" @click="openAsk">Change</button>
+        <span class="hub-k">{{ t('screen.roleKey') }}</span>
+        <span class="hub-v">{{ t('screen.roleScreen', { home }) }}<span class="hub-sub line">{{ t('screen.roleScreenLine') }}</span></span>
+        <button class="button small" @click="openAsk">{{ t('common.change') }}</button>
       </li>
       <li v-else-if="here?.role === 'hub'">
-        <span class="hub-k">What it does</span>
-        <span class="hub-v">Runs {{ home }}. This screen is the hub.<span class="hub-sub line">Phones and other screens show the house from here. Unplug it, and the house stops until it's back.</span></span>
-        <button class="button small" @click="openAsk">Change</button>
+        <span class="hub-k">{{ t('screen.roleKey') }}</span>
+        <span class="hub-v">{{ t('screen.roleHub', { home }) }}<span class="hub-sub line">{{ t('screen.roleHubLine') }}</span></span>
+        <button class="button small" @click="openAsk">{{ t('common.change') }}</button>
       </li>
       <li v-if="here?.role === 'screen'">
-        <span class="hub-k">Restart</span>
-        <span class="hub-v">Restart this screen.<span class="hub-sub line">Only the screen. The house keeps running, and so do its lights.</span></span>
-        <button class="button small ghost" :class="{ busy: busy === 'restart' }" @click="doing('restart', restartScreen)">Restart</button>
+        <span class="hub-k">{{ t('screen.restartKey') }}</span>
+        <span class="hub-v">{{ t('screen.restartScreen') }}<span class="hub-sub line">{{ t('screen.restartScreenLine') }}</span></span>
+        <button class="button small ghost" :class="{ busy: busy === 'restart' }" @click="doing('restart', restartScreen)">{{ t('screen.restartKey') }}</button>
       </li>
       <li v-else-if="here?.role === 'hub'">
-        <span class="hub-k">Restart</span>
-        <span class="hub-v">This screen is the hub, so restarting it restarts the house.<span class="hub-sub line">That's on The hub, with the rest of what keeps the house running.</span></span>
-        <button class="button small ghost" @click="store.sheet = 'hub'">The hub</button>
+        <span class="hub-k">{{ t('screen.restartKey') }}</span>
+        <span class="hub-v">{{ t('screen.restartHub') }}<span class="hub-sub line">{{ t('screen.restartHubLine') }}</span></span>
+        <button class="button small ghost" @click="store.sheet = 'hub'">{{ t('screen.theHubButton') }}</button>
       </li>
     </ul>
     <p class="error" v-if="error && !asking">{{ error }}</p>
 
-    <div class="ts-ask" v-if="asking" role="dialog" aria-label="What should this screen do?">
+    <div class="ts-ask" v-if="asking" role="dialog" :aria-label="t('screen.askTitle')">
       <div class="ts-ask-veil" @click="!busy && !changed && (asking = false)"></div>
       <div class="ts-ask-card">
         <template v-if="changed">
-          <h3 class="display">{{ chosen === 'hub' ? 'Starting a new house here' : 'Switching to the other hub' }}</h3>
-          <p class="page-lede">This screen goes dark in a moment, and comes back when it's ready. It takes about two minutes.</p>
+          <h3 class="display">{{ chosen === 'hub' ? t('screen.changingNew') : t('screen.changingOther') }}</h3>
+          <p class="page-lede">{{ t('screen.changingLede') }}</p>
         </template>
         <template v-else>
-          <h3 class="display">What should this screen do?</h3>
-          <p class="page-lede">One or the other. Changing it takes about two minutes, and the screen goes dark while it does.</p>
+          <h3 class="display">{{ t('screen.askTitle') }}</h3>
+          <p class="page-lede">{{ t('screen.askLede') }}</p>
           <template v-if="here?.role === 'screen'">
-            <button class="ts-choice" :class="{ on: chosen === 'screen' }" @click="chosen = 'screen'"><span class="ts-radio"></span><span><span class="ts-choice-t1">Show {{ home }}</span><span class="ts-choice-t2">From the hub, as it does now.</span></span></button>
-            <button class="ts-choice" :class="{ on: chosen === 'hub' }" @click="chosen = 'hub'"><span class="ts-radio"></span><span><span class="ts-choice-t1">Run a house of its own</span><span class="ts-choice-t2">A separate house, set up from the start on this screen, for a flat or an office with its own lights. {{ home }} carries on without it.</span></span></button>
-            <p class="ts-ask-foot">Moving {{ home }} itself onto this screen is a backup on The hub, restored here once it's set up.</p>
+            <button class="ts-choice" :class="{ on: chosen === 'screen' }" @click="chosen = 'screen'"><span class="ts-radio"></span><span><span class="ts-choice-t1">{{ t('screen.askShow', { home }) }}</span><span class="ts-choice-t2">{{ t('screen.askShowLine') }}</span></span></button>
+            <button class="ts-choice" :class="{ on: chosen === 'hub' }" @click="chosen = 'hub'"><span class="ts-radio"></span><span><span class="ts-choice-t1">{{ t('screen.askOwn') }}</span><span class="ts-choice-t2">{{ t('screen.askOwnLine', { home }) }}</span></span></button>
+            <p class="ts-ask-foot">{{ t('screen.askOwnFoot', { home }) }}</p>
           </template>
           <template v-else>
-            <button class="ts-choice" :class="{ on: chosen === 'hub' }" @click="chosen = 'hub'"><span class="ts-radio"></span><span><span class="ts-choice-t1">Run {{ home }}</span><span class="ts-choice-t2">As it does now. This screen is the hub.</span></span></button>
-            <button class="ts-choice" :class="{ on: chosen === 'screen' }" :disabled="!canShowOther" @click="chosen = 'screen'"><span class="ts-radio"></span><span><span class="ts-choice-t1">Show the house from another hub</span>
-              <span class="ts-choice-t2">{{ here?.other ? `Found on your Wi‑Fi: a hub running ${here.other.home}.` : 'There’s no other hub on your Wi‑Fi. Plug the other one in first.' }}</span></span></button>
-            <p class="ts-ask-foot warn" v-if="chosen === 'screen' && here?.other">This screen stops running {{ home }}, and anything set up only on it stops answering until it's added to the other hub. The house stays saved on this screen, so running it here again brings it back.</p>
+            <button class="ts-choice" :class="{ on: chosen === 'hub' }" @click="chosen = 'hub'"><span class="ts-radio"></span><span><span class="ts-choice-t1">{{ t('screen.askRun', { home }) }}</span><span class="ts-choice-t2">{{ t('screen.askRunLine') }}</span></span></button>
+            <button class="ts-choice" :class="{ on: chosen === 'screen' }" :disabled="!canShowOther" @click="chosen = 'screen'"><span class="ts-radio"></span><span><span class="ts-choice-t1">{{ t('screen.askOther') }}</span>
+              <span class="ts-choice-t2">{{ here?.other ? t('screen.askOtherFound', { other: here.other.home }) : t('screen.askOtherNone') }}</span></span></button>
+            <p class="ts-ask-foot warn" v-if="chosen === 'screen' && here?.other">{{ t('screen.askOtherWarn', { home }) }}</p>
           </template>
           <p class="error" v-if="error">{{ error }}</p>
           <div class="ts-ask-actions">
-            <button class="button big ghost" :disabled="!!busy" @click="asking = false">Keep it as it is</button>
+            <button class="button big ghost" :disabled="!!busy" @click="asking = false">{{ t('screen.keepAsIs') }}</button>
             <button class="button big" :class="{ busy: busy === 'role' }" :disabled="!chosen || chosen === here?.role || (chosen === 'screen' && !canShowOther)" @click="change">
-              {{ here?.role === 'screen' ? 'Start a new house here' : 'Show the other hub’s house' }}
+              {{ here?.role === 'screen' ? t('screen.startNew') : t('screen.showOther') }}
             </button>
           </div>
         </template>

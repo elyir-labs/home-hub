@@ -26,6 +26,7 @@ import Attention from '../Attention.vue'
 import RoomGrid from '../RoomGrid.vue'
 import WeatherArt from '../WeatherArt.vue'
 import BentoRow from './BentoRow.vue'
+import { t } from '../words'
 
 /* topNav: the tabs are across the top, so the rooms have a tab of their own and
    the command box lives in the bar along the bottom -- neither is repeated here.
@@ -34,11 +35,11 @@ const props = defineProps<{ rooms: Room[]; now: Date; topNav?: boolean; woke?: n
 defineEmits<{ open: [id: string]; rooms: [] }>()
 
 const hour = computed(() => props.now.getHours())
-const greeting = computed(() => hour.value < 5 ? 'Good night' : hour.value < 12 ? 'Good morning' : hour.value < 17 ? 'Good afternoon' : hour.value < 21 ? 'Good evening' : 'Good night')
+const greeting = computed(() => hour.value < 5 ? t('home.goodNight') : hour.value < 12 ? t('home.goodMorning') : hour.value < 17 ? t('home.goodAfternoon') : hour.value < 21 ? t('home.goodEvening') : t('home.goodNight'))
 const line = computed(houseLine)
 const next = computed(() => upcomingLine(props.now))
 /* the scenes card is named for the part of the day it serves, like the greeting */
-const when = computed(() => hour.value < 5 ? 'Tonight' : hour.value < 12 ? 'This morning' : hour.value < 17 ? 'This afternoon' : 'Tonight')
+const when = computed(() => hour.value < 5 ? t('home.whenTonight') : hour.value < 12 ? t('home.whenMorning') : hour.value < 17 ? t('home.whenAfternoon') : t('home.whenTonight'))
 
 /* the weather, beside the greeting rather than in a card of its own: the sky
    behind the panel is already the forecast, so repeating it in a tile spends the
@@ -47,9 +48,9 @@ const temp = computed(() => weatherParts().temp)
 const says = computed(() => weatherParts().label)
 
 const clock = ref(Date.now())
-let t: number | undefined
-onMounted(() => { t = window.setInterval(() => (clock.value = Date.now()), 20000) })
-onUnmounted(() => clearInterval(t))
+let ticking: number | undefined
+onMounted(() => { ticking = window.setInterval(() => (clock.value = Date.now()), 20000) })
+onUnmounted(() => clearInterval(ticking))
 
 </script>
 
@@ -77,13 +78,13 @@ onUnmounted(() => clearInterval(t))
     <div class="rail-stage">
       <BentoRow :rooms="rooms" :when="when" :woke="woke" :fit="topNav" @rooms="$emit('rooms')">
         <template #quiet>
-          <p class="empty rail-quiet">Nothing is on.{{ topNav ? '' : ' The rooms are below.' }}</p>
+          <p class="empty rail-quiet">{{ topNav ? t('home.quiet') : t('home.quietBelow') }}</p>
         </template>
       </BentoRow>
     </div>
 
     <div class="block" v-if="!topNav">
-      <h2 class="label">Rooms</h2>
+      <h2 class="label">{{ t('home.rooms') }}</h2>
       <RoomGrid :rooms="rooms" @open="$emit('open', $event)" />
     </div>
   </section>

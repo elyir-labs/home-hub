@@ -1,0 +1,6 @@
+{
+  "about": "What each screen in the house says about itself (its room, whether it is a TV): the error when a screen's report can't be kept.",
+  "words": {
+    "needsId": { "text": "A screen needs its own id.", "where": "Error toast on This screen when answering what the screen is (TV or wall screen) fails because the screen's browser lost or never made its id", "note": "Normally only a damaged browser profile or a malformed request reaches it." }
+  }
+}

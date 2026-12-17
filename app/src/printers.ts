@@ -20,6 +20,7 @@
  * numbers said as a household says them.
  */
 import type { Note, Printer, PrinterAction } from './api'
+import { t } from './words'
 
 /** The four looks a print card has (design/printers/StatesB). Getting ready is printing's frame. */
 export type CardLook = 'printing' | 'waiting' | 'done' | 'fault'
@@ -81,11 +82,11 @@ export const percent = (p: Printer): number | null =>
 
 /** "1 h 33 min", "12 min", "under a minute". The house's own way of saying a span. */
 export function span(seconds: number): string {
-  if (seconds < 60) return 'under a minute'
+  if (seconds < 60) return t('printers.underMinute')
   const m = Math.round(seconds / 60)
   const h = Math.floor(m / 60), rest = m % 60
-  if (!h) return `${m} min`
-  return rest ? `${h} h ${rest} min` : `${h} h`
+  if (!h) return t('printers.minutes', { m })
+  return rest ? t('printers.hoursMinutes', { h, m: rest }) : t('printers.hours', { h })
 }
 
 const clock = (at: number, locale?: string) => new Date(at).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })
@@ -99,21 +100,21 @@ export function doneAt(p: Printer, now = Date.now(), locale?: string): string {
 }
 
 /** "1 h 33 min left" */
-export const timeLeft = (p: Printer) => p.job?.remaining_s == null ? '' : `${span(p.job.remaining_s)} left`
+export const timeLeft = (p: Printer) => p.job?.remaining_s == null ? '' : t('printers.timeLeft', { span: span(p.job.remaining_s) })
 
 /** "Layer 118 of 280" */
-export const layerLine = (p: Printer) => p.job?.layer != null && p.job.layers ? `Layer ${p.job.layer} of ${p.job.layers}` : ''
+export const layerLine = (p: Printer) => p.job?.layer != null && p.job.layers ? t('printers.layer', { layer: p.job.layer, layers: p.job.layers }) : ''
 
 /** "Finished 4:18 PM, after 3 h 37 min" -- a done card, drained, says when. */
 export function finishedLine(p: Printer, locale?: string): string {
   if (!p.since) return ''
-  const after = p.job?.elapsed_s ? `, after ${span(p.job.elapsed_s)}` : ''
-  return `Finished ${clock(p.since * 1000, locale)}${after}`
+  const at = clock(p.since * 1000, locale)
+  return p.job?.elapsed_s ? t('printers.finishedAfter', { time: at, span: span(p.job.elapsed_s) }) : t('printers.finished', { time: at })
 }
 
 /** "White PLA · started 12:43 PM" -- the job's row on the pane. */
 export function jobLine(p: Printer, now = Date.now(), locale?: string): string {
-  const started = p.job?.elapsed_s != null && p.state !== 'finished' ? `started ${clock(now - p.job.elapsed_s * 1000, locale)}` : ''
+  const started = p.job?.elapsed_s != null && p.state !== 'finished' ? t('printers.started', { time: clock(now - p.job.elapsed_s * 1000, locale) }) : ''
   return [p.job?.filament, started].filter(Boolean).join(' · ')
 }
 
@@ -142,8 +143,8 @@ export const asksTwice = (a: PrinterAction) => a.id === 'cancel'
 /** Pause and Stop print, the pane's two, said the way the board says them. Every other answer keeps the
     printer's own label: "Use slot 6 instead" is the printer's sentence, not ours. */
 export function actionLabel(a: PrinterAction): string {
-  if (a.id === 'cancel') return 'Stop print'
-  if (a.id === 'pause') return 'Pause'
+  if (a.id === 'cancel') return t('printers.stopPrint')
+  if (a.id === 'pause') return t('printers.pause')
   return a.label
 }
 
@@ -151,5 +152,5 @@ export function actionLabel(a: PrinterAction): string {
 
 /** "Atlas, Juno and Vega" */
 export function names(list: string[]): string {
-  return list.length <= 1 ? (list[0] ?? '') : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`
+  return list.length <= 1 ? (list[0] ?? '') : t('printers.namesAnd', { list: list.slice(0, -1).join(', '), last: list[list.length - 1] })
 }

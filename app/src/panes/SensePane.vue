@@ -17,6 +17,8 @@ import { cap, store } from '../store'
 import { spans, trace } from '../pane'
 import { readingLabel } from '../readings'
 import Icon from '../Icon.vue'
+import { t } from '../words'
+import Words from '../words/Words.vue'
 
 const props = defineProps<{ device: Device; events: Event[] }>()
 const kind = computed(() => cap(props.device))
@@ -28,18 +30,18 @@ const unit = computed(() => {
 
 const bars = computed(() => spans(props.events))
 const line = computed(() => {
-  const t = trace(props.events)
-  if (t.pts.length < 2) return null
-  const pad = Math.max(1, (t.high - t.low) * 0.15)
-  const lo = t.low - pad, hi = t.high + pad
+  const tr = trace(props.events)
+  if (tr.pts.length < 2) return null
+  const pad = Math.max(1, (tr.high - tr.low) * 0.15)
+  const lo = tr.low - pad, hi = tr.high + pad
   const y = (v: number) => 100 - ((v - lo) / (hi - lo)) * 100
-  const d = t.pts.map((p, i) => `${i ? 'L' : 'M'}${(p.x * 100).toFixed(2)} ${y(p.y).toFixed(2)}`).join(' ')
-  return { d, fill: `${d} L100 100 L0 100 Z`, low: t.low, high: t.high }
+  const d = tr.pts.map((p, i) => `${i ? 'L' : 'M'}${(p.x * 100).toFixed(2)} ${y(p.y).toFixed(2)}`).join(' ')
+  return { d, fill: `${d} L100 100 L0 100 Z`, low: tr.low, high: tr.high }
 })
 /* how much of the day it was on, which is the number a strip is read for */
 const forToday = computed(() => {
   const mins = bars.value.reduce((s, b) => s + (b.to - b.from), 0) * ((Date.now() - new Date().setHours(0, 0, 0, 0)) / 60000)
-  return mins < 1 ? 'under a minute' : mins < 60 ? `${Math.round(mins)} min` : `${Math.round(mins / 60)} h`
+  return mins < 1 ? t('devices.senseUnderMinute') : mins < 60 ? t('devices.senseMin', { n: Math.round(mins) }) : t('devices.senseHours', { n: Math.round(mins / 60) })
 })
 const times = computed(() => props.events.filter(e => e.kind === 'state' && e.new === 'on').length)
 </script>
@@ -47,7 +49,7 @@ const times = computed(() => props.events.filter(e => e.kind === 'state' && e.ne
 <template>
   <div class="rig rig-sense">
     <div class="rig-sense-head">
-      <span class="rig-lbl">Today</span>
+      <span class="rig-lbl">{{ t('devices.senseToday') }}</span>
       <span class="rig-sense-now" :class="{ on: device.state === 'on' }"><Icon :name="kind" :size="18" />{{ readingLabel(device) }}</span>
     </div>
 
@@ -57,11 +59,11 @@ const times = computed(() => props.events.filter(e => e.kind === 'state' && e.ne
         <path :d="line.fill" class="rig-graph-fill" />
         <path :d="line.d" class="rig-graph-line" vector-effect="non-scaling-stroke" />
       </svg>
-      <p class="rig-empty" v-else>Nothing written down yet today. The house keeps a reading each time this one changes.</p>
+      <p class="rig-empty" v-else>{{ t('devices.nothingWritten') }}</p>
       <div class="rig-graph-ends" v-if="line">
-        <span>Low {{ Math.round(line.low) }}{{ unit }}</span>
-        <span>High {{ Math.round(line.high) }}{{ unit }}</span>
-        <span>Now {{ readingLabel(device) }}</span>
+        <span>{{ t('devices.graphLow', { v: `${Math.round(line.low)}${unit}` }) }}</span>
+        <span>{{ t('devices.graphHigh', { v: `${Math.round(line.high)}${unit}` }) }}</span>
+        <span>{{ t('devices.graphNow', { v: readingLabel(device) }) }}</span>
       </div>
     </div>
 
@@ -71,11 +73,11 @@ const times = computed(() => props.events.filter(e => e.kind === 'state' && e.ne
         <span v-for="(b, i) in bars" :key="i" class="rig-blip"
               :style="{ left: (b.from * 100) + '%', width: Math.max(0.6, (b.to - b.from) * 100) + '%' }"></span>
       </div>
-      <div class="rig-strip-ends"><span>Midnight</span><span>Noon</span><span>Now</span></div>
-      <p class="rig-empty" v-if="!bars.length">Nothing since midnight.</p>
+      <div class="rig-strip-ends"><span>{{ t('devices.midnight') }}</span><span>{{ t('devices.noon') }}</span><span>{{ t('devices.stripNow') }}</span></div>
+      <p class="rig-empty" v-if="!bars.length">{{ t('devices.nothingSinceMidnight') }}</p>
       <div class="rig-strip-sum" v-else>
-        <span><b>{{ times }}</b> {{ kind === 'motion' ? (times === 1 ? 'time' : 'times') : (times === 1 ? 'opening' : 'openings') }}</span>
-        <span><b>{{ forToday }}</b> {{ kind === 'motion' ? 'of movement' : 'open' }}</span>
+        <span><Words :k="kind === 'motion' ? 'devices.senseTimes' : 'devices.senseOpenings'" :vars="{ n: times }"><template #count><b>{{ times }}</b></template></Words></span>
+        <span><Words :k="kind === 'motion' ? 'devices.senseMoving' : 'devices.senseOpenLong'"><template #long><b>{{ forToday }}</b></template></Words></span>
       </div>
     </div>
   </div>

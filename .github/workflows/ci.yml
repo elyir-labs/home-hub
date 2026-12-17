@@ -120,6 +120,10 @@ jobs:
         run: cd app && npm run art-sheet:check
       - name: the weather sheet still matches the panel
         run: cd app && npm run weather-sheet:check
+      # every word on screen is laid out on one sheet for review; a catalog changed without it is a
+      # review done against words the panel no longer shows
+      - name: the words sheet still matches the catalogs
+        run: cd app && npm run words-sheet:check
       # the boot splash is rendered from startup/sequence.mjs, and the board chosen in design/boot/
       # is its spec; this fails when the three stop agreeing
       - name: the startup still matches its board

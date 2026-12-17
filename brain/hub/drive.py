@@ -13,6 +13,7 @@ import json, os, time
 from pathlib import Path
 
 from .settings import DATA
+from .words import wording
 
 STATE = DATA / "drive.json"
 REQUEST = DATA / "drive.request"
@@ -70,9 +71,9 @@ class Drive:
         boot, and restarts; the copy happens before anything on the disk is running."""
         d = next((d for d in self.drives() if d["name"] == name), None)
         if not d or not serial or d["serial"] != serial:
-            raise ValueError("That isn't the drive the screen showed. Look again.")
+            raise ValueError(wording("drive.notThatDrive"))
         if self._host().get("from") != "stick":
-            raise ValueError("This hub is already on its own drive.")
+            raise ValueError(wording("drive.alreadyMoved"))
         self.request_path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.request_path.with_suffix(".tmp")
         tmp.write_text(json.dumps({"do": "move", "disk": name, "serial": serial, "at": time.time()}))

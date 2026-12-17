@@ -3,6 +3,7 @@
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script setup lang="ts">
+import { CANCELED } from './code'
 /*
  * A phone on the Wi-Fi is asking to join, as a pane rather than as a card in a
  * strip.
@@ -40,12 +41,13 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { store, notify } from './store'
 import { allowPhone, denyPhone, type Ask } from './api'
 import Icon from './Icon.vue'
+import { t } from './words'
 
 const ask = computed<Ask | null>(() => store.asks[0] ?? null)
 const waiting = computed(() => Math.max(0, store.asks.length - 1))
 const choosing = ref(false), busy = ref(false)
 
-const SPANS = [['day', 'For today'], ['weekend', 'For the weekend'], ['keep', 'Keep']] as const
+const SPANS = [['day', t('asks.forToday')], ['weekend', t('asks.forWeekend')], ['keep', t('asks.keep')]] as const
 
 const shown = ref(false)
 /* the same two facts, and the same two frames, as a device opening: `closing` is
@@ -85,11 +87,11 @@ async function allow(span: 'day' | 'weekend' | 'keep') {
   busy.value = true
   try {
     await allowPhone(a.id, span)
-    notify(`${a.name} is allowed${span === 'day' ? ' for today' : span === 'weekend' ? ' for the weekend' : ''}.`)
+    notify(span === 'day' ? t('asks.allowedToday', { name: a.name }) : span === 'weekend' ? t('asks.allowedWeekend', { name: a.name }) : t('asks.allowed', { name: a.name }))
     answered(a.id)
   } catch (e: any) {
     // the code was asked for and not given, or the hub said no: the question stands, so the pane does
-    if (e.message !== 'That needs the passcode.') notify(e.message, 'error')
+    if (e.message !== CANCELED) notify(e.message, 'error')
     choosing.value = false; busy.value = false
   }
 }
@@ -97,7 +99,7 @@ async function deny() {
   const a = ask.value; if (!a || busy.value) return
   busy.value = true
   try { await denyPhone(a.id); answered(a.id) }
-  catch (e: any) { if (e.message !== 'That needs the passcode.') notify(e.message, 'error'); busy.value = false }
+  catch (e: any) { if (e.message !== CANCELED) notify(e.message, 'error'); busy.value = false }
 }
 
 /* A wall panel has no keyboard, so Escape is not the way out and never the only
@@ -111,37 +113,35 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <div class="opened ask-pane" :class="{ shown, closing }" v-if="ask" role="dialog" :aria-label="`${ask.name} wants to be added`">
+  <div class="opened ask-pane" :class="{ shown, closing }" v-if="ask" role="dialog" :aria-label="t('asks.wantsAdded', { name: ask.name })">
     <div class="opened-veil" @click="aside"></div>
     <div class="opened-panel">
-      <button class="back opened-close" @click="aside" aria-label="Put this aside"><Icon name="close" :size="18" /></button>
+      <button class="back opened-close" @click="aside" :aria-label="t('asks.putAside')"><Icon name="close" :size="18" /></button>
 
       <span class="opened-hero" aria-hidden="true"><Icon name="phone" :size="260" /></span>
 
       <div class="opened-body">
         <div class="opened-step s0">
-          <div class="opened-room">{{ ask.via === 'app' ? 'From the Houses app, on the Wi‑Fi' : 'A phone on the Wi‑Fi' }}</div>
-          <h2 class="display opened-name">{{ ask.name }} wants to be added</h2>
+          <div class="opened-room">{{ ask.via === 'app' ? t('asks.fromApp') : t('asks.fromWifi') }}</div>
+          <h2 class="display opened-name">{{ t('asks.wantsAdded', { name: ask.name }) }}</h2>
         </div>
 
         <div class="opened-step s1 ask-says">
-          <p v-if="!choosing">Allow it and it can use the house from your Wi‑Fi — the lights, the locks, everything this
-            screen can do. It starts as Home only. If you are not sure whose phone this is, say not now.</p>
-          <p v-else>For how long? A phone allowed for today is removed again tonight, and you can change any of this later
-            under People and phones.</p>
+          <p v-if="!choosing">{{ t('asks.says') }}</p>
+          <p v-else>{{ t('asks.howLong') }}</p>
         </div>
 
         <div class="opened-step s2 ask-acts" v-if="!choosing">
-          <button class="button big" @click="choosing = true">Allow it</button>
-          <button class="button big ghost" @click="deny">Not now</button>
+          <button class="button big" @click="choosing = true">{{ t('asks.allowIt') }}</button>
+          <button class="button big ghost" @click="deny">{{ t('common.notNow') }}</button>
         </div>
         <div class="opened-step s2 ask-acts" v-else>
           <button class="button big" v-for="[k, l] in SPANS" :key="k" :class="{ busy, ghost: k !== 'keep' }" @click="allow(k)">{{ l }}</button>
-          <button class="button big ghost ask-back" @click="choosing = false">Back</button>
+          <button class="button big ghost ask-back" @click="choosing = false">{{ t('common.back') }}</button>
         </div>
 
         <p class="opened-step s3 ask-more" v-if="waiting">
-          {{ waiting === 1 ? 'One more phone is waiting' : `${waiting} more phones are waiting` }}. They come one at a time.
+          {{ t('asks.moreWaiting', { n: waiting }) }}
         </p>
       </div>
     </div>

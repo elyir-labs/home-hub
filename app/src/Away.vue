@@ -18,6 +18,7 @@ import { getMe } from './api'
 import { lock } from './code'
 import { waitsToBeLetOut } from './move'
 import Icon from './Icon.vue'
+import { t } from './words'
 
 const waits = computed(() => waitsToBeLetOut(lock.away))
 let poll: number | undefined
@@ -37,10 +38,10 @@ onUnmounted(() => clearInterval(poll))
   <main class="setup away">
     <section class="setup-page">
       <span class="setup-mark"><Icon name="home" :size="30" /></span>
-      <h1 class="display">{{ waits ? 'Set to Home only.' : 'Not open to this phone.' }}</h1>
+      <h1 class="display">{{ waits ? t('away.homeOnlyHead') : t('away.notOpenHead') }}</h1>
       <p class="setup-lede">{{ lock.away }}</p>
-      <p class="setup-status" v-if="waits"><span class="pulse-dot"></span> This opens by itself as soon as they do.</p>
-      <p class="setup-foot">Back on your home Wi‑Fi, it works as it always does.</p>
+      <p class="setup-status" v-if="waits"><span class="pulse-dot"></span> {{ t('away.opensItself') }}</p>
+      <p class="setup-foot">{{ t('away.backHome') }}</p>
     </section>
   </main>
 </template>

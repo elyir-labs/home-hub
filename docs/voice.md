@@ -504,10 +504,10 @@ answer is.
 |---|---|
 | `done` | the `spoken` variant. *"Living room TV on."* |
 | `answer` | the `spoken` variant, shortened as above. *"One of the two kitchen lights is on."* |
-| `explain` | a pointer, never the paragraph. *"There's an answer on the screen."* |
+| `explain` | a pointer, never the paragraph. *"The answer is on the screen."* |
 | `action` | a pointer, never the proposal. *"There's something to confirm on the screen."* Nothing happens until a hand does it; that rule does not move for voice |
-| `rule` | a pointer. *"I've written that up; it's waiting under Routines."* |
-| not understood -- the 422 | spoken, always. *"I didn't catch that."* Silence here reads as the house ignoring you, and `Say.vue` has already learned that lesson once on the screen |
+| `rule` | a pointer. *"The house wrote that up as a routine. It's waiting under Routines."* |
+| not understood -- the 422 | spoken, always. *"The house didn't catch that."* The house speaks of itself as the house, out loud as on screen (`design/words-house-says/`, A) Silence here reads as the house ignoring you, and `Say.vue` has already learned that lesson once on the screen |
 
 **A message is never spoken.** Not a receipt, not a house message, not an attention chip, and -- the one worth saying
 plainly -- **not an alert**. `docs/messages.md` gives the four classes and routes an alert to the band, the log, and a

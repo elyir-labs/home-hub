@@ -39,6 +39,8 @@ import { computed, ref } from 'vue'
 import { deviceById, installUpdate, loadHealth, notify, openFlow, restartHub, store } from './store'
 import { checkDevice, downloadBackup, forgetBridge, forgetDevice, retryEntry, retryPart, type Act, type Note, type Rung } from './api'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 const noteIcon = (k: string) => k === 'printer' ? 'printer' : k === 'held' ? 'shield' : k === 'offline' || k === 'restart' ? 'refresh' : k === 'storage' || k === 'healed' ? 'home' : k === 'driver' ? 'switch' : k === 'bridge' ? 'wifi' : 'sparkle'
 
@@ -85,7 +87,7 @@ async function run(n: Note, a: Act, id: string) {
   if (a.act === 'backup') {
     if (busy.value) return
     busy.value = id
-    try { await downloadBackup(); notify('Your backup is on its way. Keep it somewhere safe; it holds the house’s passwords and sign-ins.') }
+    try { await downloadBackup(); notify(t('notes.needsBackup')) }
     catch (e: any) { notify(e.message, 'error') }
     busy.value = ''
     return
@@ -93,12 +95,12 @@ async function run(n: Note, a: Act, id: string) {
   if (busy.value) return
   busy.value = id
   try {
-    if (a.act === 'entry') { store.status = await retryEntry(a.to!); notify('Asked it to try again.') }
-    else if (a.act === 'part') { await retryPart(a.to!); notify('Asked it to try again.') }
+    if (a.act === 'entry') { store.status = await retryEntry(a.to!); notify(t('notes.needsRetried')) }
+    else if (a.act === 'part') { await retryPart(a.to!); notify(t('notes.needsRetried')) }
     else if (a.act === 'check') { const r = await checkDevice(a.to!); notify(r.text, r.answering ? 'info' : 'error') }
     else if (a.act === 'forget') {
       await forgetDevice(a.to!)
-      notify(n.name ? `${n.name} is removed.` : 'It is removed.')
+      notify(n.name ? t('notes.needsRemoved', { name: n.name }) : t('notes.needsRemovedNoName'))
       store.notes = store.notes.filter(x => x.subject !== a.to)   // it goes now; the next rebuild agrees
     }
     /* A bridge, not a device: it was never in the house's device list to remove from. What goes with
@@ -106,7 +108,7 @@ async function run(n: Note, a: Act, id: string) {
        list the next time the brain starts. */
     else if (a.act === 'bridge') {
       const r = await forgetBridge(a.to!)
-      notify(r.forgotten === 'The bridge' ? 'The bridge is removed.' : `The ${r.forgotten} bridge is removed.`)
+      notify(r.forgotten === 'The bridge' ? t('notes.needsBridgeRemoved') : t('notes.needsBridgeRemovedNamed', { bridge: r.forgotten }))
       store.notes = store.notes.filter(x => x.subject !== a.to)
     }
     await loadHealth()
@@ -118,20 +120,23 @@ async function run(n: Note, a: Act, id: string) {
 <template>
   <div class="page">
     <p class="page-lede" v-if="store.notes.length">
-      The house is running. These are the parts of it that need you. Each one says what it needs and what
-      you can do about it from here.
+      {{ t('notes.needsLede') }}
     </p>
     <ul class="recent notes" v-if="store.notes.length">
       <li v-for="(n, i) in shown" :key="key(n, i)" :class="{ fault: !!n.with?.length, 'note-held': n.kind === 'held' }">
         <span class="recent-icon"><Icon :name="noteIcon(n.kind)" :size="16" /></span>
         <span class="recent-text">
-          {{ n.text }}
+          <template v-if="n.state">
+            <span class="note-head"><Words k="notes.thingState"><template #head><b>{{ n.head }}</b></template><template #state><span class="note-state">{{ n.state }}</span></template></Words></span>
+            <small class="note-sub" v-if="n.sub">{{ n.sub }}</small>
+          </template>
+          <template v-else>{{ n.text }}</template>
           <!-- where to go and look: the room and what sort of thing it is. A name on its own is a riddle. -->
           <small class="note-where" v-if="n.where">{{ n.where }}</small>
           <small class="note-where" v-if="n.more">{{ n.more }}</small>
           <!-- what went quiet behind this one fault; put the fault right and these come back together -->
           <small class="note-with" v-if="n.with?.length">
-            {{ n.with.length === 1 ? 'One thing stopped answering with it:' : `${n.with.length} things stopped answering with it:` }}
+            {{ t('notes.needsWith', { n: n.with.length }) }}
             <template v-if="spread[key(n, i)]">
               <span class="note-thing" v-for="w in n.with" :key="w.id">{{ w.name }}<span class="note-thing-where" v-if="w.where">{{ w.where }}</span></span>
             </template>
@@ -139,7 +144,7 @@ async function run(n: Note, a: Act, id: string) {
               <!-- the comma rides inside the interpolation: a whitespace-only text node between a mustache
                    and a tag is condensed away, and "Home Theater Lightand 3 more" is what that looks like -->
               {{ n.with.slice(0, NAMED).map(w => w.name).join(', ') + (n.with.length > NAMED ? ', ' : '') }}
-              <button v-if="n.with.length > NAMED" class="linky" @click="spread[key(n, i)] = true">and {{ n.with.length - NAMED }} more</button>
+              <button v-if="n.with.length > NAMED" class="linky" @click="spread[key(n, i)] = true">{{ t('notes.needsAndMore', { n: n.with.length - NAMED }) }}</button>
             </template>
           </small>
         </span>
@@ -148,7 +153,7 @@ async function run(n: Note, a: Act, id: string) {
             <span class="note-ask" v-if="a.ask && asking === `${key(n, i)}:${j}`">
               {{ a.ask }}
               <button class="button small" :class="{ busy: busy === `${key(n, i)}:${j}` }" @click="run(n, a, `${key(n, i)}:${j}`)">{{ a.yes || a.do }}</button>
-              <button class="button small ghost" @click="asking = ''">{{ a.no || 'Keep it' }}</button>
+              <button class="button small ghost" @click="asking = ''">{{ a.no || t('common.keepIt') }}</button>
             </span>
             <button v-else-if="!asking.startsWith(key(n, i) + ':')" class="button small" :class="{ ghost: j > 0, busy: busy === `${key(n, i)}:${j}` }"
                     :disabled="!!busy" @click="run(n, a, `${key(n, i)}:${j}`)">{{ a.do }}</button>
@@ -157,8 +162,8 @@ async function run(n: Note, a: Act, id: string) {
       </li>
     </ul>
     <button class="button small ghost more-quiet" v-if="more && !open" @click="open = true">
-      Show the other {{ more }} {{ more === 1 ? 'thing' : 'things' }} that are not answering
+      {{ t('notes.needsShowMore', { n: more }) }}
     </button>
-    <p class="empty" v-else-if="!store.notes.length">Nothing needs a look. Everything the house talks to is answering.</p>
+    <p class="empty" v-else-if="!store.notes.length">{{ t('notes.needsEmpty') }}</p>
   </div>
 </template>

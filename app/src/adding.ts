@@ -18,6 +18,7 @@ import { knockWords } from './knock'
 import { reloadHome, store } from './store'
 import { unitsOf, type UnitRow } from './units'
 import { names } from './printers'
+import { t } from './words'
 
 /** The doors of beat one. Four is the whole catalogue; a fifth means the taxonomy is wrong. */
 export type DoorId = 'wall' | 'thing' | 'brand' | 'house'
@@ -27,10 +28,10 @@ export type Proof = 'tap' | 'blink' | 'press' | 'code' | 'signin' | 'house'
 export type Door = { id: DoorId; icon: string; title: string; sub: string; proof: Proof }
 
 const DOORS: Door[] = [
-  { id: 'wall', icon: 'switch', title: 'A switch on the wall', sub: 'A switch or dimmer, new or already up', proof: 'tap' },
-  { id: 'thing', icon: 'plug', title: 'A plug, bulb or sensor', sub: 'Something out of a box, in your hand', proof: 'press' },
-  { id: 'brand', icon: 'plus', title: 'Something with its own app', sub: 'Hue, Sonos, Ring, a thermostat…', proof: 'signin' },
-  { id: 'house', icon: 'home', title: 'Another screen, or a bridge', sub: 'A tablet for another room, or a bridge for your wall switches', proof: 'house' },
+  { id: 'wall', icon: 'switch', title: t('adding.wallTitle'), sub: t('adding.wallSub'), proof: 'tap' },
+  { id: 'thing', icon: 'plug', title: t('adding.thingTitle'), sub: t('adding.thingSub'), proof: 'press' },
+  { id: 'brand', icon: 'plus', title: t('adding.brandTitle'), sub: t('adding.brandSub'), proof: 'signin' },
+  { id: 'house', icon: 'home', title: t('adding.houseTitle'), sub: t('adding.houseSub'), proof: 'house' },
 ]
 
 /** Which radios of the hub's own are up. The panel asks this to know what it can honestly offer. */
@@ -64,12 +65,11 @@ export function tapTurns(radios: string[]): Turn[] {
   return frees ? [...listen, { free: true }] : listen
 }
 export const TAP = {
-  first: { head: 'Go and tap the switch', desc: 'Tap the top of it three times, quickly. That is how the house knows which one you mean.',
-           note: 'Some want one press, or a small button beside the paddle. The leaflet in its box says.' },
-  again: { head: 'Still nothing. Tap it again.', desc: 'If it was set up with another hub before, it is still holding on to that one. Three quick taps now and the house tells it to let go.', note: '' },
-  freed: { head: 'It has let go.', desc: 'It was set up somewhere else, and it is free now. Tap it three times once more to add it to this house.', note: '' },
+  first: { head: t('adding.tapFirstHead'), desc: t('adding.tapFirstDesc'), note: t('adding.tapFirstNote') },
+  again: { head: t('adding.tapAgainHead'), desc: t('adding.tapAgainDesc'), note: '' },
+  freed: { head: t('adding.tapFreedHead'), desc: t('adding.tapFreedDesc'), note: '' },
 } as const
-export const TAP_SAID = 'Listening for it…'
+export const TAP_SAID = t('adding.tapListening')
 
 /*
  * THE CODE ON A SWITCH, WHATEVER KIND IT IS (design/other-switch/CodeOnA). A camera reads a square of
@@ -84,9 +84,9 @@ export function codeKind(code: string): CodeKind {
   return /^90\d{50,}$/.test(c) ? 'itself' : /^MT:/i.test(c) ? 'wifi' : 'bridge'
 }
 export const BY_CODE = {
-  point: 'Point it at the square of dots — on the switch, or on the card from the box.',
-  wait: 'It joins by itself, usually within a few minutes of having power. You can leave this page; it will wait in New devices.',
-  later: 'It hasn’t joined yet.',
+  point: t('adding.codePoint'),
+  wait: t('adding.codeWait'),
+  later: t('adding.codeLater'),
 } as const
 
 /*
@@ -119,8 +119,8 @@ export type Stopped = { joined?: string; stages?: string[]; at?: number; later?:
 
 /** How long one stage may run before its line says it is taking longer than usual. */
 export const SLOW_AFTER = 40_000
-export const SLOW_LINE = 'Taking longer than usual. It’s still working, and there’s nothing you need to do.'
-export const SLOW_HOW_LONG = 'Up to two minutes more. You can put your phone down.'
+export const SLOW_LINE = t('adding.slowLine')
+export const SLOW_HOW_LONG = t('adding.slowHowLong')
 
 export type Stage = { text: string; state: 'done' | 'live' | 'stopped' | 'waiting'; sub?: string }
 /** The stages as the waiting screen draws them: everything before `at` is done and stays done, `at` is
@@ -133,7 +133,7 @@ export function stagesOf(stages: string[], at: number, how: { slow?: boolean; st
 }
 
 /** Adding a wall switch, in the parts the hub says it is on (brain/hub/wallswitch.py, `adding`). */
-export const SWITCH_STAGES = ['Found your switch', 'It joined the house', 'Setting it up to work its light', 'Finding its light']
+export const SWITCH_STAGES = [t('adding.stageFound'), t('adding.stageJoined'), t('adding.stageSetup'), t('adding.stageFinding')]
 export const SWITCH_AT: Record<string, number> = { join: 1, setup: 2, find: 3 }
 
 /*
@@ -183,7 +183,7 @@ export function caughtFrom(arrived: Device[], from?: string): Caught {
     const u = units[0]
     return { device_id: u.lead.id, name: u.name, what: unitKind(u), unit: u.parts.length > 1, from }
   }
-  return { many: true, ids: arrived.map(d => d.id), from, what: units.map(unitKind).join(', and ') }
+  return { many: true, ids: arrived.map(d => d.id), from, what: units.map(unitKind).join(t('adding.kindsJoin')) }
 }
 
 /** What one thing is, said as a person would: a sensor that reads the temperature and sees people is a
@@ -191,18 +191,18 @@ export function caughtFrom(arrived: Device[], from?: string): Caught {
 export function unitKind(u: UnitRow): string {
   const base = (d: Device) => d.capability.split('.')[0]
   if (u.parts.some(d => base(d) === 'climate')) return kindOf('climate')
-  if (u.parts.every(d => base(d) === 'sensor' || base(d) === 'motion') && u.parts.some(d => d.capability === 'sensor.temperature')) return 'a temperature sensor'
+  if (u.parts.every(d => base(d) === 'sensor' || base(d) === 'motion') && u.parts.some(d => d.capability === 'sensor.temperature')) return t('adding.kindTemperature')
   return kindOf(base(u.lead))
 }
 
 /* What a thing is, in the words a person would use for it. Never a protocol, never a count of
    entities -- and when the house genuinely does not know, it says so rather than guessing. */
 const KINDS: Record<string, string> = {
-  light: 'a light', dimmer: 'a light that dims', switch: 'a switch', plug: 'a plug that switches',
-  lock: 'a lock', cover: 'a blind', climate: 'a thermostat', sensor: 'a sensor', motion: 'a motion sensor',
-  contact: 'a door sensor', camera: 'a camera', media: 'a speaker', fan: 'a fan', appliance: 'an appliance',
+  light: t('adding.kindLight'), dimmer: t('adding.kindDimmer'), switch: t('adding.kindSwitch'), plug: t('adding.kindPlug'),
+  lock: t('adding.kindLock'), cover: t('adding.kindCover'), climate: t('adding.kindClimate'), sensor: t('adding.kindSensor'), motion: t('adding.kindMotion'),
+  contact: t('adding.kindContact'), camera: t('adding.kindCamera'), media: t('adding.kindMedia'), fan: t('adding.kindFan'), appliance: t('adding.kindAppliance'),
 }
-export const kindOf = (capability?: string) => KINDS[capability ?? ''] ?? 'something new'
+export const kindOf = (capability?: string) => KINDS[capability ?? ''] ?? t('adding.kindUnknown')
 
 /*
  * The house's own sentence, turned back into a fragment.
@@ -300,18 +300,18 @@ export type BandLine = {
  * after their names.
  */
 const printerPhrase = (printers: { name: string }[]) => printers.length === 1
-  ? `${printers[0].name}, a 3D printer`
-  : `${names(printers.map(p => p.name))}, 3D printers`
+  ? t('adding.printerOne', { name: printers[0].name })
+  : t('adding.printerMany', { names: names(printers.map(p => p.name)) })
 
 const foundLine = (found: { title: string }[], printers: { name: string }[] = []): BandLine => {
   /* The words for one thing found nearby are the panel's own and predate all of this, so a house
      with nothing knocking sees no change at all. */
   if (found.length === 1 && !printers.length)
-    return { id: 'waiting', opens: 'add', title: `Found ${found[0].title}`, sub: 'Tap to add it to the house.' }
+    return { id: 'waiting', opens: 'add', title: t('adding.foundOne', { title: found[0].title }), sub: t('adding.foundOneSub') }
   if (!found.length && printers.length === 1)
-    return { id: 'waiting', opens: 'add', title: `Found ${printers[0].name}`, sub: 'A 3D printer. Tap to add it to the house.' }
+    return { id: 'waiting', opens: 'add', title: t('adding.foundPrinter', { name: printers[0].name }), sub: t('adding.foundPrinterSub') }
   const parts = [...found.slice(0, 3).map(f => f.title), ...(printers.length ? [printerPhrase(printers)] : [])]
-  return { id: 'waiting', opens: 'add', title: `Found ${found.length + printers.length} new things nearby`,
+  return { id: 'waiting', opens: 'add', title: t('adding.foundMany', { n: found.length + printers.length }),
            sub: parts.join(', ') + (found.length > 3 ? '…' : '') }
 }
 
@@ -331,10 +331,10 @@ export function waitingBand(
   if (!knocking) return any ? [foundLine(found, printers)] : []
   /* Folded: the knock has stopped being about itself and is one of the things waiting. */
   const n = found.length + printers.length + 1
-  const listed = [...found.slice(0, 3).map(f => f.title), ...printers.map(p => p.name), 'a light strip']
+  const listed = [...found.slice(0, 3).map(f => f.title), ...printers.map(p => p.name), knockWords(strip?.kind).folded]
   return [{
     id: 'waiting', opens: 'add',
-    title: n === 1 ? '1 thing waiting to be set up' : `${n} things waiting to be set up`,
+    title: t('adding.waitingFolded', { n }),
     sub: listed.join(', ') + (found.length > 3 ? '…' : ''),
   }]
 }

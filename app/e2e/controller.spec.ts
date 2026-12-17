@@ -88,7 +88,7 @@ test.describe('a strip held dark (held: A with B’s row)', () => {
     const row = page.locator('.notes li').first()
     await expect(row).toHaveClass(/note-held/)
     await expect(row).toContainText('Under-cabinet strip is staying off.')
-    await expect(page.locator('.page-lede')).toContainText('the parts of it that need you')
+    await expect(page.locator('.page-lede')).toContainText('Each of these needs you')
     await row.getByRole('button', { name: 'Show me' }).click()
     await expect(page.locator('.opened-big')).toHaveText('Staying off')
   })

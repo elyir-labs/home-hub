@@ -21,17 +21,20 @@ import { store, notify } from './store'
 import { loadAccounts } from './store'
 import { removeAccount, type Account } from './api'
 import Icon from './Icon.vue'
+import { CANCELED } from './code'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 const accounts = computed(() => store.accounts)
-const WORD: Record<Account['state'], string> = { on: 'Signed in', signin: 'Needs signing in', stopped: 'Not answering' }
+const WORD: Record<Account['state'], string> = { on: t('accounts.signedIn'), signin: t('accounts.needsSignIn'), stopped: t('accounts.notAnswering') }
 const ICON: Record<Account['state'], string> = { on: 'check', signin: 'lock', stopped: 'bolt' }
 /* the maker's name for the thing, but only when it says something the house's own name for it does not */
 const kindOf = (a: Account) => a.kind && !a.name.toLowerCase().includes(a.kind.toLowerCase()) ? a.kind : ''
 
 /* what disappears with it, in things rather than in the engine's words */
 function brought(a: Account) {
-  if (!a.things) return 'Nothing of the house came in with it'
-  return a.things === 1 ? '1 thing in the house came in with it' : `${a.things} things in the house came in with it`
+  if (!a.things) return t('accounts.broughtNothing')
+  return t('accounts.brought', { n: a.things })
 }
 /* Every row says the same two things in the same order: how it stands, then how much of the house is
    behind it. A sign-in used to explain itself here as well, which on a phone squeezed the text into a
@@ -48,15 +51,15 @@ const sure = ref(''), busy = ref('')
 async function remove(a: Account) {
   if (sure.value !== a.id) { sure.value = a.id; return }     // one tap asks with what goes, the second does
   busy.value = a.id
-  try { await removeAccount(a.id); notify(`${a.name} is removed${a.things ? ', with everything that came with it' : ''}.`); await loadAccounts() }
-  catch (e: any) { if (e.message !== 'That needs the passcode.') notify(e.message, 'error') }
+  try { await removeAccount(a.id); notify(t(a.things ? 'accounts.removedWith' : 'accounts.removed', { name: a.name })); await loadAccounts() }
+  catch (e: any) { if (e.message !== CANCELED) notify(e.message, 'error') }
   sure.value = ''; busy.value = ''
 }
 </script>
 
 <template>
   <div class="page">
-    <p class="page-lede">Everything the house has signed into. Removing one takes back everything it brought, so the house asks first.</p>
+    <p class="page-lede">{{ t('accounts.lede') }}</p>
 
     <ul class="hub-rows">
       <li class="hub-wide" v-if="accounts.length">
@@ -69,18 +72,18 @@ async function remove(a: Account) {
             </span>
             <!-- one cell, so a row with two things to offer stays a row: .phones li is a three-column grid -->
             <span class="phones-do">
-              <button class="button small" v-if="a.state === 'signin' && a.flow" @click="signIn(a)">Sign in again</button>
+              <button class="button small" v-if="a.state === 'signin' && a.flow" @click="signIn(a)">{{ t('accounts.signInAgain') }}</button>
               <button class="button small ghost" :class="{ busy: busy === a.id, warn: sure === a.id }" @click="remove(a)">
-                {{ sure === a.id ? (a.things ? `Remove, and the ${a.things} things?` : 'Remove it?') : 'Remove' }}
+                {{ sure === a.id ? (a.things ? t('accounts.removeThings', { n: a.things }) : t('accounts.removeIt')) : t('common.remove') }}
               </button>
             </span>
           </li>
         </ul>
       </li>
       <li v-else>
-        <span class="hub-k">Accounts</span>
-        <span class="hub-v">Nothing signed in yet.<span class="hub-sub line">Things that live behind an account — a camera, a thermostat, a doorbell — are added from <i>Add to the house</i>, and appear here once they are.</span></span>
-        <button class="button small" @click="store.sheet = 'add'">Add to the house</button>
+        <span class="hub-k">{{ t('accounts.rowLabel') }}</span>
+        <span class="hub-v">{{ t('accounts.none') }}<span class="hub-sub line"><Words k="accounts.noneSub"><template #add><i>{{ t('house.pageAdd') }}</i></template></Words></span></span>
+        <button class="button small" @click="store.sheet = 'add'">{{ t('house.pageAdd') }}</button>
       </li>
     </ul>
   </div>

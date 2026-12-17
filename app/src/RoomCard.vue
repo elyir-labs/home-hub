@@ -26,6 +26,7 @@ import { kindFor } from './art'
 import { useStill } from './still'
 import Icon from './Icon.vue'
 import DeviceArt from './DeviceArt.vue'
+import { t } from './words'
 
 const SLOW = 30000     // a room card is a glance across the house, not the camera screen
 const props = defineProps<{ room: Room; size: Size }>()
@@ -104,7 +105,7 @@ onMounted(() => { if (media.value?.attrs.entity_picture) art.value = imageUrl(me
     never using. See rooms.ts for when a room gets one.
   -->
   <div v-if="size === 'row'" class="room-cell" :class="{ empty, waiting }" data-size="row">
-    <button class="room-cell-open" @click="$emit('open', room.id)" :aria-label="`Open ${room.name}`"></button>
+    <button class="room-cell-open" @click="$emit('open', room.id)" :aria-label="t('rooms.openRoom', { name: room.name })"></button>
     <span class="room-cell-glow" v-if="waiting" aria-hidden="true"></span>
     <span class="room-cell-badge" aria-hidden="true"><Icon v-if="mark" :name="mark" :size="18" /></span>
     <div class="room-cell-foot">
@@ -115,13 +116,13 @@ onMounted(() => { if (media.value?.attrs.entity_picture) art.value = imageUrl(me
     <!-- the tray of things waiting to be placed is the one row with something to
          ask, and it keeps the button it asks with -->
     <button class="room-cell-pill ghost" v-if="waiting" @click.stop="store.sheet = 'add'">
-      <Icon name="plus" :size="16" /> Add
+      <Icon name="plus" :size="16" /> {{ t('common.add') }}
     </button>
   </div>
 
   <div v-else class="room-cell" :class="[size, { lit, empty, waiting, filming, shot: !!still || !!art }]" :data-size="size">
     <!-- the whole card is the way in; the controls sit above it -->
-    <button class="room-cell-open" @click="$emit('open', room.id)" :aria-label="`Open ${room.name}`"></button>
+    <button class="room-cell-open" @click="$emit('open', room.id)" :aria-label="t('rooms.openRoom', { name: room.name })"></button>
 
     <div class="room-cell-print" v-if="print && size !== 'third'"><img :src="apiUrl(print.camera)" alt="" /></div>
     <img v-else-if="still" class="room-cell-still" :src="still" alt="" />
@@ -136,14 +137,14 @@ onMounted(() => { if (media.value?.attrs.entity_picture) art.value = imageUrl(me
       :kind="draw" :state="{ on: lit, brightness: lamp ? pct(lamp) / 100 : 1, playing: !!media, live: filming }" fit="slot" />
 
     <div class="room-cell-top">
-      <span class="room-cell-chip live" v-if="print && size !== 'third'"><i class="room-cell-dot"></i>Printing</span>
-      <span class="room-cell-cap" v-else-if="size === 'full' && lit"><i class="room-cell-dot"></i>On now</span>
-      <span class="room-cell-chip live" v-else-if="filming"><i class="room-cell-dot rec"></i>Recording</span>
+      <span class="room-cell-chip live" v-if="print && size !== 'third'"><i class="room-cell-dot"></i>{{ t('rooms.cardPrinting') }}</span>
+      <span class="room-cell-cap" v-else-if="size === 'full' && lit"><i class="room-cell-dot"></i>{{ t('rooms.cardOnNow') }}</span>
+      <span class="room-cell-chip live" v-else-if="filming"><i class="room-cell-dot rec"></i>{{ t('rooms.cardRecording') }}</span>
       <Icon v-else-if="mark" class="room-cell-mark" :name="mark" :size="20" />
       <span class="room-cell-chip" v-if="temp && size !== 'third'"><Icon name="sensor" :size="14" />{{ temp }}</span>
       <!-- the same act as the pill below, at the size that has no room for words -->
       <button class="room-cell-knob" v-if="size === 'half' && !print && allOff && lit" @click.stop="turnOff"
-        :aria-label="`Turn off the ${room.name}`" :title="`Turn off the ${room.name}`"><Icon name="power" :size="17" /></button>
+        :aria-label="t('rooms.turnOffRoom', { name: room.name })" :title="t('rooms.turnOffRoom', { name: room.name })"><Icon name="power" :size="17" /></button>
     </div>
 
     <div class="room-cell-foot">
@@ -159,7 +160,7 @@ onMounted(() => { if (media.value?.attrs.entity_picture) art.value = imageUrl(me
             <span class="room-cell-now-title">{{ media.attrs.media_title || shortName(media, room) }}</span>
             <span class="room-cell-now-sub" v-if="media.attrs.media_artist || media.attrs.app_name">{{ [media.attrs.media_artist, media.attrs.app_name].filter(Boolean).join(' · ') }}</span>
           </span>
-          <button class="room-cell-play" @click.stop="toggleMedia" :aria-label="`Pause ${media.attrs.media_title || shortName(media, room)}`"><Icon name="pause" :size="17" /></button>
+          <button class="room-cell-play" @click.stop="toggleMedia" :aria-label="t('rooms.pauseMedia', { title: media.attrs.media_title || shortName(media, room) })"><Icon name="pause" :size="17" /></button>
         </div>
         <div class="room-cell-lamp" v-for="d in lamps" :key="d.id">
           <Icon name="light" :size="16" />
@@ -171,17 +172,17 @@ onMounted(() => { if (media.value?.attrs.entity_picture) art.value = imageUrl(me
 
       <!-- a print going says when it will be done, and how far, on the card's own bar -->
       <template v-else-if="print && size === 'half'">
-        <span class="room-cell-due"><span>Done at {{ doneAt(print, clockNow(), locale()) }}</span><span>{{ timeLeft(print) }}</span></span>
+        <span class="room-cell-due"><span>{{ t('rooms.printDoneAt', { time: doneAt(print, clockNow(), locale()) }) }}</span><span>{{ timeLeft(print) }}</span></span>
         <span class="room-cell-bar print"><i :style="{ width: (printPct ?? 0) + '%' }"></i></span>
       </template>
       <!-- a half says what the lamp is doing with the room's own bar -->
       <span class="room-cell-bar" v-else-if="size === 'half' && lamp"><i :style="{ width: pct(lamp) + '%' }"></i></span>
 
       <button class="room-cell-pill" v-if="size === 'full' && allOff && lit" @click.stop="turnOff">
-        <Icon name="power" :size="17" /> Turn the room off
+        <Icon name="power" :size="17" /> {{ t('rooms.turnRoomOff') }}
       </button>
       <button class="room-cell-pill ghost" v-else-if="waiting" @click.stop="store.sheet = 'add'">
-        <Icon name="plus" :size="16" /> Add something
+        <Icon name="plus" :size="16" /> {{ t('rooms.addSomething') }}
       </button>
     </div>
   </div>

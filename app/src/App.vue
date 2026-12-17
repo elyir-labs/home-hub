@@ -4,6 +4,7 @@
 -->
 <script setup lang="ts">
 import { inApp } from './inapp'
+import { t } from './words'
 import { narrow } from './band'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { store, start, halt, deviceById, load, foundCount, visibleRooms, activity, roomActive, houseLine, weatherLine, needsSetup, dismissToast, updateReady, forgetDone, cap, linkNow, clockNow, runScene, scenesFor, notify, removedRooms, removedRoom } from './store'
@@ -263,7 +264,7 @@ function roomRemoved(id: string) {
   if (docked.value) return go('rooms')
   open(null)
   const gone = removedRooms[id]
-  if (gone) notify(gone.said, 'info', { label: 'Bring it back', run: () => bringBack(id) })
+  if (gone) notify(gone.said, 'info', { label: t('app.bringItBack'), run: () => bringBack(id) })
 }
 
 /* an opened device lends the room its color: a warm lamp pushes the field
@@ -447,7 +448,7 @@ onUnmounted(() => {
     <Join v-else-if="lock.unpaired" @joined="rejoin" />
     <MovePage v-else-if="store.moving" />
     <Setup v-else-if="setup" />
-    <ScreenRoom v-else-if="placing" :home="store.status?.home || 'the house'" :locked="!!store.status?.locked" :rooms="rooms" :screens="store.phones" @placed="open" />
+    <ScreenRoom v-else-if="placing" :home="store.status?.home || t('app.theHouseLower')" :locked="!!store.status?.locked" :rooms="rooms" :screens="store.phones" @placed="open" />
     <TryStyle />
     <TopBar :inert="previewingSetup || undefined" v-if="showingHome && !shut && !tv && nav === 'top'" :clock="clock" :day="day" :now="shown" :tab="tab" :in-room="!!room" :docked="docked" @go="go" />
     <aside class="rail" :inert="previewingSetup || undefined" v-if="showingHome && !shut && !tv && nav === 'side'">
@@ -458,9 +459,9 @@ onUnmounted(() => {
       </div>
       <nav class="rail-nav">
         <button class="rail-item" :class="{ active: !room }" @click="open(null)">
-          <Icon name="home" :size="20" /><span>Home</span>
+          <Icon name="home" :size="20" /><span>{{ t('app.railHome') }}</span>
         </button>
-        <div class="rail-label">Rooms</div>
+        <div class="rail-label">{{ t('app.railRooms') }}</div>
         <button v-for="r in rooms" :key="r.id" class="rail-item" :class="{ active: room?.id === r.id, attention: r.id === 'unassigned' }" @click="open(r.id)">
           <span class="dot" :class="{ on: roomActive(r) }"></span>
           <span class="rail-name">{{ r.name }}</span>
@@ -469,12 +470,12 @@ onUnmounted(() => {
       </nav>
       <div class="rail-tail">
         <button class="rail-item rail-add" :class="{ attention: foundCount() }" @click="store.sheet = 'add'">
-          <Icon name="plus" :size="16" /><span class="rail-name">Add to the house</span>
-          <span class="rail-sub" v-if="foundCount()">{{ foundCount() }} found nearby</span>
+          <Icon name="plus" :size="16" /><span class="rail-name">{{ t('app.addToHouse') }}</span>
+          <span class="rail-sub" v-if="foundCount()">{{ t('app.foundNearby', { n: foundCount() }) }}</span>
         </button>
         <button class="rail-item rail-house" :class="{ attention: updateReady() }" @click="store.sheet = 'house'">
-          <Icon name="menu" :size="16" /><span class="rail-name">This house</span>
-          <span class="rail-sub" v-if="updateReady()">An update is ready</span>
+          <Icon name="menu" :size="16" /><span class="rail-name">{{ t('app.thisHouse') }}</span>
+          <span class="rail-sub" v-if="updateReady()">{{ t('app.updateReady') }}</span>
         </button>
       </div>
       <div class="rail-foot">
@@ -491,9 +492,9 @@ onUnmounted(() => {
              says "this may never end". The figure is the hub's own last restart at this rung. -->
         <template v-if="store.restarting">
           <span class="offline-icon pulse"><Icon name="refresh" :size="28" /></span>
-          <h1 class="display">{{ store.restarting.rung === 'machine' ? 'Powering the hub off and on' : store.restarting.rung === 'everything' ? 'Full restart' : 'Restarting the hub' }}</h1>
-          <p>{{ store.restarting.left > 0 ? `Back in about ${store.restarting.left} seconds.` : 'Taking longer than usual. Still trying.' }}</p>
-          <p class="keeps">{{ store.restarting.rung === 'hub' ? 'Lights and switches keep working.' : 'Switches on the wall keep working.' }}</p>
+          <h1 class="display">{{ store.restarting.rung === 'machine' ? t('app.poweringOffOn') : store.restarting.rung === 'everything' ? t('app.fullRestart') : t('app.restartingHub') }}</h1>
+          <p>{{ store.restarting.left > 0 ? t('app.backInAbout', { n: store.restarting.left }) : t('app.takingLonger') }}</p>
+          <p class="keeps">{{ store.restarting.rung === 'hub' ? t('app.lightsKeepWorking') : t('app.wallKeepsWorking') }}</p>
         </template>
         <!-- An update, and only the part of one that is actually dark. For the several minutes
              before this the brain is up, the house works, and the wait is a line on Home and on This
@@ -502,27 +503,27 @@ onUnmounted(() => {
              runs out is the whole of piece 1 in a sentence -- the hub is not stuck, it is deciding. -->
         <template v-else-if="store.updating">
           <span class="offline-icon pulse"><Icon name="refresh" :size="28" /></span>
-          <h1 class="display">Updating the hub</h1>
-          <p>{{ store.updating.left > 0 ? `Back in about ${store.updating.left} seconds.` : 'Taking longer than usual. If it doesn’t come back, the hub puts the old version back by itself.' }}</p>
-          <p class="keeps">Lights and switches keep working.</p>
+          <h1 class="display">{{ t('app.updatingHub') }}</h1>
+          <p>{{ store.updating.left > 0 ? t('app.backInAbout', { n: store.updating.left }) : t('app.updateTakingLonger') }}</p>
+          <p class="keeps">{{ t('app.lightsKeepWorking') }}</p>
         </template>
         <template v-else-if="store.loaded && store.status && store.status.driver !== 'ready'">
           <span class="offline-icon pulse"><Icon name="home" :size="28" /></span>
-          <h1 class="display">{{ store.restoring ? 'Restoring your house' : store.status.driver === 'down' ? 'The hub is starting' : 'Reconnecting' }}</h1>
-          <p>{{ store.restoring ? 'A few minutes. The lights and switches keep working; this screen comes back on its own.' : store.status.reason || 'The house will be back in a moment. Nothing needs doing.' }}</p>
+          <h1 class="display">{{ store.restoring ? t('app.restoring') : store.status.driver === 'down' ? t('app.hubStarting') : t('app.reconnecting') }}</h1>
+          <p>{{ store.restoring ? t('app.restoringBody') : store.status.reason || t('app.backInAMoment') }}</p>
         </template>
         <template v-else-if="store.error">
           <span class="offline-icon"><Icon name="home" :size="28" /></span>
-          <h1 class="display">Can't reach the hub</h1>
-          <p>Make sure the hub is powered on and this screen is on the same network. It will reconnect on its own.</p>
+          <h1 class="display">{{ t('app.cantReach') }}</h1>
+          <p>{{ t('app.cantReachBody') }}</p>
           <!-- No Restart here on purpose: there is nobody listening to ask. This is the floor of the
                ladder, and the physical answer is the only one left. docs/restart.md, piece 5. -->
-          <p class="keeps">If this lasts a few minutes, unplug the hub for ten seconds and plug it back in.</p>
-          <button class="button" @click="load()"><Icon name="refresh" :size="18" /> Try again</button>
+          <p class="keeps">{{ t('app.unplugIt') }}</p>
+          <button class="button" @click="load()"><Icon name="refresh" :size="18" /> {{ t('common.tryAgain') }}</button>
         </template>
         <template v-else>
           <span class="offline-icon pulse"><Icon name="home" :size="28" /></span>
-          <p class="empty">Finding the house…</p>
+          <p class="empty">{{ t('app.findingHouse') }}</p>
         </template>
       </div>
       <Transition v-else name="view" mode="out-in">
@@ -575,7 +576,7 @@ onUnmounted(() => {
       <div class="reach-band" v-if="band" role="status">
         <span class="reach-band-icon"><Icon name="unlinked" :size="22" /></span>
         <span class="reach-band-text"><b>{{ band.title }}</b><small>{{ band.body }}</small></span>
-        <button class="reach-band-act" @click="probe()"><Icon name="refresh" :size="16" />Try now</button>
+        <button class="reach-band-act" @click="probe()"><Icon name="refresh" :size="16" />{{ t('reach.tryNow') }}</button>
       </div>
     </Transition>
 
@@ -587,10 +588,10 @@ onUnmounted(() => {
     </Transition>
 
     <Transition name="idle">
-      <div class="idle" v-if="idle && tvMusic && tvRoom" aria-label="Tap to wake" :class="{ 'on-cover': !!tvMusic.attrs.entity_picture }">
+      <div class="idle" v-if="idle && tvMusic && tvRoom" :aria-label="t('rest.tapToWake')" :class="{ 'on-cover': !!tvMusic.attrs.entity_picture }">
         <TvRecord :d="tvMusic" :room="tvRoom" :time="restTime.time" :period="restTime.period ?? ''" :day="day" :temp="restWx?.temp ?? null" :under="tvBand" />
       </div>
-      <div class="idle" v-else-if="idle" aria-label="Tap to wake" :class="{ 'under-band': tvBand }">
+      <div class="idle" v-else-if="idle" :aria-label="t('rest.tapToWake')" :class="{ 'under-band': tvBand }">
         <TvRest v-if="tv || wallPhotos" :now="shown" :room="tvRoom" :since="restSince" :wall="!tv" />
         <template v-else>
         <div class="idle-wx" v-if="restWx">

@@ -13,6 +13,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { getHeard, type HeardRow } from './api'
 import { heardDays } from './heard'
+import { t } from './words'
 
 const rows = ref<HeardRow[] | null>(null)
 const failed = ref('')
@@ -25,10 +26,10 @@ onMounted(async () => {
 
 <template>
   <div class="page">
-    <p class="page-lede">Everything said to a screen today and yesterday, as the hub heard it. This list is kept on the hub.</p>
+    <p class="page-lede">{{ t('house.heardLede') }}</p>
     <p class="page-lede" v-if="failed">{{ failed }}</p>
-    <p class="page-lede heard-none" v-else-if="rows && !days.length">Nothing has been said to the house today or yesterday.</p>
-    <template v-for="day in days" :key="day.name">
+    <p class="page-lede heard-none" v-else-if="rows && !days.length">{{ t('house.heardNone') }}</p>
+    <template v-for="day in days" :key="day.day">
       <h3 class="label">{{ day.name }}</h3>
       <ul class="recent heard-list">
         <li v-for="(l, i) in day.lines" :key="i">

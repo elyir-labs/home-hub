@@ -5,10 +5,10 @@
    Passcode on both; restarting says how deep, never which part; and the words that had two meanings
    on these pages -- the little computer, the door that opens for five minutes, the bridge that
    carries what is shared -- stay gone. These fail on purpose if a second name grows back. */
-import { readFileSync } from 'node:fs'
+import { readSource } from './source'
 import { describe, expect, it } from 'vitest'
 
-const src = (p: string) => readFileSync(p, 'utf8')
+const src = (p: string) => readSource(p)
 const panel = src('src/HousePanel.vue')
 
 describe('one name each', () => {

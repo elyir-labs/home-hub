@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from 'vitest'
-import { KIND, setupLeft, setupSteps } from '../src/band'
+import { KIND, bandLine, setupLeft, setupSteps } from '../src/band'
+import type { Note } from '../src/api'
 
 /* What the band shows on a phone, by kind (design/band/, chosen 2 October: line and chips). These fail
    on purpose if a line changes kind without the board changing first. */
@@ -36,5 +37,16 @@ describe('Finish setting up', () => {
   })
   it('is finished when nothing is left', () => {
     expect(setupLeft(setupSteps({ ...base, locked: true, onHomeScreen: true }))).toBe(0)
+  })
+})
+
+describe('bandLine (design/words-band-messages/, B)', () => {
+  const note = (more: Partial<Note>): Note => ({ kind: 'offline', text: 'Bedroom TV: not answering since Sep 6.', since: null, subject: 'l1', ...more })
+  it('says the thing and its state, as its tile does', () => {
+    expect(bandLine(note({ head: 'Google Nest', state: 'Needs you to sign in' }))).toBe('Google Nest: needs you to sign in')
+  })
+  it('keeps a strip’s own few words, and somebody else’s words whole', () => {
+    expect(bandLine(note({ band: 'The kitchen strip is staying off', head: 'x', state: 'y' }))).toBe('The kitchen strip is staying off')
+    expect(bandLine(note({ kind: 'printer', text: 'The spool ran out' }))).toBe('The spool ran out')
   })
 })

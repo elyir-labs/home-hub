@@ -23,15 +23,16 @@
  */
 
 import { ref } from 'vue'
+import { t } from './words'
 
 /** How long an armed tile stays armed. Long enough to be a second tap, short enough
     that a tile left armed on a wall is not a loaded button an hour later. */
 export const ARM_FOR = 3000
 
 const ASKS: Record<string, { action: string; armed: string }> = {
-  lock: { action: 'unlock', armed: 'Tap again to unlock' },     // a door opens on the second tap, never the first
-  alarm: { action: 'on', armed: 'Tap again to sound' },
-  garage: { action: 'open', armed: 'Tap again to open' },      // a bigger way in than a lock (garage.ts); a blind is still one tap
+  lock: { action: 'unlock', armed: t('app.armedUnlock') },     // a door opens on the second tap, never the first
+  alarm: { action: 'on', armed: t('app.armedSound') },
+  garage: { action: 'open', armed: t('app.armedOpen') },      // a bigger way in than a lock (garage.ts); a blind is still one tap
 }
 
 /** The words an armed control shows, or null where this one just does it.

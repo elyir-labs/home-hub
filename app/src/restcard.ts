@@ -10,6 +10,7 @@
  */
 import type { Device } from './api'
 import { cap, isActive, isDead, PASSIVE } from './store'
+import { t } from './words'
 
 /* As drawn: 130px is the narrowest a chip keeps a name on two lines, 58px the shortest that holds the
    name, the room and the bar. The card's own size decides how many places it has. */
@@ -54,5 +55,5 @@ export const chipLook = (d: Device): 'lit' | 'run' | '' => !isActive(d) ? '' : c
 
 export function restHead(left: Device[]): string {
   const on = left.filter(isActive).length
-  return on ? `${on} more on` : 'All turned off'
+  return on ? t('home.restMoreOn', { n: on }) : t('home.restAllOff')
 }

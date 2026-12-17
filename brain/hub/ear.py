@@ -12,6 +12,7 @@ logged; what the house made of it is logged by /say, as text, like any other sen
 import asyncio, io, logging, os, re, wave
 
 from .voice import _read_event, _write_event
+from .words import wording
 
 log = logging.getLogger("hub.ear")
 
@@ -47,11 +48,11 @@ def unwrap(wav: bytes) -> tuple[bytes, int, int, int]:
             rate, width, channels = w.getframerate(), w.getsampwidth(), w.getnchannels()
             pcm = w.readframes(w.getnframes())
     except (wave.Error, EOFError) as e:
-        raise EarError("That was not a recording the hub can read.", 400) from e
+        raise EarError(wording("ear.notReadable"), 400) from e
     if width != 2 or channels not in (1, 2) or not 8000 <= rate <= 48000:
-        raise EarError("That was not a recording the hub can read.", 400)
+        raise EarError(wording("ear.notReadable"), 400)
     if len(pcm) > rate * width * channels * MAX_SECONDS:
-        raise EarError("That was too long to be one sentence.", 413)
+        raise EarError(wording("ear.tooLong"), 413)
     return pcm, rate, width, channels
 
 
@@ -158,7 +159,7 @@ class Ear:
                 return await asyncio.wait_for(recognize(pcm, rate, width, channels, language), TIMEOUT)
         except TimeoutError as e:
             log.warning("the speech model took longer than %ss", TIMEOUT)
-            raise EarError("The hub took too long to work out what was said. Try again, or type it.", 504) from e
+            raise EarError(wording("ear.tooSlow"), 504) from e
         except EarError as e:
             log.warning("could not hear: %s", e)
-            raise EarError("The hub couldn't listen just then. Try again, or type it.", 502) from e
+            raise EarError(wording("ear.couldntListen"), 502) from e

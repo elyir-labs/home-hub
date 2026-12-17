@@ -7,6 +7,7 @@
    it in a household's words (design/move-to-drive/). First run's question and This hub's sheet both show it. */
 import type { Drive } from './api'
 import { chips, title } from './drive'
+import { t } from './words'
 defineProps<{ drive: Drive }>()
 </script>
 
@@ -15,7 +16,7 @@ defineProps<{ drive: Drive }>()
     <span class="drv-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2" /><path d="M7 12h.01M11 12h6" /></svg></span>
     <span>
       <b>{{ title(drive) }}</b>
-      <small>This computer’s own drive</small>
+      <small>{{ t('drive.cardSub') }}</small>
       <span class="drv-chips"><span v-for="c in chips(drive)" :key="c">{{ c }}</span></span>
     </span>
   </div>

@@ -101,6 +101,12 @@ class CredentialsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([f["default"] for f in step["fields"]], ["my-project-123", "x"])
         self.assertEqual(add._hints["nest"], {"cloud_project_id": "my-project-123"})
 
+    async def test_the_way_back_is_the_hubs_name_at_home(self):
+        add = onboarding.Onboarding(FakeHub(FakeHA()))
+        step = await add.describe({"type": "external", "flow_id": "f", "handler": "nest", "step_id": "auth", "url": "https://accounts.google.com/x"})
+        self.assertEqual((step["url"], step["ha_url"]), ("https://accounts.google.com/x", "http://hub.local:8123"))
+        self.assertIn("<b>http://hub.local:8123</b>", (await add.credentials_step("nest"))["description"])
+
     async def test_generic_guide_for_other_makers(self):
         ha = FakeHA(domains=["tesla_fleet"]); add = onboarding.Onboarding(FakeHub(ha))
         step = await add.credentials_step("tesla_fleet")

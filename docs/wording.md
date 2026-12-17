@@ -6,6 +6,9 @@ and a riddle to anyone who had not. Outside of what? The yard? The roofline is a
 was not about that one label: the panel's headings and descriptions have been written by the people
 building it, in the words the building used, and a whole pass is owed.*
 
+*How the words should sound, as opposed to which word to use, is [`copy.md`](copy.md). Every word on screen
+is in a catalog (`app/src/words/`), laid out for review in `design/words/Words.dc.html`.*
+
 ## The rule, from now on
 
 **Every label, heading and description is read as a new household member would read it: someone who
@@ -41,8 +44,8 @@ to clean it up.
 | The band and toasts | **Done, 2 October 2026.** A chosen: the hub's sentence, or a plain one | `design/words-band/` |
 | Light strips and the roofline | **Done, 2 October 2026.** A chosen: *controller*, everywhere | `design/words-strip/` |
 | Settings (The hub, Accounts, Share, the passcode, What this house has, Look, Routines, Signals) | **Done, 2 October 2026.** One name each; the restart says how deep, connections keep their standard names | `design/words-settings/` |
-| The band and its messages | Not started | |
-| The brain's sentences outside the areas above | Not started | |
+| The band and its messages | **Done, 17 December 2026.** B chosen: the thing, its state, then what to do | `design/words-band-messages/` |
+| The brain's sentences outside the areas above | **Started, 17 December 2026.** First part done: what the house says back, A chosen (the house, always). Next: the hub's error replies, then a read of the sheets written after 1 October | `design/words-house-says/` |
 
 ### The words People and phones settled, for every area after it
 
@@ -66,9 +69,9 @@ to clean it up.
   ("Running", "Stick on USB").
 - **Name a place only by what it says on screen.** The command box is *Tell the house…*; there is no page
   called *Home*. A tip that names a place has to be checked against the panel when the panel changes.
-- **Never *the engine*, never *Home Assistant*.** The way to its own settings is *Advanced*. One exception: when a maker's own sign-in page will ask for "your Home Assistant
-  address", the panel may say so in brackets, because the person has to *match* the word on somebody
-  else's page (AGENTS.md §6's exception for words the house matches rather than writes).
+- **Never *the engine*, never *Home Assistant*.** The way to its own settings is *Advanced*. One exception: when a sign-in's way back to the hub asks for a "Home Assistant
+  URL" (a page that is not ours, once per browser), the panel may say so in brackets, because the person
+  has to *match* the word on somebody else's page (AGENTS.md §6's exception for words the house matches rather than writes).
 
 ### What adding a thing settled
 
@@ -134,6 +137,23 @@ to clean it up.
 - **A time of day always has its AM or PM**: "off at 11 PM".
 - **"Only for occasions"**, one phrasing, wherever evenings are chosen.
 - **Volts stay** ("12 V"): it is what is printed on the supply in the person's hand.
+
+### What the band and its messages settled
+
+- **A problem is the thing, its state, then what to do.** "Bedroom TV · Not answering since Sep 6", and under it
+  what still works and what to do. The state is in the words its tile uses: *Not answering*, *Needs you to sign in*,
+  *Stopped*, *Couldn't connect*. The band's one row is the same pair: "Google Nest: needs you to sign in".
+- **Every message is written that way in one place**, `brain/hub/messages.py`: `head`, `state` and the sentence
+  under them. Somebody else's words (a printer's, the strip controller's, a routine's note) stay whole.
+- **A connection's own error comes after a whole sentence**: "It said: no route to host."
+- **Where one line is all there is** (the log, a toast, a push), it reads "Bedroom TV: not answering since Sep 6."
+
+### What the house saying back settled
+
+- **The house speaks of itself as the house**, on screen and out loud: "The house didn't catch that.", "The house
+  wrote that up as a routine." Out loud it says the screen's words with the punctuation read away, never different ones.
+- **"I" is the person's**, on the buttons they press ("I've done that", "I know the passcode"). **"We" is Elyir**,
+  on the pages about the web address. `brain/tests/test_wording.py` keeps "I" out of the brain's sentences.
 
 ## The pass is done -- what is left
 

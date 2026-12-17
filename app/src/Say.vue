@@ -5,13 +5,16 @@
 <script setup lang="ts">
 import { failed } from './code'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { store, notify, loadRoutines, loadRoofline, visibleRooms, done, keepDone } from './store'
+import { store, notify, loadRoutines, loadRoofline, done, keepDone } from './store'
 import { say, act, keepLook, dropLook, type Proposal, type Said } from './api'
 import { canListen, listen, type Ear } from './ear'
 import { speak, hush as quiet } from './mouth'
 import { tone, wake } from './chime'
 import { drawWave } from './wave'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
+import { tryLine, useExamples } from './examples'
 
 /* The command box. A sentence goes to the brain, whose fixed grammar runs it at once the way a tap does ("kitchen
    lights off", "movie in the den", "is the front door locked?"). What the grammar cannot place goes to the assistant,
@@ -135,15 +138,8 @@ function draw() {
 onBeforeUnmount(() => { cancelAnimationFrame(frame); hush() })
 function ring() { landed.value = false; nextTick(() => { landed.value = true }) }
 
-const hint = computed(() => {
-  if (listening.value) return 'Listening…'
-  const rooms = visibleRooms().filter(r => r.id !== 'unassigned' && r.devices.length)
-  const here = props.room ? store.rooms.find(r => r.id === props.room) : null
-  if (here) return `Try “lights off”, “movie” or “is anything on?”`
-  const a = rooms.find(r => r.devices.some(d => d.capability === 'light'))?.name ?? 'kitchen'
-  const b = rooms.find(r => r.devices.some(d => d.capability === 'media'))?.name ?? rooms[1]?.name ?? a
-  return `Try “${a.toLowerCase()} lights off”, “movie in the ${b.toLowerCase()}” or “is anything on?”`
-})
+const examples = useExamples(() => props.room)
+const hint = computed(() => listening.value ? t('command.listening') : tryLine(examples.value))
 
 /* A LOOK FOR THE ROOFLINE, SAID (design/roofline/SaidC.dc.html, decided A with C). It is playing on the
    roof while this card is open, and kept only when told; "Not this", or walking away, puts the roof back.
@@ -171,7 +167,7 @@ const keeping = ref(false)
 async function keepIt() {
   if (keeping.value) return
   keeping.value = true
-  try { await keepLook(); notify(`Kept for ${look.value?.occasion_name ?? 'the roofline'}.`); look.value = null; loadRoofline() }
+  try { await keepLook(); notify(look.value?.occasion_name != null ? t('command.keptFor', { occasion: look.value.occasion_name }) : t('command.keptForRoofline')); look.value = null; loadRoofline() }
   catch (e: any) { notify(e.message, 'error') }
   keeping.value = false
 }
@@ -207,8 +203,8 @@ async function go(spoken = false) {
     else if (r.kind === 'done') notify(r.text)
     else if (r.kind === 'answer') answer.value = r.text
     else if (r.kind === 'explain') answer.value = r.answer
-    else if (r.kind === 'action') { proposal.value = r; note.value = 'Ready when you are. Nothing happens until you tap.' }
-    else if (r.kind === 'rule') { note.value = 'Written up as a routine. It waits for your OK under Routines.'; loadRoutines() }
+    else if (r.kind === 'action') { proposal.value = r; note.value = t('command.proposalReady') }
+    else if (r.kind === 'rule') { note.value = t('command.ruleWritten'); loadRoutines() }
     else if (r.kind === 'look') look.value = r
   } catch (e: any) {
     /* What was said goes into the answer rather than being left in the box. A spoken sentence is not
@@ -232,7 +228,7 @@ async function doIt() {
   const p = proposal.value; if (!p || doing.value) return
   doing.value = true
   try { await act(p.device, p.action, Object.keys(p.data).length ? p.data : undefined); notify(p.name); proposal.value = null; note.value = '' }
-  catch (e: any) { notify(failed('That didn’t work', e), 'error') }
+  catch (e: any) { notify(failed(t('common.didntWork'), e), 'error') }
   doing.value = false
 }
 </script>
@@ -246,36 +242,36 @@ async function doIt() {
            it; everywhere else the box keeps its sparkle (panel.css). -->
       <span class="say-orb" aria-hidden="true"><i class="orb-cool"></i><i class="orb-warm"></i></span>
       <Icon name="sparkle" :size="18" />
-      <input ref="field" v-model="text" :disabled="busy" @focus="focused = true" @blur="focused = false" :placeholder="room ? 'Tell this room…' : 'Tell the house…'" aria-label="Tell the house" enterkeyhint="send" data-keys="command" :data-room="room ?? undefined" autocomplete="off" autocapitalize="off" spellcheck="false" />
-      <button class="button small" type="submit" :class="{ busy }" :disabled="!text.trim()">{{ busy ? 'Doing…' : 'Go' }}</button>
+      <input ref="field" v-model="text" :disabled="busy" @focus="focused = true" @blur="focused = false" :placeholder="room ? t('command.placeholderRoom') : t('command.placeholder')" :aria-label="t('command.label')" enterkeyhint="send" data-keys="command" :data-room="room ?? undefined" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <button class="button small" type="submit" :class="{ busy }" :disabled="!text.trim()">{{ busy ? t('command.doing') : t('command.go') }}</button>
       <!-- while the house listens: the wave across the bar, the keyboard at one end and Stop at the other -->
       <canvas class="say-wave" ref="waveEl" aria-hidden="true"></canvas>
-      <button class="say-kbd" type="button" v-if="listening" aria-label="Type instead" @click.stop="typeInstead()"><Icon name="keyboard" :size="20" /></button>
-      <button class="say-stop" type="button" v-if="listening" aria-label="Stop listening" @click.stop="stop"><Icon name="close" :size="18" /></button>
+      <button class="say-kbd" type="button" v-if="listening" :aria-label="t('command.typeInstead')" @click.stop="typeInstead()"><Icon name="keyboard" :size="20" /></button>
+      <button class="say-stop" type="button" v-if="listening" :aria-label="t('command.stopListening')" @click.stop="stop"><Icon name="close" :size="18" /></button>
     </form>
     <!-- the ring, once per sentence. A sibling of the box and not a child of it:
          the pill is `overflow: hidden` under glass and would clip it at 56px,
          and the orb is clipped tighter still to keep its blooms round. -->
     <i class="say-ring" v-if="landed" aria-hidden="true" @animationend="landed = false"></i>
     <div class="say-look" v-if="look">
-      <span class="say-look-for">For {{ look.occasion_name ?? 'tonight' }}, on the roofline</span>
+      <span class="say-look-for">{{ look.occasion_name != null ? t('command.lookFor', { occasion: look.occasion_name }) : t('command.lookForTonight') }}</span>
       <div class="say-look-words">
         <button class="say-look-word" @click="nextColors">{{ lookColorsCap }}</button><span class="say-look-comma">,</span>
         <button class="say-look-word on" @click="nextMotion">{{ MOTION_OF[look.motion] ?? look.motion }}</button>
         <button class="say-look-word" v-if="look.pace" @click="nextPace">{{ look.pace }}</button>
       </div>
-      <p class="say-look-note">Tap a word to change it. <span class="say-look-live">●</span> Playing on the roof now — it goes back to how it was if you walk away.</p>
+      <p class="say-look-note"><Words k="command.lookNote"><template #live><span class="say-look-live">●</span></template></Words></p>
       <div class="draft-actions">
-        <button class="button small" :class="{ busy: keeping }" :disabled="!look.occasion" @click="keepIt">Keep it for {{ look.occasion_name ?? 'an occasion' }}</button>
-        <button class="button small ghost" @click="notThis">Not this</button>
+        <button class="button small" :class="{ busy: keeping }" :disabled="!look.occasion" @click="keepIt">{{ look.occasion_name != null ? t('command.keepFor', { occasion: look.occasion_name }) : t('command.keepForOccasion') }}</button>
+        <button class="button small ghost" @click="notThis">{{ t('command.notThis') }}</button>
       </div>
     </div>
     <!-- While listening this is the words as they are heard, on the sheet above the bar; otherwise the hint. -->
     <p class="say-hint" v-if="!note && !answer && !proposal && !look" :aria-live="listening ? 'polite' : undefined">
       <template v-if="listening">
         <span class="say-words" v-if="text.trim()">{{ text }}</span>
-        <span class="say-wait" v-else-if="!thinking">Listening…</span>
-        <span class="say-work" v-if="thinking">Working it out…</span>
+        <span class="say-wait" v-else-if="!thinking">{{ t('command.listening') }}</span>
+        <span class="say-work" v-if="thinking">{{ t('command.workingItOut') }}</span>
       </template>
       <template v-else>{{ hint }}</template>
     </p>
@@ -284,22 +280,22 @@ async function doIt() {
       <span class="say-heard-said" v-if="card.said"><Icon name="mic" :size="15" />“{{ card.said }}”</span>
       <span class="say-heard-did"><span class="say-heard-tick" v-if="card.tick"><Icon name="check" :size="13" /></span>{{ card.did }}</span>
       <span class="say-heard-again" v-if="!card.ok">
-        <button class="button small" type="button" @click.stop="tryAgain">Try again</button>
-        <button class="button small ghost" type="button" @click.stop="typeInstead(card.said)">Type it</button>
+        <button class="button small" type="button" @click.stop="tryAgain">{{ t('common.tryAgain') }}</button>
+        <button class="button small ghost" type="button" @click.stop="typeInstead(card.said)">{{ t('command.typeIt') }}</button>
       </span>
     </div>
     <p class="say-answer" v-if="answer"><Icon name="sparkle" :size="14" /><span>{{ answer }}</span></p>
-    <p class="say-note" v-if="note">{{ note }} <button class="linkish" v-if="note.includes('Routines')" @click="store.sheet = 'routines'">Open Routines</button></p>
+    <p class="say-note" v-if="note">{{ note }} <button class="linkish" v-if="note.includes('Routines')" @click="store.sheet = 'routines'">{{ t('command.openRoutines') }}</button></p>
     <ul class="drafts" v-if="proposal">
       <li>
         <span class="routine-text">
           <span class="routine-name">{{ proposal.name }}</span>
-          <span class="routine-sub">{{ proposal.device_name }} · right now, once</span>
-          <span class="draft-said">You said: “{{ proposal.said }}”</span>
+          <span class="routine-sub">{{ t('command.proposalWhen', { device: proposal.device_name }) }}</span>
+          <span class="draft-said">{{ t('command.youSaid', { said: proposal.said }) }}</span>
         </span>
         <span class="draft-actions">
-          <button class="button small" :class="{ busy: doing }" @click="doIt">Do it</button>
-          <button class="button small ghost" @click="proposal = null; note = ''">Not now</button>
+          <button class="button small" :class="{ busy: doing }" @click="doIt">{{ t('command.doIt') }}</button>
+          <button class="button small ghost" @click="proposal = null; note = ''">{{ t('common.notNow') }}</button>
         </span>
       </li>
     </ul>

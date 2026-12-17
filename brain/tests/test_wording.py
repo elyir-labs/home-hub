@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""The hub's words catalog (hub/words/*.json): the lookup, and that every entry says where it shows and is used."""
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from hub import words
+
+HUB = Path(words.__file__).parent
+
+
+@pytest.fixture
+def area(monkeypatch):
+    monkeypatch.setattr(words, "catalog", lambda: {"a": {"about": "x", "words": {
+        "plain": {"text": "Hello {name}.", "where": "x"},
+        "count": {"zero": "Nothing", "one": "1 thing", "other": "{n} things", "where": "x"},
+        "bare": {"one": "1 room", "other": "{n} rooms", "where": "x"},
+    }}})
+
+
+def test_fills_holes_and_leaves_a_missing_one_showing(area):
+    assert words.wording("a.plain", name="Ada") == "Hello Ada."
+    assert words.wording("a.plain") == "Hello {name}."
+
+
+def test_picks_the_form_for_the_count(area):
+    assert [words.wording("a.count", n=k) for k in (0, 1, 4)] == ["Nothing", "1 thing", "4 things"]
+    assert words.wording("a.bare", n=0) == "0 rooms"
+
+
+def test_every_area_says_what_it_is_and_every_entry_where_it_shows():
+    for f in sorted((HUB / "words").glob("*.json")):
+        a = json.loads(f.read_text(encoding="utf-8"))
+        assert a["about"].strip(), f.name
+        for k, e in a["words"].items():
+            assert e.get("where", "").strip(), f"{f.stem}.{k}"
+            assert "text" in e or ("one" in e and "other" in e), f"{f.stem}.{k}"
+
+
+def test_every_entry_is_used_and_every_key_used_exists():
+    code = "\n".join(p.read_text(encoding="utf-8") for p in HUB.glob("*.py"))
+    have = {f"{area}.{k}" for area, a in words.catalog().items() for k in a["words"]}
+    called = set(re.findall(r"""wording\(\s*["'](\w+\.\w+)["']""", code))
+    assert sorted(called - have) == [], "keys used that the catalog does not have"
+    # a key counts as used wherever it is written in full, so wording("a.x" if c else "a.y") uses both
+    unused = sorted(k for k in have if f'"{k}"' not in code and f"'{k}'" not in code)
+    assert unused == [], "entries nothing uses (keys are written out in full at the call site)"
+
+
+def test_the_house_never_says_i():
+    """design/words-house-says/, A: the house speaks of itself as the house, on screen and out loud. "I" is the person's."""
+    first = re.compile(r"(^|[.?!]\s)I\b|\bI['’](ve|ll|m|d)\b")
+    said = [f"{area}.{k}" for area, a in words.catalog().items() for k, e in a["words"].items()
+            if any(first.search(e.get(f) or "") for f in ("text", "zero", "one", "other"))]
+    assert said == []

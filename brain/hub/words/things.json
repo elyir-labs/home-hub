@@ -1,0 +1,30 @@
+{
+  "about": "What this house has, under This house: every thing in the house in one list, grouped by what brought it (a service the house signed into, set up here, a bridge, the hub itself), with the words for removing each and the question asked first.",
+  "words": {
+    "its": { "text": "its {part}", "where": "The small line under a thing that is several parts in one (a Ring pathlight is a light, a motion sensor and a light reading), one per part joined with a dot: \"its light · its motion\"; {part} is the part's own name with the thing's name taken off the front and a lowercase first letter" },
+    "noRoom": { "text": "No room yet", "where": "The room column of a row, for a thing not in a room yet", "note": "Such things show in the panel as New devices elsewhere" },
+    "aLightStrip": { "text": "A light strip", "where": "The small line under a light strip's name, when it is one part" },
+    "goesWith": { "text": "Goes with {account}", "where": "Right side of a row brought in by a service the house signed into, where other rows have a Remove button; {account} is the service (Ring, Google Nest)", "note": "Such things can't be removed one by one: the service decides, so they go when the service is removed" },
+    "signedIn": { "text": "{account} · signed in", "where": "Heading of the group of things a service brought; {account} is the service's name" },
+    "removeAccount": { "one": "Remove {account}, and the one thing with it", "other": "Remove {account}, and all {n} with it", "where": "Button beside a service's group heading; {account} is the service, {n} how many things it brought", "note": "One thing has its own form because \"and all one with it\" doesn't read" },
+    "askAccount": { "text": "Remove {account}? Everything it brought goes with it: {things}.", "where": "The question shown under a service's heading after its Remove button is tapped; {things} is the names of everything it brought, joined with commas and a final and" },
+    "yesRemove": { "text": "Yes, remove {name}", "where": "Button that answers the question and removes; {name} is the service or the thing" },
+    "keepIt": { "text": "Keep it", "where": "Button beside Yes, remove that closes the question and keeps everything" },
+    "setUpHere": { "text": "Set up here", "where": "Heading of the group of things set up in this house (paired to the hub's own radios, light strips), each of which can be removed on its own" },
+    "onTheBridge": { "text": "On the bridge in the {room}", "where": "Heading of the group of wall switches a bridge carries; {room} is the room the bridge serves, lowercased" },
+    "onABridge": { "text": "On a bridge of this house", "where": "The same heading when the bridge has no room, or isn't answering" },
+    "removeBridge": { "one": "Remove the bridge, and the one thing with it", "other": "Remove the bridge, and all {n} with it", "where": "Button beside a bridge's group heading; {n} is how many switches it carries" },
+    "askBridge": { "text": "Remove {bridge}? Its switches stop working from here until a bridge is set up again.", "where": "The question after the bridge's Remove is tapped; {bridge} is the bridge's name lowercased (\"the kitchen bridge\") or thisBridge", "note": "The switches still work on the wall; only the house loses them" },
+    "thisBridge": { "text": "this bridge", "where": "{bridge} in askBridge, when the bridge has no name" },
+    "yesRemoveIt": { "text": "Yes, remove it", "where": "Button that answers askBridge and removes the bridge" },
+    "engineGroup": { "text": "The hub's connections", "where": "Heading of the last group: the parts of the hub that talk to devices (Device messages, Matter, the radios), which can't be removed" },
+    "inTheHub": { "text": "In the hub", "where": "The room column of the hub's connections row" },
+    "partOfHub": { "text": "Part of the hub", "where": "Right side of the hub's connections row, where other rows have a Remove button" },
+    "remove": { "text": "Remove", "where": "Button on a thing's row that can be removed on its own; the panel's own words replace it once tapped" },
+    "askSwitch": { "text": "Remove {name} from the house? The wall switch itself keeps working; it stops being something this house can see or set.", "where": "The question under a wall switch's row after Remove is tapped; {name} is the switch" },
+    "askThing": { "text": "Remove {name} from the house? Its routines go with it. If you plug it in again one day, it is added as something new.", "where": "The question under a thing's row after Remove is tapped; {name} is the thing", "note": "There is no undo for this one, so everything is said before" },
+    "askStrip": { "text": "Remove {name} from the house? It is told to forget the house too, so it can be set up again — here, or in somebody else's.", "where": "The question under a light strip's row after Remove is tapped; {name} is the strip" },
+    "nothing": { "text": "nothing", "where": "{things} in askAccount, or the hub's connections row, when the list is empty", "note": "Shouldn't happen: a group is only drawn with something in it" },
+    "and": { "text": "{rest} and {last}", "where": "How a list of names ends, in askAccount and the hub's connections row; {rest} is the names before the last, joined with commas" }
+  }
+}

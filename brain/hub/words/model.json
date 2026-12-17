@@ -1,0 +1,15 @@
+{
+  "about": "The house's model of its rooms and things: the names it gives when nothing else has named them, the air quality word a thermostat reports, and the errors for setting up a ceiling fan's light or a pair of speakers.",
+  "words": {
+    "newDevices": { "text": "New devices", "where": "The name of the room that holds things not yet put in a room; it can show wherever a room's name does (Who changed what, for one)", "note": "Must match rooms.newDevices in the panel's catalog, which is the heading the panel draws itself" },
+    "carCharger": { "text": "Car charger", "where": "The name of a car charger on its tile and everywhere else, until somebody renames it", "note": "Used only when the charger's maker gave it no name of its own" },
+    "ourMaker": { "text": "Elyir", "where": "The maker shown beside a thing's model on New devices, for our own bridges and light strips made before September, which still announce the project's old working name" },
+    "airGood": { "text": "Good", "where": "The Air line in a thermostat's pane, for a thermostat that reads the air (an Ecobee over HomeKit), on its two best steps" },
+    "airFair": { "text": "Fair", "where": "The Air line in a thermostat's pane, on the middle step" },
+    "airPoor": { "text": "Poor", "where": "The Air line in a thermostat's pane, on its two worst steps" },
+    "fixtureLead": { "text": "A fixture is led by its fan or by its light.", "where": "Error toast when choosing which part of a ceiling fan with a light leads its card, if the choice is neither", "note": "The panel only offers the two, so a person shouldn't see this" },
+    "notAFanLight": { "text": "{name} is not a fan with a light in it.", "where": "Error toast when choosing which part leads the card of something that isn't a fan with a light; {name} is the thing" },
+    "noSuchSpeakers": { "text": "No such speakers.", "where": "Error toast when answering whether two speakers are a pair, if either is gone or isn't a speaker" },
+    "pairSameRoom": { "text": "Only two speakers in the same room can be a pair.", "where": "Error toast when answering whether two speakers are a pair, if they are in different rooms" }
+  }
+}

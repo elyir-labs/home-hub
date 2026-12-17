@@ -262,6 +262,26 @@ class Complete(unittest.IsolatedAsyncioTestCase):
         self.assertIn("lock the front door", c.complete("front"))
         self.assertEqual(c.complete("zzz"), [])
 
+    def test_examples_are_this_houses_own_sentences(self):
+        c = Hub().commands
+        self.assertEqual(c.examples(), ["hallway lights off", "movie in the den", "is anything on?"])
+        self.assertEqual(c.examples("garage"), ["is the side door locked?", "close the garage door", "is anything on?"])
+        self.assertTrue(set(c.examples("garage")) <= set(c._sentences(None)))
+        bare = Hub(); bare.home.rooms = {"attic": Room("attic", "Attic")}
+        self.assertEqual(bare.commands.examples(), ["is anything on?"])
+
+    async def test_refusals_offer_only_what_this_house_has(self):
+        hub = Hub()
+        with self.assertRaises(NotUnderstood) as c: await hub.commands.say("make me a sandwich", None)
+        self.assertEqual(str(c.exception), 'The house didn\'t catch that. Try "hallway lights off", "movie in the den" or '
+                                           '"is anything on?". Connect the assistant under Routines to ask in your own words.')
+        with self.assertRaises(NotUnderstood) as c: await hub.commands.say("garage", None)
+        self.assertEqual(str(c.exception), 'What should the Garage do? Try "is the side door locked?" or "close the garage door".')
+        hub.home.rooms["attic"] = Room("attic", "Attic")
+        hub.home.rooms["attic"].devices.append(Device("sensor.attic", "Attic temperature", "attic", "sensor.temperature", "60"))
+        with self.assertRaises(NotUnderstood) as c: await hub.commands.say("attic", None)
+        self.assertEqual(str(c.exception), "What should the Attic do?")
+
     def test_nothing_runs_and_the_room_on_screen_comes_first(self):
         hub = Hub()
         self.assertTrue(hub.commands.complete("", "garage")[0].endswith("garage door") or "garage" in hub.commands.complete("", "garage")[0])

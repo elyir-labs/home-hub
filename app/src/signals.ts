@@ -13,6 +13,7 @@
  */
 import type { SignalsPage, SignalKind, StepState, Trying } from './api'
 import { done } from './store'
+import { t } from './words'
 
 export type Row = { key: string; name: string; kind: SignalKind; toward?: 'house' | 'out' | null; rgb: number[]; on: boolean; available: boolean; hint: string; own: boolean; rule?: string }
 
@@ -39,14 +40,14 @@ const clockOf = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: 'num
 /** "Tried 8:14 pm · everything answered", while the panel is still looking; the done map decides how long. */
 export function triedLine(key: string): string {
   const d = done[`signal:${key}`]
-  return d ? `Tried ${clockOf(d.at)} · ${d.verb}` : ''
+  return d ? t('signals.tried', { time: clockOf(d.at), result: d.verb }) : ''
 }
 export const triedOk = (key: string) => done[`signal:${key}`]?.verb === 'everything answered'
 
 /** The try this row is showing, if the latest one is about it. */
 export function tryOf(page: SignalsPage | null, key: string): Trying | null {
-  const t = page?.trying
-  return t && t.of === key ? t : null
+  const tr = page?.trying
+  return tr && tr.of === key ? tr : null
 }
 
 /** Strips a run or an end would have to guess the direction on, because nobody has said which end is the house. */
@@ -56,16 +57,16 @@ export function endsToAsk(page: SignalsPage | null, kind: SignalKind): string[] 
 }
 
 /** The line at the top of a try's report. */
-export function headline(t: Trying, now = Date.now()): { title: string; sub: string } {
-  if (t.state === 'running') return { title: 'Showing it now…', sub: '' }
-  if (t.state === 'watching') {
-    const left = Math.max(0, Math.ceil((t.ends * 1000 - now) / 60000))
-    return { title: 'Watching for the real thing', sub: `${left === 1 ? '1 min' : `${left} min`} left · go and do it` }
+export function headline(tr: Trying, now = Date.now()): { title: string; sub: string } {
+  if (tr.state === 'running') return { title: t('signals.showing'), sub: '' }
+  if (tr.state === 'watching') {
+    const left = Math.max(0, Math.ceil((tr.ends * 1000 - now) / 60000))
+    return { title: t('signals.watching'), sub: t('signals.watchingLeft', { n: left }) }
   }
-  if (t.state === 'passed') return { title: 'It worked, all the way through.', sub: '' }
-  if (t.state === 'stopped') return { title: 'Stopped.', sub: '' }
-  const decided = t.steps.find(s => s.key === 'decide')?.state === 'ok'
-  return { title: decided ? 'A light did not answer.' : 'Nothing showed.', sub: '' }
+  if (tr.state === 'passed') return { title: t('signals.passed'), sub: '' }
+  if (tr.state === 'stopped') return { title: t('signals.stopped'), sub: '' }
+  const decided = tr.steps.find(s => s.key === 'decide')?.state === 'ok'
+  return { title: decided ? t('signals.lightMissed') : t('signals.nothingShowed'), sub: '' }
 }
 
 /** One step's mark: a tick, a warning, a dash for "nothing to show", or an empty ring for "not reached". */
@@ -76,8 +77,8 @@ export const stepTime = (at?: number) => at ? new Date(at * 1000).toLocaleTimeSt
 
 /** This house's door: how many of the four are on, and how many of the household's own there are. */
 export function doorHint(page: SignalsPage | null): string {
-  if (!page) return 'Arriving, leaving, a door left open'
+  if (!page) return t('signals.doorLoading')
   const on = page.meanings.filter(m => m.on).length, own = page.own.length
-  const four = on ? `${on} of ${page.meanings.length} on` : 'None on yet'
-  return own ? `${four} · ${own} of your own` : four
+  const four = on ? t('signals.doorOn', { on, total: page.meanings.length }) : t('signals.doorNone')
+  return own ? t('signals.doorOwn', { four, own }) : four
 }
