@@ -9,6 +9,8 @@ import { notify } from '../store'
 import { everyDevice, whatArrived, type Act, type Caught, type Working } from '../adding'
 import Icon from '../Icon.vue'
 import { parseKeyFile, keyFileWarning } from '../keyfile'
+import { t } from '../words'
+import Words from '../words/Words.vue'
 
 /*
  * SIGN IN TO IT. Beat two for anything that came with its own app: Hue, Sonos, a doorbell, a
@@ -45,15 +47,15 @@ function show(s: Step) {
   for (const k of Object.keys(values)) delete values[k]
   for (const f of s.fields ?? []) values[f.name] = f.kind === 'section' ? Object.fromEntries((f.fields ?? []).map(g => [g.name, blank(g)])) : blank(f)
   if (s.title) emit('head', s.title)
-  if (s.type === 'progress') { emit('working', { text: s.progress || 'Asking them for your devices…' }); pollSoon() }
+  if (s.type === 'progress') { emit('working', { text: s.progress || t('adding.askingDevices') }); pollSoon() }
   if (s.type === 'create_entry') arrived(s.entry_title || s.kind)
-  if (s.type === 'abort') { emit('head', 'It wasn’t added.'); emit('wrong', `${s.reason}${s.hint ? ' ' + s.hint : ''}`, !!s.retry) }
+  if (s.type === 'abort') { emit('head', t('adding.notAdded')); emit('wrong', `${s.reason}${s.hint ? ' ' + s.hint : ''}`, !!s.retry) }
 }
 /* An entry is not a device, but what it brought can be seen arriving, and a thermostat paired over HomeKit
    is one or two things somebody is standing next to -- so it is placed here, like anything else added by
    hand (design/arrived/). Only an add too big for one screen goes on to New devices. */
 async function arrived(from: string) {
-  emit('working', { text: `Bringing in what ${from} has…` })
+  emit('working', { text: t('adding.bringingIn', { from }) })
   emit('caught', await whatArrived(before, 6, from))
 }
 /* what goes back to the house: filled-in fields, numbers as numbers, a section as its own object */
@@ -77,13 +79,13 @@ async function open(flowId: string) {
 }
 async function begin(c: CatalogItem) {
   busy.value = true; q.value = ''
-  try { show(await startFlow(c.domain)) } catch (e: any) { emit('wrong', `Couldn't start: ${e.message}`, false) }
+  try { show(await startFlow(c.domain)) } catch (e: any) { emit('wrong', t('adding.couldntStart', { why: e.message }), false) }
   busy.value = false
 }
 async function submit(data?: Record<string, unknown>) {
   if (!step.value || busy.value) return
   if (step.value.type === 'credentials') {
-    if (!values.client_id?.trim() || !values.client_secret?.trim()) { error.value = 'Both boxes are needed.'; return }
+    if (!values.client_id?.trim() || !values.client_secret?.trim()) { error.value = t('adding.bothNeeded'); return }
     busy.value = true
     const h = hints.value; hints.value = {}
     try { show(await setCredentials(step.value.handler, values.client_id.trim(), values.client_secret.trim(), h)) } catch (e: any) { error.value = e.message; hints.value = h }
@@ -108,25 +110,25 @@ function absorb(text: string, name = ''): boolean {
   values.client_id = k.client_id; values.client_secret = k.client_secret
   hints.value = k.project_id ? { cloud_project_id: k.project_id } : {}
   warn.value = keyFileWarning(k, step.value?.redirect_url) ?? ''
-  fileName.value = name || 'pasted key'; error.value = ''
+  fileName.value = name || t('adding.pastedKey'); error.value = ''
   return true
 }
 async function fromFile(f: File | undefined | null) {
   if (!f) return
-  if (!absorb(await f.text(), f.name)) error.value = `${f.name} doesn't look like a key file.`
+  if (!absorb(await f.text(), f.name)) error.value = t('adding.notKeyFile', { name: f.name })
 }
 const picked = (e: Event) => { const i = e.target as HTMLInputElement; fromFile(i.files?.[0]); i.value = '' }
 const dropped = (e: DragEvent) => fromFile(e.dataTransfer?.files?.[0])
 function pasted(e: ClipboardEvent) { const t = e.clipboardData?.getData('text') ?? ''; if (t.trim().startsWith('{') && absorb(t)) e.preventDefault() }
-async function copy(text: string) { try { await navigator.clipboard.writeText(text); notify('Copied.') } catch { notify(text) } }
+async function copy(text: string) { try { await navigator.clipboard.writeText(text); notify(t('adding.copied')) } catch { notify(text) } }
 
 /* What this piece needs offering. The shell says them in the house's order, with the way out last. */
 watch(step, s => {
   if (!s) return emit('acts', [])
-  if (s.type === 'credentials' || s.type === 'form') emit('acts', [{ label: s.type === 'form' && !s.fields?.length ? 'Add it' : 'Continue', primary: true, run: () => submit() }])
+  if (s.type === 'credentials' || s.type === 'form') emit('acts', [{ label: s.type === 'form' && !s.fields?.length ? t('adding.addIt') : t('common.continue'), primary: true, run: () => submit() }])
   else if (s.type === 'external') emit('acts', [
-    { label: 'Open their page', primary: true, run: () => window.open(s.url, '_blank', 'noopener') },
-    { label: 'I’ve done that', run: () => s.flow_id && getFlow(s.flow_id).then(show) },
+    { label: t('adding.openTheirPage'), primary: true, run: () => window.open(s.url, '_blank', 'noopener') },
+    { label: t('adding.doneThat'), run: () => s.flow_id && getFlow(s.flow_id).then(show) },
   ])
   else emit('acts', [])
 }, { immediate: true, deep: true })
@@ -144,16 +146,16 @@ onUnmounted(() => {
 <template>
   <!-- no flow yet: which maker is it -->
   <template v-if="!step">
-    <p class="flow-desc" v-if="gone">That one is not waiting any more &mdash; it was either added already, or the hub has forgotten it. It will turn up again on its own; or find it by its brand here.</p>
-    <p class="flow-desc" v-else>Search the brand on the box. Most of them sign in on their own page; some are already on your Wi‑Fi and just need saying yes to.</p>
+    <p class="flow-desc" v-if="gone">{{ t('adding.searchGone') }}</p>
+    <p class="flow-desc" v-else>{{ t('adding.searchLede') }}</p>
     <label class="search">
       <Icon name="search" :size="18" />
-      <input v-model="q" @focus="loadCatalog" @input="loadCatalog" type="search" placeholder="Hue, Nest, Roku, Ring, Sonos…" autocomplete="off" spellcheck="false" />
+      <input v-model="q" @focus="loadCatalog" @input="loadCatalog" type="search" :placeholder="t('adding.searchPlaceholder')" autocomplete="off" spellcheck="false" />
     </label>
     <ul class="results" v-if="matches.length">
-      <li v-for="c in matches" :key="c.domain"><button :disabled="busy" @click="begin(c)"><span class="r-name">{{ c.name }}</span><span class="r-sub">{{ c.local ? 'Works without the internet' : 'Needs its account' }}</span></button></li>
+      <li v-for="c in matches" :key="c.domain"><button :disabled="busy" @click="begin(c)"><span class="r-name">{{ c.name }}</span><span class="r-sub">{{ c.local ? t('adding.worksOffline') : t('adding.needsAccount') }}</span></button></li>
     </ul>
-    <p class="sheet-status" v-else-if="q.trim().length > 1 && catalog">Nothing by that name. Try the brand on the box.</p>
+    <p class="sheet-status" v-else-if="q.trim().length > 1 && catalog">{{ t('adding.noMatch') }}</p>
   </template>
 
   <template v-else>
@@ -161,12 +163,12 @@ onUnmounted(() => {
 
     <template v-if="step.type === 'credentials'">
       <p class="error" v-if="error">{{ error }}</p>
-      <div class="copy-row" v-if="step.redirect_url"><span class="copy-label">Redirect address</span><code class="copy-text">{{ step.redirect_url }}</code><button class="button small ghost" @click="copy(step.redirect_url!)">Copy</button></div>
+      <div class="copy-row" v-if="step.redirect_url"><span class="copy-label">{{ t('adding.redirectLabel') }}</span><code class="copy-text">{{ step.redirect_url }}</code><button class="button small ghost" @click="copy(step.redirect_url!)">{{ t('adding.copy') }}</button></div>
       <label class="drop" :class="{ has: fileName }" @dragover.prevent @drop.prevent="dropped">
         <input type="file" accept=".json,application/json" hidden @change="picked" />
         <Icon :name="fileName ? 'check' : 'plus'" :size="18" />
-        <span v-if="fileName">Filled in from <b>{{ fileName }}</b>. Check the boxes and continue.</span>
-        <span v-else>Downloaded the key file? <b>Choose it</b>, drop it here, or paste its text into either box.</span>
+        <span v-if="fileName"><Words k="adding.keyFileFilled"><template #file><b>{{ fileName }}</b></template></Words></span>
+        <span v-else><Words k="adding.keyFileHint"><template #choose><b>{{ t('adding.keyFileChoose') }}</b></template></Words></span>
       </label>
       <p class="field-hint warn" v-if="warn">{{ warn }}</p>
       <label class="field" v-for="f in step.fields" :key="f.name">
@@ -182,16 +184,16 @@ onUnmounted(() => {
           <summary>{{ f.label }}</summary>
           <p class="field-hint" v-if="f.hint">{{ f.hint }}</p>
           <label class="field" v-for="g in f.fields" :key="g.name">
-            <span class="field-label">{{ g.label }}<span v-if="!g.required" class="field-opt"> optional</span></span>
+            <span class="field-label">{{ g.label }}<span v-if="!g.required" class="field-opt">{{ t('adding.optional') }}</span></span>
             <select v-if="g.kind === 'select'" v-model="values[f.name][g.name]" class="input"><option v-for="o in g.options" :key="String(o.value)" :value="o.value">{{ o.label }}</option></select>
-            <span v-else-if="g.kind === 'boolean'" class="check"><input type="checkbox" v-model="values[f.name][g.name]" /><span>{{ g.hint || 'Yes' }}</span></span>
+            <span v-else-if="g.kind === 'boolean'" class="check"><input type="checkbox" v-model="values[f.name][g.name]" /><span>{{ g.hint || t('common.yes') }}</span></span>
             <input v-else class="input" :type="g.kind === 'password' ? 'password' : g.kind === 'number' ? 'number' : 'text'" v-model="values[f.name][g.name]" :placeholder="g.hint" autocomplete="off" autocapitalize="off" spellcheck="false" />
           </label>
         </details>
         <label class="field" v-else>
-          <span class="field-label">{{ f.label }}<span v-if="!f.required" class="field-opt"> optional</span></span>
+          <span class="field-label">{{ f.label }}<span v-if="!f.required" class="field-opt">{{ t('adding.optional') }}</span></span>
           <select v-if="f.kind === 'select'" v-model="values[f.name]" class="input"><option v-for="o in f.options" :key="String(o.value)" :value="o.value">{{ o.label }}</option></select>
-          <span v-else-if="f.kind === 'boolean'" class="check"><input type="checkbox" v-model="values[f.name]" /><span>{{ f.hint || 'Yes' }}</span></span>
+          <span v-else-if="f.kind === 'boolean'" class="check"><input type="checkbox" v-model="values[f.name]" /><span>{{ f.hint || t('common.yes') }}</span></span>
           <input v-else class="input" :type="f.kind === 'password' ? 'password' : f.kind === 'number' ? 'number' : 'text'" v-model="values[f.name]" :placeholder="f.hint" autocomplete="off" autocapitalize="off" spellcheck="false" @keydown.enter="submit()" />
           <span class="field-hint" v-if="f.hint && f.kind !== 'boolean'">{{ f.hint }}</span>
           <span class="field-err" v-if="step.errors?.[f.name]">{{ step.errors[f.name] }}</span>
@@ -206,7 +208,7 @@ onUnmounted(() => {
     </template>
 
     <template v-else-if="step.type === 'external'">
-      <p class="flow-desc">This one finishes on the maker’s own page: sign in there and allow it. If their page asks for this hub’s address (it may call it a Home Assistant address), it is <b>{{ haUrl }}</b>. Come back here when it says it is done.</p>
+      <p class="flow-desc"><Words k="adding.external"><template #address><b>{{ haUrl }}</b></template></Words></p>
     </template>
   </template>
 </template>

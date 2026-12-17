@@ -1,4 +1,34 @@
 {
-  "about": "",
-  "words": {}
+  "about": "What this house has, under This house: everything the hub knows about, grouped by what brought it, and the place a thing is removed; telling a switch it is leaving; the services running behind the panel (on The hub and on first run); and when each phone was last seen, on People.",
+  "words": {
+    "reading": { "text": "Reading what the house has…", "where": "Lede of the What this house has page (under This house) while it loads" },
+    "lede": { "one": "One thing, and what brought it.", "other": "{n} things, and what brought each of them. This is also where you remove one.", "where": "Lede of the What this house has page once loaded; {n} is how many things the house has", "note": "Every other word on this page (group names, rows, Remove buttons and their questions) comes from the hub, brain/hub/things.py, and is not in this catalog." },
+    "groupDone": { "text": "{what} · done", "where": "In place of a group's remove button on What this house has, after it was used; {what} is the button's words from the hub, like \"Remove Ring, and the 6 things with it\"", "note": "There is no undo here: the line stays to say what happened until the page is opened again." },
+    "removeIt": { "text": "Remove it?", "where": "A thing's Remove button on What this house has, once tapped, while its question shows under the row" },
+    "removed": { "text": "Removed", "where": "In place of a thing's Remove button on What this house has, after it was removed" },
+    "empty": { "text": "Nothing in the house yet.", "where": "What this house has when the house has nothing at all" },
+    "emptySub": { "text": "Anything added from {add} appears here, with what brought it.", "where": "Under Nothing in the house yet.; {add} is the next entry, in italics" },
+    "emptySubAdd": { "text": "Add to the house", "where": "Page name in italics inside the line under Nothing in the house yet.", "note": "Must match what the Add page is called." },
+    "toldAsk": { "text": "Tap the switch three times", "where": "Bold line when removing a switch that has to be told it is leaving, on its own pane and on its row on What this house has (where a period follows it)", "note": "Only Z-Wave switches stay tied to the hub they were set up with; one removed untold can't be added to any hub until it is freed. The screen checks every 1.5 seconds for the taps." },
+    "toldWhy": { "text": "So it lets go of this house and can be set up again, here or anywhere.", "where": "After Tap the switch three times, on the pane and on What this house has" },
+    "toldWaiting": { "text": "Waiting for the taps…", "where": "Line with a pulsing dot while the house waits for the three taps" },
+    "toldGone": { "text": "It is broken, or already off the wall", "where": "Button under Tap the switch three times that removes the switch without telling it" },
+    "toldGoneWhy": { "text": "Remove it without telling it", "where": "Small line under the It is broken, or already off the wall button, on the switch's pane" },
+    "toldLeft": { "text": "It is gone from the house and free to be set up again.", "where": "On the switch's pane after it was removed and heard the taps" },
+    "toldUntold": { "text": "It is gone from the house. It was not told, so it will need freeing before any hub can add it.", "where": "On the switch's pane after it was removed without being told" },
+    "toldNotHeard": { "text": "The house did not hear the taps.", "where": "Under a switch's row or on its pane when the wait for the taps ended without hearing them, and the hub gave no reason" },
+    "needsSignIn": { "text": "{name} needs you to sign in", "where": "Row title on first run when a service behind the panel needs signing in to; {name} is the service, like Ring", "note": "On The hub the row shows the service's name and the hub's own status line instead." },
+    "needsSignInSub": { "text": "Its devices join the house once you do.", "where": "Second line of the needs you to sign in row on first run" },
+    "notWorking": { "text": "{name} isn’t working", "where": "Row title on first run when a service behind the panel failed; {name} is the service; the hub's reason is the second line" },
+    "signIn": { "text": "Sign in", "where": "Button on a service's row that needs signing in; opens the service's own sign-in page in a new tab", "note": "Opens a page on another port of the hub (the service's own add-on), not a page of the panel." },
+    "couldNotConnect": { "text": "Could not connect.", "where": "Second line of a row for something added that couldn't connect, when the hub gives no reason" },
+    "connected": { "text": "Connected.", "where": "Toast after Try again on such a row, when it connected" },
+    "stillNotConnecting": { "text": "Still not connecting", "where": "Start of the error toast when Try again on such a row failed; the reason follows" },
+    "seenNever": { "text": "never seen", "where": "On a phone's row on People, when the house has never seen it", "note": "Lives here for now; it belongs with People's words." },
+    "seenJustNow": { "text": "seen just now", "where": "On a phone's row on People, seen in the last five minutes", "note": "The hub writes when a phone was last seen at most every five minutes, so anything inside that is just now." },
+    "seenMinutes": { "text": "seen {n} min ago", "where": "On a phone's row on People, seen 5 to 59 minutes ago; {n} is minutes" },
+    "seenHours": { "one": "seen 1 hour ago", "other": "seen {n} hours ago", "where": "On a phone's row on People, seen 1 to 23 hours ago; {n} is whole hours" },
+    "seenYesterday": { "text": "seen yesterday", "where": "On a phone's row on People, seen 24 to 47 hours ago" },
+    "seenDays": { "text": "seen {n} days ago", "where": "On a phone's row on People, seen two days ago or more; {n} is whole days" }
+  }
 }
