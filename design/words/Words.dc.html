@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4677 entries</span><span>315 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 14</span><span>Vague amount or time: 70</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 98</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 119</span></div>
+  <div class="sum"><span>4679 entries</span><span>316 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 14</span><span>Vague amount or time: 70</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 99</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 119</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
@@ -116,7 +116,7 @@
     <a href="#hub-music">Hub · music <span>2</span></a>
     <a href="#hub-network">Hub · network <span>2</span></a>
     <a href="#hub-onboarding">Hub · onboarding <span>14</span></a>
-    <a href="#hub-pairing">Hub · pairing <span>45</span></a>
+    <a href="#hub-pairing">Hub · pairing <span>47</span></a>
     <a href="#hub-phones">Hub · phones <span>11</span></a>
     <a href="#hub-photos">Hub · photos <span>3</span></a>
     <a href="#hub-printers">Hub · printers <span>41</span></a>
@@ -21235,6 +21235,16 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td class="key">foundAskingInsecure</td>
         <td><div class="text">Found it. Asking what it is… It was added without security.</div></td>
         <td class="where">Same line as Found it. Asking what it is…, for a Z-Wave device that joined without its secure handshake</td>
+      </tr>
+      <tr>
+        <td class="key">nearlyThere</td>
+        <td><div class="text">Nearly there. Making sure it stays connected…</div></td>
+        <td class="where">Add's waiting page for half a minute after a Zigbee device has said what it is, while it finishes joining</td>
+      </tr>
+      <tr class="flagged">
+        <td class="key">droppedOff</td>
+        <td><div class="text">It dropped off before it finished joining. Keep it in pairing mode; the hub is still listening.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td class="where">Add's waiting page when a Zigbee device left in the half minute after saying what it is</td>
       </tr>
       <tr>
         <td class="key">wouldNotSay</td>
