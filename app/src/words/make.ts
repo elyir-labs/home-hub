@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /*
  * The lookup behind every word on screen. The words themselves are in the JSON files beside this one,
- * one file per area, each entry with a note on where it shows. docs/voice.md says how to write them.
+ * one file per area, each entry with a note on where it shows. docs/copy.md says how to write them.
  *
  * Not a translation layer: there is one language. Keeping the words out of the components is so they
  * can be read, reviewed and rewritten in one sitting, and `npm run words-sheet` lays them all out.

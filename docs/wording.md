@@ -6,6 +6,9 @@ and a riddle to anyone who had not. Outside of what? The yard? The roofline is a
 was not about that one label: the panel's headings and descriptions have been written by the people
 building it, in the words the building used, and a whole pass is owed.*
 
+*How the words should sound, as opposed to which word to use, is [`copy.md`](copy.md). Every word on screen
+is in a catalog (`app/src/words/`), laid out for review in `design/words/Words.dc.html`.*
+
 ## The rule, from now on
 
 **Every label, heading and description is read as a new household member would read it: someone who

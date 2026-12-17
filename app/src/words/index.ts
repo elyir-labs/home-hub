@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/* Every word the panel puts on screen, by area. Add an area by adding its file here; docs/voice.md says how. */
+/* Every word the panel puts on screen, by area. Add an area by adding its file here; docs/copy.md says how. */
 import { makeWords, type KeysOf } from './make'
 import common from './common.json'
 import routines from './routines.json'

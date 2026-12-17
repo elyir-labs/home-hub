@@ -708,6 +708,12 @@ more than Home Assistant's are. This binds every change from 1 October 2026 on. 
 is owed a full pass of its own; [`docs/wording.md`](docs/wording.md) holds the rule, the list so far,
 and how the pass is done. Add to that list when a word stops you, rather than fixing it in passing.
 
+**How the words should sound is [`docs/copy.md`](docs/copy.md)**: say the fact, skip intros a page
+doesn't need, no lines shaped to sound wise. **Every word on screen lives in a catalog**, never inline:
+`app/src/words/<area>.json` for the panel, `app/houses/src/words/` for the Houses app, each entry with
+a `where`. Read them with `t('area.key')`. After changing one, run `npm run words-sheet` in `app/`, which
+rewrites `design/words/Words.dc.html`, the sheet copy is reviewed on.
+
 **American spelling everywhere** — code, comments, tests, docs, design notes, commit messages,
 replies: color, behavior, center, recognize, gray, license, canceled, catalog, artifact, neighbor.
 Fix British spellings in lines you touch. Two exceptions stay as they are: words the house has to
