@@ -17,6 +17,7 @@ import { photoLine, type Photo } from './restTv'
 import { locale } from './lang'
 import { notify } from './store'
 import Icon from './Icon.vue'
+import { t } from './words'
 
 const photos = ref<Photo[]>([])
 const screens = ref<ShownScreen[]>([])
@@ -36,9 +37,9 @@ async function write() {
   if (saving.value) return
   saving.value = true
   try {
-    if (writing.value === 'note') { await leaveNote(text.value, untilFor(until.value)); notify('The note is on your screens.'); text.value = '' }
-    else if (writing.value === 'count') { await addCountdown(what.value, day.value); notify('The countdown is on your screens.'); what.value = ''; day.value = '' }
-    else { await leaveMorning(dawn.value, morningFor()); notify('It will greet the first screen to wake in the morning.'); dawn.value = '' }
+    if (writing.value === 'note') { await leaveNote(text.value, untilFor(until.value)); notify(t('notes.noteSent')); text.value = '' }
+    else if (writing.value === 'count') { await addCountdown(what.value, day.value); notify(t('notes.countSent')); what.value = ''; day.value = '' }
+    else { await leaveMorning(dawn.value, morningFor()); notify(t('notes.morningSent')); dawn.value = '' }
     writing.value = null
     await loadBoard()
   } catch (e: any) { notify(e.message, 'error') }
@@ -96,15 +97,15 @@ async function picked(e: Event) {
     sending.value = { done: sending.value.done + 1, of: files.length }
   }
   sending.value = null
-  if (!failed) notify(files.length === 1 ? 'The photo is on the TV.' : `${files.length} photos are on the TV.`)
+  if (!failed) notify(files.length === 1 ? t('photos.sentOne') : t('photos.sentMany', { n: files.length }))
 }
 
 /* The day's cards each screen may show between its photos (design/tv-moments/ScreenA); jokes and quotes start off. */
 const FUN = [
-  { key: 'today', name: 'The house today', sub: 'Sunset, frost, the moon', on: true },
-  { key: 'facts', name: 'A fact or a trivia question', sub: 'One every few photos', on: true },
-  { key: 'jokes', name: 'Jokes', sub: 'Picked to suit kids', on: false },
-  { key: 'quotes', name: 'Quotes', sub: 'Short lines from long ago', on: false },
+  { key: 'today', name: t('photos.funToday'), sub: t('photos.funTodaySub'), on: true },
+  { key: 'facts', name: t('photos.funFacts'), sub: t('photos.funFactsSub'), on: true },
+  { key: 'jokes', name: t('photos.funJokes'), sub: t('photos.funJokesSub'), on: false },
+  { key: 'quotes', name: t('photos.funQuotes'), sub: t('photos.funQuotesSub'), on: false },
 ] as const
 const funOn = (s: ShownScreen, k: (typeof FUN)[number]['key'], start: boolean) => (s[k] ?? start) === true
 async function setScreen(s: ShownScreen, set: { on?: boolean; play?: 'each' | 'days'; shows?: 'photos' | 'board' | 'art'; notes?: boolean; lines?: boolean; today?: boolean; facts?: boolean; jokes?: boolean; quotes?: boolean; art?: boolean }) {
@@ -130,32 +131,32 @@ async function takeOff(p: Photo) {
 
 <template>
   <div class="page photos-page" v-if="screen">
-    <button class="linkish photos-back" @click="screen = null"><Icon name="back" :size="16" />Your screens</button>
+    <button class="linkish photos-back" @click="screen = null"><Icon name="back" :size="16" />{{ t('photos.screensHead') }}</button>
     <h2 class="photos-screen-title">{{ screenLines(screen).name }}</h2>
-    <p class="page-lede">What it shows when nobody is watching.</p>
+    <p class="page-lede">{{ t('photos.screenLede') }}</p>
     <ul class="photos-screens">
       <li class="photos-play-row">
-        <span class="photos-screen-text"><b>What it shows</b><span>{{ screen.shows === 'art' ? 'Art shows one painting at a time, all day, with the clock small beside it' : 'The family board puts the notes and countdowns up instead, with one photo beside them' }}</span></span>
+        <span class="photos-screen-text"><b>{{ t('photos.whatItShows') }}</b><span>{{ screen.shows === 'art' ? t('photos.whatArtLine') : t('photos.whatBoardLine') }}</span></span>
         <span class="photos-play">
-          <button class="button small" :class="{ ghost: screen.shows === 'board' || screen.shows === 'art' }" @click="setScreen(screen, { shows: 'photos' })">Photos</button>
-          <button class="button small" :class="{ ghost: screen.shows !== 'board' }" @click="setScreen(screen, { shows: 'board' })">The family board</button>
-          <button class="button small" v-if="artSaid" :class="{ ghost: screen.shows !== 'art' }" @click="setScreen(screen, { shows: 'art' })">Art</button>
+          <button class="button small" :class="{ ghost: screen.shows === 'board' || screen.shows === 'art' }" @click="setScreen(screen, { shows: 'photos' })">{{ t('photos.showPhotos') }}</button>
+          <button class="button small" :class="{ ghost: screen.shows !== 'board' }" @click="setScreen(screen, { shows: 'board' })">{{ t('photos.showBoard') }}</button>
+          <button class="button small" v-if="artSaid" :class="{ ghost: screen.shows !== 'art' }" @click="setScreen(screen, { shows: 'art' })">{{ t('photos.showArt') }}</button>
         </span>
       </li>
       <li v-if="screen.shows !== 'art'">
-        <span class="photos-screen-text"><b>Photos</b><span>{{ counted.count }}, {{ counted.from }}</span></span>
-        <button class="photos-switch" role="switch" :aria-checked="screen.photos" aria-label="Photos" :class="{ on: screen.photos, busy: switching === screen.id }" @click="setScreen(screen, { on: !screen.photos })"></button>
+        <span class="photos-screen-text"><b>{{ t('photos.showPhotos') }}</b><span>{{ counted.count }}, {{ counted.from }}</span></span>
+        <button class="photos-switch" role="switch" :aria-checked="screen.photos" :aria-label="t('photos.showPhotos')" :class="{ on: screen.photos, busy: switching === screen.id }" @click="setScreen(screen, { on: !screen.photos })"></button>
       </li>
       <li class="photos-play-row" v-if="screen.photos && screen.shows !== 'art'">
-        <span class="photos-screen-text"><b>How the photos play</b><span>Day by day groups a day’s photos, and starts with one from this day in an earlier year</span></span>
+        <span class="photos-screen-text"><b>{{ t('photos.howTheyPlay') }}</b><span>{{ t('photos.howTheyPlayLine') }}</span></span>
         <span class="photos-play">
-          <button class="button small" :class="{ ghost: screen.play !== 'each' }" @click="setScreen(screen, { play: 'each' })">One after another</button>
-          <button class="button small" :class="{ ghost: (screen.play ?? 'days') !== 'days' }" @click="setScreen(screen, { play: 'days' })">Day by day</button>
+          <button class="button small" :class="{ ghost: screen.play !== 'each' }" @click="setScreen(screen, { play: 'each' })">{{ t('photos.playEach') }}</button>
+          <button class="button small" :class="{ ghost: (screen.play ?? 'days') !== 'days' }" @click="setScreen(screen, { play: 'days' })">{{ t('photos.playDays') }}</button>
         </span>
       </li>
       <li v-if="screen.shows !== 'board' && screen.shows !== 'art'">
-        <span class="photos-screen-text"><b>Notes and countdowns</b><span>Left from your phones, between the photos</span></span>
-        <button class="photos-switch" role="switch" :aria-checked="screen.notes !== false" aria-label="Notes and countdowns" :class="{ on: screen.notes !== false, busy: switching === screen.id }" @click="setScreen(screen, { notes: screen.notes === false })"></button>
+        <span class="photos-screen-text"><b>{{ t('notes.boardHead') }}</b><span>{{ t('notes.boardSwitchSub') }}</span></span>
+        <button class="photos-switch" role="switch" :aria-checked="screen.notes !== false" :aria-label="t('notes.boardHead')" :class="{ on: screen.notes !== false, busy: switching === screen.id }" @click="setScreen(screen, { notes: screen.notes === false })"></button>
       </li>
       <template v-if="screen.shows !== 'board' && screen.shows !== 'art'">
         <li v-for="f in FUN" :key="f.key">
@@ -163,62 +164,62 @@ async function takeOff(p: Photo) {
           <button class="photos-switch" role="switch" :aria-checked="funOn(screen, f.key, f.on)" :aria-label="f.name" :class="{ on: funOn(screen, f.key, f.on), busy: switching === screen.id }" @click="setScreen(screen, { [f.key]: !funOn(screen, f.key, f.on) })"></button>
         </li>
         <li v-if="artSaid">
-          <span class="photos-screen-text"><b>Art</b><span>{{ artSaid.sub }}</span></span>
-          <button class="photos-switch" role="switch" :aria-checked="screen.art === true" aria-label="Art" :class="{ on: screen.art === true, busy: switching === screen.id }" @click="setScreen(screen, { art: screen.art !== true })"></button>
+          <span class="photos-screen-text"><b>{{ t('photos.showArt') }}</b><span>{{ artSaid.sub }}</span></span>
+          <button class="photos-switch" role="switch" :aria-checked="screen.art === true" :aria-label="t('photos.showArt')" :class="{ on: screen.art === true, busy: switching === screen.id }" @click="setScreen(screen, { art: screen.art !== true })"></button>
         </li>
       </template>
       <li>
-        <span class="photos-screen-text"><b>A line for the day</b><span>Encouragement in the morning, rest at night</span></span>
-        <button class="photos-switch" role="switch" :aria-checked="screen.lines !== false" aria-label="A line for the day" :class="{ on: screen.lines !== false, busy: switching === screen.id }" @click="setScreen(screen, { lines: screen.lines === false })"></button>
+        <span class="photos-screen-text"><b>{{ t('photos.dayLine') }}</b><span>{{ t('photos.dayLineSub') }}</span></span>
+        <button class="photos-switch" role="switch" :aria-checked="screen.lines !== false" :aria-label="t('photos.dayLine')" :class="{ on: screen.lines !== false, busy: switching === screen.id }" @click="setScreen(screen, { lines: screen.lines === false })"></button>
       </li>
     </ul>
     <p class="photos-foot photos-left photos-art-foot" v-if="artSaid">{{ artSaid.foot }}</p>
   </div>
   <div class="page photos-page" v-else-if="writing">
-    <button class="linkish photos-back" @click="writing = null"><Icon name="back" :size="16" />Your screens</button>
+    <button class="linkish photos-back" @click="writing = null"><Icon name="back" :size="16" />{{ t('photos.screensHead') }}</button>
     <span class="photos-play photos-tabs">
-      <button class="button small" :class="{ ghost: writing !== 'note' }" @click="writing = 'note'">A note</button>
-      <button class="button small" :class="{ ghost: writing !== 'count' }" @click="writing = 'count'">A countdown</button>
-      <button class="button small" :class="{ ghost: writing !== 'morning' }" @click="writing = 'morning'">For the morning</button>
+      <button class="button small" :class="{ ghost: writing !== 'note' }" @click="writing = 'note'">{{ t('notes.tabNote') }}</button>
+      <button class="button small" :class="{ ghost: writing !== 'count' }" @click="writing = 'count'">{{ t('notes.tabCount') }}</button>
+      <button class="button small" :class="{ ghost: writing !== 'morning' }" @click="writing = 'morning'">{{ t('notes.morning') }}</button>
     </span>
     <template v-if="writing === 'note'">
-      <h2 class="photos-screen-title">Leave a note</h2>
-      <label class="photos-label" for="note-text">What it says</label>
-      <textarea id="note-text" v-model="text" class="photos-field" maxlength="120" rows="3" placeholder="Dinner at 7. Love, Mom"></textarea>
-      <span class="photos-label">Shown until</span>
+      <h2 class="photos-screen-title">{{ t('notes.leaveNote') }}</h2>
+      <label class="photos-label" for="note-text">{{ t('notes.whatItSays') }}</label>
+      <textarea id="note-text" v-model="text" class="photos-field" maxlength="120" rows="3" :placeholder="t('notes.notePlaceholder')"></textarea>
+      <span class="photos-label">{{ t('notes.shownUntil') }}</span>
       <span class="photos-play">
-        <button class="button small" :class="{ ghost: until !== 'tonight' }" @click="until = 'tonight'">Tonight</button>
-        <button class="button small" :class="{ ghost: until !== 'tomorrow' }" @click="until = 'tomorrow'">Tomorrow</button>
-        <button class="button small" :class="{ ghost: until !== 'down' }" @click="until = 'down'">I take it down</button>
+        <button class="button small" :class="{ ghost: until !== 'tonight' }" @click="until = 'tonight'">{{ t('notes.tonight') }}</button>
+        <button class="button small" :class="{ ghost: until !== 'tomorrow' }" @click="until = 'tomorrow'">{{ t('notes.tomorrow') }}</button>
+        <button class="button small" :class="{ ghost: until !== 'down' }" @click="until = 'down'">{{ t('notes.untilTaken') }}</button>
       </span>
-      <button class="button photos-add photos-go" :class="{ busy: saving }" :disabled="!text.trim()" @click="write">Put it on the screens</button>
+      <button class="button photos-add photos-go" :class="{ busy: saving }" :disabled="!text.trim()" @click="write">{{ t('notes.putOnScreens') }}</button>
     </template>
     <template v-else-if="writing === 'morning'">
-      <h2 class="photos-screen-title">A line for the morning</h2>
-      <label class="photos-label" for="morning-text">What it says</label>
-      <textarea id="morning-text" v-model="dawn" class="photos-field" maxlength="90" rows="3" placeholder="Proud of you for today."></textarea>
-      <p class="photos-foot photos-left">It greets the first screen that wakes in the morning, signed by you, then goes.</p>
-      <button class="button photos-add photos-go" :class="{ busy: saving }" :disabled="!dawn.trim()" @click="write">Leave it for the morning</button>
+      <h2 class="photos-screen-title">{{ t('notes.morningHead') }}</h2>
+      <label class="photos-label" for="morning-text">{{ t('notes.whatItSays') }}</label>
+      <textarea id="morning-text" v-model="dawn" class="photos-field" maxlength="90" rows="3" :placeholder="t('notes.morningPlaceholder')"></textarea>
+      <p class="photos-foot photos-left">{{ t('notes.morningFoot') }}</p>
+      <button class="button photos-add photos-go" :class="{ busy: saving }" :disabled="!dawn.trim()" @click="write">{{ t('notes.leaveForMorning') }}</button>
     </template>
     <template v-else>
-      <h2 class="photos-screen-title">Count down to</h2>
-      <label class="photos-label" for="count-what">What</label>
-      <input id="count-what" v-model="what" class="photos-field" maxlength="40" placeholder="Sam’s birthday" />
-      <label class="photos-label" for="count-day">When</label>
+      <h2 class="photos-screen-title">{{ t('notes.countHead') }}</h2>
+      <label class="photos-label" for="count-what">{{ t('notes.countWhat') }}</label>
+      <input id="count-what" v-model="what" class="photos-field" maxlength="40" :placeholder="t('notes.countPlaceholder')" />
+      <label class="photos-label" for="count-day">{{ t('notes.countWhen') }}</label>
       <input id="count-day" v-model="day" class="photos-field" type="date" />
-      <p class="photos-foot photos-left" v-if="what && yearly(what)">Every year, since it’s {{ /anniversary/i.test(what) ? 'an anniversary' : 'a birthday' }}.</p>
-      <button class="button photos-add photos-go" :class="{ busy: saving }" :disabled="!what.trim() || !day" @click="write">Add the countdown</button>
+      <p class="photos-foot photos-left" v-if="what && yearly(what)">{{ /anniversary/i.test(what) ? t('notes.yearlyAnniversary') : t('notes.yearlyBirthday') }}</p>
+      <button class="button photos-add photos-go" :class="{ busy: saving }" :disabled="!what.trim() || !day" @click="write">{{ t('notes.addTheCountdown') }}</button>
     </template>
   </div>
   <div class="page photos-page" v-else>
-    <p class="page-lede">The screens you choose show these when nobody is watching them. They stay on the hub, in this house, and nowhere else.</p>
+    <p class="page-lede">{{ t('photos.lede') }}</p>
     <input ref="picker" class="photos-input" type="file" accept="image/*" multiple @change="picked" />
     <button class="button photos-add" :class="{ ghost: !!sending }" :disabled="!!sending" @click="picker?.click()">
-      <template v-if="sending">Sending {{ sending.done + 1 }} of {{ sending.of }}…</template>
-      <template v-else><Icon name="plus" :size="18" />Add photos</template>
+      <template v-if="sending">{{ t('photos.sending', { done: sending.done + 1, of: sending.of }) }}</template>
+      <template v-else><Icon name="plus" :size="18" />{{ t('photos.add') }}</template>
     </button>
     <template v-if="screens.length">
-      <div class="photos-count photos-on-head"><b>Your screens</b><span>what each shows at rest</span></div>
+      <div class="photos-count photos-on-head"><b>{{ t('photos.screensHead') }}</b><span>{{ t('photos.screensHeadSub') }}</span></div>
       <ul class="photos-screens">
         <li v-for="s in screens" :key="s.id">
           <button class="photos-screen-open" @click="screen = s">
@@ -229,26 +230,26 @@ async function takeOff(p: Photo) {
         </li>
       </ul>
     </template>
-    <div class="photos-count photos-on-head"><b>Notes and countdowns</b><span>between the photos, or on the family board</span></div>
+    <div class="photos-count photos-on-head"><b>{{ t('notes.boardHead') }}</b><span>{{ t('notes.boardHeadSub') }}</span></div>
     <ul class="photos-screens" v-if="shownNotes.length || shownCounts.length || shownMornings.length">
       <li v-for="n in shownNotes" :key="n.id" :class="{ 'photos-gone': !!gone[n.id] }">
-        <span class="photos-screen-text"><b>{{ n.text }}</b><span>{{ gone[n.id] ? 'Taken down' : noteLine(n.until, n.by) }}</span></span>
-        <button class="button small ghost" @click="gone[n.id] ? putBack(n) : down(n)">{{ gone[n.id] ? 'Put it back' : 'Take down' }}</button>
+        <span class="photos-screen-text"><b>{{ n.text }}</b><span>{{ gone[n.id] ? t('notes.takenDown') : noteLine(n.until, n.by) }}</span></span>
+        <button class="button small ghost" @click="gone[n.id] ? putBack(n) : down(n)">{{ gone[n.id] ? t('notes.putBack') : t('notes.takeDown') }}</button>
       </li>
       <li v-for="m in shownMornings" :key="m.id" :class="{ 'photos-gone': !!gone[m.id] }">
-        <span class="photos-screen-text"><b>{{ m.text }}</b><span>{{ gone[m.id] ? 'Taken down' : `For the morning${m.by ? ` · from ${m.by}` : ''}` }}</span></span>
-        <button class="button small ghost" @click="gone[m.id] ? putBack(m) : down(m)">{{ gone[m.id] ? 'Put it back' : 'Take down' }}</button>
+        <span class="photos-screen-text"><b>{{ m.text }}</b><span>{{ gone[m.id] ? t('notes.takenDown') : m.by ? t('notes.morningBy', { by: m.by }) : t('notes.morning') }}</span></span>
+        <button class="button small ghost" @click="gone[m.id] ? putBack(m) : down(m)">{{ gone[m.id] ? t('notes.putBack') : t('notes.takeDown') }}</button>
       </li>
       <li v-for="c in shownCounts" :key="c.id" :class="{ 'photos-gone': !!gone[c.id] }">
-        <span class="photos-screen-text"><b>{{ c.what }}</b><span>{{ gone[c.id] ? 'Removed' : (countWords(c, new Date()).big === 'Today' ? 'Today' : `In ${countWords(c, new Date()).big} ${countWords(c, new Date()).big === '1' ? 'day' : 'days'}`) + (c.yearly && !gone[c.id] ? ' · every year' : '') }}</span></span>
-        <button class="button small ghost" @click="gone[c.id] ? putBack(c) : down(c)">{{ gone[c.id] ? 'Put it back' : 'Remove' }}</button>
+        <span class="photos-screen-text"><b>{{ c.what }}</b><span>{{ gone[c.id] ? t('notes.removed') : (countWords(c, new Date()).big === 'Today' ? t('notes.countToday') : t('notes.countIn', { n: countWords(c, new Date()).big })) + (c.yearly && !gone[c.id] ? ' · ' + t('notes.everyYear') : '') }}</span></span>
+        <button class="button small ghost" @click="gone[c.id] ? putBack(c) : down(c)">{{ gone[c.id] ? t('notes.putBack') : t('common.remove') }}</button>
       </li>
     </ul>
     <span class="photos-play photos-write">
-      <button class="button small" @click="writing = 'note'"><Icon name="edit" :size="16" />Leave a note</button>
-      <button class="button small" @click="writing = 'count'"><Icon name="clock" :size="16" />Add a countdown</button>
+      <button class="button small" @click="writing = 'note'"><Icon name="edit" :size="16" />{{ t('notes.leaveNote') }}</button>
+      <button class="button small" @click="writing = 'count'"><Icon name="clock" :size="16" />{{ t('notes.addCountdown') }}</button>
     </span>
-    <button class="linkish photos-morning-link" @click="writing = 'morning'"><Icon name="moon" :size="16" />Leave a line for the morning</button>
+    <button class="linkish photos-morning-link" @click="writing = 'morning'"><Icon name="moon" :size="16" />{{ t('notes.leaveMorning') }}</button>
     <template v-if="photos.length">
       <div class="photos-count"><b>{{ counted.count }}</b><span>{{ counted.from }}</span></div>
       <div class="photos-grid">
@@ -257,7 +258,7 @@ async function takeOff(p: Photo) {
         </button>
       </div>
     </template>
-    <p class="empty" v-else-if="loaded">No photos yet. Until there are some, the TV shows the sky.</p>
+    <p class="empty" v-else-if="loaded">{{ t('photos.empty') }}</p>
 
     <div class="photos-scrim" v-if="open" @click="open = null"></div>
     <div class="photos-sheet" v-if="open" role="dialog" :aria-label="photoLine(open, locale())">
@@ -265,8 +266,8 @@ async function takeOff(p: Photo) {
         <img :src="photoUrl(open.id)" alt="" />
         <div><b>{{ photoLine({ ...open, by: null }, locale()) }}</b><span>{{ sentLine(open, new Date(), locale()) }}</span></div>
       </div>
-      <button class="button ghost warn photos-off" :class="{ busy: removing }" @click="takeOff(open)">Take off the TV</button>
-      <p class="photos-foot">It is removed from the hub. The phone it came from keeps its own copy.</p>
+      <button class="button ghost warn photos-off" :class="{ busy: removing }" @click="takeOff(open)">{{ t('photos.takeOff') }}</button>
+      <p class="photos-foot">{{ t('photos.takeOffFoot') }}</p>
     </div>
   </div>
 </template>

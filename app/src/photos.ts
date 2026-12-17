@@ -10,6 +10,7 @@
  */
 import type { ShownScreen } from './api'
 import type { Photo } from './restTv'
+import { t } from './words'
 
 export const LONGEST = 3840   // a 4K TV fills 3840 across; a photo made smaller is stretched on one
 
@@ -56,8 +57,8 @@ function fromTiff(v: DataView, base: number): number | null {
   const text = String.fromCharCode(...new Uint8Array(v.buffer, v.byteOffset + base + off, 19))
   const m = /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})$/.exec(text)
   if (!m) return null
-  const t = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime()
-  return Number.isFinite(t) && +m[1] > 1900 ? t / 1000 : null
+  const ms = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]).getTime()
+  return Number.isFinite(ms) && +m[1] > 1900 ? ms / 1000 : null
 }
 
 export type Prepared = { blob: Blob; w: number; h: number; taken: number | null }
@@ -76,47 +77,47 @@ export async function prepare(file: File): Promise<Prepared> {
     canvas.width = size.w; canvas.height = size.h
     canvas.getContext('2d')!.drawImage(img, 0, 0, size.w, size.h)
     const blob = await new Promise<Blob | null>(done => canvas.toBlob(done, 'image/jpeg', 0.86))
-    if (!blob) throw new Error('That photo couldn’t be read.')
+    if (!blob) throw new Error(t('photos.cantRead'))
     return { blob, ...size, taken }
   } catch (e: any) {
-    throw new Error(e?.message?.startsWith('That') ? e.message : 'That photo couldn’t be read.', { cause: e })
+    throw new Error(t('photos.cantRead'), { cause: e })
   } finally { URL.revokeObjectURL(url) }
 }
 
 /** "12 photos" and "from 3 phones", for the line over the grid. */
 export function countLine(photos: Photo[]): { count: string; from: string } {
   const phones = new Set(photos.map(p => p.by ?? '')).size
-  return { count: photos.length === 1 ? '1 photo' : `${photos.length} photos`, from: phones === 1 ? 'from 1 phone' : `from ${phones} phones` }
+  return { count: t('photos.photosCount', { n: photos.length }), from: t('photos.photosFrom', { n: phones }) }
 }
 
 /** "From Jordan's iPhone · sent on Tuesday": whose phone, and when it was sent, as a day this week or a date. */
 export function sentLine(p: Photo, now = new Date(), locale?: string): string {
   const at = new Date(p.added * 1000)
   const days = (new Date(now).setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 86400000
-  const when = days <= 0 ? 'today' : days === 1 ? 'yesterday' : days < 7 ? `on ${at.toLocaleDateString(locale, { weekday: 'long' })}`
-    : `on ${at.toLocaleDateString(locale, { month: 'long', day: 'numeric' })}`
-  return p.by ? `From ${p.by} · sent ${when}` : `Sent ${when}`
+  const when = days <= 0 ? t('photos.whenToday') : days === 1 ? t('photos.whenYesterday') : days < 7 ? t('photos.whenOn', { day: at.toLocaleDateString(locale, { weekday: 'long' }) })
+    : t('photos.whenOn', { day: at.toLocaleDateString(locale, { month: 'long', day: 'numeric' }) })
+  return p.by ? t('photos.sentBy', { by: p.by, when }) : t('photos.sentNoBy', { when })
 }
 
 /** A screen on Photos: "Living room TV" for a TV, the room's name for a wall screen, and what it shows at rest when
     its switch is off (design/which-tv/, C). */
 export function screenLines(s: ShownScreen): { name: string; sub: string } {
-  const name = s.room_name ? (s.tv ? `${s.room_name} TV` : s.room_name) : (s.tv ? 'A TV' : 'A screen on the wall')
-  const kind = s.tv ? 'A TV' : 'A screen on the wall'
-  const showing = s.shows === 'board' ? 'the family board' : s.shows === 'art' ? 'paintings'
-    : s.photos ? (s.play === 'each' ? 'photos, one after another' : 'photos, day by day') : (s.tv ? 'the sky' : 'the clock')
-  return { name, sub: `${kind} · shows ${showing}` }
+  const kind = s.tv ? t('photos.aTv') : t('photos.aWallScreen')
+  const name = s.room_name ? (s.tv ? t('photos.screenTv', { room: s.room_name }) : s.room_name) : kind
+  const showing = s.shows === 'board' ? t('photos.showsBoard') : s.shows === 'art' ? t('photos.showsArt')
+    : s.photos ? (s.play === 'each' ? t('photos.showsEach') : t('photos.showsDays')) : (s.tv ? t('photos.showsSky') : t('photos.showsClock'))
+  return { name, sub: t('photos.screenSub', { kind, showing }) }
 }
 
 /** What the Art switch says under it, and the line under the switches about the download (design/tv-art/PhoneEvery):
     how many paintings and from where, then how big the download is, how far it has got, or that it did not work. */
 export function artLines(a: { have: number; of: number; bytes: number; getting: boolean; failed: boolean }, wanted: boolean): { sub: string; foot: string } {
-  const sub = `A painting every few photos · ${a.of} from museums’ free collections`
+  const sub = t('photos.artSub', { of: a.of })
   const mb = Math.max(1, Math.round(a.bytes / 1e6))
-  if (a.getting) return { sub, foot: `Getting the paintings: ${a.have} of ${a.of}.` }
-  if (wanted && a.failed) return { sub, foot: 'Some paintings didn’t download. The hub tries again in an hour.' }
-  if (wanted && a.have >= a.of) return { sub, foot: `The paintings are on the hub, about ${mb} MB. Turning art off on every screen frees the room again.` }
-  return { sub, foot: `The first time any screen turns art on, the hub downloads the paintings once, about ${mb} MB. Turning art off on every screen frees the room again.` }
+  if (a.getting) return { sub, foot: t('photos.artGetting', { have: a.have, of: a.of }) }
+  if (wanted && a.failed) return { sub, foot: t('photos.artFailed') }
+  if (wanted && a.have >= a.of) return { sub, foot: t('photos.artHave', { mb }) }
+  return { sub, foot: t('photos.artFirst', { mb }) }
 }
 
 /** When a note comes down, in this phone's own day: the end of tonight, the end of tomorrow, or never. */
@@ -138,8 +139,8 @@ export function morningFor(now = new Date()): string {
 
 /** A note's line on the phone: until when, and whose. */
 export function noteLine(until: number | null, by: string | null, now = new Date()): string {
-  const when = until === null ? 'until somebody takes it down' : new Date(until * 1000).getDate() === new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getDate() ? 'until tonight' : 'until tomorrow night'
-  return by ? `${when} · from ${by}` : when
+  const when = until === null ? t('notes.untilDown') : new Date(until * 1000).getDate() === new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getDate() ? t('notes.untilTonight') : t('notes.untilTomorrow')
+  return by ? t('notes.noteBy', { when, by }) : when
 }
 
 /** Where a phone's camera is sent from the TV's code: this page, on the address the phone can reach. */
