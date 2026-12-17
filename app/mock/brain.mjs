@@ -63,7 +63,7 @@ function frame(text) {
 }
 // keep the websocket open; the panel shows Connected, and the house's pushes are sent when there is something to say
 server.on('upgrade', (req, socket) => {
-  if (/\/webrtc$/.test(req.url)) return socket.destroy()   // no WebRTC here either
+  if (/\/webrtc(\?|$)/.test(req.url)) return socket.destroy()   // no WebRTC here either
   const key = req.headers['sec-websocket-key']
   const accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64')
   // A page that carries its pass as the subprotocol pair `hub, <token>` (the house's own name, the Houses app) must

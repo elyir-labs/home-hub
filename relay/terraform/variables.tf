@@ -37,27 +37,34 @@ variable "relay_name" {
 variable "relay_server_type" {
   description = <<-EOT
     The smallest thing that does this job. An idle house is one held-open TCP connection, so the
-    constraint is bandwidth and not cores -- docs/service.md has the arithmetic. `cax11` is ARM,
-    which frps is happy on, being a single Go binary.
+    constraint is bandwidth and not cores -- docs/service.md has the arithmetic. `cpx11` (2 vCPU,
+    2 GB) is the smallest Ashburn offers; the relay used about 1 GB on 13 December 2026.
   EOT
   type        = string
-  default     = "cax11"
+  default     = "cpx11"
 }
 
 variable "relay_location" {
   description = <<-EOT
-    Decided 19 September 2026: the EU, both because it is cheapest here and because the connection
-    metadata this box necessarily holds is then held under the rules docs/service.md was written
-    against. `fsn1` is Falkenstein; `hel1` is Helsinki and works identically.
+    Decided 13 December 2026: Ashburn, because the maker and most houses are in the US and every
+    request from a phone away from home crossed the Atlantic twice from the EU. Hetzner's US
+    locations include less traffic (1 TB on a cpx11, then $1.20/TB) than its EU ones (20 TB).
+    Moving it again is relay/README.md, *Moving the relay to another location*.
   EOT
   type        = string
-  default     = "fsn1"
+  default     = "ash"
 }
 
 variable "relay_image" {
   description = "Pinned rather than latest, so a rebuild a year from now is the same box."
   type        = string
   default     = "debian-12"
+}
+
+variable "coturn_version" {
+  description = "The video relay's image tag (coturn/coturn), pinned so a rebuilt box runs what was tested."
+  type        = string
+  default     = "4.19.2-debian"
 }
 
 variable "frp_version" {

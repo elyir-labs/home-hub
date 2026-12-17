@@ -90,8 +90,12 @@ async function start() {
     failed: () => { if (props.device.id === id) { playing.value = false; trying.value = true; next() } },
   })
   const stills = () => { live = null; trying.value = false }    // neither way worked; the still is already underneath
-  const second = () => { live = mjpeg(id, moving.value!, on(stills)) }
-  live = 'RTCPeerConnection' in window ? webrtc(id, video.value, on(second)) : mjpeg(id, moving.value, on(stills))
+  // Away, never motion JPEG, and the smaller stream where there is one: the viewer's rules (design/away-video/).
+  const away = !!store.me?.away
+  const second = () => { if (away) stills(); else live = mjpeg(id, moving.value!, on(stills)) }
+  if ('RTCPeerConnection' in window) live = webrtc(id, video.value, on(second), away && !!props.device.attrs?.smaller)
+  else if (away) stills()
+  else live = mjpeg(id, moving.value, on(stills))
 }
 
 function later() { clearTimeout(opening); opening = window.setTimeout(start, SETTLE) }

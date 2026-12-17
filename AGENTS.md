@@ -683,6 +683,14 @@ Do not reopen these, and do not propose around them.
   out the ones that have never answered a check, and one that ever answered is only removed by name. What was removed
   stays, drained, and puts it back. Behind the passcode, like removing any device. Pinned by `app/e2e/switch-reach.spec.ts`
   and `brain/tests/test_switch_reach.py`; the words are `brain/hub/switch_reach.py`'s.
+- **A camera away from home comes straight from the house, through our own video relay when it can't, and never as
+  motion JPEG** (15 December 2026, `design/away-video/`, B with A's line; `docs/away-video.md`). The relay's box runs
+  coturn (`relay-turn`); the service mints six-hour logins only for houses it carries (`POST /houses/<name>/turn`),
+  and the brain adds them to the ICE servers only for a request that came through the relay. Away, a camera with a
+  smaller stream starts on it, said under the picture, and Sharper gives the full one until the viewer closes; at home
+  there is no row. When nothing moving gets through, the still refreshes under "Live video can't get through from
+  where you are." Pinned by `app/e2e/away-video.spec.ts`, `relay/service/tests/test_app.py`, `brain/tests/test_address.py`,
+  `test_camera.py` and `CameraStreams` in `test_model.py`. Not yet watched on a phone on mobile data.
 
 ---
 

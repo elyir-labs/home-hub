@@ -6,7 +6,9 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from app import CLAIMS_PER_DAY, WRONG_INVITES_PER_DAY, WRONG_VOUCHES_PER_DAY, make, nearby_origins, seed_own_names, watch_key
+import base64, hashlib, hmac
+
+from app import TURN_FOR, CLAIMS_PER_DAY, WRONG_INVITES_PER_DAY, WRONG_VOUCHES_PER_DAY, make, nearby_origins, seed_own_names, watch_key
 from registry import DAY, TICKET_REACH, VOUCH_CAP, Payers, Registry, sign_ticket
 
 
@@ -39,6 +41,25 @@ class Service(unittest.TestCase):
         self.assertEqual(made["relay"], {"addr": "relay.elyir.app", "token": "shared"})
         seen = c.get("/houses/jordan", headers={"Authorization": f"Bearer {made['secret']}"}).json()
         self.assertEqual(seen["relay"]["addr"], "relay.elyir.app")
+
+    def test_a_carried_house_gets_a_video_relay_login_that_coturn_would_accept(self):
+        c = TestClient(make(self.r, now=lambda: self.t, relay={"addr": "relay.elyir.app", "token": "shared"}, turn_secret="s3"))
+        secret = c.post("/houses", json={"name": "jordan"}).json()["secret"]
+        auth = {"Authorization": f"Bearer {secret}"}
+        self.assertEqual(c.post("/houses/jordan/turn", headers=auth).status_code, 403)
+        self.r.carry("jordan", self.t + 30 * DAY)
+        got = c.post("/houses/jordan/turn", headers=auth).json()
+        login = got["iceServers"][0]
+        self.assertEqual(login["username"], f"{int(self.t + TURN_FOR)}:jordan")
+        self.assertEqual(login["credential"], base64.b64encode(hmac.new(b"s3", login["username"].encode(), hashlib.sha1).digest()).decode())
+        self.assertIn("turn:relay.elyir.app:3478?transport=udp", login["urls"])
+        self.assertIn("turn:relay.elyir.app:3478?transport=tcp", login["urls"])
+        self.assertEqual(c.post("/houses/jordan/turn", headers={"Authorization": "Bearer nope"}).status_code, 404)
+
+    def test_no_video_relay_login_without_a_video_relay(self):
+        secret = self.c.post("/houses", json={"name": "jordan"}).json()["secret"]
+        self.r.carry("jordan", self.t + 30 * DAY)
+        self.assertEqual(self.c.post("/houses/jordan/turn", headers={"Authorization": f"Bearer {secret}"}).status_code, 503)
 
     def test_the_offer_is_closed_until_somebody_opens_it(self):
         self.assertEqual(self.c.get("/offer").json(), {"open": False, "price": None, "pay": None})

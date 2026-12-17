@@ -92,7 +92,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     ] },
     { id: 'front', name: 'Front door', intent: 'occupied', set_by: null, hold_until: null, devices: [
       dev('f1', 'Front door', 'front', 'lock', 'locked', {}),
-      dev('f2', 'Doorbell', 'front', 'camera', 'streaming', {}),
+      dev('f2', 'Doorbell', 'front', 'camera', 'streaming', { smaller: true }),   // a second, smaller stream (design/away-video/)
       dev('f3', 'Porch light', 'front', 'light', 'off', { supported_color_modes: ['onoff'] }),
     ] },
     { id: 'garage', name: 'Garage', intent: 'occupied', set_by: null, hold_until: null, devices: [

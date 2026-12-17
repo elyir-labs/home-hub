@@ -9,7 +9,7 @@ import re, time
 from dataclasses import dataclass, field, asdict
 from datetime import datetime
 
-from . import boxes, doorbell
+from . import boxes, camera, doorbell
 
 # Things we make answer to the maker's name, whatever older firmware still calls itself. A bridge
 # puck flashed before September announces its maker as the project's working name; the house should
@@ -257,6 +257,7 @@ class Home:
         self.room_colors: dict[str, list] = {}   # kept per room, from settings, so a restore brings them back
         self.bells: dict[str, str] = {}    # a doorbell's button entity -> the camera in the same unit (doorbell.py)
         self.lamps: dict[str, str] = {}    # camera id -> the light built into the same unit (Ring floodlight and spotlight cams)
+        self.smaller: dict[str, str] = {}  # camera id -> the same camera's smaller stream (camera.smaller_streams)
         self.eyes: dict[str, str] = {}     # light/switch/fan id -> the motion sensor built into the same unit (a Brilliant switch, a Ring pathlight): docs/units.md
         self.part_of: dict[str, str] = {}   # a car charger's reading -> the charger it belongs to (the plug's id)
         self.charger_parts: dict[str, dict[str, str]] = {}   # charger id -> {"plug", "charging", "power"} -> its reading's id
@@ -302,6 +303,7 @@ class Home:
         extra = self.extras.get(eid, {})
         out = {**self._keep_attrs(cap, a), **extra}
         if cap == "camera" and eid in self.lamps: out["light"] = self.lamps[eid]
+        if cap == "camera" and eid in self.smaller: out["smaller"] = True
         if eid in self.eyes: out["motion"] = self.eyes[eid]
         out.update(self.fixtures.get(eid, {}))
         out.update(self.reports.get(eid, {}))
@@ -448,6 +450,12 @@ class Home:
             self._charger(d)
             self.devices[d.id] = d
             self.rooms[room].devices.append(d)
+        # A camera's smaller stream is not a camera of its own: it is the same picture, for a phone away.
+        self.smaller = camera.smaller_streams(entities, {d.id for d in self.devices.values() if d.capability == "camera"})
+        for big, small in self.smaller.items():
+            self.devices[big].attrs["smaller"] = True
+            d = self.devices.pop(small)
+            if d in self.rooms[d.room_id].devices: self.rooms[d.room_id].devices.remove(d)
         # A camera with a lamp built in: the viewer offers the lamp beside the picture, the way Ring's own app does.
         # The lamp stays a light of its own as well, so the room and its scenes can use it like any other.
         lights = {}
