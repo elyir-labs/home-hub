@@ -31,6 +31,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later -->
   .caption .ph { color: var(--ink-2); font-weight: 400; }
   .caption .work { display: block; margin-top: 6px; font-size: 15px; font-weight: 400; color: var(--ink-2); }
   .answer { left: 340px; bottom: 96px; min-width: 360px; }
+  /* Typing instead: the shipped command box and the wall's own keyboard (design/keyboard/, C), with the words
+     heard so far already in the box to correct. Captured from the panel, not redrawn. */
+  .typing { position: absolute; inset: 0; background: url(assets/typing-wall.jpg) center / cover; opacity: 0; z-index: 20; pointer-events: none; }
+  .typing.on { opacity: 1; }
 </style>
 </head>
 <body>
@@ -41,6 +45,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later -->
   </div>
   <div class="orbAt"><div class="orb"><i class="cool"></i><i class="warm"></i></div></div>
   <div class="caption said" id="cap"></div>
+  <div class="typing" id="typing"></div>
   <div class="answer off" id="answer">
     <div class="heard"><svg class="i" width="15" height="15" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span id="heard"></span></div>
     <div class="did"><span class="tick" id="tick"><svg class="i" width="13" height="13" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="did"></span></div>
@@ -52,6 +57,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later -->
   const $ = (id) => document.getElementById(id)
   const s = $('s'), ctx = $('c').getContext('2d')
   Turn.start((f) => {
+    $('typing').classList.toggle('on', f.typing)
     const listening = f.state === 'listening', thinking = f.state === 'thinking', done = f.state === 'done'
     const open = listening || thinking || (done && f.since < 450)
     s.classList.toggle('open', open)
@@ -69,7 +75,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later -->
     $('did').textContent = f.answer.did
     $('tick').style.display = f.answer.ok ? '' : 'none'
     $('again').style.display = f.answer.ok ? 'none' : ''
-  })
+  }, { extra: ['typing'] })
 </script>
 </body>
 </html>

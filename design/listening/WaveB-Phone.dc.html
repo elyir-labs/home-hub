@@ -8,8 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="listen.css">
 <style>
-  .pill { left: 10px; right: 10px; bottom: 10px; height: 64px; background: rgba(250,248,243,.92);
-    box-shadow: inset 0 0 0 1px rgba(30,27,22,.08), 0 12px 30px -16px rgba(60,50,30,.4); transition: opacity 240ms; }
+  .pill { left: 10px; right: 10px; bottom: 10px; height: 64px; background: transparent; box-shadow: none; transition: opacity 240ms; }
+  .pill .field, .pill .go { opacity: 0; }
   .pill .orb { width: 52px; height: 52px; }
   .pill .orb .cool { animation: turn 14s linear infinite; } .pill .orb .warm { animation: turn 19s linear infinite reverse; }
   @keyframes turn { to { transform: rotate(360deg); } }

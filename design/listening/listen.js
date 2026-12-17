@@ -45,7 +45,7 @@
     if (s < T_BACK) return { state: 'done', since: s - T_DONE }
     return { state: 'rest', since: s - T_BACK, after: true }
   }
-  const HOLDS = { listening: TAP + 1900, thinking: TAP + T_THINK + 500, done: TAP + T_DONE + 1500 }
+  const HOLDS = { listening: TAP + 1900, thinking: TAP + T_THINK + 500, done: TAP + T_DONE + 1500, typing: TAP + 1900 }
 
   function level(s, anim) {
     if (s < 0) return 0
@@ -154,7 +154,7 @@
   }
 
   /* ---------- the controls on the board ---------- */
-  function controls(root, onChange) {
+  function controls(root, extra, onChange) {
     const ctl = document.createElement('div')
     ctl.className = 'ctl'
     root.appendChild(ctl)
@@ -162,7 +162,7 @@
       const chip = (label, on, go) => `<span class="${on ? 'on' : ''}" data-go="${go}">${label}</span>`
       ctl.innerHTML =
         `<b>Turn</b>` + Object.entries(TURNS).map(([k, v]) => chip(v.label, turn === v, 'turn:' + k)).join('') +
-        `<b>Hold</b>` + chip('Play', !hold, 'hold:') + ['listening', 'thinking', 'done'].map((s) => chip(s[0].toUpperCase() + s.slice(1), hold === s, 'hold:' + s)).join('') +
+        `<b>Hold</b>` + chip('Play', !hold, 'hold:') + ['listening', 'thinking', 'done', ...extra].map((s) => chip(s[0].toUpperCase() + s.slice(1), hold === s, 'hold:' + s)).join('') +
         `<b>See</b>` + chip('Sound', sound, 'sound') + chip('Reduced motion', reduced, 'reduced')
     }
     ctl.addEventListener('click', (e) => {
@@ -180,8 +180,9 @@
 
   window.Turn = {
     wave,
-    start(drawFrame, root = document.querySelector('.screen')) {
-      controls(root)
+    /* `extra` adds states a board has of its own, held like the others: C's Typing. */
+    start(drawFrame, { root = document.querySelector('.screen'), extra = [] } = {}) {
+      controls(root, extra)
       let prev = 'rest'
       const tick = (now) => {
         const anim = now
@@ -190,8 +191,8 @@
         const s = ms - TAP
         const f = { ...where, anim, reduced, level: where.state === 'listening' ? level(hold ? 800 + ((anim % 1700)) : s, anim) : 0,
           words: where.state === 'listening' || where.state === 'thinking' || where.state === 'done'
-            ? (hold === 'listening' ? words(1900) : words(s)) : { final: '', tail: '' },
-          heard: turn.final, answer: turn.answer, rested: !!where.after }
+            ? (hold === 'listening' || hold === 'typing' ? words(1900) : words(s)) : { final: '', tail: '' },
+          heard: turn.final, answer: turn.answer, rested: !!where.after, typing: hold === 'typing' }
         if (f.state !== prev && !hold) {
           if (f.state === 'listening') tone(TONES.listening)
           if (f.state === 'thinking') tone(TONES.thinking)
