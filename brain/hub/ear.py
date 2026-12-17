@@ -22,8 +22,14 @@ ENGINE = (os.environ.get("VOICE_STT") or "").strip().lower()
 MODEL = (os.environ.get("VOICE_STT_MODEL") or "").strip()
 
 TIMEOUT = float(os.environ.get("VOICE_STT_TIMEOUT") or 12.0)
+# The words as they are said (hub/live.py): on wherever the house hears, unless VOICE_STT_LIVE=off.
+LIVE = (os.environ.get("VOICE_STT_LIVE") or "").strip().lower() != "off"
+LIVE_PORT = int(os.environ.get("VOICE_STT_LIVE_PORT") or 10301)
+
 MAX_SECONDS = 20
 MAX_BYTES = 16000 * 2 * MAX_SECONDS * 3 + 4096    # room for a 48 kHz recording; the panel sends 16 kHz
+LIVE_AUDIO = {"rate": 16000, "width": 2, "channels": 1}
+LIVE_MAX = 16000 * 2 * MAX_SECONDS
 CHUNK = 8192
 
 # Whisper writes what it thinks it heard in a quiet room: [BLANK_AUDIO], (wind blowing), ♪.
@@ -94,6 +100,50 @@ class Ear:
         if not ENGINE: return False
         english = (getattr(self.hub, "language", "") or "en").lower().split("-")[0] == "en"
         return english or not MODEL.endswith(".en")
+
+    @property
+    def live(self) -> bool:
+        """Whether a screen can show the words while they are said, as well as hear the sentence."""
+        return self.enabled and LIVE
+
+    async def live_words(self, receive, send, host: str | None = None, port: int | None = None) -> bool:
+        """Pass a screen's audio to the live model as it arrives, and its words back each time they change.
+
+        `receive()` gives the next 16 kHz 16-bit mono chunk, or None when the sentence is over; `send(words)`
+        shows them. What the house acts on still comes from `hear()`: these words are only ever drawn.
+        False where the live model is not there, which a screen takes quietly."""
+        try:
+            reader, writer = await asyncio.open_connection(host or HOST, port or LIVE_PORT)
+        except OSError as e:
+            log.info("no live words: %s", e)
+            return False
+
+        async def up():
+            fed = 0
+            try:
+                await _write_event(writer, "audio-start", LIVE_AUDIO)
+                while (chunk := await receive()) is not None:
+                    fed += len(chunk)
+                    if fed > LIVE_MAX: break
+                    await _write_event(writer, "audio-chunk", LIVE_AUDIO, chunk)
+                await _write_event(writer, "audio-stop", {})
+            except (OSError, ConnectionError):
+                pass
+
+        feeding = asyncio.create_task(up())
+        try:
+            while (ev := await _read_event(reader)) is not None:
+                kind, d, _ = ev
+                if kind == "transcript-chunk": await send(tidy(str(d.get("text") or "")))
+                elif kind in ("transcript", "error"): break
+        except Exception as e:
+            log.info("live words ended: %s", e)
+        finally:
+            feeding.cancel()
+            writer.close()
+            try: await writer.wait_closed()
+            except Exception: pass
+        return True
 
     def status(self) -> dict:
         return {"enabled": self.enabled, "engine": ENGINE or None, "model": MODEL or None,
