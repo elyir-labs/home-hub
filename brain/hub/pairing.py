@@ -21,6 +21,7 @@ import asyncio, json, logging, re, time
 
 log = logging.getLogger("hub.pair")
 WINDOW = 240        # seconds a join window stays open
+SETTLE = 30         # seconds a Zigbee device has after its interview to finish joining before the window closes
 FREE = 60           # seconds the radio listens for a switch to free: long enough to walk to it, short because it acts on any switch tapped
 LEAVE = 120         # ...and for one of the house's own to say it is leaving
 KEPT_FOR = 3600     # how long a switch freed by mistake is remembered, to go back where it was
@@ -39,6 +40,7 @@ class Pairing:
         self.session: dict | None = None
         self._sub: int | None = None
         self._timer: asyncio.Task | None = None
+        self._settle: asyncio.Task | None = None
         self._entry: str | None = None      # zwave_js config entry, needed by every Z-Wave command
         self._ours: dict[int, dict] = {}    # the house's own Z-Wave things as they were when the radio began freeing: number -> hw, name, room
         self._removed: int | None = None    # one of ours answered while freeing
@@ -77,6 +79,7 @@ class Pairing:
     async def stop(self) -> dict:
         s = self.session
         if self._timer: self._timer.cancel(); self._timer = None
+        if self._settle: self._settle.cancel(); self._settle = None
         if self._sub is not None:
             try: await self.hub.ha.unsubscribe(self._sub)
             except Exception: pass
@@ -126,10 +129,26 @@ class Pairing:
             elif st == "successful":
                 defn = d.get("definition") or {}
                 what = " ".join(x for x in (defn.get("vendor"), defn.get("description") or defn.get("model")) if x) or name
-                supported = d.get("supported", True)
-                asyncio.create_task(self._finish_zigbee(what, supported, d.get("ieee_address")))
+                if self._settle: self._settle.cancel()
+                self._set("found", "Nearly there. Making sure it stays connected…", device={"id": d.get("ieee_address"), "name": what})
+                self._settle = asyncio.create_task(self._settle_zigbee(what, d.get("supported", True), d.get("ieee_address")))
             elif st == "failed":
                 self._set("failed", "It joined but would not say what it is. Move it closer to the hub and try again.")
+        elif t == "device_leave" and self._settle and d.get("ieee_address") == ((self.session or {}).get("device") or {}).get("id"):
+            self._settle.cancel(); self._settle = None
+            self._set("listening", "It dropped off before it finished joining. Keep it in pairing mode; the hub is still listening.", device=None)
+
+    async def _settle_zigbee(self, what, supported, ieee):
+        # Closing the window makes the radio forget the key a new device uses to fetch its own, and a
+        # Zigbee 3.0 device still fetching it gives up and leaves about 20 s later, blinking as if never
+        # added. So the window stays open a while after the interview, and a device that leaves in that
+        # time has not joined.
+        if self.session and self.session.get("until", 0) - time.time() < SETTLE + 10:
+            await self.hub.ha.call("mqtt", "publish", None, topic=TOPIC_JOIN, payload=json.dumps({"time": SETTLE + 10}))
+            self._arm(SETTLE + 10)
+        await asyncio.sleep(SETTLE)
+        self._settle = None
+        await self._finish_zigbee(what, supported, ieee)
 
     async def _finish_zigbee(self, what, supported, ieee):
         self._set("done" if supported else "failed",
