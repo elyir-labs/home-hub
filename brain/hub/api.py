@@ -1403,8 +1403,13 @@ async def forget_device(device_id: str, gone: bool = False):
                 entries = list((row or {}).get("config_entries") or [])
                 if not entries: raise RuntimeError("nothing owns it")
                 try:
-                    for entry in entries:
-                        await hub.ha.send("config/device_registry/remove_config_entry_from_device", device_id=dev.hw, config_entry_id=entry)
+                    await hub.ha.send("config/device_registry/remove", device_id=dev.hw)
+                    if (ieee := things.zigbee(row)):
+                        # Out of the registry alone, a Zigbee device is still on the radio's network, and
+                        # Zigbee2MQTT announces it again at its next start. Told to leave, it goes.
+                        try: await hub.ha.call("mqtt", "publish", None, topic="zigbee2mqtt/bridge/request/device/remove",
+                                               payload=json.dumps({"id": ieee, "force": gone}))
+                        except Exception as e: log.warning("could not tell the radio %s is leaving: %s", ieee, e)
                 except Exception as e:
                     # Some accounts never let one thing go (Nest has no way to), and the only door left
                     # took everything else on the account with it: a thermostat taken off the wall
