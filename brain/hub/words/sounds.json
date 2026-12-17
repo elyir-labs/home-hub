@@ -1,0 +1,10 @@
+{
+  "about": "Sounds a speaker can play (white noise and the like): the names of the three the hub makes itself, and the errors when one can't be played.",
+  "words": {
+    "white": { "text": "White noise", "where": "Name of a sound in a speaker's Sounds list and in routines that play a sound; also the title the speaker itself shows while it plays" },
+    "pink": { "text": "Pink noise", "where": "Name of a sound in a speaker's Sounds list and in routines that play a sound; also the title the speaker itself shows while it plays" },
+    "brown": { "text": "Brown noise", "where": "Name of a sound in a speaker's Sounds list and in routines that play a sound; also the title the speaker itself shows while it plays" },
+    "notASpeaker": { "text": "Only a speaker can play a sound.", "where": "Error toast if a sound is sent to something that isn't a speaker; only an out-of-date page or routine reaches it" },
+    "noSuchSound": { "text": "There is no sound called {sound}.", "where": "Error toast when a sound was removed from the hub before a speaker was asked to play it; {sound} is the sound's file id in single quotes, like 'rain'", "note": "{sound} is the raw id with Python's quotes, not the name the Sounds list shows." }
+  }
+}

@@ -19,6 +19,7 @@ import time
 from datetime import date
 
 from .settings import DATA
+from .words import wording
 
 STATE = DATA / "board.json"
 MAX_NOTE, MAX_WHAT, MAX_EACH, MAX_MORNING = 120, 40, 40, 90
@@ -65,12 +66,12 @@ class Board:
 
     def leave(self, text: str, by: str | None, until: float | None) -> dict:
         text = " ".join(str(text or "").split())
-        if not text: raise ValueError("A note needs something written in it.")
-        if len(text) > MAX_NOTE: raise ValueError(f"A note fits {MAX_NOTE} letters.")
+        if not text: raise ValueError(wording("board.noteEmpty"))
+        if len(text) > MAX_NOTE: raise ValueError(wording("board.noteLong", max=MAX_NOTE))
         now = self.now()
         if until is not None and not (isinstance(until, (int, float)) and now < until <= now + 366 * 86400):
-            raise ValueError("That note would already be over.")
-        if len(self.current()["notes"]) >= MAX_EACH: raise ValueError("There are too many notes up. Take one down first.")
+            raise ValueError(wording("board.noteOver"))
+        if len(self.current()["notes"]) >= MAX_EACH: raise ValueError(wording("board.tooManyNotes"))
         n = {"id": secrets.token_hex(6), "text": text, "by": (by or "").strip()[:60] or None, "added": now, "until": until}
         self.notes.append(n)
         self._save()
@@ -78,13 +79,13 @@ class Board:
 
     def count_to(self, what: str, day: str, by: str | None) -> dict:
         what = " ".join(str(what or "").split())
-        if not what: raise ValueError("A countdown needs a name.")
-        if len(what) > MAX_WHAT: raise ValueError(f"A countdown's name fits {MAX_WHAT} letters.")
+        if not what: raise ValueError(wording("board.countdownEmpty"))
+        if len(what) > MAX_WHAT: raise ValueError(wording("board.countdownLong", max=MAX_WHAT))
         try: d = date.fromisoformat(str(day))
-        except ValueError: raise ValueError("That isn't a date.") from None
+        except ValueError: raise ValueError(wording("board.notADate")) from None
         yearly = bool(YEARLY.search(what))
-        if not yearly and d < self.today(): raise ValueError("That day has already been.")
-        if len(self.current()["countdowns"]) >= MAX_EACH: raise ValueError("There are too many countdowns. Remove one first.")
+        if not yearly and d < self.today(): raise ValueError(wording("board.dayPast"))
+        if len(self.current()["countdowns"]) >= MAX_EACH: raise ValueError(wording("board.tooManyCountdowns"))
         c = {"id": secrets.token_hex(6), "what": what, "date": d.isoformat(), "yearly": yearly, "by": (by or "").strip()[:60] or None, "added": self.now()}
         self.countdowns.append(c)
         self._save()
@@ -93,11 +94,11 @@ class Board:
     def for_morning(self, text: str, day: str, by: str | None) -> dict:
         """A line left for the morning of `day` ("YYYY-MM-DD", the phone's tomorrow): one per day, the latest kept."""
         text = " ".join(str(text or "").split())
-        if not text: raise ValueError("A line for the morning needs something written in it.")
-        if len(text) > MAX_MORNING: raise ValueError(f"A line for the morning fits {MAX_MORNING} letters.")
+        if not text: raise ValueError(wording("board.morningEmpty"))
+        if len(text) > MAX_MORNING: raise ValueError(wording("board.morningLong", max=MAX_MORNING))
         try: d = date.fromisoformat(str(day))
-        except ValueError: raise ValueError("That isn't a day.") from None
-        if not (self.today().toordinal() - 1 <= d.toordinal() <= self.today().toordinal() + 2): raise ValueError("A line is left for tomorrow morning.")
+        except ValueError: raise ValueError(wording("board.notADay")) from None
+        if not (self.today().toordinal() - 1 <= d.toordinal() <= self.today().toordinal() + 2): raise ValueError(wording("board.morningOnlyTomorrow"))
         m = {"id": secrets.token_hex(6), "text": text, "day": d.isoformat(), "by": (by or "").strip()[:60] or None, "added": self.now()}
         self.mornings = [x for x in self.mornings if x["day"] != m["day"]] + [m]
         self._save()

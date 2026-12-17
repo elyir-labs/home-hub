@@ -28,6 +28,7 @@ import asyncio, json, logging, os, signal, time
 
 from . import backup as backup_mod
 from .settings import DATA
+from .words import wording
 
 log = logging.getLogger("hub.restart")
 
@@ -46,7 +47,7 @@ WEARY, HOUR = 3, 3600.0   # restarts in an hour past which the same rung has sto
 SOON = 1800        # a restart somebody asked for this recently, and they are back at the door: it did not help
 OWED_RETRY = 20 * HOUR   # one boot a night for a change that is owed, so one that does not clear it cannot loop
 
-TITLE = {"hub": "Restart the hub?", "everything": "Full restart?", "machine": "Power the hub off and on?"}
+TITLE = {"hub": wording("restart.titleHub"), "everything": wording("restart.titleEverything"), "machine": wording("restart.titleMachine")}
 DO = {"hub": "Quick restart", "everything": "Full restart", "machine": "Power off and on"}   # how deep, not which part (design/words-settings/)
 # What is still true while it is away. This is the first line and it is the one people are actually
 # asking about: a Zigbee group bound coordinator-side keeps switching, a Brilliant pair migrated to
@@ -54,26 +55,26 @@ DO = {"hub": "Quick restart", "everything": "Full restart", "machine": "Power of
 # wall switch. "The house goes dark" is the fear; it is not what happens.
 # Somebody is back at the door within SOON of the last restart they asked for (design/restart/, A). The
 # next rung is offered first, and this says why, so it is never a mystery that the button got bigger.
-AGAIN = {"hub": "You restarted the hub {ago}. If something's still stuck, a full restart starts everything the hub runs again, the radios included.",
-         "everything": "You did a full restart {ago}. If something's still stuck, powering it off and on starts it fresh, radios included.",
-         "machine": "You powered the hub off and on {ago}."}
+AGAIN = {"hub": lambda ago: wording("restart.againHub", ago=ago),
+         "everything": lambda ago: wording("restart.againEverything", ago=ago),
+         "machine": lambda ago: wording("restart.againMachine", ago=ago)}
 # The change the machine is waiting to boot for, in the words the Restart row shows. A word from a fixed
 # set, as the restart request is: what the host writes is never shown as it was written.
-OWED_WHY = {"update": "The hub needs to restart to finish an update.",
-            "change": "The hub needs to restart to finish a change to how it's set up."}
-KEEPS = {"hub": "Lights and switches keep working.",
-         "everything": "Switches on the wall keep working.",
-         "machine": "Switches on the wall keep working."}
+OWED_WHY = {"update": wording("restart.owedUpdate"),
+            "change": wording("restart.owedChange")}
+KEEPS = {"hub": wording("restart.keepsHub"),
+         "everything": wording("restart.keepsEverything"),
+         "machine": wording("restart.keepsMachine")}
 
 
 def ago(seconds: float) -> str:
-    return "a minute ago" if seconds < 90 else f"{int(round(seconds / 60.0))} minutes ago"
+    return wording("restart.aMinuteAgo") if seconds < 90 else wording("restart.minutesAgo", n=int(round(seconds / 60.0)))
 
 
 def plainly(seconds: int) -> str:
     """Seconds as a household says them. Shared with updates.py, which asks the same question."""
-    if seconds < 90: return f"about {int(round(seconds / 10.0)) * 10} seconds"
-    return f"about {int(round(seconds / 60.0))} minutes"
+    if seconds < 90: return wording("restart.aboutSeconds", n=int(round(seconds / 10.0)) * 10)
+    return wording("restart.aboutMinutes", n=int(round(seconds / 60.0)))
 
 
 class Restart:
@@ -121,16 +122,16 @@ class Restart:
         out = []
         hub = self.hub
         if rung == "hub":
-            if getattr(getattr(hub, "rules", None), "rules", None): out.append("Motion lights and schedules pause.")
+            if getattr(getattr(hub, "rules", None), "rules", None): out.append(wording("restart.pausesRules"))
             try: talks = bool(hub.assistant.status().get("configured"))
             except Exception: talks = False
-            if talks: out.append("The assistant can't answer.")
+            if talks: out.append(wording("restart.assistantQuiet"))
         else:
-            out.append("Everything the hub talks to goes quiet until it's back — lights, sensors and the radios.")
+            out.append(wording("restart.allQuiet"))
         try: shared = bool(hub.share.settings.get("on"))
         except Exception: shared = False
-        if shared: out.append("Apple Home, Google Home and Alexa say “no response” until it's back.")
-        if away: out.append("This phone loses the house until it's back.")
+        if shared: out.append(wording("restart.sharedQuiet"))
+        if away: out.append(wording("restart.awayLoses"))
         return out
 
     def flight(self, rung: str) -> list[str]:
@@ -138,10 +139,10 @@ class Restart:
         out = []
         s = getattr(getattr(self.hub, "pair", None), "session", None) or {}
         if s.get("state") in ("listening", "found", "pin", "working"):
-            out.append("The house is waiting for a new device to pair; you'll need to start that again.")
+            out.append(wording("restart.flightPairing"))
         j = getattr(getattr(self.hub, "bridge", None), "job", None) or {}
         if j.get("state") in ("working", "placing"):
-            out.append("You're partway through setting up a bridge; you'll need to start that again.")
+            out.append(wording("restart.flightBridge"))
         return out
 
     # ---- whether it may happen at all ----
@@ -149,9 +150,9 @@ class Restart:
         """The one refusal, in the words the row shows. The panel hides the button too; this is what
         answers a phone whose page is an hour old and still has it."""
         if self.hub.updates.running():
-            return "The hub is installing an update. It restarts itself when that's done."
+            return wording("restart.blockedUpdate")
         if (self.hub.backup.state() or {}).get("state") == "running" or backup_mod.REQUEST.exists():
-            return "The hub is putting a backup back. It restarts itself when that's done."
+            return wording("restart.blockedRestore")
         return None
 
     def pending(self) -> bool:
@@ -183,9 +184,9 @@ class Restart:
         try: why = json.loads(OWED.read_text()).get("why")
         except (OSError, ValueError, AttributeError): return None
         if why not in OWED_WHY: return None
-        more = f"It powers off and on, which takes {plainly(self.seconds('machine'))}. Switches on the wall keep working."
+        more = wording("restart.owedMore", howLong=plainly(self.seconds('machine')))
         at = self.tonight()
-        if at: more += f" If you leave it, it does this by itself tonight at {at}."
+        if at: more += " " + wording("restart.owedTonight", at=at)
         return {"why": why, "text": OWED_WHY[why], "more": more}
 
     def tonight(self) -> str | None:
@@ -239,8 +240,8 @@ class Restart:
         weary = lately >= WEARY
         secs = self.seconds(rung)
         return {"rung": rung, "title": TITLE[rung], "yes": DO[rung], "keeps": KEEPS[rung],
-                "again": AGAIN[last["old"]].format(ago=ago(time.time() - last["ts"])) if last else None,
-                "smaller": {"rung": last["old"], "yes": f"{DO[last['old']]} again"} if last and last["old"] != rung else None,
+                "again": AGAIN[last["old"]](ago(time.time() - last["ts"])) if last else None,
+                "smaller": {"rung": last["old"], "yes": wording("restart.smallerAgain", rung=DO[last['old']])} if last and last["old"] != rung else None,
                 "owed": self.owed(),
                 "stops": self.stops(rung, away), "flight": self.flight(rung),
                 "seconds": secs, "how_long": plainly(secs),
@@ -248,20 +249,19 @@ class Restart:
                 # Once the same rung has been tried three times in an hour it has stopped being the
                 # answer, and saying so is worth more than offering it a fourth time.
                 "harder": DEEPER[rung] if weary else None,
-                "weary": f"The hub has restarted {lately} times in the past hour. Something is wrong that restarting isn't fixing." if weary else None,
+                "weary": wording("restart.weary", lately=lately) if weary else None,
                 # Nobody is home to reach the plug, and no rung below this one can be undone from away
                 # either. The away phone is told, and then allowed: the household that most needs this
                 # is the one furthest from the socket.
-                "warn": ("Nobody is home to unplug it. If it doesn't come back, the house stays like this "
-                         "until somebody's there.") if (away and rung == "machine") else None}
+                "warn": wording("restart.awayWarn") if (away and rung == "machine") else None}
 
     # ---- and the doing ----
     def go(self, rung: str, who: str = "the wall", *, away: bool = False, understood: bool = False, source: str = "user") -> dict:
         """Write down where we went, say so, and go. Raises ValueError with the sentence to show."""
-        if rung not in RUNGS: raise ValueError("That is not something the hub knows how to restart.")
+        if rung not in RUNGS: raise ValueError(wording("restart.unknownRung"))
         blocked = self.blocked()
         if blocked: raise ValueError(blocked)
-        if self.pending(): raise ValueError("The hub is already restarting. Give it a moment.")
+        if self.pending(): raise ValueError(wording("restart.alreadyGoing"))
         if away and rung == "machine" and not understood:
             raise ValueError(self.ask(rung, away=True)["warn"])
         went = {"rung": rung, "at": time.time(), "who": who, "away": away, "source": source}

@@ -17,11 +17,12 @@ import array, asyncio, json, logging, math, os, random, re, shutil, socket, subp
 from pathlib import Path
 from urllib.parse import quote
 from .settings import DATA, ROOT
+from .words import wording
 
 log = logging.getLogger("hub.sounds")
 DIR = DATA / "sounds"
 LIBRARY = Path(os.environ.get("HUB_SOUNDS_LIBRARY") or ROOT.parent / "sounds")   # the repo's recordings; copied in when missing
-GENERATED = {"white": "White noise", "pink": "Pink noise", "brown": "Brown noise"}
+GENERATED = {"white": wording("sounds.white"), "pink": wording("sounds.pink"), "brown": wording("sounds.brown")}
 RATE, SECONDS = 22050, 180                       # three minutes per generated file: the seam comes round rarely
 EXT = (".mp3", ".wav", ".ogg", ".m4a", ".flac", ".aac")
 MIME = {".mp3": "audio/mpeg", ".wav": "audio/wav", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".flac": "audio/flac", ".aac": "audio/aac"}
@@ -197,9 +198,9 @@ class Sounds:
 
     # ---- doing it ----
     async def play(self, dev, sid: str, minutes=None, volume=None, source="user"):
-        if dev.capability != "media": raise ValueError("Only a speaker can play a sound.")
+        if dev.capability != "media": raise ValueError(wording("sounds.notASpeaker"))
         p = self.path(sid)
-        if not p: raise ValueError(f"There is no sound called {sid!r}.")
+        if not p: raise ValueError(wording("sounds.noSuchSound", sound=repr(sid)))
         if not p.exists() and sid in GENERATED: await asyncio.to_thread(synthesize, sid, p)
         if FFMPEG and not self.fresh(p):
             try: await asyncio.to_thread(prepare, p, self.prepared_path(p))

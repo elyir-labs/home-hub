@@ -1,0 +1,25 @@
+{
+  "about": "Installing an update: the question on The hub page's Software row, what the hub says it is doing while it installs, and the reasons an install is refused.",
+  "words": {
+    "checking": { "text": "Checking this update is really ours.", "where": "Line under the Software row on The hub page, and in the band at the top of Home, while an update installs: step 1, checking the release's signature", "note": "Followed on the same line by the panel's words on whether the house keeps working." },
+    "fetching": { "text": "Fetching the new version.", "where": "Line under the Software row and in the band while an update installs: step 2, fetching the release's code" },
+    "downloading": { "text": "Downloading it.", "where": "Line under the Software row and in the band while an update installs: step 3, downloading the new version's parts" },
+    "building": { "text": "Building it here. This one takes a while.", "where": "Line under the Software row and in the band while an update installs, in place of Downloading it when there is nothing ready-made to download", "note": "Building on the hub itself can take tens of minutes on a Pi." },
+    "restarting": { "text": "Restarting the hub.", "where": "Line under the Software row and in the band while an update installs: step 4, when the screen goes dark" },
+    "proving": { "text": "Making sure it came back.", "where": "Line under the Software row and in the band while an update installs: step 5, checking the new version answers" },
+    "puttingBack": { "text": "That version didn’t start. Putting the old one back.", "where": "Line under the Software row and in the band when the new version failed to start and the hub is rolling back" },
+    "noticeEngine": { "text": "For about a minute your light switches still work, but this screen and the app don’t.", "where": "Added after the step line under the Software row and in the band, when this update restarts the home engine" },
+    "noticeShared": { "text": "Apple Home, Google Home and Alexa say “no response” for a minute longer.", "where": "Added after the step line under the Software row and in the band, when this update restarts the part that shares the house with Apple Home, Google Home and Alexa" },
+    "noticeZigbee": { "text": "The Zigbee radio restarts too, so anything on it is quiet for a minute.", "where": "Added after the step line under the Software row and in the band, when this update restarts the Zigbee radio's software" },
+    "noticeZwave": { "text": "The Z-Wave radio restarts too, so anything on it is quiet for a minute.", "where": "Added after the step line under the Software row and in the band, when this update restarts the Z-Wave radio's software" },
+    "alreadyInstalling": { "text": "This hub is already installing an update.", "where": "Highlighted line under the update question (with no Install button) while one installs; also the error toast if Install is sent then" },
+    "held": { "text": "That update has been paused by the people who make the hub.", "where": "Highlighted line under the update question (with no Install button) when the release was withdrawn after it was published; also the error toast" },
+    "restoring": { "text": "The hub is putting a backup back. Try again when that's done.", "where": "Highlighted line under the update question (with no Install button) while a backup is restored; also the error toast" },
+    "restartingNow": { "text": "The hub is restarting. Try again once it's back.", "where": "Highlighted line under the update question (with no Install button) while the hub restarts; also the error toast" },
+    "yes": { "text": "Install it", "where": "Button under the update question on The hub page's Software row" },
+    "titleVersion": { "text": "Install {version}?", "where": "Bold title of the update question on the Software row; {version} is the release, like v1.8.2" },
+    "title": { "text": "Install the update?", "where": "Bold title of the update question on the Software row when the release has no version name" },
+    "keeps": { "text": "Lights and switches keep working, and so does everything else while it downloads.", "where": "Start of the line under the update question, before 'It takes {howLong}, and the screen is away for {dark} of that.' (the panel's hub.updateTakes)" },
+    "awayWarn": { "text": "Nobody is home if it doesn’t come back. The hub puts the old version back by itself, but the house is away for a few minutes while it does.", "where": "Highlighted line under the update question on a phone away from home" }
+  }
+}
