@@ -10,6 +10,7 @@ import { everyDevice, whatArrived, type Act, type Caught, type Working } from '.
 import Icon from '../Icon.vue'
 import { parseKeyFile, keyFileWarning } from '../keyfile'
 import { t } from '../words'
+import { atHome } from '../door'
 import Words from '../words/Words.vue'
 
 /*
@@ -100,7 +101,7 @@ async function submit(data?: Record<string, unknown>) {
 let poll: number | undefined
 function pollSoon() { clearTimeout(poll); poll = window.setTimeout(async () => { if (step.value?.type === 'progress' && step.value.flow_id) try { show(await getFlow(step.value.flow_id)) } catch {} }, 2000) }
 
-const haUrl = `http://${location.hostname}:8123`
+const away = computed(() => step.value?.type === 'external' && !atHome())
 
 /* The key file a maker's console hands out: choose it, drop it, or paste its text into either box. Read here,
    never sent anywhere; only the two fields go to the hub, plus the project ID for a later step. */
@@ -126,6 +127,7 @@ async function copy(text: string) { try { await navigator.clipboard.writeText(te
 watch(step, s => {
   if (!s) return emit('acts', [])
   if (s.type === 'credentials' || s.type === 'form') emit('acts', [{ label: s.type === 'form' && !s.fields?.length ? t('adding.addIt') : t('common.continue'), primary: true, run: () => submit() }])
+  else if (s.type === 'external' && away.value) emit('acts', [])
   else if (s.type === 'external') emit('acts', [
     { label: t('adding.openTheirPage'), primary: true, run: () => window.open(s.url, '_blank', 'noopener') },
     { label: t('adding.doneThat'), run: () => s.flow_id && getFlow(s.flow_id).then(show) },
@@ -208,7 +210,8 @@ onUnmounted(() => {
     </template>
 
     <template v-else-if="step.type === 'external'">
-      <p class="flow-desc"><Words k="adding.external"><template #address><b>{{ haUrl }}</b></template></Words></p>
+      <p class="flow-desc" v-if="away">{{ t('adding.externalAway') }}</p>
+      <p class="flow-desc" v-else><Words k="adding.external"><template #address><b>{{ step.ha_url }}</b></template></Words></p>
     </template>
   </template>
 </template>

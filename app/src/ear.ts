@@ -17,7 +17,7 @@
 /** What the panel wants back. `heard` is a whole sentence; `ended` is listening stopping without one;
  *  `failed` is the house having to say why it cannot listen, in words a person can act on. */
 import { locale } from './lang'
-import { door, looks } from './door'
+import { atHome } from './door'
 import { hear } from './api'
 import { endpointer, resample, wav } from './hearing'
 import { t } from './words'
@@ -58,7 +58,6 @@ const canCapture = () =>
   !!navigator.mediaDevices?.getUserMedia && typeof AudioContext !== 'undefined' && typeof AudioWorkletNode !== 'undefined'
 /* Voice works on the house's own Wi-Fi (docs/voice.md). A phone on the house's web address is at home
    only while the hub answers there directly; the hub refuses the rest, and this spares it the asking. */
-const atHome = () => !looks() || !!door.base
 const hubMode = () => hub && canCapture() && atHome()
 
 /** Whether anything in this panel can listen at all. */

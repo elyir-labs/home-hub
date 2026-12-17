@@ -138,13 +138,18 @@ class Onboarding:
         if any(c.get("domain") == handler for c in existing): return None
         return await self.credentials_step(handler)
 
+    def ha_address(self) -> str:
+        # A sign-in comes back to the hub at this address, so it has to be the name at home: never the address
+        # the panel was opened on, which may be the relay's, where nothing answers on 8123.
+        return f"http://{self.hub.env.get('HUB_HOST') or os.environ.get('HUB_HOST') or 'hub.local'}:8123"
+
     async def credentials_step(self, handler: str) -> dict:
         cfg = await self._creds_config()
         ph = dict(((cfg.get("integrations") or {}).get(handler) or {}).get("description_placeholders") or {})
         kind = await self.name_of(handler)
         ph.setdefault("redirect_url", "https://my.home-assistant.io/redirect/oauth")
         ph.setdefault("more_info_url", f"https://www.home-assistant.io/integrations/{handler}/")
-        ph.update(kind=kind, ha_url=f"http://{self.hub.env.get('HUB_HOST') or os.environ.get('HUB_HOST') or 'hub.local'}:8123")
+        ph.update(kind=kind, ha_url=self.ha_address())
         guide = GUIDES.get(handler) or GUIDES.get(handler.split("_")[0]) or GENERIC_GUIDE
         return {"flow_id": None, "handler": handler, "kind": kind, "type": "credentials", "step_id": "credentials",
                 "title": wording("onboarding.needsKey", kind=kind), "description": _md(guide, ph), "last_step": None,
@@ -212,7 +217,7 @@ class Onboarding:
         elif step.get("type") == "progress":
             out["progress"] = _fill(S.get(f"{key}.progress.{step.get('progress_action')}", "Working…"), ph)
         elif step.get("type") == "external":
-            out["url"] = step.get("url")
+            out["url"], out["ha_url"] = step.get("url"), self.ha_address()
         return out
 
 

@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4656 entries</span><span>324 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 14</span><span>Vague amount or time: 71</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 107</span><span>Number spelled out: 35</span><span>Reassurance: 4</span><span>Intro over one sentence: 119</span></div>
+  <div class="sum"><span>4657 entries</span><span>324 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 14</span><span>Vague amount or time: 71</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 107</span><span>Number spelled out: 35</span><span>Reassurance: 4</span><span>Intro over one sentence: 119</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
@@ -56,7 +56,7 @@
     <a href="#panel-roofline">roofline <span>72</span></a>
     <a href="#panel-switches">switches <span>151</span></a>
     <a href="#panel-bridge">bridge <span>94</span></a>
-    <a href="#panel-adding">adding <span>237</span></a>
+    <a href="#panel-adding">adding <span>238</span></a>
     <a href="#panel-things">things <span>29</span></a>
     <a href="#panel-house">house <span>93</span></a>
     <a href="#panel-hub">hub <span>71</span></a>
@@ -8544,6 +8544,11 @@
         <td class="key">external</td>
         <td><div class="text">This one finishes on the maker’s own page: sign in there and allow it. On the way back, a page may ask for this hub’s address (it may call it a Home Assistant URL): it is <span class="hole">{address}</span>. Come back here when it says it is done.</div></td>
         <td class="where">Lede when a service finishes on its maker's own page; {address} is the hub's address, in bold<div class="note"><span class="hole">{address}</span> is the hub's address on port 8123. The page that asks, once per browser, is the sign-in's way back to the hub, not the maker's; Home Assistant is named only in brackets because that page uses the word (docs/wording.md's exception).</div></td>
+      </tr>
+      <tr>
+        <td class="key">externalAway</td>
+        <td><div class="text">This one has to be finished at home. After you sign in on the maker’s own page, it sends you back to the hub, and that only works on the house’s Wi‑Fi.</div></td>
+        <td class="where">Lede in place of the external line when a service finishes on its maker's own page and this phone has the panel open away from home, through the house's web address; no button to open the page is offered<div class="note">The way back is the hub's address at home on port 8123, which the web address does not carry.</div></td>
       </tr>
       <tr>
         <td class="key">houseLede</td>
