@@ -9,6 +9,8 @@ the panel is told what was found in plain words (`drivers` in /setup/status).
 """
 import asyncio, hashlib, json, logging, os, time
 
+from .words import wording
+
 log = logging.getLogger("hub.drivers")
 RETRY_AFTER = 300     # seconds before a part that failed to connect is tried again
 DONE = {"already_configured", "reconfigure_successful"}   # an abort that means the flow got where it was going
@@ -17,20 +19,20 @@ DONE = {"already_configured", "reconfigure_successful"}   # an abort that means 
 # {host} is where HA reaches the other containers: localhost with host networking (the Pi), a
 # container name on a bridge network (the Mac). HUB_DRIVER_HOST in .env overrides it.
 PARTS = [
-    ("mqtt",   "Device messages", 1883,  "mqtt",     {"broker": "{host}", "port": 1883, "other_settings": {"set_client_cert": False, "set_ca_cert": "off"}}),   # HA 2026.9 requires other_settings
-    ("zwave",  "Z-Wave radio", 3000,  "zwave_js", {"url": "ws://{host}:3000"}),
-    ("zigbee", "Zigbee radio", 8080,  None,       {}),
-    ("matter", "Matter",       5580,  "matter",   {"url": "ws://{host}:5580/ws"}),
-    ("ring",   "Ring",         55123, None,       {}),
+    ("mqtt",   wording("provision.deviceMessages"), 1883,  "mqtt",     {"broker": "{host}", "port": 1883, "other_settings": {"set_client_cert": False, "set_ca_cert": "off"}}),   # HA 2026.9 requires other_settings
+    ("zwave",  wording("provision.zwaveName"), 3000,  "zwave_js", {"url": "ws://{host}:3000"}),
+    ("zigbee", wording("provision.zigbeeName"), 8080,  None,       {}),
+    ("matter", wording("provision.matterName"), 5580,  "matter",   {"url": "ws://{host}:5580/ws"}),
+    ("ring",   wording("provision.ringName"), 55123, None,       {}),
 ]
 WORDS = {
-    ("mqtt", "off"): "Not working yet", ("matter", "off"): "Not working yet",
-    ("zwave", "off"): "Not plugged in. Plug a Z-Wave stick in and it starts on its own.", ("zwave", "ready"): "Plugged in",
-    ("zigbee", "off"): "Not plugged in. Plug a Zigbee stick in and it starts on its own.", ("zigbee", "ready"): "Plugged in",
-    ("zigbee", "waiting"): "Plugged in, waiting for device messages",
-    ("ring", "off"): "Not working",
-    ("ring", "sign-in"): "Sign in once to bring in the alarm, cameras and sensors.",
-    ("ring", "ready"): "Signed in",
+    ("mqtt", "off"): wording("provision.notWorkingYet"), ("matter", "off"): wording("provision.notWorkingYet"),
+    ("zwave", "off"): wording("provision.zwaveOff"), ("zwave", "ready"): wording("provision.pluggedIn"),
+    ("zigbee", "off"): wording("provision.zigbeeOff"), ("zigbee", "ready"): wording("provision.pluggedIn"),
+    ("zigbee", "waiting"): wording("provision.zigbeeWaiting"),
+    ("ring", "off"): wording("provision.ringOff"),
+    ("ring", "sign-in"): wording("provision.ringSignIn"),
+    ("ring", "ready"): wording("provision.ringReady"),
 }
 
 
@@ -66,7 +68,7 @@ class Provision:
         self.hub = hub
         self.host = hub.env.get("HUB_DRIVER_HOST") or os.environ.get("HUB_DRIVER_HOST") or "localhost"
         self.probe_host = hub.env.get("HUB_PROBE_HOST") or os.environ.get("HUB_PROBE_HOST") or "localhost"
-        self.parts = {pid: {"id": pid, "name": name, "state": "unknown", "text": "Looking…", "port": port} for pid, name, port, _, _ in PARTS}
+        self.parts = {pid: {"id": pid, "name": name, "state": "unknown", "text": wording("provision.looking"), "port": port} for pid, name, port, _, _ in PARTS}
         self.retried_at: dict[str, float] = {}   # pid -> when somebody last asked it to try again
         self._failed_at: dict[str, float] = {}
         self.problems: list[dict] = []     # integrations HA has but could not set up, with HA's reason
@@ -100,7 +102,7 @@ class Provision:
 
     def _set(self, pid, state, text=None):
         p = self.parts[pid]
-        text = text if text is not None else WORDS.get((pid, state), {"ready": "Working", "adding": "Connecting…"}.get(state, ""))
+        text = text if text is not None else WORDS.get((pid, state), {"ready": wording("provision.working"), "adding": wording("provision.connecting")}.get(state, ""))
         changed = (p["state"], p["text"]) != (state, text)
         p["state"], p["text"] = state, text
         return changed
@@ -152,7 +154,7 @@ class Provision:
                         except Exception as e:
                             self._failed_at[pid] = time.time()
                             log.warning("%s: could not give HA the password: %s", name, e)
-                            changed |= self._set(pid, "failed", f"Could not sign in: {e}"); continue
+                            changed |= self._set(pid, "failed", wording("provision.couldNotSignIn", why=e)); continue
                     changed |= self._set(pid, "ready"); continue
                 if time.time() - self._failed_at.get(pid, 0) < RETRY_AFTER: continue
                 if self._set(pid, "adding"): self._tell()
@@ -166,7 +168,7 @@ class Provision:
                 except Exception as e:
                     self._failed_at[pid] = time.time()
                     log.warning("%s: could not add %s: %s", name, domain, e)
-                    changed |= self._set(pid, "failed", f"Could not connect: {e}")
+                    changed |= self._set(pid, "failed", wording("provision.couldNotConnect", why=e))
             elif pid == "zigbee":
                 changed |= self._set(pid, "ready" if "mqtt" in entries else "waiting")
             elif pid == "ring":
