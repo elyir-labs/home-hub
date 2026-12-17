@@ -40,6 +40,20 @@ try {
   await shot('wall-viewer', WALL, viewer)
   await shot('wall-happened', WALL, async () => {}, '/?at=13:00&wx=sunny&sheet=happened')
   await shot('wall-happened-bare', WALL, async (p) => { await p.addStyleTag({ content: '.house-page .page > * { visibility: hidden !important }' }) }, '/?at=13:00&wx=sunny&sheet=happened')
+  /* B's line from C: the first row of While you were out says what the cameras saw and opens the Cameras tab. Drawn
+     into the shipped list with its own row's markup, so every size is the page's. */
+  await shot('wall-happened-line', WALL, async (p) => {
+    await p.evaluate(() => {
+      const list = document.querySelector('.happened-over')
+      const row = list.firstElementChild.cloneNode(true)
+      row.querySelector('.recent-icon').innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5a2 2 0 0 1 2-2h1.6l1.2-1.8h6.4l1.2 1.8H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.6" r="3.2"/></svg>'
+      row.querySelector('.recent-text').textContent = 'The cameras saw something 8 times, last at 12:42pm.'
+      const when = row.querySelector('.recent-when')
+      when.innerHTML = 'See them <span style="display:inline-block;transform:translateY(1px)">›</span>'
+      when.style.color = 'var(--lamp-text)'
+      list.prepend(row)
+    })
+  }, '/?at=13:00&wx=sunny&sheet=happened')
   await shot('phone-cameras-bare', PHONE, async (p) => { await cameras(p); await p.addStyleTag({ content: BARE }) })
   await browser.close()
 } finally {
