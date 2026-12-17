@@ -94,14 +94,14 @@ def rented() -> dict:
 
     Each line reads `image: ${HUB_IMG_THING:-thing:1.2}`: the tag inside is the record of what was
     tested and the default a hub falls back to, and the digest that tag means *here* is what a
-    verified release installs. The two of ours -- the brain and the Matter bridge -- are left out: they
+    verified release installs. Ours -- the brain (and hearing-live, which runs its image) and the Matter bridge -- are left out: they
     are named by the release, not by the file, and they have to move together.
 
     Reading the default out of the shell expansion is the fiddly part, and getting it wrong is silent:
     an empty result would sign a manifest that pins nothing at all and looks perfectly well formed.
     Hence the count check below.
     """
-    ours = ("brain", "matter-bridge")     # named by the release, not rented from anybody
+    ours = ("brain", "hearing-live", "matter-bridge")     # named by the release, not rented from anybody (hearing-live is the brain's image)
     out, service = {}, None
     for line in open(COMPOSE):
         if m := re.match(r"^  ([a-z0-9-]+):\s*$", line): service = m.group(1)
