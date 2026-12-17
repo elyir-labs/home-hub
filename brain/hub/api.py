@@ -2910,6 +2910,14 @@ def say_complete(text: str = "", room: str | None = None):
     return {"sentences": hub.commands.complete(text, room)}
 
 
+@app.get("/say/heard")
+def say_heard():
+    """{"heard": [...]}: what was said to a screen today and yesterday, as the hub heard it, newest first, with what came
+    of each (design/listening/, What the house heard). Read from the house's own log; nothing new is kept for it."""
+    hub.ready()
+    return {"heard": hub.commands.heard()}
+
+
 @app.get("/say/clip/{token}")
 def say_clip(token: str):
     """The house's own answer, as audio, for about a minute after it was minted.

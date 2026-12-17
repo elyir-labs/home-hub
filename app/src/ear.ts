@@ -16,6 +16,7 @@
 
 /** What the panel wants back. `heard` is a whole sentence; `ended` is listening stopping without one;
  *  `failed` is the house having to say why it cannot listen, in words a person can act on. */
+import { ref } from 'vue'
 import { locale } from './lang'
 import { door, looks } from './door'
 import { hear } from './api'
@@ -27,6 +28,10 @@ export type Listener = {
   failed(why: string): void
   /** the sentence so far, while it is still being said. Optional: the stub has nothing to offer. */
   hearing?(sofar: string): void
+  /** how loud the voice is, 0 to 1, many times a second: what the wave follows. Only the hub's ear knows. */
+  level?(v: number): void
+  /** the sentence is over and on its way to the hub, which takes a moment to give its words back */
+  sent?(): void
 }
 
 /** A turn of listening, from the tap that started it. */
@@ -48,7 +53,9 @@ const browserMode = () => mode() === 'browser' || mode() === 'browser-local'
 /* The hub says whether it has a speech model (`hears` on /home). The store tells this file, so this file
    never has to import the store. */
 let hub = false
-export function hubHears(yes: boolean) { hub = yes }
+/** The same, for a page that shows something only where the hub can hear (What the house heard, on The hub). */
+export const hubCanHear = ref(false)
+export function hubHears(yes: boolean) { hub = yes; hubCanHear.value = yes }
 
 /* A microphone needs a secure page: the wall's own (localhost), or the house's name with its certificate.
    A phone on plain http://hub.local has none, and its tap opens the box to type in. */
@@ -76,10 +83,15 @@ export function listen(to: Listener): Ear | null {
     live = false
     delete w.__hear
     delete w.__ended
+    delete w.__level
+    delete w.__sent
     return true
   }
   w.__hear = (said: unknown) => { if (shut()) to.heard(String(said)) }
   w.__ended = () => { if (shut()) to.ended() }
+  /* the two halves of a turn the hub's ear has and the preview otherwise could not show: a voice, and the wait after it */
+  w.__level = (v: unknown) => { if (live) to.level?.(Number(v)) }
+  w.__sent = () => { if (live) to.sent?.() }
   /* The person tapped again. `ended` is not called for that: they know they stopped, and the orb
      has already been told to come down by the hand that did it. */
   return { stop() { shut() } }
@@ -142,7 +154,8 @@ function hubEar(to: Listener): Ear {
         if (!live) return
         const verdict = end.feed(e.data as Float32Array)
         if (verdict === 'nobody') { if (shut()) to.ended() }
-        else if (verdict === 'done') { tap.port.onmessage = null; release(); void send(resample(end.take(), ctx.sampleRate)) }
+        else if (verdict === 'done') { tap.port.onmessage = null; release(); to.level?.(0); to.sent?.(); void send(resample(end.take(), ctx.sampleRate)) }
+        else to.level?.(end.level())
       }
       ctx.createMediaStreamSource(stream).connect(tap)
       // Some browsers only run a node that leads somewhere. The tap writes no output, so this is silence.

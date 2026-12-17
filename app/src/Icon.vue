@@ -31,6 +31,8 @@ const PATHS: Record<string, string> = {
   back: 'M14.5 5.5l-6.5 6.5 6.5 6.5',
   close: 'M6 6l12 12M18 6L6 18',
   check: 'M5 12.5l4.5 4.5L19 7.5',
+  mic: 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21',
+  keyboard: 'M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM7 10h.01M11 10h.01M15 10h.01M7 14h10',
   play: 'M8 5.5l10 6.5-10 6.5z',
   pause: 'M7.5 5h3.5v14H7.5zM13 5h3.5v14H13z',
   /* a 3D printer: its frame, the gantry, the nozzle, and the bed (design/printers/) */

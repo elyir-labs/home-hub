@@ -31,6 +31,14 @@ export function createHouse({ env = {}, qr = null } = {}) {
   const dev = (id, name, room_id, capability, state, attrs = {}, maker = null, more = {}) => ({ id, name, room_id, capability, state, attrs, maker, ...more })   // maker: what the registry knows, often nothing
   /* a feature of a machine: a switch the brain took for an appliance from the unit's name (docs/kinds.md), with the unit it belongs to */
   const feature = (id, name, room_id, state, hw, hw_name, maker = 'Samsung') => dev(id, name, room_id, 'switch', state, {}, maker, { guess: 'appliance', hw, hw_name })
+  const ago = (h) => Date.now() / 1000 - h * 3600
+  const heardHere = [
+    { at: ago(30), said: 'play dinner in the kitchen', understood: true, text: 'Playing Dinner in the kitchen.', who: "Jordan's phone", room: 'Kitchen' },
+    { at: ago(21), said: 'good night', understood: true, text: 'Good night. The house is off.', who: 'Bedroom screen', room: null },
+    { at: ago(1.2), said: 'movie in the living room', understood: true, text: 'Movie in the living room.', who: 'Kitchen screen', room: 'Living room' },
+    { at: ago(0.7), said: 'is the front door locked', understood: true, text: 'Front door is locked.', who: "Alex's phone", room: null },
+    { at: ago(0.5), said: 'dim the den land', understood: false, text: null, who: 'Kitchen screen', room: null },
+  ]
   const rooms = [
     { id: 'living', name: 'Living room', intent: 'movie', set_by: 'rule:evening-lights', hold_until: null, devices: [
       /* A bulb that can do color, IN a color, because until one existed here nobody saw that the
@@ -1342,7 +1350,11 @@ export function createHouse({ env = {}, qr = null } = {}) {
       const hit = (s) => !typed ? 0 : s.startsWith(typed) ? 1 : new RegExp('\\b' + typed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(s) ? 2 : -1
       return json(res, { sentences: all.map((s, i) => [hit(s), i, s]).filter(([h]) => h >= 0).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , s]) => s).slice(0, 6) })
     }
-    if (p === '/say' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => { let t = ''; try { t = JSON.parse(b).text || '' } catch {}
+    /* What the house heard (design/listening/): the spoken sentences of today and yesterday, newest first. A few are
+       made up so the page has something on it; anything said to the mock out loud joins them. */
+    if (p === '/say/heard') return json(res, { heard: [...heardHere].reverse() })
+    if (p === '/say' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => { let t = '', spoken = false; try { ({ text: t = '', spoken = false } = JSON.parse(b)) } catch {}
+      if (spoken) heardHere.push({ at: Date.now() / 1000, said: t, understood: t.length >= 4, text: t.length >= 4 ? 'Kitchen lights off.' : null, who: 'Kitchen screen', room: 'Kitchen' })
       if (/^(is|are|what|who|how)\b/i.test(t)) return json(res, { kind: 'answer', text: 'Front door is locked.', said: t })
       /* C's sentences (design/roofline-early/): start the coming occasion, end it, or back to the dates */
       if (/^(start (the )?christmas|christmas (now|early))$/i.test(t.trim())) return json(res, { kind: 'done', text: 'Christmas has started on the roofline, until Jan 6.', said: t })
