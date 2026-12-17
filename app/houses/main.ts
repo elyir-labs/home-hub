@@ -5,7 +5,7 @@ import { createApp } from 'vue'
 import '@fontsource-variable/plus-jakarta-sans'
 import './houses.css'
 import App from './src/App.vue'
-import { fillScreen } from './src/screen'
+import { fillScreen } from '../src/fullScreen'
 
 fillScreen()
 
