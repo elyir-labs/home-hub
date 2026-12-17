@@ -2910,6 +2910,14 @@ def say_complete(text: str = "", room: str | None = None):
     return {"sentences": hub.commands.complete(text, room)}
 
 
+@app.get("/say/examples")
+def say_examples(room: str | None = None):
+    """{"sentences": [...]}: a few sentences to show under the command box and on setup's last page, each one this
+    house runs now, the room on screen first."""
+    hub.ready()
+    return {"sentences": hub.commands.examples(room)}
+
+
 @app.get("/say/clip/{token}")
 def say_clip(token: str):
     """The house's own answer, as audio, for about a minute after it was minted.

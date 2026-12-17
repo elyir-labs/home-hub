@@ -320,6 +320,33 @@ def refusal_aloud(message: str) -> str:
     return line if 0 < len(line) <= 100 else wording("commands.didntCatch")
 
 
+
+ANYTHING_ON = "is anything on?"
+# The kinds an example is drawn from, in order, so three examples are three different things to say.
+EXAMPLE_SHAPES = (r" lights off$", r"^movie in the ", r"^is the .+ locked\?$", r"^close the ", r" fan on$", r"^play ")
+
+
+def _pick(sentences: list[str], n: int, have: list[str] = ()) -> list[str]:
+    out = list(have)
+    for shape in EXAMPLE_SHAPES:
+        if any(re.search(shape, s) for s in out): continue
+        s = next((s for s in sentences if re.search(shape, s)), None)
+        if s and len(out) < n: out.append(s)
+    return out
+
+
+def _room_sentences(r) -> list[str]:
+    name, kinds, out = r.name.lower(), {kind_of(d) for d in r.devices}, []
+    if "light" in kinds: out += [f"{name} lights off", f"{name} lights on", f"dim the {name} lights"]
+    if any(kind_of(d) == "media" and TV.search(d.name) for d in r.devices):
+        out += [f"movie in the {name}", f"{name} tv off"]
+    if "fan" in kinds: out += [f"{name} fan on", f"{name} fan off"]
+    for d in r.devices:
+        if kind_of(d) == "lock": out += [f"lock the {d.name.lower()}", f"is the {d.name.lower()} locked?"]
+        if kind_of(d) == "cover" and not d.attrs.get("watches"): out += [f"open the {d.name.lower()}", f"close the {d.name.lower()}"]
+    return out
+
+
 class Commands:
     def __init__(self, hub):
         self.hub = hub
@@ -367,22 +394,25 @@ class Commands:
             if s not in seen: seen.add(s); out.append(s)
         return out[:limit]
 
+    def examples(self, room_id: str | None = None, n: int = 3) -> list[str]:
+        """A few sentences to show as examples: different kinds of thing, the room on screen first, and the question
+        anybody can ask last. All of them run in this house now, so no example names a room or thing it lacks."""
+        here = self.hub.home.rooms.get(room_id) if room_id and room_id != "unassigned" else None
+        mine = _pick(_room_sentences(here), n - 1) if here else []
+        return _pick(self._sentences(here), n - 1, mine) + [ANYTHING_ON]
+
+    def _try(self, sentences: list[str]) -> str:
+        key = ("commands.try1", "commands.try2", "commands.try3")[len(sentences) - 1]
+        return wording(key, **dict(zip("abc", sentences)))
+
     def _sentences(self, here) -> list[str]:
         """The house's sentences, the room on screen first: a light, a screen, a fan, a door or a lock per room, by the
         words the grammar reads for them, then the questions anybody can ask."""
         rooms = [r for r in self.hub.home.rooms.values() if r.id != "unassigned" and r.devices]
         rooms.sort(key=lambda r: r is not here)
         out = self._roof_sentences()
-        for r in rooms:
-            name, kinds = r.name.lower(), {kind_of(d) for d in r.devices}
-            if "light" in kinds: out += [f"{name} lights off", f"{name} lights on", f"dim the {name} lights"]
-            if any(kind_of(d) == "media" and TV.search(d.name) for d in r.devices):
-                out += [f"movie in the {name}", f"{name} tv off"]
-            if "fan" in kinds: out += [f"{name} fan on", f"{name} fan off"]
-            for d in r.devices:
-                if kind_of(d) == "lock": out += [f"lock the {d.name.lower()}", f"is the {d.name.lower()} locked?"]
-                if kind_of(d) == "cover" and not d.attrs.get("watches"): out += [f"open the {d.name.lower()}", f"close the {d.name.lower()}"]
-        return out + self._music_sentences(here) + ["is anything on?"]
+        for r in rooms: out += _room_sentences(r)
+        return out + self._music_sentences(here) + [ANYTHING_ON]
 
     def _music_sentences(self, here) -> list[str]:
         """Music by the house's own names: what it has played, here, everywhere, and in each room with a speaker. Only
@@ -417,7 +447,7 @@ class Commands:
     async def _assistant(self, said, here) -> dict:
         a = self.hub.assistant
         if not a.status()["configured"]:
-            raise NotUnderstood(wording("commands.notCaughtNoAssistant"))
+            raise NotUnderstood(wording("commands.notCaughtNoAssistant", examples=self._try(self.examples(here.id if here else None))))
         if re.match(r"^(why|what|how|when|who|where|which|did|does|do|is|are|was|were|has|have|can|should)\b", _tidy(said)):
             room, _ = find_room(_tidy(said), self.hub.home.rooms)
             out = await a.explain(room.id if room else here.id if here else "home", said)
@@ -495,7 +525,9 @@ class Commands:
         if target is not None:
             return await self._device(target, rest, kind, flavor, said, room, everywhere or (room is None and len(scope) > 1))
         if room and not t:
-            raise NotUnderstood(wording("commands.whatShouldRoomDo", room=room.name))
+            mine = _pick(_room_sentences(room), 2)
+            if not mine: raise NotUnderstood(wording("commands.whatShouldRoomDoBare", room=room.name))
+            raise NotUnderstood(wording("commands.whatShouldRoomDo", room=room.name, examples=self._try(mine)))
         return None
 
     # ---- scenes ----

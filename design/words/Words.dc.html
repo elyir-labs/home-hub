@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4657 entries</span><span>324 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 14</span><span>Vague amount or time: 71</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 107</span><span>Number spelled out: 35</span><span>Reassurance: 4</span><span>Intro over one sentence: 119</span></div>
+  <div class="sum"><span>4661 entries</span><span>324 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 14</span><span>Vague amount or time: 71</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 107</span><span>Number spelled out: 35</span><span>Reassurance: 4</span><span>Intro over one sentence: 119</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
@@ -98,7 +98,7 @@
     <a href="#hub-board">Hub · board <span>14</span></a>
     <a href="#hub-bridge">Hub · bridge <span>30</span></a>
     <a href="#hub-comfort">Hub · comfort <span>2</span></a>
-    <a href="#hub-commands">Hub · commands <span>125</span></a>
+    <a href="#hub-commands">Hub · commands <span>129</span></a>
     <a href="#hub-controller">Hub · controller <span>36</span></a>
     <a href="#hub-developer">Hub · developer <span>20</span></a>
     <a href="#hub-door-sensor">Hub · door_sensor <span>13</span></a>
@@ -13799,7 +13799,7 @@
       <tr>
         <td class="key">roomKitchen</td>
         <td><div class="text">Kitchen</div></td>
-        <td class="where">Suggested room chip on the rooms step; also the room used in the ready page's example command when the house has no rooms</td>
+        <td class="where">Suggested room chip on the rooms step</td>
       </tr>
       <tr>
         <td class="key">roomBedroom</td>
@@ -13908,8 +13908,8 @@
       </tr>
       <tr>
         <td class="key">tryCommand</td>
-        <td><div class="text">“<span class="hole">{room}</span> lights off”</div></td>
-        <td class="where">The example command inside the ready page tip; {room} is a room with a light, or Kitchen<div class="note">Must stay a sentence the command box understands</div></td>
+        <td><div class="text">“<span class="hole">{command}</span>”</div></td>
+        <td class="where">The example command inside the ready page tip; {command} is the first example the hub offers for this house, like “kitchen lights off”, or “is anything on?” when it has nothing to switch<div class="note">The sentence comes from the hub (/say/examples), so it always runs in this house</div></td>
       </tr>
       <tr>
         <td class="key">lookAlt</td>
@@ -15928,19 +15928,19 @@
         <td class="where">Under the command box while the microphone is on</td>
       </tr>
       <tr>
-        <td class="key">hintRoom</td>
-        <td><div class="text">Try “lights off”, “movie” or “is anything on?”</div></td>
-        <td class="where">Under the command box inside a room, before anything is typed<div class="note">Every example must be a sentence the fixed grammar runs.</div></td>
+        <td class="key">try1</td>
+        <td><div class="text">Try “<span class="hole">{a}</span>”</div></td>
+        <td class="where">Under the command box, on Home or in a room, before anything is typed, when the house offers one example; {a} is a sentence this house runs, like “is anything on?”<div class="note">The sentences come from the hub (/say/examples), so every one runs in this house.</div></td>
       </tr>
       <tr>
-        <td class="key">hintHouse</td>
-        <td><div class="text">Try “<span class="hole">{a}</span> lights off”, “movie in the <span class="hole">{b}</span>” or “is anything on?”</div></td>
-        <td class="where">Under the command box on Home; {a} is a room with lights, {b} a room with a speaker or TV, both lowercased<div class="note">Every example must be a sentence the fixed grammar runs.</div></td>
+        <td class="key">try2</td>
+        <td><div class="text">Try “<span class="hole">{a}</span>” or “<span class="hole">{b}</span>”</div></td>
+        <td class="where">As try1, with two sentences this house runs</td>
       </tr>
       <tr>
-        <td class="key">hintFallbackRoom</td>
-        <td><div class="text">kitchen</div></td>
-        <td class="where">Stands in for {a} in hintHouse when no room has lights</td>
+        <td class="key">try3</td>
+        <td><div class="text">Try “<span class="hole">{a}</span>”, “<span class="hole">{b}</span>” or “<span class="hole">{c}</span>”</div></td>
+        <td class="where">As try1, with three: a different kind of thing each, the room on screen first, “is anything on?” last</td>
       </tr>
       <tr>
         <td class="key">proposalReady</td>
@@ -18996,8 +18996,23 @@
       </tr>
       <tr>
         <td class="key">notCaughtNoAssistant</td>
-        <td><div class="text">The house didn't catch that. Try &quot;kitchen lights off&quot;, &quot;movie in the den&quot; or &quot;is the front door locked?&quot;. Connect the assistant under Routines to ask in your own words.</div></td>
-        <td class="where">Line under the command box when the fixed grammar didn't understand and no assistant is connected<div class="note">The three examples are fixed, not this house's rooms: a house with no Den or front door is still offered them. Out loud it is too long and becomes didntCatch.</div></td>
+        <td><div class="text">The house didn't catch that. <span class="hole">{examples}</span> Connect the assistant under Routines to ask in your own words.</div></td>
+        <td class="where">Line under the command box when the fixed grammar didn't understand and no assistant is connected; {examples} is try1, try2 or try3 with sentences this house runs, the room on screen first<div class="note">Out loud it is too long and becomes didntCatch.</div></td>
+      </tr>
+      <tr>
+        <td class="key">try1</td>
+        <td><div class="text">Try &quot;<span class="hole">{a}</span>&quot;.</div></td>
+        <td class="where">Fills {examples} in notCaughtNoAssistant and whatShouldRoomDo when there is one example; {a} is a sentence this house runs, like &quot;is anything on?&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">try2</td>
+        <td><div class="text">Try &quot;<span class="hole">{a}</span>&quot; or &quot;<span class="hole">{b}</span>&quot;.</div></td>
+        <td class="where">Fills {examples} as try1 does, with two sentences this house runs</td>
+      </tr>
+      <tr>
+        <td class="key">try3</td>
+        <td><div class="text">Try &quot;<span class="hole">{a}</span>&quot;, &quot;<span class="hole">{b}</span>&quot; or &quot;<span class="hole">{c}</span>&quot;.</div></td>
+        <td class="where">Fills {examples} as try1 does, with three sentences this house runs: a different kind of thing each, &quot;is anything on?&quot; last</td>
       </tr>
       <tr>
         <td class="key">sceneWhichRoom</td>
@@ -19036,8 +19051,13 @@
       </tr>
       <tr>
         <td class="key">whatShouldRoomDo</td>
-        <td><div class="text">What should the <span class="hole">{room}</span> do? Try &quot;<span class="hole">{room}</span> lights off&quot; or &quot;movie in the <span class="hole">{room}</span>&quot;.</div></td>
-        <td class="where">Line under the command box when the sentence was only a room's name; {room} is the room as it is named<div class="note">The examples are offered even when the room has no lights or no TV.</div></td>
+        <td><div class="text">What should the <span class="hole">{room}</span> do? <span class="hole">{examples}</span></div></td>
+        <td class="where">Line under the command box when the sentence was only a room's name; {room} is the room as it is named, {examples} try1 or try2 with that room's own sentences (its lights, TV, fan, lock or door)</td>
+      </tr>
+      <tr>
+        <td class="key">whatShouldRoomDoBare</td>
+        <td><div class="text">What should the <span class="hole">{room}</span> do?</div></td>
+        <td class="where">Line under the command box when the sentence was only the name of a room with no lights, TV, fan, lock or door to offer as an example; {room} is the room as it is named</td>
       </tr>
       <tr>
         <td class="key">noRoofline</td>

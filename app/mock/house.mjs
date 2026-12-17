@@ -1331,14 +1331,20 @@ export function createHouse({ env = {}, qr = null } = {}) {
       return res.end(svg ?? FAKE_QR)
     }
     /* The wall keyboard's completions (design/keyboard/, C), the brain's way: the house's own sentences, typed words first. */
+    const sentences = (here) => rooms.filter((r) => r.id !== 'unassigned').sort((a, b) => (b.id === here) - (a.id === here)).flatMap((r) => {
+      const n = r.name.toLowerCase(), out = []
+      if (r.devices.some((d) => d.capability === 'light')) out.push(`${n} lights off`, `${n} lights on`, `dim the ${n} lights`)
+      if (r.devices.some((d) => d.capability === 'media' && /tv|roku|chromecast|apple tv/i.test(d.name))) out.push(`movie in the ${n}`, `${n} tv off`)
+      return out
+    }).concat('is anything on?')
+    /* The brain's examples: one sentence per kind of thing, the room on screen first, the question last. */
+    const examples = (here) => {
+      const all = sentences(here)
+      return [/ lights off$/, /^movie in the /].map((re) => all.find((s) => re.test(s))).filter(Boolean).concat('is anything on?')
+    }
+    if (p === '/say/examples') return json(res, { sentences: examples(url.searchParams.get('room')) })
     if (p === '/say/complete') {
-      const typed = (url.searchParams.get('text') || '').toLowerCase().replace(/\s+/g, ' ').trim(), here = url.searchParams.get('room')
-      const all = [...rooms].sort((a, b) => (b.id === here) - (a.id === here)).flatMap((r) => {
-        const n = r.name.toLowerCase(), out = []
-        if (r.devices.some((d) => d.capability === 'light')) out.push(`${n} lights off`, `${n} lights on`, `dim the ${n} lights`)
-        if (r.devices.some((d) => d.capability === 'media' && /tv|roku|chromecast|apple tv/i.test(d.name))) out.push(`movie in the ${n}`, `${n} tv off`)
-        return out
-      }).concat('is anything on?')
+      const typed = (url.searchParams.get('text') || '').toLowerCase().replace(/\s+/g, ' ').trim(), all = sentences(url.searchParams.get('room'))
       const hit = (s) => !typed ? 0 : s.startsWith(typed) ? 1 : new RegExp('\\b' + typed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(s) ? 2 : -1
       return json(res, { sentences: all.map((s, i) => [hit(s), i, s]).filter(([h]) => h >= 0).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , s]) => s).slice(0, 6) })
     }
@@ -1357,7 +1363,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
         return json(res, { kind: 'look', occasion: occ[0], occasion_name: occ[1], colors: cols, motion: ms[lk[1].toLowerCase()], pace, words: said[0].toUpperCase() + said.slice(1), text: said, said: t }) }
       if (/cosy|cozy|nice/i.test(t)) return json(res, { kind: 'action', device: 'l2', device_name: 'Floor lamp', action: 'on', data: { brightness_pct: 30 }, name: 'Floor lamp on, low', said: t })
       if (/when|every|whenever/i.test(t)) return json(res, { kind: 'rule', id: 'x', name: t, room: 'living', when: { time: '21:00' }, then: { intent: 'movie' }, said: t })
-      if (t.length < 4) { res.writeHead(422, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'The house didn\'t catch that. Try "kitchen lights off", "movie in the den" or "is the front door locked?". Connect the assistant under Routines to ask in your own words.' })) }
+      if (t.length < 4) { res.writeHead(422, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'The house didn\'t catch that. Try ' + examples().map((s) => `"${s}"`).join(', ').replace(/, ([^,]*)$/, ' or $1') + '. Connect the assistant under Routines to ask in your own words.' })) }
       return json(res, { kind: 'done', text: 'Kitchen lights off.', said: t, count: 2 }) }) }
     if (/^\/devices\/[^/]+\/stream/.test(p)) { res.writeHead(502); return res.end() }   // no video here: the viewer settles for stills
     const img = p.match(/^\/devices\/([^/]+)\/image/)

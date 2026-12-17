@@ -1070,6 +1070,11 @@ export async function complete(text: string, room?: string | null): Promise<stri
   const r = await request(`/say/complete?${q}`); if (!r.ok) return []
   return (await r.json()).sentences ?? []
 }
+/* A few sentences to show as examples, each one this house runs now, the room on screen first. */
+export async function examples(room?: string | null): Promise<string[]> {
+  const r = await request(`/say/examples${room ? `?${new URLSearchParams({ room })}` : ''}`); if (!r.ok) return []
+  return (await r.json()).sentences ?? []
+}
 /* Names and rooms for things under New devices: proposed by the house, then the assistant; nothing moves until Use is tapped. */
 export type Suggestion = { id: string; name: string; room: string; why: string; source: 'house' | 'assistant' }
 export async function getSuggestions(): Promise<{ items: Suggestion[]; assistant: boolean }> {

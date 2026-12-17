@@ -5,13 +5,14 @@
 <script setup lang="ts">
 import { failed } from './code'
 import { computed, nextTick, ref, watch } from 'vue'
-import { store, notify, loadRoutines, loadRoofline, visibleRooms } from './store'
+import { store, notify, loadRoutines, loadRoofline } from './store'
 import { say, act, keepLook, dropLook, type Proposal, type Said } from './api'
 import { canListen, listen, type Ear } from './ear'
 import { speak, hush as quiet } from './mouth'
 import Icon from './Icon.vue'
 import { t } from './words'
 import Words from './words/Words.vue'
+import { tryLine, useExamples } from './examples'
 
 /* The command box. A sentence goes to the brain, whose fixed grammar runs it at once the way a tap does ("kitchen
    lights off", "movie in the den", "is the front door locked?"). What the grammar cannot place goes to the assistant,
@@ -77,15 +78,8 @@ function reach() {
 function hush() { ear?.stop(); ear = null; listening.value = false }
 function ring() { landed.value = false; nextTick(() => { landed.value = true }) }
 
-const hint = computed(() => {
-  if (listening.value) return t('command.listening')
-  const rooms = visibleRooms().filter(r => r.id !== 'unassigned' && r.devices.length)
-  const here = props.room ? store.rooms.find(r => r.id === props.room) : null
-  if (here) return t('command.hintRoom')
-  const a = rooms.find(r => r.devices.some(d => d.capability === 'light'))?.name ?? t('command.hintFallbackRoom')
-  const b = rooms.find(r => r.devices.some(d => d.capability === 'media'))?.name ?? rooms[1]?.name ?? a
-  return t('command.hintHouse', { a: a.toLowerCase(), b: b.toLowerCase() })
-})
+const examples = useExamples(() => props.room)
+const hint = computed(() => listening.value ? t('command.listening') : tryLine(examples.value))
 
 /* A LOOK FOR THE ROOFLINE, SAID (design/roofline/SaidC.dc.html, decided A with C). It is playing on the
    roof while this card is open, and kept only when told; "Not this", or walking away, puts the roof back.

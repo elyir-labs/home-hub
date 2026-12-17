@@ -13,6 +13,7 @@ import { offersOutside } from './address'
 import { shell } from './inapp'
 import { remember } from './code'
 import { store, load } from './store'
+import { useExamples } from './examples'
 import Icon from './Icon.vue'
 import LocationPicker from './LocationPicker.vue'
 import Adding from './Adding.vue'
@@ -131,7 +132,7 @@ async function finish() {
   } catch (e: any) { error.value = t('setup.finishFailed', { reason: e.message }) }
   busy.value = false
 }
-const firstRoom = computed(() => (store.rooms.find(r => r.id !== 'unassigned' && r.devices.some(d => d.capability === 'light')) ?? store.rooms.find(r => r.id !== 'unassigned'))?.name ?? t('setup.roomKitchen'))
+const examples = useExamples(() => null)
 const firstName = computed(() => (status.value?.owner || name.value || '').split(' ')[0])
 const readyLine = computed(() => {   // "Robin's house is ready." or "Home is ready, Robin."; never the name twice
   const h = store.homeName || t('setup.homeFallback'), f = firstName.value
@@ -339,7 +340,7 @@ async function saveCode() {
           <h1 class="display">{{ readyLine }}</h1>
           <p class="setup-lede">{{ t('setup.readyLede') }}</p>
           <PhoneSteps compact />
-          <ul class="tips"><li><span class="tip-icon"><Icon name="sparkle" :size="18" /></span><span><Words k="setup.tryTyping"><template #command><b>{{ t('setup.tryCommand', { room: firstRoom }) }}</b></template></Words></span></li></ul>
+          <ul class="tips"><li><span class="tip-icon"><Icon name="sparkle" :size="18" /></span><span><Words k="setup.tryTyping"><template #command><b>{{ t('setup.tryCommand', { command: examples[0] }) }}</b></template></Words></span></li></ul>
         </div>
         <div class="setup-ready-choice">
           <div class="setup-look-invitation">
