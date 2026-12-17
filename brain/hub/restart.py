@@ -48,7 +48,7 @@ SOON = 1800        # a restart somebody asked for this recently, and they are ba
 OWED_RETRY = 20 * HOUR   # one boot a night for a change that is owed, so one that does not clear it cannot loop
 
 TITLE = {"hub": wording("restart.titleHub"), "everything": wording("restart.titleEverything"), "machine": wording("restart.titleMachine")}
-DO = {"hub": "Quick restart", "everything": "Full restart", "machine": "Power off and on"}   # how deep, not which part (design/words-settings/)
+DO = {"hub": wording("restart.quick"), "everything": wording("restart.full"), "machine": wording("restart.power")}   # how deep, not which part (design/words-settings/)
 # What is still true while it is away. This is the first line and it is the one people are actually
 # asking about: a Zigbee group bound coordinator-side keeps switching, a Brilliant pair migrated to
 # the house's own network talks switch-to-switch with the hub out of the path, and a wall switch is a

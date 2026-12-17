@@ -1,6 +1,9 @@
 {
   "about": "Restarting the hub: the restart question on The hub page and on For working on the hub, what keeps working and what stops, and the reasons a restart is refused.",
   "words": {
+    "quick": { "text": "Quick restart", "where": "Name of the smallest restart (the hub's own software) on The hub's Restart row, on For working on the hub, and in the house's history", "note": "docs/wording.md: restarting says how deep. The panel's Restart row and the history read this name from the hub." },
+    "full": { "text": "Full restart", "where": "Name of the middle restart (everything the hub runs, including the radios) on Restart, For working on the hub, and in the history" },
+    "power": { "text": "Power off and on", "where": "Name of the deepest restart (the whole machine) on Restart, For working on the hub, and in the history" },
     "titleHub": { "text": "Restart the hub?", "where": "Bold title of the restart question on The hub page's Restart row (and For working on the hub), for a quick restart" },
     "titleEverything": { "text": "Full restart?", "where": "Bold title of the restart question on The hub page's Restart row, for a full restart (everything the hub runs, the radios included)" },
     "titleMachine": { "text": "Power the hub off and on?", "where": "Bold title of the restart question on The hub page's Restart row, for powering the machine off and on" },
