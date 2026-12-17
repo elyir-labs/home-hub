@@ -8,6 +8,7 @@ import { checkSwitches, findSwitchLinks, getSwitchReach, removeSwitches, restore
 import { notify } from './store'
 import { HUB, MAP, anyLinks, groups, labelAt, lines, lit, outsiders, place, shown, word, type Reach, type ReachSwitch } from './switchReach'
 import Icon from './Icon.vue'
+import { t } from './words'
 
 /* Which wall switches are reaching the hub (design/switch-reach/, B with A's check as its button). The picture is
    never the only way to read it: the sentence and the card say the same thing in words, and on a phone the rings
@@ -97,20 +98,20 @@ onUnmounted(() => { window.clearTimeout(timer); window.removeEventListener('keyd
 
 <template>
   <div class="sheet-back" @click.self="emit('close')">
-    <div class="sheet sr" role="dialog" aria-label="Light switches">
+    <div class="sheet sr" role="dialog" :aria-label="t('switches.reachTitle')">
       <div class="sheet-head">
-        <h2 class="display">Light switches</h2>
-        <button class="round sheet-close" @click="emit('close')" aria-label="Close"><Icon name="close" :size="20" /></button>
+        <h2 class="display">{{ t('switches.reachTitle') }}</h2>
+        <button class="round sheet-close" @click="emit('close')" :aria-label="t('common.close')"><Icon name="close" :size="20" /></button>
       </div>
       <div class="sheet-body" v-if="reach">
         <div class="sr-two">
-          <svg class="sr-map" :class="{ quiet: on }" :viewBox="`0 0 ${MAP.w} ${MAP.h}`" role="img" aria-label="How far each switch is from the bridge">
+          <svg class="sr-map" :class="{ quiet: on }" :viewBox="`0 0 ${MAP.w} ${MAP.h}`" role="img" :aria-label="t('switches.mapLabel')">
             <circle v-for="(r, i) in [...MAP.radii].reverse()" :key="r" class="ring" :class="{ r1: i === MAP.radii.length - 1 }" :cx="MAP.cx" :cy="MAP.cy" :r="r" />
             <line v-for="(l, i) in links" :key="i" class="sr-line" :class="l.kind" :x1="l.x1" :y1="l.y1" :x2="l.x2" :y2="l.y2" />
             <rect class="sr-hub" :x="HUB.x - 13" :y="HUB.y - 13" width="26" height="26" rx="8" />
-            <text :x="HUB.x + 24" :y="HUB.y + 5">The hub</text>
+            <text :x="HUB.x + 24" :y="HUB.y + 5">{{ t('switches.theHub') }}</text>
             <circle class="hub" :cx="MAP.cx" :cy="MAP.cy" r="26" /><circle class="core" :cx="MAP.cx" :cy="MAP.cy" r="7" />
-            <text :x="MAP.cx" :y="MAP.cy + 46" text-anchor="middle" class="sub">The bridge</text>
+            <text :x="MAP.cx" :y="MAP.cy + 46" text-anchor="middle" class="sub">{{ t('switches.theBridge') }}</text>
             <g v-for="d in dots" :key="d.s.switch" class="sr-dot" :class="{ on: on?.has(d.s.switch) }" :data-switch="d.s.switch" :data-state="d.s.state" @click="picked = d.s.switch">
               <circle class="hit" :cx="d.x" :cy="d.y" r="22" />
               <circle v-if="card?.switch === d.s.switch && picked" class="picked" :cx="d.x" :cy="d.y" r="15" />
@@ -123,7 +124,7 @@ onUnmounted(() => { window.clearTimeout(timer); window.removeEventListener('keyd
             <p class="sr-say" :class="reach.tone"><span v-if="reach.tone === 'busy'" class="pulse-dot"></span><i v-else></i>{{ reach.say }}</p>
             <div v-if="out?.s.card.removed" class="sr-card sr-gone out">
               <h3>{{ out.s.card.removed.title }}</h3>
-              <p v-for="t in out.s.card.removed.text" :key="t">{{ t }}</p>
+              <p v-for="line in out.s.card.removed.text" :key="line">{{ line }}</p>
               <div class="sr-act"><button class="button small ghost" :disabled="busy" @click="back(out.s.switch)">{{ out.s.card.removed.button }}</button></div>
             </div>
             <div v-else-if="listed && gone" class="sr-card sr-gone" :class="{ bad: gone.rows.length }">
@@ -139,7 +140,7 @@ onUnmounted(() => { window.clearTimeout(timer); window.removeEventListener('keyd
             </div>
             <div v-else-if="card" class="sr-card" :class="{ bad: card.card.bad }">
               <h3>{{ card.card.title }}</h3>
-              <p v-for="t in card.card.text" :key="t">{{ t }}</p>
+              <p v-for="line in card.card.text" :key="line">{{ line }}</p>
               <dl v-if="card.card.rows.length"><template v-for="[k, v] in card.card.rows" :key="k"><dt>{{ k }}</dt><dd>{{ v }}</dd></template></dl>
               <p v-if="card.card.after">{{ card.card.after }}</p>
               <template v-if="card.card.remove">
@@ -169,8 +170,8 @@ onUnmounted(() => { window.clearTimeout(timer); window.removeEventListener('keyd
             </div>
             <template v-if="!picked">
               <ul class="sr-legend" v-if="!listed">
-                <li><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><line class="sr-line wifi" x1="1" y1="5" x2="33" y2="5" /></svg>The hub reaches the bridge over Wi‑Fi</li>
-                <li><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><line class="sr-line own" x1="1" y1="5" x2="33" y2="5" /></svg>The bridge talks to this one switch</li>
+                <li><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><line class="sr-line wifi" x1="1" y1="5" x2="33" y2="5" /></svg>{{ t('switches.legendWifi') }}</li>
+                <li><svg width="34" height="10" viewBox="0 0 34 10" aria-hidden="true"><line class="sr-line own" x1="1" y1="5" x2="33" y2="5" /></svg>{{ t('switches.legendOwn') }}</li>
               </ul>
               <div v-if="ask?.running" class="sr-card sr-ask">
                 <h3>{{ ask.running.title }}</h3>
@@ -179,23 +180,23 @@ onUnmounted(() => { window.clearTimeout(timer); window.removeEventListener('keyd
               </div>
               <div v-else-if="ask?.offer" class="sr-card sr-ask">
                 <h3>{{ ask.offer.title }}</h3>
-                <p v-for="t in ask.offer.text" :key="t">{{ t }}</p>
+                <p v-for="line in ask.offer.text" :key="line">{{ line }}</p>
                 <button class="button small" :disabled="busy" @click="find">{{ ask.offer.button }}</button>
               </div>
-              <p class="sr-how" v-else-if="anyLinks(switches)">Tap a switch to see which switches it hears, and a way its messages get to the hub.</p>
-              <p class="sr-how" v-else>Switches pass messages along to each other, so one far from the bridge still reaches the hub. The nearer the middle, the fewer hands a message goes through.</p>
+              <p class="sr-how" v-else-if="anyLinks(switches)">{{ t('switches.howLinks') }}</p>
+              <p class="sr-how" v-else>{{ t('switches.howRings') }}</p>
             </template>
             <div class="sr-foot" v-if="reach.can && switches.length">
               <template v-if="picked">
-                <button v-if="!out" class="button small" :class="{ busy }" :disabled="busy" @click="check(picked)">{{ reach.checking || asking ? 'Checking' : 'Check this one' }}</button>
-                <button class="button small ghost" @click="picked = null">Back to all</button>
+                <button v-if="!out" class="button small" :class="{ busy }" :disabled="busy" @click="check(picked)">{{ reach.checking || asking ? t('switches.checking') : t('switches.checkThis') }}</button>
+                <button class="button small ghost" @click="picked = null">{{ t('switches.backToAll') }}</button>
               </template>
               <template v-else>
-                <button class="button small" :class="{ busy }" :disabled="busy" @click="check(null)">{{ reach.checking ? 'Checking' : 'Check them now' }}</button>
-                <span>{{ reach.checking ? 'No light changes.' : reach.checked ? `Checked ${reach.checked}` : 'It asks each switch. No light changes.' }}</span>
+                <button class="button small" :class="{ busy }" :disabled="busy" @click="check(null)">{{ reach.checking ? t('switches.checking') : t('switches.checkNow') }}</button>
+                <span>{{ reach.checking ? t('switches.noLightChanges') : reach.checked ? t('switches.checked', { when: reach.checked }) : t('switches.asksEach') }}</span>
               </template>
             </div>
-            <p class="sr-found" v-if="ask?.found && !picked">{{ ask.found }} <button :disabled="busy" @click="find">Look again</button></p>
+            <p class="sr-found" v-if="ask?.found && !picked">{{ ask.found }} <button :disabled="busy" @click="find">{{ t('switches.lookAgain') }}</button></p>
           </div>
         </div>
       </div>

@@ -12,6 +12,7 @@
  * controller in the room to be held (?held=supply|range|trips|wiring, ?roofline=..., AGENTS.md §4).
  */
 import type { Device, Held, Room, Roofline, Strip, StripRow, Yard } from './api'
+import { t } from './words'
 
 /** The light's report, when the controller is holding it dark. Nothing for one that is merely lit
  *  a little less: running hot and holding under 5 A change nothing on the tile. */
@@ -25,10 +26,10 @@ export const quietOf = (d?: Device | null): string | null => d?.attrs?.strip?.qu
  *  "It's on a different power supply" under Staying off). */
 export function heldLine(h: Held): string {
   switch (h.held) {
-    case 'supply': return 'It’s on a different power supply'
-    case 'range': return 'It’s on the wrong kind of power supply'
-    case 'trips': return 'It kept cutting out'
-    case 'wiring': return 'A wire is in the wrong place'
+    case 'supply': return t('strip.heldSupply')
+    case 'range': return t('strip.heldRange')
+    case 'trips': return t('strip.heldTrips')
+    case 'wiring': return t('strip.heldWiring')
     default: return ''
   }
 }
@@ -115,9 +116,9 @@ export function yardSub(y: Yard, i: number): string {
   const r = y.rows[i]
   if (r.nth == null) {
     const tapped = y.rows.filter(x => x.nth != null).length
-    return tapped === 0 || !y.rows.slice(0, i).some(x => x.nth == null) ? 'Tap it if it comes next' : 'Not yet'
+    return tapped === 0 || !y.rows.slice(0, i).some(x => x.nth == null) ? t('roofline.yardNext') : t('roofline.yardNotYet')
   }
-  return r.turned ? 'Turned round — its white light ran toward you' : 'Its white light runs your way'
+  return r.turned ? t('roofline.yardTurned') : t('roofline.yardRuns')
 }
 
 /** The tile's state for the roofline: one light, on or off as one, with the occasion -- or which part is
@@ -125,21 +126,23 @@ export function yardSub(y: Yard, i: number): string {
 export function roofTile(d: Device, r: Roofline | null): string {
   if (!r || !r.exists) return ''
   const dark = r.boxes.find(b => b.state !== 'Fine')
-  if (d.state !== 'on') return 'Off'
-  if (dark) return `On · the ${dark.place.replace(/^The /, '').toLowerCase()} is dark`
-  return r.occasion_name ? `On · ${r.occasion_name}` : 'On'
+  if (d.state !== 'on') return t('common.off')
+  if (dark) return t('roofline.tileDark', { place: dark.place.replace(/^The /, '').toLowerCase() })
+  return r.occasion_name ? t('roofline.tileOccasion', { occasion: r.occasion_name }) : t('common.on')
 }
 
 /** "Three boxes, four runs", as the pane's head says it. */
 export function roofCount(r: Extract<Roofline, { exists: true }>): string {
-  const w = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight']
-  const n = (k: number, one: string, many: string) => `${w[k] ?? k} ${k === 1 ? one : many}`
-  const s = `${n(r.boxes.length, 'controller', 'controllers')}, ${n(r.runs, 'strip', 'strips')}`
+  const w = t('roofline.numbers').split(' ')
+  const s = t('roofline.count', {
+    controllers: t('roofline.controllers', { n: r.boxes.length, count: w[r.boxes.length] ?? r.boxes.length }),
+    strips: t('roofline.strips', { n: r.runs, count: w[r.runs] ?? r.runs }),
+  })
   return s[0].toUpperCase() + s.slice(1)
 }
 
 /** How much roof there is, in lights: a roofline's pitch is nobody's guess, so it is not turned into meters. */
-export const roofMeters = (lights: number) => `${lights} lights`
+export const roofMeters = (lights: number) => t('roofline.lights', { lights })
 
 /* The roofline the boards draw -- three boxes, four runs, at Christmas, with evenings -- for a preview.
    `kind` picks the moment: christmas | dark | ask | yard | done | halloween | still | none. */
@@ -221,9 +224,9 @@ export type ControllerLine = { id: string; title: string; sub: string; strip?: s
 export function controllerBand(strip: Strip | null, roof: Roofline | null, now = Date.now()): ControllerLine[] {
   const out: ControllerLine[] = []
   for (const p of strip?.plugged ?? [])
-    out.push({ id: `plugged:${p.id}`, title: p.text, sub: 'Tap to say whether it is part of a light or a light of its own.', strip: p.id })
+    out.push({ id: `plugged:${p.id}`, title: p.text, sub: t('strip.pluggedSub'), strip: p.id })
   if (roof?.exists && roof.came_on && now - roof.came_on.at * 1000 < 3600_000 && roof.light)
-    out.push({ id: 'roof:on', title: roof.came_on.text, sub: `${roof.why} Tap to turn it off for tonight.`, roof: roof.light })
+    out.push({ id: 'roof:on', title: roof.came_on.text, sub: t('roofline.bandSub', { why: roof.why }), roof: roof.light })
   return out
 }
 
