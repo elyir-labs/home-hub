@@ -45,7 +45,7 @@ to clean it up.
 | Light strips and the roofline | **Done, 2 October 2026.** A chosen: *controller*, everywhere | `design/words-strip/` |
 | Settings (The hub, Accounts, Share, the passcode, What this house has, Look, Routines, Signals) | **Done, 2 October 2026.** One name each; the restart says how deep, connections keep their standard names | `design/words-settings/` |
 | The band and its messages | **Done, 17 December 2026.** B chosen: the thing, its state, then what to do | `design/words-band-messages/` |
-| The brain's sentences outside the areas above | **Started, 17 December 2026.** What the house says back, A chosen (the house, always), and the hub's error replies are done. Next: a read of the sheets written after 1 October | `design/words-house-says/` |
+| The brain's sentences outside the areas above | **Done, 17 December 2026.** What the house says back (A, the house, always), the hub's error replies, and a read of the sheets written after 1 October | `design/words-house-says/` |
 
 ### The words People and phones settled, for every area after it
 
@@ -168,6 +168,18 @@ to clean it up.
 - **Found while reading, not fixed here:** a hub already set up whose engine refuses its saved key shows Reconnecting
   for good, because the sign-in page is only part of setup. The sentence under it now says honestly that it won't
   clear by itself; a way back needs designing.
+
+### What the read of the later sheets settled
+
+The sheets written after 1 October (switch reach, wall switches, the bridge, the family board, printers, the door
+sensor, the glance) were written under the rule and mostly kept it. What changed:
+
+- **No em dash or semicolon in a sentence**, across the whole brain catalog, as `docs/copy.md` already said: two
+  sentences, or a comma. `test_no_dash_or_semicolon_in_a_sentence` holds it.
+- **The bridge's software is put on, not written.** "Writing its software" read as programming to somebody who
+  plugged a bridge in. Every failure while it goes on now ends with what to do.
+- **Gone in the meantime, said the same way everywhere**: "That switch is no longer here.", as the error replies do.
+- **"Wi‑Fi" is spelled with the catalog's non-breaking hyphen** wherever the brain writes it.
 
 ## The pass is done -- what is left
 

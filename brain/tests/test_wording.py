@@ -64,3 +64,10 @@ def test_an_error_is_shown_only_in_the_house_words():
     shown = [f"{area}.{k}" for area in ("api", "pairing", "provision", "rooms") for k, e in words.catalog()[area]["words"].items()
              if re.search(r"\{(why|error)\}", e.get("text") or "") and e["text"][0].isupper() and "It said: {" not in e["text"]]
     assert shown == []
+
+
+def test_no_dash_or_semicolon_in_a_sentence():
+    """docs/copy.md: two sentences, or a comma. A guard (lowercase) is not read by anybody but its writer."""
+    said = [f"{area}.{k}" for area, a in words.catalog().items() for k, e in a["words"].items()
+            for f in ("text", "zero", "one", "other") if (e.get(f) or "")[:1].isupper() and re.search(r"—|;", e[f])]
+    assert said == []

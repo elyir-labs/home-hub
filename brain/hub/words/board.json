@@ -13,7 +13,7 @@
     "tooManyCountdowns": { "text": "There are too many countdowns. Remove one first.", "where": "Error toast on Photos when the board already holds the most countdowns it takes", "note": "The limit is 40 countdowns." },
     "morningEmpty": { "text": "A line for the morning needs something written in it.", "where": "Error toast on Photos when a line for tomorrow morning's card is sent empty" },
     "morningLong": { "text": "A line for the morning fits {max} letters.", "where": "Error toast on Photos when a line for the morning is too long; {max} is 90" },
-    "notADay": { "text": "That isn't a day.", "where": "Error toast on Photos when a line for the morning names a day that can't be read; only a malformed request reaches it" },
+    "notADay": { "text": "not a day", "where": "Error toast on Photos when a line for the morning names a day that can't be read; only a malformed request reaches it", "note": "A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead." },
     "morningOnlyTomorrow": { "text": "A line is left for tomorrow morning.", "where": "Error toast on Photos when a line for the morning names a day other than the next morning", "note": "The hub accepts yesterday through two days ahead, to allow for a phone in another time zone." }
   }
 }

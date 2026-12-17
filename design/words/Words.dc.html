@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4678 entries</span><span>316 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 13</span><span>Vague amount or time: 70</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 99</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 119</span></div>
+  <div class="sum"><span>4678 entries</span><span>293 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 72</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 119</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
@@ -17795,7 +17795,7 @@
     <table>
       <tr class="flagged">
         <td class="key">serviceDown</td>
-        <td><div class="text">The address service is not answering right now. The house is fine; try again in a while.</div><div class="flags"><span class="flag">Vague amount or time</span><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">The address service is not answering right now. The house is fine. Try again in a while.</div><div class="flags"><span class="flag">Vague amount or time</span></div></td>
         <td class="where">Error line on the address step (the 'Use it anywhere?' step at the end of setup, and on People) when Elyir's address service could not be reached at all<div class="note">The service is Elyir's relay at the maker's end; the request gives up after 8 seconds.</div></td>
       </tr>
       <tr>
@@ -18000,9 +18000,9 @@
         <td><div class="text">Vacuum</div></td>
         <td class="where">A choice in a device pane's Show as menu: show this as a vacuum</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">whyOnOff</td>
-        <td><div class="text">This can be switched on and off, so it can be shown as anything that switches on and off. A plug goes off with Everything off; an appliance is part of a machine and is left alone. An alarm is the one that asks before it sounds.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">This can be switched on and off, so it can be shown as anything that switches on and off. A plug goes off with Everything off. An appliance is part of a machine and is left alone. An alarm is the one that asks before it sounds.</div></td>
         <td class="where">Explanation under the Show as menu in the pane of anything that only switches on and off (a plug, a switch, an appliance)</td>
       </tr>
       <tr>
@@ -18122,7 +18122,7 @@
       </tr>
       <tr>
         <td class="key">unknownSwitch</td>
-        <td><div class="text">The hub does not know that switch.</div></td>
+        <td><div class="text">That switch is no longer here.</div></td>
         <td class="where">Error toast on Light switches when a switch picked to check, remove or put back is not one the hub knows<div class="note">Only seen if the panel sends a bad request</div></td>
       </tr>
       <tr>
@@ -18260,9 +18260,9 @@
         <td><div class="text">Only a phone that belongs to the house can be told things.</div></td>
         <td class="where">Error toast when a phone that hasn't joined the house tries to turn on notifications</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">wallNotTold</td>
-        <td><div class="text">A screen on the wall isn't told things; it shows them.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">A screen on the wall isn't told things. It shows them.</div></td>
         <td class="where">Error toast when notifications are turned on from a wall screen</td>
       </tr>
       <tr>
@@ -18760,8 +18760,8 @@
       </tr>
       <tr>
         <td class="key">notADay</td>
-        <td><div class="text">That isn't a day.</div></td>
-        <td class="where">Error toast on Photos when a line for the morning names a day that can't be read; only a malformed request reaches it</td>
+        <td><div class="text">not a day</div></td>
+        <td class="where">Error toast on Photos when a line for the morning names a day that can't be read; only a malformed request reaches it<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
       <tr>
         <td class="key">morningOnlyTomorrow</td>
@@ -18777,27 +18777,27 @@
     <table>
       <tr>
         <td class="key">cableTooLong</td>
-        <td><div class="text">Writing its software took too long and stopped. Unplug it, plug it back in, and try again.</div></td>
+        <td><div class="text">Putting its software on took too long and stopped. Unplug it, plug it back in, and try again.</div></td>
         <td class="where">Under That did not work. on the bridge setup sheet when writing its software over the hub's cable timed out</td>
       </tr>
       <tr>
         <td class="key">cableStopping</td>
-        <td><div class="text">Writing its software kept stopping part way. A different cable usually fixes it, or plugging it straight into the hub rather than through anything in between.</div></td>
+        <td><div class="text">Putting its software on kept stopping part way. A different cable usually fixes it, or plugging it straight into the hub rather than through anything in between.</div></td>
         <td class="where">Under That did not work. on the bridge setup sheet when the cable kept dropping out while writing<div class="note">Said only after both the fast and the slow speed were tried.</div></td>
       </tr>
       <tr>
         <td class="key">cableStoppedAnswering</td>
-        <td><div class="text">It stopped answering while the hub was writing to it. Unplug it, plug it back in, and try again.</div></td>
+        <td><div class="text">It stopped answering while the hub was putting its software on. Unplug it, plug it back in, and try again.</div></td>
         <td class="where">Under That did not work. on the bridge setup sheet when the board went quiet during the write</td>
       </tr>
       <tr>
         <td class="key">cableCannotReach</td>
-        <td><div class="text">The hub could not reach it over the cable.</div></td>
+        <td><div class="text">The hub could not reach it over the cable. Unplug it, plug it back in, and try again.</div></td>
         <td class="where">Under That did not work. on the bridge setup sheet when the hub could not open the USB port</td>
       </tr>
       <tr>
         <td class="key">cableNotWritten</td>
-        <td><div class="text">Its software could not be written. Unplug it, plug it back in, and try again.</div></td>
+        <td><div class="text">Its software could not be put on. Unplug it, plug it back in, and try again.</div></td>
         <td class="where">Under That did not work. on the bridge setup sheet when the write failed for any other reason</td>
       </tr>
       <tr>
@@ -18807,7 +18807,7 @@
       </tr>
       <tr>
         <td class="key">notBack</td>
-        <td><div class="text">It did not come back on the cable after it was written to. Unplug it, plug it back into the hub, and it will pick up where it left off.</div></td>
+        <td><div class="text">It did not come back on the cable after its software went on. Unplug it, plug it back into the hub, and it will pick up where it left off.</div></td>
         <td class="where">Under That did not work. on the bridge setup sheet when the board did not answer after its software was written<div class="note">The hub tries for about a minute.</div></td>
       </tr>
       <tr>
@@ -18817,12 +18817,12 @@
       </tr>
       <tr>
         <td class="key">wrongBoard</td>
-        <td><div class="text">That board is an <span class="hole">{chip}</span>, and this house only has software for the bridge it ships. Nothing was written to it.</div></td>
+        <td><div class="text">That board is an <span class="hole">{chip}</span>, and this house only has software for the bridge it ships. Nothing was put on it.</div></td>
         <td class="where">Under That did not work. on the bridge setup sheet when a board the hub has no software for is plugged into its cable; {chip} is the chip's name as printed on the board (ESP32-C3)<div class="note">Said once per board; it is then left alone until unplugged. <span class="hole">{chip}</span> always starts with ESP, hence an.</div></td>
       </tr>
       <tr>
         <td class="key">nothingKnocking</td>
-        <td><div class="text">Nothing is knocking.</div></td>
+        <td><div class="text">That bridge is no longer waiting to be added.</div></td>
         <td class="where">Error toast if That's the one is tapped on the bridge setup sheet after the offer has gone (the bridge was unplugged)<div class="note">Knocking is one of our working words, not a product word (AGENTS.md §6).</div></td>
       </tr>
       <tr>
@@ -18832,22 +18832,22 @@
       </tr>
       <tr>
         <td class="key">nothingPlacing</td>
-        <td><div class="text">Nothing is being placed.</div></td>
+        <td><div class="text">That bridge is no longer being set up.</div></td>
         <td class="where">Error toast if Leave it here is tapped on the bridge setup sheet when no bridge is being placed</td>
       </tr>
       <tr>
         <td class="key">brightness</td>
-        <td><div class="text">A brightness is 0 to 255.</div></td>
-        <td class="where">Error toast if the bridge's nightlight is set to a level out of range; not expected to be seen, the panel offers three levels</td>
+        <td><div class="text">a brightness is 0 to 255</div></td>
+        <td class="where">Error toast if the bridge's nightlight is set to a level out of range; not expected to be seen, the panel offers three levels<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
       <tr>
         <td class="key">noAnswerAfter</td>
-        <td><div class="text">It took the software but did not answer afterwards.</div></td>
+        <td><div class="text">It took the software but did not answer afterwards. Unplug it, plug it back into the hub, and it will pick up where it left off.</div></td>
         <td class="where">Under That did not work. on the bridge setup sheet when a bare board was written but did not answer</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">wifiPassword</td>
-        <td><div class="text">The hub is on <span class="hole">{ssid}</span>. It needs the password for it once — then this bridge, and every one after it, just works.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">The hub is on <span class="hole">{ssid}</span>. It needs that Wi‑Fi’s password once. Then this bridge, and every one after it, just works.</div></td>
         <td class="where">Under One thing it needs. on the bridge setup sheet, above the password field, when the hub is on Wi‑Fi but has never been given its password; {ssid} is the network's name</td>
       </tr>
       <tr>
@@ -18857,7 +18857,7 @@
       </tr>
       <tr>
         <td class="key">notKept</td>
-        <td><div class="text">It restarted without keeping what it was told.</div></td>
+        <td><div class="text">It restarted without keeping what it was told. Unplug it, plug it back into the hub, and it will pick up where it left off.</div></td>
         <td class="where">Under That did not work. on the bridge setup sheet when the bridge restarted without its Wi‑Fi and keys</td>
       </tr>
       <tr>
@@ -18867,12 +18867,12 @@
       </tr>
       <tr>
         <td class="key">unknownBridge</td>
-        <td><div class="text">The hub does not know that bridge.</div></td>
+        <td><div class="text">That bridge is no longer here.</div></td>
         <td class="where">Error toast when a bridge is removed, or its light changed, after it was already taken off the house</td>
       </tr>
       <tr>
         <td class="key">unknownSwitch</td>
-        <td><div class="text">The hub does not know that switch.</div></td>
+        <td><div class="text">That switch is no longer here.</div></td>
         <td class="where">Error toast when a wall switch is removed or put back and the house has no such switch<div class="note">api.py writes the same sentence for a malformed switch address.</div></td>
       </tr>
       <tr>
@@ -18912,7 +18912,7 @@
       </tr>
       <tr>
         <td class="key">letInStopped</td>
-        <td><div class="text">The bridge stopped answering while it was letting the switch in.</div></td>
+        <td><div class="text">The bridge stopped answering while it was adding the switch. Try again.</div></td>
         <td class="where">The reason on Add's That didn't work page when the bridge went quiet while a switch joined</td>
       </tr>
       <tr>
@@ -19716,9 +19716,9 @@
         <td><div class="text">Its power supply gives <span class="hole">{volts}</span>. Strips are made for 5, 12 or 24 V, and <span class="hole">{number}</span> is none of them.</div></td>
         <td class="where">The sentence on the light's pane when the supply is between 4.3 and 30 V but not 5, 12 or 24; {volts} is the voltage (&quot;9 V&quot;), {number} the same without the unit (&quot;9&quot;)</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">rangeLaptop</td>
-        <td><div class="text">Its power supply gives <span class="hole">{volts}</span>. Strips are made for 5, 12 or 24 V, and <span class="hole">{number}</span> is none of them — it may be a laptop charger.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">Its power supply gives <span class="hole">{volts}</span>. Strips are made for 5, 12 or 24 V, and <span class="hole">{number}</span> is none of them. It may be a laptop charger.</div></td>
         <td class="where">The same sentence when the supply gives between 15.5 and 21 V, the range of laptop chargers</td>
       </tr>
       <tr>
@@ -19743,7 +19743,7 @@
       </tr>
       <tr class="flagged">
         <td class="key">textTrips</td>
-        <td><div class="text">It cut out five times in a minute, so the controller stopped trying. Something is drawing more than it should — a pinched or wet cable, or a fault in the strip.</div><div class="flags"><span class="flag">Vague amount or time</span><span class="flag">Semicolon or dash</span><span class="flag">Number spelled out</span></div></td>
+        <td><div class="text">It cut out five times in a minute, so the controller stopped trying. Something is drawing more than it should, like a pinched or wet cable, or a fault in the strip.</div><div class="flags"><span class="flag">Vague amount or time</span><span class="flag">Number spelled out</span></div></td>
         <td class="where">The sentence on the light's pane when the strip kept cutting out<div class="note">It stays off until the controller is next powered on, which is why the next step is unplugging it.</div></td>
       </tr>
       <tr>
@@ -19756,9 +19756,9 @@
         <td><div class="text"><span class="hole">{name}</span> has switched off. <span class="hole">{why}</span> Check the cable, then unplug the controller and plug it back in.</div></td>
         <td class="where">The Needs a look row on Home for a strip that kept cutting out; {name} is the light's name, {why} is textTrips</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">textWiring</td>
-        <td><div class="text">Power was reaching the wire that carries the colors — usually two wires swapped where the strip joins its cable. It was caught in time, and nothing is damaged.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">Power was reaching the wire that carries the colors. That is usually two wires swapped where the strip joins its cable. It was caught in time, and nothing is damaged.</div></td>
         <td class="where">The sentence on the light's pane when the controller found power on the data wire<div class="note">It stays off until the controller is next powered on.</div></td>
       </tr>
       <tr>
@@ -19942,7 +19942,7 @@
       </tr>
       <tr>
         <td class="key">unknownRoom</td>
-        <td><div class="text">The hub does not know that room.</div></td>
+        <td><div class="text">That room is no longer here.</div></td>
         <td class="where">Error message when the which-door step names a room the house doesn't have (it was removed meanwhile)</td>
       </tr>
       <tr>
@@ -19952,7 +19952,7 @@
       </tr>
       <tr>
         <td class="key">unknownSensor</td>
-        <td><div class="text">The hub does not know that sensor.</div></td>
+        <td><div class="text">That sensor is no longer here.</div></td>
         <td class="where">Error message when removing a door sensor the hub has already forgotten</td>
       </tr>
       <tr>
@@ -20060,7 +20060,7 @@
       </tr>
       <tr>
         <td class="key">notAnswering</td>
-        <td><div class="text">The light behind the TV isn't answering on the Wi-Fi.</div></td>
+        <td><div class="text">The light behind the TV isn't answering on the Wi‑Fi.</div></td>
         <td class="where">Error shown on the TV's set-up screen for the light behind it, in place of the next step, when the strip has no address on the Wi‑Fi (it is unplugged or hasn't come back after a restart)</td>
       </tr>
       <tr>
@@ -21201,9 +21201,9 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">Stopped.</div></td>
         <td class="where">The pairing session's line after it was stopped; shown on the That didn't work page only if the panel did not stop it itself</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">nothingAdded</td>
-        <td><div class="text">Nothing was added. Put the device in pairing mode and try again; a factory reset usually does it.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">Nothing was added. Put the device in pairing mode and try again. A factory reset usually does it.</div></td>
         <td class="where">The reason on Add's That didn't work page when nothing joined while the radio was open<div class="note">The radio stays open for 4 minutes.</div></td>
       </tr>
       <tr>
@@ -21236,9 +21236,9 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">Nearly there. Making sure it stays connected…</div></td>
         <td class="where">Add's waiting page for half a minute after a Zigbee device has said what it is, while it finishes joining</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">droppedOff</td>
-        <td><div class="text">It dropped off before it finished joining. Keep it in pairing mode; the hub is still listening.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">It dropped off before it finished joining. Keep it in pairing mode, and the hub keeps listening.</div></td>
         <td class="where">Add's waiting page when a Zigbee device left in the half minute after saying what it is</td>
       </tr>
       <tr>
@@ -21348,7 +21348,7 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       </tr>
       <tr class="flagged">
         <td class="key">tapNotHeard</td>
-        <td><div class="text">The house did not hear it. Tap the top of the switch three times, quickly; some want one press or a small button, and the leaflet in its box says.</div><div class="flags"><span class="flag">Twist at the end</span><span class="flag">Semicolon or dash</span><span class="flag">Number spelled out</span></div></td>
+        <td><div class="text">The house did not hear it. Tap the top of the switch three times, quickly. Some want one press or a small button instead, and the leaflet in its box says which.</div><div class="flags"><span class="flag">Number spelled out</span></div></td>
         <td class="where">The reason on Add's That didn't work page when no tap was heard while freeing a used switch</td>
       </tr>
       <tr>
@@ -21371,9 +21371,9 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text"><span class="hole">{name}</span> is gone from the house and free to be set up again.</div></td>
         <td class="where">The pairing session's line once one of the house's own switches answered its removal taps; the panel says its own words then</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">wrongOneTaken</td>
-        <td><div class="text">That was <span class="hole">{was}</span>, not <span class="hole">{meant}</span>. It has been taken out; add it again as a switch on the wall and it goes back where it was.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">That was <span class="hole">{was}</span>, not <span class="hole">{meant}</span>. It has been taken out. Add it again as a switch on the wall, and it goes back where it was.</div></td>
         <td class="where">Line on a device's removal screen when a different switch of the house answered the taps; {was} is the one that answered, {meant} the one being removed<div class="note">The house remembers it for an hour, so adding it again puts back its room and name.</div></td>
       </tr>
       <tr class="flagged">
@@ -21679,22 +21679,22 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       </tr>
       <tr>
         <td class="key">noPrinter</td>
-        <td><div class="text">No printer by that name.</div></td>
+        <td><div class="text">That printer is no longer here.</div></td>
         <td class="where">Error toast from a printer's pane (choosing its room, removing it, its buttons, its camera) when the printer is gone<div class="note">Shown with quote marks around it today, because of how this error is passed along</div></td>
       </tr>
       <tr>
         <td class="key">noRoom</td>
-        <td><div class="text">There's no room by that name.</div></td>
+        <td><div class="text">That room is no longer here.</div></td>
         <td class="where">Error toast when choosing a printer's room, if the room is gone</td>
       </tr>
       <tr>
         <td class="key">notOnWifi</td>
-        <td><div class="text">That printer isn't on the Wi-Fi.</div></td>
+        <td><div class="text">That printer isn't on the Wi‑Fi.</div></td>
         <td class="where">Error toast on Add when asking a printer that is no longer found<div class="note">Spelled Wi-Fi with an ordinary hyphen here, unlike most of the hub's Wi‑Fi. Shown with quote marks around it today, because of how this error is passed along</div></td>
       </tr>
       <tr>
         <td class="key">noPrinterOnWifi</td>
-        <td><div class="text">No printer by that name on the Wi-Fi.</div></td>
+        <td><div class="text">There's no printer by that name on the Wi‑Fi.</div></td>
         <td class="where">The same toast, if the printer went while being asked<div class="note">Spelled Wi-Fi with an ordinary hyphen</div></td>
       </tr>
       <tr>
@@ -21709,8 +21709,8 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       </tr>
       <tr>
         <td class="key">nothingPrinting</td>
-        <td><div class="text">Nothing printing.</div></td>
-        <td class="where">Error toast when asking for the current print's picture when nothing is printing<div class="note">Shown with quote marks around it today, because of how this error is passed along</div></td>
+        <td><div class="text">nothing is printing</div></td>
+        <td class="where">Error toast when asking for the current print's picture when nothing is printing<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
     </table>
   </section>
@@ -21958,9 +21958,9 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">The assistant can't answer.</div></td>
         <td class="where">A line under the quick-restart question, only when the assistant is set up</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">allQuiet</td>
-        <td><div class="text">Everything the hub talks to goes quiet until it's back — lights, sensors and the radios.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">Everything the hub talks to goes quiet until it's back: lights, sensors and the radios.</div></td>
         <td class="where">A line under the full-restart and power-off-and-on questions</td>
       </tr>
       <tr>
@@ -21973,14 +21973,14 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">This phone loses the house until it's back.</div></td>
         <td class="where">A line under every restart and update question, on a phone away from home</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">flightPairing</td>
-        <td><div class="text">The house is waiting for a new device to pair; you'll need to start that again.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">The house is waiting for a new device to pair. You'll need to start that again.</div></td>
         <td class="where">Highlighted line under a restart or update question while a device is being paired</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">flightBridge</td>
-        <td><div class="text">You're partway through setting up a bridge; you'll need to start that again.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">You're partway through setting up a bridge. You'll need to start that again.</div></td>
         <td class="where">Highlighted line under a restart or update question while a bridge is being set up</td>
       </tr>
       <tr>
@@ -22775,9 +22775,9 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">Going out is motion by the door, then the door, and there is nothing there that sees motion.</div></td>
         <td class="where">{whyNot} in becauseNot, trying Someone's leaving where no motion sensor is by the door</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">outStale</td>
-        <td><div class="text">Going out is motion by the door, then the door. <span class="hole">{name}</span> was last heard from <span class="hole">{ago}</span>; its battery is the likely reason.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">Going out is motion by the door, then the door. <span class="hole">{name}</span> was last heard from <span class="hole">{ago}</span>. Its battery is the likely reason.</div></td>
         <td class="where">{whyNot} in becauseNot, trying Someone's leaving, when the motion sensor hasn't been heard from in a day; {name} is the sensor</td>
       </tr>
       <tr>
@@ -22795,9 +22795,9 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">Its conditions were set aside</div></td>
         <td class="where">A step in a try's report on What the lights tell you (This house › Every day), trying one of the household's own: it ran although its conditions (after dark, say) weren't met</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">setAsideWhy</td>
-        <td><div class="text">Because you are trying it; it would not have run just now.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">Because you are trying it. It would not have run just now.</div></td>
         <td class="where">Small line under Its conditions were set aside</td>
       </tr>
       <tr>
@@ -22840,9 +22840,9 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">Somebody moves by a door where you come in, then it opens</div></td>
         <td class="where">A step in a try's report on What the lights tell you (This house › Every day) while watching for Someone's leaving: what it is listening for</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">waitOpen</td>
-        <td><div class="text">A door opens — the 10 minutes are set aside while you try</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">A door opens, and the 10 minutes are set aside while you try</div></td>
         <td class="where">A step in a try's report on What the lights tell you (This house › Every day) while watching for A door's been left open: what it is listening for</td>
       </tr>
       <tr>
@@ -22885,9 +22885,9 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">It was listening to <span class="hole">{sensors}</span>.</div></td>
         <td class="where">Small line under Nothing happened while it watched; {sensors} is up to four heardLast, joined with commas</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">listeningToStale</td>
-        <td><div class="text">It was listening to <span class="hole">{sensors}</span>. <span class="hole">{name}</span> has been quiet longest; its battery is the likely reason.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">It was listening to <span class="hole">{sensors}</span>. <span class="hole">{name}</span> has been quiet longest. Its battery is the likely reason.</div></td>
         <td class="where">The same line when one of the sensors hasn't been heard from in a day; {name} is that sensor</td>
       </tr>
       <tr>
@@ -23014,14 +23014,14 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">Garage door</div></td>
         <td class="where">One of the answers offered for which door a new garage door board is for; becomes its name</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">gone</td>
-        <td><div class="text">The strip stopped asking to be added before it could be set up. If it was unplugged, plug it back in — it will ask again.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">The strip stopped asking to be added before it could be set up. If it was unplugged, plug it back in and it will ask again.</div></td>
         <td class="where">Lede of the failure page on the add-a-light-strip sheet when the strip stopped advertising before it could be set up (most often because it restarted)<div class="note">A strip gets a new Bluetooth address every time it restarts, so the hub looks for it once more before saying this.</div></td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">noMatter</td>
-        <td><div class="text">This hub cannot add that kind of light yet — a part of it has never been set up. That is ours to fix rather than yours, and it is nothing you have done wrong.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">This hub cannot add that kind of light yet, because a part of it has never been set up. That is ours to fix rather than yours, and it is nothing you have done wrong.</div></td>
         <td class="where">Lede of the failure page on the add-a-light-strip sheet when the hub's Matter part was never set up, so it can't add a light that joins that way<div class="note">The fix is ours (an update), not the household's.</div></td>
       </tr>
       <tr>
@@ -23054,14 +23054,14 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">The strip would not finish being added. Unplug it and try again.</div></td>
         <td class="where">Lede of the failure page on the add-a-light-strip sheet when the strip refused to finish joining</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">wrongFlashes</td>
-        <td><div class="text">Those were not the flashes it is showing. Count them again — and note it shows a new set every time it is plugged in.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">Those were not the flashes it is showing. Count them again. It shows a new set every time it is plugged in.</div></td>
         <td class="where">Lede of the failure page on the add-a-light-strip sheet when the flashes somebody counted off the strip were wrong<div class="note">A strip shows a new set of flashes every time it is plugged in.</div></td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">nobodyPressed</td>
-        <td><div class="text">Nobody pressed the button on it. The button is on the controller, at the end it plugs in at — tap That’s the one again to start over.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">Nobody pressed the button on it. The button is on the controller, at the end it plugs in at. Tap That’s the one again to start over.</div></td>
         <td class="where">Lede of the failure page on the add-a-light-strip sheet when nobody pressed the strip's button in time<div class="note">&quot;That’s the one&quot; must match the panel's button on the sheet's first step.</div></td>
       </tr>
       <tr>
@@ -23099,9 +23099,9 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">the room you chose</div></td>
         <td class="where">Stands in for the room's name in the add sheet's last step (&quot;…in {room}&quot;) when the room has no name the hub can read</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">tooFar</td>
-        <td><div class="text">That strip is a long way from the hub — it was only just audible when it asked. Set it up in the same room as the hub, then put it where you want it.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">That strip is a long way from the hub, which only just heard it when it asked. Set it up in the same room as the hub, then put it where you want it.</div></td>
         <td class="where">Lede of the failure page on the add-a-light-strip sheet whenever setup fails and the hub heard the strip only faintly, in place of whatever went wrong<div class="note">Faintly means below -60 dBm: from a real hub a link holds at -51 and dies within 5 seconds at -64.</div></td>
       </tr>
       <tr>
@@ -23703,9 +23703,9 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">Finding which switches hear each other</div></td>
         <td class="where">Heading of the card with a progress bar while the hub finds which switches hear each other</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">linksRunningText</td>
-        <td><div class="text">About <span class="hole">{time}</span> left. No light changes, and every switch works as usual. You can close this; it carries on.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">About <span class="hole">{time}</span> left. No light changes, and every switch works as usual. You can close this, and it carries on.</div></td>
         <td class="where">Line under the progress bar while the hub finds which switches hear each other; {time} is like two minutes</td>
       </tr>
       <tr>
@@ -23860,9 +23860,9 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">Remove</div></td>
         <td class="where">Button on a thing's row that can be removed on its own; the panel's own words replace it once tapped</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">askSwitch</td>
-        <td><div class="text">Remove <span class="hole">{name}</span> from the house? The wall switch itself keeps working; it stops being something this house can see or set.</div><div class="flags"><span class="flag">Vague amount or time</span><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">Remove <span class="hole">{name}</span> from the house? The wall switch itself keeps working, but this house stops seeing or setting it.</div></td>
         <td class="where">The question under a wall switch's row after Remove is tapped; {name} is the switch</td>
       </tr>
       <tr class="flagged">
@@ -23870,9 +23870,9 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">Remove <span class="hole">{name}</span> from the house? Its routines go with it. If you plug it in again one day, it is added as something new.</div><div class="flags"><span class="flag">Vague amount or time</span></div></td>
         <td class="where">The question under a thing's row after Remove is tapped; {name} is the thing<div class="note">There is no undo for this one, so everything is said before</div></td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">askStrip</td>
-        <td><div class="text">Remove <span class="hole">{name}</span> from the house? It is told to forget the house too, so it can be set up again — here, or in somebody else's.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">Remove <span class="hole">{name}</span> from the house? It is told to forget the house too, so it can be set up again, here or in somebody else's.</div></td>
         <td class="where">The question under a light strip's row after Remove is tapped; {name} is the strip</td>
       </tr>
       <tr>
@@ -24001,7 +24001,7 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
     <table>
       <tr>
         <td class="key">notKnown</td>
-        <td><div class="text">The house doesn't know that switch.</div></td>
+        <td><div class="text">That switch is no longer here.</div></td>
         <td class="where">Error toast when a switch is named on its light's settings page and the house has no such switch</td>
       </tr>
       <tr>
@@ -24026,7 +24026,7 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       </tr>
       <tr class="flagged">
         <td class="key">bridgeNeedsUpdate</td>
-        <td><div class="text">The switch joined, but the bridge needs an update before it can finish setting it up. It updates on its own; try again once it has.</div><div class="flags"><span class="flag">Personifies the house</span><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">The switch joined, but the bridge needs an update before it can finish setting it up. It updates on its own. Try again once it has.</div><div class="flags"><span class="flag">Personifies the house</span></div></td>
         <td class="where">The reason on Add's That didn't work page, with a Try again, when the bridge is too old to finish a switch</td>
       </tr>
       <tr>
@@ -24036,8 +24036,8 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       </tr>
       <tr>
         <td class="key">nothingToShow</td>
-        <td><div class="text">Nothing to show.</div></td>
-        <td class="where">Error toast if switch setup asks the light to show something other than on and off or dimming; not expected to be seen</td>
+        <td><div class="text">nothing to show</div></td>
+        <td class="where">Error toast if switch setup asks the light to show something other than on and off or dimming; not expected to be seen<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
       <tr>
         <td class="key">noBridgeOn</td>
@@ -24086,8 +24086,8 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       </tr>
       <tr>
         <td class="key">walkinModes</td>
-        <td><div class="text">Walking in is nothing, on, or on then off.</div></td>
-        <td class="where">Error toast if the walking-in choice is not one of the three; not expected to be seen</td>
+        <td><div class="text">walking in is nothing, on, or on then off</div></td>
+        <td class="where">Error toast if the walking-in choice is not one of the three; not expected to be seen<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
       <tr>
         <td class="key">lightNotSeen</td>

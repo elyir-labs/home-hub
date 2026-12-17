@@ -634,7 +634,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
       setTimeout(() => {
         if (sig.trying?.id !== id) return
         if (of === 'leaving') {
-          sigStep('decide', 'no', 'The house decided: arriving', 'Because Back door opened with nobody moving by it first. Going out is motion by the door, then the door. Kitchen motion was last heard from 3 days ago; its battery is the likely reason.')
+          sigStep('decide', 'no', 'The house decided: arriving', 'Because Back door opened with nobody moving by it first. Going out is motion by the door, then the door. Kitchen motion was last heard from 3 days ago. Its battery is the likely reason.')
           return end(false)
         }
         sigStep('decide', 'ok', `The house decided: ${of === 'open' ? 'left open' : 'arriving'}`, 'Because Back door opened with nobody moving by it first.')
