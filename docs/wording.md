@@ -45,7 +45,7 @@ to clean it up.
 | Light strips and the roofline | **Done, 2 October 2026.** A chosen: *controller*, everywhere | `design/words-strip/` |
 | Settings (The hub, Accounts, Share, the passcode, What this house has, Look, Routines, Signals) | **Done, 2 October 2026.** One name each; the restart says how deep, connections keep their standard names | `design/words-settings/` |
 | The band and its messages | **Done, 17 December 2026.** B chosen: the thing, its state, then what to do | `design/words-band-messages/` |
-| The brain's sentences outside the areas above | Not started | |
+| The brain's sentences outside the areas above | **Started, 17 December 2026.** First part, what the house says back: boards drawn, waiting for a pick (A recommended: the house, always) | `design/words-house-says/` |
 
 ### The words People and phones settled, for every area after it
 
