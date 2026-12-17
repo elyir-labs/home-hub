@@ -83,6 +83,16 @@ export function resample(samples: Float32Array, from: number, to = RATE): Float3
   return out
 }
 
+/** 16-bit little-endian PCM, the sound alone: what goes to the hub a tenth of a second at a time for the live words. */
+export function pcm16(samples: Float32Array): ArrayBuffer {
+  const buf = new ArrayBuffer(samples.length * 2), v = new DataView(buf)
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]))
+    v.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true)
+  }
+  return buf
+}
+
 export function wav(samples: Float32Array, rate = RATE): ArrayBuffer {
   const buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf)
   const text = (at: number, s: string) => { for (let i = 0; i < s.length; i++) v.setUint8(at + i, s.charCodeAt(i)) }
