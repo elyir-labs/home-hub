@@ -18,9 +18,9 @@
  *  `failed` is the house having to say why it cannot listen, in words a person can act on. */
 import { ref } from 'vue'
 import { locale } from './lang'
-import { atHome } from './door'
+import { atHome, wsProtocols, wsUrl } from './door'
 import { hear } from './api'
-import { endpointer, resample, wav } from './hearing'
+import { endpointer, pcm16, resample, wav } from './hearing'
 import { t } from './words'
 
 export type Listener = {
@@ -53,10 +53,11 @@ const browserMode = () => mode() === 'browser' || mode() === 'browser-local'
 
 /* The hub says whether it has a speech model (`hears` on /home). The store tells this file, so this file
    never has to import the store. */
-let hub = false
+let hub = false, hubLive = false
 /** The same, for a page that shows something only where the hub can hear (What the house heard, on The hub). */
 export const hubCanHear = ref(false)
-export function hubHears(yes: boolean) { hub = yes; hubCanHear.value = yes }
+/** `live`: the hub can also show the words while they are said (`hears_live`). */
+export function hubHears(yes: boolean, live = false) { hub = yes; hubLive = yes && live; hubCanHear.value = yes }
 
 /* A microphone needs a secure page: the wall's own (localhost), or the house's name with its certificate.
    A phone on plain http://hub.local has none, and its tap opens the box to type in. */
@@ -85,6 +86,7 @@ export function listen(to: Listener): Ear | null {
     delete w.__ended
     delete w.__level
     delete w.__sent
+    delete w.__words
     return true
   }
   w.__hear = (said: unknown) => { if (shut()) to.heard(String(said)) }
@@ -92,6 +94,7 @@ export function listen(to: Listener): Ear | null {
   /* the two halves of a turn the hub's ear has and the preview otherwise could not show: a voice, and the wait after it */
   w.__level = (v: unknown) => { if (live) to.level?.(Number(v)) }
   w.__sent = () => { if (live) to.sent?.() }
+  w.__words = (s: unknown) => { if (live) to.hearing?.(String(s)) }
   /* The person tapped again. `ended` is not called for that: they know they stopped, and the orb
      has already been told to come down by the hand that did it. */
   return { stop() { shut() } }
@@ -114,14 +117,62 @@ const MIC: Record<string, string> = {
 }
 const NO_MIC = t('command.micDidntStart')
 
+/* The words as they are said (design/listening/, C, step 3; hub/live.py). The same sound goes to the hub a tenth of
+   a second at a time, to a small model that only draws: when the sentence ends it still goes whole to the hub's
+   own model, and that is what runs. If this cannot connect, nothing else changes. */
+function liveWords(rate: number, show: (sofar: string) => void) {
+  if (!hubLive) return null
+  let ws: WebSocket
+  try { ws = new WebSocket(wsUrl('/say/live'), wsProtocols()) } catch { return null }
+  ws.binaryType = 'arraybuffer'
+  const per = Math.round(rate / 10)
+  let held: Float32Array[] = [], n = 0, ending = false
+  const flush = () => {
+    if (ws.readyState !== WebSocket.OPEN || !n) return
+    const all = new Float32Array(n)
+    let at = 0
+    for (const f of held) { all.set(f, at); at += f.length }
+    held = []; n = 0
+    ws.send(pcm16(resample(all, rate)))
+  }
+  ws.onopen = () => { flush(); if (ending) ws.send('end') }
+  ws.onmessage = (e) => {
+    try {
+      const m = JSON.parse(String(e.data))
+      if (typeof m.sofar === 'string') show(m.sofar)
+    } catch { /* not ours to read */ }
+  }
+  return {
+    feed(frame: Float32Array) {
+      if (ending || ws.readyState > WebSocket.OPEN) return
+      held.push(frame); n += frame.length
+      if (n >= per) flush()
+    },
+    /* the sentence is over: what is left goes, and the words keep coming until the hub's own model answers */
+    end() {
+      if (ending) return
+      ending = true
+      flush()
+      if (ws.readyState === WebSocket.OPEN) ws.send('end')
+    },
+    close() {
+      ws.onmessage = null
+      ws.onopen = null
+      if (ws.readyState < WebSocket.CLOSING) ws.close()
+    },
+  }
+}
+
 function hubEar(to: Listener): Ear {
   let live = true
   let release = () => {}
+  let words: ReturnType<typeof liveWords> = null
   const sending = new AbortController()
   const shut = () => {
     if (!live) return false
     live = false
     release()
+    words?.close()
     return true
   }
 
@@ -150,11 +201,14 @@ function hubEar(to: Listener): Ear {
       if (!live) return release()
       const tap = new AudioWorkletNode(ctx, 'ear-tap')
       const end = endpointer(ctx.sampleRate)
+      words = liveWords(ctx.sampleRate, (sofar) => { if (live) to.hearing?.(sofar) })
       tap.port.onmessage = (e) => {
         if (!live) return
-        const verdict = end.feed(e.data as Float32Array)
+        const frame = e.data as Float32Array
+        const verdict = end.feed(frame)
+        words?.feed(frame)
         if (verdict === 'nobody') { if (shut()) to.ended() }
-        else if (verdict === 'done') { tap.port.onmessage = null; release(); to.level?.(0); to.sent?.(); void send(resample(end.take(), ctx.sampleRate)) }
+        else if (verdict === 'done') { tap.port.onmessage = null; release(); words?.end(); to.level?.(0); to.sent?.(); void send(resample(end.take(), ctx.sampleRate)) }
         else to.level?.(end.level())
       }
       ctx.createMediaStreamSource(stream).connect(tap)

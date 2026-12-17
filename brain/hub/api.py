@@ -353,7 +353,7 @@ class Hub:
         if self.driver != "ready": raise HTTPException(503, wording("api.stillStarting"))
 
     def home_dict(self):
-        hears = {"hears": True} if self.ear.enabled else {}    # absent on a hub with no speech model, which is most of them
+        hears = {"hears": True, **({"hears_live": True} if self.ear.live else {})} if self.ear.enabled else {}    # absent on a hub with no speech model, which is most of them
         return {"name": self.settings.get("home_name"), "temp_unit": self.temp_unit, "entry": self.entry, **hears, **self.home.to_dict()}
 
     def set_entry(self, rooms):
@@ -2900,6 +2900,25 @@ async def say_audio(request: Request):
     if len(wav) > HEAR_MAX: raise HTTPException(413, wording("api.tooLongToHear"))
     try: return {"said": await hub.ear.hear(wav)}
     except EarError as e: raise HTTPException(e.status, str(e))
+
+
+@app.websocket("/say/live")
+async def say_live(ws: WebSocket):
+    """The words as they are said, for the screen to draw while somebody is still talking (hub/live.py). Binary
+    messages are 16 kHz 16-bit mono audio; any text message ends the sentence. Answers {"sofar": "<words>"} each
+    time they change. The sentence the house acts on still goes to /say/audio. At home only, like /say/audio."""
+    refused = _ws_refused(ws) or (4403 if from_away(ws.headers) else None) or (None if hub.ear.live else 4404)
+    if refused: await ws.close(code=refused); return
+    await ws.accept(**_ws_accept_kwargs(ws))
+
+    async def receive():
+        m = await ws.receive()
+        return m.get("bytes") if m.get("type") == "websocket.receive" and m.get("bytes") else None
+
+    try: await hub.ear.live_words(receive, lambda said: ws.send_json({"sofar": said}))
+    except WebSocketDisconnect: return
+    try: await ws.close()
+    except Exception: pass
 
 
 @app.get("/say/complete")

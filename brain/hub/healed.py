@@ -43,6 +43,7 @@ PARTS = {"mosquitto": (wording("healed.mosquitto"), "mqtt"), "zigbee2mqtt": (wor
          "matter-server": (wording("healed.matter"), "matter"), "homeassistant": (wording("healed.engine"), "*"),
          "matter-bridge": (wording("healed.sharing"), None),
          "wyoming-piper": (wording("healed.voice"), None), "wyoming-whisper": (wording("healed.hearing"), None),
+         "hearing-live": (wording("healed.hearingLive"), None),
          "caddy": (wording("healed.screen"), None),
          "frpc": (wording("healed.anywhere"), None),
          "lan-cert": (wording("healed.secure"), None)}
