@@ -1,0 +1,29 @@
+{
+  "about": "The hub starting a part of itself again after it stopped: the line on What happened each time it happens, and the names of the hub's parts as those lines say them.",
+  "words": {
+    "mosquitto": { "text": "Device messages", "where": "{name} in the lines below (and {part} on Needs a look): the part of the hub that carries messages between devices", "note": "Should match the name the hub page uses for the same part (provision.py)" },
+    "zigbee": { "text": "The Zigbee radio", "where": "{name} in the lines below: the part that talks to Zigbee devices", "note": "Lowercased to \"the Zigbee radio\" mid-sentence, because it starts with The" },
+    "ring": { "text": "Ring", "where": "{name} in the lines below: the part that brings in Ring's alarm, cameras and sensors" },
+    "zwave": { "text": "The Z-Wave radio", "where": "{name} in the lines below: the part that talks to Z-Wave devices", "note": "Lowercased mid-sentence, because it starts with The" },
+    "matter": { "text": "Matter", "where": "{name} in the lines below: the part that talks to Matter devices" },
+    "engine": { "text": "The hub's main software", "where": "{name} in the lines below: the home engine everything else runs on; when it stops, everything in the house is cut off", "note": "Lowercased mid-sentence, because it starts with The" },
+    "sharing": { "text": "Sharing with Apple Home, Google Home and Alexa", "where": "{name} in the lines below: the part that shares the house with other apps" },
+    "voice": { "text": "The hub's voice", "where": "{name} in the lines below: the part that speaks", "note": "Lowercased mid-sentence, because it starts with The" },
+    "hearing": { "text": "The hub's hearing", "where": "{name} in the lines below: the part that turns speech into words", "note": "Lowercased mid-sentence, because it starts with The" },
+    "screen": { "text": "The connection to this screen", "where": "{name} in the lines below: the part that serves the panel to screens and phones", "note": "Lowercased mid-sentence, because it starts with The. Says \"this screen\" whichever screen reads it" },
+    "anywhere": { "text": "Using the house from anywhere", "where": "{name} in the lines below: the part that connects the house to its web address away from home" },
+    "secure": { "text": "The secure connection at home", "where": "{name} in the lines below: the part that keeps the at-home web address's certificate", "note": "Lowercased mid-sentence, because it starts with The" },
+    "unknownPart": { "text": "Part of the hub", "where": "{name} in the lines below, for a part with no name here" },
+    "powerCut": { "text": "The hub lost power at {when}. When it came back, {part} did not, so {whom} cut off until the hub started it again itself.", "where": "A line under While you were out (or Since yesterday) on What happened: the hub lost power, and on coming back one part didn't start; {when} is when (3:10 pm, yesterday, a weekday or Aug 30), {part} the part's name lowercased mid-sentence, {whom} what couldn't be reached (one of the cut entries)", "note": "Counted as a power cut when the part stopped within 5 minutes of the hub starting up" },
+    "powerCutAlone": { "text": "The hub lost power at {when}. When it came back, {part} did not. The hub started it again itself.", "where": "The same line when nothing in the house depended on that part" },
+    "stopped": { "text": "{name} stopped at {when} and did not start again, so {whom} cut off until the hub started it again itself.", "where": "A line on What happened: a part of the hub stopped and the hub started it again; {name} is the part, {when} when it stopped, {whom} what couldn't be reached (one of the cut entries)" },
+    "stoppedAlone": { "text": "{name} stopped at {when} and did not start again. The hub started it again itself.", "where": "The same line when nothing in the house depended on that part" },
+    "notRunning": { "text": "{name} was not running, so {whom} cut off until the hub started it again itself.", "where": "A line on What happened: the hub found a part not running, without knowing when it stopped; {whom} what couldn't be reached (one of the cut entries)" },
+    "notRunningAlone": { "text": "{name} was not running. The hub started it again itself.", "where": "The same line when nothing in the house depended on that part" },
+    "cutAll": { "text": "everything in the house was", "where": "{whom} in the lines above, when the part was the hub's main software" },
+    "cutOne": { "text": "{a} was", "where": "{whom} in the lines above, when one thing couldn't be reached; {a} is its name" },
+    "cutTwo": { "text": "{a} and {b} were", "where": "{whom} in the lines above, when two things couldn't be reached" },
+    "cutMore": { "one": "{a}, {b} and 1 more thing were", "other": "{a}, {b} and {n} more things were", "where": "{whom} in the lines above, when more than two things couldn't be reached; {a} and {b} are the first two names, {n} how many more" },
+    "span": { "text": "{from} – {to}", "where": "The time column beside these lines on What happened, when the part stopped and was started again at different times (\"3:10 pm – 3:12 pm\"); a single time otherwise" }
+  }
+}

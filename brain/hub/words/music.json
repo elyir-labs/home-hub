@@ -1,0 +1,7 @@
+{
+  "about": "Music on the house's speakers: the errors a person can meet when playing something from a speaker's card, the music pane or the command box.",
+  "words": {
+    "notReady": { "text": "Music isn't ready on this hub yet.", "where": "Error toast when playing, searching or listing music before the hub's music engine has finished setting itself up", "note": "The engine sets itself up on its own after the hub starts; nobody is asked to do anything" },
+    "noSpeaker": { "text": "There's no speaker there that can play music.", "where": "Error toast when playing music in a room, or adding a room to music already playing, if a room chosen has no speaker that can play" }
+  }
+}

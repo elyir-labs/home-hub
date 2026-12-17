@@ -10,11 +10,12 @@ from dataclasses import dataclass, field, asdict
 from datetime import datetime
 
 from . import boxes, camera, doorbell
+from .words import wording
 
 # Things we make answer to the maker's name, whatever older firmware still calls itself. A bridge
 # puck flashed before September announces its maker as the project's working name; the house should
 # not have to wait for a reflash to stop reading it.
-OUR_OLD_NAMES = {"home-hub": "Elyir"}
+OUR_OLD_NAMES = {"home-hub": wording("model.ourMaker")}
 
 CAP_BY_DOMAIN = {"light": "light", "switch": "switch", "media_player": "media", "cover": "cover",
                  "climate": "climate", "lock": "lock", "fan": "fan", "camera": "camera", "vacuum": "vacuum"}
@@ -115,7 +116,7 @@ def changed_at(s) -> float:
 # switched itself to, and the air it reads (an Ecobee over HomeKit; design/thermostat/, B). Read off
 # entities on the thermostat's own hardware, never guessed from a name.
 COMFORT = {"home", "sleep", "away"}
-AIR = {1: "Good", 2: "Good", 3: "Fair", 4: "Poor", 5: "Poor"}   # HomeKit's steps: excellent, good, fair, inferior, poor
+AIR = {1: wording("model.airGood"), 2: wording("model.airGood"), 3: wording("model.airFair"), 4: wording("model.airPoor"), 5: wording("model.airPoor")}   # HomeKit's steps: excellent, good, fair, inferior, poor
 
 
 def companion_kind(e: dict, s: dict) -> str | None:
@@ -370,7 +371,7 @@ class Home:
     def build(self, areas, ha_devices, entities, states):
         was = self.rooms
         self.rooms = {a["area_id"]: Room(a["area_id"], a["name"]) for a in areas}
-        self.rooms["unassigned"] = Room("unassigned", "New devices")   # things that have not been put in a room yet
+        self.rooms["unassigned"] = Room("unassigned", wording("model.newDevices"))   # things that have not been put in a room yet
         for rid, r in self.rooms.items():           # a rebuild must not forget what rooms were told or when they last moved
             if rid in was:
                 r.intent, r.set_by, r.hold_until, r.motion_at = was[rid].intent, was[rid].set_by, was[rid].hold_until, was[rid].motion_at
@@ -441,7 +442,7 @@ class Home:
             room = e.get("area_id") or dev_area.get(hw) or "unassigned"
             if room not in self.rooms: room = "unassigned"
             unit = self.hardware.get(hw, {})
-            name = next((d.get("name_by_user") for d in ha_devices if d["id"] == hw and d.get("name_by_user")), None) or "Car charger"
+            name = next((d.get("name_by_user") for d in ha_devices if d["id"] == hw and d.get("name_by_user")), None) or wording("model.carCharger")
             d = Device(parts["plug"], name, room, "charger", "", {}, hw, bool(e.get("area_id")), 0.0)
             d.entry = e.get("config_entry_id") or dev_entry.get(hw)
             d.maker, d.model, d.hw_name = unit.get("manufacturer") or None, unit.get("model") or None, unit.get("name") or None
@@ -527,9 +528,9 @@ class Home:
 
     def set_lead(self, dev, lead: str) -> list:
         """Say which part of this device's fixture is the tile. Returns the parts that changed, for the panel."""
-        if lead not in ("fan", "light"): raise ValueError("A fixture is led by its fan or by its light.")
+        if lead not in ("fan", "light"): raise ValueError(wording("model.fixtureLead"))
         parts = [d for d in self.devices.values() if d.id in self.fixtures and d.hw == dev.hw]
-        if dev.id not in self.fixtures or not parts: raise ValueError(f"{dev.name} is not a fan with a light in it.")
+        if dev.id not in self.fixtures or not parts: raise ValueError(wording("model.notAFanLight", name=dev.name))
         if lead == "fan": self.leads.pop(dev.hw or "", None)
         else: self.leads[dev.hw or ""] = lead
         for part in parts:
@@ -581,8 +582,8 @@ class Home:
     def set_pair(self, a: str, b: str, pair: bool) -> list[Device]:
         """Two speakers in one room are one pair, or two speakers: asked once, the first time they play the same song."""
         da, db = self.devices.get(a), self.devices.get(b)
-        if not da or not db or a == b or da.capability != "media" or db.capability != "media": raise KeyError("No such speakers.")
-        if da.room_id != db.room_id: raise ValueError("Only two speakers in the same room can be a pair.")
+        if not da or not db or a == b or da.capability != "media" or db.capability != "media": raise KeyError(wording("model.noSuchSpeakers"))
+        if da.room_id != db.room_id: raise ValueError(wording("model.pairSameRoom"))
         # An answer replaces the one about the same two, and a new pair ends an older pair either was in. Every other
         # answer stays: dropping them asked a room with three speakers on one song the same question without end.
         stale = lambda p: set(p["speakers"]) == {a, b} or (pair and p["pair"] and {a, b} & set(p["speakers"]))

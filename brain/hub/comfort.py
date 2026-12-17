@@ -24,6 +24,8 @@ goes back to its own reading rather than steering by a number that stopped being
 """
 import json, logging, time
 
+from .words import wording
+
 log = logging.getLogger("hub.comfort")
 SETTLE = 300       # seconds between corrections for one thermostat: a compressor needs five minutes between starts
 NUDGE = 1800       # seconds between later nudges: the far room answers a setpoint in half an hour, not five minutes
@@ -104,7 +106,7 @@ class Comfort:
         if not c: return {}
         s = self._sensor(c["sensor"])
         room = self.hub.home.rooms.get(s.room_id) if s else None
-        return {"sense_from": c["sensor"], "sense_name": (room.name if room and room.id != "unassigned" else (s.name if s else "a sensor")),
+        return {"sense_from": c["sensor"], "sense_name": (room.name if room and room.id != "unassigned" else (s.name if s else wording("comfort.aSensor"))),
                 "sense_temp": self._reading(s) if s else None, "wanted": c.get("wanted")}
 
     def _apply_extras(self, climate_id: str):
@@ -150,7 +152,7 @@ class Comfort:
             self.hub.log.add("comfort", dev.id, None, "thermostat's own sensor", source="user")
             return
         s = self._sensor(sensor_id)
-        if not s: raise ValueError("that is not a temperature sensor the house knows")
+        if not s: raise ValueError(wording("comfort.notASensor"))
         wanted = self.cfg.get(dev.id, {}).get("wanted") or dev.attrs.get("temperature") or dev.attrs.get("current_temperature")
         self.cfg[dev.id] = {"sensor": sensor_id, "wanted": wanted}
         self._save(); self._apply_extras(dev.id)

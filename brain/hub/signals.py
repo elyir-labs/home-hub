@@ -34,6 +34,7 @@ TRY, on every row, because a signal that never fires is indistinguishable from o
 """
 import asyncio, json, logging, time, uuid
 from . import sun
+from .words import wording
 
 log = logging.getLogger("hub.signals")
 
@@ -43,10 +44,10 @@ TOWARD = ("house", "out")
 # The four the house has, in the order the page shows them. The words are the panel's: a meaning is
 # named for what a person would say, never for the motion that shows it.
 MEANINGS = (
-    {"id": "arriving", "name": "Someone’s arriving", "kind": "way", "toward": "house", "dark": True},
-    {"id": "leaving", "name": "Someone’s leaving", "kind": "way", "toward": "out", "dark": True},
-    {"id": "open", "name": "A door’s been left open", "kind": "call", "dark": False},
-    {"id": "done", "name": "Something’s nearly done", "kind": "fill", "dark": False},
+    {"id": "arriving", "name": wording("signals.arriving"), "kind": "way", "toward": "house", "dark": True},
+    {"id": "leaving", "name": wording("signals.leaving"), "kind": "way", "toward": "out", "dark": True},
+    {"id": "open", "name": wording("signals.open"), "kind": "call", "dark": False},
+    {"id": "done", "name": wording("signals.done"), "kind": "fill", "dark": False},
 )
 BY_ID = {m["id"]: m for m in MEANINGS}
 
@@ -78,12 +79,12 @@ def in_or_out(opened_at: float, motion_at: float | None, window: float = WINDOW)
 
 def ago(ts: float | None, now: float | None = None) -> str:
     """"3 days ago", for the one line that names a sensor's last word."""
-    if not ts: return "never"
+    if not ts: return wording("signals.never")
     s = max(0, (now or time.time()) - ts)
-    if s < 90: return "just now"
-    if s < 90 * 60: return f"{round(s / 60)} min ago"
-    if s < 36 * 3600: return f"{round(s / 3600)} hours ago"
-    return f"{round(s / 86400)} days ago"
+    if s < 90: return wording("signals.justNow")
+    if s < 90 * 60: return wording("signals.minAgo", n=round(s / 60))
+    if s < 36 * 3600: return wording("signals.hoursAgo", n=round(s / 3600))
+    return wording("signals.daysAgo", n=round(s / 86400))
 
 
 def colorful(d) -> bool:
@@ -116,7 +117,7 @@ class Signals:
         return bool((self._saved().get("on") or {}).get(mid, False))
 
     def set_on(self, mid: str, on: bool) -> dict:
-        if mid not in BY_ID: raise ValueError("That is not one of the things the lights can tell you.")
+        if mid not in BY_ID: raise ValueError(wording("signals.notAMeaning"))
         s = self._saved(); s["on"] = {**(s.get("on") or {}), mid: bool(on)}
         self.hub.settings.set(signals=s)
         self.hub.log.add("signal", mid, None, "on" if on else "off", source="user")
@@ -128,7 +129,7 @@ class Signals:
         return (self._saved().get("ends") or {}).get(strip_id)
 
     async def set_house_end(self, strip_id: str, end: str) -> dict:
-        if end not in ("plug", "far"): raise ValueError("An end is the lit one or the other one.")
+        if end not in ("plug", "far"): raise ValueError(wording("signals.notAnEnd"))
         s = self._saved(); s["ends"] = {**(s.get("ends") or {}), strip_id: end}
         self.hub.settings.set(signals=s)
         if self._end_shown.pop(strip_id, None): await self._send(strip_id, {"id": "ends", "kind": "stop"})
@@ -137,7 +138,7 @@ class Signals:
 
     async def show_end(self, strip_id: str) -> dict:
         """Light the plug end, steady, so somebody standing by the strip can say which end it is."""
-        if strip_id not in self.hub.strip.strips: raise ValueError("That light strip is not one this hub knows about.")
+        if strip_id not in self.hub.strip.strips: raise ValueError(wording("signals.unknownStrip"))
         token = self._end_shown[strip_id] = uuid.uuid4().hex[:6]
         await self._send(strip_id, {"id": "ends", "kind": "end", "end": 0, "ms": 0, "times": 1, "rgb": [255, 255, 255]})
         # Steady until it is answered -- and not for ever when it is not: a strip left showing one lit
@@ -190,28 +191,31 @@ class Signals:
             if m["id"] in ("arriving", "leaving"):
                 lit = [x for x in await self.lights(way_in) if x["as"] != "plain"]
                 row["lights"] = [x["name"] for x in lit]
-                where = "the way in" if m["id"] == "arriving" else "the way out"
                 if not way_in:
-                    row.update(available=False, hint="Choose the rooms you come in through, in Routines, and this can start")
+                    row.update(available=False, hint=wording("signals.needWayIn"))
                 elif not lit:
-                    row.update(available=False, hint="Nothing where you come in can show it yet. A light strip or a color bulb can")
+                    row.update(available=False, hint=wording("signals.nothingWayIn"))
                 else:
-                    row["hint"] = f"{' and '.join(row['lights'][:2])}{' and more' if len(lit) > 2 else ''} show {where} · after dark"
+                    names = row["lights"][:2]
+                    lights = wording("signals.and", a=names[0], b=names[1]) if len(names) == 2 else names[0]
+                    more = len(lit) > 2
+                    if m["id"] == "arriving": row["hint"] = wording("signals.hintInMore", lights=lights) if more else wording("signals.hintIn", lights=lights)
+                    else: row["hint"] = wording("signals.hintOutMore", lights=lights) if more else wording("signals.hintOut", lights=lights)
             elif m["id"] == "open":
                 rooms = sorted({d.room_id for d in self._contacts()})
                 lit = [x for x in await self.lights(rooms) if x["as"] != "plain"]
                 row["lights"] = [x["name"] for x in lit]
                 if not self._contacts():
-                    row.update(available=False, hint="Nothing in the house says when a door is open")
+                    row.update(available=False, hint=wording("signals.noDoorSensor"))
                 elif not lit:
-                    row.update(available=False, hint="No room with a door sensor has a light that can show it")
+                    row.update(available=False, hint=wording("signals.noDoorLight"))
                 else:
-                    row["hint"] = "Lights in the room it opens off, until it is shut"
+                    row["hint"] = wording("signals.openHint")
             else:
                 # Nothing a household owns reports how far along it is in a way the house can trust yet.
                 # Drawn, and honest about it, rather than left off: the board has four, and a fifth
                 # meaning waits on the same thing this one does.
-                row.update(available=False, hint="Nothing in this house says how far along it is yet")
+                row.update(available=False, hint=wording("signals.doneHint"))
             if m["id"] in self.last: row["tried"] = self.last[m["id"]]
             rows.append(row)
         own = []
@@ -266,7 +270,7 @@ class Signals:
         is a guess because nobody has said which end is the house."""
         end = self.house_end(target["strip"])
         into = toward != "out"
-        if end is None: return 1, "Nobody has said which end is nearer the door yet, so it ran from the plug end"
+        if end is None: return 1, wording("signals.guessedEnd")
         runs_to_plug = (end == "plug") == into
         return (-1 if runs_to_plug else 1), None
 
@@ -278,17 +282,17 @@ class Signals:
         async def one(t):
             step = {"key": f"light:{t['id']}", "text": f"{t['name']} {label}".strip(), "state": "wait"}
             if t["as"] == "plain":
-                return {**step, "state": "skip", "sub": "It cannot show a color, so it was left alone"}
+                return {**step, "state": "skip", "sub": wording("signals.cannotColor")}
             if t["as"] == "bulb":
                 try:
                     await self.hub.ha.call("light", "turn_on", t["id"], flash="long")
-                    return {**step, "state": "ok", "sub": "Blinked", "at": time.time()}
+                    return {**step, "state": "ok", "sub": wording("signals.blinked"), "at": time.time()}
                 except Exception:
-                    return {**step, "state": "no", "sub": "It did not blink."}
+                    return {**step, "state": "no", "sub": wording("signals.didNotBlink")}
             sid = t["strip"]; known = self.hub.strip.strips.get(sid) or {}
             if not known.get("online"):
                 d = self.hub.home.devices.get(t["id"])
-                return {**step, "state": "no", "sub": f"It is not answering. Last heard from {ago(d.seen if d else None)}"}
+                return {**step, "state": "no", "sub": wording("signals.notAnswering", ago=ago(d.seen if d else None))}
             sig_id = uuid.uuid4().hex[:10]
             body = {"id": sig_id, "kind": kind, "rgb": rgb, "ms": ms or base_ms, "times": times or base_times}
             note = None
@@ -302,11 +306,12 @@ class Signals:
             await self._send(sid, body)
             said = await self._answered(sid, sig_id)
             if said == "ok":
-                sub = f"Answered in {max(0.1, round(time.monotonic() - t0, 1))} s" + (f". {note}" if note else "")
+                took = max(0.1, round(time.monotonic() - t0, 1))
+                sub = wording("signals.answeredInNote", seconds=took, note=note) if note else wording("signals.answeredIn", seconds=took)
                 return {**step, "state": "ok", "sub": sub, "at": time.time(), "strip": sid, "sig": sig_id}
             if said == "busy":
-                return {**step, "state": "no", "sub": "It is in the middle of being set up, so it showed nothing"}
-            return {**step, "state": "no", "sub": "It was asked and did not answer"}
+                return {**step, "state": "no", "sub": wording("signals.beingSetUp")}
+            return {**step, "state": "no", "sub": wording("signals.noAnswer")}
         return list(await asyncio.gather(*(one(t) for t in targets)))
 
     def _dark(self) -> bool:
@@ -332,7 +337,7 @@ class Signals:
         """Somebody's phone came home: arriving, whatever the doors say."""
         came = [p for p, v in after.items() if v.get("home") is True and (before.get(p) or {}).get("home") is not True]
         for p in came:
-            self._later(self._arrived_by_phone(after[p].get("name") or "Somebody"))
+            self._later(self._arrived_by_phone(after[p].get("name") or wording("signals.somebody")))
 
     def _later(self, coro):
         try: asyncio.get_running_loop().create_task(coro)
@@ -343,20 +348,19 @@ class Signals:
         # Trying "a door's been left open": the ten minutes are the one thing nobody wants to stand
         # through, so the first door that opens is shown at once and the wait is said to be set aside.
         if w := self._watching(("open",)):
-            self._step(w, "heard", "ok", f"{dev.name} opened", at=now)
-            self._step(w, "decide", "ok", "Treated as left open", "The 10 minutes are set aside while you try.")
+            self._step(w, "heard", "ok", wording("signals.opened", name=dev.name), at=now)
+            self._step(w, "decide", "ok", wording("signals.treatedOpen"), wording("signals.tenMinutesSetAside"))
             steps = await self.show(await self.lights([room.id]), "call", rgb=EMITTER["open"], times=3)
             self._lights_steps(w, steps)
             self._finish(w, _ok(steps))
             return
         if room.id not in self._way_in(): return
         watch = self._watching(("arriving", "leaving"))
-        if watch: self._step(watch, "heard", "ok", f"{dev.name} opened", at=now)
+        if watch: self._step(watch, "heard", "ok", wording("signals.opened", name=dev.name), at=now)
         motions = [d for d in room.devices if d.capability == "motion"]
         if not motions:
             if watch and watch["of"] in ("arriving", "leaving"):
-                self._step(watch, "decide", "no", "The house could not tell in from out",
-                           f"Nothing in {room.name} sees motion, so a door opening there cannot say which way somebody is going. A phone coming home still can.")
+                self._step(watch, "decide", "no", wording("signals.cannotTell"), wording("signals.cannotTellWhy", room=room.name))
                 self._finish(watch, False)
             return
         # Motion stamps land in rules.Engine.on_state; ours runs after it, so room.motion_at is current.
@@ -364,14 +368,14 @@ class Signals:
         # sensor's own report -- so only motion from before the door counts.
         before = room.motion_at if room.motion_at and room.motion_at < now - 0.5 else None
         which = in_or_out(now, before)
-        why = (f"{dev.name} opened with nobody moving by it first" if which == "arriving"
-               else f"there was motion by {dev.name} {round(now - before)} s before it opened")
+        why = (wording("signals.openedQuietly", name=dev.name) if which == "arriving"
+               else wording("signals.motionBefore", name=dev.name, seconds=round(now - before)))
         await self._meaning(which, [room.id], why, trying=bool(watch))
 
     async def _arrived_by_phone(self, name):
         watch = self._watching(("arriving",))
-        if watch: self._step(watch, "heard", "ok", f"{name}’s phone came home", at=time.time())
-        await self._meaning("arriving", self._way_in(), f"{name}’s phone came home", trying=bool(watch))
+        if watch: self._step(watch, "heard", "ok", wording("signals.phoneHome", name=name), at=time.time())
+        await self._meaning("arriving", self._way_in(), wording("signals.phoneHome", name=name), trying=bool(watch))
 
     async def _meaning(self, mid, rooms, why, trying=False):
         """The house has decided one of its four is true. Show it, unless it should not be shown -- and
@@ -379,12 +383,12 @@ class Signals:
         watch = self._watching((mid, "arriving", "leaving") if mid in ("arriving", "leaving") else (mid,))
         now = time.time()
         if watch and trying:
+            decided = wording("signals.decidedArriving") if mid == "arriving" else wording("signals.decidedLeaving")
             if watch["of"] != mid:
-                wrong = BY_ID[mid]["name"].lower().replace("someone’s ", "")
-                self._step(watch, "decide", "no", f"The house decided: {wrong}", f"Because {why}. " + self._why_not(watch["of"], rooms), at=now)
+                self._step(watch, "decide", "no", decided, wording("signals.becauseNot", why=why, whyNot=self._why_not(watch["of"], rooms)), at=now)
                 self._finish(watch, False)
                 return
-            self._step(watch, "decide", "ok", f"The house decided: {mid}", f"Because {why}.", at=now)
+            self._step(watch, "decide", "ok", decided, wording("signals.because", why=why), at=now)
         else:
             m = BY_ID[mid]
             if not self.is_on(mid): return
@@ -394,7 +398,7 @@ class Signals:
         targets = await self.lights(rooms)
         m = BY_ID[mid]
         steps = await self.show(targets, m["kind"], toward=m.get("toward"), rgb=EMITTER[mid],
-                                label="showed the way in" if mid == "arriving" else "showed the way out" if mid == "leaving" else "")
+                                label=wording("signals.showedWayIn") if mid == "arriving" else wording("signals.showedWayOut") if mid == "leaving" else "")
         self.hub.log.add("signal", ",".join(rooms), None, mid, source="house", detail={"why": why, "lights": [s["text"] for s in steps], "trying": trying})
         if watch and trying:
             self._lights_steps(watch, steps)
@@ -405,12 +409,12 @@ class Signals:
         that decides it: motion by the door."""
         motions = [d for rid in rooms for d in self.hub.home.rooms[rid].devices if d.capability == "motion"]
         if want == "leaving":
-            if not motions: return "Going out is motion by the door, then the door, and there is nothing there that sees motion."
+            if not motions: return wording("signals.outNoMotion")
             quiet = max(motions, key=lambda d: time.time() - (d.seen or 0))
             if time.time() - (quiet.seen or 0) > STALE:
-                return f"Going out is motion by the door, then the door. {quiet.name} was last heard from {ago(quiet.seen)}; its battery is the likely reason."
-            return f"Going out is motion by the door, then the door, and {quiet.name} saw nothing in the {WINDOW} s before it."
-        return "Coming in is the door opening with nobody moving by it first, and there was motion by it just before."
+                return wording("signals.outStale", name=quiet.name, ago=ago(quiet.seen))
+            return wording("signals.outMissed", name=quiet.name, seconds=WINDOW)
+        return wording("signals.inMotion")
 
     async def _door_shut(self, dev):
         for sid in self._calling.pop(dev.id, []):
@@ -450,8 +454,8 @@ class Signals:
                                 times=then.get("times"), level=then.get("level"), end=then.get("end"))
         watch = self._watching((f"rule:{rule['id']}",))
         if watch:
-            if set_aside: self._step(watch, "decide", "ok", "Its conditions were set aside", "Because you are trying it; it would not have run just now.")
-            else: self._step(watch, "decide", "ok", "Its conditions held")
+            if set_aside: self._step(watch, "decide", "ok", wording("signals.setAside"), wording("signals.setAsideWhy"))
+            else: self._step(watch, "decide", "ok", wording("signals.conditionsHeld"))
             self._lights_steps(watch, steps)
             self._finish(watch, _ok(steps))
         return steps
@@ -461,7 +465,9 @@ class Signals:
         w = self._watching((f"rule:{rule['id']}",))
         if not w: return
         dev = self.hub.home.devices.get((trigger or {}).get("device") or "")
-        self._step(w, "heard", "ok", f"{dev.name if dev else 'Its trigger'} {'went ' + str(trigger.get('state')) if 'state' in (trigger or {}) else 'was heard'}", at=time.time())
+        name = dev.name if dev else wording("signals.itsTrigger")
+        said = wording("signals.triggerWent", name=name, state=trigger.get("state")) if "state" in (trigger or {}) else wording("signals.triggerHeard", name=name)
+        self._step(w, "heard", "ok", said, at=time.time())
 
     def watching_rule(self, rule_id) -> bool:
         return bool(self._watching((f"rule:{rule_id}",)))
@@ -473,7 +479,7 @@ class Signals:
 
     async def try_(self, of: str, how: str) -> dict:
         """Start a try of one row. One at a time: a new one ends the last."""
-        if how not in ("now", "watch"): raise ValueError("A try is now, or wait for the real thing.")
+        if how not in ("now", "watch"): raise ValueError(wording("signals.tryHow"))
         name, targets, kind, opts = await self._what(of)
         if self.trying and self.trying["state"] == "watching": self._finish(self.trying, None)
         now = time.time()
@@ -481,18 +487,17 @@ class Signals:
              "ends": now + WATCH_FOR if how == "watch" else now, "steps": []}
         self.trying = w
         if how == "now":
-            self._step(w, "decide", "ok", "Shown now, whatever the time",
-                       "“After dark” and every other condition set aside while you try.")
+            self._step(w, "decide", "ok", wording("signals.shownNow"), wording("signals.shownNowWhy"))
             steps = await self.show(targets, kind, **opts)
             self._lights_steps(w, steps)
             self._finish(w, _ok(steps))
             return w
         w["state"] = "watching"
-        heard = {"arriving": "A door or gate where you come in opens, or a phone comes home",
-                 "leaving": "Somebody moves by a door where you come in, then it opens",
-                 "open": "A door opens — the 10 minutes are set aside while you try"}.get(of, "Its trigger happens")
+        heard = {"arriving": wording("signals.waitArriving"),
+                 "leaving": wording("signals.waitLeaving"),
+                 "open": wording("signals.waitOpen")}.get(of) or wording("signals.waitTrigger")
         self._step(w, "heard", "wait", heard)
-        self._step(w, "decide", "wait", {"arriving": "The house decides: arriving", "leaving": "The house decides: leaving"}.get(of, "It runs"))
+        self._step(w, "decide", "wait", {"arriving": wording("signals.decidesArriving"), "leaving": wording("signals.decidesLeaving")}.get(of) or wording("signals.itRuns"))
         for t in targets: self._step(w, f"light:{t['id']}", "wait", t["name"])
         self._changed()
         return w
@@ -504,13 +509,13 @@ class Signals:
             rooms = self._way_in() if of in ("arriving", "leaving") else sorted({d.room_id for d in self._contacts()})
             targets = await self.lights(rooms)
             if not [t for t in targets if t["as"] != "plain"]:
-                raise ValueError("There is nothing there that can show it yet.")
-            label = "showed the way in" if of == "arriving" else "showed the way out" if of == "leaving" else ""
+                raise ValueError(wording("signals.nothingCanShow"))
+            label = wording("signals.showedWayIn") if of == "arriving" else wording("signals.showedWayOut") if of == "leaving" else ""
             return m["name"], targets, m["kind"], {"toward": m.get("toward"), "rgb": EMITTER[of], "label": label}
         if of.startswith("rule:"):
             r = self.hub.engine.get(of[5:])
             then = next((t for t in _outcomes(r) if "signal" in t), None) if r else None
-            if not then: raise ValueError("That routine does not show anything on the lights.")
+            if not then: raise ValueError(wording("signals.routineShowsNothing"))
             room = r.get("room")
             rooms = [x for x in (room if isinstance(room, list) else [room]) if x in self.hub.home.rooms] or list(self.hub.home.rooms)
             if room == "entry": rooms = self._way_in()
@@ -518,7 +523,7 @@ class Signals:
             return r.get("name") or r["id"], targets, then["signal"], {
                 "toward": then.get("toward"), "rgb": then.get("rgb"), "times": then.get("times"),
                 "level": then.get("level"), "end": then.get("end")}
-        raise ValueError("That is not something the lights tell you.")
+        raise ValueError(wording("signals.notASignal"))
 
     def stop(self) -> dict:
         if self.trying and self.trying["state"] == "watching": self._finish(self.trying, None)
@@ -539,7 +544,7 @@ class Signals:
     def _note_watch(self, what, dev, room):
         w = self._watching(("leaving",))
         if w and room.id in self._way_in():
-            self._step(w, "moved", "ok", f"{dev.name} saw somebody", at=time.time())
+            self._step(w, "moved", "ok", wording("signals.sawSomebody", name=dev.name), at=time.time())
 
     def _timed_out(self, w):
         """Ten minutes and the real thing never came. Name what was being listened to, and when each of
@@ -548,14 +553,14 @@ class Signals:
             rooms = self._way_in() if w["of"] != "open" else sorted({d.room_id for d in self._contacts()})
             ears = [d for rid in rooms for d in self.hub.home.rooms[rid].devices if d.capability in ("contact", "motion")]
             if not ears:
-                self._step(w, "heard", "no", "Nothing was listening", "There is no door or motion sensor where you come in.")
+                self._step(w, "heard", "no", wording("signals.nothingListening"), wording("signals.nothingListeningWhy"))
             else:
-                said = ", ".join(f"{d.name} (last heard {ago(d.seen)})" for d in ears[:4])
+                said = ", ".join(wording("signals.heardLast", name=d.name, ago=ago(d.seen)) for d in ears[:4])
                 stale = [d for d in ears if time.time() - (d.seen or 0) > STALE]
-                self._step(w, "heard", "no", "Nothing happened while it watched",
-                           f"It was listening to {said}." + (f" {stale[0].name} has been quiet longest; its battery is the likely reason." if stale else ""))
+                self._step(w, "heard", "no", wording("signals.nothingHappened"),
+                           wording("signals.listeningToStale", sensors=said, name=stale[0].name) if stale else wording("signals.listeningTo", sensors=said))
         else:
-            self._step(w, "heard", "no", "Its trigger never happened while it watched")
+            self._step(w, "heard", "no", wording("signals.triggerNever"))
         self._finish(w, False)
 
     def _finish(self, w, ok):
@@ -570,10 +575,10 @@ class Signals:
         w["ended"] = time.time()
         if ok:
             for s in w["steps"]:
-                if s["state"] == "wait": s.update(state="skip", sub="Not near where it happened")
+                if s["state"] == "wait": s.update(state="skip", sub=wording("signals.notNear"))
         if ok is not None:
             bad = next((s for s in w["steps"] if s["state"] == "no"), None)
-            line = "everything answered" if ok else (bad["text"][0].lower() + bad["text"][1:] if bad else "it did not finish")
+            line = wording("signals.allAnswered") if ok else (bad["text"][0].lower() + bad["text"][1:] if bad else wording("signals.notFinished"))
             self.last[w["of"]] = {"line": line, "ok": bool(ok), "at": w["ended"]}
             self.hub.log.add("signal", w["of"], None, "tried", source="user", detail={"how": w["how"], "ok": bool(ok), "steps": w["steps"]})
         self._changed()
