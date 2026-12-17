@@ -10,6 +10,7 @@ import { computed, ref } from 'vue'
 import type { Device } from '../api'
 import { perform } from '../store'
 import { appsOf, appTint, lastOn } from '../boxes'
+import { t } from '../words'
 
 const props = defineProps<{ device: Device }>()
 const all = ref(false)
@@ -22,16 +23,16 @@ function open(app: string | null) {
   if (app && apps.value.includes(app)) perform(props.device, 'app', { source: app })
   else perform(props.device, 'on', undefined, { state: 'idle' })
 }
-const line = (app: string) => sent.value === app ? 'On the TV now' : last.value?.app === app && last.value.title !== app ? last.value.title : ''
+const line = (app: string) => sent.value === app ? t('music.boxOnTv') : last.value?.app === app && last.value.title !== app ? last.value.title : ''
 </script>
 
 <template>
   <section class="watch">
-    <h2>Watch on the TV</h2>
+    <h2>{{ t('music.boxWatchHead') }}</h2>
     <button v-if="last" class="watch-last" :class="{ sent: sent === (last.app ?? '') }" @click="open(last.app)">
       <span class="watch-still"></span>
       <span class="watch-last-t">
-        <span><span class="watch-lbl">{{ sent === (last.app ?? '') ? 'On the TV now' : last.label }}</span><b>{{ last.title }}</b></span>
+        <span><span class="watch-lbl">{{ sent === (last.app ?? '') ? t('music.boxOnTv') : last.label }}</span><b>{{ last.title }}</b></span>
         <small>{{ last.where }}</small>
       </span>
     </button>
@@ -39,9 +40,9 @@ const line = (app: string) => sent.value === app ? 'On the TV now' : last.value?
       <button v-for="a in apps" :key="a" class="watch-app" :class="{ sent: sent === a }" :style="{ '--t': appTint(a) }" @click="open(a)">
         <small>{{ line(a) }}</small><b>{{ a }}</b>
       </button>
-      <button v-if="more" class="watch-app watch-all" @click="all = true"><small>{{ more }} more</small><b>All apps</b></button>
+      <button v-if="more" class="watch-app watch-all" @click="all = true"><small>{{ t('music.boxMore', { n: more }) }}</small><b>{{ t('music.boxAllApps') }}</b></button>
     </div>
-    <p class="watch-foot">The TV switches over by itself.</p>
+    <p class="watch-foot">{{ t('music.boxFoot') }}</p>
   </section>
 </template>
 

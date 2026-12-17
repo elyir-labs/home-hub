@@ -25,13 +25,15 @@ import { clockNow, notify, store } from '../store'
 import { cardLook, doneAt, finishedLine, layerLine, percent, timeLeft, wallActions, whoLine } from '../printers'
 import { locale } from '../lang'
 import Icon from '../Icon.vue'
+import { t } from '../words'
+import Words from '../words/Words.vue'
 
 const props = defineProps<{ printer: Printer; compact?: boolean }>()
 
 const p = computed(() => props.printer)
 const look = computed(() => cardLook(p.value))
 const pct = computed(() => percent(p.value))
-const chip = computed(() => ({ printing: 'Live', waiting: 'Waiting for you', done: 'Done', fault: 'Stopped' })[look.value])
+const chip = computed(() => ({ printing: t('printers.chipLive'), waiting: t('printers.chipWaiting'), done: t('printers.chipDone'), fault: t('printers.chipStopped') })[look.value])
 /* The camera may not be there -- a printer without one, or one that is not answering -- and then the
    card is the part's own picture on the dark, rather than a broken image. */
 const camOk = ref(true)
@@ -67,11 +69,11 @@ const open = () => (store.printer = p.value.id)
       <template v-if="look === 'printing'">
         <div class="print-how">
           <span class="print-pct display">{{ pct ?? 0 }}%</span>
-          <span class="print-when" v-if="p.job?.remaining_s != null || p.job?.eta_clock">Done at<b>{{ doneAt(p, clockNow(), locale()) }}</b></span>
+          <span class="print-when" v-if="p.job?.remaining_s != null || p.job?.eta_clock">{{ t('printers.doneAtLabel') }}<b>{{ doneAt(p, clockNow(), locale()) }}</b></span>
         </div>
         <div class="print-bar"><i :style="{ width: `${pct ?? 0}%` }"></i></div>
         <div class="print-foot" v-if="!compact"><span>{{ layerLine(p) }}</span><span>{{ timeLeft(p) }}</span></div>
-        <p class="print-due" v-else-if="p.job?.remaining_s != null || p.job?.eta_clock">Done at <b>{{ doneAt(p, clockNow(), locale()) }}</b></p>
+        <p class="print-due" v-else-if="p.job?.remaining_s != null || p.job?.eta_clock"><Words k="printers.doneAt"><template #time><b>{{ doneAt(p, clockNow(), locale()) }}</b></template></Words></p>
       </template>
 
       <template v-else>

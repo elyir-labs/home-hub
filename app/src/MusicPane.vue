@@ -18,6 +18,7 @@ import { findMusic, getMusic, playMusic, type MusicCatalog } from './api'
 import { loadMusic, notify, store } from './store'
 import { paneRooms, sections, type MusicItem } from './music'
 import Icon from './Icon.vue'
+import { t } from './words'
 
 const here = computed(() => store.musicPane)
 const room = computed(() => store.rooms.find(r => r.id === here.value))
@@ -59,7 +60,7 @@ const isOn = (r: { id: string; everywhere?: true }) => r.everywhere ? everywhere
 const chosen = computed(() => rows.value.filter(r => !r.everywhere && ticked.value.has(r.id)).map(r => r.id))
 
 async function play(item: MusicItem) {
-  if (!everywhere.value && !chosen.value.length) { notify('Choose a room to play it in.'); return }
+  if (!everywhere.value && !chosen.value.length) { notify(t('music.chooseRoom')); return }
   busy.value = item.uri
   try {
     await playMusic(item, chosen.value, everywhere.value)
@@ -67,28 +68,28 @@ async function play(item: MusicItem) {
     close()
   } catch (e) { notify((e as Error).message, 'error') } finally { busy.value = '' }
 }
-const where = computed(() => room.value ? (/'s\b|’s\b/.test(room.value.name) ? room.value.name : room.value.name.toLowerCase()) : 'the house')
-const KIND: Record<MusicItem['kind'], string> = { radio: 'Station', playlist: 'Playlist', album: 'Album', track: 'Song', artist: 'Artist' }
+const where = computed(() => room.value ? (/'s\b|’s\b/.test(room.value.name) ? room.value.name : room.value.name.toLowerCase()) : t('music.theHouse'))
+const KIND: Record<MusicItem['kind'], string> = { radio: t('music.kindStation'), playlist: t('music.kindPlaylist'), album: t('music.kindAlbum'), track: t('music.kindSong'), artist: t('music.kindArtist') }
 const line = (i: MusicItem) => i.by ?? KIND[i.kind]
 </script>
 
 <template>
-  <div class="music-pane-wrap" role="dialog" aria-modal="true" :aria-label="`Play in the ${where}`">
+  <div class="music-pane-wrap" role="dialog" aria-modal="true" :aria-label="t('music.paneTitle', { where })">
     <div class="music-pane-veil" @click="close"></div>
     <section class="music-pane">
       <header class="music-pane-head">
-        <h2>Play in the {{ where }}</h2>
-        <button class="music-pane-close" @click="close" aria-label="Close"><Icon name="close" :size="20" /></button>
+        <h2>{{ t('music.paneTitle', { where }) }}</h2>
+        <button class="music-pane-close" @click="close" :aria-label="t('common.close')"><Icon name="close" :size="20" /></button>
       </header>
       <div class="music-pane-what">
         <label class="music-pane-search">
           <Icon name="search" :size="18" />
-          <input v-model="q" type="search" enterkeyhint="search" placeholder="Find a song, an artist or a station" aria-label="Find music" autocomplete="off" spellcheck="false" />
+          <input v-model="q" type="search" enterkeyhint="search" :placeholder="t('music.findPlaceholder')" :aria-label="t('music.findLabel')" autocomplete="off" spellcheck="false" />
         </label>
-        <p class="music-pane-quiet" v-if="catalog && !catalog.ready">Music is still starting on this hub. It takes a minute the first time.</p>
+        <p class="music-pane-quiet" v-if="catalog && !catalog.ready">{{ t('music.starting') }}</p>
         <template v-if="found">
-          <h3 class="music-pane-shelf">Found</h3>
-          <p class="music-pane-quiet" v-if="!found.length">Nothing by that name.</p>
+          <h3 class="music-pane-shelf">{{ t('music.found') }}</h3>
+          <p class="music-pane-quiet" v-if="!found.length">{{ t('music.foundNothing') }}</p>
           <div class="music-pane-list">
             <button v-for="i in found" :key="i.uri" class="music-pane-row" :disabled="!!busy" @click="play(i)">
               <span class="music-pane-cover small" :style="i.art ? { backgroundImage: `url(${i.art})` } : {}"></span>
@@ -109,11 +110,11 @@ const line = (i: MusicItem) => i.by ?? KIND[i.kind]
               <button v-for="i in s.items" :key="i.uri" class="clim-chip" :disabled="!!busy" @click="play(i)">{{ i.name }}</button>
             </div>
           </div>
-          <p class="music-pane-quiet" v-if="catalog?.ready && !shelves.length">Find a station by its name, or by what it plays: jazz, news, classical.</p>
+          <p class="music-pane-quiet" v-if="catalog?.ready && !shelves.length">{{ t('music.emptyHint') }}</p>
         </template>
       </div>
       <aside class="music-pane-where">
-        <h3 class="music-pane-shelf">Play it in</h3>
+        <h3 class="music-pane-shelf">{{ t('music.playItIn') }}</h3>
         <div class="music-pane-rooms">
           <button v-for="r in rows" :key="r.id" class="music-pane-room" :class="{ on: isOn(r) }" :aria-pressed="isOn(r)" @click="tick(r.id, !!r.everywhere)">
             <Icon :name="r.everywhere ? 'home' : 'music'" :size="18" />
@@ -121,7 +122,7 @@ const line = (i: MusicItem) => i.by ?? KIND[i.kind]
             <span class="music-pane-tick" aria-hidden="true"><Icon v-if="isOn(r)" name="check" :size="14" /></span>
           </button>
         </div>
-        <p class="music-pane-note">Radio and your own music play from the hub. Spotify plays on the speakers that have it built in.</p>
+        <p class="music-pane-note">{{ t('music.paneNote') }}</p>
       </aside>
     </section>
   </div>

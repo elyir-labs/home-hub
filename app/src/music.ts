@@ -8,6 +8,7 @@
    is the brain's answer (`attrs.music`), and what kind of speaker it is never reaches here: the screen is the same
    for all of them. */
 import type { Device, Room } from './api'
+import { t } from './words'
 
 export type MusicItem = { uri: string; name: string; kind: 'radio' | 'playlist' | 'album' | 'track' | 'artist'; by: string | null; art: string | null }
 export type Catalog = { again: MusicItem[]; radio: MusicItem[]; own: MusicItem[] }
@@ -35,7 +36,7 @@ export function cardFor(d: Device, rooms: Room[], again: MusicItem[], left: stri
   if (!mates.length && !drained.length) return { moment: 'playing', again: [], rooms: [] }
   return {
     moment: 'playing', again: [],
-    rooms: [{ id: d.room_id, name: 'Here', on: true }, ...mates.map(r => ({ id: r.id, name: r.name, on: true })),
+    rooms: [{ id: d.room_id, name: t('music.here'), on: true }, ...mates.map(r => ({ id: r.id, name: r.name, on: true })),
       ...drained.map(r => ({ id: r.id, name: r.name, on: false }))],
   }
 }
@@ -49,14 +50,14 @@ export function paneRooms(rooms: Room[], here: string | null): PaneRoom[] {
   const playing = (r: Room) => r.devices.find(d => canStart(d) && ACTIVE.has(d.state))?.attrs.media_title as string | undefined
   const sorted = [...able].sort((a, b) => Number(b.id === here) - Number(a.id === here) || a.name.localeCompare(b.name))
   return [
-    ...sorted.map(r => ({ id: r.id, name: r.name, note: r.id === here ? 'This room' : playing(r) ?? 'Nothing playing', ticked: r.id === here })),
-    { id: '*', name: 'Everywhere', note: 'Every speaker in the house', ticked: false, everywhere: true as const },
+    ...sorted.map(r => ({ id: r.id, name: r.name, note: r.id === here ? t('music.thisRoom') : playing(r) ?? t('music.nothingPlaying'), ticked: r.id === here })),
+    { id: '*', name: t('music.everywhere'), note: t('music.everywhereNote'), ticked: false, everywhere: true as const },
   ]
 }
 
 /* What to play, in the board's order. An empty shelf is left out rather than drawn with nothing on it. */
 export function sections(c: Catalog): { title: string; items: MusicItem[]; key: keyof Catalog }[] {
-  return ([['again', 'Again'], ['radio', 'Radio'], ['own', 'Your own music']] as const)
+  return ([['again', t('music.shelfAgain')], ['radio', t('music.shelfRadio')], ['own', t('music.shelfOwn')]] as const)
     .map(([key, title]) => ({ key, title, items: c[key] ?? [] }))
     .filter(s => s.items.length)
 }
@@ -94,5 +95,5 @@ export const unanswered = (lead: Device, room: Room) => groupOf(lead, room).filt
 export const toAsk = (lead: Device, room: Room) => lead.attrs.pair ? [] : unanswered(lead, room).filter(x => !x.attrs.pair)
 export const namesOf = (ds: Device[], short: (d: Device) => string) => {
   const n = ds.map(short)
-  return n.length > 1 ? `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}` : n[0] ?? ''
+  return n.length > 1 ? t('music.namesAnd', { list: n.slice(0, -1).join(', '), last: n[n.length - 1] }) : n[0] ?? ''
 }

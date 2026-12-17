@@ -12,6 +12,7 @@ import Icon from '../Icon.vue'
 import DeviceArt from '../DeviceArt.vue'
 import { useSlide } from '../panes/slide'
 import { asleepLines, isBox } from '../boxes'
+import { t } from '../words'
 
 const props = defineProps<{ device: Device; always?: boolean }>()
 const s = computed(() => props.device.state)
@@ -32,7 +33,7 @@ const name = computed(() => {
 const box = computed(() => isBox(props.device))
 const asleep = computed(() => box.value && off.value && !dead.value)
 const watchFrom = () => { store.opened = props.device }
-const title = computed(() => asleep.value ? asleepLines(props.device).title : props.device.attrs.media_title || (playing.value ? 'Playing' : s.value === 'paused' ? 'Paused' : dead.value ? 'Not answering' : off.value && props.device.attrs.music !== true ? 'Off' : 'Nothing playing'))
+const title = computed(() => asleep.value ? asleepLines(props.device).title : props.device.attrs.media_title || (playing.value ? t('music.playing') : s.value === 'paused' ? t('music.paused') : dead.value ? t('music.notAnswering') : off.value && props.device.attrs.music !== true ? t('common.off') : t('music.nothingPlaying')))
 const sub = computed(() => asleep.value ? asleepLines(props.device).sub : [props.device.attrs.media_artist, props.device.attrs.app_name].filter(Boolean).join(' · '))
 const volume = computed(() => Math.round((props.device.attrs.volume_level ?? 0) * 100))
 /* How far through it is, for the bar the board draws beside the play button on a
@@ -43,7 +44,7 @@ const progress = computed(() => {
   return Number.isFinite(pos) && Number.isFinite(dur) && dur > 0 ? Math.min(100, Math.max(0, (pos / dur) * 100)) : null
 })
 /* the one word beside the button on a small tile: what it is doing, not what is on it */
-const when = computed(() => dead.value ? 'Not answering' : playing.value ? 'Playing' : s.value === 'paused' ? 'Paused' : off.value ? 'Off' : 'Nothing playing')
+const when = computed(() => dead.value ? t('music.notAnswering') : playing.value ? t('music.playing') : s.value === 'paused' ? t('music.paused') : off.value ? t('common.off') : t('music.nothingPlaying'))
 
 const art = ref('')
 watch(() => props.device.attrs.entity_picture, (p) => { art.value = p ? imageUrl(props.device.id) : '' }, { immediate: true })
@@ -70,7 +71,7 @@ const keyed = (e: Event) => setVolume(Number((e.target as HTMLInputElement).valu
 /* sounds: noise and rain from the hub, looped by the brain, with a sleep timer */
 const sound = computed(() => (props.device.attrs.sound as string | undefined) || '')
 const minutes = ref(45)
-const left = computed(() => { const u = props.device.attrs.sound_until as number | undefined; if (!u) return ''; const m = Math.max(0, Math.round((u * 1000 - Date.now()) / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ''}`.trim() : `${m} min` })
+const left = computed(() => { const u = props.device.attrs.sound_until as number | undefined; if (!u) return ''; const m = Math.max(0, Math.round((u * 1000 - Date.now()) / 60000)); return m >= 60 ? (m % 60 ? t('music.soundHoursMinutes', { h: Math.floor(m / 60), m: m % 60 }) : t('music.soundHours', { h: Math.floor(m / 60) })) : t('music.soundMinutes', { m }) })
 const playSound = (id: string) => perform(d(), 'sound', { sound: id, minutes: minutes.value || undefined }, { state: 'playing', attrs: { sound: id } })
 const stopSound = () => perform(d(), 'sound_off', undefined, { state: 'idle', attrs: { sound: null, sound_until: null } })
 
@@ -116,50 +117,50 @@ async function room(r: { id: string; on: boolean }) {
       <span class="media-sub" v-if="sub">{{ sub }}</span>
     </div>
     <div class="music-start" v-if="card.moment === 'quiet' && !dead">
-      <button class="button music-play" @click.stop="choose"><Icon name="play" :size="16" />Play something</button>
+      <button class="button music-play" @click.stop="choose"><Icon name="play" :size="16" />{{ t('music.playSomething') }}</button>
       <div class="music-again-row" v-if="card.again.length">
-        <span class="music-again-label">Again</span>
-        <button v-for="i in card.again" :key="i.uri" class="clim-chip music-again" @click.stop="again(i)" :title="`Play ${i.name} again`">
+        <span class="music-again-label">{{ t('music.again') }}</span>
+        <button v-for="i in card.again" :key="i.uri" class="clim-chip music-again" @click.stop="again(i)" :title="t('music.playAgain', { name: i.name })">
           <img v-if="i.art" :src="i.art" alt="" @error="($event.target as HTMLImageElement).remove()" /><span>{{ i.name }}</span>
         </button>
       </div>
     </div>
     <div class="media-controls" v-else-if="!off && !dead">
-      <button v-if="!isTv" class="ctl" @click="perform(device, 'previous')" aria-label="Previous"><Icon name="prev" :size="20" /></button>
-      <button class="ctl primary" @click="toggle" :aria-label="playing ? 'Pause' : 'Play'"><Icon :name="playing ? 'pause' : 'play'" :size="22" /></button>
+      <button v-if="!isTv" class="ctl" @click="perform(device, 'previous')" :aria-label="t('music.previous')"><Icon name="prev" :size="20" /></button>
+      <button class="ctl primary" @click="toggle" :aria-label="playing ? t('music.pause') : t('music.play')"><Icon :name="playing ? 'pause' : 'play'" :size="22" /></button>
       <span class="media-when">{{ when }}</span>
       <div class="media-bar" v-if="progress != null" aria-hidden="true"><i :style="{ width: progress + '%' }"></i></div>
-      <button v-if="!isTv" class="ctl" @click="perform(device, 'next')" aria-label="Next"><Icon name="next" :size="20" /></button>
+      <button v-if="!isTv" class="ctl" @click="perform(device, 'next')" :aria-label="t('music.next')"><Icon name="next" :size="20" /></button>
       <label class="vol" :class="{ 'vol-held': vol.held.value }" :style="{ '--v': shown + '%' }">
         <Icon name="volume" :size="18" class="vol-ic" />
         <Icon name="volume-low" :size="16" class="vol-lo" />
-        <input type="range" min="0" max="100" :value="shown" aria-label="Volume"
+        <input type="range" min="0" max="100" :value="shown" :aria-label="t('music.volume')"
                @pointerdown.prevent="vol.down" @pointermove="vol.move" @pointerup="vol.up" @pointercancel="vol.cancel"
                @change="keyed" />
         <Icon name="volume" :size="16" class="vol-hi" />
       </label>
-      <button class="ctl power" @click="power" aria-label="Turn off"><Icon name="power" :size="20" /></button>
+      <button class="ctl power" @click="power" :aria-label="t('music.turnOff')"><Icon name="power" :size="20" /></button>
     </div>
     <div class="media-controls" v-else-if="asleep">
-      <button class="ctl primary watch" :style="{ background: 'var(--lamp)', color: 'var(--lamp-ink)' }" @click.stop="watchFrom" aria-label="Watch"><Icon name="play" :size="20" /></button>
-      <span class="media-hint">Watch</span>
+      <button class="ctl primary watch" :style="{ background: 'var(--lamp)', color: 'var(--lamp-ink)' }" @click.stop="watchFrom" :aria-label="t('music.watch')"><Icon name="play" :size="20" /></button>
+      <span class="media-hint">{{ t('music.watch') }}</span>
     </div>
     <div class="media-controls" v-else-if="!dead">
-      <button class="ctl primary" @click="power" aria-label="Turn on"><Icon name="power" :size="22" /></button>
-      <span class="media-hint">Tap to turn on</span>
+      <button class="ctl primary" @click="power" :aria-label="t('music.turnOn')"><Icon name="power" :size="22" /></button>
+      <span class="media-hint">{{ t('music.tapToTurnOn') }}</span>
     </div>
     </div>
     <div class="music-rooms" v-if="card.rooms.length">
-      <button v-for="r in card.rooms" :key="r.id" class="clim-chip" :class="{ on: r.on }" :disabled="r.name === 'Here'" @click.stop="room(r)">{{ r.name }}</button>
-      <span class="music-together" v-if="together > 1">Same song, {{ together === 2 ? 'both rooms' : `${together} rooms` }}</span>
+      <button v-for="r in card.rooms" :key="r.id" class="clim-chip" :class="{ on: r.on }" :disabled="r.id === device.room_id" @click.stop="room(r)">{{ r.name }}</button>
+      <span class="music-together" v-if="together > 1">{{ together === 2 ? t('music.togetherTwo') : t('music.togetherMany', { n: together }) }}</span>
     </div>
     <div class="sounds" v-else-if="!isTv && !dead && !song && store.sounds.length">
       <button v-for="s in store.sounds" :key="s.id" class="clim-chip" :class="{ on: sound === s.id }" @click="sound === s.id ? stopSound() : playSound(s.id)">{{ s.name }}</button>
-      <select class="snd-for" v-model.number="minutes" aria-label="For how long" :disabled="!!sound">
-        <option :value="0">Until stopped</option><option :value="30">30 min</option><option :value="45">45 min</option><option :value="60">1 hour</option><option :value="90">1½ hours</option><option :value="480">8 hours</option>
+      <select class="snd-for" v-model.number="minutes" :aria-label="t('music.soundForHowLong')" :disabled="!!sound">
+        <option :value="0">{{ t('music.soundUntilStopped') }}</option><option :value="30">{{ t('music.soundFor30') }}</option><option :value="45">{{ t('music.soundFor45') }}</option><option :value="60">{{ t('music.soundFor60') }}</option><option :value="90">{{ t('music.soundFor90') }}</option><option :value="480">{{ t('music.soundFor480') }}</option>
       </select>
-      <span class="snd-left" v-if="sound && left">{{ left }} left</span>
-      <button v-if="sound" class="clim-chip stop" @click="stopSound">Stop</button>
+      <span class="snd-left" v-if="sound && left">{{ t('music.soundLeft', { left }) }}</span>
+      <button v-if="sound" class="clim-chip stop" @click="stopSound">{{ t('music.soundStop') }}</button>
     </div>
   </div>
 </template>

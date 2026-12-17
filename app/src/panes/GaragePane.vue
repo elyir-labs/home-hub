@@ -21,6 +21,7 @@ import { setFind } from '../api'
 import { hasFind, insteadOf, nextFor, notKnown, raised, watched, WATCHED } from '../garage'
 import { useArm } from '../twice'
 import DeviceArt from '../DeviceArt.vue'
+import { t } from '../words'
 
 const props = defineProps<{ device: Device }>()
 const dead = computed(() => isDead(props.device))
@@ -35,7 +36,7 @@ async function flipFind() {
   const want = !find.value
   find.value = want; finding.value = true
   try { await setFind(props.device.id, want) }
-  catch { find.value = !want; notify("The house couldn't reach that box just now.") }
+  catch { find.value = !want; notify(t('garage.findFailed')) }
   finally { finding.value = false }
 }
 const { armed, tap: armedTap } = useArm()
