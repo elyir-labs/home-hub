@@ -44,7 +44,7 @@ to clean it up.
 | The band and toasts | **Done, 2 October 2026.** A chosen: the hub's sentence, or a plain one | `design/words-band/` |
 | Light strips and the roofline | **Done, 2 October 2026.** A chosen: *controller*, everywhere | `design/words-strip/` |
 | Settings (The hub, Accounts, Share, the passcode, What this house has, Look, Routines, Signals) | **Done, 2 October 2026.** One name each; the restart says how deep, connections keep their standard names | `design/words-settings/` |
-| The band and its messages | Not started | |
+| The band and its messages | **Boards drawn, 17 December 2026**, waiting for a pick (B recommended: the thing, its state, then what to do) | `design/words-band-messages/` |
 | The brain's sentences outside the areas above | Not started | |
 
 ### The words People and phones settled, for every area after it
