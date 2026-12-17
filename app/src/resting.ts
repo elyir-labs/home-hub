@@ -24,6 +24,7 @@ import { cap, isDead, roomOf, store, weatherParts } from './store'
 import { temperature } from './rooms'
 import { upcoming } from './upcoming'
 import { locale } from './lang'
+import { t } from './words'
 
 export type Fact = {
   key: 'house' | 'lights' | 'inside' | 'playing' | 'next'
@@ -37,16 +38,16 @@ export type Fact = {
 const all = () => store.rooms.flatMap(r => r.devices)
 const names = (ds: Device[]) => {
   const rooms = [...new Set(ds.map(d => roomOf(d)?.name).filter(Boolean))] as string[]
-  return rooms.length <= 2 ? rooms.join(', ') : `in ${rooms.length} rooms`
+  return rooms.length <= 2 ? rooms.join(', ') : t('rest.inRooms', { n: rooms.length })
 }
 
 /** The house as a whole: an open door first, then nobody home, then calm. */
 function house(): Fact {
   const locks = all().filter(d => cap(d) === 'lock' && !isDead(d))
   const open = locks.filter(d => d.state === 'unlocked' || d.state === 'open')
-  if (open.length) return { key: 'house', icon: 'lock', value: 'Unlocked', where: open.length === 1 ? open[0].name : `${open.length} doors`, live: true }
-  if (store.presence?.somebody === false) return { key: 'house', icon: 'home', value: 'Away', where: "Nobody's home", live: false }
-  return { key: 'house', icon: 'home', value: 'Calm', where: locks.length ? 'Doors locked' : store.homeName || 'The house', live: false }
+  if (open.length) return { key: 'house', icon: 'lock', value: t('rest.factUnlocked'), where: open.length === 1 ? open[0].name : t('rest.nDoors', { n: open.length }), live: true }
+  if (store.presence?.somebody === false) return { key: 'house', icon: 'home', value: t('rest.away'), where: t('rest.nobodyHome'), live: false }
+  return { key: 'house', icon: 'home', value: t('rest.calm'), where: locks.length ? t('rest.doorsLocked') : store.homeName || t('rest.theHouse'), live: false }
 }
 
 function lights(): Fact | null {
@@ -54,14 +55,14 @@ function lights(): Fact | null {
   if (!ls.length) return null
   const on = ls.filter(d => d.state === 'on')
   return on.length
-    ? { key: 'lights', icon: 'light', value: `${on.length} on`, where: names(on), live: true }
-    : { key: 'lights', icon: 'light', value: 'Off', where: 'Every light', live: false }
+    ? { key: 'lights', icon: 'light', value: t('rest.lightsNOn', { n: on.length }), where: names(on), live: true }
+    : { key: 'lights', icon: 'light', value: t('rest.lightsOff'), where: t('rest.everyLight'), live: false }
 }
 
 /** A thermostat's own reading first, since that is the number people set the house by; then any room that reads one. */
 function inside(): Fact | null {
-  const t = all().find(d => cap(d) === 'climate' && !isDead(d) && Number.isFinite(Number(d.attrs.current_temperature)))
-  if (t) return { key: 'inside', icon: 'thermometer', value: `${Math.round(Number(t.attrs.current_temperature))}°`, where: roomOf(t)?.name ?? t.name, live: false }
+  const th = all().find(d => cap(d) === 'climate' && !isDead(d) && Number.isFinite(Number(d.attrs.current_temperature)))
+  if (th) return { key: 'inside', icon: 'thermometer', value: `${Math.round(Number(th.attrs.current_temperature))}°`, where: roomOf(th)?.name ?? th.name, live: false }
   for (const r of store.rooms) {
     const v = temperature(r)
     if (v) return { key: 'inside', icon: 'thermometer', value: v, where: r.name, live: false }
@@ -71,9 +72,9 @@ function inside(): Fact | null {
 
 function fourth(now: Date): Fact | null {
   const m = all().find(d => cap(d) === 'media' && d.state === 'playing')
-  if (m) return { key: 'playing', icon: 'music', value: 'Playing', where: m.attrs.media_title || roomOf(m)?.name || m.name, live: false }
+  if (m) return { key: 'playing', icon: 'music', value: t('rest.playing'), where: m.attrs.media_title || roomOf(m)?.name || m.name, live: false }
   const u = upcoming(now)
-  if (u) { const t = clockParts(u.at); return { key: 'next', icon: 'clock', value: t.time, period: t.period, where: u.routine.name, live: false } }
+  if (u) { const c = clockParts(u.at); return { key: 'next', icon: 'clock', value: c.time, period: c.period, where: u.routine.name, live: false } }
   return null
 }
 

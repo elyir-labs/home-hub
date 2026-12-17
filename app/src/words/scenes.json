@@ -1,4 +1,29 @@
 {
-  "about": "",
-  "words": {}
+  "about": "Scenes: the buttons that set a room or the whole house at once (Movie, Guests, Sleep, All off, Bedtime, Everything off), the line under each saying what it will do, and the toast after one runs. The same names appear in recent activity and on the TV.",
+  "words": {
+    "movie": { "text": "Movie", "where": "Scene button in a room with a speaker or TV; also in recent activity and on the TV's red button", "note": "Picked by hand, it holds the room for 4 hours before a routine may change it (brain/hub/intents.py DEFAULT_HOLD)." },
+    "movieHintLights": { "text": "Lights low, screen on", "where": "Under Movie, in a room that has lights" },
+    "movieHint": { "text": "Screen on", "where": "Under Movie, in a room with no lights" },
+    "guests": { "text": "Guests", "where": "Scene button in a room with lights; also on the TV's green button", "note": "Picked by hand, it holds the room for 12 hours." },
+    "guestsHint": { "text": "Lights up bright", "where": "Under Guests" },
+    "sleep": { "text": "Sleep", "where": "Scene button in a room with lights, speakers or a lock; also on the TV's yellow button" },
+    "allOff": { "text": "All off", "where": "Scene button in a room with lights, speakers, plugs or fans; also on the TV's blue button", "note": "Picked by hand, it holds the room for 15 minutes before a routine may change it (brain/hub/intents.py DEFAULT_HOLD)." },
+    "bedtime": { "text": "Bedtime", "where": "House-wide scene button, and the name for it in recent activity" },
+    "everythingOff": { "text": "Everything off", "where": "House-wide scene button" },
+    "inUse": { "text": "In use", "where": "In recent activity, when a room was marked as in use by the house itself" },
+    "lights": { "text": "lights", "where": "One of the things listed in a scene's line (\"Lights and screens off\")" },
+    "screens": { "text": "screens", "where": "One of the things listed in a scene's line: speakers and TVs" },
+    "plugs": { "text": "plugs", "where": "One of the things listed in Everything off's line" },
+    "music": { "text": "music", "where": "One of the things listed in All off's line" },
+    "everything": { "text": "everything", "where": "Listed in Bedtime's or Everything off's line when the house has no lights, screens or plugs" },
+    "listAnd": { "text": "{list} and {last}", "where": "Joins the things in a scene's line: {list} is the others separated by commas, {last} the last one" },
+    "offHint": { "text": "{what} off", "where": "Line under Sleep or All off; {what} is the list, first letter capitalized", "note": "In a room with only plugs or fans, All off's line is just \" off\": the list is empty." },
+    "offDoorLocked": { "text": "{what} off, door locked", "where": "Line under Sleep in a room with a lock" },
+    "offEveryRoom": { "text": "{what} off in every room", "where": "Line under Bedtime" },
+    "offEveryRoomLocked": { "text": "{what} off in every room, doors locked", "where": "Line under Bedtime in a house with locks" },
+    "offDoorsLocked": { "text": "{what} off, doors locked", "where": "Line under Everything off in a house with locks" },
+    "roomScene": { "text": "{room} · {scene}", "where": "Toast after a room's scene is started; {room} is the room, {scene} the scene name" },
+    "goodNight": { "text": "Good night. The house is off.", "where": "Toast after Bedtime is started" },
+    "everythingIsOff": { "text": "Everything is off.", "where": "Toast after Everything off is started" }
+  }
 }

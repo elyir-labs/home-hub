@@ -20,6 +20,7 @@
 import { ref } from 'vue'
 import { store } from './store'
 import { PHONE } from './look'
+import { t } from './words'
 
 export type BandItem =
   | 'ask' | 'notes' | 'knock' | 'controller' | 'updating' | 'signal'
@@ -60,9 +61,9 @@ export type SetupStep = { id: Extract<BandItem, 'passcode' | 'location' | 'home-
    setup is done, as the band always did. */
 export function setupSteps(s: { setupDone: boolean; locked: boolean; located: boolean; phone: boolean; onHomeScreen: boolean }): SetupStep[] {
   const steps: SetupStep[] = []
-  if (s.setupDone) steps.push({ id: 'passcode', title: 'Set a passcode', done: s.locked })
-  steps.push({ id: 'location', title: 'Where home is', done: s.located })
-  if (s.phone) steps.push({ id: 'home-screen', title: 'Add to your Home Screen', done: s.onHomeScreen })
+  if (s.setupDone) steps.push({ id: 'passcode', title: t('band.stepPasscode'), done: s.locked })
+  steps.push({ id: 'location', title: t('band.stepLocation'), done: s.located })
+  if (s.phone) steps.push({ id: 'home-screen', title: t('band.stepHomeScreen'), done: s.onHomeScreen })
   return steps
 }
 

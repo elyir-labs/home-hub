@@ -20,6 +20,7 @@ import { locale } from './lang'
 import { door, looks } from './door'
 import { hear } from './api'
 import { endpointer, resample, wav } from './hearing'
+import { t } from './words'
 
 export type Listener = {
   heard(said: string): void
@@ -96,11 +97,11 @@ const TAP = `registerProcessor('ear-tap', class extends AudioWorkletProcessor {
 })`
 
 const MIC: Record<string, string> = {
-  NotAllowedError: 'This screen is not allowed to use its microphone. Allow it and try again, or type instead.',
-  NotFoundError: 'This screen has no microphone. Type instead.',
-  NotReadableError: 'Something else is using the microphone. Try again in a moment, or type instead.',
+  NotAllowedError: t('command.micNotAllowed'),
+  NotFoundError: t('command.micNotFound'),
+  NotReadableError: t('command.micBusy'),
 }
-const NO_MIC = "The microphone didn't start. Type instead."
+const NO_MIC = t('command.micDidntStart')
 
 function hubEar(to: Listener): Ear {
   let live = true
@@ -159,9 +160,9 @@ function hubEar(to: Listener): Ear {
     try {
       const said = (await hear(wav(samples), sending.signal)).trim()
       if (!shut()) return
-      said ? to.heard(said) : to.failed("Didn't catch that.")
+      said ? to.heard(said) : to.failed(t('command.didntCatch'))
     } catch (e) {
-      if (shut()) to.failed((e as Error).message || "The hub couldn't listen just then. Try again, or type it.")
+      if (shut()) to.failed((e as Error).message || t('command.hubCouldntListen'))
     }
   }
 
@@ -227,14 +228,13 @@ const OPENING = 6000
    happened, and what the person can do about it. `network` is the one worth reading twice -- it
    means the recognizer went looking for a cloud, which is the thing this plan will not ship. */
 const WHY: Record<string, string> = {
-  'not-allowed': 'This browser is not letting the panel hear. Allow the microphone and try again.',
-  'service-not-allowed': 'This browser is not letting the panel hear. Allow the microphone and try again.',
-  'audio-capture': 'No microphone on this machine.',
-  'no-speech': "Didn't catch that.",
-  network: 'That browser sends speech away to be recognized, and it could not reach the service.',
+  'not-allowed': t('command.browserNotAllowed'),
+  'service-not-allowed': t('command.browserNotAllowed'),
+  'audio-capture': t('command.noMicHere'),
+  'no-speech': t('command.didntCatch'),
+  network: t('command.speechNetwork'),
   aborted: '',
-  'language-not-supported':
-    'This browser has no on-device model for this language, and was told not to use a cloud.',
+  'language-not-supported': t('command.noLocalModel'),
 }
 
 /* The one error worth a second go. Chrome answers it when `processLocally` was asked for and the
@@ -316,7 +316,7 @@ function browserEar(to: Listener): Ear | null {
       if (e.error === 'no-speech' && patience) return
       rest()
       if (!shut()) return
-      const why = WHY[e.error] ?? `The microphone stopped: ${e.error}.`
+      const why = WHY[e.error] ?? t('command.micStopped', { error: e.error })
       console.warn(`[ear] ${e.error}`)
       why ? to.failed(why) : to.ended()
     }
@@ -333,7 +333,7 @@ function browserEar(to: Listener): Ear | null {
       /* start() throws where the API is there but the browser will not use it -- an insecure origin
          is the usual one, which is a phone pointed at this machine over the LAN rather than at
          localhost */
-      if (shut()) to.failed(`This browser would not start listening: ${(err as Error).message}`)
+      if (shut()) to.failed(t('command.wouldNotStart', { why: (err as Error).message }))
       return false
     }
     /* warn and not info: a browser that does not offer on-device recognition is very likely sending

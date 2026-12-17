@@ -22,6 +22,7 @@
  *     instead of last night -- and it ages honestly from the second it was grabbed.
  */
 import { computed, onUnmounted, reactive, ref, watch } from 'vue'
+import { t } from './words'
 
 export type Still = {
   url: string          // an object URL for the frame, '' until one arrives
@@ -49,12 +50,12 @@ function tick(on: boolean) {
     written with it re-renders every second without the surface owning a timer. */
 export function ageLabel(at: number, asOf = clock.value): string {
   const s = Math.max(0, Math.round((asOf - at) / 1000))
-  if (s < 5) return 'Just now'
-  if (s < 60) return `${s}s ago`
+  if (s < 5) return t('app.justNow')
+  if (s < 60) return t('app.secondsAgo', { n: s })
   const m = Math.round(s / 60)
-  if (m < 60) return `${m}m ago`
+  if (m < 60) return t('app.minutesAgoShort', { n: m })
   const h = Math.round(m / 60)
-  return h < 24 ? `${h}h ago` : `${Math.round(h / 24)}d ago`
+  return h < 24 ? t('app.hoursAgoShort', { n: h }) : t('app.daysAgoShort', { n: Math.round(h / 24) })
 }
 
 function keep(id: string, next: Still) {
