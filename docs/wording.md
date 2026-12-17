@@ -45,7 +45,7 @@ to clean it up.
 | Light strips and the roofline | **Done, 2 October 2026.** A chosen: *controller*, everywhere | `design/words-strip/` |
 | Settings (The hub, Accounts, Share, the passcode, What this house has, Look, Routines, Signals) | **Done, 2 October 2026.** One name each; the restart says how deep, connections keep their standard names | `design/words-settings/` |
 | The band and its messages | **Done, 17 December 2026.** B chosen: the thing, its state, then what to do | `design/words-band-messages/` |
-| The brain's sentences outside the areas above | **Started, 17 December 2026.** First part, what the house says back: boards drawn, waiting for a pick (A recommended: the house, always) | `design/words-house-says/` |
+| The brain's sentences outside the areas above | **Started, 17 December 2026.** First part done: what the house says back, A chosen (the house, always). Next: the hub's error replies, then a read of the sheets written after 1 October | `design/words-house-says/` |
 
 ### The words People and phones settled, for every area after it
 
@@ -147,6 +147,13 @@ to clean it up.
   under them. Somebody else's words (a printer's, the strip controller's, a routine's note) stay whole.
 - **A connection's own error comes after a whole sentence**: "It said: no route to host."
 - **Where one line is all there is** (the log, a toast, a push), it reads "Bedroom TV: not answering since Sep 6."
+
+### What the house saying back settled
+
+- **The house speaks of itself as the house**, on screen and out loud: "The house didn't catch that.", "The house
+  wrote that up as a routine." Out loud it says the screen's words with the punctuation read away, never different ones.
+- **"I" is the person's**, on the buttons they press ("I've done that", "I know the passcode"). **"We" is Elyir**,
+  on the pages about the web address. `brain/tests/test_wording.py` keeps "I" out of the brain's sentences.
 
 ## The pass is done -- what is left
 

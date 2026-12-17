@@ -7,6 +7,10 @@
     {
       "id": "page-1",
       "name": "What the house says back, in plain words"
+    },
+    {
+      "id": "page-2",
+      "name": "What the house says back, in plain words: not chosen"
     }
   ],
   "artboards": [
@@ -31,20 +35,20 @@
     {
       "file": "SelfB.dc.html",
       "x": 0,
-      "y": 2200,
+      "y": 0,
       "w": 1440,
       "h": 900,
       "title": "B — I, whenever it is spoken to",
-      "page": "page-1"
+      "page": "page-2"
     },
     {
       "file": "BareC.dc.html",
       "x": 0,
-      "y": 3300,
+      "y": 1100,
       "w": 1440,
       "h": 900,
       "title": "C — no one speaking",
-      "page": "page-1"
+      "page": "page-2"
     }
   ],
   "annotations": [
@@ -54,7 +58,7 @@
       "y": 0,
       "w": 500,
       "page": "page-1",
-      "text": "WHY THIS EXISTS\n\nThe last area of the wording pass (docs/wording.md): the brain's sentences outside the areas already done. Most of the brain's 1,198 entries belong to areas that are done. Two big groups are left: what the house says back in the command box (commands, assistant, music, sounds; about 170), and the hub's error replies (api and the small modules; about 180). This page is the first of them.\n\nTHE QUESTION: WHO IS SPEAKING? On screen the house speaks of itself as \"the house\", as the rest of the panel does (78 lines say \"The house\", 90 \"The hub\"). Out loud it twice says \"I\": \"I didn't catch that.\" and \"I've written that up\". docs/voice.md says the voice is \"a second rendering of the same answer, never a different answer\", and today the same refusal is \"The house didn't\" on screen and \"I didn't\" aloud.\n\nOn the panel, \"I\" already belongs to the person: I've done that, I know the passcode, I take it down. \"We\" is Elyir, on the web address pages.\n\nThe note mark is what a speaker says out loud. Wavy lines on Today mark the words each direction changes."
+      "text": "WHY THIS EXISTS\n\nThe last area of the wording pass (docs/wording.md): the brain's sentences outside the areas already done. Most of the brain's 1,198 entries belong to areas that are done. Two big groups are left: what the house says back in the command box (commands, assistant, music, sounds; about 170), and the hub's error replies (api and the small modules; about 180). This page is the first of them.\n\nTHE QUESTION: WHO IS SPEAKING? On screen the house speaks of itself as \"the house\", as the rest of the panel does (78 lines say \"The house\", 90 \"The hub\"). Out loud it twice says \"I\": \"I didn't catch that.\" and \"I've written that up\". docs/voice.md says the voice is \"a second rendering of the same answer, never a different answer\", and today the same refusal is \"The house didn't\" on screen and \"I didn't\" aloud.\n\nOn the panel, \"I\" already belongs to the person: I've done that, I know the passcode, I take it down. \"We\" is Elyir, on the web address pages.\n\nThe note mark is what a speaker says out loud. Wavy lines on Today mark the words each direction changes.\n\nCHOSEN: A, 17 December 2026."
     },
     {
       "id": "today",
@@ -70,22 +74,22 @@
       "y": 1100,
       "w": 560,
       "page": "page-1",
-      "text": "A -- THE HOUSE, ALWAYS\n\nRECOMMENDED. The house speaks of itself as the house, on screen and out loud, as every other page already does. Out loud it says what the screen says, with the punctuation read away.\n\nFOR: one voice across the panel, the band, Needs a look and the speaker, and the spoken line is the written one, as docs/voice.md asks. \"I\" stays the person's, so a button that says \"I've done that\" is never answered by an \"I\" that means the house. Two lines change.\n\nAGAINST: a little formal out loud. \"The house didn't catch that\" is longer than \"I didn't\", and a house that talks back sounds less like someone."
+      "text": "A -- THE HOUSE, ALWAYS\n\nCHOSEN, 17 December 2026. The house speaks of itself as the house, on screen and out loud, as every other page already does. Out loud it says what the screen says, with the punctuation read away.\n\nFOR: one voice across the panel, the band, Needs a look and the speaker, and the spoken line is the written one, as docs/voice.md asks. \"I\" stays the person's, so a button that says \"I've done that\" is never answered by an \"I\" that means the house. Two lines change.\n\nAGAINST: a little formal out loud. \"The house didn't catch that\" is longer than \"I didn't\", and a house that talks back sounds less like someone."
     },
     {
       "id": "b",
       "x": 1560,
-      "y": 2200,
+      "y": 0,
       "w": 560,
-      "page": "page-1",
+      "page": "page-2",
       "text": "B -- I, WHENEVER IT IS SPOKEN TO\n\nThe command box answers as itself, on screen and out loud: \"I couldn't find jazz to play\", \"I can't tell who is home yet\". The rest of the panel stays the house and the hub.\n\nFOR: warm, and the shortest sentences out loud. It is how a voice assistant usually talks.\n\nAGAINST: the box becomes a character the rest of the panel isn't. \"I\" means the house under the box and the person on the buttons beside it. The house never tells a person \"I can't\" anywhere else, so a toast and a reply about the same thing would disagree. About 40 lines change."
     },
     {
       "id": "c",
       "x": 1560,
-      "y": 3300,
+      "y": 1100,
       "w": 560,
-      "page": "page-1",
+      "page": "page-2",
       "text": "C -- NO ONE SPEAKING\n\nNo subject at all: \"Didn't catch that.\", \"Couldn't find jazz to play.\", \"Nothing here called porch light.\", in the shape the confirmations already have (\"Kitchen lights on.\").\n\nFOR: the shortest on screen, and nobody to argue about.\n\nAGAINST: clipped to the point of curt for a refusal; it reads like a log, and a question with no subject (\"Can't tell who is home yet.\") sounds like a shrug. Out loud it is the least like being spoken to."
     },
     {
@@ -108,5 +112,9 @@
   "launch": {
     "view": "canvas",
     "page": "page-1"
+  },
+  "decided": {
+    "on": "2026-12-17",
+    "chose": "A"
   }
 }

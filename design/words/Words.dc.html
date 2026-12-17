@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4663 entries</span><span>318 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 14</span><span>Vague amount or time: 70</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 102</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 118</span></div>
+  <div class="sum"><span>4663 entries</span><span>315 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 14</span><span>Vague amount or time: 70</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 99</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 118</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
@@ -18976,7 +18976,7 @@
       </tr>
       <tr>
         <td class="key">pointerExplain</td>
-        <td><div class="text">There's an answer on the screen.</div></td>
+        <td><div class="text">The answer is on the screen.</div></td>
         <td class="where">Said out loud, instead of reading it, when a spoken question got a written explanation from the assistant</td>
       </tr>
       <tr class="flagged">
@@ -18984,19 +18984,19 @@
         <td><div class="text">There's something to confirm on the screen.</div><div class="flags"><span class="flag">Vague amount or time</span></div></td>
         <td class="where">Said out loud when a spoken sentence became a one-time action the assistant proposes, waiting for a tap under the command box</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">pointerRule</td>
-        <td><div class="text">I've written that up; it's waiting under Routines.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">The house wrote that up as a routine. It's waiting under Routines.</div></td>
         <td class="where">Said out loud when a spoken sentence became a draft routine, waiting for approval on the Routines page</td>
       </tr>
       <tr>
         <td class="key">pointerLook</td>
-        <td><div class="text">It's playing on the roof. Keep it on the screen.</div></td>
+        <td><div class="text">It's playing on the roof now. To keep it, use the screen.</div></td>
         <td class="where">Said out loud when a spoken sentence became a roofline look on trial; Keep it is a button under the command box<div class="note">The reply's own spoken line (lookPlayingSpoken) is not used for this kind; this one is.</div></td>
       </tr>
       <tr>
         <td class="key">didntCatch</td>
-        <td><div class="text">I didn't catch that.</div></td>
+        <td><div class="text">The house didn't catch that.</div></td>
         <td class="where">Said out loud in place of a refusal longer than 100 characters (once the screen's punctuation is spoken), so a long list of examples is not read out</td>
       </tr>
       <tr>
@@ -19074,9 +19074,9 @@
         <td><div class="text">There's no roofline to show that on.</div></td>
         <td class="where">Line under the command box when a roofline look or occasion was asked for in a house with no roofline controller</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">lookUnknownMotion</td>
-        <td><div class="text">“<span class="hole">{word}</span>” isn't one the roof knows. It can be still, drifting, flickering, chasing or twinkling — try “red and white, twinkling”.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">“<span class="hole">{word}</span>” isn't a way the roof can move. It can be still, drifting, flickering, chasing or twinkling. Try “red and white, twinkling”.</div></td>
         <td class="where">Line under the command box when a look for the roofline named colors with a motion the roof doesn't have (&quot;rainbow&quot;, &quot;strobing&quot;); {word} is that word, capitalized<div class="note">The five motions are the fixed grammar's (commands.LOOK_MOTIONS, roofline.MOTIONS) and the example must run. Only refused when colors were named too; otherwise the sentence goes on to the rest of the grammar.</div></td>
       </tr>
       <tr>
@@ -19114,9 +19114,9 @@
         <td><div class="text">None of them are answering.</div></td>
         <td class="where">Line under the command box when every one of several things asked didn't respond</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">someDidntAnswer</td>
-        <td><div class="text"><span class="hole">{done}</span>; <span class="hole">{names}</span> didn't answer.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text"><span class="hole">{done}</span>, but <span class="hole">{names}</span> didn't answer.</div></td>
         <td class="where">Toast when some of several things did what was asked and some didn't; {done} is the usual toast without its full stop, {names} the ones that didn't, separated by commas</td>
       </tr>
       <tr>
@@ -19141,7 +19141,7 @@
       </tr>
       <tr>
         <td class="key">nothingPlaying</td>
-        <td><div class="text">Nothing is playing from the hub right now.</div></td>
+        <td><div class="text">Nothing is playing on the house's speakers right now.</div></td>
         <td class="where">Line under the command box after &quot;stop the music&quot; or &quot;quiet&quot; when no sound or music is playing in the room (or the house)</td>
       </tr>
       <tr>
@@ -19441,7 +19441,7 @@
       </tr>
       <tr>
         <td class="key">noWeather</td>
-        <td><div class="text">The house has no weather yet. Set its location on Home.</div></td>
+        <td><div class="text">The house has no weather yet. Set where home is under This house.</div></td>
         <td class="where">Answer to &quot;what's it like outside?&quot; when there is no weather</td>
       </tr>
       <tr>

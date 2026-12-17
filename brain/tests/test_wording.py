@@ -48,3 +48,11 @@ def test_every_entry_is_used_and_every_key_used_exists():
     # a key counts as used wherever it is written in full, so wording("a.x" if c else "a.y") uses both
     unused = sorted(k for k in have if f'"{k}"' not in code and f"'{k}'" not in code)
     assert unused == [], "entries nothing uses (keys are written out in full at the call site)"
+
+
+def test_the_house_never_says_i():
+    """design/words-house-says/, A: the house speaks of itself as the house, on screen and out loud. "I" is the person's."""
+    first = re.compile(r"(^|[.?!]\s)I\b|\bI['’](ve|ll|m|d)\b")
+    said = [f"{area}.{k}" for area, a in words.catalog().items() for k, e in a["words"].items()
+            if any(first.search(e.get(f) or "") for f in ("text", "zero", "one", "other"))]
+    assert said == []
