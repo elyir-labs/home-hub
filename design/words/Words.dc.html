@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4661 entries</span><span>324 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 14</span><span>Vague amount or time: 71</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 107</span><span>Number spelled out: 35</span><span>Reassurance: 4</span><span>Intro over one sentence: 119</span></div>
+  <div class="sum"><span>4663 entries</span><span>318 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 14</span><span>Vague amount or time: 70</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 102</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 118</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
@@ -70,7 +70,7 @@
     <a href="#panel-look">look <span>97</span></a>
     <a href="#panel-screen">screen <span>79</span></a>
     <a href="#panel-signals">signals <span>34</span></a>
-    <a href="#panel-notes">notes <span>53</span></a>
+    <a href="#panel-notes">notes <span>54</span></a>
     <a href="#panel-history">history <span>14</span></a>
     <a href="#panel-photos">photos <span>54</span></a>
     <a href="#panel-people">people <span>150</span></a>
@@ -80,7 +80,7 @@
     <a href="#panel-asks">asks <span>21</span></a>
     <a href="#panel-away">away <span>4</span></a>
     <a href="#panel-app">app <span>193</span></a>
-    <a href="#panel-band">band <span>22</span></a>
+    <a href="#panel-band">band <span>23</span></a>
     <a href="#panel-reach">reach <span>14</span></a>
     <a href="#panel-command">command <span>36</span></a>
     <a href="#panel-keyboard">keyboard <span>13</span></a>
@@ -12188,10 +12188,15 @@
     <div class="cat">Panel</div>
     <p class="lede">Two things that share this file: Needs a look, under This house, the page of things the house cannot fix by itself (its rows and buttons come from the hub; only the frame is here); and notes, countdowns and morning lines left from a phone on the Photos page for the screens at rest.</p>
     <table>
-      <tr class="flagged">
+      <tr>
         <td class="key">needsLede</td>
-        <td><div class="text">The house is running. These are the parts of it that need you. Each one says what it needs and what you can do about it from here.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
-        <td class="where">First line of Needs a look, when anything needs one<div class="note">Every row's sentence and the words on its buttons come from the hub (brain/hub/health.py), not from here</div></td>
+        <td><div class="text">Each of these needs you, with what you can do beside it.</div></td>
+        <td class="where">First line of Needs a look, when anything needs one<div class="note">Every row's thing, state and sentence, and the words on its buttons, come from the hub (brain/hub/messages.py), not from here (design/words-band-messages/, B)</div></td>
+      </tr>
+      <tr>
+        <td class="key">thingState</td>
+        <td><div class="text"><span class="hole">{head}</span> · <span class="hole">{state}</span></div></td>
+        <td class="where">First line of each row on Needs a look; {head} is the thing in bold (&quot;Bedroom TV&quot;), {state} its state in the lamp color, in the words its tile uses (&quot;Not answering since Sep 6&quot;)<div class="note">design/words-band-messages/, B. The sentence under it comes from the hub.</div></td>
       </tr>
       <tr>
         <td class="key">needsWith</td>
@@ -13279,9 +13284,9 @@
         <td><div class="text">This hub was set up before sharing existed, so it has no key for it yet.</div></td>
         <td class="where">Row on Share this house, on a hub set up before sharing existed</td>
       </tr>
-      <tr>
+      <tr class="flagged">
         <td class="key">shareNoKeySub</td>
-        <td><div class="text">Running the installer again adds one and changes nothing else.</div></td>
+        <td><div class="text">Whoever set up the hub can add one by running its installer again. Nothing else changes.</div><div class="flags"><span class="flag">Reassurance</span></div></td>
         <td class="where">Small line under the no-key row on Share this house</td>
       </tr>
       <tr>
@@ -15754,13 +15759,18 @@
         <td class="where">Title of the band line when devices have stopped answering or need signing in again; under it, the first one's own sentence. Opens Needs a look in This house</td>
       </tr>
       <tr>
+        <td class="key">thingState</td>
+        <td><div class="text"><span class="hole">{head}</span>: <span class="hole">{state}</span></div></td>
+        <td class="where">The sentence beside N things need a look in the band, for the first thing that needs one; {head} is the thing (&quot;Google Nest&quot;), {state} its state with a small first letter (&quot;needs you to sign in&quot;)<div class="note">design/words-band-messages/, B</div></td>
+      </tr>
+      <tr>
         <td class="key">passcodeTitle</td>
         <td><div class="text">Set a passcode</div></td>
         <td class="where">Title of a folded band line on a wall, once setup is done and the house has no passcode</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">passcodeSub</td>
-        <td><div class="text">Anyone on your Wi‑Fi can change the house right now. A passcode keeps that to you; lights and scenes stay open to everyone.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">Anyone on your Wi‑Fi can change settings right now. With a passcode, only you can. Lights and scenes still work for everyone.</div></td>
         <td class="where">Under Set a passcode in the band</td>
       </tr>
       <tr>
@@ -17777,8 +17787,8 @@
       </tr>
       <tr>
         <td class="key">driverSetUpSeparately</td>
-        <td><div class="text">The engine was set up separately.</div></td>
-        <td class="where">Line on the starting screen when the home engine was set up by hand and the hub has no key to it<div class="note">&quot;Engine&quot; is the house's own Home Assistant; docs/wording.md keeps that word off the panel</div></td>
+        <td><div class="text">This hub was set up by hand, so it can’t finish starting by itself.</div></td>
+        <td class="where">Line on the starting screen when the home engine was set up by hand and the hub has no key to it<div class="note">The hub's home engine (Home Assistant) was set up by somebody else and the hub has no key to it; docs/wording.md keeps the engine's name off the screen</div></td>
       </tr>
       <tr>
         <td class="key">driverKeyStopped</td>
@@ -17787,7 +17797,7 @@
       </tr>
       <tr>
         <td class="key">driverReconnecting</td>
-        <td><div class="text">Reconnecting to the engine.</div></td>
+        <td><div class="text">Reconnecting inside the hub.</div></td>
         <td class="where">Line on the starting screen after the connection to the home engine dropped, while the hub reconnects<div class="note">The hub tries again about a second later</div></td>
       </tr>
       <tr>
@@ -18082,8 +18092,8 @@
       </tr>
       <tr>
         <td class="key">noSharingKey</td>
-        <td><div class="text">This hub has no sharing key. It needs the installer run again.</div></td>
-        <td class="where">Error on Sharing (Apple Home, Google Home and Alexa) when the hub has no key for sharing<div class="note">Running the installer again is not something a household can do; it needs whoever set the hub up</div></td>
+        <td><div class="text">Sharing needs a key this hub doesn't have yet. Whoever set up the hub can add one by running its installer again.</div></td>
+        <td class="where">Error on Sharing (Apple Home, Google Home and Alexa) when the hub has no key for sharing<div class="note">Only a hub set up before sharing existed has no key; install.sh adds one and changes nothing else</div></td>
       </tr>
       <tr>
         <td class="key">nothingShared</td>
@@ -18257,7 +18267,7 @@
       </tr>
       <tr>
         <td class="key">whoWall</td>
-        <td><div class="text">the wall</div></td>
+        <td><div class="text">the wall screen</div></td>
         <td class="where">Names who asked for a restart, an update, a move out or a web address change, when it was the wall screen; kept in the hub's history</td>
       </tr>
       <tr>
@@ -18775,9 +18785,9 @@
         <td><div class="text">The hub is on <span class="hole">{ssid}</span>. It needs the password for it once — then this bridge, and every one after it, just works.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
         <td class="where">Under One thing it needs. on the bridge setup sheet, above the password field, when the hub is on Wi‑Fi but has never been given its password; {ssid} is the network's name</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">wifiUnknown</td>
-        <td><div class="text">The hub does not know the house's Wi‑Fi yet — it is on a cable itself. Tell it once, under This hub, and every bridge after this one just works.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">The hub is on a cable, so it doesn’t know the house’s Wi‑Fi yet. Tell it once on The hub, and bridges after this one won’t need it again.</div></td>
         <td class="where">Under One thing it needs. on the bridge setup sheet when the hub is on a cable and knows no Wi‑Fi</td>
       </tr>
       <tr>
@@ -19496,8 +19506,8 @@
       </tr>
       <tr>
         <td class="key">notResponding</td>
-        <td><div class="text">not responding</div></td>
-        <td class="where">A thing's state word in answers (&quot;Porch light is not responding.&quot;) when it is unavailable<div class="note">The panel's word for this is Not answering (docs/wording.md).</div></td>
+        <td><div class="text">not answering</div></td>
+        <td class="where">A thing's state word in answers (&quot;Porch light is not answering.&quot;) when it is unavailable</td>
       </tr>
       <tr>
         <td class="key">seeingMotion</td>
@@ -24048,7 +24058,7 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
     <table>
       <tr>
         <td class="key">device.offline</td>
-        <td><div class="text"><span class="hole">{name}</span> has not answered since <span class="hole">{when}</span>.</div><div class="text"><span class="hole">{name}</span> is not answering.</div></td>
+        <td><div class="text"></div><div class="text">[object Object]</div></td>
         <td class="where">Shown as the band until somebody answers it; about a device<div class="note">Buttons and questions: Check again / It’s gone, remove it / Yes, remove <span class="hole">{name}</span> / Remove <span class="hole">{name}</span> from the house? It comes off the app or account it came from too.</div></td>
       </tr>
     </table>
@@ -24058,14 +24068,14 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
     <div class="cat">Brain messages</div>
     <p class="lede">What the hub says on its own, from brain/hub/messages.py</p>
     <table>
-      <tr class="flagged">
+      <tr>
         <td class="key">bridge.quiet</td>
-        <td><div class="text"><span class="hole">{name}</span> has not answered since <span class="hole">{when}</span>. Its switches still work on the wall — the hub just can’t see them. Plug it into the hub for a minute to set it right.</div><div class="text"><span class="hole">{name}</span> has not answered since the Wi‑Fi changed to <span class="hole">{network}</span>. Its switches still work on the wall — the hub just can’t see them. Plug it into the hub for a minute to set it right.</div><div class="text"><span class="hole">{name}</span> has not answered. Its switches still work on the wall — the hub just can’t see them. Plug it into the hub for a minute to set it right.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
-        <td class="where">Shown as the band until somebody answers it; about a bridge<div class="note">Buttons and questions: It’s gone, remove it / Yes, remove it / Keep it / Remove {name!l}? Its switches stop appearing here; they keep working on the wall.</div></td>
+        <td><div class="text">Its switches still work, but the hub can’t see them. Plug it into the hub for a minute to fix it.</div><div class="text">[object Object]</div><div class="text">[object Object]</div></td>
+        <td class="where">Shown as the band until somebody answers it; about a bridge<div class="note">Buttons and questions: It’s gone, remove it / Yes, remove it / Keep it / Remove {name!l}? Its switches stop showing here, but they still work.</div></td>
       </tr>
       <tr>
         <td class="key">bridge.far</td>
-        <td><div class="text"><span class="hole">{name}</span> hasn’t reached the light switches since <span class="hole">{when}</span>. They still work on the wall, but the hub can’t see or change them. A socket nearer one of them usually sets it right.</div></td>
+        <td><div class="text">They still work, but the hub can’t see or change them. A socket nearer one of them usually fixes it.</div></td>
         <td class="where">Shown as the band until somebody answers it; about a bridge</td>
       </tr>
     </table>
@@ -24077,7 +24087,7 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
     <table>
       <tr>
         <td class="key">storage.low</td>
-        <td><div class="text">The hub's storage is nearly full: <span class="hole">{left}</span> left.</div></td>
+        <td><div class="text"><span class="hole">{left}</span> left.</div></td>
         <td class="where">Shown as the band until somebody answers it; about a hub</td>
       </tr>
     </table>
@@ -24089,12 +24099,12 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
     <table>
       <tr>
         <td class="key">account.signed_out</td>
-        <td><div class="text"><span class="hole">{name}</span> needs signing in again.</div><div class="text"><span class="hole">{name}</span> needs signing in again: <span class="hole">{title}</span>.</div></td>
+        <td><div class="text">Its devices don’t update until you do.</div><div class="text">[object Object]</div></td>
         <td class="where">Shown as the band until somebody answers it; about a account<div class="note">Buttons and questions: Sign in again</div></td>
       </tr>
       <tr>
         <td class="key">account.check</td>
-        <td><div class="text"><span class="hole">{name}</span> needs a setting checked.</div><div class="text"><span class="hole">{name}</span> needs a setting checked: <span class="hole">{title}</span>.</div></td>
+        <td><div class="text"></div><div class="text">[object Object]</div></td>
         <td class="where">Shown as the band until somebody answers it; about a account<div class="note">Buttons and questions: Check it</div></td>
       </tr>
     </table>
@@ -24106,18 +24116,18 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
     <table>
       <tr>
         <td class="key">part.signed_out</td>
-        <td><div class="text"><span class="hole">{name}</span> needs signing in again.</div></td>
+        <td><div class="text"></div></td>
         <td class="where">Shown as the band until somebody answers it; about a part</td>
       </tr>
       <tr>
         <td class="key">part.stopped</td>
-        <td><div class="text"><span class="hole">{name}</span> is not working. {why!S}</div><div class="text"><span class="hole">{name}</span> is not working.</div></td>
-        <td class="where">Shown as the band until somebody answers it; about a part<div class="note">Buttons and questions: Restart <span class="hole">{name}</span> / Quick restart / <span class="hole">{name}</span> did not come back. Restart the hub? Lights and switches keep working. / Quick restart / Not now</div></td>
+        <td><div class="text">{why!S}</div><div class="text">[object Object]</div></td>
+        <td class="where">Shown as the band until somebody answers it; about a part<div class="note">Buttons and questions: Restart <span class="hole">{name}</span> / Quick restart / <span class="hole">{name}</span> didn’t come back. Restart the hub? Lights and switches keep working. / Quick restart / Not now</div></td>
       </tr>
       <tr>
         <td class="key">part.unplugged</td>
-        <td><div class="text"><span class="hole">{name}</span> is not plugged in. <span class="hole">{then}</span></div><div class="text"><span class="hole">{name}</span> is not plugged in.</div></td>
-        <td class="where">Shown as the band until somebody answers it; about a part<div class="note">Buttons and questions: Restart <span class="hole">{name}</span> / Quick restart / <span class="hole">{name}</span> did not come back. Restart the hub? Lights and switches keep working. / Quick restart / Not now</div></td>
+        <td><div class="text"><span class="hole">{then}</span></div><div class="text">[object Object]</div></td>
+        <td class="where">Shown as the band until somebody answers it; about a part<div class="note">Buttons and questions: Restart <span class="hole">{name}</span> / Quick restart / <span class="hole">{name}</span> didn’t come back. Restart the hub? Lights and switches keep working. / Quick restart / Not now</div></td>
       </tr>
     </table>
   </section>
@@ -24128,7 +24138,7 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
     <table>
       <tr>
         <td class="key">entry.failed</td>
-        <td><div class="text"><span class="hole">{name}</span> could not connect: <span class="hole">{reason}</span></div><div class="text"><span class="hole">{name}</span> could not connect.</div></td>
+        <td><div class="text">It said: {reason!E}</div><div class="text">[object Object]</div></td>
         <td class="where">Shown as the band until somebody answers it; about a entry<div class="note">Buttons and questions: Try again</div></td>
       </tr>
     </table>
@@ -24138,24 +24148,24 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
     <div class="cat">Brain messages</div>
     <p class="lede">What the hub says on its own, from brain/hub/messages.py</p>
     <table>
-      <tr class="flagged">
+      <tr>
         <td class="key">hub.restarts</td>
-        <td><div class="text">The hub has restarted <span class="hole">{count}</span> times in the past hour. Something is wrong that restarting is not fixing.</div><div class="flags"><span class="flag">Vague amount or time</span></div></td>
-        <td class="where">Shown as the band until somebody answers it; about a hub<div class="note">Buttons and questions: Full restart / A quick restart has not helped. Try the next one up? / Yes, try that / Not now / Power off and on / A full restart has not helped. Try the next one up? / Yes, try that / Not now</div></td>
+        <td><div class="text">Restarting hasn’t fixed it. A full restart goes one step deeper.</div></td>
+        <td class="where">Shown as the band until somebody answers it; about a hub<div class="note">Buttons and questions: Full restart / A quick restart hasn’t helped. Try the next one up? / Yes, try that / Not now / Power off and on / A full restart hasn’t helped. Try the next one up? / Yes, try that / Not now</div></td>
       </tr>
       <tr>
         <td class="key">hub.restarted_itself</td>
-        <td><div class="text">The hub stopped answering at <span class="hole">{when}</span> and started itself again. Nobody asked it to.</div></td>
+        <td><div class="text">It stopped answering, and nobody asked it to restart.</div></td>
         <td class="where">Shown as the band until somebody answers it; about a hub</td>
       </tr>
       <tr>
         <td class="key">hub.power_lost</td>
-        <td><div class="text">The hub has lost power <span class="hole">{count}</span> times this week, and each time <span class="hole">{part}</span> did not start again by itself.</div><div class="text">The hub has lost power <span class="hole">{count}</span> times this week, and each time part of the hub did not start again by itself.</div></td>
+        <td><div class="text">Each time, <span class="hole">{part}</span> didn’t start again by itself.</div><div class="text">[object Object]</div></td>
         <td class="where">Shown as the band until somebody answers it; about a hub<div class="note">Buttons and questions: Back up</div></td>
       </tr>
       <tr>
         <td class="key">hub.part_restarted</td>
-        <td><div class="text">{part!u} did not start again by itself <span class="hole">{count}</span> times this week, and the hub had to start it.</div><div class="text">Part of the hub did not start again by itself <span class="hole">{count}</span> times this week, and the hub had to start it.</div></td>
+        <td><div class="text">The hub had to start it each time.</div><div class="text">[object Object]</div></td>
         <td class="where">Shown as the band until somebody answers it; about a hub<div class="note">Buttons and questions: Back up</div></td>
       </tr>
     </table>
@@ -24167,22 +24177,22 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
     <table>
       <tr>
         <td class="key">update.refused</td>
-        <td><div class="text">Version <span class="hole">{version}</span> could not be checked, so the hub did not install it. Nothing has changed and the house is working normally.</div><div class="text">The last update could not be checked, so the hub did not install it. Nothing has changed and the house is working normally.</div></td>
+        <td><div class="text">The hub couldn’t check it, so it kept the version it has. Nothing has changed, and the house is working normally.</div><div class="text">[object Object]</div></td>
         <td class="where">Shown as a toast on every screen at home; about a hub</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">update.put_back</td>
-        <td><div class="text">Version <span class="hole">{version}</span> did not start, so the hub put back the one it was on. Everything is working; you can try it again from here.</div><div class="text">The last update did not start, so the hub put back the one it was on. Everything is working; you can try it again from here.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">The hub went back to the version it was on, and everything is working. You can try it again from here.</div><div class="text">[object Object]</div></td>
         <td class="where">Shown as the band until somebody answers it; about a hub<div class="note">Buttons and questions: Try again</div></td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">update.stuck</td>
-        <td><div class="text">Version <span class="hole">{version}</span> did not start, and the hub could not put back the one it was on. Try it again; if this keeps happening, get in touch with us.</div><div class="text">The last update did not start, and the hub could not put back the one it was on. Try it again; if this keeps happening, get in touch with us.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">The hub couldn’t go back to the version it was on. Try it again, and if this keeps happening, get in touch with us.</div><div class="text">[object Object]</div></td>
         <td class="where">Shown as the band until somebody answers it; about a hub<div class="note">Buttons and questions: Try again</div></td>
       </tr>
       <tr>
         <td class="key">update.unfinished</td>
-        <td><div class="text">The last update did not finish. You can try it again from here.</div></td>
+        <td><div class="text">You can try it again from here.</div></td>
         <td class="where">Shown as the band until somebody answers it; about a hub<div class="note">Buttons and questions: Try again</div></td>
       </tr>
     </table>

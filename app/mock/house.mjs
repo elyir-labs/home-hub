@@ -372,37 +372,40 @@ export function createHouse({ env = {}, qr = null } = {}) {
     { id: 'l8', name: 'Porch light', where: 'Porch · a light' },
     { id: 'l9', name: 'Garage sensor', where: 'Garage · a plug' },
   ]
+  /* The brain's way of saying a problem (brain/hub/messages.py, design/words-band-messages/, B): the thing, its state,
+     the sentence under them, and the whole as one line. */
+  const said = (head, state, sub = '') => ({ head, state, sub, text: `${head}: ${state[0].toLowerCase()}${state.slice(1)}.${sub ? ' ' + sub : ''}` })
   const notes = env.NEEDSLOOK ? [
-    { kind: 'driver', subject: 'nest', since: null, text: 'Google Nest needs signing in again: home-hub.', with: [],
+    { kind: 'driver', subject: 'nest', since: null, ...said('Google Nest (home-hub)', 'Needs you to sign in', 'Its devices don’t update until you do.'), with: [],
       acts: [{ do: 'Sign in again', act: 'flow', to: 'r1' }] },
-    { kind: 'driver', subject: 'zwave', since: null, text: 'Z-Wave radio is not running: could not connect.', with: quietOnes,
+    { kind: 'driver', subject: 'zwave', since: null, ...said('Z-Wave radio', 'Stopped', 'It couldn’t connect.'), with: quietOnes,
       acts: [{ do: 'Try again', act: 'part', to: 'zwave' }] },
-    { kind: 'driver', subject: 'e-hue', since: null, text: 'Hue bridge could not connect: no route to host', with: [],
+    { kind: 'driver', subject: 'e-hue', since: null, ...said('Hue bridge', 'Couldn’t connect', 'It said: no route to host.'), with: [],
       acts: [{ do: 'Try again', act: 'entry', to: 'e-hue' }] },
     { kind: 'offline', subject: 'l1', name: 'Bedroom TV', where: 'Bedroom · a speaker', since: now - 86400 * 9,
-      text: 'Bedroom TV has been offline since Sep 6.',
+      ...said('Bedroom TV', 'Not answering since Sep 6'),
       acts: [{ do: 'Check again', act: 'check', to: 'l1' },
              { do: "It's gone, remove it", act: 'forget', to: 'l1', yes: 'Yes, remove Bedroom TV',
                ask: 'Remove Bedroom TV from the house? It comes off the account that brought it.' }] },
     // A bridge that never came back (docs/network.md, piece 6). The recovery is a walk to a socket, so
     // it is in the sentence; the one button is the only thing the panel can actually perform.
     { kind: 'bridge', subject: 'c8ebba', name: 'The Hallway bridge', where: 'Hallway', since: now - 86400,
-      text: 'The Hallway bridge hasn’t been heard from since the Wi‑Fi changed to Downstairs. Its switches still work on the wall — the hub just can’t see them. Plug it into the hub for a minute to set it right.',
+      ...said('The Hallway bridge', 'Not answering since the Wi‑Fi changed to Downstairs', 'Its switches still work, but the hub can’t see them. Plug it into the hub for a minute to fix it.'),
       acts: [{ do: 'It’s gone, remove it', act: 'bridge', to: 'c8ebba', yes: 'Yes, remove it', no: 'Keep it',
-               ask: 'Remove the Hallway bridge? Its switches stop appearing on the panel; they keep working on the wall.' }] },
-    { kind: 'storage', subject: null, since: null, acts: [], text: "The hub's storage is nearly full: 35.5 GB left." },
+               ask: 'Remove the Hallway bridge? Its switches stop showing here, but they still work.' }] },
+    { kind: 'storage', subject: null, since: null, acts: [], ...said('The hub', 'Storage nearly full', '35.5 GB left.') },
   ] : []
   // HEALED=1: the hub has had to start Messages itself for the third time this week (healed.py,
   // design/healed/ direction C). Once is a line on What happened and nothing here; this is the repeat.
   if (env.HEALED === '1') notes.push({ kind: 'healed', subject: null, since: now - 3600,
-    text: 'The hub has lost power 3 times this week, and each time Messages did not start again by itself.',
+    ...said('The hub', 'Lost power 3 times this week', 'Each time, Messages didn’t start again by itself.'),
     more: "A power cut can wear out the hub's memory card. A backup now means nothing is lost if it goes.",
     acts: [{ do: 'Back up', act: 'backup', to: null }] })
   // NEEDSLOOK=many: a house where a lot has gone quiet with nothing in common, for the fold on the page.
   if (env.NEEDSLOOK === 'many') {
     for (const q of quietOnes.concat(quietOnes.map(q => ({ ...q, id: q.id + 'b', name: q.name + ' 2' })))) {
       notes.splice(-1, 0, { kind: 'offline', subject: q.id, name: q.name, where: q.where, since: now - 86400,
-        text: `${q.name} has been offline since yesterday.`,
+        ...said(q.name, 'Not answering since yesterday'),
         acts: [{ do: 'Check again', act: 'check', to: q.id },
                { do: "It's gone, remove it", act: 'forget', to: q.id, yes: `Yes, remove ${q.name}`,
                  ask: `Remove ${q.name} from the house? It comes off the account that brought it.` }] })

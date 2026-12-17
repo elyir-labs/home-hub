@@ -44,7 +44,7 @@ to clean it up.
 | The band and toasts | **Done, 2 October 2026.** A chosen: the hub's sentence, or a plain one | `design/words-band/` |
 | Light strips and the roofline | **Done, 2 October 2026.** A chosen: *controller*, everywhere | `design/words-strip/` |
 | Settings (The hub, Accounts, Share, the passcode, What this house has, Look, Routines, Signals) | **Done, 2 October 2026.** One name each; the restart says how deep, connections keep their standard names | `design/words-settings/` |
-| The band and its messages | **Boards drawn, 17 December 2026**, waiting for a pick (B recommended: the thing, its state, then what to do) | `design/words-band-messages/` |
+| The band and its messages | **Done, 17 December 2026.** B chosen: the thing, its state, then what to do | `design/words-band-messages/` |
 | The brain's sentences outside the areas above | Not started | |
 
 ### The words People and phones settled, for every area after it
@@ -137,6 +137,16 @@ to clean it up.
 - **A time of day always has its AM or PM**: "off at 11 PM".
 - **"Only for occasions"**, one phrasing, wherever evenings are chosen.
 - **Volts stay** ("12 V"): it is what is printed on the supply in the person's hand.
+
+### What the band and its messages settled
+
+- **A problem is the thing, its state, then what to do.** "Bedroom TV · Not answering since Sep 6", and under it
+  what still works and what to do. The state is in the words its tile uses: *Not answering*, *Needs you to sign in*,
+  *Stopped*, *Couldn't connect*. The band's one row is the same pair: "Google Nest: needs you to sign in".
+- **Every message is written that way in one place**, `brain/hub/messages.py`: `head`, `state` and the sentence
+  under them. Somebody else's words (a printer's, the strip controller's, a routine's note) stay whole.
+- **A connection's own error comes after a whole sentence**: "It said: no route to host."
+- **Where one line is all there is** (the log, a toast, a push), it reads "Bedroom TV: not answering since Sep 6."
 
 ## The pass is done -- what is left
 

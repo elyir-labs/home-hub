@@ -40,6 +40,7 @@ import { deviceById, installUpdate, loadHealth, notify, openFlow, restartHub, st
 import { checkDevice, downloadBackup, forgetBridge, forgetDevice, retryEntry, retryPart, type Act, type Note, type Rung } from './api'
 import Icon from './Icon.vue'
 import { t } from './words'
+import Words from './words/Words.vue'
 
 const noteIcon = (k: string) => k === 'printer' ? 'printer' : k === 'held' ? 'shield' : k === 'offline' || k === 'restart' ? 'refresh' : k === 'storage' || k === 'healed' ? 'home' : k === 'driver' ? 'switch' : k === 'bridge' ? 'wifi' : 'sparkle'
 
@@ -125,7 +126,11 @@ async function run(n: Note, a: Act, id: string) {
       <li v-for="(n, i) in shown" :key="key(n, i)" :class="{ fault: !!n.with?.length, 'note-held': n.kind === 'held' }">
         <span class="recent-icon"><Icon :name="noteIcon(n.kind)" :size="16" /></span>
         <span class="recent-text">
-          {{ n.text }}
+          <template v-if="n.state">
+            <span class="note-head"><Words k="notes.thingState"><template #head><b>{{ n.head }}</b></template><template #state><span class="note-state">{{ n.state }}</span></template></Words></span>
+            <small class="note-sub" v-if="n.sub">{{ n.sub }}</small>
+          </template>
+          <template v-else>{{ n.text }}</template>
           <!-- where to go and look: the room and what sort of thing it is. A name on its own is a riddle. -->
           <small class="note-where" v-if="n.where">{{ n.where }}</small>
           <small class="note-where" v-if="n.more">{{ n.more }}</small>

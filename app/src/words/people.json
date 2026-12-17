@@ -99,7 +99,7 @@
     "shareAnythingElse": { "text": "…and anything else that speaks Matter", "where": "Under Apple Home, Google Home and Alexa in the picture at the top of Share this house" },
     "shareNoKeyHead": { "text": "Sharing", "where": "Row label on Share this house, on a hub set up before sharing existed" },
     "shareNoKey": { "text": "This hub was set up before sharing existed, so it has no key for it yet.", "where": "Row on Share this house, on a hub set up before sharing existed" },
-    "shareNoKeySub": { "text": "Running the installer again adds one and changes nothing else.", "where": "Small line under the no-key row on Share this house" },
+    "shareNoKeySub": { "text": "Whoever set up the hub can add one by running its installer again. Nothing else changes.", "where": "Small line under the no-key row on Share this house" },
     "shareHead": { "text": "Share", "where": "Row label beside the switch that turns sharing on" },
     "shareOff": { "text": "Off. Nothing about this house leaves it.", "where": "Row beside the sharing switch, while sharing is off" },
     "shareThings": { "one": "1 thing", "other": "{n} things", "where": "Start of the row beside the sharing switch while sharing is on; {n} is how many things are shared, and the words go into {things} in the two entries below" },

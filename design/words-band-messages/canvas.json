@@ -7,6 +7,10 @@
     {
       "id": "page-1",
       "name": "The band and its messages, in plain words"
+    },
+    {
+      "id": "page-2",
+      "name": "The band and its messages, in plain words: not chosen"
     }
   ],
   "artboards": [
@@ -22,16 +26,16 @@
     {
       "file": "SentenceA.dc.html",
       "x": 0,
-      "y": 1100,
+      "y": 0,
       "w": 1440,
       "h": 900,
       "title": "A — the settled words, one sentence each",
-      "page": "page-1"
+      "page": "page-2"
     },
     {
       "file": "StateB.dc.html",
       "x": 0,
-      "y": 2200,
+      "y": 1100,
       "w": 1440,
       "h": 900,
       "title": "B — the thing, its state, then what to do",
@@ -40,11 +44,11 @@
     {
       "file": "DoC.dc.html",
       "x": 0,
-      "y": 3300,
+      "y": 1100,
       "w": 1440,
       "h": 900,
       "title": "C — what to do first",
-      "page": "page-1"
+      "page": "page-2"
     }
   ],
   "annotations": [
@@ -54,7 +58,7 @@
       "y": 0,
       "w": 500,
       "page": "page-1",
-      "text": "WHY THIS EXISTS\n\nThe ninth area of the wording pass (docs/wording.md), and the first since the words moved into catalogs: what the house says when something needs a person. That is the band on Home and the Needs a look page, and the sentences come from the brain (brain/hub/messages.py), so one fix reaches every screen.\n\nTHE QUESTION: HOW IS A PROBLEM SAID? Each message today is one sentence in its own grammar: \"needs signing in again\", \"is not working\", \"has not answered since\". The tiles already settled one name for each state (Not answering, Needs you to sign in). On the wall the band shows one row, so what reaches the wall is the first few words.\n\nThe drawings use the brain's current sentences, not the mock's older ones. The wavy lines on Today mark the words each direction changes."
+      "text": "WHY THIS EXISTS\n\nThe ninth area of the wording pass (docs/wording.md), and the first since the words moved into catalogs: what the house says when something needs a person. That is the band on Home and the Needs a look page, and the sentences come from the brain (brain/hub/messages.py), so one fix reaches every screen.\n\nTHE QUESTION: HOW IS A PROBLEM SAID? Each message today is one sentence in its own grammar: \"needs signing in again\", \"is not working\", \"has not answered since\". The tiles already settled one name for each state (Not answering, Needs you to sign in). On the wall the band shows one row, so what reaches the wall is the first few words.\n\nThe drawings use the brain's current sentences, not the mock's older ones. The wavy lines on Today mark the words each direction changes.\n\nCHOSEN: B, 17 December 2026."
     },
     {
       "id": "today",
@@ -67,25 +71,25 @@
     {
       "id": "a",
       "x": 1560,
-      "y": 1100,
+      "y": 0,
       "w": 560,
-      "page": "page-1",
+      "page": "page-2",
       "text": "A -- THE SETTLED WORDS, ONE SENTENCE EACH\n\nThe shape stays: one sentence, a button. Only the words change, to the ones settled elsewhere, with contractions as docs/copy.md asks.\n\nFOR: the smallest change. Nothing moves on the page, and no test pins more than a string.\n\nAGAINST: the state is still buried mid-sentence (\"Bedroom TV hasn't answered since Sep 6\"), so a list of six reads as six paragraphs, and the band's row on the wall still cuts off a sentence partway through."
     },
     {
       "id": "b",
       "x": 1560,
-      "y": 2200,
+      "y": 1100,
       "w": 560,
       "page": "page-1",
-      "text": "B -- THE THING, ITS STATE, THEN WHAT TO DO\n\nRECOMMENDED. Each row leads with the thing's name and the same state word its tile uses (Not answering since Sep 6, Needs you to sign in, Stopped), and the sentence under it says what still works and what to do. The band on the wall is the same pair: \"Google Nest: needs you to sign in\".\n\nFOR: one name for one state, everywhere: a person who has seen \"Not answering\" on a tile reads the same words here. The list scans down its left edge. The band says the most in the fewest words, and the row stops cutting a sentence off partway.\n\nAGAINST: the brain's messages table splits into a state and a sentence, so it touches every message and the page's row (a name in bold and the state in the lamp color). Messages with no natural state (a printer's own headline, a routine's note) keep one line."
+      "text": "B -- THE THING, ITS STATE, THEN WHAT TO DO\n\nCHOSEN, 17 December 2026. Each row leads with the thing's name and the same state word its tile uses (Not answering since Sep 6, Needs you to sign in, Stopped), and the sentence under it says what still works and what to do. The band on the wall is the same pair: \"Google Nest: needs you to sign in\".\n\nFOR: one name for one state, everywhere: a person who has seen \"Not answering\" on a tile reads the same words here. The list scans down its left edge. The band says the most in the fewest words, and the row stops cutting a sentence off partway.\n\nAGAINST: the brain's messages table splits into a state and a sentence, so it touches every message and the page's row (a name in bold and the state in the lamp color). Messages with no natural state (a printer's own headline, a routine's note) keep one line."
     },
     {
       "id": "c",
       "x": 1560,
-      "y": 3300,
+      "y": 1100,
       "w": 560,
-      "page": "page-1",
+      "page": "page-2",
       "text": "C -- WHAT TO DO FIRST\n\nEach row starts with what to do (\"Sign in to Google Nest again\", \"Plug Hallway bridge into the hub for a minute\") and the line under it says why.\n\nFOR: the page is a to-do list, and the band's row is an instruction.\n\nAGAINST: the lead repeats its button (\"Sign in to Google Nest again\" beside Sign in). A thing with two answers has to guess which one leads: Bedroom TV is \"Check on Bedroom TV\", which says nothing. What happened, the part a person needs to decide, drops to the small line."
     },
     {
@@ -100,5 +104,9 @@
   "launch": {
     "view": "canvas",
     "page": "page-1"
+  },
+  "decided": {
+    "on": "2026-12-17",
+    "chose": "B"
   }
 }

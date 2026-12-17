@@ -36,7 +36,7 @@ import Asks from './Asks.vue'
 import { type BandLine, stripWaiting, waitingBand } from './adding'
 import { appHost, offerMove } from './move'
 import { inApp } from './inapp'
-import { BAND_OPEN, foldBand, narrow } from './band'
+import { BAND_OPEN, bandLine, foldBand, narrow } from './band'
 import { t } from './words'
 
 /* What the band says about things waiting to be set up, as one line: found on the network, still
@@ -186,7 +186,7 @@ defineExpose({ updateReady })
        three faults was spending a third of Home on saying so. -->
   <button class="nudge" v-if="notes.length" @click="store.sheet = 'notes'">
     <span class="nudge-icon"><Icon name="switch" :size="20" /></span>
-    <span class="nudge-text"><span class="nudge-title">{{ t('band.needsLook', { n: notes.length }) }}</span><span class="nudge-sub">{{ notes[0].band || notes[0].text }}</span></span>
+    <span class="nudge-text"><span class="nudge-title">{{ t('band.needsLook', { n: notes.length }) }}</span><span class="nudge-sub">{{ bandLine(notes[0]) }}</span></span>
   </button>
   <!-- EVERYTHING ELSE, FOLDED (band.ts, foldBand). On a wall these are chips in the band like the rest (the
        box is display: contents); on a phone they are one row of quiet chips under the lines that need you

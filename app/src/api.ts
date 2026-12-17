@@ -60,6 +60,9 @@ export type Note = { kind: 'offline' | 'storage' | 'driver' | 'update' | 'restar
   class?: MessageClass
   band?: string       // a strip held dark: the band's few words for it ("The kitchen strip is staying off")
   more?: string       // the second sentence, quieter: what a pattern means, under the line that names it
+  head?: string       // the thing, its state in its tile's words, and the sentence under them (design/words-band-messages/, B);
+  state?: string      //   absent for somebody else's words, which are `text` alone. `text` is always the whole line
+  sub?: string
   where?: string      // an offline thing: which room, and what sort of thing it is -- enough to go and look at it
   name?: string       // an offline thing: what it is called, apart from the sentence it is in
   with?: Quiet[]      // what went quiet with this fault

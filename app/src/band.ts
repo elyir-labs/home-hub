@@ -21,6 +21,7 @@ import { ref } from 'vue'
 import { store } from './store'
 import { PHONE } from './look'
 import { t } from './words'
+import type { Note } from './api'
 
 export type BandItem =
   | 'ask' | 'notes' | 'knock' | 'controller' | 'updating' | 'signal'
@@ -97,4 +98,11 @@ export function foldBand<T>(needs: number, rest: T[], open: boolean): { shown: T
   if (open || !rest.length) return { shown: rest, more: 0 }
   if (needs > 0) return { shown: [], more: rest.length }
   return { shown: rest.slice(0, 1), more: rest.length - 1 }
+}
+
+/** A note in the band's one row: its thing and state ("Google Nest: needs you to sign in"), or its own words. */
+export function bandLine(n: Note): string {
+  if (n.band) return n.band
+  if (n.head && n.state) return t('band.thingState', { head: n.head, state: n.state[0].toLowerCase() + n.state.slice(1) })
+  return n.text
 }

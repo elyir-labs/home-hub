@@ -89,13 +89,27 @@ class CatalogTests(unittest.TestCase):
         for mid in re.findall(r'\b(?:said|message|way|stream)\("([a-z_]+\.[a-z_]+)"', src):
             self.assertIn(mid, messages.CATALOG)
 
+    def test_a_problem_is_its_thing_then_its_state_then_what_to_do(self):
+        """design/words-band-messages/, B: the state in the words its tile uses, and a sentence under it."""
+        for m in messages.TABLE:
+            for how in (None, *m.also):
+                s = messages.said(m.id, how, **SAMPLES[m.id])
+                if m.state is None:
+                    self.assertNotIn("state", s, m.id); continue
+                self.assertTrue(s["head"], (m.id, how))
+                self.assertRegex(s["state"], r"^[A-Z][^.]*[^.]$", (m.id, how))
+                self.assertTrue(s["sub"] == "" or s["sub"].endswith("."), (m.id, how))
+                self.assertNotRegex(s["sub"] + s["state"], r" — |;|\bjust\b|set it right", (m.id, how))
+        self.assertEqual({k: v for k, v in messages.said("device.offline", "unsure", name="Hall light").items() if k in ("head", "state", "sub")},
+                         {"head": "Hall light", "state": "Not answering", "sub": ""})
+
     def test_a_reason_somebody_else_wrote_becomes_a_sentence(self):
-        self.assertEqual(messages.say("part.stopped", name="Matter", why="it crashed"), "Matter is not working. It crashed.")
-        self.assertEqual(messages.say("part.stopped", name="Matter", why="Gone!"), "Matter is not working. Gone!")
+        self.assertEqual(messages.say("part.stopped", name="Matter", why="it crashed"), "Matter: stopped. It crashed.")
+        self.assertEqual(messages.say("part.stopped", name="Matter", why="Gone!"), "Matter: stopped. Gone!")
 
     def test_a_name_mid_sentence(self):
         w = messages.way("bridge.quiet", "forget", "c1", name="The Hallway bridge")
-        self.assertEqual(w["ask"], "Remove the Hallway bridge? Its switches stop appearing here; they keep working on the wall.")
+        self.assertEqual(w["ask"], "Remove the Hallway bridge? Its switches stop showing here, but they still work.")
 
 
 class HealthCarriesItsIdTests(unittest.TestCase):
@@ -112,14 +126,14 @@ class HealthCarriesItsIdTests(unittest.TestCase):
         self.hub.log.last_by_subject = lambda kind, new: {"light.hall": time.time() - 2 * 86400}
         [n] = self.notes()
         self.assertEqual((n["id"], n["class"]), ("device.offline", "attention"))
-        self.assertTrue(n["text"].startswith("Hall light has not answered since "))
+        self.assertTrue(n["text"].startswith("Hall light: not answering since "))
         self.assertEqual(n["acts"][1], {"do": "It’s gone, remove it", "act": "forget", "to": "light.hall", "yes": "Yes, remove Hall light",
                                         "ask": "Remove Hall light from the house? It comes off the app or account it came from too."})
 
     def test_an_offline_thing_nobody_knows_since_when_is_the_same_message(self):
         self.hub.light.state = "unavailable"
         [n] = self.notes()
-        self.assertEqual((n["id"], n["text"]), ("device.offline", "Hall light is not answering."))
+        self.assertEqual((n["id"], n["text"]), ("device.offline", "Hall light: not answering."))
 
     def test_faults_and_storage(self):
         self.hub.provision.parts = [{"id": "ring", "name": "Ring", "state": "sign-in", "text": ""},
@@ -128,11 +142,11 @@ class HealthCarriesItsIdTests(unittest.TestCase):
         self.hub.provision.sign_ins = [{"source": "reconfigure", "kind": "Nest", "title": "Home", "flow_id": "f1", "handler": "nest"}]
         notes = self.notes(DISK(100 * 1024 ** 3, 99 * 1024 ** 3, 1024 ** 3))
         self.assertEqual([(n["id"], n["class"], n["text"]) for n in notes], [
-            ("account.check", "attention", "Nest needs a setting checked: Home."),
-            ("part.signed_out", "attention", "Ring needs signing in again."),
-            ("part.stopped", "attention", "Z-Wave radio is not working. The stick vanished."),
-            ("entry.failed", "attention", "Nest could not connect: the key expired"),
-            ("storage.low", "attention", "The hub's storage is nearly full: 1.0 GB left."),
+            ("account.check", "attention", "Nest (Home): needs a setting checked."),
+            ("part.signed_out", "attention", "Ring: needs you to sign in."),
+            ("part.stopped", "attention", "Z-Wave radio: stopped. The stick vanished."),
+            ("entry.failed", "attention", "Nest: couldn’t connect. It said: the key expired."),
+            ("storage.low", "attention", "The hub: storage nearly full. 1.0 GB left."),
         ])
         self.assertEqual(notes[0]["acts"], [{"do": "Check it", "act": "flow", "to": "f1"}])
 
@@ -140,21 +154,21 @@ class HealthCarriesItsIdTests(unittest.TestCase):
         self.hub.bridge = FakeBridges([{"room": "Hallway", "chip": "c1", "missed": "Home2", "since": None}])
         [n] = self.notes()
         self.assertEqual((n["id"], n["class"]), ("bridge.quiet", "attention"))
-        self.assertEqual(n["text"], "The Hallway bridge has not answered since the Wi‑Fi changed to Home2. Its switches still work on the wall — "
-                                    "the hub just can’t see them. Plug it into the hub for a minute to set it right.")
+        self.assertEqual(n["text"], "The Hallway bridge: not answering since the Wi‑Fi changed to Home2. Its switches still work, "
+                                    "but the hub can’t see them. Plug it into the hub for a minute to fix it.")
 
     def test_a_placed_bridge_that_cannot_reach_the_switches(self):
         self.hub.bridge = FakeBridges()
         self.hub.bridge.far = lambda: [{"room": "Hallway", "chip": "c1", "since": 1795400000}]
         [n] = self.notes()
         self.assertEqual((n["id"], n["class"], n["subject"]), ("bridge.far", "attention", "c1"))
-        self.assertTrue(n["text"].startswith("The Hallway bridge hasn’t reached the light switches since "))
-        self.assertIn("They still work on the wall", n["text"])
+        self.assertTrue(n["text"].startswith("The Hallway bridge: out of reach of the light switches since "))
+        self.assertIn("They still work, but the hub can’t see or change them", n["text"])
 
     def test_an_update_that_did_not_finish(self):
         self.hub.updates.state = lambda: {"state": "failed", "finished": 5}
         [n] = self.notes()
-        self.assertEqual((n["id"], n["class"], n["text"]), ("update.unfinished", "attention", "The last update did not finish. You can try it again from here."))
+        self.assertEqual((n["id"], n["class"], n["text"]), ("update.unfinished", "attention", "The last update: didn’t finish. You can try it again from here."))
         self.assertEqual(n["acts"], [{"do": "Try again", "act": "update", "to": None}])
 
 

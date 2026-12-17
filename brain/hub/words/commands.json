@@ -130,7 +130,7 @@
     "allAre": { "text": "All {n} {things} are {state}.", "where": "Answer about several things that are all the same; {things} is the plural noun" },
     "groupIs": { "one": "{names} is {state}", "other": "{names} are {state}", "where": "One part of an answer about several things that differ (\"Kitchen ceiling is on. Kitchen counter is off.\"); parts are joined with \". \" and end in a full stop" },
     "someOfAre": { "one": "{count} of the {total} {things} is {state}.", "other": "{count} of the {total} {things} are {state}.", "where": "Said out loud instead of a split answer (\"One of the two kitchen lights is on.\"); {count} and {total} are number words up to twelve, {things} the room lowercased and the plural noun", "note": "The state named is the one worth hearing (on, playing, unlocked, open) if any thing has it, else the most common." },
-    "notResponding": { "text": "not responding", "where": "A thing's state word in answers (\"Porch light is not responding.\") when it is unavailable", "note": "The panel's word for this is Not answering (docs/wording.md)." },
+    "notResponding": { "text": "not answering", "where": "A thing's state word in answers (\"Porch light is not answering.\") when it is unavailable" },
     "seeingMotion": { "text": "seeing motion", "where": "A motion sensor's state word in answers, when it sees motion" },
     "seeingNoMotion": { "text": "seeing no motion", "where": "A motion sensor's state word in answers, when it doesn't" },
     "alarmSounding": { "text": "sounding", "where": "An alarm's state word in answers, when it is going off", "note": "Never matches the spoken summary's \"worth hearing\" state for alarms (on), so several alarms are summed up by their most common state." },
