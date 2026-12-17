@@ -143,6 +143,11 @@ export const store = reactive({
   /* A room the panel has been asked to open from somewhere else -- New devices, after an account
      brought in six things at once. App.vue takes it and clears it; nothing else reads it. */
   goRoom: null as string | null,
+  /* What the cameras saw (design/camera-recording/): the day the Cameras tab shows, a sheet asking for the tab on a
+     day (What happened's line), and the moment playing in front of the house with the ones around it. */
+  cameraDay: 'today' as import('./api').MomentDay,
+  goCameras: null as import('./api').MomentDay | null,
+  moment: null as { list: import('./api').Moment[]; i: number } | null,
   justAdded: null as { from?: string; ids: string[]; at: number } | null,   // what an add just brought, for New devices to put first (design/arrived/)
   sky: { elevation: -20, azimuth: 0, phase: 0, hour: 0, month: 6, condition: 'clear-night', guessed: true },   // what the sky draws; month is seasonal (0 midwinter → 6 midsummer, either hemisphere)
 })
@@ -841,6 +846,7 @@ export function clearForAway() {
   store.opened = null
   store.outside = false
   store.viewer = null
+  store.moment = null
   store.bridge = null
   store.strip = null
   store.stripAsked = false

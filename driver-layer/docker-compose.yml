@@ -170,6 +170,9 @@ services:
       - VOICE_STT=${VOICE_STT:-}
       - VOICE_STT_PORT=${VOICE_STT_PORT:-10300}
       - VOICE_STT_MODEL=${VOICE_STT_MODEL:-${HOST_STT_MODEL:-base.en}}
+      # What spots people for the recorder (hub/recording.py's detector), as host-tier.sh measured it.
+      - HOST_ACCEL=${HOST_ACCEL:-none}
+      - HOST_ENCODER=${HOST_ENCODER:-none}
 
   matter-bridge:
     # The house as Apple Home, Google Home and Alexa see it: one Matter bridge with an endpoint per
@@ -306,6 +309,35 @@ services:
       - TZ=${TZ}
     volumes:
       - ./music-data:/data
+
+  frigate:
+    # Watching back what the cameras saw (hub/recording.py, design/camera-recording/). Rented like the music engine:
+    # the brain writes its config into ./brain-data/frigate and nothing of it reaches the screen. Hub Plus only:
+    # host-tier.sh turns the profile on where the box can spot people in every frame and HUB_RECORDINGS names a drive.
+    # It reads each camera out of the engine's saved connections, so the engine's folder is lent read-only.
+    # Its own API has no login, so it answers on loopback alone; the brain is the only thing that asks it.
+    # restart is not optional: the brain asks it to restart when the cameras change, and it does that by exiting.
+    <<: *extra
+    image: ${HUB_IMG_FRIGATE:-ghcr.io/blakeblackshear/frigate:0.18.4}
+    container_name: frigate
+    restart: unless-stopped
+    profiles: [cameras]
+    mem_limit: 3g
+    shm_size: 512m
+    ports:
+      - "127.0.0.1:5000:5000"
+    devices:
+      - /dev/dri:/dev/dri
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ./brain-data/frigate:/config
+      - ${HUB_RECORDINGS:-./recordings}:/media/frigate
+      - ./homeassistant:/homeassistant:ro
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
 
   wyoming-piper:
     # The house's own voice. docs/voice.md, *Where the voice comes out*: the brain synthesizes an answer

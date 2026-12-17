@@ -62,7 +62,7 @@ const age = computed(() => (src.value ? ageLabel(frame.value.at) : ''))
    camera, not about what you are looking at. */
 const tag = computed(() =>
   dead.value ? 'Not answering'
-  : playing.value ? (props.device.state === 'recording' ? 'Recording' : 'Live')
+  : playing.value ? 'Live'
   /* The wait has to be in WORDS as well as in the bar `.connecting` draws, because the bar is taken
      away under reduced motion and a sheet that then said nothing at all would be back where it
      started. The age stays alongside it: what you are looking at while you wait is still a dated

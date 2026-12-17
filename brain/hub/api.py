@@ -74,6 +74,7 @@ from .switch_reach import SwitchReach
 from .phones import Phones, COOKIE, holds_keys, open_to_strangers, from_away, from_setup, from_screen, SETUP_OPEN, away_refused, away_refusal
 from .pusher import NEEDS_ADDRESS as PUSH_NEEDS_ADDRESS, Pusher, checked as push_checked
 from . import camera
+from .recording import Recording
 
 log = logging.getLogger("hub")
 DEFAULT_HA = "http://localhost:8123"
@@ -203,6 +204,7 @@ class Hub:
         self.developer = Developer(self)               # for working on the hub: what it follows, SSH, the screens (design/developer/)
         self.sounds = Sounds(self)                     # noise and rain on a speaker, looped here, with a sleep timer
         self.music = Music(self)                       # radio and the household's own music, on any speaker the engine reaches
+        self.recording = Recording(self, DATA / "frigate")   # what the cameras saw, kept on Hub Plus (design/camera-recording/)
         self.stereo = Stereo(self._stereo_changed)     # speakers that say they are one pair
         self.commands = Commands(self)                 # plain words into moves, by a fixed grammar first and the assistant after
         self.voice = Voice(self)                       # the same answers, said out loud -- inert until a hub has an engine
@@ -217,6 +219,7 @@ class Hub:
         self._wake = asyncio.Event()
         self._rebuild_task = None
         self._music_task = None
+        self._recording_task = None
         self._stereo_task = None
         self._loop_task = None
         self._loop: asyncio.AbstractEventLoop | None = None   # the server's loop, for broadcasts from worker threads
@@ -331,6 +334,7 @@ class Hub:
         asyncio.create_task(self.sounds.ensure())        # the generated noises, once
         if not self._music_task or self._music_task.done(): self._music_task = asyncio.create_task(self._keep_music())   # the music engine, set up unseen
         if not self._stereo_task or self._stereo_task.done(): self._stereo_task = asyncio.create_task(self.stereo.watch())
+        if not self._recording_task or self._recording_task.done(): self._recording_task = asyncio.create_task(self.recording.keep_up())   # the recorder's cameras, kept in step
         asyncio.create_task(self.bridge.watch())         # what appears on the USB from now on
         asyncio.create_task(self.bridge.firmware.watch())   # a build parked by tools/dev.sh puck
         asyncio.create_task(self.strip.listen())         # the strips the house already has
@@ -2675,6 +2679,60 @@ async def device_image(device_id: str, request: Request):
     if tag in sent:
         return Response(status_code=304, headers=headers)
     return Response(content=data, media_type=ctype, headers=headers)
+
+
+# ---------- what the cameras saw (design/camera-recording/, B with C's line) ----------
+
+@app.get("/cameras/moments")
+async def camera_moments(day: str = "today"):
+    """What the cameras saw on a day (today, yesterday or the week), newest first. `on` is false on a hub that does not
+    keep them, and the Cameras tab is then the live pictures alone."""
+    hub.ready()
+    return await asyncio.to_thread(hub.recording.listing, day)
+
+
+def _moment(mid: str) -> str:
+    if not hub.recording.on(): raise HTTPException(404, "nothing is kept on this hub")
+    if not re.fullmatch(r"\d+\.\d+-[a-z0-9]+", mid): raise HTTPException(404, "no such moment")
+    return mid
+
+
+@app.get("/cameras/moments/{mid}/picture")
+async def camera_moment_picture(mid: str):
+    mid = _moment(mid)
+    try: data, ctype = await asyncio.to_thread(hub.recording.picture, mid)
+    except Exception: raise HTTPException(404, "no picture for this moment")
+    return Response(content=data, media_type=ctype or "image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
+
+
+@app.get("/cameras/moments/{mid}/clip")
+async def camera_moment_clip(mid: str):
+    """The clip, from a copy of the brain's own, so a phone's player can ask for it in pieces."""
+    mid = _moment(mid)
+    try: path = await asyncio.to_thread(hub.recording.clip, mid)
+    except Exception as e: raise HTTPException(404, f"no clip for this moment: {e}")
+    return FileResponse(path, media_type="video/mp4", headers={"Cache-Control": "private, max-age=86400"})
+
+
+@app.post("/cameras/moments/{mid}/keep")
+async def camera_moment_keep(mid: str, body: dict):
+    """Keep it, or let it go back to being deleted with the rest after two weeks. `events` is every sighting in the moment."""
+    mid = _moment(mid)
+    ids = [i for i in (body.get("events") or [mid]) if isinstance(i, str)][:20]
+    on = bool(body.get("keep", True))
+    try: await asyncio.to_thread(hub.recording.keep, ids, on)
+    except ValueError: raise HTTPException(400, "not a moment")
+    except Exception as e: raise HTTPException(502, f"The recorder didn't answer: {e}")
+    hub.log.add("camera", mid, None, "kept" if on else "let go", source="user")
+    return {"kept": on}
+
+
+@app.post("/cameras/moments/{mid}/seen")
+async def camera_moment_seen(mid: str, body: dict | None = None):
+    mid = _moment(mid)
+    ids = [i for i in ((body or {}).get("events") or [mid]) if isinstance(i, str)][:20]
+    await asyncio.to_thread(hub.recording.seen, ids)
+    return {"seen": True}
 
 
 def _camera(device_id: str):

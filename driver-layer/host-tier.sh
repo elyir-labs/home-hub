@@ -63,10 +63,13 @@ fi
 
 # What the house is offered becomes which extras run. COMPOSE_PROFILES is one line everybody shares
 # (radios.sh owns zigbee and zwave, host/away.sh owns away); only the extras' own names are touched here.
-EXTRAS="music"
+# Recording also needs somewhere to keep it: HUB_RECORDINGS, a folder on a drive with room for two weeks. Until
+# the screen that turns recording on is drawn, it is written by hand, and a hub without it records nothing.
+EXTRAS="music cameras"
 extras() {
   local can p out=""
   can="$(grep '^HOST_CAN=' .env | cut -d= -f2- || true)"
+  grep -q '^HUB_RECORDINGS=.' .env || can="$(echo ",$can," | sed 's/,cameras,/,/; s/^,//; s/,$//')"
   for p in $(grep '^COMPOSE_PROFILES=' .env | cut -d= -f2- | tr ',' ' '); do
     case " $EXTRAS none " in *" $p "*) ;; *) out="${out:+$out,}$p" ;; esac
   done
