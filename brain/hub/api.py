@@ -832,7 +832,7 @@ class Hub:
         Clearing it, and saying the driver's own word, are the same move: the record goes, and the house
         is back to what the driver says. Raises ValueError when the kind is not one this thing can serve."""
         offer = kinds_for(dev.capability)
-        if kind and kind not in offer: raise ValueError(wording("api.cannotShowAs", name=dev.name, kind=KIND_WORD.get(kind, kind).lower()))
+        if kind and kind not in offer: word = KIND_WORD.get(kind, kind).lower(); raise ValueError(wording("api.cannotShowAs", name=dev.name, kind=f"{'an' if word[:1] in 'aeiou' else 'a'} {word}"))
         was = kind_of(dev)
         # Against what it would be shown as anyway, not the driver's word: on a switch the house took
         # for an appliance, "plug" is a disagreement worth keeping, and "appliance" is the way back.
@@ -921,7 +921,7 @@ async def settings_lock(request: Request, call_next):
         if needs_code(m, path):
             who = request.client.host if request.client else ""
             wait = hub.lock.waiting(who)
-            if wait > 0: return JSONResponse({"detail": wording("api.tooManyTries", seconds=int(wait) + 1)}, status_code=429)
+            if wait > 0: return JSONResponse({"detail": wording("api.tooManyTries", n=int(wait) + 1)}, status_code=429)
             if not hub.lock.check(request.headers.get("x-hub-code"), who):
                 return JSONResponse({"detail": "code"}, status_code=401)
     return await call_next(request)
@@ -1641,7 +1641,7 @@ async def printers_add(pid: str):
     """Ask a printer to let the house in. The answer comes on the printer's screen, so this returns at once
     and the panel follows `asking` on the stream."""
     try: hub.printers.ask(pid)
-    except KeyError as e: raise HTTPException(404, str(e))
+    except KeyError as e: raise HTTPException(404, str(e.args[0]) if e.args else str(e))
     return hub.printers.status()
 
 
@@ -1657,21 +1657,21 @@ async def printers_room(pid: str, body: dict):
     """Put a printer in a room, or in none (`room: null`). Chosen on its pane; never asked when it is added."""
     room = body.get("room")
     try: return hub.printers.set_room(pid, str(room) if room else None)
-    except KeyError as e: raise HTTPException(404, str(e))
+    except KeyError as e: raise HTTPException(404, str(e.args[0]) if e.args else str(e))
     except ValueError as e: raise HTTPException(400, str(e))
 
 
 @app.delete("/printers/{pid}")
 async def printers_forget(pid: str):
     try: await hub.printers.forget(pid)
-    except KeyError as e: raise HTTPException(404, str(e))
+    except KeyError as e: raise HTTPException(404, str(e.args[0]) if e.args else str(e))
     return hub.printers.status()
 
 
 @app.post("/printers/{pid}/action")
 async def printers_action(pid: str, body: dict):
     try: await hub.printers.act(pid, str(body.get("action") or ""), body.get("args") or {})
-    except KeyError as e: raise HTTPException(404, str(e))
+    except KeyError as e: raise HTTPException(404, str(e.args[0]) if e.args else str(e))
     except PermissionError as e: raise HTTPException(403, str(e))
     except (ConnectionError, RuntimeError, TimeoutError) as e: raise HTTPException(503, str(e) or wording("api.printerNoAnswer"))
     return hub.printers.view(pid)
@@ -1680,7 +1680,7 @@ async def printers_action(pid: str, body: dict):
 def _printer_stream(pid: str, what: str, query: str = ""):
     """A printer's camera or thumbnail, passed through: the panel never holds a printer's token."""
     try: status, headers, resp = hub.printers.fetch(pid, what, query)
-    except KeyError as e: raise HTTPException(404, str(e))
+    except KeyError as e: raise HTTPException(404, str(e.args[0]) if e.args else str(e))
     except OSError: raise HTTPException(503, "The printer isn't answering.")
     if status != 200: resp.close(); raise HTTPException(502 if status >= 500 else 404, "The printer said no.")
     def chunks():
@@ -3032,7 +3032,7 @@ def phones_move_claim(body: dict, request: Request):
     that was already in. The token comes back in the body as well as the cookie, because the app on the
     house's own name has to send it to the hub's name at home, where its cookie is not sent."""
     wait = hub.phones.move_wait()
-    if wait > 0: raise HTTPException(429, wording("api.tooManyCodes", minutes=int(wait / 60) + 1))
+    if wait > 0: raise HTTPException(429, wording("api.tooManyCodes", n=int(wait / 60) + 1))
     got = hub.phones.claim_move(str(body.get("code") or ""), into_app=request.headers.get("origin") == hub.address.app_origin())
     if not got: raise HTTPException(410, wording("api.codeExpired"))
     phone, token = got
@@ -3092,7 +3092,7 @@ def phones_code(body: dict, request: Request):
     if not hub.lock.locked: raise HTTPException(409, wording("api.noPasscode"))
     who = request.client.host if request.client else ""
     wait = hub.lock.waiting(who)
-    if wait > 0: raise HTTPException(429, wording("api.tooManyTries", seconds=int(wait) + 1))
+    if wait > 0: raise HTTPException(429, wording("api.tooManyTries", n=int(wait) + 1))
     if not hub.lock.check(str(body.get("code") or ""), who): raise HTTPException(401, wording("api.wrongCode"))
     phone, token = hub.phones.with_code(str(body.get("name") or ""), _device_kind(request, body))
     return _with_cookie({"ok": True, "phone": hub.phones._public(phone)}, request, phone, token)
@@ -3130,7 +3130,7 @@ def glow_chase(body: dict):
     """The strip runs a light from its start, so a phone can say which way it goes; {"stop": true} ends it."""
     try: hub.glow.chase(bool(body.get("stop")))
     except GlowError as e: raise HTTPException(409, str(e))
-    except Exception: raise HTTPException(503, wording("api.cameraNotAnswering"))
+    except Exception: raise HTTPException(503, wording("api.stripNotAnswering"))
     return {"ok": True}
 
 

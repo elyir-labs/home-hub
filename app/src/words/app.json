@@ -24,7 +24,7 @@
     "poweringOffOn": { "text": "Powering the hub off and on", "where": "Heading of the full-screen wait while the hub powers itself off and on (the deepest restart)" },
     "fullRestart": { "text": "Full restart", "where": "Heading of the full-screen wait during a full restart of the hub" },
     "restartingHub": { "text": "Restarting the hub", "where": "Heading of the full-screen wait during a quick restart of the hub" },
-    "backInAbout": { "text": "Back in about {n} seconds.", "where": "Under the restart or update heading, counting down; {n} is seconds left", "note": "The count starts from how long the hub took last time it restarted at this depth, or how long it says an update will be dark. Said the same for every count, so the last second reads \"about 1 seconds\"." },
+    "backInAbout": { "one": "Back in about 1 second.", "other": "Back in about {n} seconds.", "where": "Under the restart or update heading, counting down; {n} is seconds left", "note": "The count starts from how long the hub took last time it restarted at this depth, or how long it says an update will be dark." },
     "takingLonger": { "text": "Taking longer than usual. Still trying.", "where": "Under the restart heading once the countdown has run out" },
     "lightsKeepWorking": { "text": "Lights and switches keep working.", "where": "Small line under a quick restart, and under Updating the hub", "note": "True: the switches and the lights' own radios do not need the hub for a quick restart or an update." },
     "wallKeepsWorking": { "text": "Switches on the wall keep working.", "where": "Small line under a full restart or power off and on" },

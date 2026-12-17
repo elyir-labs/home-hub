@@ -73,7 +73,7 @@ def ago(seconds: float) -> str:
 
 def plainly(seconds: int) -> str:
     """Seconds as a household says them. Shared with updates.py, which asks the same question."""
-    if seconds < 90: return wording("restart.aboutSeconds", n=int(round(seconds / 10.0)) * 10)
+    if seconds < 90: return wording("restart.aboutSeconds", n=max(10, int(round(seconds / 10.0)) * 10))
     return wording("restart.aboutMinutes", n=int(round(seconds / 60.0)))
 
 

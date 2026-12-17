@@ -10,7 +10,7 @@
     "sharing": { "text": "Sharing with Apple Home, Google Home and Alexa", "where": "{name} in the lines below: the part that shares the house with other apps" },
     "voice": { "text": "The hub's voice", "where": "{name} in the lines below: the part that speaks", "note": "Lowercased mid-sentence, because it starts with The" },
     "hearing": { "text": "The hub's hearing", "where": "{name} in the lines below: the part that turns speech into words", "note": "Lowercased mid-sentence, because it starts with The" },
-    "screen": { "text": "The connection to this screen", "where": "{name} in the lines below: the part that serves the panel to screens and phones", "note": "Lowercased mid-sentence, because it starts with The. Says \"this screen\" whichever screen reads it" },
+    "screen": { "text": "The connection to the screens and phones", "where": "{name} in the lines below: the part that serves the panel to screens and phones", "note": "Lowercased mid-sentence, because it starts with The" },
     "anywhere": { "text": "Using the house from anywhere", "where": "{name} in the lines below: the part that connects the house to its web address away from home" },
     "secure": { "text": "The secure connection at home", "where": "{name} in the lines below: the part that keeps the at-home web address's certificate", "note": "Lowercased mid-sentence, because it starts with The" },
     "unknownPart": { "text": "Part of the hub", "where": "{name} in the lines below, for a part with no name here" },

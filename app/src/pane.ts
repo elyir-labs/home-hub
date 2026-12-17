@@ -193,8 +193,8 @@ function actionText(ev: Event, unit: string): string {
   const word = String(ev.new ?? '')
   let detail: any
   try { detail = ev.detail ? JSON.parse(ev.detail) : {} } catch { detail = {} }
-  if (word.startsWith('fan ')) return t('devices.dayFanFor', { time: word.slice(4) })
   if (word === 'fan off') return t('devices.dayFanOff')
+  if (word.startsWith('fan ')) return t('devices.dayFanFor', { time: word.slice(4) })
   if (word.startsWith('on for ')) return t('devices.dayOnFor', { time: word.slice(7) })
   if (word === 'set') {
     if (detail.temperature != null) return t('devices.daySetTemp', { temp: `${Math.round(detail.temperature)}${unit}` })

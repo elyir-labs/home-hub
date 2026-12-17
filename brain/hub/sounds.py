@@ -200,7 +200,7 @@ class Sounds:
     async def play(self, dev, sid: str, minutes=None, volume=None, source="user"):
         if dev.capability != "media": raise ValueError(wording("sounds.notASpeaker"))
         p = self.path(sid)
-        if not p: raise ValueError(wording("sounds.noSuchSound", sound=repr(sid)))
+        if not p: raise ValueError(wording("sounds.noSuchSound"))
         if not p.exists() and sid in GENERATED: await asyncio.to_thread(synthesize, sid, p)
         if FFMPEG and not self.fresh(p):
             try: await asyncio.to_thread(prepare, p, self.prepared_path(p))

@@ -4,8 +4,8 @@
     "lede": { "text": "The screens you choose show these when nobody is watching them. They stay on the hub, in this house, and nowhere else.", "where": "First line of the Photos page", "note": "Photos are redrawn on the phone before sending (at most 3840px on the long edge, as a fresh JPEG with no location or other metadata; only when it was taken is kept). They go with the people at Moving out" },
     "add": { "text": "Add photos", "where": "Main button on the Photos page; opens the phone's own photo picker, several at a time" },
     "sending": { "text": "Sending {done} of {of}…", "where": "The Add photos button while photos are sent one by one; {done} is the one being sent, {of} how many were picked" },
-    "sentOne": { "text": "The photo is on the TV.", "where": "Toast after one photo was sent without a problem", "note": "Says the TV, but photos show on every screen whose Photos switch is on, wall screens included" },
-    "sentMany": { "text": "{n} photos are on the TV.", "where": "Toast after several photos were sent without a problem; {n} is how many" },
+    "sentOne": { "text": "Photo added.", "where": "Toast after one photo was sent without a problem", "note": "Photos show on every screen whose Photos switch is on, wall screens included, so the toast names no screen" },
+    "sentMany": { "text": "{n} photos added.", "where": "Toast after several photos were sent without a problem; {n} is how many" },
     "cantRead": { "text": "That photo couldn’t be read.", "where": "Error toast when a picked photo could not be opened or redrawn on the phone" },
 
     "screensHead": { "text": "Your screens", "where": "Heading over the list of the house's screens on the Photos page; also the back link at the top of one screen's page and of the note, countdown and morning-line forms" },
@@ -52,13 +52,13 @@
     "artHave": { "text": "The paintings are on the hub, about {mb} MB. Turning art off on every screen frees the room again.", "where": "Line at the foot of one screen's page once every painting is on the hub and a screen wants art; {mb} is the size in megabytes, at least 1" },
     "artFirst": { "text": "The first time any screen turns art on, the hub downloads the paintings once, about {mb} MB. Turning art off on every screen frees the room again.", "where": "Line at the foot of one screen's page before any screen wants art; {mb} is the size in megabytes, at least 1", "note": "Each picture is checked against the hash the hub expects and refused if it differs" },
 
-    "takeOff": { "text": "Take off the TV", "where": "Button in the sheet a tapped photo opens; removes it from the hub", "note": "Says the TV, but the photo leaves every screen" },
+    "takeOff": { "text": "Remove photo", "where": "Button in the sheet a tapped photo opens; removes it from the hub", "note": "Removes it from the hub, so from every screen" },
     "takeOffFoot": { "text": "It is removed from the hub. The phone it came from keeps its own copy.", "where": "Under Take off the TV in a photo's sheet" },
     "sentBy": { "text": "From {by} · sent {when}", "where": "Second line in a tapped photo's sheet; {by} is the phone's name, {when} is one of the when… entries" },
     "sentNoBy": { "text": "Sent {when}", "where": "Second line in a tapped photo's sheet when the phone it came from is not known; {when} is one of the when… entries" },
     "whenToday": { "text": "today", "where": "Fills {when} in a photo's sent line when it was sent today" },
     "whenYesterday": { "text": "yesterday", "where": "Fills {when} in a photo's sent line when it was sent yesterday" },
     "whenOn": { "text": "on {day}", "where": "Fills {when} in a photo's sent line; {day} is a weekday (within the week) or a month and day like November 3" },
-    "empty": { "text": "No photos yet. Until there are some, the TV shows the sky.", "where": "Under the notes and countdowns on the Photos page when the house has no photos", "note": "A TV with no photos shows the sky with a code that opens this page; a wall screen shows the clock" }
+    "empty": { "text": "No photos yet. Until there are some, a resting TV shows the sky.", "where": "Under the notes and countdowns on the Photos page when the house has no photos", "note": "A TV with no photos shows the sky with a code that opens this page; a wall screen shows the clock" }
   }
 }

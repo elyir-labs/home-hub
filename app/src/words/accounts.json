@@ -8,7 +8,7 @@
     "broughtNothing": { "text": "Nothing of the house came in with it", "where": "Second part of a service's line, after a dot, when nothing was added through it" },
     "brought": { "one": "1 thing in the house came in with it", "other": "{n} things in the house came in with it", "where": "Second part of a service's line, after a dot; {n} is how many things it brought", "note": "Removing the service removes these things too" },
     "signInAgain": { "text": "Sign in again", "where": "Button on a service that needs signing in; opens the Add page on that sign-in" },
-    "removeThings": { "text": "Remove, and the {n} things?", "where": "The Remove button after one tap, on a service that brought things; a second tap removes", "note": "Says things even when {n} is 1" },
+    "removeThings": { "one": "Remove, and the 1 thing?", "other": "Remove, and the {n} things?", "where": "The Remove button after one tap, on a service that brought things; a second tap removes" },
     "removeIt": { "text": "Remove it?", "where": "The Remove button after one tap, on a service that brought nothing" },
     "removedWith": { "text": "{name} is removed, with everything that came with it.", "where": "Toast after removing a service that brought things" },
     "removed": { "text": "{name} is removed.", "where": "Toast after removing a service that brought nothing" },

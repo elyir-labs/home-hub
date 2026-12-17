@@ -61,7 +61,7 @@ const why = computed(() => {
      close. On a clear afternoon an open window is not news and this stays quiet. */
   const coming = nextChange(now.value)
   const open = openThings()
-  if (coming?.kind === 'starts' && open.length) parts.push(t('weather.openOne', { things: listed(open), n: open.length }))
+  if (coming?.kind === 'starts' && open.length) { const s = t('weather.openOne', { things: listed(open), n: open.length }); parts.push(s[0].toUpperCase() + s.slice(1)) }
   return parts.join(' ')
 })
 

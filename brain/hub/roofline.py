@@ -276,6 +276,10 @@ def said_time(t: dtime) -> str:
     return f"{h}{'' if t.minute == 0 else f':{t.minute:02d}'} {'AM' if t.hour < 12 else 'PM'}"
 
 
+def _ordinal(n: int) -> str:
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
 class Roofline:
     """The house's one roofline: its boxes, the way round, its evenings, and the look it is showing.
 
@@ -328,7 +332,7 @@ class Roofline:
         if not boxes: return self.begin(chip, hw, place)
         n = len(boxes) + 1
         word = ("first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth")
-        boxes.append({"chip": chip, "hw": hw, "place": place or wording("roofline.nthController", nth=word[min(n, 8) - 1]), "at": time.time()})
+        boxes.append({"chip": chip, "hw": hw, "place": place or wording("roofline.nthController", nth=word[n - 1] if n <= len(word) else _ordinal(n)), "at": time.time()})
         self._keep(boxes=boxes, order=None)
         self.hub.log.add("roofline", chip, None, "joined", source="user", detail={"place": place})
         self._fold()

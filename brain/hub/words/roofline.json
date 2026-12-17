@@ -74,8 +74,8 @@
     },
     "nthController": {
       "text": "The {nth} controller",
-      "where": "What a roofline's light strip controller is called until somebody names where it is; shown under each controller on the Roofline's pane. {nth} is first, second … eighth, in the order they were set up.",
-      "note": "Must start with \"The \": the panel drops it and lowercases the rest to say \"the second controller is dark\". The ninth and later are all called the eighth."
+      "where": "What a roofline's light strip controller is called until somebody names where it is; shown under each controller on the Roofline's pane. {nth} is first, second … eighth, then 9th, 10th and on, in the order they were set up.",
+      "note": "Must start with \"The \": the panel drops it and lowercases the rest to say \"the second controller is dark\"."
     },
     "sayWhere": {
       "text": "Say where it is.",
@@ -120,9 +120,8 @@
       "where": "Error message (also the command box's reply) when somebody asks to end an occasion that isn't the one showing; {name} is the occasion they named"
     },
     "noneShowing": {
-      "text": "No occasion isn't showing.",
-      "where": "Error message (also the command box's reply) when somebody asks to end the occasion and none is showing",
-      "note": "Reads oddly: it means \"No occasion is showing.\""
+      "text": "No occasion is showing on the roofline.",
+      "where": "Error message (also the command box's reply) when somebody asks to end the occasion and none is showing"
     },
     "datesNow": {
       "text": "Now – {end}",

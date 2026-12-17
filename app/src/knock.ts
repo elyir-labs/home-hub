@@ -19,6 +19,7 @@ export type Knocks = {
   row: string; rowSub: string; bandSub: string
   title: string; lede: string
   press: string
+  folded: string
   ready: string | null
 }
 
@@ -75,6 +76,7 @@ const STRIP: Knocks = {
   title: t('adding.stripTitle'),
   lede: t('adding.stripLede'),
   press: t('adding.stripPress'),
+  folded: t('adding.foldedStrip'),
   ready: null,
 }
 
@@ -84,6 +86,7 @@ const GARAGE: Knocks = {
   title: t('adding.garageTitle'),
   lede: t('adding.garageLede'),
   press: t('adding.garagePress'),
+  folded: t('adding.foldedGarage'),
   ready: t('adding.garageReady'),
 }
 

@@ -20,7 +20,7 @@
     "keepsMachine": { "text": "Switches on the wall keep working.", "where": "Start of the line under a power-off-and-on question, before 'The screen goes dark for …'" },
     "aMinuteAgo": { "text": "a minute ago", "where": "Fills {ago} in the restart question's 'You restarted the hub {ago}' line, for anything under 90 seconds" },
     "minutesAgo": { "text": "{n} minutes ago", "where": "Fills {ago} in the restart question's 'You restarted the hub {ago}' line; {n} is whole minutes, at least 2" },
-    "aboutSeconds": { "text": "about {n} seconds", "where": "How long a restart or update takes, filling 'The screen goes dark for {howLong}' and similar lines on The hub page and For working on the hub; {n} is rounded to tens of seconds, under 90 seconds", "note": "{n} can come out as 0 for a 5-second restart, because Python rounds 0.5 down." },
+    "aboutSeconds": { "text": "about {n} seconds", "where": "How long a restart or update takes, filling 'The screen goes dark for {howLong}' and similar lines on The hub page and For working on the hub; {n} is rounded to tens of seconds, under 90 seconds", "note": "{n} is rounded to tens, never below 10" },
     "aboutMinutes": { "text": "about {n} minutes", "where": "How long a restart or update takes, filling 'The screen goes dark for {howLong}' and similar lines; {n} is whole minutes, at least 2" },
     "pausesRules": { "text": "Motion lights and schedules pause.", "where": "A line under the quick-restart question, only in a house that has routines" },
     "assistantQuiet": { "text": "The assistant can't answer.", "where": "A line under the quick-restart question, only when the assistant is set up" },

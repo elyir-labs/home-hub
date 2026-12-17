@@ -69,8 +69,9 @@ class Board:
         if not text: raise ValueError(wording("board.noteEmpty"))
         if len(text) > MAX_NOTE: raise ValueError(wording("board.noteLong", max=MAX_NOTE))
         now = self.now()
-        if until is not None and not (isinstance(until, (int, float)) and now < until <= now + 366 * 86400):
+        if until is not None and not (isinstance(until, (int, float)) and now < until):
             raise ValueError(wording("board.noteOver"))
+        if until is not None and until > now + 366 * 86400: raise ValueError(wording("board.noteTooFar"))
         if len(self.current()["notes"]) >= MAX_EACH: raise ValueError(wording("board.tooManyNotes"))
         n = {"id": secrets.token_hex(6), "text": text, "by": (by or "").strip()[:60] or None, "added": now, "until": until}
         self.notes.append(n)

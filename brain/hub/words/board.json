@@ -3,7 +3,8 @@
   "words": {
     "noteEmpty": { "text": "A note needs something written in it.", "where": "Error toast on Photos (This house) when Leave a note is sent empty" },
     "noteLong": { "text": "A note fits {max} letters.", "where": "Error toast on Photos when a note is too long; {max} is 120", "note": "Counts characters, spaces included, after runs of spaces are squeezed to one." },
-    "noteOver": { "text": "That note would already be over.", "where": "Error toast on Photos when the time a note should come down is already past, or more than a year away", "note": "Also refused when the end is more than 366 days ahead, which this sentence doesn't say." },
+    "noteTooFar": { "text": "A note can stay up for a year at most.", "where": "Error toast on Photos when the time a note should come down is more than a year away" },
+    "noteOver": { "text": "That note would already be over.", "where": "Error toast on Photos when the time a note should come down is already past" },
     "tooManyNotes": { "text": "There are too many notes up. Take one down first.", "where": "Error toast on Photos when the board already holds the most notes it takes", "note": "The limit is 40 notes." },
     "countdownEmpty": { "text": "A countdown needs a name.", "where": "Error toast on Photos when a countdown is sent without saying what it counts to" },
     "countdownLong": { "text": "A countdown's name fits {max} letters.", "where": "Error toast on Photos when a countdown's name is too long; {max} is 40" },

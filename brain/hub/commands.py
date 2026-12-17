@@ -158,6 +158,20 @@ def find_room(text: str, rooms: dict):
     return best[0], _cut(re.escape(best[1]), text)
 
 
+def _noun(kind: str, targets) -> str:
+    """The word for several things of one kind. TVs and speakers are one kind to the house, as garage doors
+    and blinds are, so the word comes from the things themselves; a mix of the two is just things."""
+    if kind == "media":
+        tvs = sum(1 for d in targets if TV.search(d.name))
+        if tvs == len(targets): return wording("commands.nounTV")
+        if tvs: return wording("commands.nounThing")
+    if kind == "cover":
+        garages = sum(1 for d in targets if (d.attrs or {}).get("device_class") == "garage")
+        if garages == len(targets): return wording("commands.nounGarage")
+        if garages: return wording("commands.nounThing")
+    return NOUN.get(kind) or wording("commands.nounThing")
+
+
 def _plural(n: int, one: str, many: str | None = None) -> str:
     return one if n == 1 else (many or one + "s")
 
@@ -171,7 +185,7 @@ def _plural(n: int, one: str, many: str | None = None) -> str:
 # the voice is a second rendering of the same answer, never a different answer.
 
 NOUN = {"light": wording("commands.nounLight"), "switch": wording("commands.nounPlug"), "fan": wording("commands.nounFan"),
-        "media": wording("commands.nounScreen"), "climate": wording("commands.nounThermostat"), "lock": wording("commands.nounDoor"),
+        "media": wording("commands.nounSpeaker"), "climate": wording("commands.nounThermostat"), "lock": wording("commands.nounDoor"),
         "cover": wording("commands.nounBlind"), "alarm": wording("commands.nounAlarm"), "appliance": wording("commands.nounAppliance")}
 # Which half of a split set is worth saying. A person asking "are the lights off?" is asking to find
 # out about the ones that are ON; the others are not news. docs/voice.md's own worked example.
@@ -604,7 +618,7 @@ class Commands:
         if kind in ("light", "switch", "fan", "media", "climate", "appliance"):
             pct = re.search(r"(\d+)\s*(%|percent)", rest)
             if kind == "light":
-                if pct: return await self._do(targets, "on", {"brightness_pct": max(1, min(100, int(pct.group(1))))}, said, wording("commands.toPercent", who=who, pct=pct.group(1)))
+                if pct: return await self._do(targets, "on", {"brightness_pct": max(1, min(100, int(pct.group(1))))}, said, wording("commands.toPercent", who=who, pct=max(1, min(100, int(pct.group(1))))))
                 if _has("dim|dimmer|lower|low|soft|softer|down", rest): return await self._do(targets, "on", {"brightness_pct": 30}, said, wording("commands.dimmed", who=who))
                 if _has("bright|brighter|brighten|full|up|max|all the way", rest): return await self._do(targets, "on", {"brightness_pct": 100}, said, wording("commands.upBright", who=who))
             if kind == "media":
@@ -653,7 +667,7 @@ class Commands:
             d = targets[0]
             r = self.hub.home.rooms.get(d.room_id)
             return d.name if not r or norm(d.name).startswith(norm(r.name)) or not spread else f"{r.name} {d.name[0].lower() + d.name[1:]}"
-        noun = NOUN.get(kind) or wording("commands.nounThing")
+        noun = _noun(kind, targets)
         if room: return f"{room.name} {_plural(len(targets), noun)}"
         return wording("commands.whoAll", n=len(targets), things=_plural(len(targets), noun))
 
@@ -743,7 +757,7 @@ class Commands:
         dev = speakers[0]
         await self.hub.act(dev, "sound", {"sound": sound["id"], **({"minutes": minutes} if minutes else {})}, source="user", said=said)
         r = self.hub.home.rooms.get(dev.room_id)
-        span = (wording("commands.minutesFor", n=minutes) if minutes < 60 else wording("commands.hoursFor", n=minutes // 60)) if minutes else None
+        span = (wording("commands.hoursFor", n=minutes // 60) if minutes % 60 == 0 else wording("commands.minutesFor", n=minutes)) if minutes else None
         if r: text = wording("commands.soundInRoomFor", sound=sound["name"], room=r.name, time=span) if span else wording("commands.soundInRoom", sound=sound["name"], room=r.name)
         else: text = wording("commands.soundFor", sound=sound["name"], time=span) if span else wording("commands.sound", sound=sound["name"])
         return {"kind": "done", "text": text, "devices": [dev.id], "action": "sound", "count": 1}
@@ -815,7 +829,7 @@ class Commands:
             return wording("commands.isState", name=d.name, state=_state_word(d))
         states = {}
         for d in targets: states.setdefault(_state_word(d), []).append(d)
-        noun = NOUN.get(kind) or wording("commands.nounThing")
+        noun = _noun(kind, targets)
         if len(states) == 1: return wording("commands.allAre", n=len(targets), things=_plural(len(targets), noun), state=next(iter(states)))
         return ". ".join(wording("commands.groupIs", names=", ".join(self._named(d, room) for d in ds), state=s, n=len(ds)) for s, ds in states.items()) + "."
 
@@ -833,7 +847,7 @@ class Commands:
         if want not in states: want = max(states, key=lambda s: len(states[s]))
         n = len(states[want])
         where = f"{room.name.lower()} " if room else ""
-        things = where + _plural(len(targets), NOUN.get(kind) or wording("commands.nounThing"))
+        things = where + _plural(len(targets), _noun(kind, targets))
         return wording("commands.someOfAre", count=_count(n).capitalize(), total=_count(len(targets)), things=things, state=want, n=n)
 
     def _state_reply(self, targets, kind, room) -> dict:

@@ -331,7 +331,7 @@ export function waitingBand(
   if (!knocking) return any ? [foundLine(found, printers)] : []
   /* Folded: the knock has stopped being about itself and is one of the things waiting. */
   const n = found.length + printers.length + 1
-  const listed = [...found.slice(0, 3).map(f => f.title), ...printers.map(p => p.name), t('adding.foldedStrip')]
+  const listed = [...found.slice(0, 3).map(f => f.title), ...printers.map(p => p.name), knockWords(strip?.kind).folded]
   return [{
     id: 'waiting', opens: 'add',
     title: t('adding.waitingFolded', { n }),

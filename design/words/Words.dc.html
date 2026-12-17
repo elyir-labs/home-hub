@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4651 entries</span><span>324 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 14</span><span>Vague amount or time: 72</span><span>Stand-in for a name: 3</span><span>Personifies the house: 36</span><span>Semicolon or dash: 107</span><span>Number spelled out: 35</span><span>Reassurance: 4</span><span>Intro over one sentence: 119</span></div>
+  <div class="sum"><span>4656 entries</span><span>324 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 14</span><span>Vague amount or time: 71</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 107</span><span>Number spelled out: 35</span><span>Reassurance: 4</span><span>Intro over one sentence: 119</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
@@ -56,7 +56,7 @@
     <a href="#panel-roofline">roofline <span>72</span></a>
     <a href="#panel-switches">switches <span>151</span></a>
     <a href="#panel-bridge">bridge <span>94</span></a>
-    <a href="#panel-adding">adding <span>236</span></a>
+    <a href="#panel-adding">adding <span>237</span></a>
     <a href="#panel-things">things <span>29</span></a>
     <a href="#panel-house">house <span>93</span></a>
     <a href="#panel-hub">hub <span>71</span></a>
@@ -91,14 +91,14 @@
     <a href="#houses-app-notifications">Houses app · notifications <span>12</span></a>
     <a href="#houses-app-adding">Houses app · adding <span>52</span></a>
     <a href="#hub-address">Hub · address <span>8</span></a>
-    <a href="#hub-api">Hub · api <span>134</span></a>
+    <a href="#hub-api">Hub · api <span>135</span></a>
     <a href="#hub-assistant">Hub · assistant <span>28</span></a>
     <a href="#hub-backgrounds">Hub · backgrounds <span>1</span></a>
     <a href="#hub-backup">Hub · backup <span>3</span></a>
-    <a href="#hub-board">Hub · board <span>13</span></a>
+    <a href="#hub-board">Hub · board <span>14</span></a>
     <a href="#hub-bridge">Hub · bridge <span>30</span></a>
     <a href="#hub-comfort">Hub · comfort <span>2</span></a>
-    <a href="#hub-commands">Hub · commands <span>123</span></a>
+    <a href="#hub-commands">Hub · commands <span>125</span></a>
     <a href="#hub-controller">Hub · controller <span>36</span></a>
     <a href="#hub-developer">Hub · developer <span>20</span></a>
     <a href="#hub-door-sensor">Hub · door_sensor <span>13</span></a>
@@ -272,8 +272,8 @@
     <table>
       <tr class="flagged">
         <td class="key">lede</td>
-        <td><div class="text">Small things the house does on its own. Switch one off and it stops until you switch it back. A scene you pick by hand always wins for a while.</div><div class="flags"><span class="flag">Vague amount or time</span><span class="flag">Personifies the house</span><span class="flag">Intro over one sentence</span></div></td>
-        <td class="where">Under the Routines heading, first thing on the page<div class="note">A scene picked by hand holds the room for 2 hours (4 for Movie, 12 for Guests), from DEFAULT_HOLD in brain/hub/intents.py</div></td>
+        <td><div class="text">Routines run automatically. If you pick a scene yourself, routines leave that room alone for 2 hours (4 for Movie, 12 for Guests, 15 minutes for All off).</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
+        <td class="where">Under the Routines heading, first thing on the page<div class="note">DEFAULT_HOLD in brain/hub/intents.py; a house's own scenes.json can change these</div></td>
       </tr>
       <tr>
         <td class="key">askPlaceholder</td>
@@ -1155,12 +1155,12 @@
       <tr>
         <td class="key">dayFanFor</td>
         <td><div class="text">Fan for <span class="hole">{time}</span></div></td>
-        <td class="where">A device's pane (opened by holding its card): a line in the Today list at the foot, beside a time; the thermostat's fan was run for a while; {time} is the hub's wording of how long (30 minutes…)<div class="note">Because of the order of the checks, turning the fan off also comes out as &quot;Fan for off&quot;; the Fan off entry is never reached.</div></td>
+        <td class="where">A device's pane (opened by holding its card): a line in the Today list at the foot, beside a time; the thermostat's fan was run for a while; {time} is the hub's wording of how long (30 minutes…)</td>
       </tr>
       <tr>
         <td class="key">dayFanOff</td>
         <td><div class="text">Fan off</div></td>
-        <td class="where">A device's pane (opened by holding its card): a line in the Today list at the foot, beside a time; the thermostat's fan was turned off (not reached today, see Fan for)</td>
+        <td class="where">A device's pane (opened by holding its card): a line in the Today list at the foot, beside a time; the thermostat's fan was turned off</td>
       </tr>
       <tr>
         <td class="key">dayOnFor</td>
@@ -2829,7 +2829,7 @@
       <tr>
         <td class="key">the1</td>
         <td><div class="text">the <span class="hole">{a}</span></div></td>
-        <td class="where">Fragment: one open door or window, named, inside the Outside pane's sentence about things to close before rain. {a} is the sensor's name in lower case<div class="note">The sentence it starts is printed with a lower-case first letter (&quot;the back door is open.&quot;) because the name list starts the sentence and nothing capitalizes it.</div></td>
+        <td class="where">Fragment: one open door or window, named, inside the Outside pane's sentence about things to close before rain. {a} is the sensor's name in lower case<div class="note">Starts lowercase because it sits inside a sentence; WeatherPane capitalizes the sentence when the list starts it.</div></td>
       </tr>
       <tr>
         <td class="key">the2</td>
@@ -3921,8 +3921,8 @@
       </tr>
       <tr>
         <td class="key">theHouse</td>
-        <td><div class="text">the house</div></td>
-        <td class="where">Fills {where} in Play in the … when the music pane is opened without a room</td>
+        <td><div class="text">house</div></td>
+        <td class="where">Fills {where} in Play in the … when the music pane is opened without a room, so it reads Play in the house</td>
       </tr>
       <tr>
         <td class="key">findPlaceholder</td>
@@ -7467,8 +7467,8 @@
       </tr>
       <tr>
         <td class="key">listeningSeconds</td>
-        <td><div class="text"><span class="hole">{n}</span> seconds in</div></td>
-        <td class="where">Beside Looking for new devices, during its first minute; {n} is whole seconds since the page opened (1 to 59)<div class="note">Says &quot;1 seconds in&quot; at one second today.</div></td>
+        <td><div class="text"><span class="form">one</span>1 second in</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> seconds in</div></td>
+        <td class="where">Beside Looking for new devices, during its first minute; {n} is whole seconds since the page opened (1 to 59)</td>
       </tr>
       <tr>
         <td class="key">listeningMinutes</td>
@@ -7838,7 +7838,12 @@
       <tr>
         <td class="key">foldedStrip</td>
         <td><div class="text">a light strip</div></td>
-        <td class="where">In the list of names under the folded waiting line in the band, for a strip still asking<div class="note">Said even when the thing asking is a garage box.</div></td>
+        <td class="where">In the list of names under the folded waiting line in the band, for a light strip still asking</td>
+      </tr>
+      <tr>
+        <td class="key">foldedGarage</td>
+        <td><div class="text">a garage door opener’s box</div></td>
+        <td class="where">In the list of names under the folded waiting line in the band, for one of our garage door boxes still asking</td>
       </tr>
       <tr>
         <td class="key">stripRow</td>
@@ -10476,8 +10481,8 @@
       </tr>
       <tr>
         <td class="key">removeThings</td>
-        <td><div class="text">Remove, and the <span class="hole">{n}</span> things?</div></td>
-        <td class="where">The Remove button after one tap, on a service that brought things; a second tap removes<div class="note">Says things even when <span class="hole">{n}</span> is 1</div></td>
+        <td><div class="text"><span class="form">one</span>Remove, and the 1 thing?</div><div class="text"><span class="form">other</span>Remove, and the <span class="hole">{n}</span> things?</div></td>
+        <td class="where">The Remove button after one tap, on a service that brought things; a second tap removes</td>
       </tr>
       <tr>
         <td class="key">removeIt</td>
@@ -11012,8 +11017,8 @@
     <table>
       <tr class="flagged">
         <td class="key">lede</td>
-        <td><div class="text">The sky, sunrise and weather follow this. It stays on the hub and is never shared.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
-        <td class="where">First line of the location sheet, above the picker<div class="note">Saving it also sets the house's time zone and whether it reads °F (US) or °C. The point itself is sent out to look things up: a typed name to Open-Meteo's geocoder, a point to OpenStreetMap's Nominatim for a town name, and the house's weather comes from Met.no for that point. Find it automatically asks ipwho.is from the hub's public address. So &quot;never shared&quot; is only true of the stored record.</div></td>
+        <td><div class="text">The sky, sunrise and weather follow this. The hub sends it to Met.no for the forecast, and to Open-Meteo and OpenStreetMap to find towns.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
+        <td class="where">First line of the location sheet, above the picker<div class="note">Saving it also sets the house's time zone and whether it reads °F (US) or °C. A typed name goes to Open-Meteo's geocoder, a point to OpenStreetMap's Nominatim for a town name, and the weather comes from Met.no for that point. Find it automatically asks ipwho.is from the hub's public address, which is said on that button rather than here.</div></td>
       </tr>
       <tr>
         <td class="key">useDevice</td>
@@ -11304,8 +11309,8 @@
       </tr>
       <tr>
         <td class="key">arrange</td>
-        <td><div class="text">Arrange this screen</div></td>
-        <td class="where">Button near the foot of How it looks that unfolds the arrangement choices</td>
+        <td><div class="text">Arrange the screens</div></td>
+        <td class="where">Button near the foot of How it looks that unfolds the arrangement choices<div class="note">The choices under it are saved on the hub for every screen</div></td>
       </tr>
       <tr>
         <td class="key">arrangeHome</td>
@@ -11315,7 +11320,7 @@
       <tr>
         <td class="key">automatic</td>
         <td><div class="text">Automatic</div></td>
-        <td class="where">First choice under both Home and Getting around, under Arrange this screen<div class="note">The default. Despite the heading, the choice is saved to the hub for every screen</div></td>
+        <td class="where">First choice under both Home and Getting around, under Arrange the screens<div class="note">The default</div></td>
       </tr>
       <tr>
         <td class="key">automaticLayout</td>
@@ -12195,8 +12200,8 @@
       </tr>
       <tr class="flagged">
         <td class="key">needsShowMore</td>
-        <td><div class="text"><span class="form">one</span>Show the other <span class="hole">{n}</span> thing that are not answering</div><div class="text"><span class="form">other</span>Show the other <span class="hole">{n}</span> things that are not answering</div><div class="flags"><span class="flag">Describes by negation</span></div></td>
-        <td class="where">Button under Needs a look's list when more than 5 things are not answering; {n} is how many are folded away<div class="note">The one-thing form reads &quot;thing that are&quot;: the code only changed the noun. Faults, storage and a failed update are never folded</div></td>
+        <td><div class="text"><span class="form">one</span>Show the other <span class="hole">{n}</span> thing that is not answering</div><div class="text"><span class="form">other</span>Show the other <span class="hole">{n}</span> things that are not answering</div><div class="flags"><span class="flag">Describes by negation</span></div></td>
+        <td class="where">Button under Needs a look's list when more than 5 things are not answering; {n} is how many are folded away<div class="note">Faults, storage and a failed update are never folded</div></td>
       </tr>
       <tr>
         <td class="key">needsEmpty</td>
@@ -12462,8 +12467,8 @@
       </tr>
       <tr>
         <td class="key">logSub</td>
-        <td><div class="text">What the house wrote down, newest first. Kept for 30 days.</div></td>
-        <td class="where">Small line under Everything that happened<div class="note">Only the newest 60 entries are shown. Lights turning on and off are kept 30 days, but most other kinds (scenes, arrivals, notices, failures) are kept 180 days, and changes to the house a year</div></td>
+        <td><div class="text">Newest first. Devices turning on and off are kept for 30 days, and everything else for 6 months.</div></td>
+        <td class="where">Small line under Everything that happened<div class="note">Only the newest 60 entries are shown. KEEP in brain/hub/events.py: state and action rows 30 days, the other kinds 180; changes to the house are a year, on their own list</div></td>
       </tr>
       <tr>
         <td class="key">logEmpty</td>
@@ -12544,12 +12549,12 @@
       </tr>
       <tr>
         <td class="key">sentOne</td>
-        <td><div class="text">The photo is on the TV.</div></td>
-        <td class="where">Toast after one photo was sent without a problem<div class="note">Says the TV, but photos show on every screen whose Photos switch is on, wall screens included</div></td>
+        <td><div class="text">Photo added.</div></td>
+        <td class="where">Toast after one photo was sent without a problem<div class="note">Photos show on every screen whose Photos switch is on, wall screens included, so the toast names no screen</div></td>
       </tr>
       <tr>
         <td class="key">sentMany</td>
-        <td><div class="text"><span class="hole">{n}</span> photos are on the TV.</div></td>
+        <td><div class="text"><span class="hole">{n}</span> photos added.</div></td>
         <td class="where">Toast after several photos were sent without a problem; {n} is how many</td>
       </tr>
       <tr>
@@ -12759,8 +12764,8 @@
       </tr>
       <tr>
         <td class="key">takeOff</td>
-        <td><div class="text">Take off the TV</div></td>
-        <td class="where">Button in the sheet a tapped photo opens; removes it from the hub<div class="note">Says the TV, but the photo leaves every screen</div></td>
+        <td><div class="text">Remove photo</div></td>
+        <td class="where">Button in the sheet a tapped photo opens; removes it from the hub<div class="note">Removes it from the hub, so from every screen</div></td>
       </tr>
       <tr class="flagged">
         <td class="key">takeOffFoot</td>
@@ -12794,7 +12799,7 @@
       </tr>
       <tr>
         <td class="key">empty</td>
-        <td><div class="text">No photos yet. Until there are some, the TV shows the sky.</div></td>
+        <td><div class="text">No photos yet. Until there are some, a resting TV shows the sky.</div></td>
         <td class="where">Under the notes and countdowns on the Photos page when the house has no photos<div class="note">A TV with no photos shows the sky with a code that opens this page; a wall screen shows the clock</div></td>
       </tr>
     </table>
@@ -14522,8 +14527,8 @@
       </tr>
       <tr>
         <td class="key">allow</td>
-        <td><div class="text">Allow</div></td>
-        <td class="where">Bold button name inside the line after a phone asks to join<div class="note">Must match the button on the pane that asks the house, which reads Allow it</div></td>
+        <td><div class="text">Allow it</div></td>
+        <td class="where">Bold button name inside the line after a phone asks to join<div class="note">Must match the button on the pane that asks the house (asks.allowIt)</div></td>
       </tr>
       <tr>
         <td class="key">waitingAnswer</td>
@@ -14609,8 +14614,8 @@
       </tr>
       <tr>
         <td class="key">howLong</td>
-        <td><div class="text">For how long? A phone allowed for today is removed again tonight, and you can change any of this later under People and phones.</div></td>
-        <td class="where">Body of the pane asking to add a phone, after Allow it, above the three spans<div class="note">For today actually lasts 24 hours from the moment it is allowed, not until tonight; For the weekend lasts 72 hours (SPANS in brain/hub/phones.py)</div></td>
+        <td><div class="text">For how long? You can change this later under People.</div></td>
+        <td class="where">Body of the pane asking to add a phone, after Allow it, above the three spans<div class="note">A day is 24 hours from the moment it is allowed and 3 days is 72 hours (SPANS in brain/hub/phones.py); People shows when it ends</div></td>
       </tr>
       <tr>
         <td class="key">allowIt</td>
@@ -14619,13 +14624,13 @@
       </tr>
       <tr>
         <td class="key">forToday</td>
-        <td><div class="text">For today</div></td>
-        <td class="where">Button on the pane asking to add a phone, after Allow it<div class="note">24 hours from now</div></td>
+        <td><div class="text">For a day</div></td>
+        <td class="where">Button on the pane asking to add a phone, after Allow it<div class="note">24 hours from now (SPANS in brain/hub/phones.py)</div></td>
       </tr>
       <tr>
         <td class="key">forWeekend</td>
-        <td><div class="text">For the weekend</div></td>
-        <td class="where">Button on the pane asking to add a phone, after Allow it<div class="note">72 hours from now, whatever day it is</div></td>
+        <td><div class="text">For 3 days</div></td>
+        <td class="where">Button on the pane asking to add a phone, after Allow it<div class="note">72 hours from now (SPANS in brain/hub/phones.py)</div></td>
       </tr>
       <tr>
         <td class="key">keep</td>
@@ -14634,13 +14639,13 @@
       </tr>
       <tr>
         <td class="key">allowedToday</td>
-        <td><div class="text"><span class="hole">{name}</span> is allowed for today.</div></td>
-        <td class="where">Toast after allowing a phone for today; {name} is the phone's name</td>
+        <td><div class="text"><span class="hole">{name}</span> is allowed for a day.</div></td>
+        <td class="where">Toast after allowing a phone for a day; {name} is the phone's name</td>
       </tr>
       <tr>
         <td class="key">allowedWeekend</td>
-        <td><div class="text"><span class="hole">{name}</span> is allowed for the weekend.</div></td>
-        <td class="where">Toast after allowing a phone for the weekend; {name} is the phone's name</td>
+        <td><div class="text"><span class="hole">{name}</span> is allowed for 3 days.</div></td>
+        <td class="where">Toast after allowing a phone for 3 days; {name} is the phone's name</td>
       </tr>
       <tr>
         <td class="key">allowed</td>
@@ -14833,8 +14838,8 @@
       </tr>
       <tr>
         <td class="key">backInAbout</td>
-        <td><div class="text">Back in about <span class="hole">{n}</span> seconds.</div></td>
-        <td class="where">Under the restart or update heading, counting down; {n} is seconds left<div class="note">The count starts from how long the hub took last time it restarted at this depth, or how long it says an update will be dark. Said the same for every count, so the last second reads &quot;about 1 seconds&quot;.</div></td>
+        <td><div class="text"><span class="form">one</span>Back in about 1 second.</div><div class="text"><span class="form">other</span>Back in about <span class="hole">{n}</span> seconds.</div></td>
+        <td class="where">Under the restart or update heading, counting down; {n} is seconds left<div class="note">The count starts from how long the hub took last time it restarted at this depth, or how long it says an update will be dark.</div></td>
       </tr>
       <tr>
         <td class="key">takingLonger</td>
@@ -17922,8 +17927,8 @@
       </tr>
       <tr>
         <td class="key">cannotShowAs</td>
-        <td><div class="text"><span class="hole">{name}</span> cannot be shown as a <span class="hole">{kind}</span>.</div></td>
-        <td class="where">Error toast when a device is set to show as a kind it cannot be; {name} is the device, {kind} the kind's menu word in lowercase (like 'blind')<div class="note">Says 'a' before every kind, so 'a appliance' or 'a alarm' is possible</div></td>
+        <td><div class="text"><span class="hole">{name}</span> cannot be shown as <span class="hole">{kind}</span>.</div></td>
+        <td class="where">Error toast when a device is set to show as a kind it can't be; {kind} is the kind with a or an, such as an appliance<div class="note">Says 'a' before every kind, so 'a appliance' or 'a alarm' is possible</div></td>
       </tr>
       <tr>
         <td class="key">cannotDo</td>
@@ -18197,8 +18202,8 @@
       </tr>
       <tr>
         <td class="key">tooManyCodes</td>
-        <td><div class="text">Too many codes that weren't right. Wait <span class="hole">{minutes}</span> minutes.</div></td>
-        <td class="where">Error in the Houses app when a phone moving to the house's web address has had too many wrong codes; {minutes} is how long to wait, rounded up<div class="note">Not counted: says '1 minutes' when one minute is left</div></td>
+        <td><div class="text"><span class="form">one</span>Too many codes that weren't right. Wait 1 minute.</div><div class="text"><span class="form">other</span>Too many codes that weren't right. Wait <span class="hole">{n}</span> minutes.</div></td>
+        <td class="where">Error in the Houses app when a phone moving to the house's web address has had too many wrong codes; {minutes} is how long to wait, rounded up</td>
       </tr>
       <tr>
         <td class="key">codeExpired</td>
@@ -18217,8 +18222,8 @@
       </tr>
       <tr>
         <td class="key">tooManyTries</td>
-        <td><div class="text">Too many tries. Wait <span class="hole">{seconds}</span> seconds.</div></td>
-        <td class="where">Error on the join screen, and on any passcode prompt, after too many wrong passcodes; {seconds} is how long to wait, rounded up<div class="note">Not counted: says '1 seconds' when one second is left</div></td>
+        <td><div class="text"><span class="form">one</span>Too many tries. Wait 1 second.</div><div class="text"><span class="form">other</span>Too many tries. Wait <span class="hole">{n}</span> seconds.</div></td>
+        <td class="where">Error on the join screen, and on any passcode prompt, after too many wrong passcodes; {seconds} is how long to wait, rounded up</td>
       </tr>
       <tr>
         <td class="key">wrongCode</td>
@@ -18251,9 +18256,14 @@
         <td class="where">Names who asked for a restart, an update, a move out or a web address change, when it was the wall screen; kept in the hub's history</td>
       </tr>
       <tr>
+        <td class="key">stripNotAnswering</td>
+        <td><div class="text">The light strip isn't answering.</div></td>
+        <td class="where">Error on the light-behind-the-TV setup when running a light along the strip fails</td>
+      </tr>
+      <tr>
         <td class="key">cameraNotAnswering</td>
         <td><div class="text">The hub's camera isn't answering.</div></td>
-        <td class="where">Error on the TV light's setup (marking where the TV is, and running a light along the strip to find which way it goes) when the hub's camera helper doesn't answer<div class="note">Also said when running the light along the strip fails, which is not the camera</div></td>
+        <td class="where">Error on the TV light's setup (marking where the TV is, and running a light along the strip to find which way it goes) when the hub's camera helper doesn't answer</td>
       </tr>
       <tr>
         <td class="key">twoSpeakers</td>
@@ -18554,8 +18564,8 @@
       </tr>
       <tr>
         <td class="key">habitEvening</td>
-        <td><div class="text"><span class="hole">{scene}</span> for <span class="hole">{place}</span> at <span class="hole">{time}</span>, like most evenings</div></td>
-        <td class="where">Name of a routine the hub suggests from a habit at 5 PM or later, on Routines under the drafts waiting for an OK; {scene} is the scene's name, {time} like &quot;9:30 pm&quot;<div class="note">A habit is the same scene picked by hand in the same half hour on at least 4 of the last 14 days, so &quot;most evenings&quot; can mean 4 of 14.</div></td>
+        <td><div class="text"><span class="hole">{scene}</span> for <span class="hole">{place}</span> at <span class="hole">{time}</span> every evening</div></td>
+        <td class="where">Name of a routine the hub suggests from a habit at 5 PM or later, on Routines under the drafts waiting for an OK; {scene} is the scene's name, {time} like &quot;9:30 pm&quot;<div class="note">The name says what the routine will do, like habitDaily. A habit is the same scene picked by hand in the same half hour on at least 4 of the last 14 days, which habitWhy says.</div></td>
       </tr>
       <tr>
         <td class="key">habitDaily</td>
@@ -18619,9 +18629,14 @@
         <td class="where">Error toast on Photos when a note is too long; {max} is 120<div class="note">Counts characters, spaces included, after runs of spaces are squeezed to one.</div></td>
       </tr>
       <tr>
+        <td class="key">noteTooFar</td>
+        <td><div class="text">A note can stay up for a year at most.</div></td>
+        <td class="where">Error toast on Photos when the time a note should come down is more than a year away</td>
+      </tr>
+      <tr>
         <td class="key">noteOver</td>
         <td><div class="text">That note would already be over.</div></td>
-        <td class="where">Error toast on Photos when the time a note should come down is already past, or more than a year away<div class="note">Also refused when the end is more than 366 days ahead, which this sentence doesn't say.</div></td>
+        <td class="where">Error toast on Photos when the time a note should come down is already past</td>
       </tr>
       <tr>
         <td class="key">tooManyNotes</td>
@@ -18900,9 +18915,14 @@
         <td class="where">The word for a fan in replies about several at once</td>
       </tr>
       <tr>
-        <td class="key">nounScreen</td>
-        <td><div class="text">screen</div></td>
-        <td class="where">The word for a TV or speaker in replies about several at once (&quot;Den screens paused.&quot;)<div class="note">Speakers are called screens here too: the noun is per kind, and TVs and speakers are one kind.</div></td>
+        <td class="key">nounTV</td>
+        <td><div class="text">TV</div></td>
+        <td class="where">The word for TVs in replies about several at once (&quot;Den TVs paused.&quot;); a TV is a player whose name says so<div class="note">Speakers are called screens here too: the noun is per kind, and TVs and speakers are one kind.</div></td>
+      </tr>
+      <tr>
+        <td class="key">nounSpeaker</td>
+        <td><div class="text">speaker</div></td>
+        <td class="where">The word for speakers in replies about several at once (&quot;Den speakers paused.&quot;); TVs and speakers together are things</td>
       </tr>
       <tr>
         <td class="key">nounThermostat</td>
@@ -18917,7 +18937,12 @@
       <tr>
         <td class="key">nounBlind</td>
         <td><div class="text">blind</div></td>
-        <td class="where">The word for a blind, shade or garage door in replies about several at once (&quot;Bedroom blinds opening.&quot;)<div class="note">Garage doors are covers too, so two garage doors are &quot;blinds&quot; here.</div></td>
+        <td class="where">The word for blinds and shades in replies about several at once (&quot;Bedroom blinds opening.&quot;)</td>
+      </tr>
+      <tr>
+        <td class="key">nounGarage</td>
+        <td><div class="text">garage door</div></td>
+        <td class="where">The word for garage doors in replies about several at once (&quot;All 2 garage doors are closed.&quot;); garage doors and blinds together are things</td>
       </tr>
       <tr>
         <td class="key">nounAlarm</td>
@@ -19212,7 +19237,7 @@
       <tr>
         <td class="key">toPercent</td>
         <td><div class="text"><span class="hole">{who}</span> to <span class="hole">{pct}</span>%.</div></td>
-        <td class="where">Toast after a light was set to a brightness; {pct} is the number typed<div class="note">The number shown is the one typed; the light itself is held between 1% and 100%.</div></td>
+        <td class="where">Toast after a light was set to a brightness; {pct} is the number typed<div class="note">The number shown is the one the light was set to, held between 1% and 100%</div></td>
       </tr>
       <tr>
         <td class="key">dimmed</td>
@@ -19351,13 +19376,13 @@
       </tr>
       <tr>
         <td class="key">minutesFor</td>
-        <td><div class="text"><span class="hole">{n}</span> minutes</div></td>
-        <td class="where">Fills {time} in a sound's toast when it plays for under an hour<div class="note">Always plural: &quot;for a minute&quot; shows &quot;1 minutes&quot;.</div></td>
+        <td><div class="text"><span class="form">one</span>1 minute</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> minutes</div></td>
+        <td class="where">Fills {time} in a sound's toast when it plays for under an hour</td>
       </tr>
       <tr>
         <td class="key">hoursFor</td>
         <td><div class="text"><span class="form">one</span><span class="hole">{n}</span> hour</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> hours</div></td>
-        <td class="where">Fills {time} in a sound's toast when it plays for an hour or more<div class="note">Whole hours, rounded down: &quot;for an hour and a half&quot; plays 90 minutes and shows &quot;1 hour&quot;.</div></td>
+        <td class="where">Fills {time} in a sound's toast when it plays for an hour or more<div class="note">Only for whole hours; anything else is said in minutes</div></td>
       </tr>
       <tr>
         <td class="key">cantTellWhoHome</td>
@@ -19558,8 +19583,8 @@
       </tr>
       <tr>
         <td class="key">anotherSupply</td>
-        <td><div class="text">another</div></td>
-        <td class="where">Fills {was} in nextSupply and rowSupply when the controller didn't say what supply the strip was set up on<div class="note">This makes the next step read &quot;Plug the another supply back in&quot;. The case is rare (the controller normally reports it), but the sentence is broken when it happens.</div></td>
+        <td><div class="text">other</div></td>
+        <td class="where">Fills {was} in nextSupply and rowSupply when the controller didn't say what supply the strip was set up on<div class="note">Reads &quot;Plug the other supply back in&quot;. Rare: the controller normally reports the voltage</div></td>
       </tr>
       <tr>
         <td class="key">nextSupply</td>
@@ -20006,8 +20031,8 @@
       </tr>
       <tr>
         <td class="key">ledeYesterday</td>
-        <td><div class="text">Here is what the house has been doing since yesterday.</div></td>
-        <td class="where">First line of the What happened page when the house doesn't know when anybody left (no people set up, or nobody went out in a week)<div class="note">The page then covers the last 36 hours, not since midnight yesterday</div></td>
+        <td><div class="text">Here is what happened in the last 36 hours.</div></td>
+        <td class="where">First line of the What happened page when the house doesn't know when anybody left (no people set up, or nobody went out in a week)<div class="note">window() in happened.py looks back 36 hours when it can't tell when anybody left</div></td>
       </tr>
       <tr>
         <td class="key">still</td>
@@ -20017,7 +20042,7 @@
       <tr>
         <td class="key">over</td>
         <td><div class="text"><span class="hole">{name}</span> was <span class="hole">{state}</span> for <span class="hole">{lasted}</span>, <span class="hole">{from}</span> to <span class="hole">{to}</span>. It is <span class="hole">{now}</span> now.</div></td>
-        <td class="where">A line under While you were out (or Since yesterday) on What happened, for something that was left on, open or unlocked and isn't any more; {state} is on, open or unlocked, {lasted} how long, {from} and {to} times, {now} one of nowOff, nowClosed, nowLocked</td>
+        <td class="where">A line under While you were out (or In the last 36 hours) on What happened, for something that was left on, open or unlocked and isn't any more; {state} is on, open or unlocked, {lasted} how long, {from} and {to} times, {now} one of nowOff, nowClosed, nowLocked</td>
       </tr>
       <tr>
         <td class="key">overNight</td>
@@ -20081,7 +20106,7 @@
       </tr>
       <tr>
         <td class="key">groupYesterday</td>
-        <td><div class="text">Since yesterday</div></td>
+        <td><div class="text">In the last 36 hours</div></td>
         <td class="where">The same heading when the house doesn't know when anybody left</td>
       </tr>
       <tr>
@@ -20126,7 +20151,7 @@
       </tr>
       <tr>
         <td class="key">hintYesterday</td>
-        <td><div class="text"><span class="form">one</span>1 thing since yesterday</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> things since yesterday</div></td>
+        <td><div class="text"><span class="form">one</span>1 thing in the last 36 hours</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> things in the last 36 hours</div></td>
         <td class="where">Second line on the What happened door on This house, when nothing is still on and the house doesn't know when anybody left</td>
       </tr>
       <tr>
@@ -20176,13 +20201,13 @@
       </tr>
       <tr>
         <td class="key">phoneAddedDay</td>
-        <td><div class="text">added <span class="hole">{name}</span> for the day.</div></td>
-        <td class="where">Who changed what row: somebody let a guest's phone in for the day; {name} is the phone</td>
+        <td><div class="text">added <span class="hole">{name}</span> for a day.</div></td>
+        <td class="where">Who changed what row: somebody let a guest's phone in for a day; {name} is the phone</td>
       </tr>
       <tr>
         <td class="key">phoneAddedWeekend</td>
-        <td><div class="text">added <span class="hole">{name}</span> for the weekend.</div></td>
-        <td class="where">Who changed what row: somebody let a guest's phone in for the weekend; {name} is the phone</td>
+        <td><div class="text">added <span class="hole">{name}</span> for 3 days.</div></td>
+        <td class="where">Who changed what row: somebody let a guest's phone in for 3 days; {name} is the phone</td>
       </tr>
       <tr>
         <td class="key">phoneRemovedFrom</td>
@@ -20693,8 +20718,8 @@
       </tr>
       <tr>
         <td class="key">screen</td>
-        <td><div class="text">The connection to this screen</div></td>
-        <td class="where">{name} in the lines below: the part that serves the panel to screens and phones<div class="note">Lowercased mid-sentence, because it starts with The. Says &quot;this screen&quot; whichever screen reads it</div></td>
+        <td><div class="text">The connection to the screens and phones</div></td>
+        <td class="where">{name} in the lines below: the part that serves the panel to screens and phones<div class="note">Lowercased mid-sentence, because it starts with The</div></td>
       </tr>
       <tr>
         <td class="key">anywhere</td>
@@ -21320,7 +21345,7 @@ If a page asks for your Home Assistant address, it is **<span class="hole">{ha_u
       </tr>
       <tr>
         <td class="key">badSpan</td>
-        <td><div class="text">For today, for the weekend, or keep.</div></td>
+        <td><div class="text">For a day, for 3 days, or keep.</div></td>
         <td class="where">Error toast when letting a phone in for a length of time the hub doesn't offer; only a tampered request reaches it<div class="note">The panel's buttons for the three lengths are its own words.</div></td>
       </tr>
       <tr>
@@ -21806,7 +21831,7 @@ If a page asks for your Home Assistant address, it is **<span class="hole">{ha_u
       <tr>
         <td class="key">aboutSeconds</td>
         <td><div class="text">about <span class="hole">{n}</span> seconds</div></td>
-        <td class="where">How long a restart or update takes, filling 'The screen goes dark for {howLong}' and similar lines on The hub page and For working on the hub; {n} is rounded to tens of seconds, under 90 seconds<div class="note"><span class="hole">{n}</span> can come out as 0 for a 5-second restart, because Python rounds 0.5 down.</div></td>
+        <td class="where">How long a restart or update takes, filling 'The screen goes dark for {howLong}' and similar lines on The hub page and For working on the hub; {n} is rounded to tens of seconds, under 90 seconds<div class="note"><span class="hole">{n}</span> is rounded to tens, never below 10</div></td>
       </tr>
       <tr>
         <td class="key">aboutMinutes</td>
@@ -21963,7 +21988,7 @@ If a page asks for your Home Assistant address, it is **<span class="hole">{ha_u
       <tr>
         <td class="key">nthController</td>
         <td><div class="text">The <span class="hole">{nth}</span> controller</div></td>
-        <td class="where">What a roofline's light strip controller is called until somebody names where it is; shown under each controller on the Roofline's pane. {nth} is first, second … eighth, in the order they were set up.<div class="note">Must start with &quot;The &quot;: the panel drops it and lowercases the rest to say &quot;the second controller is dark&quot;. The ninth and later are all called the eighth.</div></td>
+        <td class="where">What a roofline's light strip controller is called until somebody names where it is; shown under each controller on the Roofline's pane. {nth} is first, second … eighth, then 9th, 10th and on, in the order they were set up.<div class="note">Must start with &quot;The &quot;: the panel drops it and lowercases the rest to say &quot;the second controller is dark&quot;.</div></td>
       </tr>
       <tr>
         <td class="key">sayWhere</td>
@@ -22017,8 +22042,8 @@ If a page asks for your Home Assistant address, it is **<span class="hole">{ha_u
       </tr>
       <tr>
         <td class="key">noneShowing</td>
-        <td><div class="text">No occasion isn't showing.</div></td>
-        <td class="where">Error message (also the command box's reply) when somebody asks to end the occasion and none is showing<div class="note">Reads oddly: it means &quot;No occasion is showing.&quot;</div></td>
+        <td><div class="text">No occasion is showing on the roofline.</div></td>
+        <td class="where">Error message (also the command box's reply) when somebody asks to end the occasion and none is showing</td>
       </tr>
       <tr class="flagged">
         <td class="key">datesNow</td>
@@ -22849,8 +22874,8 @@ If a page asks for your Home Assistant address, it is **<span class="hole">{ha_u
       </tr>
       <tr>
         <td class="key">noSuchSound</td>
-        <td><div class="text">There is no sound called <span class="hole">{sound}</span>.</div></td>
-        <td class="where">Error toast when a sound was removed from the hub before a speaker was asked to play it; {sound} is the sound's file id in single quotes, like 'rain'<div class="note"><span class="hole">{sound}</span> is the raw id with Python's quotes, not the name the Sounds list shows.</div></td>
+        <td><div class="text">That sound isn't on this hub.</div></td>
+        <td class="where">Error toast when a sound was removed from the hub before a speaker was asked to play it</td>
       </tr>
     </table>
   </section>

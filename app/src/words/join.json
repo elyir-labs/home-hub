@@ -45,7 +45,7 @@
     "phoneFoot": { "text": "Connect to your home Wi‑Fi first. You can see and remove phones any time in {people}.", "where": "Foot of the phone's join screen; {people} is the word People in italics" },
     "people": { "text": "People", "where": "The page name in italics at the foot of the phone's join screen", "note": "Must match the People page's name" },
     "phoneAsked": { "text": "Asked as {name}. On the wall screen, or on a phone that already uses the house, tap {allow}.", "where": "Under the phone's join heading after asking; {name} is the name it asked with, in bold, {allow} the word Allow in bold" },
-    "allow": { "text": "Allow", "where": "Bold button name inside the line after a phone asks to join", "note": "Must match the button on the pane that asks the house, which reads Allow it" },
+    "allow": { "text": "Allow it", "where": "Bold button name inside the line after a phone asks to join", "note": "Must match the button on the pane that asks the house (asks.allowIt)" },
     "waitingAnswer": { "text": "Waiting for someone to answer…", "where": "Status line with a pulsing dot on the phone's join screen after asking" },
 
     "moveHead": { "text": "One app for your houses.", "where": "Heading of the page that moves a phone into the Houses app, opened from a line on Home once the house has a web address" },

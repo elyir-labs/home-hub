@@ -42,7 +42,7 @@
     "volumeOf": { "text": "{name} volume", "where": "Screen reader label for the volume slider in a player's pane; {name} is the player" },
 
     "paneTitle": { "text": "Play in the {where}", "where": "Heading of the music pane, and its screen reader label; {where} is the room's name in lowercase (kept as is if it has a possessive like Ada's room)", "note": "Opened without a room, {where} is the house, so it reads Play in the the house" },
-    "theHouse": { "text": "the house", "where": "Fills {where} in Play in the … when the music pane is opened without a room" },
+    "theHouse": { "text": "house", "where": "Fills {where} in Play in the … when the music pane is opened without a room, so it reads Play in the house" },
     "findPlaceholder": { "text": "Find a song, an artist or a station", "where": "Placeholder in the search box at the top of the music pane" },
     "findLabel": { "text": "Find music", "where": "Screen reader label for the search box in the music pane" },
     "starting": { "text": "Music is still starting on this hub. It takes a minute the first time.", "where": "Under the search box in the music pane while the hub's music engine starts" },

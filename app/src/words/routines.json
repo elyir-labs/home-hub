@@ -1,7 +1,7 @@
 {
   "about": "Routines, under This house: what the house does by itself, routines waiting for approval, the rooms you come home through, and asking the assistant for a new routine.",
   "words": {
-    "lede": { "text": "Small things the house does on its own. Switch one off and it stops until you switch it back. A scene you pick by hand always wins for a while.", "where": "Under the Routines heading, first thing on the page", "note": "A scene picked by hand holds the room for 2 hours (4 for Movie, 12 for Guests), from DEFAULT_HOLD in brain/hub/intents.py" },
+    "lede": { "text": "Routines run automatically. If you pick a scene yourself, routines leave that room alone for 2 hours (4 for Movie, 12 for Guests, 15 minutes for All off).", "where": "Under the Routines heading, first thing on the page", "note": "DEFAULT_HOLD in brain/hub/intents.py; a house's own scenes.json can change these" },
     "askPlaceholder": { "text": "Say what you'd like the house to do…", "where": "Placeholder in the box for asking the assistant, when the assistant is connected" },
     "askLabel": { "text": "Ask for a routine", "where": "Screen reader label for the box for asking the assistant" },
     "ask": { "text": "Ask", "where": "Button beside the box for asking the assistant" },
