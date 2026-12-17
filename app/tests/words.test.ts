@@ -40,7 +40,7 @@ const ROOT = path.resolve(__dirname, '..')
 const sources = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
   const p = path.join(dir, e.name)
   if (e.isDirectory()) return sources(p)
-  return /\.(ts|vue)$/.test(e.name) && !p.includes(`${path.sep}words${path.sep}`) ? [fs.readFileSync(p, 'utf8')] : []
+  return /\.(ts|vue)$/.test(e.name) && !path.relative(ROOT, p).split(path.sep).includes('words') ? [fs.readFileSync(p, 'utf8')] : []
 })
 
 for (const [name, areas, dir] of [['panel', AREAS, 'src'], ['Houses app', HOUSES, 'houses/src']] as const) {

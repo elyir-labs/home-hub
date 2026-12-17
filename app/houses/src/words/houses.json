@@ -1,4 +1,24 @@
 {
-  "about": "",
-  "words": {}
+  "about": "The Houses app's own frame around each house: the first screen on a phone with no house yet, the pretend house, a house while it loads, and the Houses sheet that lists every house this phone has.",
+  "words": {
+    "doorsTitle": { "text": "Your house, on this phone.", "where": "Large heading on the Houses app's first screen, under a drawing of a house; shown only on a phone that has no house yet", "note": "Once one house is added this screen is never seen again (design/pretend-in-app/, B)" },
+    "doorsLede": { "text": "Add a house with the code its screen shows you, or look around one that isn’t real first.", "where": "Under the heading on the first screen of a phone with no house yet, above two buttons", "note": "The code is 8 letters and digits that a house's wall screen or panel shows; the pretend house is a made-up house served from hub.elyir.com/try, never kept on the phone" },
+    "doorsAdd": { "text": "Add a house", "where": "Main button on the first screen of a phone with no house yet; opens Add a house" },
+    "doorsPretend": { "text": "Try a pretend house", "where": "Second button on the first screen of a phone with no house yet; opens a made-up house to look around", "note": "Also how App Review and anyone without a hub sees the app" },
+    "pretendFrame": { "text": "A pretend house", "where": "Screen reader title of the frame the pretend house is drawn in" },
+    "pretendName": { "text": "Pretend house", "where": "The pretend house's name, shown in its panel where a real house's name goes; tapping it goes back to the first screen", "note": "Handed to the house's panel as its name, so it reads in the same place and size as a real house's name" },
+    "finding": { "text": "Finding {name}…", "where": "Middle of the screen while a house is being reached, before its panel shows; {name} is what this phone calls the house", "note": "The house is tried on its home Wi-Fi name for 1.5 seconds, then over the internet for up to 8 seconds" },
+    "houseFrame": { "text": "This house", "where": "Screen reader title of the frame a house's panel is drawn in" },
+    "sheetTitle": { "text": "Houses", "where": "Heading of the Houses sheet, opened by tapping the house's name in its panel; also the sheet's screen reader label", "note": "Same word as the app's name on the Home Screen" },
+    "close": { "text": "Close", "where": "Screen reader label of the X button at the top right of the Houses sheet" },
+    "youreHere": { "text": "You’re here", "where": "Second line of a house's row on the Houses sheet when this phone is on that house's Wi-Fi; may be followed by ' · ' and a note that needs a look" },
+    "needsLookOne": { "text": "Something needs a look", "where": "Second line of a house's row on the Houses sheet when the house has one thing waiting for somebody and did not say what", "note": "Usually the house's own words for that one thing are shown instead; this is only the fallback" },
+    "needsLookMany": { "text": "{n} things need a look", "where": "Second line of a house's row on the Houses sheet when the house has two or more things waiting for somebody; {n} is how many (always 2 or more)" },
+    "away": { "text": "Away from it", "where": "Second line of a house's row on the Houses sheet when this phone reaches the house over the internet, not its Wi-Fi" },
+    "homeOnly": { "text": "Only on its Wi‑Fi", "where": "Second line of a house's row on the Houses sheet when the house answered over the internet but does not let this phone in from away", "note": "The house said no (403) to this phone from outside: it has not been set to work away from home" },
+    "offline": { "text": "Not answering", "where": "Second line of a house's row on the Houses sheet when the house could not be reached at all", "note": "Nothing answered on its Wi-Fi in 1.5 seconds or over the internet in 8 seconds" },
+    "checking": { "text": "…", "where": "Second line of a house's row on the Houses sheet while the phone is still trying to reach it" },
+    "addRow": { "text": "Add a house", "where": "Row under the list of houses on the Houses sheet; opens Add a house" },
+    "addRowSub": { "text": "With the code a house’s screen shows you", "where": "Second line of the Add a house row on the Houses sheet" }
+  }
 }
