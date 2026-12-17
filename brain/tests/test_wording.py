@@ -56,3 +56,11 @@ def test_the_house_never_says_i():
     said = [f"{area}.{k}" for area, a in words.catalog().items() for k, e in a["words"].items()
             if any(first.search(e.get(f) or "") for f in ("text", "zero", "one", "other"))]
     assert said == []
+
+
+def test_an_error_is_shown_only_in_the_house_words():
+    """Where a hole holds an error from another program, the sentence is either a guard (lowercase, so the panel's
+    plainError() shows its general line) or gives it as the other side's own words, after "It said:"."""
+    shown = [f"{area}.{k}" for area in ("api", "pairing", "provision", "rooms") for k, e in words.catalog()[area]["words"].items()
+             if re.search(r"\{(why|error)\}", e.get("text") or "") and e["text"][0].isupper() and "It said: {" not in e["text"]]
+    assert shown == []

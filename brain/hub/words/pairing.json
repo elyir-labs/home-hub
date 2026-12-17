@@ -3,7 +3,7 @@
   "words": {
     "kindsOnly": { "text": "Zigbee, Z-Wave or Matter.", "where": "Error toast if Add asks to pair by a kind of radio the hub does not have; not expected to be seen" },
     "opening": { "text": "Opening the door…", "where": "The pairing session's line for a moment while the radio is opened; the panel draws its own words at this point", "note": "Door is one of our working words, not a product word (AGENTS.md §6)." },
-    "couldNotStart": { "text": "Could not start: {why}", "where": "The reason on Add's That didn't work page when the radio could not be opened; {why} is the error, often the engine's own words or noConnection or matterCodeNeeded" },
+    "couldNotStart": { "text": "The house couldn't start looking for it. Try again in a moment.", "where": "The reason on Add's That didn't work page when looking for a new device could not start, for a reason that is not one of the house's own sentences" },
     "stopped": { "text": "Stopped.", "where": "The pairing session's line after it was stopped; shown on the That didn't work page only if the panel did not stop it itself" },
     "nothingAdded": { "text": "Nothing was added. Put the device in pairing mode and try again; a factory reset usually does it.", "where": "The reason on Add's That didn't work page when nothing joined while the radio was open", "note": "The radio stays open for 4 minutes." },
     "zigbeeListening": { "text": "Listening. Put the device in pairing mode: for most, hold its button until the light blinks, or switch it off and on a few times.", "where": "The pairing session's line while a Zigbee radio waits; the panel's press screen draws its own words while listening" },
@@ -16,7 +16,7 @@
     "wouldNotSay": { "text": "It joined but would not say what it is. Move it closer to the hub and try again.", "where": "The reason on Add's That didn't work page when a Zigbee device joined but did not answer what it is" },
     "joinedNamed": { "text": "{name} joined the house. Find it under New devices to name it and pick its room.", "where": "The pairing session's line once a device joined; {name} is what it says it is (maker and model). The panel moves on to the new thing rather than showing this" },
     "joinedUnsupported": { "text": "{name} joined, but this kind is not supported yet. It will show up with whatever it can do.", "where": "The reason on Add's That didn't work page when a Zigbee device joined that the radio does not know; {name} is its maker and model" },
-    "noConnection": { "text": "the Z-Wave radio is not connected", "where": "Filled into Could not start: {why} when the hub's Z-Wave radio is not running", "note": "Lowercase because it follows a colon." },
+    "noConnection": { "text": "The stick that adds these isn't working. Check that it's plugged into the hub, then try again.", "where": "The reason on Add's That didn't work page when the hub's Z-Wave radio is not running" },
     "zwaveListening": { "text": "Listening. Press the device's button (often three times quickly) or follow its own pairing steps.", "where": "The pairing session's line while the Z-Wave radio waits; the panel's tap screen draws its own words while listening" },
     "foundBringing": { "text": "Found it. Bringing it in…", "where": "Line beside a pulsing dot on Add's press or tap screen when a Z-Wave device has been heard" },
     "pinAsk": { "text": "This one is secured. Type the 5-digit code printed on it (the first five digits of its DSK, on a sticker or the box).", "where": "The pairing session's line when a Z-Wave device asks for its 5-digit code", "note": "DSK is the Z-Wave standard's name for the code; it is printed on the device or its box." },
@@ -44,7 +44,7 @@
     "noCodeAsked": { "text": "Nothing is asking for a code right now.", "where": "Error toast when a 5-digit code is sent but no device asked for one" },
     "fiveDigits": { "text": "The code is 5 digits.", "where": "Error toast when the code typed is not five digits" },
     "checkingCode": { "text": "Checking the code…", "where": "Line beside a pulsing dot on Add's tap screen after the 5-digit code is sent" },
-    "matterCodeNeeded": { "text": "The pairing code on the device is needed.", "where": "Filled into Could not start: {why} when a Matter device is added without its code" },
+    "matterCodeNeeded": { "text": "The pairing code on the device is needed.", "where": "The reason on Add's That didn't work page when a Matter device is added without its code" },
     "matterTalking": { "text": "Talking to it. This takes up to a minute.", "where": "The pairing session's line while a Matter device is brought in by its code" },
     "matterJoined": { "text": "It joined the house. Find it under New devices to name it and pick its room.", "where": "The pairing session's line once a Matter device joined; the panel moves on to the new thing" },
     "matterFailed": { "text": "Could not bring it in. Check the code, make sure the device is in pairing mode and on the same Wi‑Fi (or in range of the hub's Thread radio), and try again.", "where": "The reason on Add's That didn't work page when a Matter device could not be brought in", "note": "The engine's own error is added after it in brackets, in English." }

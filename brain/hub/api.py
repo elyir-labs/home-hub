@@ -293,14 +293,15 @@ class Hub:
                 except AuthError:
                     self._set("needs-login", wording("api.driverKeyStopped")); await self._nap(10); continue
                 except Exception as e:
-                    self._set("down", f"{e}"); await self._nap(3); continue
+                    log.warning("the home engine did not answer: %s", e)
+                    self._set("down", wording("api.driverStarting")); await self._nap(3); continue
                 self.ha = ha
                 try:
                     await self._connected()
                 except Exception:
                     log.exception("could not read the house"); await ha.close(); await self._nap(3); continue
                 await ha.wait_closed()
-                self._set("connecting", wording("api.driverReconnecting"))
+                self._set("connecting")
                 await self._nap(1)
             except asyncio.CancelledError:
                 raise
@@ -2542,7 +2543,9 @@ async def pair_pin(body: dict):
     hub.ready()
     try: return await hub.pair.pin(str(body.get("pin") or "").strip())
     except ValueError as e: raise HTTPException(400, str(e))
-    except Exception as e: raise HTTPException(502, wording("api.radioRefusedCode", why=e))
+    except Exception as e:
+        log.warning("the radio refused a code: %s", e)
+        raise HTTPException(502, wording("api.radioRefusedCode"))
 
 
 @app.post("/pair/free")
@@ -3482,7 +3485,9 @@ async def music_find(q: str = ""):
     hub.ready()
     try: return {"items": await hub.music.find(q)}
     except MusicError as e: raise HTTPException(409, str(e))
-    except Exception as e: raise HTTPException(502, wording("api.musicSearchFailed", why=e))
+    except Exception as e:
+        log.warning("music search failed: %s", e)
+        raise HTTPException(502, wording("api.musicSearchFailed"))
 
 
 def _music_item(body: dict) -> dict:
@@ -3501,7 +3506,9 @@ async def music_play(body: dict):
     if not rooms: raise HTTPException(400, wording("api.sayWhichRoom"))
     try: return {"ok": True, **await hub.music.play(item, rooms)}
     except MusicError as e: raise HTTPException(409, str(e))
-    except Exception as e: raise HTTPException(502, wording("api.speakerRefused", why=e))
+    except Exception as e:
+        log.warning("the speaker refused: %s", e)
+        raise HTTPException(502, wording("api.speakerRefused"))
 
 
 @app.post("/music/join")
@@ -3510,7 +3517,9 @@ async def music_join(body: dict):
     hub.ready()
     try: await hub.music.join(str(body.get("room") or ""), str(body.get("into") or ""))
     except MusicError as e: raise HTTPException(409, str(e))
-    except Exception as e: raise HTTPException(502, wording("api.speakerRefused", why=e))
+    except Exception as e:
+        log.warning("the speaker refused: %s", e)
+        raise HTTPException(502, wording("api.speakerRefused"))
     return {"ok": True}
 
 
@@ -3519,7 +3528,9 @@ async def music_leave(body: dict):
     hub.ready()
     try: await hub.music.leave(str(body.get("room") or ""))
     except MusicError as e: raise HTTPException(409, str(e))
-    except Exception as e: raise HTTPException(502, wording("api.speakerRefused", why=e))
+    except Exception as e:
+        log.warning("the speaker refused: %s", e)
+        raise HTTPException(502, wording("api.speakerRefused"))
     return {"ok": True}
 
 

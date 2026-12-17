@@ -36,6 +36,11 @@ WORDS = {
 }
 
 
+def _said(e) -> str:
+    s = str(e).strip()
+    return s if s.endswith((".", "!", "?")) else s + "."
+
+
 def fill(fields: list, answers: dict) -> dict:
     """Answers for a form: ours where we have them, the integration's defaults otherwise, and for the rest of the
     required fields the quietest choice (off, the first option). A section nests its own answers under its name."""
@@ -154,7 +159,7 @@ class Provision:
                         except Exception as e:
                             self._failed_at[pid] = time.time()
                             log.warning("%s: could not give HA the password: %s", name, e)
-                            changed |= self._set(pid, "failed", wording("provision.couldNotSignIn", why=e)); continue
+                            changed |= self._set(pid, "failed", wording("provision.couldNotSignIn", why=_said(e))); continue
                     changed |= self._set(pid, "ready"); continue
                 if time.time() - self._failed_at.get(pid, 0) < RETRY_AFTER: continue
                 if self._set(pid, "adding"): self._tell()
@@ -168,7 +173,7 @@ class Provision:
                 except Exception as e:
                     self._failed_at[pid] = time.time()
                     log.warning("%s: could not add %s: %s", name, domain, e)
-                    changed |= self._set(pid, "failed", wording("provision.couldNotConnect", why=e))
+                    changed |= self._set(pid, "failed", wording("provision.couldNotConnect", why=_said(e)))
             elif pid == "zigbee":
                 changed |= self._set(pid, "ready" if "mqtt" in entries else "waiting")
             elif pid == "ring":

@@ -1,9 +1,9 @@
 {
   "about": "The light behind the TV that follows the picture: what the hub says when the strip chosen for it can't be found or isn't answering, or when marking where the TV is goes wrong.",
   "words": {
-    "noSuchStrip": { "text": "No such light strip.", "where": "Error message when a phone or TV asks a strip to follow the picture and the hub doesn't know that strip", "note": "Only happens if the strip was removed while the screen was open." },
+    "noSuchStrip": { "text": "That light strip is no longer here.", "where": "Error message when a phone or TV asks a strip to follow the picture and the hub doesn't know that strip", "note": "Only happens if the strip was removed while the screen was open." },
     "notAnswering": { "text": "The light behind the TV isn't answering on the Wi-Fi.", "where": "Error shown on the TV's set-up screen for the light behind it, in place of the next step, when the strip has no address on the Wi‑Fi (it is unplugged or hasn't come back after a restart)" },
-    "fourCorners": { "text": "Four corners.", "where": "Error shown on the light-behind-the-TV setup when where the TV is in the camera's view didn't arrive as four corners", "note": "A person can't cause this by marking; it means the screen sent something wrong." },
+    "fourCorners": { "text": "four corners, each two numbers from 0 to 1", "where": "Error shown on the light-behind-the-TV setup when where the TV is in the camera's view didn't arrive as four corners", "note": "A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead." },
     "whichWay": { "text": "Say which way the strip runs the first time.", "where": "Error shown on the light-behind-the-TV setup when the TV's position is saved for the first time without saying which corner the strip starts at and which way it goes" }
   }
 }

@@ -7,9 +7,9 @@
     "airGood": { "text": "Good", "where": "The Air line in a thermostat's pane, for a thermostat that reads the air (an Ecobee over HomeKit), on its two best steps" },
     "airFair": { "text": "Fair", "where": "The Air line in a thermostat's pane, on the middle step" },
     "airPoor": { "text": "Poor", "where": "The Air line in a thermostat's pane, on its two worst steps" },
-    "fixtureLead": { "text": "A fixture is led by its fan or by its light.", "where": "Error toast when choosing which part of a ceiling fan with a light leads its card, if the choice is neither", "note": "The panel only offers the two, so a person shouldn't see this" },
+    "fixtureLead": { "text": "a fixture is led by its fan or its light", "where": "Error toast when choosing which part of a ceiling fan with a light leads its card, if the choice is neither", "note": "A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead." },
     "notAFanLight": { "text": "{name} is not a fan with a light in it.", "where": "Error toast when choosing which part leads the card of something that isn't a fan with a light; {name} is the thing" },
-    "noSuchSpeakers": { "text": "No such speakers.", "where": "Error toast when answering whether two speakers are a pair, if either is gone or isn't a speaker" },
+    "noSuchSpeakers": { "text": "Those speakers are no longer here.", "where": "Error toast when answering whether two speakers are a pair, if either is gone or isn't a speaker" },
     "pairSameRoom": { "text": "Only two speakers in the same room can be a pair.", "where": "Error toast when answering whether two speakers are a pair, if they are in different rooms" }
   }
 }

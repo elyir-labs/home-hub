@@ -11,7 +11,7 @@
     "notABranch": { "text": "That isn't a branch name.", "where": "Error toast on For working on the hub when what the hub should follow isn't a valid git branch name" },
     "noSuchBranch": { "text": "There is no branch called {branch} on GitHub.", "where": "Error toast on For working on the hub when the branch typed doesn't exist; {branch} is what was typed" },
     "branchUnchecked": { "text": "GitHub didn't answer, so that branch couldn't be checked. Try again in a minute.", "where": "Error toast on For working on the hub when GitHub couldn't be asked whether a branch exists" },
-    "keySource": { "text": "Keys come pasted or from a GitHub username.", "where": "Error toast on For working on the hub if a key arrives from somewhere else; only a tampered request reaches it" },
+    "keySource": { "text": "keys come pasted or from a GitHub username", "where": "Error toast on For working on the hub if a key arrives from somewhere else; only a tampered request reaches it", "note": "A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead." },
     "noKey": { "text": "There was no key in that.", "where": "Error toast on For working on the hub when Add key is sent with nothing in it" },
     "githubKeyName": { "text": "{user} on GitHub", "where": "Name of an SSH key taken from a GitHub account, in the key list on For working on the hub, when the key has no comment of its own; {user} is the GitHub username" },
     "tooManyKeys": { "text": "That would be more than {max} keys.", "where": "Error toast on For working on the hub when adding keys would pass the limit; {max} is 20" },

@@ -1,6 +1,6 @@
 {
   "about": "Background pictures for Home and each room (How it looks › Background photos): the error when a built-in picture can't be chosen.",
   "words": {
-    "noSuchPicture": { "text": "There is no such picture.", "where": "Error toast under Background photos (How it looks) when a built-in picture is chosen that this hub doesn't have; only an out-of-date page reaches it" }
+    "noSuchPicture": { "text": "That picture is no longer here.", "where": "Error toast under Background photos (How it looks) when a built-in picture is chosen that this hub doesn't have; only an out-of-date page reaches it" }
   }
 }

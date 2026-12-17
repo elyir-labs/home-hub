@@ -45,7 +45,7 @@ to clean it up.
 | Light strips and the roofline | **Done, 2 October 2026.** A chosen: *controller*, everywhere | `design/words-strip/` |
 | Settings (The hub, Accounts, Share, the passcode, What this house has, Look, Routines, Signals) | **Done, 2 October 2026.** One name each; the restart says how deep, connections keep their standard names | `design/words-settings/` |
 | The band and its messages | **Done, 17 December 2026.** B chosen: the thing, its state, then what to do | `design/words-band-messages/` |
-| The brain's sentences outside the areas above | **Started, 17 December 2026.** First part done: what the house says back, A chosen (the house, always). Next: the hub's error replies, then a read of the sheets written after 1 October | `design/words-house-says/` |
+| The brain's sentences outside the areas above | **Started, 17 December 2026.** What the house says back, A chosen (the house, always), and the hub's error replies are done. Next: a read of the sheets written after 1 October | `design/words-house-says/` |
 
 ### The words People and phones settled, for every area after it
 
@@ -154,6 +154,20 @@ to clean it up.
   wrote that up as a routine." Out loud it says the screen's words with the punctuation read away, never different ones.
 - **"I" is the person's**, on the buttons they press ("I've done that", "I know the passcode"). **"We" is Elyir**,
   on the pages about the web address. `brain/tests/test_wording.py` keeps "I" out of the brain's sentences.
+
+### What the hub's error replies settled
+
+- **A reply is a guard or a sentence, and its first letter says which.** A guard is for a request the panel never
+  sends ("a brightness is 0 to 255"): lowercase, no full stop, and a person who somehow meets one sees
+  `plainError()`'s general line. Everything else is a sentence a person can act on.
+- **Something gone in the meantime says it is gone**: "That phone is no longer here.", never "No such phone."
+- **Another program's words stay in the log.** The engine's, the speaker's and the radio's errors are logged and the
+  screen says what happened in the house's words. The one exception is a service the person signed in to, whose
+  reason is given as its own after "It said:", as on Needs a look. `test_an_error_is_shown_only_in_the_house_words`
+  holds this, and the starting screen no longer shows the engine's raw error under The hub is starting.
+- **Found while reading, not fixed here:** a hub already set up whose engine refuses its saved key shows Reconnecting
+  for good, because the sign-in page is only part of setup. The sentence under it now says honestly that it won't
+  clear by itself; a way back needs designing.
 
 ## The pass is done -- what is left
 
