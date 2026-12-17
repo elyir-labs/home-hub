@@ -22,6 +22,7 @@
 import type { Device, Room } from './api'
 import { cap, deviceById, shortName, store, unitNamed } from './store'
 import { isReading } from './readings'
+import { t } from './words'
 
 /** One row of New devices: a device on its own, or a unit with its parts. `lead` is the device the
     row acts through -- its rename, move and suggestion are the unit's -- and it is the part a person
@@ -53,9 +54,9 @@ export function unitName(parts: Device[]): string {
 /** The word for a part under its unit's name: "Light · Motion". The part's own name where it is
     not simply the unit's name plus its kind -- a sensor somebody called "Steps" is "Steps". */
 export function partWord(d: Device, unit: string): string {
-  const words: Record<string, string> = { light: 'Light', switch: 'Switch', fan: 'Fan', motion: 'Motion', contact: 'Door sensor', media: 'Speaker',
-    cover: 'Blind', lock: 'Lock', climate: 'Thermostat', camera: 'Camera', vacuum: 'Vacuum', alarm: 'Alarm', appliance: 'Appliance' }
-  const k = cap(d), kind = k === 'sensor' ? ({ temperature: 'Temperature', humidity: 'Humidity', illuminance: 'Light level' } as Record<string, string>)[d.capability.split('.')[1]] ?? 'Reading' : words[k] ?? k
+  const words: Record<string, string> = { light: t('devices.partLight'), switch: t('devices.partSwitch'), fan: t('devices.partFan'), motion: t('devices.partMotion'), contact: t('devices.partDoor'), media: t('devices.partSpeaker'),
+    cover: t('devices.partBlind'), lock: t('devices.partLock'), climate: t('devices.partThermostat'), camera: t('devices.partCamera'), vacuum: t('devices.partVacuum'), alarm: t('devices.partAlarm'), appliance: t('devices.appliance') }
+  const k = cap(d), kind = k === 'sensor' ? ({ temperature: t('devices.partTemperature'), humidity: t('devices.partHumidity'), illuminance: t('devices.partLightLevel') } as Record<string, string>)[d.capability.split('.')[1]] ?? t('devices.partReading') : words[k] ?? k
   const n = d.name.trim(), u = unit.trim().toLowerCase()
   if (!n || n.toLowerCase() === u) return kind
   const rest = n.toLowerCase().startsWith(u + ' ') ? n.slice(u.length + 1).trim() : n
@@ -120,8 +121,8 @@ export const isCarried = (d: Device, room: Room) => {
 }
 /** A fan's speed in a word: the three the pane offers, or On where it does not say. */
 export function speedWord(d: Device): string {
-  if (d.state !== 'on') return 'Off'
+  if (d.state !== 'on') return t('common.off')
   const pct = Number(d.attrs.percentage)
-  if (!Number.isFinite(pct) || !pct) return 'On'
-  return pct <= 40 ? 'Low' : pct <= 75 ? 'Medium' : 'High'
+  if (!Number.isFinite(pct) || !pct) return t('common.on')
+  return pct <= 40 ? t('devices.speedLow') : pct <= 75 ? t('devices.speedMedium') : t('devices.speedHigh')
 }

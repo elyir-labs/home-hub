@@ -29,6 +29,7 @@ import { isDead, store } from '../store'
 import { ageLabel, fromLive, stillFor, useStill } from '../still'
 import { mjpeg, webrtc, type Live } from '../live'
 import Icon from '../Icon.vue'
+import { t } from '../words'
 
 const SETTLE = 800        // how long the sheet must have been open before the camera is woken
 const LIVE_EVERY = 5000   // and how often a frame is taken off the live picture, for the cards behind it
@@ -61,14 +62,14 @@ const age = computed(() => (src.value ? ageLabel(frame.value.at) : ''))
    something on this screen can actually move. HA calling a camera `streaming` is a fact about the
    camera, not about what you are looking at. */
 const tag = computed(() =>
-  dead.value ? 'Not answering'
-  : playing.value ? (props.device.state === 'recording' ? 'Recording' : 'Live')
+  dead.value ? t('devices.notAnswering')
+  : playing.value ? (props.device.state === 'recording' ? t('devices.recording') : t('devices.live'))
   /* The wait has to be in WORDS as well as in the bar `.connecting` draws, because the bar is taken
      away under reduced motion and a sheet that then said nothing at all would be back where it
      started. The age stays alongside it: what you are looking at while you wait is still a dated
      photograph, and the waiting does not make it fresher. */
-  : trying.value ? (age.value ? `Connecting · ${age.value}` : 'Connecting')
-  : age.value || 'Not recording')
+  : trying.value ? (age.value ? t('devices.connectingAge', { age: age.value }) : t('devices.connecting'))
+  : age.value || t('devices.notRecording'))
 
 function drop() {
   live?.stop(); live = null
@@ -112,13 +113,13 @@ watch(() => props.device.id, () => { drop(); later() })
 
 <template>
   <div class="rig rig-camera">
-    <button class="rig-still" :class="{ playing, connecting: trying && !playing }" @click="store.viewer = device; store.opened = null" :aria-label="`Watch ${device.name}`">
+    <button class="rig-still" :class="{ playing, connecting: trying && !playing }" @click="store.viewer = device; store.opened = null" :aria-label="t('devices.watchName', { name: device.name })">
       <img v-if="src" class="rig-still-frame" :src="src" alt="" />
       <img ref="moving" class="rig-still-moving" alt="" />
       <video ref="video" class="rig-still-video" autoplay muted playsinline></video>
-      <span class="rig-still-none" v-if="!src && !playing"><Icon name="camera" :size="52" /><span>{{ dead ? 'Not answering' : failed ? 'No picture right now' : 'Looking…' }}</span></span>
+      <span class="rig-still-none" v-if="!src && !playing"><Icon name="camera" :size="52" /><span>{{ dead ? t('devices.notAnswering') : failed ? t('devices.noPicture') : t('devices.looking') }}</span></span>
       <span class="rig-still-tag" :class="{ live: playing }"><i></i>{{ tag }}</span>
-      <span class="rig-still-watch"><Icon name="camera" :size="18" />Watch it full screen</span>
+      <span class="rig-still-watch"><Icon name="camera" :size="18" />{{ t('devices.watchFull') }}</span>
     </button>
 
 </div>
