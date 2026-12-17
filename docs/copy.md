@@ -146,6 +146,11 @@ An entry looks like this:
 - Keys are written out in full at the call site, `t('routines.lede')`, so a search finds every use.
   `npm run typecheck` fails on a key that doesn't exist, and `tests/words.test.ts` fails on an entry
   nothing uses or one without a `where`.
+- `npm run lint` fails on words written straight into a template (`vue/no-bare-strings-in-template`).
+  What it allows is punctuation, digits, the keys printed on a TV remote, and words that must match
+  something typed or printed.
+- Tests that pin a phrase to a component read it with `readSource()` from `tests/source.ts`, which puts
+  the catalog's words back where each `t()` call is.
 
 **To change a line**, edit its `text` in the catalog. To review many at once, run `npm run words-sheet`
 in `app/` and open `design/Words.dc.html`: every entry by area, with its `where`, its `note` and any
