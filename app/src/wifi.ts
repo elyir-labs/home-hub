@@ -8,6 +8,7 @@
    while it tries the house's takes the phone with it, so there the last screen comes before the try and
    a wrong password is said when the person comes back (OwnWiFiA-4-alone). */
 import type { NetState, SeenNetwork } from './api'
+import { t } from './words'
 
 export const SETUP_HOST = '10.42.0.1'
 
@@ -29,7 +30,7 @@ export const phoneHasIt = (net: NetState | null, begun: boolean): boolean => !be
 export const canAnswer = (): boolean => typeof matchMedia !== 'function' || !matchMedia('(any-pointer: none)').matches
 
 /* Welcome home's line while the rest of the hub downloads, once it joined from here. */
-export const fetchingLine = (ssid: string) => `On ${ssid}. Getting the rest of the hub, which takes a few minutes the first time.`
+export const fetchingLine = (ssid: string) => t('network.fetching', { ssid })
 
 export type WifiScreen = 'which' | 'password' | 'done' | 'leaving' | 'phone'
 export type WifiAt = { screen: WifiScreen; ssid?: string; error?: string }
@@ -52,8 +53,8 @@ export function afterJoin(net: NetState, ssid: string): 'done' | 'wrong' | 'wait
 
 export function wrongLine(ssid: string, why?: string): string {
   return why === 'password'
-    ? `${ssid} didn’t accept that password. Check it and try again.`
-    : `The hub couldn’t reach ${ssid}. Bring it closer to your router, or try again.`
+    ? t('network.wrongPassword', { ssid })
+    : t('network.unreachable', { ssid })
 }
 
 /* The networks to offer: never the hub's own, each name once, strongest first. */

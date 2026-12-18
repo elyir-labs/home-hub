@@ -13,76 +13,81 @@
  * the door move, are the door's own setup and are not here yet: until they are, the last screen
  * says where the door has turned up and what to do with it.
  */
+import { t } from './words'
+
 export type Knocks = {
   row: string; rowSub: string; bandSub: string
   title: string; lede: string
   press: string
+  folded: string
   ready: string | null
 }
 
 /** A garage door's beats after the press, in design/garage-door-setup/'s words. */
 export const DOOR = {
-  title: 'Which door is it for?',
-  lede: 'The house names it after the door, so nobody has to.',
-  other: 'Something else',
-  where: 'Where is that?',
-  seenTitle: 'Use the door once.',
-  seenLede: 'Open it, then shut it, with its own remote. The house is listening to the opener.',
-  open: 'Seen open', shut: 'Seen shut',
-  waitOpen: 'Waiting to see it open', waitShut: 'Waiting to see it shut',
-  later: 'Finish later',
-  done: (name: string) => `${name} is in the house.`,
-  doneLede: "Seen open and shut. The house can see this door and can't move it: it opens and closes from its remote, or the button by the door.",
+  title: t('adding.doorTitle'),
+  lede: t('adding.doorLede'),
+  other: t('adding.doorOther'),
+  where: t('adding.doorWhere'),
+  seenTitle: t('adding.doorSeenTitle'),
+  seenLede: t('adding.doorSeenLede'),
+  open: t('adding.doorOpen'), shut: t('adding.doorShut'),
+  waitOpen: t('adding.doorWaitOpen'), waitShut: t('adding.doorWaitShut'),
+  later: t('adding.doorLater'),
+  done: (name: string) => t('adding.doorDone', { name }),
+  doneLede: t('adding.doorDoneLede'),
 }
 
 /** A box that works two doors (the shop's pair): each door is set up in turn, wired to its own screws. */
 export const TWO = {
-  firstTitle: 'Which door is Door 1?',
-  firstLede: 'This box works two doors. Door 1 is the one wired to its screws marked 1.',
-  secondTitle: 'And Door 2?',
-  secondLede: 'The one wired to the screws marked 2.',
+  firstTitle: t('adding.twoFirstTitle'),
+  firstLede: t('adding.twoFirstLede'),
+  secondTitle: t('adding.twoSecondTitle'),
+  secondLede: t('adding.twoSecondLede'),
 }
 
 /** The further beats for a door the house can move (design/garage-door-setup/, B ending on one tap). */
 export const MOVES = {
-  seenTitle: 'Open it, then shut it, with its own remote.',
-  seenLede: 'The house is watching the two switches on the door’s track.',
-  shut: 'Seen shut', waitShut: 'Waiting to see it shut',
-  open: 'Seen open', waitOpen: 'Waiting to see it open',
-  again: 'Seen there and back', waitAgain: 'Waiting to see it go back again',
-  stopTitle: 'Start it closing. Slide a broom across the doorway.',
-  stopLede: 'A broom or a bin, near the floor. Never a hand or a foot.',
-  stopNote: 'Leave the remote alone for this one.',
-  stopped: 'Seen to stop for something in the way', waitStopped: 'Waiting to see it go back up',
-  noBeam: 'Nothing across the doorway to stop it? This door has no safety sensors',
-  tryTitle: 'Now open it from here.',
-  tryLede: 'Stand where you can see the whole doorway, and keep it clear.',
-  tryNote: 'The door moves when you tap.',
-  tryButton: 'Open it from here', trying: 'Opening…',
-  done: (name: string) => `${name} is working.`,
-  bothDone: (names: string[]) => `${names.join(' and ')} are working.`,
-  bothLede: 'Each was seen shut and open, and opened from the house.',
-  doneLede: 'Seen shut, open, and stopped by its safety sensors, and opened from the house.',
-  doneWarn: 'Before the house closes it, the box beeps and flashes in the garage for five seconds.',
-  doneNoBeam: 'Seen shut and open, and opened from the house. It has no safety sensors, so the house opens and stops it and never closes it.',
+  seenTitle: t('adding.moveSeenTitle'),
+  seenLede: t('adding.moveSeenLede'),
+  shut: t('adding.moveShut'), waitShut: t('adding.moveWaitShut'),
+  open: t('adding.moveOpen'), waitOpen: t('adding.moveWaitOpen'),
+  again: t('adding.moveAgain'), waitAgain: t('adding.moveWaitAgain'),
+  stopTitle: t('adding.moveStopTitle'),
+  stopLede: t('adding.moveStopLede'),
+  stopNote: t('adding.moveStopNote'),
+  stopped: t('adding.moveStopped'), waitStopped: t('adding.moveWaitStopped'),
+  noBeam: t('adding.moveNoBeam'),
+  tryTitle: t('adding.moveTryTitle'),
+  tryLede: t('adding.moveTryLede'),
+  tryNote: t('adding.moveTryNote'),
+  tryButton: t('adding.moveTryButton'), trying: t('adding.moveTrying'),
+  done: (name: string) => t('adding.moveDone', { name }),
+  bothDone: (names: string[]) => t('adding.moveBothDone', { names: names.join(t('adding.andJoin')) }),
+  bothLede: t('adding.moveBothLede'),
+  doneLede: t('adding.moveDoneLede'),
+  doneWarn: t('adding.moveDoneWarn'),
+  doneNoBeam: t('adding.moveDoneNoBeam'),
 }
 
 const STRIP: Knocks = {
-  row: 'A light strip is here', rowSub: 'It’s lit, so you can see which one',
-  bandSub: 'Tap to set it up. It is lit, so you can see which one.',
-  title: 'A light strip is here.',
-  lede: 'Something was plugged in nearby a moment ago. If it is a light strip of yours, it is the one that just came on.',
-  press: 'The button is on its controller — the small box the strip plugs into. A short press, and it is yours — there is nothing to read, count or type.',
+  row: t('adding.stripRow'), rowSub: t('adding.stripRowSub'),
+  bandSub: t('adding.stripBandSub'),
+  title: t('adding.stripTitle'),
+  lede: t('adding.stripLede'),
+  press: t('adding.stripPress'),
+  folded: t('adding.foldedStrip'),
   ready: null,
 }
 
 const GARAGE: Knocks = {
-  row: 'A garage door opener’s box is here', rowSub: 'New, and not added yet',
-  bandSub: 'Tap to set it up. Its light is breathing white.',
-  title: 'A garage door opener’s box is here.',
-  lede: 'A box of ours by a garage door opener has power and is not in a house yet. If it is yours, its light is breathing white.',
-  press: 'The button is on the box, by the opener. A short press, and it is yours — there is nothing to read, count or type.',
-  ready: 'It is added, under New devices as Garage door. Give it its door’s name and its room there. The house learns where the door is the next time it moves.',
+  row: t('adding.garageRow'), rowSub: t('adding.garageRowSub'),
+  bandSub: t('adding.garageBandSub'),
+  title: t('adding.garageTitle'),
+  lede: t('adding.garageLede'),
+  press: t('adding.garagePress'),
+  folded: t('adding.foldedGarage'),
+  ready: t('adding.garageReady'),
 }
 
 export const isGarageKnock = (kind?: string | null) => kind === 'garage'

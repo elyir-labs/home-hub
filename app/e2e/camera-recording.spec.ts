@@ -27,7 +27,7 @@ test.describe('on the wall', () => {
     expect(new Set(frames.map(f => Math.round(f.top))).size).toBe(1)
     for (const f of frames) expect(Math.abs(f.width / f.height - 16 / 9)).toBeLessThan(0.05)
     await expect(page.locator('.moments-h')).toHaveText('Seen today')
-    await expect(page.locator('.moments-s')).toHaveText('8 times, on all three')
+    await expect(page.locator('.moments-s')).toHaveText('8 times, on all 3 cameras')
     await expect(page.locator('.moment:not(.rest)')).toHaveCount(4)
     await expect(page.locator('.moment.rest .moment-n')).toHaveText('4 more')
     const row = await page.locator('.moments-row').evaluate(e => e.getBoundingClientRect().right)
@@ -41,7 +41,7 @@ test.describe('on the wall', () => {
     const kept: unknown[] = []
     await page.route('**/cameras/moments/*/keep', async r => { kept.push(r.request().postDataJSON()); await r.fulfill({ json: { kept: true } }) })
     await page.locator('.moment').first().click()
-    await expect(page.locator('.moment-viewer .viewer-name')).toHaveText('Somebody at the front door')
+    await expect(page.locator('.moment-viewer .viewer-name')).toHaveText('Someone at the front door')
     await expect(page.locator('.moment-viewer .viewer-sub')).toHaveText(/^Doorbell · .+ · rang the bell$/)
     await page.getByRole('button', { name: 'Keep it' }).click()
     await expect(page.getByRole('button', { name: 'Kept' })).toHaveAttribute('aria-pressed', 'true')
@@ -63,7 +63,7 @@ test.describe('on the wall', () => {
   test("What happened's first line says what the cameras saw and opens the tab", async ({ page }) => {
     await page.goto(`${WALL}&sheet=happened`, { waitUntil: 'networkidle' })
     const line = page.locator('.happened-over li').first()
-    await expect(line).toContainText(/The cameras saw something 8 times, last at/)
+    await expect(line).toContainText(/8 clips from the cameras, the last at/)
     await line.getByRole('button').click()
     await expect(page.locator('.moments')).toBeVisible()
     await expect(page.locator('.moments-h')).toHaveText('Seen today')

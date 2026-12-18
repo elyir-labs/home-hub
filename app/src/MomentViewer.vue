@@ -14,6 +14,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { keepMoment, momentClip, momentPicture, sawMoment } from './api'
 import { deviceById, notify, store } from './store'
 import { length, viewerLine } from './moments'
+import { t } from './words'
 import Icon from './Icon.vue'
 
 const open = computed(() => store.moment)
@@ -51,7 +52,7 @@ async function keep() {
   const want = !kept.value
   kept.value = want
   try { await keepMoment(x, want); x.kept = want }
-  catch { kept.value = !want; notify('That couldn’t be kept just now. Try again in a moment.') }
+  catch { kept.value = !want; notify(t('cameras.keepFailed')) }
   finally { keeping.value = false }
 }
 function key(e: KeyboardEvent) { if (!open.value) return; if (e.key === 'Escape') close(); if (e.key === ' ') { e.preventDefault(); toggle() } }
@@ -74,17 +75,17 @@ onUnmounted(() => window.removeEventListener('keydown', key))
           <div class="viewer-sub">{{ sub }}</div>
         </div>
         <div class="viewer-actions">
-          <button class="round" @click="close" aria-label="Close"><Icon name="close" :size="22" /></button>
+          <button class="round" @click="close" :aria-label="t('common.close')"><Icon name="close" :size="22" /></button>
         </div>
       </header>
       <div class="moment-bar">
-        <button class="moment-play" @click="toggle" :aria-label="playing ? 'Pause' : 'Play'"><Icon :name="playing ? 'pause' : 'play'" :size="22" /></button>
+        <button class="moment-play" @click="toggle" :aria-label="playing ? t('music.pause') : t('music.play')"><Icon :name="playing ? 'pause' : 'play'" :size="22" /></button>
         <span class="moment-time">{{ length(at) }}</span>
         <span class="moment-track" @click="seek"><i :style="{ width: total ? `${Math.min(100, at / total * 100)}%` : '0%' }"></i></span>
         <span class="moment-time">{{ length(total) }}</span>
-        <button class="moment-pill" v-if="earlier" @click="back"><Icon name="prev" :size="18" />Earlier</button>
-        <button class="moment-pill" :class="{ on: kept }" :aria-pressed="kept" @click="keep"><Icon name="keep" :size="18" />{{ kept ? 'Kept' : 'Keep it' }}</button>
-        <button class="moment-pill" v-if="camera" @click="live"><span class="moment-dot"></span>Watch live</button>
+        <button class="moment-pill" v-if="earlier" @click="back"><Icon name="prev" :size="18" />{{ t('cameras.earlier') }}</button>
+        <button class="moment-pill" :class="{ on: kept }" :aria-pressed="kept" @click="keep"><Icon name="keep" :size="18" />{{ kept ? t('cameras.kept') : t('cameras.keep') }}</button>
+        <button class="moment-pill" v-if="camera" @click="live"><span class="moment-dot"></span>{{ t('cameras.watchLive') }}</button>
       </div>
     </div>
   </div>

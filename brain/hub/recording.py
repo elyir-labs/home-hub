@@ -25,6 +25,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from .health import when
+from .words import wording
 
 log = logging.getLogger("hub.recording")
 
@@ -34,7 +35,7 @@ FRIGATE = "http://127.0.0.1:5000"         # the recorder answers on loopback onl
 VERSION = "0.18-0"
 KEEP_DAYS = 14
 TRACK = ("person", "car", "dog", "cat")
-WHO = {"person": "somebody", "car": "a car", "dog": "a dog", "cat": "a cat"}
+WHO = {"person": "recording.person", "car": "recording.car", "dog": "recording.dog", "cat": "recording.cat"}
 # The engine's connections Frigate's go2rtc can read a camera out of (go2rtc's internal/hass importConfig).
 IMPORTED = ("generic", "onvif", "homekit_controller")
 JOIN = 10                 # seconds between two sightings on one camera that still makes them one moment
@@ -110,15 +111,16 @@ def place(room: str) -> str:
     name = (room or "").strip()
     if not name: return ""
     low = name.lower()
-    the = "" if "'" in low or low.startswith("the ") else "the "
+    whose = "'" in low or low.startswith("the ")
+    spot = name if whose else wording("recording.the", room=low)
     at = any(w in low.split() for w in ("door", "porch", "gate", "entry", "entrance", "garage", "doorway", "stoop"))
-    return f"{'at' if at else 'in'} {the}{low if the else name}"
+    return wording("recording.at" if at else "recording.in", place=spot)
 
 
 def said(labels: list[str], room: str) -> str:
-    """What a moment says it saw: "Somebody at the front door", "Somebody and a car in the driveway"."""
-    seen = [WHO[l] for l in TRACK if l in labels] or ["something"]
-    what = seen[0] if len(seen) == 1 else ", ".join(seen[:-1]) + " and " + seen[-1]
+    """What a moment says it saw: "Someone at the front door", "Someone and a car in the driveway"."""
+    seen = [wording(WHO[l]) for l in TRACK if l in labels] or [wording("recording.unknown")]
+    what = seen[0] if len(seen) == 1 else wording("recording.both", first=", ".join(seen[:-1]), last=seen[-1])
     where = place(room)
     return (what[0].upper() + what[1:]) + (f" {where}" if where else "")
 
@@ -299,17 +301,16 @@ class Recording:
 
 
 def seen_line(found: list[dict], cameras: int, now: float, tz) -> dict:
-    """The row's words and the day it opens: "The cameras saw something 8 times, last at 12:42 pm"."""
+    """The row's words and the day it opens: "8 clips from the cameras, the last at 12:42 pm"."""
     last = found[0]["at"]
     w = when(last, tz, now)
-    at = f"at {w}" if ":" in w else w if w == "yesterday" else f"on {w}"
-    who = "The camera" if cameras == 1 else "The cameras"
-    text = f"{who} saw something once, {at}." if len(found) == 1 else f"{who} saw something {len(found)} times, last {at}."
+    at = wording("recording.atTime", when=w) if ":" in w else w if w == wording("health.yesterday") else wording("recording.onDay", when=w)
+    text = wording("recording.lineOne" if cameras == 1 else "recording.line", n=len(found), at=at)
     today = datetime.fromtimestamp(now, tz).date()
     ago = {(today - datetime.fromtimestamp(m["at"], tz).date()).days for m in found}
     day = "today" if ago == {0} else "yesterday" if ago == {1} else "week"
     return {"kind": "cameras", "subject": "cameras", "seconds": 0, "ts": last, "text": text, "when": w,
-            "acts": [{"do": "See them", "act": "cameras", "to": day}]}
+            "acts": [{"do": wording("recording.seeThem"), "act": "cameras", "to": day}]}
 
 
 def _id(mid: str) -> str:

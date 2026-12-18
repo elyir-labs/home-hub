@@ -12,13 +12,14 @@ import { lock, CANCELED, failed } from './code'
 import { isPage } from './pages'
 import { sunPosition, sunGuess, moonPhase } from './sun'
 import { locale, setHouseLanguage } from './lang'
+import { t } from './words'
 import { linkWord, reach, reached, unreachedTap, watchReach } from './reach'
 import { hasCard, printerOn, printerPart, printersIn as inRoom } from './printers'
 
 /* The few soft sheets the panel has. Named rather than written out twice: the restart keeps the one
    it closed so it can come back to it, and `typeof store.sheet` there would make the store's own type
    circular -- which typescript answers by quietly making the whole store `any`. */
-export type Sheet = null | 'location' | 'add' | 'code' | 'why' | 'routines' | 'signals' | 'photos' | 'hub' | 'look' | 'screen' | 'house' | 'people' | 'accounts' | 'things' | 'printers' | 'share' | 'notes' | 'happened' | 'changes' | 'developer'
+export type Sheet = null | 'location' | 'add' | 'code' | 'why' | 'routines' | 'signals' | 'photos' | 'hub' | 'look' | 'screen' | 'house' | 'people' | 'accounts' | 'things' | 'printers' | 'share' | 'notes' | 'happened' | 'changes' | 'developer' | 'heard'
 
 export const store = reactive({
   rooms: [] as Room[], linkUp: false, linkLost: false, error: '', loaded: false,   // linkLost: down long enough to be worth mentioning
@@ -166,8 +167,8 @@ const previewAt = params.get('at')          // ?at=18:30 previews an hour of the
 const previewWx = params.get('wx')          // ?wx=rainy previews a condition
 const previewMonth = params.get('month')    // ?month=1 previews a season (1 January … 12 December, northern)
 export const WEATHER_LABEL: Record<string, string> = {
-  sunny: 'Clear', 'clear-night': 'Clear', partlycloudy: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog', rainy: 'Rain', pouring: 'Heavy rain',
-  hail: 'Hail', lightning: 'Storm', 'lightning-rainy': 'Thunderstorm', snowy: 'Snow', 'snowy-rainy': 'Sleet', windy: 'Windy', 'windy-variant': 'Windy', exceptional: 'Unusual weather',
+  sunny: t('app.wxClear'), 'clear-night': t('app.wxClear'), partlycloudy: t('app.wxPartlyCloudy'), cloudy: t('app.wxCloudy'), fog: t('app.wxFog'), rainy: t('app.wxRain'), pouring: t('app.wxHeavyRain'),
+  hail: t('app.wxHail'), lightning: t('app.wxStorm'), 'lightning-rainy': t('app.wxThunderstorm'), snowy: t('app.wxSnow'), 'snowy-rainy': t('app.wxSleet'), windy: t('app.wxWindy'), 'windy-variant': t('app.wxWindy'), exceptional: t('app.wxUnusual'),
 }
 /** Now, on the clock the panel is showing: ?at= moves it, so a print previewed at 2:47 PM is done at the
     4:20 PM the board says rather than an hour and a half after whenever the preview was opened. */
@@ -219,8 +220,8 @@ export const cap = (d: Device) => (d.kind || d.guess || d.capability).split('.')
 export const defaultKind = (d: Device) => d.guess || d.capability
 /** Said quietly under the name on a thing's own pane, and nowhere else: a tile is a glance, and the
     point of the override is that the thing stops looking unusual. Empty where nobody has said anything. */
-export const shownAs = (d: Device) => d.kind && d.kind !== defaultKind(d) ? `Shown as ${KIND_NOUN[cap(d)] ?? cap(d)}` : ''
-export const KIND_NOUN: Record<string, string> = { light: 'a light', switch: 'a plug', fan: 'a fan', alarm: 'an alarm', appliance: 'an appliance', media: 'a speaker', cover: 'a blind', climate: 'a thermostat', lock: 'a lock', camera: 'a camera', vacuum: 'a vacuum', charger: 'a car charger' }
+export const shownAs = (d: Device) => d.kind && d.kind !== defaultKind(d) ? t('app.shownAs', { kind: KIND_NOUN[cap(d)] ?? cap(d) }) : ''
+export const KIND_NOUN: Record<string, string> = { light: t('app.kindLight'), switch: t('app.kindPlug'), fan: t('app.kindFan'), alarm: t('app.kindAlarm'), appliance: t('app.kindAppliance'), media: t('app.kindSpeaker'), cover: t('app.kindBlind'), climate: t('app.kindThermostat'), lock: t('app.kindLock'), camera: t('app.kindCamera'), vacuum: t('app.kindVacuum'), charger: t('app.kindCharger') }
 /** The glyph for a thing, which for an appliance reads its name: a fridge's ice maker gets the snowflake
     the weather already draws, and any other machine's feature the machine. Every other kind is its own icon. */
 export const iconFor = (d: Device) => cap(d) === 'appliance' && /\bice\b|freez/i.test(d.name) ? 'snow'
@@ -251,7 +252,7 @@ export function unitNamed(d: Device): boolean {
     in, and "Remove Living Room?" reads as taking the room away (reported 7 October). */
 export function nameInFull(d: Device): string {
   const n = d.name.trim(), noun = (KIND_NOUN[cap(d)] ?? '').replace(/^an? /, '')
-  return noun && store.rooms.some(r => norm(r.name) === norm(n)) ? `the ${n} ${noun}` : n
+  return noun && store.rooms.some(r => norm(r.name) === norm(n)) ? t('app.nameInFull', { name: n, kind: noun }) : n
 }
 export function shortName(d: Device, room?: Room | null): string {
   let n = d.name.trim()
@@ -280,31 +281,31 @@ export function activityParts(r: Room, withMedia = true): string[] {
   const parts: string[] = []
   /* First, and on its own terms. Everything else in this line is what a room is doing;
      a siren is what a room is SHOUTING, and it does not queue behind the lamps. */
-  if (r.devices.some(d => cap(d) === 'alarm' && d.state === 'on')) parts.push('Alarm sounding')
+  if (r.devices.some(d => cap(d) === 'alarm' && d.state === 'on')) parts.push(t('app.alarmSounding'))
   /* A printer a household put here is named whatever it is doing -- "Atlas printing · Vega ready · Bench
      light on" (design/printers/WorkshopB). Ready is said too, unlike a lamp that is off: somebody looking
      for Vega in the workshop is looking for exactly that word. It does not make the room count as on;
      only printing does (roomActive). */
   for (const p of printersIn(r)) parts.push(printerPart(p))
   const lights = r.devices.filter(d => cap(d) === 'light' && d.state === 'on').length
-  if (lights) parts.push(lights === 1 ? '1 light on' : `${lights} lights on`)
+  if (lights) parts.push(t('app.lightsOn', { n: lights }))
   // a song on two speakers at once (a pair of HomePods) is said once
   if (withMedia) for (const d of r.devices.filter(d => cap(d) === 'media' && d.state === 'playing')) {
-    const said = d.attrs.media_title ? `${d.attrs.media_title}` : `${shortName(d, r)} playing`
+    const said = d.attrs.media_title ? `${d.attrs.media_title}` : t('app.thingPlaying', { name: shortName(d, r) })
     if (!parts.includes(said)) parts.push(said)
   }
   /* a garage door is a cover to the house and a door to anybody reading this line (garage.ts) */
   const covers = r.devices.filter(d => cap(d) === 'cover' && d.state === 'open'), doors = covers.filter(d => d.attrs.device_class === 'garage').length, open = covers.length - doors
-  if (doors) parts.push(doors === 1 ? 'Door open' : `${doors} doors open`)
-  if (open) parts.push(open === 1 ? 'Blind open' : `${open} blinds open`)
-  if (r.devices.some(d => cap(d) === 'lock' && d.state === 'unlocked')) parts.push('Unlocked')
+  if (doors) parts.push(t('app.doorsOpen', { n: doors }))
+  if (open) parts.push(t('app.blindsOpen', { n: open }))
+  if (r.devices.some(d => cap(d) === 'lock' && d.state === 'unlocked')) parts.push(t('app.unlocked'))
   const plugs = r.devices.filter(d => cap(d) === 'switch' && d.state === 'on')
-  if (plugs.length === 1) parts.push(`${shortName(plugs[0], r)} on`); else if (plugs.length) parts.push(`${plugs.length} plugs on`)
-  for (const d of r.devices.filter(d => cap(d) === 'fan' && d.state === 'on')) parts.push(`${shortName(d, r)} on`)
-  for (const d of r.devices.filter(d => cap(d) === 'vacuum' && d.state === 'cleaning')) parts.push(`${shortName(d, r)} cleaning`)
-  if (r.devices.some(d => cap(d) === 'charger' && d.state === 'charging')) parts.push('Charging the car')
-  if (r.devices.some(d => cap(d) === 'motion' && d.state === 'on')) parts.push('Motion')
-  if (r.devices.some(d => cap(d) === 'camera' && d.state === 'recording')) parts.push('Recording')
+  if (plugs.length === 1) parts.push(t('app.thingOn', { name: shortName(plugs[0], r) })); else if (plugs.length) parts.push(t('app.plugsOn', { n: plugs.length }))
+  for (const d of r.devices.filter(d => cap(d) === 'fan' && d.state === 'on')) parts.push(t('app.thingOn', { name: shortName(d, r) }))
+  for (const d of r.devices.filter(d => cap(d) === 'vacuum' && d.state === 'cleaning')) parts.push(t('app.thingCleaning', { name: shortName(d, r) }))
+  if (r.devices.some(d => cap(d) === 'charger' && d.state === 'charging')) parts.push(t('app.chargingCar'))
+  if (r.devices.some(d => cap(d) === 'motion' && d.state === 'on')) parts.push(t('app.motion'))
+  if (r.devices.some(d => cap(d) === 'camera' && d.state === 'recording')) parts.push(t('app.recording'))
   return parts
 }
 /*
@@ -324,26 +325,26 @@ export function activityParts(r: Room, withMedia = true): string[] {
 export function restingParts(r: Room): string[] {
   const parts: string[] = []
   const locks = r.devices.filter(d => cap(d) === 'lock' && !isDead(d))
-  if (locks.length && locks.every(d => d.state === 'locked')) parts.push('Locked')
-  if (r.devices.some(d => cap(d) === 'charger' && d.state === 'plugged')) parts.push('Car plugged in')
+  if (locks.length && locks.every(d => d.state === 'locked')) parts.push(t('app.locked'))
+  if (r.devices.some(d => cap(d) === 'charger' && d.state === 'plugged')) parts.push(t('app.carPluggedIn'))
   const closed = r.devices.filter(d => cap(d) === 'cover' && d.state === 'closed'), shutDoors = closed.filter(d => d.attrs.device_class === 'garage').length, shut = closed.length - shutDoors
-  if (shutDoors) parts.push(shutDoors === 1 ? 'Door closed' : `${shutDoors} doors closed`)
-  if (shut) parts.push(shut === 1 ? 'Blind closed' : `${shut} blinds closed`)
+  if (shutDoors) parts.push(t('app.doorsClosed', { n: shutDoors }))
+  if (shut) parts.push(t('app.blindsClosed', { n: shut }))
   /* A camera watching the porch is not the house doing something -- roomActive
      says so, and that is why the porch is a quiet room at all. It is still the
      truest thing a quiet porch has to say. */
   const eyes = r.devices.filter(d => cap(d) === 'camera' && !isDead(d)).length
-  if (eyes) parts.push(eyes === 1 ? 'Camera watching' : `${eyes} cameras watching`)
+  if (eyes) parts.push(t('app.camerasWatching', { n: eyes }))
   const screens = r.devices.filter(d => cap(d) === 'media' && !isDead(d))
-  if (screens.length === 1) parts.push(`${shortName(screens[0], r)} off`)
-  else if (screens.length) parts.push(`${screens.length} screens off`)
+  if (screens.length === 1) parts.push(t('app.thingOff', { name: shortName(screens[0], r) }))
+  else if (screens.length) parts.push(t('app.screensOff', { n: screens.length }))
   const fans = r.devices.filter(d => cap(d) === 'fan' && !isDead(d))
-  if (fans.length === 1) parts.push(`${shortName(fans[0], r)} off`)
-  else if (fans.length) parts.push(`${fans.length} fans off`)
+  if (fans.length === 1) parts.push(t('app.thingOff', { name: shortName(fans[0], r) }))
+  else if (fans.length) parts.push(t('app.fansOff', { n: fans.length }))
   const lamps = r.devices.filter(d => cap(d) === 'light' && !isDead(d)).length
-  if (lamps) parts.push(lamps === 1 ? '1 light off' : `${lamps} lights off`)
+  if (lamps) parts.push(t('app.lightsOff', { n: lamps }))
   const plugs = r.devices.filter(d => cap(d) === 'switch' && !isDead(d)).length
-  if (plugs) parts.push(plugs === 1 ? '1 plug off' : `${plugs} plugs off`)
+  if (plugs) parts.push(t('app.plugsOff', { n: plugs }))
   return parts.slice(0, 2)
 }
 
@@ -362,14 +363,14 @@ export function restingLine(r: Room): string { return roomLine(r, true) }
 function roomLine(r: Room, resting: boolean): string {
   const parts = activityParts(r)
   if (parts.length) return parts.join(' · ')
-  if (r.id === 'unassigned') return r.devices.length === 1 ? '1 to place' : `${r.devices.length} to place`
-  if (bare(r)) return 'Nothing here yet'
+  if (r.id === 'unassigned') return t('app.toPlace', { n: r.devices.length })
+  if (bare(r)) return t('app.nothingHere')
   if (resting) {
     const rest = restingParts(r)
     if (rest.length) return rest.join(' · ')
   }
-  if (r.devices.every(d => cap(d) === 'camera')) return r.devices.length === 1 ? '1 camera' : `${r.devices.length} cameras`
-  return 'Quiet'
+  if (r.devices.every(d => cap(d) === 'camera')) return t('app.cameras', { n: r.devices.length })
+  return t('app.quiet')
 }
 /* An appliance's feature being on is not the house doing anything: an ice maker is on all year, and a
    card for it in "on right now" would be a card that never leaves. It is on its own tile, and that is where. */
@@ -382,38 +383,40 @@ export function whatsOn(): Device[] {
   return store.rooms.flatMap(r => r.devices.filter(d => isActive(d) && !PASSIVE.has(cap(d)) && cap(d) !== 'appliance' && !d.attrs?.off_home))
 }
 export function houseLine(): string {
-  if (!store.loaded) return store.error || 'Finding the house…'
+  if (!store.loaded) return store.error || t('app.findingHouse')
   const on = whatsOn(), out = store.presence?.somebody === false
   const rooms = new Set(on.map(d => d.room_id))
-  const what = !on.length ? '' : rooms.size === 1 ? `something is on in the ${roomOf(on[0])?.name ?? 'house'}` : `something is on in ${rooms.size} rooms`
-  if (out) return what ? `Nobody's home, but ${what}.` : `Nobody's home${sinceText()}. ${store.homeName || 'The house'} is quiet.`
-  if (!what) return `${store.homeName || 'The house'} is quiet.`
+  const room = on.length ? roomOf(on[0])?.name : undefined
+  const what = !on.length ? '' : rooms.size === 1 ? (room != null ? t('app.onInRoom', { room }) : t('app.onInHouse')) : t('app.onInRooms', { n: rooms.size })
+  const home = store.homeName || t('app.theHouse'), when = sinceText()
+  if (out) return what ? t('app.nobodyHomeBut', { what }) : when ? t('app.nobodyHomeSince', { when, home }) : t('app.nobodyHomeQuiet', { home })
+  if (!what) return t('app.houseQuiet', { home })
   return what.charAt(0).toUpperCase() + what.slice(1) + '.'
 }
-/** " since 5:10 pm", or " since yesterday", or nothing when the brain has no time for it. */
+/** "5:10 pm", or "yesterday", or a weekday; nothing when the brain has no time for it. */
 function sinceText(): string {
   const s = store.presence?.since; if (!s) return ''
   const d = new Date(s * 1000), today = new Date(); today.setHours(0, 0, 0, 0)
-  if (d.getTime() >= today.getTime()) return ` since ${d.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })}`
-  if (d.getTime() >= today.getTime() - 86400000) return ' since yesterday'
-  return ` since ${d.toLocaleDateString(locale(), { weekday: 'long' })}`
+  if (d.getTime() >= today.getTime()) return d.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })
+  if (d.getTime() >= today.getTime() - 86400000) return t('app.yesterday')
+  return d.toLocaleDateString(locale(), { weekday: 'long' })
 }
 
 /* ---------- scenes: every button says what it will do ---------- */
 export type Scene = { id: string; label: string; icon: string; needs: string[]; hint: (caps: Set<string>) => string }
-const join = (xs: string[]) => xs.length <= 1 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]
+const join = (xs: string[]) => xs.length <= 1 ? xs.join('') : t('scenes.listAnd', { list: xs.slice(0, -1).join(', '), last: xs[xs.length - 1] })
 const offList = (caps: Set<string>, extra = false) => join([
-  caps.has('light') ? 'lights' : '', caps.has('media') ? 'screens' : '', extra && caps.has('switch') ? 'plugs' : '',
+  caps.has('light') ? t('scenes.lights') : '', caps.has('media') ? t('scenes.screens') : '', extra && caps.has('switch') ? t('scenes.plugs') : '',
 ].filter(Boolean))
 export const SCENES: Scene[] = [
-  { id: 'movie', label: 'Movie', icon: 'film', needs: ['media'], hint: c => c.has('light') ? 'Lights low, screen on' : 'Screen on' },
-  { id: 'guests', label: 'Guests', icon: 'sparkle', needs: ['light'], hint: () => 'Lights up bright' },
-  { id: 'asleep', label: 'Sleep', icon: 'moon', needs: ['light', 'media', 'lock'], hint: c => `${cap1(offList(c))} off${c.has('lock') ? ', door locked' : ''}` },
-  { id: 'empty', label: 'All off', icon: 'power', needs: ['light', 'media', 'switch', 'fan'], hint: c => cap1(join([c.has('light') ? 'lights' : '', c.has('media') ? 'music' : ''].filter(Boolean))) + ' off' },
+  { id: 'movie', label: t('scenes.movie'), icon: 'film', needs: ['media'], hint: c => c.has('light') ? t('scenes.movieHintLights') : t('scenes.movieHint') },
+  { id: 'guests', label: t('scenes.guests'), icon: 'sparkle', needs: ['light'], hint: () => t('scenes.guestsHint') },
+  { id: 'asleep', label: t('scenes.sleep'), icon: 'moon', needs: ['light', 'media', 'lock'], hint: c => t(c.has('lock') ? 'scenes.offDoorLocked' : 'scenes.offHint', { what: cap1(offList(c)) }) },
+  { id: 'empty', label: t('scenes.allOff'), icon: 'power', needs: ['light', 'media', 'switch', 'fan'], hint: c => t('scenes.offHint', { what: cap1(join([c.has('light') ? t('scenes.lights') : '', c.has('media') ? t('scenes.music') : ''].filter(Boolean))) }) },
 ]
 export const HOUSE_SCENES: Scene[] = [
-  { id: 'asleep', label: 'Bedtime', icon: 'moon', needs: [], hint: c => `${cap1(offList(c) || 'everything')} off in every room${c.has('lock') ? ', doors locked' : ''}` },
-  { id: 'away', label: 'Everything off', icon: 'leave', needs: [], hint: c => `${cap1(offList(c, true) || 'everything')} off${c.has('lock') ? ', doors locked' : ''}` },
+  { id: 'asleep', label: t('scenes.bedtime'), icon: 'moon', needs: [], hint: c => t(c.has('lock') ? 'scenes.offEveryRoomLocked' : 'scenes.offEveryRoom', { what: cap1(offList(c) || t('scenes.everything')) }) },
+  { id: 'away', label: t('scenes.everythingOff'), icon: 'leave', needs: [], hint: c => t(c.has('lock') ? 'scenes.offDoorsLocked' : 'scenes.offHint', { what: cap1(offList(c, true) || t('scenes.everything')) }) },
 ]
 const cap1 = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/_/g, ' ')
 export const capsOf = (devices: Device[]) => new Set(devices.map(cap))
@@ -444,16 +447,16 @@ export function currentScene(room: Room): string | null {
 }
 export async function runScene(room: Room | null, scene: Scene): Promise<boolean> {
   try {
-    if (room) { await setIntent(room.id, scene.id); room.intent = scene.id; notify(`${room.name} · ${scene.label}`) }
-    else { await setHomeIntent(scene.id); for (const r of store.rooms) if (r.devices.length) r.intent = scene.id; notify(scene.id === 'asleep' ? 'Good night. The house is off.' : 'Everything is off.') }
+    if (room) { await setIntent(room.id, scene.id); room.intent = scene.id; notify(t('scenes.roomScene', { room: room.name, scene: scene.label })) }
+    else { await setHomeIntent(scene.id); for (const r of store.rooms) if (r.devices.length) r.intent = scene.id; notify(scene.id === 'asleep' ? t('scenes.goodNight') : t('scenes.everythingIsOff')) }
     return true
-  } catch (e: any) { notify(failed('That didn’t work', e), 'error'); return false }
+  } catch (e: any) { notify(failed(t('common.didntWork'), e), 'error'); return false }
 }
 
 /* ---------- actions with instant feedback ---------- */
 let toastId = 0, toastTimer: number | undefined
 /** How long a fan runs, said the same on its tile and its pane. */
-export const fanFor = (m: number) => m < 60 ? `${m} minutes` : m === 60 ? '1 hour' : `${m / 60} hours`
+export const fanFor = (m: number) => m < 60 ? t('app.fanMinutes', { n: m }) : m === 60 ? t('app.fanHour') : t('app.fanHours', { n: m / 60 })
 export function notify(text: string, kind: 'info' | 'error' = 'info', action?: { label: string; run: () => void }) {
   if (kind === 'error' && text === CANCELED) return   // cancelling the passcode question is not a failure (design/words-band/)
   store.toast = { id: ++toastId, text, kind, action }
@@ -490,7 +493,7 @@ export const done = reactive<Record<string, { verb: string; at: number }>>({})
 // Only held for the same lifetime as the visible Undo, never persisted on this screen.
 export const keptBackgrounds = new Map<string, Blob>()
 function sweepBackgrounds() { for (const id of keptBackgrounds.keys()) if (!done[`background:${id}`]) keptBackgrounds.delete(id) }
-const QUIETED: Record<string, string> = { off: 'Off', close: 'Closed', lock: 'Locked', pause: 'Paused' }
+const QUIETED: Record<string, string> = { off: t('app.doneOff'), close: t('app.doneClosed'), lock: t('app.doneLocked'), pause: t('app.donePaused') }
 const WOKEN = new Set(['on', 'open', 'unlock', 'play'])
 /* Held high on purpose: this is a stop on memory, not a policy about the screen. A cap a person can
    reach by turning off the lights in four rooms would take the earliest card back out from under them,
@@ -578,7 +581,7 @@ export async function perform(d: Device, action: string, data?: Record<string, u
     if (wasDone) done[d.id] = wasDone; else delete done[d.id]
     /* never reached the hub: the card says so, and the band once it is more than one tap */
     if (e?.unreached) { unreachedTap(d.id); return false }
-    notify(`${shortName(d, roomOf(d))} isn’t answering`, 'error'); return false
+    notify(t('app.notAnswering', { name: shortName(d, roomOf(d)) }), 'error'); return false
   }
   if (reach.misses) reached()
   window.setTimeout(() => delete store.pending[d.id], 5000)   // the stream normally clears it much sooner
@@ -586,51 +589,51 @@ export async function perform(d: Device, action: string, data?: Record<string, u
 }
 
 /* ---------- recent activity, told plainly ---------- */
-export const LABELS: Record<string, string> = { movie: 'Movie', guests: 'Guests', asleep: 'Sleep', empty: 'All off', away: 'Everything off', occupied: 'In use' }
+export const LABELS: Record<string, string> = { movie: t('scenes.movie'), guests: t('scenes.guests'), asleep: t('scenes.sleep'), empty: t('scenes.allOff'), away: t('scenes.everythingOff'), occupied: t('scenes.inUse') }
 export function describe(ev: Event): { text: string; icon: string } | null {
   if (ev.kind === 'phone') {
     let d: any = {}; try { d = ev.detail ? JSON.parse(ev.detail) : {} } catch {}
-    const n = d.name || 'A phone'
-    return ev.new === 'joined' ? { text: `${n} was added`, icon: 'phone' } : ev.new === 'asked' ? { text: `${n} asked to be added`, icon: 'phone' }
-      : ev.new === 'removed' ? { text: `${n} was removed`, icon: 'phone' } : ev.new === 'left' ? { text: `${n}'s visit ended`, icon: 'phone' } : null
+    const name = d.name || t('app.aPhone')
+    return ev.new === 'joined' ? { text: t('app.phoneAdded', { name }), icon: 'phone' } : ev.new === 'asked' ? { text: t('app.phoneAsked', { name }), icon: 'phone' }
+      : ev.new === 'removed' ? { text: t('app.phoneRemoved', { name }), icon: 'phone' } : ev.new === 'left' ? { text: t('app.phoneLeft', { name }), icon: 'phone' } : null
   }
-  if (ev.kind === 'presence') return ev.new === 'nobody' ? { text: 'Everyone is out', icon: 'leave' } : ev.new === 'somebody' ? { text: 'Someone is home', icon: 'home' } : null
+  if (ev.kind === 'presence') return ev.new === 'nobody' ? { text: t('app.everyoneOut'), icon: 'leave' } : ev.new === 'somebody' ? { text: t('app.someoneHome'), icon: 'home' } : null
   if (ev.kind === 'intent') {
-    if (ev.subject === 'home') return { text: ev.new === 'asleep' ? 'Bedtime' : LABELS[ev.new ?? ''] ?? ev.new ?? '', icon: ev.new === 'asleep' ? 'moon' : 'leave' }
+    if (ev.subject === 'home') return { text: ev.new === 'asleep' ? t('scenes.bedtime') : LABELS[ev.new ?? ''] ?? ev.new ?? '', icon: ev.new === 'asleep' ? 'moon' : 'leave' }
     const r = store.rooms.find(r => r.id === ev.subject)
-    return r ? { text: `${r.name} set to ${LABELS[ev.new ?? ''] ?? ev.new}`, icon: 'sparkle' } : null
+    return r ? { text: t('app.roomSetTo', { room: r.name, scene: LABELS[ev.new ?? ''] ?? String(LABELS[ev.new ?? ''] ?? ev.new) }), icon: 'sparkle' } : null
   }
   if (ev.kind !== 'state' || ev.old === ev.new) return null
   const d = deviceById(ev.subject); if (!d) return null
-  const n = d.name, k = cap(d), s = ev.new ?? ''
-  if (s === 'unavailable') return { text: `${n} stopped answering`, icon: k }
-  if (ev.old === 'unavailable') return { text: `${n} is back`, icon: k }
+  const name = d.name, k = cap(d), s = ev.new ?? ''
+  if (s === 'unavailable') return { text: t('app.stoppedAnswering', { name }), icon: k }
+  if (ev.old === 'unavailable') return { text: t('app.isBack', { name }), icon: k }
   let detail: any = null; try { detail = ev.detail ? JSON.parse(ev.detail) : null } catch {}
-  if (k === 'light' || k === 'switch' || k === 'fan') return s === 'on' || s === 'off' ? { text: `${n} turned ${s}`, icon: k } : null
+  if (k === 'light' || k === 'switch' || k === 'fan') return s === 'on' || s === 'off' ? { text: t(s === 'on' ? 'app.turnedOn' : 'app.turnedOff', { name }), icon: k } : null
   if (k === 'media') {
-    if (s === 'playing') return { text: detail?.media_title ? `${n} started playing ${detail.media_title}` : `${n} started playing`, icon: k }
-    if (s === 'paused') return { text: `${n} paused`, icon: k }
-    if (s === 'off') return { text: `${n} turned off`, icon: k }
+    if (s === 'playing') return { text: detail?.media_title ? t('app.startedPlayingTitle', { name, title: detail.media_title }) : t('app.startedPlaying', { name }), icon: k }
+    if (s === 'paused') return { text: t('app.pausedEvent', { name }), icon: k }
+    if (s === 'off') return { text: t('app.turnedOff', { name }), icon: k }
     return null
   }
-  if (k === 'camera') return s === 'recording' ? { text: `${n} started recording`, icon: k } : null
+  if (k === 'camera') return s === 'recording' ? { text: t('app.startedRecording', { name }), icon: k } : null
   if (k === 'motion') return s === 'on' ? { text: motionText(d), icon: k } : null
-  if (k === 'contact') return s === 'on' ? { text: `${n} opened`, icon: k } : s === 'off' ? { text: `${n} closed`, icon: k } : null
-  if (k === 'lock') return s === 'locked' || s === 'unlocked' ? { text: `${n} ${s}`, icon: k } : null
-  if (k === 'cover') return s === 'open' || s === 'closed' ? { text: `${n} ${s === 'open' ? 'opened' : 'closed'}`, icon: k } : null
+  if (k === 'contact') return s === 'on' ? { text: t('app.opened', { name }), icon: k } : s === 'off' ? { text: t('app.closed', { name }), icon: k } : null
+  if (k === 'lock') return s === 'locked' || s === 'unlocked' ? { text: t(s === 'locked' ? 'app.lockedEvent' : 'app.unlockedEvent', { name }), icon: k } : null
+  if (k === 'cover') return s === 'open' || s === 'closed' ? { text: t(s === 'open' ? 'app.opened' : 'app.closed', { name }), icon: k } : null
   return null
 }
 /** "Motion in the Kitchen" when the sensor is just called Motion; the sensor's own name when it has one. */
 function motionText(d: Device): string {
   const r = roomOf(d)
   const rest = r && norm(d.name).startsWith(norm(r.name) + ' ') ? d.name.slice(r.name.length + 1) : d.name
-  return r && /^((motion|sensor|detector)\s*)+$/i.test(rest.trim()) ? `Motion in the ${r.name}` : `Motion at ${d.name}`
+  return r && /^((motion|sensor|detector)\s*)+$/i.test(rest.trim()) ? t('app.motionIn', { room: r.name }) : t('app.motionAt', { name: d.name })
 }
 export function ago(ts: number, now = Date.now()): string {
   const s = Math.max(0, (now - ts * 1000) / 1000)
-  if (s < 60) return 'Just now'
-  if (s < 3600) return `${Math.round(s / 60)} min ago`
-  if (s < 86400) return `${Math.round(s / 3600)} h ago`
+  if (s < 60) return t('app.justNow')
+  if (s < 3600) return t('app.minAgo', { n: Math.round(s / 60) })
+  if (s < 86400) return t('app.hoursAgo', { n: Math.round(s / 3600) })
   return new Date(ts * 1000).toLocaleDateString(locale(), { weekday: 'short', hour: 'numeric', minute: '2-digit' })
 }
 let eventsTimer: number | undefined
@@ -663,11 +666,11 @@ export async function loadSignals() {
   try {
     const page = await getSignals()
     store.signals = page
-    const t = page.trying
-    if (t && t.ended && (t.state === 'passed' || t.state === 'failed') && !triesKept.has(t.id)) {
-      triesKept.add(t.id)
-      const bad = t.steps.find(s => s.state === 'no')
-      keepDone(`signal:${t.of}`, t.state === 'passed' ? 'everything answered' : bad ? bad.text.charAt(0).toLowerCase() + bad.text.slice(1) : 'it did not finish', t.ended * 1000)
+    const tried = page.trying
+    if (tried && tried.ended && (tried.state === 'passed' || tried.state === 'failed') && !triesKept.has(tried.id)) {
+      triesKept.add(tried.id)
+      const bad = tried.steps.find(s => s.state === 'no')
+      keepDone(`signal:${tried.of}`, tried.state === 'passed' ? t('app.signalAnswered') : bad ? bad.text.charAt(0).toLowerCase() + bad.text.slice(1) : t('app.signalUnfinished'), tried.ended * 1000)
     }
   } catch {}
 }
@@ -765,13 +768,13 @@ export async function installUpdate(): Promise<boolean> {
     const u = await requestUpdate()
     if (store.status) store.status.update = u
     beginUpdate(u.dark_seconds)
-    notify('Installing. Lights and switches keep working.')
+    notify(t('app.installing'))
     return true
   } catch (e: any) { notify(e.message, 'error'); return false }
 }
 /** Seconds as a household says them. The same rounding as the brain's `plainly`, because the two
     quote the same figures at people and disagreeing about them would be worse than either. */
-export const plainly = (s: number) => s < 90 ? `about ${Math.round(s / 10) * 10} seconds` : `about ${Math.round(s / 60)} minutes`
+export const plainly = (s: number) => s < 90 ? t('app.aboutSeconds', { n: Math.round(s / 10) * 10 }) : t('app.aboutMinutes', { n: Math.round(s / 60) })
 let updateTick: number | undefined
 /** An update is under way: this screen asked for it, or the hub started one in the night and the
     status said so on the way past. Either way the panel has to be able to draw the wait.
@@ -827,7 +830,7 @@ export function restartLink(up: boolean): boolean {
   store.restarting = null
   store.sheet = from
   clearInterval(restartTick)
-  notify(took < 90 ? `Back. That took ${took} seconds.` : `Back. That took ${Math.round(took / 60)} minutes.`)
+  notify(took < 90 ? t('app.backTookSeconds', { n: took }) : t('app.backTookMinutes', { n: Math.round(took / 60) }))
   return true
 }
 
@@ -839,7 +842,7 @@ export function restartLink(up: boolean): boolean {
    read back from the hub when it returns and reopens where it was, a phone asking to join asks again,
    and a restart still puts the person back on the page they asked from (`restarting.from`). */
 /** The corner's word and its dot, from the live connection and from whether fresh requests get through. */
-export const linkNow = () => linkWord(store.linkUp, store.linkLost, reach.out)
+export const linkNow = () => linkWord(store.linkUp, store.linkLost, reach.out, store.status?.driver)
 export const hubAway = () => !!(store.restarting?.lost || store.updating?.lost || (store.restoring && store.linkLost))
 export function clearForAway() {
   store.sheet = null
@@ -863,7 +866,7 @@ export function openFlow(flowId: string, name = '') { store.resume = flowId; sto
 /** True while the panel should show the setup flow instead of the house. */
 export const needsSetup = () => !store.status || !store.status.setup_done   // once finished, an engine hiccup shows the calm offline note, not the welcome
 export async function refreshStatus() {
-  try { store.status = await getStatus() } catch { if (!store.status && !lock.unpaired) store.error = 'The hub is not answering.' }
+  try { store.status = await getStatus() } catch { if (!store.status && !lock.unpaired) store.error = t('app.hubNotAnswering') }
 }
 export async function loadAccounts() {
   try { store.accounts = await getAccounts() } catch {}
@@ -898,7 +901,7 @@ export async function loadPhones(tell = false) {
   try { const p = await getPhones(); store.phones = p.phones; store.asks = p.asks } catch { return }
   if (!tell) return
   eventsSoon()
-  for (const x of store.phones) if (!known.has(x.id) && !x.me && known.size) notify(`${x.kind === 'wall' && x.name === 'This wall' ? 'Wall screen' : x.name} was added.`)   // told on every screen that can see them; the newcomer already knows
+  for (const x of store.phones) if (!known.has(x.id) && !x.me && known.size) notify(t('app.phoneJoined', { name: x.kind === 'wall' && x.name === 'This wall' ? t('app.wallScreen') : x.name }))   // told on every screen that can see them; the newcomer already knows
 }
 /** May this screen decide who else gets in? The house's answer, in the row it keeps for this phone. */
 export const holdsKeys = () => !store.status?.locked || ['setup', 'code'].includes(store.phones.find(p => p.me)?.how ?? '')
@@ -1005,7 +1008,7 @@ export async function refreshFound() {
 function foundSoon() { clearTimeout(foundTimer); foundTimer = window.setTimeout(refreshFound, 2500) }
 
 /* ---------- lifecycle ---------- */
-function applyHome(h: Home) { hubHears(!!h.hears); store.rooms = h.rooms; previewHouse(); store.entry = h.entry ?? []; store.homeName = h.name || ''; store.tempUnit = h.temp_unit || ''; store.loaded = true; store.error = ''; foundSoon(); if (store.homeName) document.title = store.homeName }
+function applyHome(h: Home) { hubHears(!!h.hears, !!h.hears_live); store.rooms = h.rooms; previewHouse(); store.entry = h.entry ?? []; store.homeName = h.name || ''; store.tempUnit = h.temp_unit || ''; store.loaded = true; store.error = ''; foundSoon(); if (store.homeName) document.title = store.homeName }
 /** A room was set to a state by a rule or by another screen: keep the chip honest without a reload. */
 function applyIntent(i: Intent) {
   const r = store.rooms.find(r => r.id === i.room)
@@ -1034,7 +1037,7 @@ async function landMove() {
   try {
     const got = await claimMove(code)
     moved(got.token, got.lan)
-    notify('This phone has moved. Add it to your home screen, then remove the old icon.')
+    notify(t('app.phoneMoved'))
   } catch (e: any) { notify(e.message, 'error') }
 }
 /* What the hub says about this phone, and where to reach it: the name at home it gave, looked for at once. */
@@ -1050,7 +1053,7 @@ export async function load() {
   if (!doorWatched) { doorWatched = true; watchDoor(kickStream) }
   await refreshStatus()
   if (lock.unpaired) return                    // the join screen is up; the house answers once this phone is in
-  try { applyHome(await getHome()) } catch { store.error = 'The hub is not answering.' }
+  try { applyHome(await getHome()) } catch { store.error = t('app.hubNotAnswering') }
   loadAmbient(); loadRules(); loadRoutines(); loadAssistant(); loadPresence(); loadHealth(); loadSounds(); loadMusic(); loadPhones(); loadAccounts(); loadShare(); loadDeveloper(); loadRoofline(); loadPrinters(); loadPower()
 }
 let foundPoll: number | undefined
@@ -1080,8 +1083,8 @@ export function sayUpdated() {
   if (!v) return
   const [version, took] = v.split('|')
   const n = Number(took || 0)
-  notify(n >= 5 ? `Updated to ${version}. That took ${n < 90 ? `${Math.round(n / 10) * 10} seconds` : `${Math.round(n / 60)} minutes`}.`
-                : `Updated to ${version}.`)
+  notify(n >= 5 ? (n < 90 ? t('app.updatedSeconds', { version, n: Math.round(n / 10) * 10 }) : t('app.updatedMinutes', { version, n: Math.round(n / 60) }))
+                : t('app.updated', { version }))
 }
 
 export async function start() {
@@ -1117,7 +1120,7 @@ export async function start() {
     if (v) {
       store.linkLost = false
       if (back) load()
-      else if (store.restoring && store.linkLost === false && store.loaded) { store.restoring = false; notify('Restored. Welcome back.'); load() }
+      else if (store.restoring && store.linkLost === false && store.loaded) { store.restoring = false; notify(t('app.restored')); load() }
       else if (!store.loaded) load()
     }
     else lostTimer = window.setTimeout(() => (store.linkLost = true), 4000)   // a blink on startup is not worth a banner

@@ -12,7 +12,7 @@ import type { Room } from './api'
 import { imageUrl, photoUrl, qrUrl } from './api'
 import { photosPageUrl } from './photos'
 import { clockParts, restingFacts, restWeather } from './resting'
-import { countWords, drift, faceFor, funCards, paintingAt, houseToday, isMorning, localDay, morningLine, MORNING_FOR, loadRestPhotos, noteFrom, withCards, bedtimeLine, mmss, nightOf, photoLine, playingNow, playingRooms, position, rest, shapeOf,
+import { countWords, daysTo, drift, faceFor, funCards, paintingAt, houseToday, isMorning, localDay, morningLine, MORNING_FOR, loadRestPhotos, noteFrom, noteWhen, withCards, bedtimeLine, mmss, nightOf, photoLine, playingNow, playingRooms, position, rest, shapeOf,
   SLEEP_AFTER, BEAT_FOR, beats, beatAt, dayTitle, agoLine, stillOn, type Photo, type Shape } from './restTv'
 import { locale } from './lang'
 import { store } from './store'
@@ -21,6 +21,7 @@ import Icon from './Icon.vue'
 import TvPainting from './TvPainting.vue'
 import TvBackdrop from './TvBackdrop.vue'
 import { canFloat } from './dither'
+import { t } from './words'
 
 const props = defineProps<{ now: Date; room: Room | null; since: number; wall?: boolean }>()
 
@@ -67,13 +68,13 @@ onUnmounted(() => clearTimeout(morningTimer))
 const outside = computed(() => {
   const w = restWeather(); if (!w) return ''
   const r = range(props.now)
-  return `${w.label}: ${w.temp} now${r?.high != null ? `, ${Math.round(r.high)}° by the afternoon` : ''}`
+  return r?.high != null ? t('rest.outsideNowHigh', { condition: w.label, temp: w.temp, high: Math.round(r.high) }) : t('rest.outsideNow', { condition: w.label, temp: w.temp })
 })
 const outsideNext = computed(() => changeLine(props.now))
 const waiting = computed(() => {
-  const soon = rest.board.countdowns.filter(c => countWords(c, props.now).big === 'Today' || Number(countWords(c, props.now).big) <= 7).slice(0, 1)
-    .map(c => { const w = countWords(c, props.now); return w.big === 'Today' ? `${c.what} today` : `${c.what} in ${w.big} ${w.big === '1' ? 'day' : 'days'}` })
-  const note = rest.board.notes[0] ? [rest.board.notes[0].by ? `A note from ${rest.board.notes[0].by}` : 'A note on the board'] : []
+  const soon = rest.board.countdowns.filter(c => daysTo(c.next, props.now) <= 0 || Number(countWords(c, props.now).big) <= 7).slice(0, 1)
+    .map(c => { const n = daysTo(c.next, props.now); return n <= 0 ? t('rest.countToday', { what: c.what }) : t('rest.countIn', { what: c.what, n }) })
+  const note = rest.board.notes[0] ? [rest.board.notes[0].by ? t('rest.aNoteFrom', { by: rest.board.notes[0].by }) : t('rest.aNote')] : []
   return [...soon, ...note]
 })
 
@@ -98,7 +99,7 @@ const revealed = computed(() => {
 const today = computed(() => {
   const r = range(props.now), unit = store.ambient.weather?.unit ?? '°F'
   return houseToday(props.now, store.ambient.location, { low: r?.low ?? null, frost: /C/.test(unit) ? 0 : 32, change: changeLine(props.now) },
-    d => { const t = clockParts(d); return `${t.time}${t.period ? ` ${t.period}` : ''}` })
+    d => { const c = clockParts(d); return `${c.time}${c.period ? ` ${c.period}` : ''}` })
 })
 /* The family board (design/tv-moments/BoardC): the notes as paper, what is coming up, and one photo at a time beside them. */
 const boardNotes = computed(() => rest.board.notes.slice(0, 4))
@@ -119,7 +120,7 @@ const time = computed(() => clockParts(props.now))
 const day = computed(() => props.now.toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric' }))
 const wx = computed(() => restWeather())
 const facts = computed(() => restingFacts(props.now).filter(f => f.key !== 'playing' && f.key !== 'next'))
-const unlocked = computed(() => { const h = facts.value.find(f => f.key === 'house'); return h?.value === 'Unlocked' ? `${h.where} unlocked` : '' })
+const unlocked = computed(() => { const h = facts.value.find(f => f.key === 'house'); return h?.icon === 'lock' ? t('rest.doorUnlocked', { where: h.where }) : '' })
 
 const where = computed(() => (music.value ? playingRooms(music.value) : []))
 const played = computed(() => (music.value ? position(music.value, tick.value) : null))
@@ -129,10 +130,10 @@ const sleepsIn = computed(() => Math.max(1, Math.ceil((props.since + SLEEP_AFTER
 
 const ok = computed(() => {
   if (props.wall || face.value === 'night') return ''
-  if (face.value === 'bedtime') return 'Bedtime'
-  if (face.value === 'photos' && !revealed.value && beat.value?.kind === 'trivia') return 'The answer'
-  if (face.value === 'photos' && !revealed.value && beat.value?.kind === 'joke') return 'The punchline'
-  return props.room ? `The ${props.room.name.toLowerCase()}` : ''
+  if (face.value === 'bedtime') return t('rest.bedtime')
+  if (face.value === 'photos' && !revealed.value && beat.value?.kind === 'trivia') return t('rest.answer')
+  if (face.value === 'photos' && !revealed.value && beat.value?.kind === 'joke') return t('rest.punchline')
+  return props.room ? t('rest.theRoom', { room: props.room.name.toLowerCase() }) : ''
 })
 </script>
 
@@ -168,7 +169,7 @@ const ok = computed(() => {
             <template v-else-if="beat.kind === 'day'">
               <TvBackdrop kind="night" :dithered="dithered" /><div class="tvrest-stars"></div>
               <div class="tvrest-card">
-                <div class="tvrest-card-cap">The house today</div>
+                <div class="tvrest-card-cap">{{ t('rest.houseToday') }}</div>
                 <div class="tvrest-card-big">{{ today.lines.join(' ') }}</div>
                 <div class="tvrest-card-sub">{{ today.under }}</div>
               </div>
@@ -176,7 +177,7 @@ const ok = computed(() => {
             <template v-else-if="beat.kind === 'fact' || beat.kind === 'trivia'">
               <TvBackdrop kind="night" :dithered="dithered" /><div class="tvrest-stars"></div>
               <div class="tvrest-card">
-                <div class="tvrest-card-cap">{{ beat.kind === 'fact' ? 'Something to know' : 'Who knows?' }}</div>
+                <div class="tvrest-card-cap">{{ beat.kind === 'fact' ? t('rest.fact') : t('rest.trivia') }}</div>
                 <div class="tvrest-card-big">{{ beat.first }}</div>
                 <div class="tvrest-card-sub" :class="{ 'tvrest-answer': beat.kind === 'trivia' }" v-if="beat.kind === 'fact' || revealed">{{ beat.second }}</div>
               </div>
@@ -184,7 +185,7 @@ const ok = computed(() => {
             <template v-else-if="beat.kind === 'joke' || beat.kind === 'quote'">
               <img v-if="photos.length" class="tvrest-fill tvrest-fill-dim" :src="photoUrl(photos[Math.min(1, photos.length - 1)].id)" alt="" /><TvBackdrop v-else kind="night" :dithered="dithered" />
               <div class="tvrest-card">
-                <div class="tvrest-card-cap" v-if="beat.kind === 'joke'">A joke</div>
+                <div class="tvrest-card-cap" v-if="beat.kind === 'joke'">{{ t('rest.joke') }}</div>
                 <div class="tvrest-card-big" :class="{ 'tvrest-quote': beat.kind === 'quote' }">{{ beat.kind === 'quote' ? `“${beat.first}”` : beat.first }}</div>
                 <div class="tvrest-card-sub" v-if="beat.kind === 'quote' || revealed">{{ beat.second }}</div>
               </div>
@@ -194,7 +195,7 @@ const ok = computed(() => {
               <img v-if="photos.length" class="tvrest-fill tvrest-fill-dim" :src="photoUrl(photos[photos.length - 1].id)" alt="" /><TvBackdrop v-else kind="night" :dithered="dithered" />
               <div class="tvrest-card">
                 <div class="tvrest-card-cap">{{ beat.count.what }}</div>
-                <div class="tvrest-count display" :class="{ word: countWords(beat.count, now).big === 'Today' }">{{ countWords(beat.count, now, locale()).big }}</div>
+                <div class="tvrest-count display" :class="{ word: daysTo(beat.count.next, now) <= 0 }">{{ countWords(beat.count, now, locale()).big }}</div>
                 <div class="tvrest-card-under" v-if="countWords(beat.count, now).under">{{ countWords(beat.count, now, locale()).under }}</div>
               </div>
             </template>
@@ -243,20 +244,20 @@ const ok = computed(() => {
           <div class="tvrest-strip">
             <div class="tvrest-fact" v-for="f in facts" :key="f.key" :class="{ live: f.live }">
               <span class="tvrest-fact-value"><Icon :name="f.icon" :size="30" />{{ f.value }}</span>
-              <span class="tvrest-fact-where" v-if="f.key !== 'house'">{{ f.key === 'inside' ? 'inside' : f.where }}</span>
+              <span class="tvrest-fact-where" v-if="f.key !== 'house'">{{ f.key === 'inside' ? t('rest.inside') : f.where }}</span>
             </div>
           </div>
         </template>
 
         <template v-else-if="face === 'morning' && greeting">
           <div class="tvrest-morning">
-            <div class="tvrest-card-cap">Good morning</div>
+            <div class="tvrest-card-cap">{{ t('rest.goodMorning') }}</div>
             <div class="tvrest-morning-line">{{ greeting.text }}</div>
             <div class="tvrest-card-from" v-if="greeting.from">{{ greeting.from }}</div>
           </div>
           <div class="tvrest-morning-foot">
-            <div v-if="outside"><div class="tvrest-card-cap small">Outside</div><div>{{ outside }}</div><div class="tvrest-morning-next" v-if="outsideNext">{{ outsideNext }}</div></div>
-            <div v-if="waiting.length"><div class="tvrest-card-cap small">Waiting</div><div v-for="w in waiting" :key="w">{{ w }}</div></div>
+            <div v-if="outside"><div class="tvrest-card-cap small">{{ t('rest.outside') }}</div><div>{{ outside }}</div><div class="tvrest-morning-next" v-if="outsideNext">{{ outsideNext }}</div></div>
+            <div v-if="waiting.length"><div class="tvrest-card-cap small">{{ t('rest.waiting') }}</div><div v-for="w in waiting" :key="w">{{ w }}</div></div>
           </div>
           <div class="tvrest-clock-top"><span class="tvrest-time display">{{ time.time }}<span class="tvrest-period" v-if="time.period">{{ time.period }}</span></span></div>
         </template>
@@ -264,20 +265,20 @@ const ok = computed(() => {
         <template v-else-if="face === 'night'">
           <div class="tvrest-goodnight">
             <div class="tvrest-goodnight-line">{{ rest.goodnight }}</div>
-            <div class="tvrest-goodnight-foot">Good night. The TV turns off in a moment.</div>
+            <div class="tvrest-goodnight-foot">{{ t('rest.goodnightFoot') }}</div>
           </div>
         </template>
 
         <template v-else-if="face === 'board'">
           <div class="tvrest-boardclock"><span class="tvrest-time display">{{ time.time }}<span class="tvrest-period" v-if="time.period">{{ time.period }}</span></span><span class="tvrest-day">{{ day }}<template v-if="wx"> · {{ wx.temp }}</template></span></div>
           <div class="tvrest-boardnotes" v-if="boardNotes.length || boardCounts.length">
-            <div class="tvrest-paper small" v-for="(n, k) in boardNotes" :key="n.id" :class="`tone${k % 2}`">{{ n.text }}<small>{{ noteFrom(n, now, locale()).replace(/^A note from /, 'From ').replace(/^A note · /, '') }}</small></div>
+            <div class="tvrest-paper small" v-for="(n, k) in boardNotes" :key="n.id" :class="`tone${k % 2}`">{{ n.text }}<small>{{ n.by ? t('rest.boardFrom', { by: n.by, when: noteWhen(n.added, now, locale()) }) : noteWhen(n.added, now, locale()) }}</small></div>
             <div class="tvrest-coming" v-if="boardCounts.length">
-              <div class="tvrest-card-cap">Coming up</div>
-              <div class="tvrest-coming-row"><span v-for="c in boardCounts" :key="c.id"><b class="display">{{ countWords(c, now).big }}</b>{{ countWords(c, now).big === 'Today' ? '' : (countWords(c, now).big === '1' ? ' day' : ' days') }} · {{ c.what }}</span></div>
+              <div class="tvrest-card-cap">{{ t('rest.comingUp') }}</div>
+              <div class="tvrest-coming-row"><span v-for="c in boardCounts" :key="c.id"><b class="display">{{ countWords(c, now).big }}</b>{{ daysTo(c.next, now) <= 0 ? '' : ' ' + t('rest.comingDays', { n: daysTo(c.next, now) }) }} · {{ c.what }}</span></div>
             </div>
           </div>
-          <div class="tvrest-boardempty" v-else>Nothing on the board yet. Leave a note from a phone, on Your screens.</div>
+          <div class="tvrest-boardempty" v-else>{{ t('rest.boardEmpty') }}</div>
           <div class="tvrest-boardphoto" v-if="framed"><img :src="photoUrl(framed.id)" alt="" /></div>
           <div class="tvrest-boardsaid" v-if="framed">{{ photoLine(framed, locale()) }}</div>
           <div class="tvrest-strip tvrest-strip-small">
@@ -295,12 +296,12 @@ const ok = computed(() => {
         <template v-else-if="face === 'window'">
           <div class="tvrest-alert" v-if="unlocked"><Icon name="lock" :size="32" />{{ unlocked }}</div>
           <div class="tvrest-ask" v-if="rest.photosKnown && !photos.length && qrOk">
-            <div><h2>Put your photos on this TV</h2><p>Point your phone’s camera at the code. The photos stay on the hub, in this house.</p></div>
-            <img :src="qrUrl(photosPageUrl())" alt="A code that opens Photos on the TV on a phone" @error="qrOk = false" />
+            <div><h2>{{ t('rest.photosAsk') }}</h2><p>{{ t('rest.photosAskBody') }}</p></div>
+            <img :src="qrUrl(photosPageUrl())" :alt="t('rest.photosCode')" @error="qrOk = false" />
           </div>
           <div class="tvrest-caption">
             <div class="tvrest-time display">{{ time.time }}<span class="tvrest-period" v-if="time.period">{{ time.period }}</span></div>
-            <div class="tvrest-day" v-if="wx">{{ wx.temp }} and {{ wx.label.toLowerCase() }}</div>
+            <div class="tvrest-day" v-if="wx">{{ t('rest.tempAndCondition', { temp: wx.temp, condition: wx.label.toLowerCase() }) }}</div>
           </div>
         </template>
 
@@ -310,8 +311,8 @@ const ok = computed(() => {
             <Icon v-else name="music" :size="160" />
           </div>
           <div class="tvrest-song">
-            <div class="tvrest-where"><Icon name="music" :size="26" />{{ where.length > 1 ? `Playing in ${where.length} rooms` : `Playing in the ${(where[0] ?? '').toLowerCase()}` }}</div>
-            <div class="tvrest-title">{{ music.attrs.media_title || 'Music' }}</div>
+            <div class="tvrest-where"><Icon name="music" :size="26" />{{ where.length > 1 ? t('rest.playingInRooms', { n: where.length }) : t('rest.playingInThe', { room: (where[0] ?? '').toLowerCase() }) }}</div>
+            <div class="tvrest-title">{{ music.attrs.media_title || t('rest.music') }}</div>
             <div class="tvrest-artist" v-if="music.attrs.media_artist">{{ music.attrs.media_artist }}</div>
             <div class="tvrest-bar" v-if="played"><span>{{ mmss(played.at) }}</span><i><b :style="{ width: `${(played.at / played.of) * 100}%` }"></b></i><span>{{ mmss(played.of) }}</span></div>
             <div class="tvrest-rooms" v-if="where.length > 1"><span v-for="r in where" :key="r"><Icon name="media" :size="24" />{{ r }}</span></div>
@@ -331,22 +332,22 @@ const ok = computed(() => {
         <template v-else-if="face === 'bedtime'">
           <div class="tvrest-clock-top tvrest-clock-left">
             <span class="tvrest-time display">{{ time.time }}<span class="tvrest-period" v-if="time.period">{{ time.period }}</span></span>
-            <span class="tvrest-day">{{ day }}<template v-if="wx"> · {{ wx.temp }} outside</template></span>
+            <span class="tvrest-day">{{ day }}<template v-if="wx"> · {{ t('rest.tempOutside', { temp: wx.temp }) }}</template></span>
           </div>
           <div class="tvrest-left">
-            <h2>Still on before bed</h2>
+            <h2>{{ t('rest.stillOnHead') }}</h2>
             <ul>
               <li v-for="s in listed" :key="s.kind + s.name"><i :class="s.kind"></i>{{ s.name }}<small>{{ s.what }}</small></li>
-              <li v-if="listed.length < left.length" class="tvrest-more">and {{ left.length - listed.length }} more</li>
+              <li v-if="listed.length < left.length" class="tvrest-more">{{ t('rest.andMore', { n: left.length - listed.length }) }}</li>
             </ul>
           </div>
           <div class="tvrest-bed">
-            <div class="tvrest-go"><Icon name="moon" :size="64" /><div><b>Bedtime</b><small>{{ bedtimeLine(left) }}</small></div></div>
-            <div class="tvrest-sleeps">This TV turns itself off in {{ sleepsIn }} {{ sleepsIn === 1 ? 'minute' : 'minutes' }}. The house stays as it is.</div>
-            <div class="tvrest-sleeps">After Bedtime, the TV turns off with the lights.</div>
+            <div class="tvrest-go"><Icon name="moon" :size="64" /><div><b>{{ t('rest.bedtime') }}</b><small>{{ bedtimeLine(left) }}</small></div></div>
+            <div class="tvrest-sleeps">{{ t('rest.sleepsIn', { n: sleepsIn }) }}</div>
+            <div class="tvrest-sleeps">{{ t('rest.afterBedtime') }}</div>
             <div class="tvrest-evening" v-if="rest.lines && rest.words.evening">{{ rest.words.evening }}</div>
           </div>
-          <div class="tvrest-back"><kbd>Back</kbd>Not yet</div>
+          <div class="tvrest-back"><kbd>Back</kbd>{{ t('rest.notYet') }}</div>
         </template>
 
         <div class="tvrest-ok" v-if="ok"><kbd>OK</kbd>{{ ok }}</div>

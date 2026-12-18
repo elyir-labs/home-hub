@@ -2244,6 +2244,51 @@ zigbee_kept() {
   rm -rf "$root"
 }
 
+# ------------------------------------------------------------ letting the brain back into its engine
+# design/reconnecting/, A. The request carries nothing; the account comes from settings.json and must have
+# the shape the brain gives every name it makes, and the password is made here and handed back root-only.
+rekeying() {
+  group "the brain is let back into its engine with a new password, and only into its own account"
+  local root; root="$(mktemp -d)"
+  local dir="$root/hub" bin="$root/bin" fake="$root/fake" data
+  data="$dir/driver-layer/brain-data"
+  mkdir -p "$bin" "$fake" "$data"
+  cat > "$bin/docker" <<'D'
+#!/usr/bin/env bash
+echo "$*" >> "$FAKE/docker"
+case "$*" in *change_password*) [ ! -f "$FAKE/refuse" ] ;; esac
+D
+  chmod +x "$bin/docker"
+  run() { rm -f "$fake/docker"; PATH="$bin:$PATH" FAKE="$fake" HOME_HUB_DIR="$dir" "$HERE/rekey.sh" >/dev/null 2>&1; }
+  said() { python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["ok"], len(r.get("password","")) >= 20, r.get("why",""))' "$data/rekey.json" 2>/dev/null || echo none; }
+  ran() { sed 's/change_password \([a-z0-9]*\) .*/change_password \1 <new>/' "$fake/docker" 2>/dev/null | tr '\n' '|'; }
+
+  printf '{"ha": {"username": "jordan", "password": "old"}}' > "$data/settings.json"
+  run
+  is "no request, nothing done" "$(ran)" ""
+
+  touch "$data/rekey.request"; run
+  is "the engine is stopped, its own command sets a new password for the hub's account, and it starts again" "$(ran)" \
+     "compose stop homeassistant|compose run --rm --no-deps --entrypoint python3 homeassistant -m homeassistant --script auth --config /config change_password jordan <new>|compose up -d homeassistant|"
+  is "...the new password is handed back" "$(said)" "True True "
+  is "...where only root can read it" "$(stat -c %a "$data/rekey.json" 2>/dev/null || stat -f %Lp "$data/rekey.json")" "600"
+  [ -f "$data/rekey.request" ] && no "...and the request is used up" "still there" || ok "...and the request is used up"
+  grep -qF "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["password"])' "$data/rekey.json")" "$data/rekey.log" \
+    && no "...and the password is not in the log" "it is" || ok "...and the password is not in the log"
+
+  touch "$fake/refuse" "$data/rekey.request"; run
+  is "an engine that will not take it says so" "$(said)" "False False the engine would not set a new password"
+  is "...and is started again all the same" "$(ran | tr '|' '\n' | grep -v '^$' | tail -1)" "compose up -d homeassistant"
+  rm -f "$fake/refuse"
+
+  printf '{"ha": {"username": "jordan; touch %s/owned"}}' "$fake" > "$data/settings.json"
+  touch "$data/rekey.request"; run
+  is "an account the hub did not make is never touched" "$(ran)" ""
+  is "...and says why" "$(said)" "False False not an account this hub made"
+  [ -e "$fake/owned" ] && no "...and what the brain wrote is never run" "it ran" || ok "...and what the brain wrote is never run"
+  rm -rf "$root"
+}
+
 for need in git openssl curl python3; do
   command -v "$need" >/dev/null 2>&1 || { echo "these tests need $need"; exit 2; }
 done
@@ -2255,6 +2300,6 @@ if [ "$(uname)" = Darwin ]; then
   fi
   PATH="$hub_bash:$hub_sed:$PATH"
 fi
-signatures; holds; undo; radios; hearing; tiers; watchdog; owing; away; finding; becoming; changing; usb_first; following; developing; reporting; catching_up; keeping; speaking; remote; sizing; guessing; awake; setting_up; offering; moving_in; asking_first; starting_next; moving; trying; stick_root; growing; describing; starting_over; shutting; zigbee_kept
+signatures; holds; undo; radios; hearing; tiers; watchdog; owing; away; finding; becoming; changing; usb_first; following; developing; reporting; catching_up; keeping; speaking; remote; sizing; guessing; awake; setting_up; offering; moving_in; asking_first; starting_next; moving; trying; stick_root; growing; describing; starting_over; shutting; zigbee_kept; rekeying
 printf '\n%s passed, %s failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

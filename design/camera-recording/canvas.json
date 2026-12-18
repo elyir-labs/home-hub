@@ -186,6 +186,14 @@
       "y": -700,
       "w": 500,
       "text": "DECIDED 17 DECEMBER 2026\n\nB, with C's one line in What happened. The live cameras stay along the top of the Cameras tab with what they saw today under them; a moment plays in the full-screen viewer; What happened's While you were out leads with one line that opens the tab. The defaults in In every direction stand as proposed. A and C are kept, with their cases, on the page after this one."
+    },
+    {
+      "id": "words",
+      "page": "back",
+      "x": -620,
+      "y": 4400,
+      "w": 500,
+      "text": "WORDS, 18 DECEMBER 2026\n\nMoved into the catalogs (app/src/words/cameras.json, brain/hub/words/recording.json) and read against docs/copy.md. The boards on this page were changed to match.\n\nSomebody at the front door became Someone at the front door, the word history already uses for a person the house can't name.\n\n8 times, on all three became 8 times, on all 3 cameras: digits, and what the number counts.\n\nThe cameras saw something 8 times, last at 12:42 pm became 8 clips from the cameras, the last at 12:42 pm. \"Something\" was a vague word where the fact (a clip) was known.\n\nSee them all became See all. Still going became still recording. A minute ago became 1 minute ago.\n\nA car outside the garage is A car at the garage, as built: the camera knows its room, not which side of the door it faces.\n\nThe recorder's own error no longer reaches the screen; Keep it failing says Couldn't keep that clip. Try again in a moment."
     }
   ],
   "reading": [
@@ -208,7 +216,8 @@
     "ScrubViewerA.dc.html",
     "c",
     "DayTabC.dc.html",
-    "DayC.dc.html"
+    "DayC.dc.html",
+    "words"
   ],
   "decided": {
     "on": "2026-12-17",

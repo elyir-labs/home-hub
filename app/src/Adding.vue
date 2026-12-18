@@ -19,6 +19,8 @@ import SignIn from './prove/SignIn.vue'
 import House from './prove/House.vue'
 import AddPrinters from './AddPrinters.vue'
 import SwitchSetup from './SwitchSetup.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 /*
  * THE SHELL. It owns the four beats and every button on them, and it knows nothing about radios.
@@ -93,11 +95,11 @@ watch(open, v => emit('busy', v), { immediate: true })
 const switchDone = computed(() => beat.value === 'switch' && !!said.value)
 const heading = computed(() => {
   if (beat.value === 'prove' && said.value) return said.value
-  if (beat.value === 'in') return 'Added.'
+  if (beat.value === 'in') return t('adding.added')
   if (beat.value === 'switch') return said.value || where.value
-  if (beat.value === 'wrong') return wrong.value?.joined ? 'It joined, but it isn’t set up yet.' : wrong.value?.later ? BY_CODE.later : 'It wasn’t added.'
-  if (beat.value === 'working') return work.value?.text ?? 'Adding it…'
-  return where.value || 'What are you adding?'
+  if (beat.value === 'wrong') return wrong.value?.joined ? t('adding.joinedNotSet') : wrong.value?.later ? BY_CODE.later : t('adding.notAdded')
+  if (beat.value === 'working') return work.value?.text ?? t('adding.addingIt')
+  return where.value || t('adding.whatAdding')
 })
 
 /* Everything a conversation carried, put down. Called on the way into one and on the way out of it,
@@ -146,7 +148,7 @@ async function again() {
   working(switchWaiting(2))
   try {
     const r = await finishSwitch(joined)
-    if (r.state === 'failed') return failed(r.text ?? 'The switch didn’t finish setting up.', true, switchStopped({ ...r, switch: joined }))
+    if (r.state === 'failed') return failed(r.text ?? t('adding.switchUnfinished'), true, switchStopped({ ...r, switch: joined }))
     caught({ device_id: r.device_id, name: r.name, switch: joined })
   } catch (e: any) { failed(e.message, true, { joined }) }
 }
@@ -172,7 +174,7 @@ async function done() {
   if (g?.device_id && name.value.trim() && name.value.trim() !== g.name) {
     try { await renameDevice(g.device_id, name.value.trim(), g.unit) } catch (e: any) { notify(e.message, 'error') }
   }
-  if (placed.value) notify(`${name.value.trim() || g?.name || 'It'} is in the ${rooms.value.find(r => r.id === placed.value)?.name ?? 'room'} now.`)
+  if (placed.value) notify(t('adding.placedToast', { name: name.value.trim() || g?.name || t('adding.it'), room: rooms.value.find(r => r.id === placed.value)?.name ?? t('adding.room') }))
   notNow()
 }
 /* An account that brought in six things at once has no one room to be put in. The house does not
@@ -197,10 +199,10 @@ const guessed = ref<Record<string, string>>({})     // row key -> the room the h
 const changing = ref<Record<string, boolean>>({})
 const chosen = ref<Record<string, string>>({})      // what was picked here, shown at once rather than when the house echoes it
 const roomOfRow = (u: UnitRow) => chosen.value[u.key] ?? deviceById(u.lead.id)?.room_id ?? ''
-const roomName = (id: string) => store.rooms.find(r => r.id === id)?.name ?? 'room'
+const roomName = (id: string) => store.rooms.find(r => r.id === id)?.name ?? t('adding.room')
 const partsLine = (u: UnitRow) => u.parts.length > 1 ? u.parts.map(d => partWord(d, u.name)).join(' · ') : ''
 const iconOf = (d: Device) => cap(d)
-const broughtLine = computed(() => several.value.map(unitKind).join(', and '))
+const broughtLine = computed(() => several.value.map(unitKind).join(t('adding.kindsJoin')))
 async function guess() {
   let items: { id: string; room: string; source: string }[]
   try { items = (await getSuggestions()).items } catch { return }
@@ -239,9 +241,9 @@ const since = ref(0)
 let ears: number | undefined
 /* How long it has been listening, in the house's words rather than a clock's. It matters because a
    page that says it is listening and shows nothing moving is a page nobody believes. */
-const listening = computed(() => since.value < 1 ? 'just started'
-  : since.value < 60 ? `${since.value} seconds in`
-  : `${Math.round(since.value / 60)} ${Math.round(since.value / 60) === 1 ? 'minute' : 'minutes'} in`)
+const listening = computed(() => since.value < 1 ? t('adding.listeningStart')
+  : since.value < 60 ? t('adding.listeningSeconds', { n: since.value })
+  : t('adding.listeningMinutes', { n: Math.round(since.value / 60) }))
 onMounted(() => {
   keepLooking(true)
   const from = Date.now()
@@ -257,9 +259,9 @@ onMounted(refreshFound)
    already at the camera, because the wall has not got one. It arrives mid-conversation on purpose --
    beat one was answered by the person who picked up the phone. */
 if (new URLSearchParams(location.search).get('add') === 'switch')
-  open_('code', 'switch', 'A switch on the wall')
+  open_('code', 'switch', t('adding.wallTitle'))
 
-if (props.resume) open_('signin', props.resume, store.resumeName || 'Sign in again')
+if (props.resume) open_('signin', props.resume, store.resumeName || t('adding.signInAgain'))
 </script>
 
 <template>
@@ -274,30 +276,30 @@ if (props.resume) open_('signin', props.resume, store.resumeName || 'Sign in aga
       <div class="ears" v-if="store.looking">
         <div class="ears-head">
           <span class="pulse-dot"></span>
-          <span class="ears-what">Looking for new devices</span>
+          <span class="ears-what">{{ t('adding.looking') }}</span>
           <span class="ears-since">{{ listening }}</span>
         </div>
-        <p class="ears-sub">The hub looks while this page is open, and stops when you leave.</p>
+        <p class="ears-sub">{{ t('adding.looksWhileOpen') }}</p>
       </div>
 
       <!-- 3D printers ask at the printer, so they are a section of their own (design/printers/AddList) -->
       <AddPrinters />
 
       <div class="add-block" v-if="store.found.length || (store.bridge?.waiting ?? 0) > 0 || waitingStrip">
-        <h3 class="label">Found nearby</h3>
+        <h3 class="label">{{ t('adding.foundNearby') }}</h3>
         <ul class="found">
           <li v-for="f in store.found" :key="f.flow_id">
             <span class="found-icon"><Icon name="sparkle" :size="18" /></span>
             <span class="found-text"><span class="found-title">{{ f.title }}</span><span class="found-kind">{{ f.kind }}</span></span>
-            <button class="button small" @click="open_('signin', f.flow_id, f.title)">Set up</button>
+            <button class="button small" @click="open_('signin', f.flow_id, f.title)">{{ t('adding.setUp') }}</button>
           </li>
           <li v-if="(store.bridge?.waiting ?? 0) > 0">
             <span class="found-icon"><Icon name="switch" :size="18" /></span>
             <span class="found-text">
-              <span class="found-title">{{ store.bridge!.waiting === 1 ? 'A switch is waiting to be added' : `${store.bridge!.waiting} switches are waiting to be added` }}</span>
-              <span class="found-kind">Nearby, and not added yet</span>
+              <span class="found-title">{{ t('adding.switchesWaiting', { n: store.bridge!.waiting ?? 0 }) }}</span>
+              <span class="found-kind">{{ t('adding.switchesWaitingSub') }}</span>
             </span>
-            <button class="button small" @click="open_('blink', null, 'A switch on the wall')">Set up</button>
+            <button class="button small" @click="open_('blink', null, t('adding.wallTitle'))">{{ t('adding.setUp') }}</button>
           </li>
           <!-- A KNOCKING STRIP, AND IT IS AN ORDINARY ROW NOW (design/knock/). It used to have no
                button on it: the strip's sheet covered the whole screen the moment one knocked, so
@@ -309,15 +311,15 @@ if (props.resume) open_('signin', props.resume, store.resumeName || 'Sign in aga
             <span class="found-icon"><Icon :name="isGarageKnock(store.strip?.kind) ? 'garage' : 'light'" :size="18" /></span>
             <span class="found-text">
               <span class="found-title">{{ knockWords(store.strip?.kind).row }}</span>
-              <span class="found-kind">{{ heldUp ? 'It will ask as soon as the one on screen is done' : knockWords(store.strip?.kind).rowSub }}</span>
+              <span class="found-kind">{{ heldUp ? t('adding.heldUp') : knockWords(store.strip?.kind).rowSub }}</span>
             </span>
-            <button class="button small" v-if="!heldUp" @click="store.stripAsked = true">Set up</button>
+            <button class="button small" v-if="!heldUp" @click="store.stripAsked = true">{{ t('adding.setUp') }}</button>
           </li>
         </ul>
       </div>
 
       <div class="add-block">
-        <h3 class="label">{{ foundCount() ? 'Or choose what you’re adding' : 'What are you adding?' }}</h3>
+        <h3 class="label">{{ foundCount() ? t('adding.chooseOr') : t('adding.whatAdding') }}</h3>
         <div class="ways">
           <button v-for="d in doors()" :key="d.id" class="way" @click="knock(d)">
             <span class="way-icon"><Icon :name="d.icon" :size="21" /></span>
@@ -360,37 +362,37 @@ if (props.resume) open_('signin', props.resume, store.resumeName || 'Sign in aga
       <!-- beat four -->
       <template v-else-if="beat === 'in'">
         <p class="flow-desc">
-          <template v-if="several.length">It brought <b>{{ broughtLine }}</b>.</template>
-          <template v-else-if="got?.what">It turned out to be <b>{{ got.what }}</b>.</template>
-          <template v-else>{{ got?.name || 'It' }} is part of the house now.</template>
+          <template v-if="several.length"><Words k="adding.brought"><template #things><b>{{ broughtLine }}</b></template></Words></template>
+          <template v-else-if="got?.what"><Words k="adding.turnedOut"><template #what><b>{{ got.what }}</b></template></Words></template>
+          <template v-else>{{ t('adding.partOfHouse', { name: got?.name || t('adding.it') }) }}</template>
         </p>
         <template v-if="got?.device_id">
-          <h3 class="label">Which room is it in?</h3>
+          <h3 class="label">{{ t('adding.whichRoom') }}</h3>
           <div class="press-rooms">
             <button v-for="r in rooms" :key="r.id" class="chip-btn" :class="{ on: placed === r.id }" @click="place(r.id)">
               <Icon v-if="placed === r.id" name="check" :size="14" />{{ r.name }}
             </button>
           </div>
-          <h3 class="label">And what do you call it?</h3>
+          <h3 class="label">{{ t('adding.whatCall') }}</h3>
           <label class="field">
             <input class="input" v-model="name" autocapitalize="words" spellcheck="false" @keydown.enter="done" />
-            <span class="field-hint">Named after the room, so you usually won’t need to type anything.</span>
+            <span class="field-hint">{{ t('adding.nameHint') }}</span>
           </label>
         </template>
         <template v-else-if="several.length">
-          <p class="arrived-from" v-if="got?.from"><Icon name="plus" :size="13" />Came with {{ got.from }}</p>
+          <p class="arrived-from" v-if="got?.from"><Icon name="plus" :size="13" />{{ t('adding.cameWith', { from: got.from }) }}</p>
           <div class="arrived-row" v-for="u in several" :key="u.key">
             <div class="arrived-top">
               <span class="arrived-icon"><Icon :name="iconOf(u.lead)" :size="20" /></span>
               <span class="arrived-name"><b>{{ u.name }}</b>
-                <small>{{ partsLine(u) }}{{ partsLine(u) && (guessed[u.key] && !changing[u.key] || roomOfRow(u) === 'unassigned') ? ' — ' : '' }}{{ guessed[u.key] && !changing[u.key] ? `its name says ${roomName(guessed[u.key])}, so it’s there` : roomOfRow(u) === 'unassigned' ? 'nothing says where this one is' : '' }}</small></span>
+                <small>{{ partsLine(u) }}{{ partsLine(u) && (guessed[u.key] && !changing[u.key] || roomOfRow(u) === 'unassigned') ? ' — ' : '' }}{{ guessed[u.key] && !changing[u.key] ? t('adding.guessedRoom', { room: roomName(guessed[u.key]) }) : roomOfRow(u) === 'unassigned' ? t('adding.nowhere') : '' }}</small></span>
               <template v-if="guessed[u.key] && !changing[u.key]">
                 <span class="chip-btn on"><Icon name="check" :size="14" />{{ roomName(roomOfRow(u)) }}</span>
-                <button class="button small ghost" @click="changing = { ...changing, [u.key]: true }">Change</button>
+                <button class="button small ghost" @click="changing = { ...changing, [u.key]: true }">{{ t('common.change') }}</button>
               </template>
             </div>
             <template v-if="!guessed[u.key] || changing[u.key]">
-              <h3 class="label">Which room is it in?</h3>
+              <h3 class="label">{{ t('adding.whichRoom') }}</h3>
               <div class="press-rooms">
                 <button v-for="r in rooms" :key="r.id" class="chip-btn" :class="{ on: roomOfRow(u) === r.id }" @click="placeRow(u, r.id)">
                   <Icon v-if="roomOfRow(u) === r.id" name="check" :size="14" />{{ r.name }}
@@ -399,7 +401,7 @@ if (props.resume) open_('signin', props.resume, store.resumeName || 'Sign in aga
             </template>
           </div>
         </template>
-        <p class="flow-desc" v-else-if="got?.many">Its devices are added over the next minute. Any that don’t know their room wait in New devices.</p>
+        <p class="flow-desc" v-else-if="got?.many">{{ t('adding.manyLater') }}</p>
       </template>
 
       <!-- it did not work: one reason, one thing to try, and the way out -->
@@ -411,24 +413,24 @@ if (props.resume) open_('signin', props.resume, store.resumeName || 'Sign in aga
               <span>{{ g.text }}<small v-if="g.sub">{{ g.sub }}</small></span>
             </li>
           </ul>
-          <p class="sheet-status" v-if="wrong?.joined && wrong.retry">Nothing is lost. Try again carries on from here; the switch doesn’t need to blink again.</p>
+          <p class="sheet-status" v-if="wrong?.joined && wrong.retry">{{ t('adding.nothingLost') }}</p>
         </template>
         <p class="flow-desc" v-else>{{ wrong?.text }}</p>
       </template>
 
       <div class="flow-actions">
         <template v-if="beat === 'in'">
-          <button class="button" :class="{ busy }" @click="done">Done</button>
-          <button class="button ghost" v-if="got?.many && !several.length" @click="intoRooms">Put them in rooms</button>
-          <button class="button ghost" v-else @click="notNow">Add another</button>
+          <button class="button" :class="{ busy }" @click="done">{{ t('common.done') }}</button>
+          <button class="button ghost" v-if="got?.many && !several.length" @click="intoRooms">{{ t('adding.putInRooms') }}</button>
+          <button class="button ghost" v-else @click="notNow">{{ t('adding.addAnother') }}</button>
         </template>
         <template v-else-if="beat === 'wrong'">
-          <button class="button" v-if="wrong?.retry" @click="again">Try again</button>
-          <button class="button ghost" @click="notNow">Not now</button>
+          <button class="button" v-if="wrong?.retry" @click="again">{{ t('common.tryAgain') }}</button>
+          <button class="button ghost" @click="notNow">{{ t('common.notNow') }}</button>
         </template>
         <template v-else>
           <button v-for="a in acts" :key="a.label" class="button" :class="{ ghost: !a.primary }" @click="a.run()">{{ a.label }}</button>
-          <button class="button ghost" v-if="!switchDone" @click="notNow">Not now</button>
+          <button class="button ghost" v-if="!switchDone" @click="notNow">{{ t('common.notNow') }}</button>
         </template>
       </div>
     </div>

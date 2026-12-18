@@ -8,6 +8,8 @@ import { store, roomOf, deviceById, perform } from './store'
 import { webrtc, mjpeg, type Live } from './live'
 import { ageLabel, fromLive, useStill } from './still'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 /* Full screen for one camera. A still comes up at once; behind it the viewer tries WebRTC, then motion
    JPEG. Whichever plays covers the still and the chip says Live; if neither can, the still keeps
@@ -50,11 +52,11 @@ watch(src, () => { if (src.value) loading.value = false })
 const dead = computed(() => dev.value?.state === 'unavailable')
 const label = computed(() => {
   if (!dev.value) return ''
-  if (dead.value) return 'Not answering'
-  if (playing.value) return 'Live'
-  const age = src.value ? ageLabel(still.value.at) : 'Loading…'
+  if (dead.value) return t('home.cameraNotAnswering')
+  if (playing.value) return t('home.cameraLive')
+  const age = src.value ? ageLabel(still.value.at) : t('home.cameraLoading')
   if (!trying.value) return age
-  return `${second.value ? 'Still trying' : 'Connecting'} · ${age}`
+  return second.value ? t('home.cameraStillTrying', { age }) : t('home.cameraConnecting', { age })
 })
 const place = computed(() => roomOf(dev.value!)?.name ?? '')
 const lamp = computed(() => { const l = dev.value?.attrs?.light ? deviceById(dev.value.attrs.light) : undefined; return l && l.state !== 'unavailable' ? l : undefined })
@@ -119,17 +121,17 @@ watch(dead, (d) => { if (d) drop(); else start() })
           <div class="viewer-sub">{{ place }}<span v-if="place"> · </span>{{ label }}</div>
         </div>
         <div class="viewer-actions">
-          <button v-if="lamp" class="round" :class="{ on: lampOn, busy: lampBusy }" @click="toggleLamp" :aria-label="lampOn ? 'Light off' : 'Light on'" :aria-pressed="lampOn"><Icon name="light" :size="22" /></button>
-          <button v-if="playing && audio" class="round" :class="{ on: sound }" @click="toggleSound" :aria-label="sound ? 'Mute' : 'Sound on'" :aria-pressed="sound"><Icon :name="sound ? 'volume' : 'mute'" :size="22" /></button>
-          <button class="round" @click="close" aria-label="Close"><Icon name="close" :size="22" /></button>
+          <button v-if="lamp" class="round" :class="{ on: lampOn, busy: lampBusy }" @click="toggleLamp" :aria-label="lampOn ? t('home.cameraLightOff') : t('home.cameraLightOn')" :aria-pressed="lampOn"><Icon name="light" :size="22" /></button>
+          <button v-if="playing && audio" class="round" :class="{ on: sound }" @click="toggleSound" :aria-label="sound ? t('home.cameraMute') : t('home.cameraSoundOn')" :aria-pressed="sound"><Icon :name="sound ? 'volume' : 'mute'" :size="22" /></button>
+          <button class="round" @click="close" :aria-label="t('common.close')"><Icon name="close" :size="22" /></button>
         </div>
       </header>
       <span class="chip viewer-live" :class="{ live: playing }">{{ label }}</span>
     </div>
-    <p v-if="blocked" class="viewer-under viewer-say"><b>Live video can’t get through from where you are.</b> A new picture comes every few seconds instead.</p>
+    <p v-if="blocked" class="viewer-under viewer-say"><Words k="home.awayBlocked"><template #headline><b>{{ t('home.awayBlockedHead') }}</b></template></Words></p>
     <div v-else-if="sizeRow" class="viewer-under viewer-size">
-      <p class="viewer-say">{{ sharper ? 'Sharper until you close it. Next time it starts smaller again.' : 'Smaller picture while you’re away, to spare your data.' }}</p>
-      <button class="chip-btn" :class="{ on: sharper }" :aria-pressed="sharper" @click="sharpen">Sharper</button>
+      <p class="viewer-say">{{ sharper ? t('home.awaySharperSaid') : t('home.awaySmaller') }}</p>
+      <button class="chip-btn" :class="{ on: sharper }" :aria-pressed="sharper" @click="sharpen">{{ t('home.awaySharper') }}</button>
     </div>
   </div>
 </template>

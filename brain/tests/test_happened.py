@@ -149,7 +149,7 @@ class ThePage(ApiTest):
         """Nothing is claimed that cannot be known: with no presence rows there is no way to know when
         anybody left, so the page says how far back it looked instead of guessing."""
         self.assertEqual(self.client.get("/happened").json()["lede"],
-                         "Here is what the house has been doing since yesterday.")
+                         "Here is what happened in the last 36 hours.")
 
     def test_a_phone_that_joined_is_on_the_page(self):
         self.aged("phone", "p1", "joined", 40, source="user")
@@ -199,7 +199,7 @@ class WhoChangedWhat(ApiTest):
         api.hub.log.add("phone", "p2", None, "joined", source="user", who="The wall",
                         detail={"name": "Sam's phone", "how": "wall", "span": "weekend"})
         rows = self.client.get("/happened/changes").json()["rows"]
-        self.assertEqual(rows[0]["text"], "added Sam's phone for the weekend.")
+        self.assertEqual(rows[0]["text"], "added Sam's phone for 3 days.")
 
     def test_before_the_code_nothing_can_be_named_and_the_page_says_so(self):
         self.client.post("/setup/pin", json={"pin": "4321"})
@@ -234,7 +234,7 @@ class TheDoorsHint(ApiTest):
         api.hub.home.devices["light.ceiling"].state = "off"      # the house ships with it on
         self.aged("state", "lock.front", "unlocked", 14, old="locked")
         self.aged("state", "lock.front", "locked", 7, old="unlocked")
-        self.assertEqual(self.client.get("/happened").json()["hint"], "1 thing since yesterday")   # nobody was recorded as out
+        self.assertEqual(self.client.get("/happened").json()["hint"], "1 thing in the last 36 hours")   # nobody was recorded as out
 
     def test_a_quiet_house_says_so_rather_than_nothing(self):
         api = __import__("hub.api", fromlist=["api"])

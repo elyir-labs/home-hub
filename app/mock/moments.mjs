@@ -13,18 +13,18 @@ const SCENE = {
   f2: scene('#4a5a6e', '#1f2733', PERSON), g1: scene('#3d3732', '#16120f', CAR), y1: scene('#3f6343', '#152017', DOG) }
 
 const TODAY = [
-  ['f2', ['person'], 'Somebody at the front door', 18, 24, { rang: true, new: true }],
+  ['f2', ['person'], 'Someone at the front door', 18, 24, { rang: true, new: true }],
   ['g1', ['car'], 'A car at the garage', 105, 41],
   ['y1', ['dog'], 'A dog in the backyard', 177, 72],
-  ['f2', ['person'], 'Somebody at the front door', 236, 16],
-  ['g1', ['person', 'car'], 'Somebody and a car at the garage', 280, 38],
-  ['f2', ['person'], 'Somebody at the front door', 318, 12],
+  ['f2', ['person'], 'Someone at the front door', 236, 16],
+  ['g1', ['person', 'car'], 'Someone and a car at the garage', 280, 38],
+  ['f2', ['person'], 'Someone at the front door', 318, 12],
   ['g1', ['car'], 'A car at the garage', 345, 20],
   ['f2', ['cat'], 'A cat at the front door', 372, 9],
 ]
 const YESTERDAY = [
-  ['y1', ['person'], 'Somebody in the backyard', 20 * 60, 51],
-  ['f2', ['person'], 'Somebody at the front door', 22 * 60, 30],
+  ['y1', ['person'], 'Someone in the backyard', 20 * 60, 51],
+  ['f2', ['person'], 'Someone at the front door', 22 * 60, 30],
 ]
 
 export function momentsRoute(req, res, p, url, env) {

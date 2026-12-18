@@ -69,9 +69,9 @@ class Words(unittest.TestCase):
         self.assertEqual(place(""), "")
 
     def test_what_never_who(self):
-        self.assertEqual(said(["person"], "Front door"), "Somebody at the front door")
-        self.assertEqual(said(["car", "person"], "Driveway"), "Somebody and a car in the driveway")
-        self.assertEqual(said(["person", "car", "dog"], ""), "Somebody, a car and a dog")
+        self.assertEqual(said(["person"], "Front door"), "Someone at the front door")
+        self.assertEqual(said(["car", "person"], "Driveway"), "Someone and a car in the driveway")
+        self.assertEqual(said(["person", "car", "dog"], ""), "Someone, a car and a dog")
 
 
 class Moments(unittest.TestCase):
@@ -80,7 +80,7 @@ class Moments(unittest.TestCase):
                ev("b", "front_door", "car", at(12, 42) + 25, at(12, 43)),
                ev("c", "drive", "dog", at(9), at(9) + 8)]
         m = moments(evs, CAMS, ROOMS, {}, set(), NOW, TZ)
-        self.assertEqual([x["what"] for x in m], ["Somebody and a car at the front door", "A dog in the driveway"])
+        self.assertEqual([x["what"] for x in m], ["Someone and a car at the front door", "A dog in the driveway"])
         self.assertEqual(m[0]["id"], evs[0]["id"])
         self.assertEqual(m[0]["events"], [evs[0]["id"], evs[1]["id"]])
         self.assertEqual(m[0]["seconds"], 60)
@@ -112,9 +112,9 @@ class Days(unittest.TestCase):
     def test_the_line_on_what_happened(self):
         m = [{"at": at(12, 42)}] + [{"at": at(8)}] * 7
         line = seen_line(m, 3, NOW, TZ)
-        self.assertEqual(line["text"], "The cameras saw something 8 times, last at 12:42 pm.")
+        self.assertEqual(line["text"], "8 clips from the cameras, the last at 12:42 pm.")
         self.assertEqual(line["acts"], [{"do": "See them", "act": "cameras", "to": "today"}])
-        self.assertEqual(seen_line([{"at": at(20, d=16)}], 1, NOW, TZ)["text"], "The camera saw something once, yesterday.")
+        self.assertEqual(seen_line([{"at": at(20, d=16)}], 1, NOW, TZ)["text"], "1 clip from the camera, yesterday.")
         self.assertEqual(seen_line([{"at": at(20, d=16)}], 1, NOW, TZ)["acts"][0]["to"], "yesterday")
         self.assertEqual(seen_line([{"at": at(12)}, {"at": at(20, d=16)}], 2, NOW, TZ)["acts"][0]["to"], "week")
 

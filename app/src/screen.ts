@@ -9,6 +9,7 @@
 import { ref } from 'vue'
 import type { Phone, Room } from './api'
 import { kindFor } from './art'
+import { t } from './words'
 
 const SCREEN = 'screen', ROOM = 'screen-room', ID = 'screen-id', KIND = 'screen-kind'
 
@@ -46,13 +47,13 @@ export function needsRoom(rooms: Room[], screen = isScreen(), id = screenRoom())
   return screen && rooms.length > 0 && !homeRoom(rooms, screen, id)
 }
 
-const WORD: Record<string, string> = { lock: 'door', tv: 'TV', speaker: 'speaker', thermostat: 'heating', camera: 'camera',
-  doorbell: 'doorbell', blind: 'blinds', fan: 'fan', plug: 'plug', vacuum: 'vacuum', charger: 'charger' }
+const WORD: Record<string, string> = { lock: t('app.wordDoor'), tv: t('app.wordTv'), speaker: t('app.wordSpeaker'), thermostat: t('app.wordHeating'), camera: t('app.wordCamera'),
+  doorbell: t('app.wordDoorbell'), blind: t('app.wordBlinds'), fan: t('app.wordFan'), plug: t('app.wordPlug'), vacuum: t('app.wordVacuum'), charger: t('app.wordCharger') }
 
 /** What is in a room, in the few words under its name: "4 lights · door". */
 export function roomLine(room: Room, screens: Phone[] = []): string {
   const others = screens.filter(p => p.room === room.id && !p.me)
-  if (others.length) return others.length === 1 ? 'a screen already' : `${others.length} screens already`
+  if (others.length) return t('app.screensAlready', { n: others.length })
   const lights = room.devices.filter(d => d.capability === 'light').length
   const words: string[] = []
   for (const d of room.devices) {
@@ -60,11 +61,11 @@ export function roomLine(room: Room, screens: Phone[] = []): string {
     const k = kindFor(d.capability, d.name), w = k && WORD[k]
     if (w && !words.includes(w)) words.push(w)
   }
-  const parts = [lights ? `${lights} light${lights === 1 ? '' : 's'}` : '', ...words.slice(0, lights ? 1 : 2)].filter(Boolean)
-  return parts.length ? parts.join(' · ') : 'nothing in it yet'
+  const parts = [lights ? t('app.roomLights', { n: lights }) : '', ...words.slice(0, lights ? 1 : 2)].filter(Boolean)
+  return parts.length ? parts.join(' · ') : t('app.nothingInIt')
 }
 
 /** The button under the rooms: "Open on the hallway", or "Open on Jordan's room" for a name that is somebody's. */
 export function openOn(name: string): string {
-  return /['’]/.test(name) ? `Open on ${name}` : `Open on the ${name.toLowerCase()}`
+  return /['’]/.test(name) ? t('app.openOnNamed', { name }) : t('app.openOnThe', { name: name.toLowerCase() })
 }

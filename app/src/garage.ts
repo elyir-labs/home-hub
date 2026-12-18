@@ -22,6 +22,7 @@
  */
 import type { Device, Room } from './api'
 import { cap, isDead } from './store'
+import { t } from './words'
 
 export const isGarage = (d: Device) => cap(d) === 'cover' && d.attrs.device_class === 'garage'
 export const moving = (d: Device) => d.state === 'opening' || d.state === 'closing'
@@ -30,12 +31,12 @@ export const notKnown = (d: Device) => watched(d) && d.state === 'unknown'
 
 /** What stands where the button would, on a door the house only watches. */
 export const WATCHED = {
-  use: 'Opens and closes from its remote, or the button by the door',
-  useShort: 'Use its remote or wall button',
-  why: "The house can see this door and can't move it.",
-  notKnown: "The house finds out where this door is each time it moves, and it hasn't moved since the house last started.",
-  find: 'Light on its box',
-  findWhy: 'So it can be found in the dark',
+  use: t('garage.watchedUse'),
+  useShort: t('garage.watchedUseShort'),
+  why: t('garage.watchedWhy'),
+  notKnown: t('garage.watchedNotKnown'),
+  find: t('garage.find'),
+  findWhy: t('garage.findWhy'),
 }
 /* A DOOR THAT CAN'T DO WHAT WAS ASKED SAYS SO WHERE YOU REACH FOR IT (design/garage-door-says/, A,
    2 December 2026). Three cases, each from what a board of ours says beside the door's state:
@@ -45,16 +46,16 @@ export const WATCHED = {
    Never a button that cannot work: where the button was, what to use instead. A door from anybody
    else's driver says none of this and is as it was. */
 export const SAYS = {
-  stopped: 'Stopped part way',
-  lost: 'Part way open',
-  useRemote: 'Use its remote',
-  lostUse: 'Use its remote, or the button by the door',
-  lostThen: 'Once it is fully open or shut, the house takes it from there.',
-  lostWhy: "It was stopped with its own remote or wall button, so the house can't tell which way it will go next and won't move it.",
-  upOnly: 'From here it can only go back up.',
-  downOnly: 'From here it can only go back down.',
-  noClose: 'Closes from its own remote or button',
-  noCloseWhy: "This door has no safety sensors across its opening, so the house won't close it with nobody there to watch.",
+  stopped: t('garage.stopped'),
+  lost: t('garage.lost'),
+  useRemote: t('garage.useRemote'),
+  lostUse: t('garage.lostUse'),
+  lostThen: t('garage.lostThen'),
+  lostWhy: t('garage.lostWhy'),
+  upOnly: t('garage.upOnly'),
+  downOnly: t('garage.downOnly'),
+  noClose: t('garage.noClose'),
+  noCloseWhy: t('garage.noCloseWhy'),
 }
 const word = (d: Device) => typeof d.attrs.door === 'string' ? String(d.attrs.door) : null
 export const partWay = (d: Device) => isGarage(d) && (word(d) === 'stopped' || word(d) === 'lost')
@@ -67,13 +68,13 @@ export const hasFind = (d: Device) => isGarage(d) && typeof d.attrs.find === 'bo
 
 export type Next = { action: 'open' | 'close' | 'stop'; state: string; word: string }
 
-const OPEN: Next = { action: 'open', state: 'opening', word: 'Open' }
-const CLOSE: Next = { action: 'close', state: 'closing', word: 'Close' }
+const OPEN: Next = { action: 'open', state: 'opening', word: t('garage.buttonOpen') }
+const CLOSE: Next = { action: 'close', state: 'closing', word: t('garage.buttonClose') }
 
 /** What the one button does now, and the state the panel shows until the house answers. Null when the
     house can do nothing with it from here: then there is no button, only what to use instead. */
 export function nextFor(d: Device): Next | null {
-  if (moving(d)) return { action: 'stop', state: 'open', word: 'Stop' }
+  if (moving(d)) return { action: 'stop', state: 'open', word: t('garage.buttonStop') }
   if (lost(d)) return null
   if (word(d) === 'stopped') return d.attrs.next === 'open' ? OPEN : d.attrs.next === 'close' && closes(d) ? CLOSE : null
   if (d.state === 'closed') return OPEN
@@ -92,24 +93,23 @@ export function howLong(since: number | null | undefined, now = Date.now()): str
   if (!since) return ''
   const min = Math.floor((now / 1000 - since) / 60)
   if (min < 1) return ''
-  if (min < 60) return `${min} min`
+  if (min < 60) return t('garage.minutes', { n: min })
   const hr = Math.floor(min / 60)
-  if (hr < 24) return `${hr} hr`
-  const days = Math.floor(hr / 24)
-  return days === 1 ? '1 day' : `${days} days`
+  if (hr < 24) return t('garage.hours', { n: hr })
+  return t('garage.days', { n: Math.floor(hr / 24) })
 }
 
 /** The tile's one line. */
 export function tileWords(d: Device, now = Date.now()): string {
-  if (notKnown(d)) return 'Not known yet'
-  if (watched(d) && moving(d)) return d.state === 'opening' ? 'Opening' : 'Closing'
-  if (d.state === 'opening') return 'Opening · Tap to stop'
-  if (d.state === 'closing') return 'Closing · Tap to stop'
-  if (d.state === 'closed') return 'Closed'
+  if (notKnown(d)) return t('garage.notKnown')
+  if (watched(d) && moving(d)) return d.state === 'opening' ? t('garage.opening') : t('garage.closing')
+  if (d.state === 'opening') return t('garage.openingTapStop')
+  if (d.state === 'closing') return t('garage.closingTapStop')
+  if (d.state === 'closed') return t('garage.closed')
   const long = howLong(d.since, now)
   if (lost(d)) return `${SAYS.lost} · ${SAYS.useRemote}`
   if (word(d) === 'stopped') return long ? `${SAYS.stopped} · ${long}` : SAYS.stopped
-  return long ? `Open · ${long}` : 'Open'
+  return long ? t('garage.openFor', { long }) : t('garage.open')
 }
 
 /** How far up the door is drawn, 0 shut to 1 right up. A door that does not say is drawn part way while it moves. */
@@ -125,9 +125,9 @@ export function raised(d: Device): number {
 export const openDoors = (room: Room) => room.devices.filter(d => isGarage(d) && !isDead(d) && d.state !== 'closed' && d.state !== 'closing'
   && closes(d) && !lost(d) && !(word(d) === 'stopped' && d.attrs.next !== 'close'))
 
-const COUNT = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six']
+const COUNT = [t('garage.countNo'), t('garage.countOne'), t('garage.countTwo'), t('garage.countThree'), t('garage.countFour'), t('garage.countFive'), t('garage.countSix')]
 /** The room's line, only when there is more than one to close: one open door is its own tile's job. */
 export function closeAllLine(room: Room): string | null {
   const n = openDoors(room).length
-  return n > 1 ? `${COUNT[n] ?? n} doors open` : null
+  return n > 1 ? t('garage.doorsOpen', { count: COUNT[n] ?? n }) : null
 }

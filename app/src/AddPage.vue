@@ -6,6 +6,8 @@
 import { ref } from 'vue'
 import Adding from './Adding.vue'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 /* Usually this page is for adding. It is also where a conversation the house already has open is
    picked up; the panel takes that on the way in and hands it here, so the page reads as being about
@@ -23,15 +25,15 @@ const busy = ref(false)
 <template>
   <div class="page">
     <template v-if="!busy">
-      <p class="page-lede" v-if="resume">The house remembers everything else about this one. This is the part only you can do.</p>
+      <p class="page-lede" v-if="resume">{{ t('adding.pageResumeLede') }}</p>
       <!-- "Then it turns up here" was a promise this page could not keep: nothing on it asked the
            hub to go and look, so it waited. It looks now, for as long as it is open. design/knock/. -->
-      <p class="page-lede" v-else>Plug the new thing in, and put it on the Wi‑Fi with its own app if it needs that. If it is already on, this will find it.</p>
+      <p class="page-lede" v-else>{{ t('adding.pageLede') }}</p>
     </template>
     <Adding :resume="resume" @busy="busy = $event" />
     <p class="add-elsewhere" v-if="!busy && !resume">
       <Icon name="clock" :size="17" />
-      <span>Radios, bridges and anything not working are listed on <b>The hub</b>.</span>
+      <span><Words k="adding.elsewhere"><template #hub><b>{{ t('adding.elsewhereHub') }}</b></template></Words></span>
     </p>
   </div>
 </template>

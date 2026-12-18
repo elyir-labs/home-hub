@@ -36,6 +36,7 @@ import ClimateTile from '../tiles/ClimateTile.vue'
 import LightTile from '../tiles/LightTile.vue'
 import MediaTile from '../tiles/MediaTile.vue'
 import PlainTile from '../tiles/PlainTile.vue'
+import { t } from '../words'
 
 /* woke: counts the times the panel has come back from rest, so the row can
    arrive again rather than only on the first load. `when` names the part of the
@@ -258,7 +259,7 @@ onUnmounted(() => clearTimeout(settle))
 
 <template>
   <!-- --flow-i is the card's place in the row: the entrance leans on it for the stagger -->
-  <div class="bento" ref="bento" v-if="!empty" :class="flow" role="group" aria-label="On right now">
+  <div class="bento" ref="bento" v-if="!empty" :class="flow" role="group" :aria-label="t('home.onNow')">
     <template v-for="(c, i) in fitted.shown" :key="c.key">
       <PrintCard v-if="c.kind === 'print'" class="bento-card" :style="{ '--flow-i': i }" :printer="c.printer!" />
       <component v-else-if="c.kind === 'device'" :is="tile(c.device!)" class="bento-card" :class="{ going: !!going[c.device!.id], gone: !!gone[c.device!.id], kept: !!keptLine(c.device!), halved: edge && !beside && fitted.left.length > 0 && i === fitted.shown.length - 1 }" :data-kept="keptLine(c.device!) || null" :style="{ '--flow-i': i }" :device="c.device!" :always="c.always || undefined" v-hold="() => (store.opened = c.device!)" />
@@ -268,7 +269,7 @@ onUnmounted(() => clearTimeout(settle))
       </div>
     </template>
     <div v-if="fitted.left.length && edge" class="bento-card tile bento-left bento-rest" role="group" :aria-label="restHead(fitted.left)" :class="{ beside: !!beside }" :style="{ '--flow-i': fitted.shown.length, '--beside': beside ? `${beside}px` : undefined, '--across': places.across }">
-      <span class="bento-rest-head">{{ restHead(fitted.left) }}<button type="button" class="bento-rest-rooms" aria-label="Everything on, in Rooms" @click="emit('rooms')">Rooms<Icon name="chevron" :size="16" /></button></span>
+      <span class="bento-rest-head">{{ restHead(fitted.left) }}<button type="button" class="bento-rest-rooms" :aria-label="t('home.restRoomsLabel')" @click="emit('rooms')">{{ t('home.restRooms') }}<Icon name="chevron" :size="16" /></button></span>
       <span class="bento-rest-grid" ref="restGrid">
         <button v-for="d in chips.shown" :key="d.id" type="button" class="rest-chip" :class="{ kept: !!keptLine(d) }" @click="chipTap(d)" v-hold="() => (store.opened = d)">
           <span class="rest-dot" :class="chipLook(d)" :style="{ '--l': chipLevel(d) ?? 1 }"><Icon :name="iconFor(d)" :size="16" /></span>
@@ -277,13 +278,13 @@ onUnmounted(() => clearTimeout(settle))
         </button>
         <button v-if="chips.more.length" type="button" class="rest-chip rest-more" @click="emit('rooms')">
           <span class="rest-stack"><span v-for="d in chips.more.slice(0, 3)" :key="d.id" class="rest-dot" :class="chipLook(d)" :style="{ '--l': chipLevel(d) ?? 1 }"><Icon :name="iconFor(d)" :size="12" /></span></span>
-          {{ chips.more.length }} more
+          {{ t('home.restChipsMore', { n: chips.more.length }) }}
         </button>
       </span>
     </div>
     <button v-else-if="fitted.left.length" class="bento-card tile bento-left" type="button" @click="emit('rooms')">
       <span class="bento-left-count">{{ left.count }}</span>
-      <span class="bento-left-go">In Rooms</span>
+      <span class="bento-left-go">{{ t('home.leftGo') }}</span>
       <span class="bento-left-names">{{ left.names }}</span>
     </button>
   </div>

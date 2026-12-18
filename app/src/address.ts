@@ -9,6 +9,7 @@
  */
 import type { AddressState, NameLook, Offer } from './api'
 import type { Shell } from './inapp'
+import { t } from './words'
 
 export const ZONE = 'elyir.app'
 
@@ -19,7 +20,7 @@ export const offersOutside = (a: AddressState | null | undefined, where: Shell |
   !!a && a.offer.open && !a.house && (!where || where.store === 'US')
 
 /** Where the store app sends somebody to pay. Android has no one browser to name. */
-export const browserFor = (where: Shell) => (where.os === 'ios' ? 'Safari' : 'your browser')
+export const browserFor = (where: Shell) => (where.os === 'ios' ? 'Safari' : t('address.yourBrowser'))
 
 /** What goes where the address becomes a house, from what somebody typed: Jordan's House -> jordans-house. */
 export function cleanName(typed: string) {
@@ -30,9 +31,9 @@ export function cleanName(typed: string) {
 export function verdict(look: NameLook | null, typed: string): { tone: 'ok' | 'no' | ''; text: string } {
   const name = cleanName(typed)
   if (!name || !look || look.name !== name) return { tone: '', text: '' }
-  if (look.free) return { tone: 'ok', text: `${look.address ?? `${name}.${ZONE}`} is free` }
-  if (look.why === 'taken') return { tone: 'no', text: `${name}.${ZONE} is another house’s` }
-  return { tone: 'no', text: look.why ?? 'That cannot be an address.' }
+  if (look.free) return { tone: 'ok', text: t('address.free', { address: look.address ?? `${name}.${ZONE}` }) }
+  if (look.why === 'taken') return { tone: 'no', text: t('address.taken', { address: `${name}.${ZONE}` }) }
+  return { tone: 'no', text: look.why ?? t('address.cannot') }
 }
 
 /** The price, split the way the board draws it: the amount large, the rest small. null when there is nothing to pay. */
@@ -45,7 +46,7 @@ export function price(offer: Offer): { amount: string; rest: string } | null {
 /** The button that takes the address: paid on a phone, never on the shared wall -- or, by hand, simply taken.
     In the store app the phone is the phone, so the button opens the browser rather than a code for its camera. */
 export const takeWords = (offer: Offer, where: Shell | null = null) =>
-  !offer.pay ? 'Give it this address' : where ? `Continue in ${browserFor(where)}` : 'Continue on your phone'
+  !offer.pay ? t('address.takeByHand') : where ? t('address.takeInBrowser', { browser: browserFor(where) }) : t('address.takeOnPhone')
 
 // In UTC: an entitlement ends at midnight UTC on the day it was granted to, and reading it locally moved it a day early west of London.
 const day = (ts: number) => new Date(ts * 1000).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
@@ -53,16 +54,20 @@ const day = (ts: number) => new Date(ts * 1000).toLocaleDateString(undefined, { 
 /** The row on This hub, once the house has an address: what it is, how it is, and the one thing to do. Who pays is
     the Elyir account's (design/account/, B), by its masked email: the wall is shared, and a name is not something the
     account has. */
-export function outsideRow(a: AddressState | null | undefined): { value: string; sub: string; action: 'Turn off' | 'Turn on' } | null {
+export function outsideRow(a: AddressState | null | undefined): { value: string; sub: string; action: string } | null {
   if (!a?.house || !a.address) return null
   const off = a.want === 'off'
-  const value = off ? `${a.address} · off` : `${a.address} · on`
+  const value = off ? t('address.rowOff', { address: a.address }) : t('address.rowOn', { address: a.address })
   let sub: string
-  if (a.lost) sub = 'Our service no longer recognizes this house. Get in touch and we will put it back.'
-  else if (off) sub = 'The web address is kept. Turn it on again whenever you like.'
-  else if (a.waiting || (!a.on && a.carried)) sub = 'Getting the web address ready — about a minute.'
-  else if (!a.carried) sub = a.offer.by_hand ? 'We are turning it on.' : 'Waiting for the payment to go through.'
-  else if (a.paid?.payer && a.paid.paid_until) sub = `${a.paid.price ? `${a.paid.price} ` : ''}from the Elyir account ${a.paid.payer} · ${a.paid.cancels ? 'ends' : 'next'} on ${day(a.paid.paid_until)}. If it ever stops, everything at home carries on as it is.`
-  else sub = a.entitled_until ? `${a.offer.by_hand ? 'Free' : 'Paid up'} until ${day(a.entitled_until)}. If it ever stops, everything at home carries on as it is.` : 'On.'
-  return { value, sub, action: off ? 'Turn on' : 'Turn off' }
+  if (a.lost) sub = t('address.lost')
+  else if (off) sub = t('address.offSub')
+  else if (a.waiting || (!a.on && a.carried)) sub = t('address.gettingReady')
+  else if (!a.carried) sub = a.offer.by_hand ? t('address.turningOnSub') : t('address.waitingPaymentSub')
+  else if (a.paid?.payer && a.paid.paid_until) {
+    const vars = { price: a.paid.price ?? '', payer: a.paid.payer, date: day(a.paid.paid_until) }
+    sub = a.paid.price ? t(a.paid.cancels ? 'address.paidPriceEnds' : 'address.paidPriceNext', vars) : t(a.paid.cancels ? 'address.paidEnds' : 'address.paidNext', vars)
+  }
+  else if (a.entitled_until) sub = t(a.offer.by_hand ? 'address.freeUntil' : 'address.paidUntil', { date: day(a.entitled_until) })
+  else sub = t('address.onSub')
+  return { value, sub, action: off ? t('address.turnOn') : t('address.turnOff') }
 }

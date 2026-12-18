@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Reach } from './switchReach'
 import { request, plainError } from './code'
+import { t } from './words'
 import type { MusicItem } from './music'
 import { apiUrl, withToken, wsProtocols, wsUrl } from './door'
 /* `capability` is the driver's word for what this is and it picks the Home Assistant service; `kind` is
@@ -10,8 +11,8 @@ import { apiUrl, withToken, wsProtocols, wsUrl } from './door'
 export type Device = { id: string; name: string; room_id: string; capability: string; state: string; attrs: Record<string, any>; hw?: string | null; own_room?: boolean; maker?: string | null; model?: string | null; entry?: string | null; kind?: string | null; guess?: string | null; hw_name?: string | null; named_by_unit?: boolean; since?: number }   // since: when it entered the state it is in, in seconds
 export type Room = { id: string; name: string; devices: Device[]; intent: string; set_by?: string | null; hold_until?: number | null; motion_at?: number | null; colors?: number[][] }   // colors: kept per room, [[hue, amount], …]
 export type Intent = { room: string; intent: string; set_by: string | null; hold_until: number | null }
-export type Home = { name?: string | null; temp_unit?: string; entry?: string[]; hears?: boolean; rooms: Room[] }   // entry: the rooms people come in through
-export type Driver = 'down' | 'fresh' | 'needs-login' | 'connecting' | 'ready'
+export type Home = { name?: string | null; temp_unit?: string; entry?: string[]; hears?: boolean; hears_live?: boolean; rooms: Room[] }   // entry: the rooms people come in through
+export type Driver = 'down' | 'fresh' | 'needs-login' | 'connecting' | 'ready' | 'stuck'
 export type Part = { id: string; name: string; state: 'unknown' | 'off' | 'adding' | 'ready' | 'failed' | 'sign-in' | 'waiting'; text: string; port: number }
 /* channel: which code this hub follows — 'release' (version tags, what a house runs), or 'main' or
    'development' (that branch, for a hub being worked on), or any other branch an image was built from, until it lands
@@ -59,6 +60,9 @@ export type Note = { kind: 'offline' | 'storage' | 'driver' | 'update' | 'restar
   class?: MessageClass
   band?: string       // a strip held dark: the band's few words for it ("The kitchen strip is staying off")
   more?: string       // the second sentence, quieter: what a pattern means, under the line that names it
+  head?: string       // the thing, its state in its tile's words, and the sentence under them (design/words-band-messages/, B);
+  state?: string      //   absent for somebody else's words, which are `text` alone. `text` is always the whole line
+  sub?: string
   where?: string      // an offline thing: which room, and what sort of thing it is -- enough to go and look at it
   name?: string       // an offline thing: what it is called, apart from the sentence it is in
   with?: Quiet[]      // what went quiet with this fault
@@ -68,7 +72,7 @@ export type CatalogItem = { domain: string; name: string; brand?: string | null;
 export type Field = { name: string; kind: 'text' | 'password' | 'number' | 'boolean' | 'select' | 'section'; label: string; hint: string; required: boolean; default: any; options?: { value: any; label: string }[]; fields?: Field[]; expanded?: boolean }
 export type Problem = { entry_id: string; domain: string; title: string; state: string; reason: string }
 export type Step = { flow_id: string | null; handler: string; kind: string; type: 'form' | 'menu' | 'abort' | 'create_entry' | 'progress' | 'external' | 'credentials'; step_id: string; title: string; description: string; last_step: boolean | null;
-  errors?: Record<string, string>; fields?: Field[]; options?: { id: string; label: string }[]; reason?: string; hint?: string; retry?: boolean; entry_title?: string; progress?: string; url?: string; redirect_url?: string }
+  errors?: Record<string, string>; fields?: Field[]; options?: { id: string; label: string }[]; reason?: string; hint?: string; retry?: boolean; entry_title?: string; progress?: string; url?: string; redirect_url?: string; ha_url?: string }
 export type Weather = { id: string; condition: string; temperature: number | null; unit: string; humidity: number | null; wind_speed: number | null; wind_unit: string | null }
 export type Place = { name: string; lat: number; lon: number; tz?: string | null }
 /* look: how the panel looks, decided once by the house rather than per screen */
@@ -94,7 +98,7 @@ async function fail(r: Response): Promise<never> {
      docs/voice.md has the house say "I didn't catch that" out loud ALWAYS, because silence there
      reads as being ignored. Every other caller sees the Error it has always seen. */
   try { const body = await r.json(); detail = body?.detail ?? detail; speak = body?.speak ?? undefined } catch {}
-  if (detail === 'code') detail = 'That passcode wasn’t right.'   // four wrong tries fall through to here
+  if (detail === 'code') detail = t('app.wrongPasscode')   // four wrong tries fall through to here
   throw Object.assign(plainError(detail), speak ? { speak } : {})
 }
 
@@ -120,7 +124,7 @@ export async function getAdvanced(): Promise<{ url: string; username: string | n
   const r = await request('/setup/advanced'); if (!r.ok) await fail(r); return r.json()
 }
 export const checkDrivers = () => post<Status>('/setup/drivers')
-export type Pair = { state: 'idle' | 'working' | 'listening' | 'found' | 'pin' | 'done' | 'failed' | 'closed' | 'freeing' | 'freed' | 'leaving' | 'left' | 'expecting' | 'later' | 'tap'; ours?: boolean; kind?: string; text?: string; needs?: string | null; seconds_left?: number | null; device?: { id: any; name: string | null } | null }
+export type Pair = { state: 'idle' | 'working' | 'listening' | 'found' | 'pin' | 'done' | 'failed' | 'closed' | 'freeing' | 'freed' | 'leaving' | 'left' | 'expecting' | 'later' | 'tap'; ours?: boolean; kind?: string; text?: string; needs?: string | null; seconds_left?: number | null; device?: { id: any; name: string | null; hw?: string | null } | null }
 export const startPair = (kind: string, code?: string) => post<Pair>('/pair', { kind, code })
 export const pairPin = (pin: string) => post<Pair>('/pair/pin', { pin })
 /* Listen for a switch that was set up with another hub, and tell it to let go (design/other-switch/). */
@@ -664,6 +668,11 @@ export async function getDeviceKinds(id: string): Promise<Kinds> {
 /** A fan with a light in it: which part is the tile. 'fan' is the default and clears the record (docs/units.md). */
 export const setDeviceLead = (id: string, lead: 'fan' | 'light') => post<{ ok: boolean; leads: string }>(`/devices/${encodeURIComponent(id)}/lead`, { lead })
 export const setDeviceHome = (id: string, show: 'never' | 'on') => post<{ ok: boolean; show: string }>(`/devices/${encodeURIComponent(id)}/home`, { show })
+/** What a plug drew today, hour by hour in kWh (design/plug-power/, C). */
+export type PlugDay = { since: number; hours: (number | null)[] }
+export async function getPlugDay(id: string): Promise<PlugDay> { const r = await request(`/devices/${encodeURIComponent(id)}/day`); if (!r.ok) await fail(r); return r.json() }
+/** The most a plug may draw before it switches itself off; 0 is never. */
+export const setDeviceLimit = (id: string, watts: number) => post<{ ok: boolean; watts: number }>(`/devices/${encodeURIComponent(id)}/limit`, { watts })
 /** Say what a thing is. The driver's own word puts it back. */
 export const setDeviceKind = (id: string, kind: string | null) => post<{ ok: boolean; kind: string }>(`/devices/${encodeURIComponent(id)}/kind`, { kind })
 /* Every service the house has signed into: how it stands, and how much of the house came in with it.
@@ -1074,6 +1083,12 @@ export async function hear(recording: ArrayBuffer, signal?: AbortSignal): Promis
   if (!r.ok) await fail(r)
   return String((await r.json()).said ?? '')
 }
+/* What the house heard said to it today and yesterday (design/listening/): the spoken sentences only, newest first. */
+export type HeardRow = { at: number; said: string; understood: boolean; text: string | null; who: string | null; room: string | null }
+export async function getHeard(): Promise<HeardRow[]> {
+  const r = await request('/say/heard'); if (!r.ok) await fail(r)
+  return (await r.json()).heard ?? []
+}
 export const say = (text: string, room?: string | null, spoken = false) =>
   post<Said>('/say', { text, room: room ?? undefined, ...(spoken ? { spoken: true } : {}) })
 /* What the sentence being typed could finish as, in the house's words: the wall keyboard's row above its letters
@@ -1081,6 +1096,11 @@ export const say = (text: string, room?: string | null, spoken = false) =>
 export async function complete(text: string, room?: string | null): Promise<string[]> {
   const q = new URLSearchParams({ text, ...(room ? { room } : {}) })
   const r = await request(`/say/complete?${q}`); if (!r.ok) return []
+  return (await r.json()).sentences ?? []
+}
+/* A few sentences to show as examples, each one this house runs now, the room on screen first. */
+export async function examples(room?: string | null): Promise<string[]> {
+  const r = await request(`/say/examples${room ? `?${new URLSearchParams({ room })}` : ''}`); if (!r.ok) return []
   return (await r.json()).sentences ?? []
 }
 /* Names and rooms for things under New devices: proposed by the house, then the assistant; nothing moves until Use is tapped. */

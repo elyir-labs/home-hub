@@ -1,0 +1,11 @@
+# Watches for the file the brain writes when its engine has refused both its key and its password.
+# install.sh copies this (with its own directory in place of /opt/home-hub) and enables it.
+[Unit]
+Description=Home Hub: watch for the brain asking to be let back into its engine
+
+[Path]
+PathExists=/opt/home-hub/driver-layer/brain-data/rekey.request
+Unit=home-hub-rekey.service
+
+[Install]
+WantedBy=multi-user.target

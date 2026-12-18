@@ -29,6 +29,8 @@ import { cap, deviceById, notify, load } from './store'
 import { forgetDevice, forgetStrip, forgetBridge, removeAccount, getThings, type Act, type Thing, type ThingGroup } from './api'
 import { TOLD, waitForTaps } from './told'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 const groups = ref<ThingGroup[]>([])
 const count = ref(0)
@@ -71,9 +73,7 @@ async function refresh() {
 }
 onMounted(refresh)
 
-const lede = computed(() => loading.value ? 'Reading what the house has…'
-  : count.value === 1 ? 'One thing, and what brought it.'
-  : `${count.value} things, and what brought each of them. This is also where you remove one.`)
+const lede = computed(() => loading.value ? t('things.reading') : t('things.lede', { n: count.value }))
 
 const key = (a: Act) => `${a.act}:${a.to}`
 function arm(a: Act) { asking.value = asking.value === key(a) ? '' : key(a) }
@@ -117,7 +117,7 @@ const took = (a: Act | null) => !!a && !!gone.value[key(a)]
         <template v-if="g.act && !took(g.act)">
           <button class="things-a" :class="{ warn: asking === key(g.act) }" @click="arm(g.act)">{{ g.act.do }}</button>
         </template>
-        <span class="things-a still" v-else-if="g.act">{{ gone[key(g.act)] }} · done</span>
+        <span class="things-a still" v-else-if="g.act">{{ t('things.groupDone', { what: gone[key(g.act)] }) }}</span>
       </div>
       <p class="things-ask" v-if="g.act && asking === key(g.act)">
         {{ g.act.ask }}
@@ -128,40 +128,40 @@ const took = (a: Act | null) => !!a && !!gone.value[key(a)]
       </p>
 
       <ul class="things-rows">
-        <li v-for="t in g.things" :key="t.id" :class="{ armed: t.out && asking === key(t.out), spent: t.out && took(t.out) }">
-          <span class="things-icon"><Icon :name="iconFor(t, g)" :size="16" /></span>
+        <li v-for="th in g.things" :key="th.id" :class="{ armed: th.out && asking === key(th.out), spent: th.out && took(th.out) }">
+          <span class="things-icon"><Icon :name="iconFor(th, g)" :size="16" /></span>
           <span class="things-text">
-            <span class="things-name">{{ t.name }}</span>
-            <span class="things-sub" v-if="t.sub">{{ t.sub }}</span>
+            <span class="things-name">{{ th.name }}</span>
+            <span class="things-sub" v-if="th.sub">{{ th.sub }}</span>
           </span>
-          <span class="things-where">{{ t.where }}</span>
+          <span class="things-where">{{ th.where }}</span>
           <span class="things-do">
-            <button v-if="t.out && !took(t.out)" class="button small ghost" :class="{ warn: asking === key(t.out) }" @click="arm(t.out)">
-              {{ asking === key(t.out) ? 'Remove it?' : t.out.do }}
+            <button v-if="th.out && !took(th.out)" class="button small ghost" :class="{ warn: asking === key(th.out) }" @click="arm(th.out)">
+              {{ asking === key(th.out) ? t('things.removeIt') : th.out.do }}
             </button>
-            <span class="things-why" v-else-if="t.out">Removed</span>
-            <span class="things-why" v-else>{{ t.why }}</span>
+            <span class="things-why" v-else-if="th.out">{{ t('things.removed') }}</span>
+            <span class="things-why" v-else>{{ th.why }}</span>
           </span>
           <!-- what goes, said before it goes, across the row rather than inside the button -->
-          <p class="things-ask" v-if="t.out && telling === t.out">
+          <p class="things-ask" v-if="th.out && telling === th.out">
             <span><b>{{ TOLD.ask }}.</b> {{ TOLD.why }} <span class="told-wait"><span class="pulse-dot"></span>{{ TOLD.waiting }}</span></span>
             <span class="things-ask-do">
-              <button class="button small ghost" :class="{ busy: busy === key(t.out) }" @click="doIt(t.out)">{{ TOLD.gone }}</button>
+              <button class="button small ghost" :class="{ busy: busy === key(th.out) }" @click="doIt(th.out)">{{ TOLD.gone }}</button>
             </span>
           </p>
-          <p class="things-ask" v-else-if="t.out && unheard[key(t.out)] && asking !== key(t.out)">{{ unheard[key(t.out)] }}</p>
-          <p class="things-ask" v-else-if="t.out && asking === key(t.out)">
-            {{ t.out.ask }}
+          <p class="things-ask" v-else-if="th.out && unheard[key(th.out)] && asking !== key(th.out)">{{ unheard[key(th.out)] }}</p>
+          <p class="things-ask" v-else-if="th.out && asking === key(th.out)">
+            {{ th.out.ask }}
             <span class="things-ask-do">
-              <button class="button small warn" :class="{ busy: busy === key(t.out) }" @click="doIt(t.out)">{{ t.out.yes }}</button>
-              <button class="button small ghost" @click="asking = ''">{{ t.out.no }}</button>
+              <button class="button small warn" :class="{ busy: busy === key(th.out) }" @click="doIt(th.out)">{{ th.out.yes }}</button>
+              <button class="button small ghost" @click="asking = ''">{{ th.out.no }}</button>
             </span>
           </p>
         </li>
       </ul>
     </div>
 
-    <p class="empty" v-if="!loading && !failed && !groups.length">Nothing in the house yet.</p>
-    <p class="empty-sub" v-if="!loading && !failed && !groups.length">Anything added from <i>Add to the house</i> appears here, with what brought it.</p>
+    <p class="empty" v-if="!loading && !failed && !groups.length">{{ t('things.empty') }}</p>
+    <p class="empty-sub" v-if="!loading && !failed && !groups.length"><Words k="things.emptySub"><template #add><i>{{ t('things.emptySubAdd') }}</i></template></Words></p>
   </div>
 </template>

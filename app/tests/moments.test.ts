@@ -10,7 +10,7 @@ import { fit, heading, length, phoneFit, restCard, restRow, stamp, summary, view
 const at = (h: number, m = 0, d = 17) => new Date(2026, 11, d, h, m).getTime() / 1000
 const NOW = at(13)
 const mo = (camera: string, h: number, m = 0, more: Partial<Moment> = {}): Moment => ({
-  id: `${at(h, m)}.0-x`, events: [], camera, labels: ['person'], what: 'Somebody at the front door',
+  id: `${at(h, m)}.0-x`, events: [], camera, labels: ['person'], what: 'Someone at the front door',
   at: at(h, m), seconds: 24, when: '', kept: false, new: false, rang: false, going: false, ...more })
 const NAMES: Record<string, string> = { f2: 'Doorbell', g1: 'Garage View', y1: 'Backyard cam' }
 const names = (id: string) => NAMES[id]
@@ -50,9 +50,9 @@ describe('the phone list', () => {
 describe('the words', () => {
   it('the section says how often and where', () => {
     expect(heading('today')).toBe('Seen today')
-    expect(summary(DAY, ['f2', 'g1', 'y1'], names)).toBe('8 times, on all three')
+    expect(summary(DAY, ['f2', 'g1', 'y1'], names)).toBe('8 times, on all 3 cameras')
     expect(summary([DAY[0]], ['f2', 'g1', 'y1'], names)).toBe('once, on the Doorbell')
-    expect(summary(DAY.filter(m => m.camera !== 'y1'), ['f2', 'g1', 'y1'], names)).toBe('7 times, on two')
+    expect(summary(DAY.filter(m => m.camera !== 'y1'), ['f2', 'g1', 'y1'], names)).toBe('7 times, on 2 cameras')
     expect(summary([], ['f2'], names)).toBe('Nothing yet')
   })
   it('a card says when, and that the bell was rung', () => {

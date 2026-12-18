@@ -28,8 +28,9 @@ import { getMoments, momentPicture, type Moment, type Moments, type Room } from 
 import { cap, deviceById, store } from '../store'
 import { useArrive } from '../arrive'
 import { narrow } from '../band'
-import { DAYS, fit, heading, length, phoneFit, restCard, restRow, summary, times, whenLine } from '../moments'
+import { DAYS, fit, heading, headingCount, length, phoneFit, restCard, restRow, summary, whenLine } from '../moments'
 import CameraTile from '../tiles/CameraTile.vue'
+import { t } from '../words'
 
 const props = defineProps<{ rooms: Room[]; woke?: number }>()
 const cameras = computed(() => props.rooms.flatMap(r => r.devices.filter(d => cap(d) === 'camera')))
@@ -110,19 +111,19 @@ watch(recorded, () => nextTick(() => { measure(); if (row.value) { watching?.obs
 
 <template>
   <section class="cameras" :class="{ recorded, 'on-phone': phone }">
-    <header class="stage-head"><h1 class="display">Cameras</h1></header>
+    <header class="stage-head"><h1 class="display">{{ t('home.cameras') }}</h1></header>
     <div
       class="cameras-all" ref="grid" :class="flow" v-if="cameras.length"
       :style="{ '--cam-rows': rows, '--cam-row': rowHeight ? `${rowHeight}px` : recorded ? 'auto' : '1fr' }"
     >
       <CameraTile v-for="(c, i) in cameras" :key="c.id" :device="c" :quiet="recorded && phone" :style="{ '--flow-i': i }" v-hold="() => (store.opened = c)" />
     </div>
-    <p class="empty" v-else>No cameras yet. Add one and it shows up here on its own.</p>
+    <p class="empty" v-else>{{ t('home.camerasNone') }}</p>
 
-    <section class="moments" v-if="recorded && cameras.length" aria-label="What the cameras saw">
+    <section class="moments" v-if="recorded && cameras.length" :aria-label="t('cameras.section')">
       <header class="moments-head">
         <p class="moments-title">
-          <span class="moments-h">{{ phone && list.length ? `${heading(store.cameraDay)} · ${times(list.length)}` : heading(store.cameraDay) }}</span>
+          <span class="moments-h">{{ phone ? headingCount(store.cameraDay, list.length) : heading(store.cameraDay) }}</span>
           <span class="moments-s" v-if="!phone">{{ line }}</span>
         </p>
         <div class="moments-days" role="tablist" v-if="!phone">
@@ -134,11 +135,11 @@ watch(recorded, () => nextTick(() => { measure(); if (row.value) { watching?.obs
         <button v-for="m in shown" :key="m.id" class="moment" :class="{ new: m.new }" @click="play(m)">
           <span class="moment-pic"><img :src="momentPicture(m.id)" alt="" loading="lazy" /><span class="moment-len">{{ length(m.seconds) }}</span></span>
           <span class="moment-what">{{ m.what }}</span>
-          <span class="moment-when"><b v-if="m.new">New · </b>{{ whenLine(m, now()) }}</span>
+          <span class="moment-when"><b v-if="m.new">{{ t('cameras.new') }} · </b>{{ whenLine(m, now()) }}</span>
         </button>
         <button v-if="rest.length" class="moment rest" @click="playRest">
           <span class="moment-pic"><span class="moment-n">{{ card.count }}</span><span class="moment-l">{{ card.line }}</span></span>
-          <span class="moment-what">See them all</span>
+          <span class="moment-what">{{ t('cameras.seeAll') }}</span>
           <span class="moment-when">{{ card.cameras }}</span>
         </button>
       </div>
@@ -149,7 +150,7 @@ watch(recorded, () => nextTick(() => { measure(); if (row.value) { watching?.obs
             <span class="moment-pic"><img :src="momentPicture(m.id)" alt="" loading="lazy" /><span class="moment-len">{{ length(m.seconds) }}</span></span>
             <span class="moment-text">
               <span class="moment-what">{{ m.what }}</span>
-              <span class="moment-when"><b v-if="m.new">New · </b>{{ whenLine(m, now()) }}</span>
+              <span class="moment-when"><b v-if="m.new">{{ t('cameras.new') }} · </b>{{ whenLine(m, now()) }}</span>
             </span>
           </button>
         </li>
@@ -160,7 +161,7 @@ watch(recorded, () => nextTick(() => { measure(); if (row.value) { watching?.obs
           </button>
         </li>
       </ul>
-      <p class="moments-none" v-if="!list.length">{{ seen?.trouble ? 'The recordings aren’t answering right now.' : 'When a camera sees somebody, a car or an animal, it shows here.' }}</p>
+      <p class="moments-none" v-if="!list.length">{{ seen?.trouble ? t('cameras.trouble') : t('cameras.none') }}</p>
     </section>
   </section>
 </template>

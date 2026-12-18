@@ -9,6 +9,7 @@ import { store, notify, loadRoutines, loadAssistant, visibleRooms } from './stor
 import { enableRoutine, draftRoutine, approveDraft, discardDraft, setAssistantKey, setEntry, act, roomsOf, type Routine, type Proposal } from './api'
 import { routineWords } from './why'
 import Icon from './Icon.vue'
+import { t } from './words'
 
 /* The routines sheet: every rule by room with a switch; the assistant's drafts waiting for an OK; and a box to ask for one
    in plain words. The panel never edits a rule by hand. */
@@ -23,7 +24,7 @@ const groups = computed(() => {
   return [...by.keys()].sort((a, b) => rank(a) - rank(b))
     .map(id => ({ id, name: roomName(id), rules: by.get(id)! }))
 })
-const roomName = (id: string) => id === 'home' ? 'Whole house' : id === 'entry' ? 'The entrance' : store.rooms.find(r => r.id === id)?.name ?? id
+const roomName = (id: string) => id === 'home' ? t('routines.wholeHouse') : id === 'entry' ? t('routines.entranceHead') : store.rooms.find(r => r.id === id)?.name ?? id
 const roomNames = (r: Routine) => roomsOf(r).map(roomName).join(' · ')
 const hasEntryRules = computed(() => store.routines.some(r => roomsOf(r).includes('entry')))
 
@@ -44,7 +45,7 @@ async function flip(r: Routine) {
   if (busy.value) return
   const want = !on(r)
   busy.value = r.id; r.enabled = want
-  try { await enableRoutine(r.id, want) } catch (e: any) { r.enabled = !want; notify(failed('That didn’t stick', e), 'error') }
+  try { await enableRoutine(r.id, want) } catch (e: any) { r.enabled = !want; notify(failed(t('common.didntStick'), e), 'error') }
   busy.value = ''
 }
 
@@ -57,10 +58,10 @@ async function ask() {
   try {
     const d = await draftRoutine(said)
     text.value = ''
-    if ('kind' in d && d.kind === 'action') { proposal.value = d; note.value = 'Ready when you are. Nothing happens until you tap.' }
+    if ('kind' in d && d.kind === 'action') { proposal.value = d; note.value = t('routines.proposalReady') }
     else {
       if (!store.drafts.some(x => x.id === (d as Routine).id)) store.drafts = [...store.drafts, d as Routine]   // the stream usually beats us to it
-      note.value = 'Here it is. Read it over, then approve it or let it go.'
+      note.value = t('routines.draftReady')
     }
   } catch (e: any) { note.value = e.message }
   asking.value = false
@@ -69,13 +70,13 @@ async function doIt() {
   const p = proposal.value; if (!p || doing.value) return
   doing.value = true
   try { await act(p.device, p.action, Object.keys(p.data).length ? p.data : undefined); notify(p.name); proposal.value = null; note.value = '' }
-  catch (e: any) { notify(failed('That didn’t work', e), 'error') }
+  catch (e: any) { notify(failed(t('common.didntWork'), e), 'error') }
   doing.value = false
 }
 async function approve(d: Routine) {
   if (busy.value) return
   busy.value = d.id
-  try { await approveDraft(d.id); store.drafts = store.drafts.filter(x => x.id !== d.id); notify(`${d.name} is on.`); loadRoutines() }
+  try { await approveDraft(d.id); store.drafts = store.drafts.filter(x => x.id !== d.id); notify(t('routines.approved', { name: d.name })); loadRoutines() }
   catch (e: any) { notify(e.message, 'error') }
   busy.value = ''
 }
@@ -91,7 +92,7 @@ const key = ref(''), connecting = ref(false), keyNote = ref('')
 async function connect() {
   if (!key.value.trim() || connecting.value) return
   connecting.value = true; keyNote.value = ''
-  try { store.assistant = await setAssistantKey(key.value.trim()); key.value = ''; notify('The assistant is connected.') }
+  try { store.assistant = await setAssistantKey(key.value.trim()); key.value = ''; notify(t('routines.connected')) }
   catch (e: any) { keyNote.value = e.message }
   connecting.value = false
 }
@@ -101,60 +102,60 @@ onMounted(() => { loadRoutines(); loadAssistant() })
 
 <template>
   <div class="page">
-    <p class="page-lede">Small things the house does on its own. Switch one off and it stops until you switch it back. A scene you pick by hand always wins for a while.</p>
+    <p class="page-lede">{{ t('routines.lede') }}</p>
 
     <div class="ask" v-if="store.assistant?.configured">
       <form class="search" @submit.prevent="ask">
         <Icon name="sparkle" :size="18" />
-        <input v-model="text" :disabled="asking" placeholder="Say what you'd like the house to do…" aria-label="Ask for a routine" />
-        <button class="button small" type="submit" :class="{ busy: asking }" :disabled="!text.trim()">{{ asking ? 'Thinking…' : 'Ask' }}</button>
+        <input v-model="text" :disabled="asking" :placeholder="t('routines.askPlaceholder')" :aria-label="t('routines.askLabel')" />
+        <button class="button small" type="submit" :class="{ busy: asking }" :disabled="!text.trim()">{{ asking ? t('routines.thinking') : t('routines.ask') }}</button>
       </form>
       <p class="page-status" v-if="note">{{ note }}</p>
       <ul class="drafts" v-if="proposal">
         <li>
           <span class="routine-text">
             <span class="routine-name">{{ proposal.name }}</span>
-            <span class="routine-sub">{{ proposal.device_name }} · right now, once</span>
-            <span class="draft-said">You said: “{{ proposal.said }}”</span>
+            <span class="routine-sub">{{ t('routines.proposalWhen', { device: proposal.device_name }) }}</span>
+            <span class="draft-said">{{ t('routines.youSaid', { said: proposal.said }) }}</span>
           </span>
           <span class="draft-actions">
-            <button class="button small" :class="{ busy: doing }" @click="doIt">Do it</button>
-            <button class="button small ghost" @click="proposal = null; note = ''">Not now</button>
+            <button class="button small" :class="{ busy: doing }" @click="doIt">{{ t('routines.doIt') }}</button>
+            <button class="button small ghost" @click="proposal = null; note = ''">{{ t('common.notNow') }}</button>
           </span>
         </li>
       </ul>
     </div>
     <details class="section" v-else-if="store.assistant?.available">
-      <summary>Connect the assistant to ask for routines in plain words</summary>
-      <p class="field-hint">Paste a key from the model's maker. It stays on the hub; the assistant only ever sees this list and the house's log.</p>
+      <summary>{{ t('routines.connectSummary') }}</summary>
+      <p class="field-hint">{{ t('routines.connectHint') }}</p>
       <form class="search" @submit.prevent="connect">
-        <input v-model="key" type="password" :disabled="connecting" placeholder="Paste the key" aria-label="Assistant key" />
-        <button class="button small" type="submit" :class="{ busy: connecting }" :disabled="!key.trim()">{{ connecting ? 'Checking…' : 'Connect' }}</button>
+        <input v-model="key" type="password" :disabled="connecting" :placeholder="t('routines.keyPlaceholder')" :aria-label="t('routines.keyLabel')" />
+        <button class="button small" type="submit" :class="{ busy: connecting }" :disabled="!key.trim()">{{ connecting ? t('routines.checking') : t('routines.connect') }}</button>
       </form>
       <p class="field-err" v-if="keyNote">{{ keyNote }}</p>
     </details>
 
     <template v-if="store.drafts.length">
-      <h3 class="label routines-head">Waiting for your OK</h3>
+      <h3 class="label routines-head">{{ t('routines.waitingHead') }}</h3>
       <ul class="drafts">
         <li v-for="d in store.drafts" :key="d.id">
           <span class="routine-text">
             <span class="routine-name">{{ d.name }}</span>
             <span class="routine-sub">{{ roomNames(d) }} · {{ routineWords(d) }}</span>
-            <span class="draft-said" v-if="d.said">You said: “{{ d.said }}”</span>
-            <span class="draft-said" v-else-if="d.why">Noticed: {{ d.why }}</span>
+            <span class="draft-said" v-if="d.said">{{ t('routines.youSaid', { said: d.said }) }}</span>
+            <span class="draft-said" v-else-if="d.why">{{ t('routines.noticed', { why: d.why }) }}</span>
           </span>
           <span class="draft-actions">
-            <button class="button small" :class="{ busy: busy === d.id }" @click="approve(d)">Approve</button>
-            <button class="button small ghost" :class="{ busy: busy === d.id }" @click="discard(d)">Discard</button>
+            <button class="button small" :class="{ busy: busy === d.id }" @click="approve(d)">{{ t('routines.approve') }}</button>
+            <button class="button small ghost" :class="{ busy: busy === d.id }" @click="discard(d)">{{ t('routines.discard') }}</button>
           </span>
         </li>
       </ul>
     </template>
 
     <template v-if="hasEntryRules || store.entry.length">
-      <h3 class="label routines-head">The entrance</h3>
-      <p class="page-status entry-hint">Tap the rooms you come home through. Routines for coming home run in those.</p>
+      <h3 class="label routines-head">{{ t('routines.entranceHead') }}</h3>
+      <p class="page-status entry-hint">{{ t('routines.entranceHint') }}</p>
       <div class="chips">
         <button v-for="r in pickable" :key="r.id" class="chip-btn" :class="{ on: store.entry.includes(r.id) }" :aria-pressed="store.entry.includes(r.id)" @click="toggleEntry(r.id)">
           <Icon v-if="store.entry.includes(r.id)" name="check" :size="15" />{{ r.name }}
@@ -163,21 +164,21 @@ onMounted(() => { loadRoutines(); loadAssistant() })
     </template>
 
     <template v-for="g in groups" :key="g.id">
-      <h3 class="label routines-head">{{ g.name }}<span class="routines-note" v-if="g.id === 'entry' && !store.entry.length"> · pick the rooms above first</span></h3>
+      <h3 class="label routines-head">{{ g.name }}<span class="routines-note" v-if="g.id === 'entry' && !store.entry.length">{{ t('routines.pickRoomsFirst') }}</span></h3>
       <ul class="routines">
         <li v-for="r in g.rules" :key="r.id" :class="{ off: !on(r) }">
           <span class="routine-text"><span class="routine-name">{{ r.name }}</span><span class="routine-sub">{{ routineWords(r) }}</span></span>
-          <button class="toggle" role="switch" :aria-checked="on(r)" :aria-label="`${r.name}: ${on(r) ? 'on' : 'off'}`" :class="{ on: on(r), busy: busy === r.id }" @click="flip(r)"><span class="knob"></span></button>
+          <button class="toggle" role="switch" :aria-checked="on(r)" :aria-label="t(on(r) ? 'routines.switchOn' : 'routines.switchOff', { name: r.name })" :class="{ on: on(r), busy: busy === r.id }" @click="flip(r)"><span class="knob"></span></button>
         </li>
       </ul>
     </template>
-    <p class="page-status" v-if="!store.routines.length && !store.routineErrors.length && !store.drafts.length">No routines yet. The house only does what you tell it.</p>
+    <p class="page-status" v-if="!store.routines.length && !store.routineErrors.length && !store.drafts.length">{{ t('routines.none') }}</p>
     <div class="add-block" v-if="store.routineErrors.length">
-      <h3 class="label routines-head">Couldn't be read</h3>
-      <p class="page-status">Some routines on the hub have a mistake in them and are skipped until it is fixed:</p>
+      <h3 class="label routines-head">{{ t('routines.errorsHead') }}</h3>
+      <p class="page-status">{{ t('routines.errorsLede') }}</p>
       <ul class="routine-errors"><li v-for="e in store.routineErrors" :key="e">{{ e }}</li></ul>
     </div>
-    <p class="page-foot" v-if="store.assistant?.configured">A routine you ask for waits above until you approve it, and so does one the hub notices you doing by hand. Nothing runs without your OK.</p>
-    <p class="page-foot" v-else>When the hub notices you choosing the same scene at the same time most days, it suggests a routine here. Connect the assistant to ask for one in plain words too.</p>
+    <p class="page-foot" v-if="store.assistant?.configured">{{ t('routines.footAssistant') }}</p>
+    <p class="page-foot" v-else>{{ t('routines.footNoAssistant') }}</p>
   </div>
 </template>

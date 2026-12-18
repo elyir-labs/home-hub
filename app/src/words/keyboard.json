@@ -1,0 +1,18 @@
+{
+  "about": "The wall's own keyboard, docked along the foot of a wall screen (which has none of its own): its keys' names and the return key's word.",
+  "words": {
+    "label": { "text": "Keyboard", "where": "Screen reader label for the wall's keyboard" },
+    "delete": { "text": "Delete", "where": "Screen reader label for the delete key" },
+    "shift": { "text": "Shift", "where": "Screen reader label for the shift key on the letters" },
+    "moreSymbols": { "text": "More symbols", "where": "Screen reader label for the key in shift's place on the symbols" },
+    "space": { "text": "Space", "where": "Screen reader label for the space bar" },
+    "toSymbols": { "text": "123", "where": "Key at the bottom left that switches from letters to numbers and symbols" },
+    "toLetters": { "text": "ABC", "where": "Key at the bottom left that switches back to letters" },
+    "go": { "text": "Go", "where": "Return key, in a field that sends something (the command box)" },
+    "search": { "text": "Search", "where": "Return key, in a search field", "note": "Pressing it closes the keyboard." },
+    "continue": { "text": "Continue", "where": "Return key, in a field with another after it" },
+    "back": { "text": "Back", "where": "Return key, in a field that goes to the previous one" },
+    "done": { "text": "Done", "where": "Return key, in any other field", "note": "Pressing it closes the keyboard." },
+    "return": { "text": "Return", "where": "Return key, in a field that takes a new line" }
+  }
+}

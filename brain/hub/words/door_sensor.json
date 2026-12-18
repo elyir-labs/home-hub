@@ -1,0 +1,54 @@
+{
+  "about": "Adding a door sensor of our own: the doors offered as its name, and what the hub says when it can't add one or a step is out of turn. The screens are design/door-sensor/ (B); the panel doesn't draw them yet.",
+  "words": {
+    "frontDoor": {
+      "text": "Front door",
+      "where": "One of the four answers offered when the hub asks which door a new door sensor is on; the answer becomes the sensor's name",
+      "note": "A name with \"window\" in it makes the sensor a window sensor rather than a door sensor, so aWindow must keep that word."
+    },
+    "backDoor": {
+      "text": "Back door",
+      "where": "One of the four answers offered when the hub asks which door a new door sensor is on; becomes its name"
+    },
+    "garageDoor": {
+      "text": "Garage door",
+      "where": "One of the four answers offered when the hub asks which door a new door sensor is on; becomes its name"
+    },
+    "aWindow": {
+      "text": "A window",
+      "where": "One of the four answers offered when the hub asks which door a new door sensor is on; becomes its name, and makes it a window sensor",
+      "note": "Must contain the word \"window\": that is what makes the house treat it as a window."
+    },
+    "cantAddYet": {
+      "text": "This hub can't add a door sensor yet.",
+      "where": "Shown on the door sensor's add page after its button was pressed, when the hub has no way yet to let a sensor in",
+      "note": "True of every hub today: the radio side isn't built."
+    },
+    "stoppedAnswering": {
+      "text": "The sensor stopped answering. Press its button and try again.",
+      "where": "Shown on the door sensor's add page when letting it in failed after its button was pressed"
+    },
+    "noneWaiting": {
+      "text": "No door sensor is waiting.",
+      "where": "Error message when Set up is tapped for a door sensor that is no longer asking to be added"
+    },
+    "noneBeingAdded": {
+      "text": "No door sensor is being added.",
+      "where": "Error message when which door it is on, or Finish later, is sent with no door sensor being added"
+    },
+    "sayWhichDoor": {
+      "text": "Say which door it is for.",
+      "where": "Error message when the which-door step is sent with an empty name"
+    },
+    "unknownRoom": { "text": "That room is no longer here.", "where": "Error message when the which-door step names a room the house doesn't have (it was removed meanwhile)" },
+    "notWaitingToFinish": {
+      "text": "That sensor is not waiting to be finished.",
+      "where": "Error message when a sensor marked Not on a door yet is tapped but is already finished, or another is being added"
+    },
+    "unknownSensor": { "text": "That sensor is no longer here.", "where": "Error message when removing a door sensor the hub has already forgotten" },
+    "theDoorSensor": {
+      "text": "The door sensor",
+      "where": "Name used in the confirmation after a door sensor is removed, when it was removed before it was given a door"
+    }
+  }
+}

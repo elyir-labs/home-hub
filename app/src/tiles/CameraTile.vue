@@ -10,6 +10,7 @@ import Icon from '../Icon.vue'
 import DeviceArt from '../DeviceArt.vue'
 import { kindFor } from '../art'
 import { ageLabel, useStill } from '../still'
+import { t } from '../words'
 
 const props = defineProps<{ device: Device; compact?: boolean; quiet?: boolean }>()
 const dead = computed(() => props.device.state === 'unavailable')
@@ -22,8 +23,9 @@ const place = computed(() => props.compact ? roomOf(props.device)?.name : '')
 /* The engine's word for a camera that is streaming is "recording", which is not what the house keeps
    (design/camera-recording/), so a tile only ever says how old its picture is. A small frame on a phone
    says even that only once the picture is old. */
-const chip = computed(() => dead.value ? 'Not answering' : age.value || 'Loading')
-const showChip = computed(() => !props.quiet || dead.value || (!!age.value && age.value !== 'Just now' && !age.value.endsWith('s ago')))
+const chip = computed(() => dead.value ? t('tiles.notAnswering') : age.value || t('tiles.cameraLoading'))
+const old = computed(() => !!age.value && Date.now() - still.value.at >= 60_000)
+const showChip = computed(() => !props.quiet || dead.value || old.value)
 /* A camera brings its own picture, which is rung one and beats any drawing we
    ship -- so this is only for when there is no frame to show: offline, or the
    first seconds before one arrives. Until now that was an empty dark card. */
@@ -31,7 +33,7 @@ const shape = computed(() => kindFor('camera', props.device.name) ?? 'camera')
 </script>
 
 <template>
-  <button class="tile camera wide" :class="{ dead, compact, quiet }" @click="store.viewer = device" :aria-label="`Open ${device.name} camera`">
+  <button class="tile camera wide" :class="{ dead, compact, quiet }" @click="store.viewer = device" :aria-label="t('tiles.cameraOpen', { name: device.name })">
     <img v-if="src" :src="src" alt="" />
     <DeviceArt v-if="!src" :kind="shape" :state="{}" />
     <div class="camera-veil"></div>

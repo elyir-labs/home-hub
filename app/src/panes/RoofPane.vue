@@ -27,6 +27,8 @@ import { backToDates, forgetLook, holdStill, setEvenings, setRoofColors, startEa
 import { done, guessNow, isDead, keepDone, loadRoofline, notify, perform, store } from '../store'
 import { evenOf, lookCard, SWATCHES, swatchOf } from '../roof'
 import Icon from '../Icon.vue'
+import { t } from '../words'
+import Words from '../words/Words.vue'
 import { useSlide } from './slide'
 
 const props = defineProps<{ device: Device }>()
@@ -50,7 +52,7 @@ const guess = computed({
 const dim = useSlide({ vertical: false, live: v => (guess.value = v), settle: v => bright(v) })
 
 const EVENING_CHOICES: { id: Evenings; name: string }[] = [
-  { id: 'every', name: 'Every evening' }, { id: 'occasion', name: 'Only for occasions' }, { id: 'never', name: 'Not by itself' },
+  { id: 'every', name: t('roofline.everyEvening') }, { id: 'occasion', name: t('roofline.onlyOccasions') }, { id: 'never', name: t('roofline.notByItself') },
 ]
 const busy = ref('')
 async function act(id: string, fn: () => Promise<unknown>) {
@@ -94,13 +96,13 @@ function sayAnother() {
 
 <template>
   <div class="roof-rig" v-if="roof">
-    <div class="rig-col bar roof-bar" role="slider" tabindex="0" :aria-label="`${device.name} brightness`" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="pct"
+    <div class="rig-col bar roof-bar" role="slider" tabindex="0" :aria-label="t('roofline.brightnessLabel', { name: device.name })" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="pct"
          :class="{ held: dim.held.value, dead }" @pointerdown="dim.down" @pointermove="dim.move" @pointerup="dim.up" @pointercancel="dim.cancel"
          @keydown="e => dim.key(e, pct)">
       <span class="rig-fill" :style="{ width: (on ? Math.max(pct, 2) : 0) + '%' }"></span>
       <span class="rig-mark" :style="{ left: pct + '%' }" v-if="on"></span>
       <span class="rig-end bottom" :class="{ lit: on && pct > 8 }"><Icon name="moon" :size="19" /></span>
-      <span class="roof-bar-lbl" :class="{ lit: on && pct > 18 }">Brightness</span>
+      <span class="roof-bar-lbl" :class="{ lit: on && pct > 18 }">{{ t('roofline.brightness') }}</span>
       <span class="rig-end top" :class="{ lit: on && pct > 94 }"><Icon name="sun" :size="21" /></span>
     </div>
 
@@ -111,21 +113,21 @@ function sayAnother() {
           <span class="roof-card-when" v-if="card.when">{{ card.when }}</span>
         </div>
         <span class="roof-card-sub">{{ card.words }}</span>
-        <span class="roof-since" v-if="card.since">{{ card.since }} · <button class="roof-link" @click="dates">Back to the dates</button></span>
-        <div class="roof-sws" v-if="roof.colors" role="group" aria-label="Its colors">
+        <span class="roof-since" v-if="card.since">{{ card.since }} · <button class="roof-link" @click="dates">{{ t('roofline.backToDates') }}</button></span>
+        <div class="roof-sws" v-if="roof.colors" role="group" :aria-label="t('roofline.colorsLabel')">
           <button v-for="s in SWATCHES" :key="s" class="roof-sw" :class="{ on: colors.includes(s) }" :style="{ '--c': swatchOf(s) }"
                   :aria-pressed="colors.includes(s)" :aria-label="s" :title="s" @click="tap(s)"><b v-if="colors.includes(s)">{{ colors.indexOf(s) + 1 }}</b></button>
         </div>
         <div class="roof-card-foot">
-          <button class="chip-btn roof-start" v-if="card.foot === 'started'" :class="{ busy: busy === 'dates' }" @click="undo">Started {{ startedAt }} · <u>Undo</u></button>
+          <button class="chip-btn roof-start" v-if="card.foot === 'started'" :class="{ busy: busy === 'dates' }" @click="undo"><Words k="roofline.startedUndo" :vars="{ time: startedAt }"><template #undo><u>{{ t('common.undo') }}</u></template></Words></button>
           <button class="chip-btn roof-start" v-else-if="card.foot === 'offer' && roof.offer" :class="{ busy: busy === 'start' }" @click="start">
-            <span class="roof-dots" aria-hidden="true"><i v-for="(c, i) in roof.offer.swatch.slice(0, 2)" :key="i" :style="{ '--c': `rgb(${c.join(',')})` }"></i></span>Start {{ roof.offer.name }} now</button>
+            <span class="roof-dots" aria-hidden="true"><i v-for="(c, i) in roof.offer.swatch.slice(0, 2)" :key="i" :style="{ '--c': `rgb(${c.join(',')})` }"></i></span>{{ t('roofline.startOffer', { occasion: roof.offer.name }) }}</button>
           <div class="roof-chips" v-else-if="card.foot === 'motion'">
-            <button class="chip-btn" :class="{ on: !roof.still, busy: busy === 'moving' }" :aria-pressed="!roof.still" @click="still(false)">Moving</button>
-            <button class="chip-btn" :class="{ on: roof.still, busy: busy === 'still' }" :aria-pressed="roof.still" @click="still(true)">Hold it still</button>
+            <button class="chip-btn" :class="{ on: !roof.still, busy: busy === 'moving' }" :aria-pressed="!roof.still" @click="still(false)">{{ t('roofline.moving') }}</button>
+            <button class="chip-btn" :class="{ on: roof.still, busy: busy === 'still' }" :aria-pressed="roof.still" @click="still(true)">{{ t('roofline.holdStill') }}</button>
           </div>
-          <button class="roof-say" v-if="card.link === 'ours'" @click="ours">Back to ours</button>
-          <button class="roof-say" v-else @click="sayAnother">Say another look</button>
+          <button class="roof-say" v-if="card.link === 'ours'" @click="ours">{{ t('roofline.backToOurs') }}</button>
+          <button class="roof-say" v-else @click="sayAnother">{{ t('roofline.sayAnother') }}</button>
         </div>
       </div>
 

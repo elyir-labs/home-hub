@@ -29,6 +29,7 @@ from datetime import datetime
 from . import notes
 from .restart import plainly
 from .settings import DATA
+from .words import wording
 
 log = logging.getLogger("hub.updates")
 REPO = os.environ.get("HUB_REPO") or "elyir-labs/home-hub"
@@ -63,23 +64,23 @@ USUALLY = {"total": 300, "dark": 60}  # seconds, until this hub has measured its
 # What the host is doing, in the words the wall shows. The host appends **a phase from this list and
 # never a sentence**: the same rule restart.request keeps, and for the same reason -- the reader owns
 # the words, so nothing that can write into the data volume can put a sentence on somebody's wall.
-SAYS = {"checking":     "Checking this update is really ours.",
-        "fetching":     "Fetching the new version.",
-        "downloading":  "Downloading it.",
-        "building":     "Building it here. This one takes a while.",
-        "restarting":   "Restarting the hub.",
-        "proving":      "Making sure it came back.",
-        "putting_back": "That version didn\u2019t start. Putting the old one back."}
+SAYS = {"checking":     wording("updates.checking"),
+        "fetching":     wording("updates.fetching"),
+        "downloading":  wording("updates.downloading"),
+        "building":     wording("updates.building"),
+        "restarting":   wording("updates.restarting"),
+        "proving":      wording("updates.proving"),
+        "putting_back": wording("updates.puttingBack")}
 ORDER = ("checking", "fetching", "downloading", "restarting", "proving")
 STEP = {p: i + 1 for i, p in enumerate(ORDER)}
 STEP["building"] = STEP["downloading"]   # a hub that has to build is on the same step, slowly
 DARK = ("restarting", "putting_back")    # the brain is not there to be asked during these
 # Which container moving means what, for the one sentence this document has been promising since the
 # first draft. Only the services a household would notice; the rest recreate behind the scenes.
-NOTICES = {"homeassistant": "For about a minute your light switches still work, but this screen and the app don\u2019t.",
-           "matter-bridge": "Apple Home, Google Home and Alexa say \u201cno response\u201d for a minute longer.",
-           "zigbee2mqtt": "The Zigbee radio restarts too, so anything on it is quiet for a minute.",
-           "zwave-js-ui": "The Z-Wave radio restarts too, so anything on it is quiet for a minute."}
+NOTICES = {"homeassistant": wording("updates.noticeEngine"),
+           "matter-bridge": wording("updates.noticeShared"),
+           "zigbee2mqtt": wording("updates.noticeZigbee"),
+           "zwave-js-ui": wording("updates.noticeZwave")}
 
 
 def _get(url: str) -> dict:
@@ -321,14 +322,14 @@ class Updates:
     def blocked(self) -> str | None:
         """The refusals, in the words the row shows. The panel hides the button too; this is what
         answers a phone whose page is an hour old and still has one."""
-        if self.running(): return "This hub is already installing an update."
-        if self.held(): return "That update has been paused by the people who make the hub."
+        if self.running(): return wording("updates.alreadyInstalling")
+        if self.held(): return wording("updates.held")
         try:
             if (self.hub.backup.state() or {}).get("state") == "running":
-                return "The hub is putting a backup back. Try again when that's done."
+                return wording("updates.restoring")
         except Exception: pass
         r = getattr(self.hub, "restart", None)
-        if r is not None and r.pending(): return "The hub is restarting. Try again once it's back."
+        if r is not None and r.pending(): return wording("updates.restartingNow")
         return None
 
     # ---- the sheet ----
@@ -342,8 +343,8 @@ class Updates:
         v = (self.latest or {}).get("version") or ""
         secs, dark = self.seconds(), self.seconds(dark=True)
         r = getattr(self.hub, "restart", None)
-        return {"version": v or None, "yes": "Install it",
-                "title": f"Install {v}?" if v else "Install the update?",
+        return {"version": v or None, "yes": wording("updates.yes"),
+                "title": wording("updates.titleVersion", version=v) if v else wording("updates.title"),
                 # Why this one, in the release's own words. They are fetched already and drawn
                 # nowhere, and the wait is the one moment somebody is both captive and curious.
                 "what": [str(x)[:160] for x in ((self.latest or {}).get("what") or [])][:4],
@@ -351,15 +352,14 @@ class Updates:
                 "dark_seconds": dark, "dark_how_long": plainly(dark),
                 # The sentence an update may say more generously than a restart can: downloading is
                 # not a blackout. The house is entirely usable until the last stretch.
-                "keeps": "Lights and switches keep working, and so does everything else while it downloads.",
+                "keeps": wording("updates.keeps"),
                 "stops": r.stops("hub", away) if r is not None else [],
                 "flight": r.flight("hub") if r is not None else [],
                 "blocked": self.blocked(), "auto": self.auto,
                 # Nobody is home if it does not come back. The hub puts itself back without anybody's
                 # help, which is piece 1 -- so this warns and then allows, rather than refusing the
                 # household who is furthest from the plug and most in need of the fix.
-                "warn": ("Nobody is home if it doesn\u2019t come back. The hub puts the old version back by "
-                         "itself, but the house is away for a few minutes while it does.") if away else None}
+                "warn": wording("updates.awayWarn") if away else None}
 
     def channel_says(self) -> dict:
         """What the maker is saying about releases right now, as against what a release is.
