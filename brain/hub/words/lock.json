@@ -1,0 +1,6 @@
+{
+  "about": "The passcode on the house's settings: the one rule it has about what a passcode can be.",
+  "words": {
+    "passcodeDigits": { "text": "A passcode is 4 to 8 digits.", "where": "Error toast when setting or changing the passcode (Passcode, under This house, and during setup) with something that isn't 4 to 8 digits", "note": "The panel's keypad normally stops this before it is sent" }
+  }
+}

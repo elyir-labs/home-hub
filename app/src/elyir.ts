@@ -10,6 +10,7 @@
  */
 import { request, plainError } from './code'
 import type { Phone } from './api'
+import { t } from './words'
 
 export type Role = 'owner' | 'change' | 'use'
 export type Place = 'home' | 'anywhere'
@@ -22,7 +23,7 @@ async function call<T>(method: string, url: string, body?: unknown): Promise<T> 
   if (!r.ok) {
     let detail = r.statusText
     try { detail = (await r.json())?.detail ?? detail } catch {}
-    if (detail === 'code') detail = 'That passcode wasn’t right.'
+    if (detail === 'code') detail = t('app.wrongPasscode')
     throw plainError(detail)
   }
   return r.json()
@@ -36,12 +37,14 @@ export const changeMember = (email: string, change: { role?: Role; place?: Place
 export const removeMember = (email: string) => call<Elyir>('DELETE', `/elyir/members/${encodeURIComponent(email)}`)
 
 /** What a person may do, said the way the invite asked it. */
-export const ROLE: Record<Role, string> = { owner: 'Set up the house', change: 'Can change things', use: 'Uses the house' }
-export const PLACE: Record<Place, string> = { home: 'at home only', anywhere: 'anywhere' }
+const ROLE = { owner: 'elyir.roleOwner', change: 'elyir.roleChange', use: 'elyir.roleUse' } as const
+const PLACE = { home: 'elyir.placeHome', anywhere: 'elyir.placeAnywhere' } as const
+export const roleWords = (r: Role) => t(ROLE[r])
+export const placeWords = (p: Place) => t(PLACE[p])
 
 export function memberLine(m: Member): string {
-  if (m.state === 'invited') return `Invited · ${m.role === 'change' ? 'to use it and change things' : 'to use the house'}, ${PLACE[m.place]}`
-  return `${ROLE[m.role]} · ${PLACE[m.place]}`
+  if (m.state === 'invited') return t(m.role === 'change' ? 'elyir.invitedChange' : 'elyir.invitedUse', { place: placeWords(m.place) })
+  return t('elyir.member', { role: roleWords(m.role), place: placeWords(m.place) })
 }
 
 /** Owners first, then the rest in the order they came; invites after everybody who is in. */
@@ -61,8 +64,7 @@ export function arrivals(phones: Phone[], now = Date.now() / 1000): Phone[] {
 }
 
 export function arrivalLine(p: Phone): string {
-  const who = p.account?.email ?? 'their'
-  return `${p.name} came in with ${who === 'their' ? 'an' : `${who}’s`} Elyir account`
+  return p.account?.email ? t('elyir.arrival', { name: p.name, email: p.account.email }) : t('elyir.arrivalNoEmail', { name: p.name })
 }
 
 export const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/

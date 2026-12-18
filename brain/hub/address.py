@@ -27,6 +27,7 @@ opinion about money: a ticket either carries the name or the name runs out.
 import json, logging, os, re, time, urllib.error, urllib.parse, urllib.request
 
 from .settings import DATA
+from .words import wording
 
 log = logging.getLogger("hub.address")
 
@@ -73,7 +74,7 @@ def _http(method: str, path: str, body: dict | None = None, secret: str | None =
         try: return e.code, json.loads(raw) if raw else None
         except ValueError: return e.code, None
     except (urllib.error.URLError, TimeoutError, OSError) as e:
-        raise Unreachable("The address service is not answering right now. The house is fine; try again in a while.") from e
+        raise Unreachable(wording("address.serviceDown")) from e
 
 
 class Address:
@@ -83,6 +84,7 @@ class Address:
         self._status: tuple[float, dict] | None = None
         self._paid: tuple[float, dict] | None = None
         self._tried = self._paying_until = 0.0
+        self._turn: tuple[float, list] | None = None
 
     # ---- what is kept ----
     def _state(self) -> dict:
@@ -125,17 +127,17 @@ class Address:
     def look(self, name: str) -> dict:
         code, body = self.fetch("GET", f"/names/{urllib.parse.quote(name.strip().lower(), safe='')}?" +
                                 urllib.parse.urlencode([("also", h) for h in self.hints()]))
-        if code != 200: raise Unreachable("The address service could not check that name just now.")
+        if code != 200: raise Unreachable(wording("address.couldNotCheck"))
         return body
 
     # ---- taking one, and keeping it ----
     def claim(self, name: str, who: str = "the wall") -> dict:
-        if self._state().get("house"): raise ValueError("This house already has an address.")
+        if self._state().get("house"): raise ValueError(wording("address.alreadyHas"))
         code, body = self.fetch("POST", "/houses", {"name": name.strip().lower()})
         if code == 409: raise LookupError((body or {}).get("detail") or {"why": "taken", "suggestions": []})
-        if code == 422: raise ValueError((body or {}).get("detail") or "That cannot be an address.")
-        if code == 429: raise ValueError((body or {}).get("detail") or "Too many tries today. Try again tomorrow.")
-        if code != 201 or not body: raise Unreachable("The address service could not take that name just now.")
+        if code == 422: raise ValueError((body or {}).get("detail") or wording("address.notAnAddress"))
+        if code == 429: raise ValueError((body or {}).get("detail") or wording("address.tooManyTries"))
+        if code != 201 or not body: raise Unreachable(wording("address.couldNotTake"))
         relay = body.get("relay") or {}
         state = {"house": body["name"], "secret": body["secret"], "zone": body["address"].split(".", 1)[1],
                  "relay": {"addr": relay.get("addr") or "", "token": relay.get("token") or ""}, "claimed": self.now(), "want": "on"}
@@ -166,14 +168,14 @@ class Address:
         hour. A house not on an account is made known to it the first time; a fresh code every time after."""
         s, api, pay = self._state(), self._account(), self.offer().get("pay")
         if not s.get("house") or not api: return None
-        door = {"name": self.hub.settings.get("home_name") or "Home", "label": s["house"], "lan": self.lan_name() or ""}
+        door = {"name": self.hub.settings.get("home_name") or wording("api.houseNameFallback"), "label": s["house"], "lan": self.lan_name() or ""}
         if self.hub.elyir.token:
             code, body = self.fetch("POST", f"{api}/v1/hub/code", door, secret=self.hub.elyir.token)
         else:
             code, body = self.fetch("POST", f"{api}/v1/hub", door)
             if code == 200 and body and SECRET.match(str(body.get("token", "")).removeprefix("hb_")):
                 self.hub.elyir.adopt(str(body.get("hub") or ""), body["token"])
-        if code != 200 or not body or not body.get("code"): raise Unreachable("The payment page is not answering right now. Try again in a while.")
+        if code != 200 or not body or not body.get("code"): raise Unreachable(wording("address.payDown"))
         self._paying_until = self.now() + 3600
         return f"{pay}{'&' if '?' in pay else '?'}{urllib.parse.urlencode({'c': body['code']})}"
 
@@ -229,9 +231,23 @@ class Address:
         self._status = (self.now(), out)
         return out
 
+    def video_relay(self) -> list[dict]:
+        """The relay's video relay, as ICE servers, for a phone watching a camera away from home (docs/away-video.md).
+        Empty when the house isn't carried or the service can't say; the phone then tries without it. Each login
+        lasts hours, so one is kept until an hour before it runs out."""
+        s = self._state()
+        if not s.get("house") or s.get("want") != "on": return []
+        if self._turn and self.now() < self._turn[0]: return self._turn[1]
+        try: code, body = self.fetch("POST", f"/houses/{s['house']}/turn", {}, secret=s["secret"])
+        except Unreachable: return self._turn[1] if self._turn and self.now() < self._turn[0] + 3600 else []
+        if code != 200 or not isinstance((body or {}).get("iceServers"), list):
+            self._turn = (self.now() + 600, []); return []
+        self._turn = (float(body.get("until") or 0) - 3600, body["iceServers"])
+        return body["iceServers"]
+
     def turn(self, on: bool, who: str = "the wall") -> dict:
         s = self._state()
-        if not s.get("house"): raise ValueError("This house has no address yet.")
+        if not s.get("house"): raise ValueError(wording("address.noneYet"))
         s["want"] = "on" if on else "off"
         self._save(s)
         self.hub.log.add("home", "address", None, "on" if on else "off", source="hub", detail={"who": who})

@@ -5,13 +5,14 @@
 <script setup lang="ts">
 import { store } from './store'
 import LocationPicker from './LocationPicker.vue'
+import { t } from './words'
 
 function close() { store.sheet = null }
 </script>
 
 <template>
   <div class="page">
-    <p class="page-lede">The sky, sunrise and weather follow this. It stays on the hub and is never shared.</p>
+    <p class="page-lede">{{ t('location.lede') }}</p>
     <LocationPicker @saved="close" />
   </div>
 </template>

@@ -53,13 +53,13 @@ class Restarting(AtTheWall):
 
     def test_a_pairing_in_flight_is_named_before_it_is_lost(self):
         self.hub.pair.session = {"kind": "zigbee", "state": "listening", "text": "", "device": None, "needs": None, "until": None}
-        self.assertIn("The house is waiting for a new device to pair; you'll need to start that again.",
+        self.assertIn("The house is waiting for a new device to pair. You'll need to start that again.",
                       self.client.get("/restart").json()["flight"])
 
     def test_a_deeper_rung_costs_more_and_says_so(self):
         s = self.client.get("/restart", params={"rung": "machine"}).json()
         self.assertEqual(s["yes"], "Power off and on")
-        self.assertIn("Everything the hub talks to goes quiet until it's back — lights, sensors and the radios.", s["stops"])
+        self.assertIn("Everything the hub talks to goes quiet until it's back: lights, sensors and the radios.", s["stops"])
 
     # ---- the doing ----
     def test_the_hub_rung_goes_by_itself_and_needs_no_host(self):

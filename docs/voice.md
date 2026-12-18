@@ -182,6 +182,32 @@ each sentence, so the house's names cannot be handed over as they change. On the
 of 20 to 20 of 20 and made *tiny.en* and *small.en* worse, so nothing is lost by leaving them out. What the model
 mishears (*den lamp* as *Den Land*) is the grammar's to absorb, as an alias with a test.
 
+**The words as they are said** (design/listening/, C, step 3). Whisper reads a finished recording, so on its own the
+words appear only when the sentence is over. A screen also shows them while somebody is talking, from a second, small
+streaming model that only draws: the screen sends the same sound to `/say/live` a tenth of a second at a time, the
+brain passes it to `hearing-live` (`brain/hub/live.py`, run from the brain's own image), and the words come back each
+time they change. When the sentence ends it still goes whole to Whisper through `/say/audio`, and Whisper's words are
+the ones that run, go on the card and go in What the house heard. If the live words cannot connect, nothing else
+changes. It is on wherever the house hears; `VOICE_STT_LIVE=off` turns it off.
+
+Chosen from a measurement on 17 December 2026 on the same N150. The clips were 30: ten house commands in three
+synthetic voices, fed 100 ms at a time as a microphone would, on one core, with sherpa-onnx 2.0.4.
+
+| Model | Right | First word after speech starts | All words after speech ends | Share of one core |
+|---|---|---|---|---|
+| Whisper base.en (the house's, not streaming) | 25/30 | at the end | 0.97 s | about 1 s of work per sentence |
+| NeMo FastConformer transducer, 80 ms, int8 | 21/30 | 0.78 s | 0.47 s | 0.45 |
+| **Zipformer en 2023-06-26 mobile (chosen)** | 20/30 | 0.91 s | 0.50 s | 0.065 |
+| Kroko 2025-08-06 | 19/30 | 1.26 s | 0.77 s | 0.03 |
+| Zipformer en 20M 2023-02-17 mobile | 0/30 (drops each first word) | | | 0.03 |
+| Nemotron streaming 0.6B, 160 ms, int8 | 25/30 | too slow to run live | | 2.2 (7.6 on three threads) |
+| Parakeet unified 0.6B, streaming 560 ms, int8 | 27/30 | too slow to run live | | 3.0 |
+
+The Zipformer is nearly as accurate as the FastConformer for a seventh of the work, is Apache-2.0, and is small
+enough that a Pi 5 should run it (not measured). Every streaming model heard "set the living room" as "said", which
+Whisper does not, and that is why they only draw. More threads made every model slower on this box. The model is
+fetched on the service's first start (305 MB, 83 MB kept) and checked against the hashes in `live.py`.
+
 Exit test: unplug the router's uplink; from the wall, say "movie in the den"; the room changes and the toast shows.
 
 ### 3. A microphone in each room
@@ -478,10 +504,10 @@ answer is.
 |---|---|
 | `done` | the `spoken` variant. *"Living room TV on."* |
 | `answer` | the `spoken` variant, shortened as above. *"One of the two kitchen lights is on."* |
-| `explain` | a pointer, never the paragraph. *"There's an answer on the screen."* |
+| `explain` | a pointer, never the paragraph. *"The answer is on the screen."* |
 | `action` | a pointer, never the proposal. *"There's something to confirm on the screen."* Nothing happens until a hand does it; that rule does not move for voice |
-| `rule` | a pointer. *"I've written that up; it's waiting under Routines."* |
-| not understood -- the 422 | spoken, always. *"I didn't catch that."* Silence here reads as the house ignoring you, and `Say.vue` has already learned that lesson once on the screen |
+| `rule` | a pointer. *"The house wrote that up as a routine. It's waiting under Routines."* |
+| not understood -- the 422 | spoken, always. *"The house didn't catch that."* The house speaks of itself as the house, out loud as on screen (`design/words-house-says/`, A) Silence here reads as the house ignoring you, and `Say.vue` has already learned that lesson once on the screen |
 
 **A message is never spoken.** Not a receipt, not a house message, not an attention chip, and -- the one worth saying
 plainly -- **not an alert**. `docs/messages.md` gives the four classes and routes an alert to the band, the log, and a

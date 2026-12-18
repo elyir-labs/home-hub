@@ -211,22 +211,28 @@ test('outside the app, nothing changes', async ({ page }) => {
   await expect(page.locator('.house-switch')).toHaveCount(0)
 })
 
-// ---- a phone with no house (design/pretend-in-app/, B, chosen 19 October 2026) -----------------------
+// ---- a phone with no house, signed out (design/account-signin/, B; the pretend house is design/pretend-in-app/, B) ----
 
-test('with no house the app says what it is and offers two ways on, stacked', async ({ page }) => {
+test('with no house the app offers sign-in first, stacked, and a code or a pretend house under it', async ({ page }) => {
   await fresh(page)
   await page.goto(`${APP}/`)
-  await expect(page.getByRole('heading', { name: 'Your house, on this phone.' })).toBeVisible()
-  const [add, pretend] = [page.getByRole('button', { name: 'Add a house' }), page.getByRole('button', { name: 'Try a pretend house' })]
+  await expect(page.getByRole('heading', { name: 'Your houses, on any phone.' })).toBeVisible()
+  const ways = ['Continue with Apple', 'Continue with Google', 'Continue with email'].map(name => page.getByRole('button', { name }))
+  const boxes = await Promise.all(ways.map(async w => (await w.boundingBox())!))
+  for (let i = 1; i < boxes.length; i++) {
+    expect(boxes[i].y, 'each way under the one before').toBeGreaterThan(boxes[i - 1].y + boxes[i - 1].height)
+    expect(Math.abs(boxes[i].width - boxes[0].width)).toBeLessThan(2)
+  }
+  const add = page.getByRole('button', { name: 'Add a house with its code' })
+  const pretend = page.getByRole('button', { name: 'Try a pretend house' })
   const [a, p] = [(await add.boundingBox())!, (await pretend.boundingBox())!]
-  expect(p.y, 'Add a house first, the pretend house under it').toBeGreaterThan(a.y + a.height)
-  expect(Math.abs(a.width - p.width)).toBeLessThan(2)
+  expect(a.y, 'the code and the pretend house under the sign-in').toBeGreaterThan(boxes[2].y + boxes[2].height)
   expect(p.y + p.height).toBeLessThanOrEqual(844)
 
   await add.click()
   await expect(page.getByRole('heading', { name: 'Add a house' })).toBeVisible()
   await page.getByRole('button', { name: 'Not now' }).click()
-  await expect(page.getByRole('heading', { name: 'Your house, on this phone.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your houses, on any phone.' })).toBeVisible()
 })
 
 test('the pretend house opens framed like a house, named so, and is never kept', async ({ page }) => {
@@ -237,7 +243,7 @@ test('the pretend house opens framed like a house, named so, and is never kept',
   const name = page.frameLocator('.hs-frame').locator('.house-switch')
   await expect(name).toContainText('Pretend house')
   await name.click()
-  await expect(page.getByRole('heading', { name: 'Your house, on this phone.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your houses, on any phone.' })).toBeVisible()
   const kept = await page.evaluate(() => new Promise(r => { const q = indexedDB.open('houses', 1); q.onsuccess = () => { const db = q.result; if (!db.objectStoreNames.contains('houses')) return r(0); const g = db.transaction('houses').objectStore('houses').count(); g.onsuccess = () => r(g.result) } }))
   expect(kept).toBe(0)
 })
@@ -359,8 +365,10 @@ test('Houses has a part for this phone under Add a house, drawn as the board dra
 
   const add = (await sheet.locator('.hs-row', { hasText: 'Add a house' }).boundingBox())!
   const [box, row, sw] = [(await part.boundingBox())!, (await part.locator('.hs-phone-row').boundingBox())!, (await toggle.boundingBox())!]
-  expect(box.y, 'under Add a house').toBeGreaterThan(add.y + add.height)
-  expect(box.y - (add.y + add.height), 'close under it, as drawn').toBeLessThan(30)
+  const acct = (await sheet.getByRole('region', { name: 'Your Elyir account' }).boundingBox())!
+  expect(acct.y, 'signing in under Add a house (design/account-signin/, B)').toBeGreaterThan(add.y + add.height)
+  expect(box.y, 'this phone under signing in').toBeGreaterThan(acct.y + acct.height)
+  expect(box.y - (acct.y + acct.height), 'close under it, as drawn').toBeLessThan(30)
   expect(Math.abs(box.x - 26), 'on the rows’ left edge').toBeLessThan(2)
   expect([sw.width, sw.height]).toEqual([50, 30])
   expect(Math.abs(sw.x + sw.width - (row.x + row.width)), 'the switch at the row’s right').toBeLessThan(1)

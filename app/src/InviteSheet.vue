@@ -10,6 +10,7 @@ import { computed, ref } from 'vue'
 import { invite, changeMember, removeMember, EMAIL, type Member, type Place } from './elyir'
 import { store, notify } from './store'
 import Icon from './Icon.vue'
+import { t } from './words'
 
 const props = defineProps<{ member?: Member | null }>()
 const emit = defineEmits<{ close: [] }>()
@@ -19,7 +20,7 @@ const email = ref(props.member?.email ?? '')
 const role = ref<'use' | 'change'>(props.member?.role === 'use' ? 'use' : props.member ? 'change' : 'use')
 const place = ref<Place>(props.member?.place ?? 'home')
 const busy = ref(false), error = ref(''), sure = ref(false)
-const house = computed(() => store.status?.home || 'the house')
+const house = computed(() => store.status?.home || t('elyir.theHouse'))
 const owner = computed(() => props.member?.role === 'owner')
 const ready = computed(() => EMAIL.test(email.value.trim()) && !busy.value)
 const hasAddress = computed(() => !!store.me?.address)
@@ -30,10 +31,10 @@ async function send() {
   try {
     if (editing.value) {
       store.elyir = await changeMember(email.value, owner.value ? { place: place.value } : { role: role.value, place: place.value })
-      notify('Saved.')
+      notify(t('elyir.saved'))
     } else {
       store.elyir = await invite(email.value.trim(), role.value, place.value)
-      notify(`Invited ${email.value.trim()}. They sign in with that email to open ${house.value}.`)
+      notify(t('elyir.invited', { email: email.value.trim(), house: house.value }))
     }
     emit('close')
   } catch (e: any) { if (!e?.canceled) error.value = e.message }
@@ -46,7 +47,7 @@ async function takeOff() {
   busy.value = true; error.value = ''
   try {
     store.elyir = await removeMember(props.member.email)
-    notify(props.member.state === 'invited' ? 'The invite is canceled.' : `${props.member.email} is off the house, with their phones.`)
+    notify(props.member.state === 'invited' ? t('elyir.canceled') : t('elyir.takenOff', { email: props.member.email }))
     emit('close')
   } catch (e: any) { if (!e?.canceled) error.value = e.message }
   busy.value = false; sure.value = false
@@ -55,37 +56,37 @@ async function takeOff() {
 
 <template>
   <div class="sheet-back" @click.self="busy || emit('close')">
-    <div class="sheet" role="dialog" :aria-label="editing ? 'Change what they can do' : 'Invite someone'">
+    <div class="sheet" role="dialog" :aria-label="editing ? t('elyir.changeTitle') : t('elyir.invite')">
       <div class="sheet-head">
-        <h2 class="display">{{ editing ? member!.email : 'Invite someone' }}</h2>
-        <button class="round sheet-close" @click="emit('close')" aria-label="Close"><Icon name="close" :size="20" /></button>
+        <h2 class="display">{{ editing ? member!.email : t('elyir.invite') }}</h2>
+        <button class="round sheet-close" @click="emit('close')" :aria-label="t('common.close')"><Icon name="close" :size="20" /></button>
       </div>
       <div class="sheet-body">
         <template v-if="!editing">
-          <label class="inv-cap" for="inv-email">Their email</label>
+          <label class="inv-cap" for="inv-email">{{ t('elyir.theirEmail') }}</label>
           <input id="inv-email" class="inv-field" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false"
-                 placeholder="name@example.com" v-model="email" @keyup.enter="send" />
+                 :placeholder="t('elyir.emailPlaceholder')" v-model="email" @keyup.enter="send" />
         </template>
 
         <template v-if="!owner">
-          <p class="inv-cap">What they can do</p>
-          <div class="inv-choice" role="radiogroup" aria-label="What they can do">
-            <button role="radio" :aria-checked="role === 'use'" @click="role = 'use'"><span class="inv-radio"></span><span><span class="inv-t">Use the house</span><span class="inv-s">Lights, music, locks: everything this phone can do.</span></span></button>
-            <button role="radio" :aria-checked="role === 'change'" @click="role = 'change'"><span class="inv-radio"></span><span><span class="inv-t">Change things too</span><span class="inv-s">Add and rename, set up routines, invite others.</span></span></button>
+          <p class="inv-cap">{{ t('elyir.whatCap') }}</p>
+          <div class="inv-choice" role="radiogroup" :aria-label="t('elyir.whatCap')">
+            <button role="radio" :aria-checked="role === 'use'" @click="role = 'use'"><span class="inv-radio"></span><span><span class="inv-t">{{ t('elyir.use') }}</span><span class="inv-s">{{ t('elyir.useSub') }}</span></span></button>
+            <button role="radio" :aria-checked="role === 'change'" @click="role = 'change'"><span class="inv-radio"></span><span><span class="inv-t">{{ t('elyir.change') }}</span><span class="inv-s">{{ t('elyir.changeSub') }}</span></span></button>
           </div>
         </template>
 
-        <p class="inv-cap">Where</p>
-        <div class="inv-choice" role="radiogroup" aria-label="Where">
-          <button role="radio" :aria-checked="place === 'home'" @click="place = 'home'"><span class="inv-radio"></span><span><span class="inv-t">At home only</span><span class="inv-s">On the house’s Wi‑Fi.</span></span></button>
-          <button role="radio" :aria-checked="place === 'anywhere'" :disabled="!hasAddress" @click="place = 'anywhere'"><span class="inv-radio"></span><span><span class="inv-t">Anywhere</span><span class="inv-s">{{ hasAddress ? 'Through the house’s web address.' : 'Once the house has a web address, on The hub.' }}</span></span></button>
+        <p class="inv-cap">{{ t('elyir.whereCap') }}</p>
+        <div class="inv-choice" role="radiogroup" :aria-label="t('elyir.whereCap')">
+          <button role="radio" :aria-checked="place === 'home'" @click="place = 'home'"><span class="inv-radio"></span><span><span class="inv-t">{{ t('elyir.home') }}</span><span class="inv-s">{{ t('elyir.homeSub') }}</span></span></button>
+          <button role="radio" :aria-checked="place === 'anywhere'" :disabled="!hasAddress" @click="place = 'anywhere'"><span class="inv-radio"></span><span><span class="inv-t">{{ t('elyir.anywhere') }}</span><span class="inv-s">{{ hasAddress ? t('elyir.anywhereSub') : t('elyir.anywhereLater') }}</span></span></button>
         </div>
 
-        <p class="inv-say" v-if="!editing">They sign in to the Houses app with that email, and {{ house }} is on their phone. Every screen here says when they come in, and you can take them off on People.</p>
+        <p class="inv-say" v-if="!editing">{{ t('elyir.inviteSay', { house }) }}</p>
         <p class="error" v-if="error">{{ error }}</p>
-        <button class="button inv-go" :class="{ busy }" :disabled="!ready" @click="send">{{ editing ? 'Save' : 'Send the invite' }}</button>
+        <button class="button inv-go" :class="{ busy }" :disabled="!ready" @click="send">{{ editing ? t('common.save') : t('elyir.send') }}</button>
         <button class="button ghost inv-off" v-if="editing && !owner" :class="{ warn: sure }" @click="takeOff">
-          {{ member!.state === 'invited' ? (sure ? 'Cancel the invite?' : 'Cancel the invite') : (sure ? 'Take them and their phones off?' : 'Take them off the house') }}
+          {{ member!.state === 'invited' ? (sure ? t('elyir.cancelInviteSure') : t('elyir.cancelInvite')) : (sure ? t('elyir.takeOffSure') : t('elyir.takeOff')) }}
         </button>
       </div>
     </div>

@@ -332,6 +332,14 @@ Do not reopen these, and do not propose around them.
   touched says Still on rather than flipping back. A request that never arrived names the hub; only one the hub
   answered with a failure names the light. The band replaces the Reconnecting banner. Pinned by
   `app/tests/reach.test.ts` and `app/e2e/reach.spec.ts`; the rules and words are `app/src/reach.ts`.
+- **A hub whose engine refuses it lets itself back in, and asks for a person only when it can't** (17 December 2026,
+  `design/reconnecting/`, A). It signs in again with the password it made at setup and kept; if that is refused too,
+  the host sets a new one with the engine's own command and starts the engine again (`host/rekey.sh`, whose request
+  carries nothing), at most once an hour. Meanwhile every screen says only The hub is starting, and What happened keeps
+  one line after. Only when both fail does a screen say The hub can't get back into its records, with Restart the hub
+  (a full restart) and Start over. The corner never says Connected while the house behind the hub isn't working.
+  `brain/hub/rekey.py`; pinned by `brain/tests/test_rekey.py`, `app/e2e/reconnecting.spec.ts`, `app/tests/reach.test.ts`
+  and the `rekeying` group in `driver-layer/host/tests.sh`.
 - **A hub with no cable makes a Wi-Fi of its own, and the code on its label joins it** (19 October,
   `design/setup-network/`, A now, B once there is an app). Only while it is on nothing, never without the password
   printed under it, and gone once it is online. The phone's sign-in sheet opens on the panel's own Wi-Fi step, where
@@ -593,7 +601,7 @@ Do not reopen these, and do not propose around them.
   on") that opens Rooms, under the last card or, given 230px, beside it. The house's scenes are buttons in the band
   there. A room narrows its columns to fit, down to 200px; on a phone the cameras and a room's scenes wrap. This takes
   back Home's sideways sweep on a wall, design/home-keep/'s place for the scenes card there, and design/room/'s
-  "the overflow goes sideways" down to the 200px floor. On Home's card the thermostat says "Cooling, 74°F now"
+  "the overflow goes sideways" down to the 200px floor. The card listing the rest is small switches, two across, each the thing's lit kind, name, room and level bar; a tap does what the big card's does (anything that needs a second tap or its own controls opens its pane) and keeps its place, drained, and the last place is the rest, opening Rooms (12 December 2026, `design/more-on/`, A; `app/src/restcard.ts`, pinned by `app/tests/restcard.test.ts` and `app/e2e/more-on.spec.ts`). On Home's card the thermostat says "Cooling, 74°F now"
   (`glance` in `ClimateTile.vue`). The Rail (a 7-inch hung wide, a tablet) keeps its sweeping row for now. `BentoRow.vue` (`edgeFit`) and `RoomView.vue` (`fitColumns`),
   pinned by `app/e2e/cut.spec.ts` in all six styles.
 - **A phone with no code asks the house from the Houses app** (12 December, `design/houses-code/`, B with A's button).
@@ -685,6 +693,15 @@ Do not reopen these, and do not propose around them.
   is, so nobody is asked. One that can join by itself is expected by the radio and comes in when it has power, at long
   reach when the switch and the radio both can; the page says it can be left. `codeKind()` in `adding.ts`. Not yet run on
   a real switch.
+- **A plug says what it draws only while it is working, and its overload limit is a line under its name**
+  (18 December 2026, `design/plug-power/`, C for what it draws, A for its limit). Working is a few watts over
+  the least the plug has drawn while on, learned over its first day (5 W until then), so a lamp or a sleeping
+  charger still says On and a heater says Using 1.2 kW. The pane says now in watts and since when, today hour by
+  hour, then today's and this month's kWh; no money. A plug that can cut out has "Cuts out above 1,800 W" under
+  its name, opening into Never, 1,200 W and 1,800 W; the house sets the plug's lock and power limit together.
+  A strip measures its outlets together and gets none of it. What a plug that cut out says waits on knowing the
+  hub can tell. `brain/hub/meter.py`, `app/src/plugs.ts`; pinned by `brain/tests/test_meter.py`,
+  `app/tests/plugs.test.ts` and `app/e2e/plug-power.spec.ts`.
 - **A switch that is gone is taken out by a person, on the Light switches sheet** (1 December 2026, `design/switch-remove/`, B with
   A's button). An address a switch had before it was added again is forgotten by the hub itself, because it knows it is the
   same switch (`WallSwitches.tidy()`). Anything else the hub cannot tell from a switch that is out of reach or has lost
@@ -692,6 +709,14 @@ Do not reopen these, and do not propose around them.
   out the ones that have never answered a check, and one that ever answered is only removed by name. What was removed
   stays, drained, and puts it back. Behind the passcode, like removing any device. Pinned by `app/e2e/switch-reach.spec.ts`
   and `brain/tests/test_switch_reach.py`; the words are `brain/hub/switch_reach.py`'s.
+- **A camera away from home comes straight from the house, through our own video relay when it can't, and never as
+  motion JPEG** (15 December 2026, `design/away-video/`, B with A's line; `docs/away-video.md`). The relay's box runs
+  coturn (`relay-turn`); the service mints six-hour logins only for houses it carries (`POST /houses/<name>/turn`),
+  and the brain adds them to the ICE servers only for a request that came through the relay. Away, a camera with a
+  smaller stream starts on it, said under the picture, and Sharper gives the full one until the viewer closes; at home
+  there is no row. When nothing moving gets through, the still refreshes under "Live video can't get through from
+  where you are." Pinned by `app/e2e/away-video.spec.ts`, `relay/service/tests/test_app.py`, `brain/tests/test_address.py`,
+  `test_camera.py` and `CameraStreams` in `test_model.py`. Not yet watched on a phone on mobile data.
 
 ---
 
@@ -708,6 +733,17 @@ own working names (*from outside*, door, let out, the band, the relay) are not p
 more than Home Assistant's are. This binds every change from 1 October 2026 on. The existing wording
 is owed a full pass of its own; [`docs/wording.md`](docs/wording.md) holds the rule, the list so far,
 and how the pass is done. Add to that list when a word stops you, rather than fixing it in passing.
+
+**How the words should sound is [`docs/copy.md`](docs/copy.md)**: say the fact, skip intros a page
+doesn't need, no lines shaped to sound wise. **Every word on screen lives in a catalog**, never inline:
+`app/src/words/<area>.json` for the panel, `app/houses/src/words/` for the Houses app and
+`brain/hub/words/<module>.json` for the hub, each entry with a `where`. Read them with `t('area.key')`
+in the panel and `wording('module.key')` in the hub. After changing one, run `npm run words-sheet` in `app/`, which
+rewrites `design/words/Words.dc.html`, the sheet copy is reviewed on. CI holds both halves: a sentence typed into a template or
+an `HTTPException`/`Said` instead of a catalog fails (`app/tests/words.test.ts`, `brain/tests/test_wording.py`), and
+so does a new line that matches a pattern in docs/copy.md (`npm run lint:words -- --check`). A flagged line that is
+right anyway is kept with `npm run lint:words -- --accept`, which writes `app/mock/words-flagged.json`, and the pull
+request says why. A branch cut before the catalog is brought into it before it merges, not after.
 
 **American spelling everywhere** — code, comments, tests, docs, design notes, commit messages,
 replies: color, behavior, center, recognize, gray, license, canceled, catalog, artifact, neighbor.

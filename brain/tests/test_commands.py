@@ -262,8 +262,68 @@ class Complete(unittest.IsolatedAsyncioTestCase):
         self.assertIn("lock the front door", c.complete("front"))
         self.assertEqual(c.complete("zzz"), [])
 
+    def test_examples_are_this_houses_own_sentences(self):
+        c = Hub().commands
+        self.assertEqual(c.examples(), ["hallway lights off", "movie in the den", "is anything on?"])
+        self.assertEqual(c.examples("garage"), ["is the side door locked?", "close the garage door", "is anything on?"])
+        self.assertTrue(set(c.examples("garage")) <= set(c._sentences(None)))
+        bare = Hub(); bare.home.rooms = {"attic": Room("attic", "Attic")}
+        self.assertEqual(bare.commands.examples(), ["is anything on?"])
+
+    async def test_refusals_offer_only_what_this_house_has(self):
+        hub = Hub()
+        with self.assertRaises(NotUnderstood) as c: await hub.commands.say("make me a sandwich", None)
+        self.assertEqual(str(c.exception), 'The house didn\'t catch that. Try "hallway lights off", "movie in the den" or '
+                                           '"is anything on?". Connect the assistant under Routines to ask in your own words.')
+        with self.assertRaises(NotUnderstood) as c: await hub.commands.say("garage", None)
+        self.assertEqual(str(c.exception), 'What should the Garage do? Try "is the side door locked?" or "close the garage door".')
+        hub.home.rooms["attic"] = Room("attic", "Attic")
+        hub.home.rooms["attic"].devices.append(Device("sensor.attic", "Attic temperature", "attic", "sensor.temperature", "60"))
+        with self.assertRaises(NotUnderstood) as c: await hub.commands.say("attic", None)
+        self.assertEqual(str(c.exception), "What should the Attic do?")
+
     def test_nothing_runs_and_the_room_on_screen_comes_first(self):
         hub = Hub()
         self.assertTrue(hub.commands.complete("", "garage")[0].endswith("garage door") or "garage" in hub.commands.complete("", "garage")[0])
         self.assertEqual(hub.acts, [])
         self.assertEqual(hub.commands.complete("is any"), ["is anything on?"])
+
+
+class Heard(unittest.IsolatedAsyncioTestCase):
+    """What the house heard (design/listening/): the spoken sentences only, today's and yesterday's, newest first, each
+    with what came of it and who heard it."""
+    def setUp(self):
+        import tempfile, os
+        from hub.events import EventLog
+        self.dir = tempfile.mkdtemp()
+        self.hub = Hub()
+        self.hub.log = EventLog(os.path.join(self.dir, "events.db"))
+
+    def tearDown(self): self.hub.log.db.close()
+
+    async def test_only_what_was_said_out_loud_newest_first(self):
+        await self.hub.commands.say("kitchen lights off", "kitchen", spoken=True)
+        await self.hub.commands.say("kitchen lights on", None, spoken=False)
+        with self.assertRaises(NotUnderstood): await self.hub.commands.say("dim the den land", None, spoken=True)
+        rows = self.hub.commands.heard()
+        self.assertEqual([r["said"] for r in rows], ["dim the den land", "kitchen lights off"])
+        self.assertFalse(rows[0]["understood"]); self.assertIsNone(rows[0]["text"]); self.assertIsNone(rows[0]["room"])
+        self.assertTrue(rows[1]["understood"]); self.assertTrue(rows[1]["text"]); self.assertEqual(rows[1]["room"], "Kitchen")
+
+    async def test_names_the_screen_that_heard_it_when_the_house_knows(self):
+        from hub.events import asked_by
+        token = asked_by.set("Kitchen screen")
+        try: await self.hub.commands.say("kitchen lights off", "kitchen", spoken=True)
+        finally: asked_by.reset(token)
+        self.assertEqual(self.hub.commands.heard()[0]["who"], "Kitchen screen")
+
+    def test_today_and_yesterday_and_no_further(self):
+        import time
+        from hub.commands import heard_rows
+        now = time.time()
+        rows = [{"ts": now, "kind": "said", "subject": "home", "new": "good night", "detail": '{"spoken": true, "understood": true, "text": "Bedtime"}', "who": None},
+                {"ts": now, "kind": "said", "subject": "home", "new": "typed", "detail": '{"spoken": false}', "who": None}]
+        self.assertEqual([r["said"] for r in heard_rows(rows, self.hub.home.rooms)], ["good night"])
+        self.hub.log.db.execute("INSERT INTO events(ts,kind,subject,new,source,detail) VALUES(?,?,?,?,?,?)",
+                                (now - 3 * 86400, "said", "home", "long ago", "user", '{"spoken": true}'))
+        self.assertEqual(self.hub.commands.heard(), [])

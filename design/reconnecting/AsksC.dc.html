@@ -1,0 +1,73 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+      /* the panel's own tokens, from app/src/panel.css (dark look) */
+      --ink: #f1eee8; --ink-2: #b9b5ad; --muted: #7f7d77; --lamp: #e9b872; --live: #8fd3a8; --danger: #f0a39b;
+      --surface-hi: rgba(255,255,255,.08); --edge: rgba(255,255,255,.1); --edge-hi: rgba(255,255,255,.18); }
+    .stage { position: relative; width: 1440px; height: 900px; overflow: hidden; background: #0b0c10; color: var(--ink); padding: 28px 0 0 40px; display: flex; gap: 34px; }
+    .frame { position: relative; width: 390px; height: 844px; border-radius: 34px; overflow: hidden; flex: none;
+      background: radial-gradient(120% 70% at 50% 0%, #1c2030 0%, #141721 55%, #10121a 100%); border: 1px solid var(--edge); }
+    .frame::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: 96px; height: 120px; border-radius: 50% 50% 0 0; background: #0f1118; opacity: .9; }
+    .cap { position: absolute; top: -24px; left: 4px; font-size: 13px; color: var(--muted); letter-spacing: .02em; }
+    .slot { position: relative; padding-top: 24px; }
+    .corner { position: absolute; top: 40px; left: 20px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); display: flex; align-items: center; gap: 8px; z-index: 2; }
+    .corner i { width: 7px; height: 7px; border-radius: 50%; background: var(--live); }
+    .corner.wait i { background: var(--lamp); }
+    .faces { position: absolute; top: 28px; right: 18px; display: flex; z-index: 2; }
+    .faces b { width: 38px; height: 38px; border-radius: 50%; margin-left: -6px; display: grid; place-items: center; font-size: 14px; font-weight: 500; border: 2px solid #141721; }
+    .bar { position: absolute; left: 16px; right: 16px; bottom: 18px; height: 64px; border-radius: 32px; background: rgba(30,33,44,.92); border: 1px solid var(--edge-hi); display: flex; align-items: center; gap: 4px; padding: 0 8px; z-index: 2; }
+    .bar .orb { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #9b8cff, #2a2350 70%); flex: none; }
+    .bar span { flex: 1; white-space: nowrap; text-align: center; font-size: 13px; color: var(--ink-2); }
+    .bar span.on { color: var(--ink); background: var(--surface-hi); border-radius: 22px; padding: 10px 0; }
+    .mid { position: absolute; left: 28px; right: 28px; top: 180px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; z-index: 2; }
+    .icon { width: 56px; height: 56px; border-radius: 18px; background: var(--surface-hi); display: grid; place-items: center; color: var(--ink-2); font-size: 24px; }
+    .icon.pulse { box-shadow: 0 0 0 8px rgba(233,184,114,.08); }
+    h1 { margin: 6px 0 0; font-size: 31px; font-weight: 400; letter-spacing: -.02em; line-height: 1.15; }
+    p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink-2); }
+    .keeps { font-size: 14.5px; opacity: .75; }
+    .btns { display: flex; flex-direction: column; gap: 10px; width: 100%; margin-top: 10px; }
+    .btn { height: 48px; border-radius: 24px; display: grid; place-items: center; font-size: 15.5px; font-weight: 500; background: var(--lamp); color: #22190b; }
+    .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--edge-hi); font-weight: 400; }
+    .small { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .steps { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 10px; margin-top: 6px; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.04); border: 1px solid var(--edge); }
+    .steps div { display: flex; gap: 10px; font-size: 14.5px; color: var(--ink-2); line-height: 1.35; }
+    .steps div::before { content: ""; flex: none; width: 16px; height: 16px; margin-top: 1px; border-radius: 50%; border: 1.5px solid var(--edge-hi); }
+    .steps .done { color: var(--ink); } .steps .done::before { background: var(--live); border-color: var(--live); }
+    .steps .now { color: var(--ink); } .steps .now::before { border-color: var(--lamp); box-shadow: inset 0 0 0 4px #141721; background: var(--lamp); }
+    .steps .no::before { background: var(--danger); border-color: var(--danger); }
+    .page { position: absolute; left: 0; right: 0; top: 90px; bottom: 96px; padding: 0 20px; z-index: 2; display: flex; flex-direction: column; gap: 10px; }
+    .page h2 { margin: 0 0 6px; font-size: 26px; font-weight: 400; letter-spacing: -.02em; }
+    .row { display: flex; flex-direction: column; gap: 3px; padding: 13px 16px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid var(--edge); }
+    .row b { font-weight: 500; font-size: 15px; } .row small { font-size: 13.5px; color: var(--ink-2); line-height: 1.4; }
+    .row .when { font-size: 12px; color: var(--muted); letter-spacing: .04em; }
+    .row.new { border-color: rgba(143,211,168,.35); }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { height: 118px; border-radius: 20px; background: rgba(255,255,255,.06); border: 1px solid var(--edge); padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; }
+    .card.lit { background: linear-gradient(160deg, rgba(233,184,114,.28), rgba(233,184,114,.08)); border-color: rgba(233,184,114,.35); }
+    .card i { width: 26px; height: 26px; border-radius: 9px; background: rgba(255,255,255,.1); }
+    .card.lit i { background: rgba(233,184,114,.55); }
+    .card b { font-weight: 500; font-size: 14px; } .card small { font-size: 12.5px; color: var(--ink-2); display: block; }
+    .greet { font-size: 30px; font-weight: 300; letter-spacing: -.02em; margin: 0 0 4px; }
+    .band { font-size: 13.5px; color: var(--ink-2); padding: 10px 14px; border-radius: 16px; background: rgba(255,255,255,.04); border: 1px solid var(--edge); }
+    .side { width: 300px; flex: none; padding-top: 24px; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+    .side h3 { margin: 0 0 10px; font-size: 22px; font-weight: 400; color: var(--ink); letter-spacing: -.01em; }
+    .side p { font-size: 14.5px; margin: 0 0 12px; }
+    .name { position: absolute; right: 30px; bottom: 14px; font-size: 13px; color: var(--muted); }
+  </style>
+</helmet>
+
+<!-- C: it asks first -->
+<div class="stage"><div class="slot"><div class="cap">After signing in again was refused</div><div class="frame"><div class="corner wait"><i></i>Not working</div><div class="faces"><b style="background:#6e6150">J</b><b style="background:#6b5a4c">S</b><b style="background:#4e7266">A</b></div><div class="mid"><div class="icon">⌂</div><h1>The hub needs to let itself back in</h1><p>Its key to its own records stopped working. It can make a new one. That restarts it, for about two minutes.</p><div class="btns"><div class="btn">Let it back in</div></div><p class="small">On a phone without the passcode, the passcode is asked first. The switches on the wall still work.</p></div><div class="bar"><div class="orb"></div><span class="on">Your night</span><span>Rooms</span><span>Cameras</span><span>+</span><span>≡</span></div></div></div><div class="slot"><div class="cap">After the tap</div><div class="frame"><div class="corner wait"><i></i>Starting</div><div class="faces"><b style="background:#6e6150">J</b><b style="background:#6b5a4c">S</b><b style="background:#4e7266">A</b></div><div class="mid"><div class="icon pulse">⌂</div><h1>The hub is starting</h1><p>This takes a minute or two. Nothing needs doing.</p></div><div class="bar"><div class="orb"></div><span class="on">Your night</span><span>Rooms</span><span>Cameras</span><span>+</span><span>≡</span></div></div></div><div class="slot"><div class="cap">Only if it couldn’t</div><div class="frame"><div class="corner wait"><i></i>Not working</div><div class="faces"><b style="background:#6e6150">J</b><b style="background:#6b5a4c">S</b><b style="background:#4e7266">A</b></div><div class="mid"><div class="icon">⌂</div><h1>The hub can’t get back into its records</h1><p>It tried by itself and couldn’t. The switches on the wall still work, but nothing on this screen does until this is fixed.</p><div class="btns"><div class="btn">Restart the hub</div><div class="btn ghost">Start over…</div></div><p class="small">Start over erases the house on the hub, and the house’s things are added again. Restarting is safe to try first.</p></div><div class="bar"><div class="orb"></div><span class="on">Your night</span><span>Rooms</span><span>Cameras</span><span>+</span><span>≡</span></div></div></div><div class="name">C: it asks first</div></div>
+</x-dc>
+</body>
+</html>

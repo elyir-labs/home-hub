@@ -16,6 +16,7 @@ import { getNetwork, moveHub, scanNetworks, type NetState, type SeenNetwork } fr
 import { afterJoin, bars, canAnswer, firstScreen, houseAddress, offered, phoneHasIt, wrongLine, type WifiScreen } from './wifi'
 import Icon from './Icon.vue'
 import WifiCode from './WifiCode.vue'
+import { t } from './words'
 
 const props = defineProps<{ here?: boolean }>()
 const emit = defineEmits<{ online: [ssid: string] }>()
@@ -81,7 +82,7 @@ function back() { screen.value = 'which'; error.value = ''; password.value = '';
 let polling = 0
 async function join() {
   if (busy.value) return
-  if (secure.value && !password.value) { error.value = `${ssid.value} needs its password.`; return }
+  if (secure.value && !password.value) { error.value = t('setup.wifiNeedsPassword', { ssid: ssid.value }); return }
   busy.value = true; error.value = ''
   try { await moveHub(ssid.value, password.value) }
   catch (e: any) { error.value = e.message; busy.value = false; return }
@@ -117,17 +118,17 @@ function copy() {
     <Transition name="view" mode="out-in" @after-enter="landed">
       <section class="setup-page" v-if="screen === 'which' && !answerable" key="code">
         <span class="setup-mark"><Icon name="home" :size="30" /></span>
-        <h1 class="display">Welcome home.</h1>
-        <p class="setup-lede">First, this hub needs your Wi&#8209;Fi.</p>
+        <h1 class="display">{{ t('setup.welcome') }}</h1>
+        <p class="setup-lede">{{ t('setup.wifiNeeded') }}</p>
         <WifiCode v-if="net?.setup?.password" :ssid="net.setup.ssid" :password="net.setup.password" />
-        <p class="setup-foot">Or plug a cable from the hub into your router, and this step goes by itself.</p>
+        <p class="setup-foot">{{ t('setup.wifiCable') }}</p>
       </section>
 
       <section class="setup-page" :class="{ 'wifi-two': here }" v-else-if="screen === 'which'" key="which">
         <div class="wifi-ask">
           <span class="setup-mark"><Icon name="home" :size="30" /></span>
-          <h1 class="display">Which Wi&#8209;Fi is yours?</h1>
-          <p class="setup-lede">The hub will use it from now on.</p>
+          <h1 class="display">{{ t('setup.wifiWhich') }}</h1>
+          <p class="setup-lede">{{ t('setup.wifiWhichLede') }}</p>
           <ul class="wifi-list" v-if="!typing">
             <li v-for="n in networks" :key="n.ssid" role="button" tabindex="0" @click="pick(n)" @keydown.enter="pick(n)">
               <Icon v-if="n.secure" name="lock" :size="15" class="wifi-lock" /><span v-else class="wifi-lock"></span>
@@ -135,57 +136,57 @@ function copy() {
               <Icon :name="ICONS[bars(n.signal)]" :size="18" class="wifi-strength" />
             </li>
             <li class="wifi-other" role="button" tabindex="0" @click="typing = true" @keydown.enter="typing = true">
-              <Icon name="plus" :size="15" class="wifi-lock" /><span class="wifi-name">A network that isn’t listed</span><span></span>
+              <Icon name="plus" :size="15" class="wifi-lock" /><span class="wifi-name">{{ t('setup.wifiNotListed') }}</span><span></span>
             </li>
           </ul>
           <template v-else>
-            <label class="field"><span class="field-label">Its name, exactly as it’s written</span>
+            <label class="field"><span class="field-label">{{ t('setup.wifiTypeName') }}</span>
               <input class="input" v-model="typed" autocapitalize="none" autocorrect="off" spellcheck="false" @keydown.enter="other" /></label>
             <div class="setup-actions">
-              <button class="button big" @click="other">Continue</button>
-              <button class="button big ghost" @click="typing = false">Back to the list</button>
+              <button class="button big" @click="other">{{ t('common.continue') }}</button>
+              <button class="button big ghost" @click="typing = false">{{ t('setup.wifiBackToList') }}</button>
             </div>
           </template>
-          <p class="setup-foot">Or plug a cable from the hub into your router, and this step goes by itself.</p>
+          <p class="setup-foot">{{ t('setup.wifiCable') }}</p>
         </div>
         <WifiCode v-if="here && net?.setup?.password" side :ssid="net.setup.ssid" :password="net.setup.password" />
       </section>
 
       <section class="setup-page" v-else-if="screen === 'phone'" key="phone">
         <span class="setup-mark"><Icon name="phone" :size="30" /></span>
-        <h1 class="display">Carry on on your phone.</h1>
-        <p class="setup-lede">It’s asking which Wi&#8209;Fi is yours.</p>
-        <p class="setup-status"><span class="wifi-dot"></span>A phone has joined {{ net?.setup?.ssid }}.</p>
-        <p class="setup-foot">Or plug a cable from the hub into your router, and this step goes by itself.</p>
+        <h1 class="display">{{ t('setup.wifiPhoneHead') }}</h1>
+        <p class="setup-lede">{{ t('setup.wifiPhoneLede') }}</p>
+        <p class="setup-status"><span class="wifi-dot"></span>{{ t('setup.wifiPhoneJoined', { ssid: net?.setup?.ssid ?? '' }) }}</p>
+        <p class="setup-foot">{{ t('setup.wifiCable') }}</p>
       </section>
 
       <section class="setup-page" v-else-if="screen === 'password'" key="password">
-        <button class="wifi-back" @click="back"><Icon name="back" :size="18" />Other networks</button>
-        <h1 class="display">{{ ssid }}’s password</h1>
-        <p class="setup-lede">The one you’d give a guest.</p>
+        <button class="wifi-back" @click="back"><Icon name="back" :size="18" />{{ t('setup.wifiOther') }}</button>
+        <h1 class="display">{{ t('setup.wifiPasswordHead', { ssid }) }}</h1>
+        <p class="setup-lede">{{ t('setup.wifiPasswordLede') }}</p>
         <div class="wifi-secret" :class="{ 'wifi-bad': !!error }">
           <input ref="passField" class="input" :type="show ? 'text' : 'password'" v-model="password" autocapitalize="none" autocorrect="off"
                  spellcheck="false" autocomplete="current-password" enterkeyhint="go" data-keys-keep=".wifi-wrong, .setup-actions" :disabled="busy" @keydown.enter="join" />
-          <button class="wifi-eye" type="button" :aria-label="show ? 'Hide the password' : 'Show the password'" @click="show = !show"><Icon :name="show ? 'eye-off' : 'eye'" :size="20" /></button>
+          <button class="wifi-eye" type="button" :aria-label="show ? t('setup.wifiHidePassword') : t('setup.wifiShowPassword')" @click="show = !show"><Icon :name="show ? 'eye-off' : 'eye'" :size="20" /></button>
         </div>
         <p class="setup-note wifi-wrong" v-if="error"><Icon name="alert" :size="16" /><span>{{ error }}</span></p>
-        <div class="setup-actions"><button class="button big wifi-wide" :class="{ busy }" :disabled="busy" @click="join">{{ busy ? 'Joining…' : 'Join' }}</button></div>
+        <div class="setup-actions"><button class="button big wifi-wide" :class="{ busy }" :disabled="busy" @click="join">{{ busy ? t('setup.wifiJoining') : t('setup.wifiJoin') }}</button></div>
       </section>
 
       <section class="setup-page" v-else-if="screen === 'done'" key="done">
         <span class="setup-mark done"><Icon name="check" :size="30" /></span>
-        <h1 class="display">The hub is on {{ ssid }}.</h1>
-        <p class="setup-lede">In a minute your phone goes back to {{ ssid }} by itself. The rest of setup is at this address, in your browser.</p>
-        <div class="wifi-where"><span>hub.local</span><button class="wifi-copy" @click="copy"><Icon :name="copied ? 'check' : 'copy'" :size="15" />{{ copied ? 'Copied' : 'Copy' }}</button></div>
-        <p class="setup-foot" v-if="address">If that doesn’t open, try {{ address }}.</p>
+        <h1 class="display">{{ t('setup.wifiDoneHead', { ssid }) }}</h1>
+        <p class="setup-lede">{{ t('setup.wifiDoneLede', { ssid }) }}</p>
+        <div class="wifi-where"><span>hub.local</span><button class="wifi-copy" @click="copy"><Icon :name="copied ? 'check' : 'copy'" :size="15" />{{ copied ? t('setup.wifiCopied') : t('setup.wifiCopy') }}</button></div>
+        <p class="setup-foot" v-if="address">{{ t('setup.wifiTryAddress', { address }) }}</p>
       </section>
 
       <section class="setup-page" v-else key="leaving">
         <span class="setup-mark"><Icon name="wifi" :size="30" /></span>
-        <h1 class="display">The hub is joining {{ ssid }}.</h1>
-        <p class="setup-lede">Your phone goes back to {{ ssid }} in a moment. The rest of setup is at this address, in your browser.</p>
-        <div class="wifi-where"><span>hub.local</span><button class="wifi-copy" @click="copy"><Icon :name="copied ? 'check' : 'copy'" :size="15" />{{ copied ? 'Copied' : 'Copy' }}</button></div>
-        <p class="setup-note"><Icon name="alert" :size="16" /><span>If the password was wrong, the hub’s own Wi&#8209;Fi comes back in a minute. Scan the code on the hub again to try once more.</span></p>
+        <h1 class="display">{{ t('setup.wifiLeavingHead', { ssid }) }}</h1>
+        <p class="setup-lede">{{ t('setup.wifiLeavingLede', { ssid }) }}</p>
+        <div class="wifi-where"><span>hub.local</span><button class="wifi-copy" @click="copy"><Icon :name="copied ? 'check' : 'copy'" :size="15" />{{ copied ? t('setup.wifiCopied') : t('setup.wifiCopy') }}</button></div>
+        <p class="setup-note"><Icon name="alert" :size="16" /><span>{{ t('setup.wifiLeavingNote') }}</span></p>
       </section>
     </Transition>
   </main>

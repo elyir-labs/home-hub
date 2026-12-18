@@ -4,20 +4,24 @@
    name (design/room-pictures/, B, Soft clay, chosen December 12, 2026). Home shows the house.
    A household can choose another picture or a plain background; the hub keeps only that choice,
    and the kinds here must stay the hub's KINDS in brain/hub/backgrounds.py. */
+import { t } from './words'
+
 export const KINDS = ['living', 'kitchen', 'dining', 'bedroom', 'kids', 'bathroom', 'office', 'hallway', 'laundry',
   'garage', 'garden', 'basement', 'house'] as const
 export type Kind = typeof KINDS[number]
 export type Pictures = Record<string, string>
 
 export const NAMES: Record<Kind, string> = {
-  living: 'Living room', kitchen: 'Kitchen', dining: 'Dining room', bedroom: 'Bedroom', kids: 'Kids’ room',
-  bathroom: 'Bathroom', office: 'Office', hallway: 'Hallway', laundry: 'Laundry', garage: 'Garage',
-  garden: 'Garden', basement: 'Basement', house: 'The house',
+  living: t('look.kindLiving'), kitchen: t('look.kindKitchen'), dining: t('look.kindDining'), bedroom: t('look.kindBedroom'),
+  kids: t('look.kindKids'), bathroom: t('look.kindBathroom'), office: t('look.kindOffice'), hallway: t('look.kindHallway'),
+  laundry: t('look.kindLaundry'), garage: t('look.kindGarage'), garden: t('look.kindGarden'), basement: t('look.kindBasement'),
+  house: t('look.kindHouse'),
 }
 const A: Record<Kind, string> = {
-  living: 'a living room', kitchen: 'a kitchen', dining: 'a dining room', bedroom: 'a bedroom', kids: 'a kids’ room',
-  bathroom: 'a bathroom', office: 'an office', hallway: 'a hallway', laundry: 'a laundry room', garage: 'a garage',
-  garden: 'a garden', basement: 'a basement', house: 'a house',
+  living: t('look.kindALiving'), kitchen: t('look.kindAKitchen'), dining: t('look.kindADining'), bedroom: t('look.kindABedroom'),
+  kids: t('look.kindAKids'), bathroom: t('look.kindABathroom'), office: t('look.kindAOffice'), hallway: t('look.kindAHallway'),
+  laundry: t('look.kindALaundry'), garage: t('look.kindAGarage'), garden: t('look.kindAGarden'), basement: t('look.kindABasement'),
+  house: t('look.kindAHouse'),
 }
 
 // The most particular room wins: a kids' bathroom is a bathroom, a basement bedroom a bedroom.
@@ -61,8 +65,8 @@ export function pictureFor(pictures: Pictures | undefined, rooms: { id: string; 
 /** What a row says about a scope with no photo. */
 export function pictureLine(pictures: Pictures | undefined, scope: string, name: string): string {
   const kind = pictureOf(pictures, scope, name)
-  if (kind) return `Built-in picture: ${A[kind]}`
-  return pictures?.[scope] === 'plain' ? 'Plain background' : 'No picture matches this name, so it has a plain background'
+  if (kind) return t('look.builtIn', { kind: A[kind] })
+  return pictures?.[scope] === 'plain' ? t('look.plainBackground') : t('look.noMatch')
 }
 
 /** What to save when a picture is tapped: choosing what the name already matches follows the name again. */

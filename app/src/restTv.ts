@@ -19,6 +19,7 @@ import { isScreen, keepScreenKind, screenId, screenKind, screenRoom } from './sc
 import { tvGuess } from './tv'
 import { cap, HOUSE_SCENES, isDead, roomOf, runScene, store } from './store'
 import { sleepTv } from './thisScreen'
+import { t } from './words'
 
 export type Face = 'photos' | 'window' | 'playing' | 'bedtime' | 'board' | 'art' | 'morning' | 'night'
 export type Photo = { id: string; taken: number | null; added: number; by: string | null; w?: number | null; h?: number | null }
@@ -72,19 +73,19 @@ export function stillOn(): StillOn[] {
   const out: StillOn[] = []
   for (const r of store.rooms) {
     const on = r.devices.filter(d => cap(d) === 'light' && d.state === 'on' && !isDead(d))
-    if (on.length) out.push({ name: r.name, what: on.length === 1 ? on[0].name : `${on.length} lights`, kind: 'light' })
+    if (on.length) out.push({ name: r.name, what: on.length === 1 ? on[0].name : t('rest.nLights', { n: on.length }), kind: 'light' })
   }
-  for (const d of all()) if (d.attrs.music === true && d.state === 'playing') out.push({ name: d.name, what: 'Playing', kind: 'music' })
-  for (const d of all()) if (cap(d) === 'lock' && (d.state === 'unlocked' || d.state === 'open')) out.push({ name: d.name, what: 'Unlocked', kind: 'door' })
+  for (const d of all()) if (d.attrs.music === true && d.state === 'playing') out.push({ name: d.name, what: t('rest.playing'), kind: 'music' })
+  for (const d of all()) if (cap(d) === 'lock' && (d.state === 'unlocked' || d.state === 'open')) out.push({ name: d.name, what: t('rest.factUnlocked'), kind: 'door' })
   return out
 }
 
 /** What Bedtime does, in the order it matters: the lights, the doors, the music. Bedtime is lights and media off and locks locked. */
 export function bedtimeLine(left: StillOn[]): string {
   const doors = left.filter(s => s.kind === 'door')
-  const parts = ['The lights off']
-  if (doors.length) parts.push(doors.length === 1 ? `the ${doors[0].name.toLowerCase()} locked` : 'the doors locked')
-  if (left.some(s => s.kind === 'music')) parts.push('the music stopped')
+  const parts = [t('rest.bedLightsOff')]
+  if (doors.length) parts.push(doors.length === 1 ? t('rest.bedDoorLocked', { door: doors[0].name.toLowerCase() }) : t('rest.bedDoorsLocked'))
+  if (left.some(s => s.kind === 'music')) parts.push(t('rest.bedMusicStopped'))
   return parts.join(', ')
 }
 
@@ -148,8 +149,8 @@ export function beatAt(list: Beat[], at: number): { beat: Beat; index: number; f
 /** A day's title: "Saturday, August 16, 2025", and "6 photos · from Sam's phone" under it. */
 export function dayTitle(b: Extract<Beat, { kind: 'title' }>, locale?: string): { day: string; sub: string } {
   const day = when(b.cover).toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
-  const from = b.by.length === 1 ? ` · from ${b.by[0]}` : b.by.length > 1 ? ` · from ${b.by.length} phones` : ''
-  return { day, sub: `${b.count} photos${from}` }
+  const sub = b.by.length === 1 ? t('rest.dayPhotosFrom', { n: b.count, by: b.by[0] }) : b.by.length > 1 ? t('rest.dayPhotosFromPhones', { n: b.count, phones: b.by.length }) : t('rest.dayPhotos', { n: b.count })
+  return { day, sub }
 }
 
 /** The photos with a note or a countdown taking a turn after every CARD_EVERY photos (one per round when there are
@@ -225,16 +226,16 @@ export function sunCross(from: Date, rising: boolean, where: { lat: number; lon:
   return null
 }
 
-const MOON = (p: number) => p < 0.03 || p > 0.97 ? 'A new moon tonight' : Math.abs(p - 0.5) < 0.03 ? 'A full moon tonight'
-  : Math.abs(p - 0.25) < 0.03 || Math.abs(p - 0.75) < 0.03 ? 'A half moon tonight' : p < 0.5 ? 'A growing moon tonight' : 'A shrinking moon tonight'
+const MOON = (p: number) => p < 0.03 || p > 0.97 ? t('rest.newMoon') : Math.abs(p - 0.5) < 0.03 ? t('rest.fullMoon')
+  : Math.abs(p - 0.25) < 0.03 || Math.abs(p - 0.75) < 0.03 ? t('rest.halfMoon') : p < 0.5 ? t('rest.growingMoon') : t('rest.shrinkingMoon')
 
 /** The house today (design/tv-moments/CardsA): when the sun next sets or rises, what tonight brings, and the moon. All
     of it is what the hub already knows: the sky from the house's own place, and its forecast. */
 export function houseToday(now: Date, where: { lat: number; lon: number } | null, tonight: { low: number | null; frost: number; change: string }, clock: (d: Date) => string):
   { lines: string[]; under: string } {
   const sets = sunCross(now, false, where), rises = sunCross(now, true, where)
-  const sun = sets && (!rises || sets < rises) ? `The sun sets at ${clock(sets)}.` : rises ? `The sun rises at ${clock(rises)}${rises.getDate() !== now.getDate() ? ' tomorrow' : ''}.` : ''
-  const night = tonight.low != null && tonight.low <= tonight.frost ? 'Frost likely tonight.' : tonight.change ? `${tonight.change}.` : tonight.low != null ? `Down to ${Math.round(tonight.low)}° tonight.` : ''
+  const sun = sets && (!rises || sets < rises) ? t('rest.sunSets', { time: clock(sets) }) : rises ? t(rises.getDate() !== now.getDate() ? 'rest.sunRisesTomorrow' : 'rest.sunRises', { time: clock(rises) }) : ''
+  const night = tonight.low != null && tonight.low <= tonight.frost ? t('rest.frost') : tonight.change ? `${tonight.change}.` : tonight.low != null ? t('rest.downTo', { n: Math.round(tonight.low) }) : ''
   return { lines: [sun, night].filter(Boolean), under: MOON(moonPhase(now)) }
 }
 
@@ -247,10 +248,10 @@ export function daysTo(next: string, now: Date): number {
 /** A countdown in words: the number set large and what goes under it ("3", "days to go · Monday"), or "Today". */
 export function countWords(c: Countdown, now: Date, locale?: string): { big: string; under: string } {
   const n = daysTo(c.next, now)
-  if (n <= 0) return { big: 'Today', under: '' }
+  if (n <= 0) return { big: t('rest.today'), under: '' }
   const [y, m, d] = c.next.split('-').map(Number)
-  const day = n === 1 ? 'tomorrow' : n < 7 ? new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: 'long' }) : new Date(y, m - 1, d).toLocaleDateString(locale, { month: 'long', day: 'numeric' })
-  return { big: String(n), under: `${n === 1 ? 'day' : 'days'} to go · ${day}` }
+  const day = n === 1 ? t('rest.tomorrow') : n < 7 ? new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: 'long' }) : new Date(y, m - 1, d).toLocaleDateString(locale, { month: 'long', day: 'numeric' })
+  return { big: String(n), under: t('rest.daysToGo', { n, day }) }
 }
 
 /** When a note was left, the way somebody would say it: this morning, last night, yesterday, on Tuesday. */
@@ -258,13 +259,13 @@ export function noteWhen(added: number, now: Date, locale?: string): string {
   const at = new Date(added * 1000)
   const days = (new Date(now).setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / 86400000
   const h = at.getHours()
-  if (days <= 0) return h < 12 ? 'this morning' : h < 17 ? 'this afternoon' : 'this evening'
-  if (days === 1) return h >= 18 ? 'last night' : 'yesterday'
-  if (days < 7) return `on ${at.toLocaleDateString(locale, { weekday: 'long' })}`
-  return `on ${at.toLocaleDateString(locale, { month: 'long', day: 'numeric' })}`
+  if (days <= 0) return h < 12 ? t('rest.thisMorning') : h < 17 ? t('rest.thisAfternoon') : t('rest.thisEvening')
+  if (days === 1) return h >= 18 ? t('rest.lastNight') : t('rest.yesterday')
+  if (days < 7) return t('rest.onDay', { day: at.toLocaleDateString(locale, { weekday: 'long' }) })
+  return t('rest.onDay', { day: at.toLocaleDateString(locale, { month: 'long', day: 'numeric' }) })
 }
 
-export const noteFrom = (n: BoardNote, now: Date, locale?: string) => `${n.by ? `A note from ${n.by}` : 'A note'} · ${noteWhen(n.added, now, locale)}`
+export const noteFrom = (n: BoardNote, now: Date, locale?: string) => n.by ? t('rest.noteFromBy', { by: n.by, when: noteWhen(n.added, now, locale) }) : t('rest.noteFrom', { when: noteWhen(n.added, now, locale) })
 
 export const GOODNIGHT_FOR = 6_000   // the evening's line alone on the screen after Bedtime, before the TV goes off
 export const MORNING_FOR = 5 * 60_000   // the morning card, before the screen goes back to its photos
@@ -277,16 +278,16 @@ export const isMorning = (now: Date, sunElevation: number) => now.getHours() >= 
 /** The morning's line: one somebody left for today, signed, or the day's own. */
 export function morningLine(now: Date): { text: string; from: string } | null {
   const left = (rest.board.mornings ?? []).find(m => m.day === localDay(now))
-  if (left) return { text: left.text, from: left.by ? `Left last night, from ${left.by}` : 'Left last night' }
+  if (left) return { text: left.text, from: left.by ? t('rest.leftFromBy', { by: left.by }) : t('rest.leftLastNight') }
   return rest.words.morning ? { text: rest.words.morning, from: '' } : null
 }
 
-export const agoLine = (years: number) => years === 1 ? 'One year ago today' : `${years} years ago today`
+export const agoLine = (years: number) => t('rest.yearsAgo', { n: years })
 
 /** "August 2025 · from Sam's phone": when it was taken, else when it was sent, and whose phone it came from. */
 export function photoLine(p: Photo, locale?: string): string {
   const when = new Date((p.taken ?? p.added) * 1000).toLocaleDateString(locale, { month: 'long', year: 'numeric' })
-  return p.by ? `${when} · from ${p.by}` : when
+  return p.by ? t('rest.photoFrom', { when, by: p.by }) : when
 }
 
 /** Where everything on a resting TV sits this minute: a few pixels off, a new place each minute, so no edge of

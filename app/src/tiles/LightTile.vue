@@ -14,6 +14,7 @@ import { leadsFixture, partnerOf, seeing, speedWord } from '../units'
 import { heldLine, heldOf, roofTile } from '../controller'
 import { makerWord } from '../telling'
 import { reach, stillLine } from '../reach'
+import { t } from '../words'
 
 const props = defineProps<{ device: Device; always?: boolean }>()
 /* A STRIP THE CONTROLLER IS KEEPING DARK (design/controller-panel/, "held": A, decided 1 October). The
@@ -110,11 +111,11 @@ function tapCarried() {
    occasion it is showing, or which part of it is dark -- a dark garage end is not a dark house. */
 const roof = computed(() => store.roofline?.exists && store.roofline.light === props.device.id ? store.roofline : null)
 const label = computed(() => {
-  if (held.value) return held.value.state ?? 'Staying off'
-  if (dead.value) return 'Not answering'
+  if (held.value) return held.value.state ?? t('tiles.lightStayingOff')
+  if (dead.value) return t('tiles.notAnswering')
   if (roof.value) return roofTile(props.device, roof.value)
-  const base = !on.value ? 'Off' : !dimmable.value ? 'On' : `On, ${pct.value}%`
-  return eye.value ? `${base} · Motion` : base
+  const base = !on.value ? t('common.off') : !dimmable.value ? t('common.on') : t('tiles.lightOnLevel', { pct: pct.value })
+  return eye.value ? t('tiles.withMotion', { state: base }) : base
 })
 
 let startX = 0, dragging = false, el: HTMLElement | null = null
@@ -155,13 +156,13 @@ async function up() {
 
 <template>
   <div class="tile light" :class="{ on, dead, dimmable: dimmable && !held, pending, seeing: eye, held: !!held, unreached: !!still }" :style="wash" role="button"
-       :aria-label="held ? `${name}, ${label}. ${heldLine(held)}. Tap to see why` : `${name}, ${label}`" :aria-pressed="held ? undefined : on"
+       :aria-label="held ? t('tiles.lightHeldLabel', { name, state: label, why: heldLine(held) }) : `${name}, ${label}`" :aria-pressed="held ? undefined : on"
        tabindex="0" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="release" @lostpointercapture="release"
        @keydown.enter.space.prevent="held ? (store.opened = device) : perform(device, on ? 'off' : 'on', undefined, { state: on ? 'off' : 'on' })">
     <div class="fill" v-if="!held" :style="{ width: pct + '%' }"></div>
     <DeviceArt v-if="!held" :kind="kind" :state="{ on, brightness: pct / 100, color }" />
     <!-- kept on this screen's Home even when off (onhome.ts): the pin says why an off lamp is here -->
-    <span class="tile-maker tile-always" v-if="always && !held" title="Always on Home"><Icon name="keep" :size="13" /></span>
+    <span class="tile-maker tile-always" v-if="always && !held" :title="t('tiles.alwaysOnHome')"><Icon name="keep" :size="13" /></span>
     <span class="tile-maker" v-else-if="makerWord(device.maker) && !held">{{ makerWord(device.maker) }}</span>
     <div class="tile-body">
       <span class="tile-icon"><Icon :name="held ? 'shield' : 'light'" /></span>
@@ -171,9 +172,9 @@ async function up() {
       <span class="tile-state" v-else>{{ label }}</span>
       <span class="machine-rows tile-carry" v-if="carried">
         <span class="machine-row" role="button" tabindex="0" :class="{ on: carried.state === 'on', dead: isDead(carried), pending: !!store.pending[carried.id] }"
-              :aria-pressed="carried.state === 'on'" :title="`Hold to open ${carried.name}`"
+              :aria-pressed="carried.state === 'on'" :title="t('tiles.holdToOpen', { name: carried.name })"
               @click.stop="tapCarried" @pointerdown.stop @pointermove.stop @pointerup.stop @keydown.enter.space.prevent.stop="tapCarried" v-hold="() => (store.opened = carried!)">
-          <Icon name="fan" :size="15" /><span class="machine-row-name">Fan</span><span class="machine-row-state">{{ isDead(carried) ? 'Not answering' : speedWord(carried) }}</span>
+          <Icon name="fan" :size="15" /><span class="machine-row-name">{{ t('tiles.carriedFan') }}</span><span class="machine-row-state">{{ isDead(carried) ? t('tiles.notAnswering') : speedWord(carried) }}</span>
         </span>
       </span>
     </div>

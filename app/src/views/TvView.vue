@@ -21,6 +21,7 @@ import { showOnTv, tvShowing } from '../thisScreen'
 import { getGlow, imageUrl, pressKey } from '../api'
 import { locale } from '../lang'
 import Icon from '../Icon.vue'
+import { t } from '../words'
 
 const props = defineProps<{ rooms: Room[]; here: Room | null; now: Date; home: string | null }>()
 const emit = defineEmits<{ open: [id: string | null] }>()
@@ -38,12 +39,12 @@ const lead = computed(() => leads.value.length)
 const playedOn = computed(() => {
   const names = speakers.value.map(d => shortName(d, props.here!))
   const vol = music.value?.attrs.volume_level
-  return `${names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] ?? ''}${vol != null ? ` · ${Math.round(Number(vol) * 100)}%` : ''}`
+  return `${names.length > 1 ? t('tv.listAnd', { list: names.slice(0, -1).join(', '), last: names[names.length - 1] }) : names[0] ?? ''}${vol != null ? ` · ${Math.round(Number(vol) * 100)}%` : ''}`
 })
 const elsewhere = computed(() => {
   const mates = ((music.value?.attrs.together as string[] | undefined) ?? []).map(id => props.rooms.find(r => r.id !== props.here?.id && r.devices.some(d => d.id === id))).filter(Boolean)
   const names = [...new Set(mates.map(r => r!.name))]
-  return names.length ? `Also in ${names.join(', ')}` : 'Only here now'
+  return names.length ? t('tv.alsoIn', { rooms: names.join(', ') }) : t('tv.onlyHere')
 })
 function volume(e: Event) { if (music.value && props.here && louder(music.value, props.here, (e as CustomEvent<1 | -1>).detail)) e.preventDefault() }
 const pickMusic = () => { if (props.here) store.musicPane = props.here.id }
@@ -53,7 +54,7 @@ const allApps = ref(false)
 const shownApps = computed(() => allApps.value ? [...apps.value.shown, ...apps.value.more] : apps.value.shown)
 const last = computed(() => box.value ? lastOn(box.value) : null)
 const justLeft = (app: string) => !!box.value && !!done[`app:${box.value.id}:${app}`]
-const appLine = (app: string) => justLeft(app) ? 'Just now' : last.value?.app === app && last.value.title !== app ? last.value.title : ''
+const appLine = (app: string) => justLeft(app) ? t('tv.justNow') : last.value?.app === app && last.value.title !== app ? last.value.title : ''
 function showAll() {
   const first = apps.value.more[0]
   allApps.value = true
@@ -98,7 +99,7 @@ function cameBack(switchTv: boolean) {
   clearInterval(asking)
   if (switchTv) showOnTv('house')
   if (!b || !s?.app) return
-  keepDone(`app:${b.id}:${s.app}`, 'Just now')
+  keepDone(`app:${b.id}:${s.app}`, t('tv.justNow'))
   nextTick(() => light(rowsEl.value?.querySelector<HTMLElement>(`[data-app="${CSS.escape(s.app!)}"]`) ?? null))
 }
 const backToLast = () => watchOn(last.value?.app && box.value?.attrs.apps?.includes(last.value.app) ? last.value.app : null)
@@ -139,7 +140,7 @@ const day = computed(() => props.now.toLocaleDateString(locale(), { weekday: 'lo
 const who = computed(() => {
   const names = (store.presence?.people ?? []).filter(p => p.home).map(p => p.name)
   if (!names.length) return ''
-  return `${names.length === 1 ? names[0] : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1]} ${names.length === 1 ? 'is' : 'are'} home`
+  return t('tv.who', { n: names.length, names: names.length === 1 ? names[0] : t('tv.listAnd', { list: names.slice(0, -1).join(', '), last: names[names.length - 1] }) })
 })
 
 function ok(d: Device) {
@@ -193,30 +194,30 @@ onUnmounted(() => window.removeEventListener('resize', fit))
       <div class="tv-view">
         <div class="tv-rows" ref="rowsEl" :style="{ transform: `translateY(${-ride}px)` }">
           <section class="tv-row tv-here" :class="{ gone: rowAt > 0 }" v-if="music">
-            <h2>Playing here</h2>
+            <h2>{{ t('tv.playingHere') }}</h2>
             <div class="tv-cards">
-              <button class="tv-card tv-now" data-tv data-tv-start :data-hint="`OK|${music.state === 'playing' ? 'Pause' : 'Play'};▲ ▼|Louder or quieter;~Hold OK|Something else`"
+              <button class="tv-card tv-now" data-tv data-tv-start :data-hint="`OK|${music.state === 'playing' ? t('tv.pause') : t('tv.play')};▲ ▼|${t('tv.louderQuieter')};~${t('tv.hold')} OK|${t('tv.somethingElse')}`"
                       :data-thing="music.id" @click="playPause(music, here!)" @tv-level="volume" @tv-hold="pickMusic">
                 <span class="tv-art"><img v-if="music.attrs.entity_picture" :src="imageUrl(music.id)" alt="" /></span>
                 <span class="tv-now-body">
-                  <span><span class="tv-nm">{{ music.attrs.media_title || 'Music' }}</span><span class="tv-st">{{ music.state === 'paused' ? 'Paused' : music.attrs.media_artist || '' }}</span></span>
+                  <span><span class="tv-nm">{{ music.attrs.media_title || t('tv.music') }}</span><span class="tv-st">{{ music.state === 'paused' ? t('tv.paused') : music.attrs.media_artist || '' }}</span></span>
                   <span class="tv-now-where">{{ playedOn }}</span>
                 </span>
               </button>
-              <button class="tv-card tv-thing" data-tv data-hint="OK|Skip this one" @click="perform(music, 'next')">
+              <button class="tv-card tv-thing" data-tv :data-hint="`OK|${t('tv.skip')}`" @click="perform(music, 'next')">
                 <span class="tv-ic"><Icon name="next" :size="26" /></span>
-                <span><span class="tv-nm">Next</span><span class="tv-st">Skip this one</span></span>
+                <span><span class="tv-nm">{{ t('tv.next') }}</span><span class="tv-st">{{ t('tv.skip') }}</span></span>
               </button>
-              <button class="tv-card tv-thing" data-tv data-hint="OK|Choose rooms and music" @click="pickMusic">
+              <button class="tv-card tv-thing" data-tv :data-hint="`OK|${t('tv.chooseRoomsMusic')}`" @click="pickMusic">
                 <span class="tv-ic"><Icon name="music" :size="26" /></span>
-                <span><span class="tv-nm">Other rooms</span><span class="tv-st">{{ elsewhere }}</span></span>
+                <span><span class="tv-nm">{{ t('tv.otherRooms') }}</span><span class="tv-st">{{ elsewhere }}</span></span>
               </button>
             </div>
           </section>
           <section class="tv-row tv-watch" :class="{ 'tv-here': leads[0] === 'watch', gone: rowAt > leads.indexOf('watch') }" v-if="box">
-            <h2>Watch on the {{ shortName(box, here) }}</h2>
+            <h2>{{ t('tv.watchOn', { box: shortName(box, here) }) }}</h2>
             <div class="tv-cards">
-              <button v-if="last" class="tv-card tv-last" data-tv :data-tv-start="leads[0] === 'watch' ? '' : null" :data-hint="`OK|Back to ${last.title}`" @click="backToLast">
+              <button v-if="last" class="tv-card tv-last" data-tv :data-tv-start="leads[0] === 'watch' ? '' : null" :data-hint="`OK|${t('tv.backTo', { title: last.title })}`" @click="backToLast">
                 <span class="tv-still"><img v-if="box.state === 'playing' && box.attrs.entity_picture" :src="imageUrl(box.id)" alt="" /></span>
                 <span class="tv-last-body">
                   <span><span class="tv-lbl">{{ last.label }}</span><span class="tv-nm">{{ last.title }}</span></span>
@@ -224,17 +225,17 @@ onUnmounted(() => window.removeEventListener('resize', fit))
                 </span>
               </button>
               <button v-for="(a, i) in shownApps" :key="a" class="tv-card tv-app" :class="{ was: justLeft(a) }" data-tv :data-app="a"
-                      :data-tv-start="!last && i === 0 && leads[0] === 'watch' ? '' : null" :data-hint="`OK|Watch ${a}`" :style="{ '--t': appTint(a) }" @click="watchOn(a)">
+                      :data-tv-start="!last && i === 0 && leads[0] === 'watch' ? '' : null" :data-hint="`OK|${t('tv.watchApp', { app: a })}`" :style="{ '--t': appTint(a) }" @click="watchOn(a)">
                 <span><span class="tv-nm">{{ a }}</span><span class="tv-st">{{ appLine(a) || '\u00a0' }}</span></span>
               </button>
-              <button v-if="apps.more.length && !allApps" class="tv-card tv-app tv-all" data-tv :data-hint="`OK|Every app on the ${shortName(box, here)}`" @click="showAll">
+              <button v-if="apps.more.length && !allApps" class="tv-card tv-app tv-all" data-tv :data-hint="`OK|${t('tv.everyApp', { box: shortName(box, here) })}`" @click="showAll">
                 <span class="tv-ic"><Icon name="grid" :size="26" /></span>
-                <span><span class="tv-nm">All apps</span><span class="tv-st">{{ apps.more.length }} more</span></span>
+                <span><span class="tv-nm">{{ t('tv.allApps') }}</span><span class="tv-st">{{ t('tv.nMore', { n: apps.more.length }) }}</span></span>
               </button>
             </div>
           </section>
           <section class="tv-row" :class="{ 'tv-here': !lead, gone: rowAt > lead }" v-if="things.length">
-            <h2>In the {{ here!.name.toLowerCase() }}</h2>
+            <h2>{{ t('tv.inThe', { room: here!.name.toLowerCase() }) }}</h2>
             <div class="tv-cards">
               <button v-for="(d, i) in things" :key="d.id" class="tv-card tv-thing" :class="{ on: d.state === 'on' || d.state === 'playing' || d.state === 'open', dead: d.state === 'unavailable' }"
                       data-tv :data-tv-start="i === 0 && !lead ? '' : null" :data-hint="hintFor(d, false)" :data-thing="d.id"
@@ -247,10 +248,10 @@ onUnmounted(() => window.removeEventListener('resize', fit))
             </div>
           </section>
           <section class="tv-row" :class="{ gone: rowAt > lead + 1 }" v-if="scenes.length">
-            <h2>Scenes here</h2>
+            <h2>{{ t('tv.scenesHere') }}</h2>
             <div class="tv-cards">
               <button v-for="(s, i) in scenes" :key="s.id" class="tv-card tv-scene" data-tv :data-tv-start="!lead && !things.length && i === 0 ? '' : null"
-                      :data-hint="`OK|Start ${s.label}`" @click="scene(s)">
+                      :data-hint="`OK|${t('tv.startScene', { scene: s.label })}`" @click="scene(s)">
                 <span class="tv-ic"><Icon :name="s.icon" :size="26" /></span>
                 <span><span class="tv-nm">{{ s.label }}</span><span class="tv-st">{{ s.hint(capsOf(here!.devices)) }}</span></span>
                 <span class="tv-key" :class="COLOR_OF[s.id]" v-if="COLOR_OF[s.id]"></span>
@@ -258,37 +259,37 @@ onUnmounted(() => window.removeEventListener('resize', fit))
             </div>
           </section>
           <section class="tv-row" :class="{ gone: rowAt > lead + 2 }" v-if="others.length || away">
-            <h2>Other rooms</h2>
+            <h2>{{ t('tv.otherRooms') }}</h2>
             <div class="tv-cards">
-              <button v-if="away" class="tv-card tv-room lit" data-tv data-hint="OK|Back to the TV’s room" @click="emit('open', home)">
-                <span class="tv-nm">{{ rooms.find(r => r.id === home)?.name }}</span><span class="tv-st">Where the TV is</span>
+              <button v-if="away" class="tv-card tv-room lit" data-tv :data-hint="`OK|${t('tv.backToTvRoom')}`" @click="emit('open', home)">
+                <span class="tv-nm">{{ rooms.find(r => r.id === home)?.name }}</span><span class="tv-st">{{ t('tv.whereTheTvIs') }}</span>
               </button>
               <button v-for="r in others.filter(r => r.id !== home)" :key="r.id" class="tv-card tv-room" :class="{ lit: roomActive(r) }" data-tv
-                      :data-hint="`OK|Go to the ${r.name.toLowerCase()}`" @click="emit('open', r.id)">
+                      :data-hint="`OK|${t('tv.goTo', { room: r.name.toLowerCase() })}`" @click="emit('open', r.id)">
                 <span class="tv-nm">{{ r.name }}</span><span class="tv-st">{{ activity(r) }}</span>
               </button>
             </div>
           </section>
           <section class="tv-row" :class="{ gone: rowAt > lead + 3 }" v-if="cameras.length">
-            <h2>Cameras</h2>
+            <h2>{{ t('tv.cameras') }}</h2>
             <div class="tv-cards">
-              <button v-for="c in cameras" :key="c.id" class="tv-card tv-cam" data-tv :data-hint="`OK|Watch the ${c.name.toLowerCase()}`" @click="watchCam(c)">
+              <button v-for="c in cameras" :key="c.id" class="tv-card tv-cam" data-tv :data-hint="`OK|${t('tv.watchCamera', { camera: c.name.toLowerCase() })}`" @click="watchCam(c)">
                 <span class="tv-ic"><Icon name="camera" :size="26" /></span>
                 <span class="tv-nm">{{ c.name }}</span>
               </button>
             </div>
           </section>
           <section class="tv-row">
-            <h2>This house</h2>
+            <h2>{{ t('tv.thisHouse') }}</h2>
             <div class="tv-cards">
-              <button class="tv-card tv-scene" data-tv data-hint="OK|Add something to the house" @click="store.sheet = 'add'">
-                <span class="tv-ic"><Icon name="plus" :size="26" /></span><span class="tv-nm">Add to the house</span>
+              <button class="tv-card tv-scene" data-tv :data-hint="`OK|${t('tv.addHint')}`" @click="store.sheet = 'add'">
+                <span class="tv-ic"><Icon name="plus" :size="26" /></span><span class="tv-nm">{{ t('tv.addToHouse') }}</span>
               </button>
-              <button v-if="glowable" class="tv-card tv-scene" data-tv data-hint="OK|Set up the light behind the TV" @click="store.glowSetup = true">
-                <span class="tv-ic"><Icon name="light" :size="26" /></span><span class="tv-nm">Light behind the TV</span>
+              <button v-if="glowable" class="tv-card tv-scene" data-tv :data-hint="`OK|${t('tv.glowHint')}`" @click="store.glowSetup = true">
+                <span class="tv-ic"><Icon name="light" :size="26" /></span><span class="tv-nm">{{ t('tv.glow') }}</span>
               </button>
-              <button class="tv-card tv-scene" data-tv data-hint="OK|Settings, people and the hub" @click="store.sheet = 'house'">
-                <span class="tv-ic"><Icon name="menu" :size="26" /></span><span class="tv-nm">This house</span>
+              <button class="tv-card tv-scene" data-tv :data-hint="`OK|${t('tv.settingsHint')}`" @click="store.sheet = 'house'">
+                <span class="tv-ic"><Icon name="menu" :size="26" /></span><span class="tv-nm">{{ t('tv.thisHouse') }}</span>
               </button>
             </div>
           </section>
@@ -297,14 +298,14 @@ onUnmounted(() => window.removeEventListener('resize', fit))
       <div class="tv-handover" v-if="handover" role="status" :style="{ '--t': handover.tint }">
         <span class="tv-handover-tile">{{ handover.app }}</span>
         <span>
-          <b>Opening {{ handover.app }} on the {{ box ? shortName(box, here) : 'TV' }}</b>
-          <span class="tv-handover-way">{{ wayBack(colors, box ? shortName(box, here) : 'box') }}<template v-if="colors"> <i class="tv-key red"></i><i class="tv-key green"></i><i class="tv-key yellow"></i><i class="tv-key blue"></i></template></span>
+          <b>{{ t('tv.opening', { app: handover.app, box: box ? shortName(box, here) : t('tv.tv') }) }}</b>
+          <span class="tv-handover-way">{{ wayBack(colors, box ? shortName(box, here) : t('tv.box')) }}<template v-if="colors"> <i class="tv-key red"></i><i class="tv-key green"></i><i class="tv-key yellow"></i><i class="tv-key blue"></i></template></span>
         </span>
         <span class="tv-handover-bar" :style="{ animationDuration: `${HANDOVER_MS}ms` }"></span>
       </div>
       <div class="tv-hint" aria-live="polite" v-show="!handover">
         <span v-for="(h, i) in hint" :key="i">{{ h.before }}<kbd v-for="k in h.keys" :key="k">{{ k }}</kbd>{{ h.words }}</span>
-        <span v-if="hint.length && away"><kbd>Back</kbd>The {{ rooms.find(r => r.id === home)?.name.toLowerCase() }}</span>
+        <span v-if="hint.length && away"><kbd>Back</kbd>{{ t('tv.backRoom', { room: rooms.find(r => r.id === home)?.name.toLowerCase() ?? '' }) }}</span>
       </div>
     </div>
   </div>

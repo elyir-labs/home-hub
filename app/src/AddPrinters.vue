@@ -27,6 +27,8 @@ import { askPrinter, lookForPrinters, stopAsking, type PrinterAsk } from './api'
 import { applyPrinters, clockNow, loadPrinters, notify, store } from './store'
 import { homeTab } from './layout'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 /* Asked for again the moment Add opens: the Look half of the knock decision (design/knock/). It is also
    when the brain puts last visit's answers away. */
@@ -77,13 +79,13 @@ const printing = (id: string) => store.printers?.printers.some(p => p.id === id 
 
 <template>
   <div class="add-block" v-if="rows.length">
-    <h3 class="label">Printers on this Wi‑Fi</h3>
+    <h3 class="label">{{ t('printers.addHead') }}</h3>
     <ul class="printer-rows">
       <li v-for="r in rows" :key="r.id" :class="['printer-row', r.ask?.state ?? 'nearby']">
         <!-- asking: the row is the instruction -->
         <template v-if="r.ask?.state === 'waiting'">
           <div class="printer-asking">
-            <span class="printer-asking-head"><span class="printer-icon"><Icon name="printer" :size="19" /></span>Asking {{ r.name }}</span>
+            <span class="printer-asking-head"><span class="printer-icon"><Icon name="printer" :size="19" /></span>{{ t('printers.asking', { name: r.name }) }}</span>
             <h4 class="printer-asking-title display">{{ r.ask.title }}</h4>
             <p class="printer-asking-sub">{{ r.ask.detail }}</p>
             <div class="printer-asking-foot">
@@ -91,8 +93,8 @@ const printing = (id: string) => store.printers?.printers.some(p => p.id === id 
                 <circle cx="12" cy="12" r="9.5" />
                 <circle cx="12" cy="12" r="9.5" class="left" :style="{ strokeDasharray: `${(left(r.ask) / ASK_LASTS) * 59.7} 59.7` }" />
               </svg>
-              <span class="printer-asking-left"><b>{{ clock(left(r.ask)) }}</b> left</span>
-              <button class="button small ghost" @click="stop(r.id)">Stop asking</button>
+              <span class="printer-asking-left"><Words k="printers.askLeft"><template #time><b>{{ clock(left(r.ask)) }}</b></template></Words></span>
+              <button class="button small ghost" @click="stop(r.id)">{{ t('printers.stopAsking') }}</button>
             </div>
           </div>
         </template>
@@ -100,11 +102,11 @@ const printing = (id: string) => store.printers?.printers.some(p => p.id === id 
           <span class="printer-icon" :class="{ plain: r.ask && r.ask.state !== 'allowed' }"><Icon :name="r.ask?.state === 'allowed' ? 'check' : 'printer'" :size="19" /></span>
           <span class="printer-text">
             <span class="printer-title">{{ r.ask?.title ?? r.name }}</span>
-            <span class="printer-sub">{{ r.ask ? r.ask.detail : '3D printer' }}<template v-if="r.ask?.state === 'allowed' && printing(r.id)"> It’s on {{ where }} now.</template></span>
+            <span class="printer-sub">{{ r.ask ? r.ask.detail : t('printers.kind') }}<template v-if="r.ask?.state === 'allowed' && printing(r.id)">{{ t('printers.onTabNow', { tab: where }) }}</template></span>
           </span>
-          <button v-if="r.ask?.state === 'allowed'" class="button small" @click="open(r.id)">Open</button>
-          <button v-else-if="r.ask" class="button small ghost" :class="{ busy: busy === r.id }" @click="ask(r.id)">Ask again</button>
-          <button v-else class="button small" :class="{ busy: busy === r.id }" @click="ask(r.id)">Add</button>
+          <button v-if="r.ask?.state === 'allowed'" class="button small" @click="open(r.id)">{{ t('printers.open') }}</button>
+          <button v-else-if="r.ask" class="button small ghost" :class="{ busy: busy === r.id }" @click="ask(r.id)">{{ t('printers.askAgain') }}</button>
+          <button v-else class="button small" :class="{ busy: busy === r.id }" @click="ask(r.id)">{{ t('common.add') }}</button>
         </template>
       </li>
     </ul>

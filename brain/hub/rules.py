@@ -16,6 +16,7 @@ from .messages import stream as message
 from .presence import word as presence_word
 from .settings import DATA
 from .signals import KINDS as SIGNAL_KINDS, TOWARD as SIGNAL_TOWARD
+from .words import wording
 
 log = logging.getLogger("hub.rules")
 SEED = Path(__file__).resolve().parent.parent / "rules.json"   # the repo's copy: a new hub starts from it
@@ -32,7 +33,7 @@ WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 def _hhmm(s):
     h, m = str(s).split(":")
     h, m = int(h), int(m)
-    if not (0 <= h < 24 and 0 <= m < 60): raise ValueError(f"bad time {s!r}")
+    if not (0 <= h < 24 and 0 <= m < 60): raise ValueError(wording("rules.badTime", time=repr(s)))
     return h, m
 
 
@@ -63,7 +64,7 @@ def _wait(when: dict) -> float:
     zero means none. Shared by the two triggers that take one, so they cannot drift apart -- and `bool`
     is refused by hand, because in Python `True` is an int and "for": true is a typo, not three seconds."""
     w = when.get("for", 0)
-    if isinstance(w, bool) or not isinstance(w, (int, float)) or w < 0: raise ValueError('"for" is seconds, 0 or more')
+    if isinstance(w, bool) or not isinstance(w, (int, float)) or w < 0: raise ValueError(wording("rules.forSeconds"))
     return float(w)
 
 
@@ -94,89 +95,89 @@ def _condition_parts(c):
 def _signal_ok(t):
     """A routine's `{"signal": ...}`: something shown along the lights and over (hub/signals.py). Held to
     the same four the house's own use, so an assistant's draft cannot invent a fifth motion."""
-    if t["signal"] not in SIGNAL_KINDS: raise ValueError(f"a signal is one of {', '.join(SIGNAL_KINDS)}")
+    if t["signal"] not in SIGNAL_KINDS: raise ValueError(wording("rules.signalKinds", kinds=", ".join(SIGNAL_KINDS)))
     for k in ("toward", "end"):
-        if k in t and t[k] not in SIGNAL_TOWARD: raise ValueError(f'a signal’s "{k}" is house or out')
+        if k in t and t[k] not in SIGNAL_TOWARD: raise ValueError(wording("rules.signalToward", field=k))
     rgb = t.get("rgb")
     if rgb is not None and not (isinstance(rgb, list) and len(rgb) == 3 and all(isinstance(x, int) and not isinstance(x, bool) and 0 <= x <= 255 for x in rgb)):
-        raise ValueError('a signal’s "rgb" is three numbers from 0 to 255')
+        raise ValueError(wording("rules.signalRgb"))
     times = t.get("times")
     if times is not None and (isinstance(times, bool) or not isinstance(times, int) or not 1 <= times <= 20):
-        raise ValueError('a signal’s "times" is 1 to 20')
+        raise ValueError(wording("rules.signalTimes"))
     level = t.get("level")
     if level is not None and (isinstance(level, bool) or not isinstance(level, (int, float)) or not 0 <= level <= 1):
-        raise ValueError('a signal’s "level" is from 0 to 1')
+        raise ValueError(wording("rules.signalLevel"))
 
 
 def validate(raw, rooms: set) -> tuple[list, list]:
     """The rules that can run and one message per problem. A bad rule is dropped; the rest still run."""
     good, errors, seen = [], [], set()
     if not isinstance(raw, dict) or not isinstance(raw.get("rules"), list):
-        return [], ['the file needs a "rules" list']
+        return [], [wording("rules.needsList")]
     for i, r in enumerate(raw["rules"]):
-        label = (r.get("id") if isinstance(r, dict) and r.get("id") else None) or f"rule #{i + 1}"
+        label = (r.get("id") if isinstance(r, dict) and r.get("id") else None) or wording("rules.ruleNumber", n=i + 1)
         try:
-            if not isinstance(r, dict): raise ValueError("not an object")
+            if not isinstance(r, dict): raise ValueError(wording("rules.notObject"))
             rid = r.get("id")
-            if not rid or not isinstance(rid, str): raise ValueError("needs an id")
-            if rid in seen: raise ValueError("duplicate id")
+            if not rid or not isinstance(rid, str): raise ValueError(wording("rules.needsId"))
+            if rid in seen: raise ValueError(wording("rules.duplicateId"))
             room = r.get("room")
             if isinstance(room, list):
-                if not room: raise ValueError('"room" is a list of room ids, and it cannot be empty')
-                if len(set(room)) != len(room): raise ValueError('"room" names the same room twice')
+                if not room: raise ValueError(wording("rules.roomListEmpty"))
+                if len(set(room)) != len(room): raise ValueError(wording("rules.roomTwice"))
                 for x in room:
                     # "home" and "entry" already mean a set of rooms; nesting one inside a list would give
                     # two ways to say the same thing and a question about what the overlap means.
-                    if x in ("home", ENTRY): raise ValueError(f'{x!r} cannot go in a list of rooms; use it on its own')
-                    if x not in rooms: raise ValueError(f"unknown room {x!r}")
+                    if x in ("home", ENTRY): raise ValueError(wording("rules.roomOnItsOwn", room=repr(x)))
+                    if x not in rooms: raise ValueError(wording("rules.unknownRoom", room=repr(x)))
             elif room not in ("home", ENTRY) and room not in rooms:
-                raise ValueError(f"unknown room {room!r}")
+                raise ValueError(wording("rules.unknownRoom", room=repr(room)))
             when = r.get("when")
-            if not isinstance(when, dict): raise ValueError('needs a "when"')
+            if not isinstance(when, dict): raise ValueError(wording("rules.needsWhen"))
             kinds = [k for k in when if k in TRIGGERS]
-            if len(kinds) != 1: raise ValueError('"when" needs exactly one trigger')
+            if len(kinds) != 1: raise ValueError(wording("rules.oneTrigger"))
             kind = kinds[0]
             if kind in ("motion", "contact", "idle", "device") and "home" in rooms_of(r):
-                raise ValueError(f"{kind} needs a room, not home")
-            if kind == "motion" and when[kind] != "on": raise ValueError('motion can only be "on"')
-            if kind == "contact" and when[kind] not in ("open", "closed"): raise ValueError("contact must be open or closed")
-            if kind == "idle" and not (isinstance(when[kind], (int, float)) and when[kind] > 0): raise ValueError("idle is seconds, above 0")
+                raise ValueError(wording("rules.needsRoom", trigger=kind))
+            if kind == "motion" and when[kind] != "on": raise ValueError(wording("rules.motionOn"))
+            if kind == "contact" and when[kind] not in ("open", "closed"): raise ValueError(wording("rules.contactOpenClosed"))
+            if kind == "idle" and not (isinstance(when[kind], (int, float)) and when[kind] > 0): raise ValueError(wording("rules.idleSeconds"))
             if kind == "time": _hhmm(when[kind])
-            if kind == "sun" and when[kind] not in ("rise", "set"): raise ValueError("sun must be rise or set")
+            if kind == "sun" and when[kind] not in ("rise", "set"): raise ValueError(wording("rules.sunRiseSet"))
             if kind == "presence":
-                if when[kind] not in ("somebody", "nobody"): raise ValueError("presence must be somebody or nobody")
+                if when[kind] not in ("somebody", "nobody"): raise ValueError(wording("rules.presenceWho"))
                 _wait(when)
             if kind == "intent": RoomState(when[kind])
             if kind == "device":
                 if not (isinstance(when[kind], str) and when.get("state") is not None):
-                    raise ValueError("a device trigger needs a device id and a state")
+                    raise ValueError(wording("rules.deviceTrigger"))
                 # and it may WAIT, which turns an event into a standing condition: "the front door has
                 # been unlocked for three hours" is a different rule from "the front door unlocked".
                 _wait(when)
             for c in r.get("if") or []:
-                if not (isinstance(c, list) and len(c) >= 3 and c[0] in SUBJECTS): raise ValueError(f"bad condition {c}")
+                if not (isinstance(c, list) and len(c) >= 3 and c[0] in SUBJECTS): raise ValueError(wording("rules.badCondition", condition=c))
                 subject, arg, op, val = _condition_parts(c)
-                if op not in OPS: raise ValueError(f"bad operator {op!r} in {c}")
+                if op not in OPS: raise ValueError(wording("rules.badOperator", op=repr(op), condition=c))
                 if subject == "quiet":
-                    if op not in ("above", "below"): raise ValueError("quiet takes above or below, in seconds")
+                    if op not in ("above", "below"): raise ValueError(wording("rules.quietAboveBelow"))
                     if isinstance(val, bool) or not isinstance(val, (int, float)) or val < 0:
-                        raise ValueError("quiet is seconds, 0 or more")
+                        raise ValueError(wording("rules.quietSeconds"))
                     named = [arg] if isinstance(arg, str) else arg if isinstance(arg, list) else []
-                    if arg is not None and not named: raise ValueError("quiet names a room, a list of rooms, or nothing")
+                    if arg is not None and not named: raise ValueError(wording("rules.quietNames"))
                     for x in named:
-                        if x not in rooms: raise ValueError(f"unknown room {x!r} in {c}")
+                        if x not in rooms: raise ValueError(wording("rules.unknownRoomIn", room=repr(x), condition=c))
             then = r.get("then")
-            if isinstance(then, list) and not then: raise ValueError('"then" is a list of outcomes, and it cannot be empty')
-            if not isinstance(then, (dict, list)): raise ValueError('needs a "then"')
+            if isinstance(then, list) and not then: raise ValueError(wording("rules.thenListEmpty"))
+            if not isinstance(then, (dict, list)): raise ValueError(wording("rules.needsThen"))
             for t in (then if isinstance(then, list) else [then]):
-                if not isinstance(t, dict): raise ValueError("an outcome is an object")
+                if not isinstance(t, dict): raise ValueError(wording("rules.outcomeObject"))
                 outs = [k for k in t if k in OUTCOMES]
-                if len(outs) != 1: raise ValueError('each outcome in "then" is exactly one of ' + ", ".join(OUTCOMES))
+                if len(outs) != 1: raise ValueError(wording("rules.oneOutcome", outcomes=", ".join(OUTCOMES)))
                 if outs[0] == "intent": RoomState(t["intent"])
-                if outs[0] == "device" and not t.get("action"): raise ValueError("a device outcome needs an action")
+                if outs[0] == "device" and not t.get("action"): raise ValueError(wording("rules.deviceAction"))
                 if outs[0] == "signal": _signal_ok(t)
         except (ValueError, KeyError, TypeError) as e:
-            errors.append(f"{label}: {e}"); continue
+            errors.append(wording("rules.problem", rule=label, problem=e)); continue
         seen.add(rid); good.append(r)
     return good, errors
 
@@ -208,7 +209,7 @@ class Engine:
         try:
             raw = json.loads(RULES_PATH.read_text())
         except Exception as e:
-            self.errors = [f"rules.json is not valid JSON: {e}"]; self._mtime = mtime
+            self.errors = [wording("rules.notJson", error=e)]; self._mtime = mtime
             log.warning("rules.json is not usable (%s); keeping the previous rules", e); return
         self.raw = raw
         self.rules, self.errors = validate(raw, set(self.hub.home.rooms))

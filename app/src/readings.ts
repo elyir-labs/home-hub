@@ -3,11 +3,12 @@
 /* Sensors are read, not tapped: a room shows them as one line of readings above its tiles. */
 import type { Device, Room } from './api'
 import { cap, isDead, shortName } from './store'
+import { t } from './words'
 
 export const isReading = (d: Device) => ['sensor', 'motion', 'contact'].includes(cap(d))
 /** The words for what a sensor says right now. */
 export function readingLabel(d: Device): string {
-  if (isDead(d)) return 'Not answering'
+  if (isDead(d)) return t('devices.notAnswering')
   const k = cap(d)
   if (k === 'sensor') {
     const cls = d.capability.split('.')[1]
@@ -15,8 +16,8 @@ export function readingLabel(d: Device): string {
     const v = Number(d.state)
     return Number.isFinite(v) ? `${Math.round(v)}${unit}` : d.state
   }
-  if (k === 'motion') return d.state === 'on' ? 'Motion' : 'No motion'
-  if (k === 'contact') return d.state === 'on' ? 'Open' : 'Closed'
+  if (k === 'motion') return d.state === 'on' ? t('devices.readingMotion') : t('devices.readingNoMotion')
+  if (k === 'contact') return d.state === 'on' ? t('devices.readingOpen') : t('devices.readingClosed')
   return d.state
 }
 /** A sensor called "Motion" or "Sensor" has nothing to add to its reading; a named one ("Hallway", "Under the stairs") does. */

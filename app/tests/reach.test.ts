@@ -118,6 +118,13 @@ describe('the words', () => {
     expect(linkWord(false, false, false)).toEqual({ word: 'Reconnecting', cls: '' })
   })
 
+  it('in the corner, never Connected while the house behind the hub is not working (design/reconnecting/, A)', () => {
+    expect(linkWord(true, false, false, 'down')).toEqual({ word: 'Starting', cls: '' })
+    expect(linkWord(true, false, false, 'connecting')).toEqual({ word: 'Starting', cls: '' })
+    expect(linkWord(true, false, false, 'stuck')).toEqual({ word: 'Not working', cls: 'out' })
+    expect(linkWord(true, false, true, 'stuck')).toEqual({ word: 'Can’t reach the hub', cls: 'out' })
+  })
+
   it('on the card that did not get through', () => {
     expect(stillLine(true)).toEqual({ said: 'Still on', why: 'Changes can’t get through. Use the switch.' })
     expect(stillLine(false).said).toBe('Still off')

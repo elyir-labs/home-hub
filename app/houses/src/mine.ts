@@ -7,6 +7,7 @@
 import { reactive } from 'vue'
 import { accept, decline, inList, keepSession, loadSession, myHouses, openWith, passFor, type AccountHouse, type Session } from './account'
 import { add, deviceOf, originOf, phoneName, state, type HouseRecord } from './houses'
+import { t } from './words'
 
 export const mine = reactive({ session: loadSession() as Session | null, houses: [] as AccountHouse[], loaded: false, error: '' })
 
@@ -35,7 +36,7 @@ export function nameForPhone(email: string, ua = navigator.userAgent, touch = na
 /** Open a house on the account: a pass from the account, handed to the house at home first, then at its own name.
     The house checks it and answers with this phone's key, and the house is on this phone from then on. */
 export async function openFromAccount(h: AccountHouse): Promise<string> {
-  if (!mine.session) throw new Error('Sign in again.')
+  if (!mine.session) throw new Error(t('account.signInAgain'))
   if (h.state === 'invited') Object.assign(h, await accept(mine.session, h.id))
   const origin = originOf(h.label, location)
   const at = [...(h.lan ? [`https://${h.lan}`] : []), origin]

@@ -42,7 +42,7 @@ describe('signing in', () => {
     expect(o).toMatchObject({ email: 'alex@example.com', access: 'a', refresh: 'r', until: 99 })
     expect(loadSession(s)).toEqual(o)
     expect(s.getItem('houses.account.verifier')).toBeNull()
-    await expect(finishSignIn('c', s, f)).rejects.toThrow(/started somewhere else/)
+    await expect(finishSignIn('c', s, f)).rejects.toThrow(/started in a different browser/)
   })
 
   it('uses the token while it lasts and refreshes it near the end', async () => {
@@ -121,6 +121,6 @@ describe('a phone that came in with an account', () => {
     expect(arrivals([phone({ how: 'code' as Phone['how'] })], 1001)).toHaveLength(0)
   })
   it('names whose account let it in', () => {
-    expect(arrivalLine(phone({}))).toBe('Alex’s iPhone came in with alex@example.com’s Elyir account')
+    expect(arrivalLine(phone({}))).toBe('Alex’s iPhone joined with alex@example.com’s Elyir account')
   })
 })

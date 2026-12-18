@@ -15,6 +15,8 @@
 export const ACCOUNT_URL = (import.meta.env?.VITE_ACCOUNT_URL as string | undefined) || 'https://account.elyir.com'
 export const ACCOUNT_API = (import.meta.env?.VITE_ACCOUNT_API as string | undefined) || 'https://cloud.elyir.app'
 
+import { t } from './words'
+
 const KEY = 'houses.account', VERIFIER = 'houses.account.verifier'
 
 export type Session = { email: string; access: string; refresh: string; until: number; supabase: { supabase_url: string; anon_key: string } }
@@ -59,9 +61,9 @@ async function call(method: string, path: string, body?: unknown, token?: string
   try {
     r = await f(`${api}${path}`, { method, body: body === undefined ? undefined : JSON.stringify(body),
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) } })
-  } catch { throw new Error('Your Elyir account isn’t reachable right now. Check the internet and try again.') }
+  } catch { throw new Error(t('account.unreachable')) }
   const d = await r.json().catch(() => ({}))
-  if (!r.ok) throw Object.assign(new Error(d.error || 'That didn’t work. Try again.'), { status: r.status })
+  if (!r.ok) throw Object.assign(new Error(d.error || t('account.didntWork')), { status: r.status })
   return d
 }
 
@@ -70,7 +72,7 @@ export async function finishSignIn(code: string, s: Pick<Storage, 'getItem' | 'r
                                    f: typeof fetch = fetch): Promise<Session> {
   const verifier = s?.getItem(VERIFIER)
   s?.removeItem(VERIFIER)
-  if (!verifier) throw new Error('That sign-in started somewhere else. Sign in again here.')
+  if (!verifier) throw new Error(t('account.startedElsewhere'))
   const d = await call('POST', '/v1/account/redeem', { code, verifier }, undefined, ACCOUNT_API, f)
   const cfg = await call('GET', '/v1/config', undefined, undefined, ACCOUNT_API, f)
   const o: Session = { email: String(d.user?.email ?? '').toLowerCase(), access: d.access_token, refresh: d.refresh_token,
@@ -95,9 +97,9 @@ export async function tokenOf(o: Session, now = Date.now() / 1000, f: typeof fet
 }
 
 async function signed(o: Session, method: string, path: string, body?: unknown) {
-  const t = await tokenOf(o)
-  if (!t) throw Object.assign(new Error('Sign in again.'), { status: 401 })
-  return call(method, path, body, t)
+  const token = await tokenOf(o)
+  if (!token) throw Object.assign(new Error(t('account.signInAgain')), { status: 401 })
+  return call(method, path, body, token)
 }
 
 export const myHouses = async (o: Session): Promise<AccountHouse[]> => (await signed(o, 'GET', '/v1/hubs')).hubs ?? []
@@ -109,7 +111,7 @@ export const linkCode = async (o: Session): Promise<string> => (await signed(o, 
 /** Hand the pass to the house: at its name at home first, then its own name, the order the app reaches every house
     in. The house checks it with the account and answers with this phone's key for it. */
 export async function openWith(pass: string, at: string[], name: string, f: typeof fetch = fetch): Promise<{ token: string; lan: string | null; base: string }> {
-  let last = 'The house didn’t answer. Try again in a moment.'
+  let last = t('adding.noAnswer')
   for (const base of at) {
     try {
       const r = await f(`${base}/phones/account`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass, name, kind: 'phone' }),
@@ -128,6 +130,9 @@ export const inList = (h: Pick<AccountHouse, 'label'>, have: { id: string }[]) =
 
 /** What a house on the account says under its name, before it is opened on this phone. */
 export function accountLine(h: AccountHouse): string {
-  if (h.state === 'invited') return `${h.invited_by ? `${h.invited_by} invited you` : 'You’re invited'} · ${h.place === 'home' ? 'to use it at home' : 'to use it anywhere'}`
-  return h.place === 'home' ? 'Opens on its Wi‑Fi' : 'Opens anywhere'
+  const home = h.place === 'home'
+  if (h.state === 'invited') return h.invited_by
+    ? t(home ? 'account.invitedByHome' : 'account.invitedByAnywhere', { name: h.invited_by })
+    : t(home ? 'account.invitedHome' : 'account.invitedAnywhere')
+  return t(home ? 'account.opensHome' : 'account.opensAnywhere')
 }

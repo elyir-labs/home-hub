@@ -11,12 +11,13 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { followTV, getGlow, glowCorners, type GlowChoice, type GlowTarget, type Room } from './api'
 import { store } from './store'
 import { hintParts, light, lit } from './tv'
+import { t } from './words'
 
 const props = defineProps<{ room: Room }>()
 const helper = new URLSearchParams(location.search).get('glowhelper') || 'http://127.0.0.1:8397'
 const ask = async (path: string, body: unknown = {}) => {
   const r = await fetch(helper + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(15000) })
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || 'The camera on the hub did not answer.')
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || t('tv.glowCameraSilent'))
   return r.json()
 }
 type Step = 'pick' | 'find' | 'missed' | 'way' | 'done'
@@ -34,7 +35,7 @@ async function begin() {
   try {
     const g = await getGlow(props.room.id)
     choices.value = g.choices.filter(c => c.reachable)
-    if (!choices.value.length) { why.value = 'No light strip in this room is answering. It needs to be on the Wi-Fi first.'; step.value = 'missed'; lightFirst(); return }
+    if (!choices.value.length) { why.value = t('tv.glowNoStrip'); step.value = 'missed'; lightFirst(); return }
     if (choices.value.length > 1) { step.value = 'pick'; lightFirst(); return }
     await pick(choices.value[0])
   } catch (e) { why.value = (e as Error).message; step.value = 'missed'; lightFirst() }
@@ -43,7 +44,7 @@ async function pick(c: GlowChoice) {
   chosen.value = c
   try {
     target.value = (await followTV(c.strip, c.run)).target
-    if (!target.value) throw new Error(`The ${c.name.toLowerCase()} isn't answering on the Wi-Fi.`)
+    if (!target.value) throw new Error(t('tv.glowStripOffline', { name: c.name.toLowerCase() }))
     await find()
   } catch (e) { why.value = (e as Error).message; step.value = 'missed'; lightFirst() }
 }
@@ -54,7 +55,7 @@ async function find() {
   corners.value = false
   await wait(900)
   const r = await ask('/find?phase=dark')
-  if (!r.corners) { why.value = "The camera couldn't find the screen. Move it so it sees the whole TV, or turn down a lamp shining at it, and try again."; step.value = 'missed'; lightFirst(); return }
+  if (!r.corners) { why.value = t('tv.glowNotFound'); step.value = 'missed'; lightFirst(); return }
   found.value = r.corners
   await wait(1200)
   await ask('/chase', { target: target.value, lights: chosen.value!.lights })
@@ -76,7 +77,7 @@ async function choose(kind: 'start' | 'first' | 'bottom', v: string) {
 function close() { store.glowSetup = false }
 onMounted(() => { fit(); window.addEventListener('resize', fit); begin() })
 onUnmounted(() => { window.removeEventListener('resize', fit); ask('/chase', { stop: true }).catch(() => {}) })
-const CORNERS = [['bottom-left', 'Bottom left'], ['top-left', 'Top left'], ['top-right', 'Top right'], ['bottom-right', 'Bottom right']]
+const CORNERS = [['bottom-left', t('tv.bottomLeft')], ['top-left', t('tv.topLeft')], ['top-right', t('tv.topRight')], ['bottom-right', t('tv.bottomRight')]]
 /* the camera's picture is drawn rather than shown: the outline of what it found is all the TV needs to say */
 const quad = computed(() => found.value ? found.value.map(([x, y]) => `${x * 620},${y * 350}`).join(' ') : '')
 </script>
@@ -86,43 +87,43 @@ const quad = computed(() => found.value ? found.value.map(([x, y]) => `${x * 620
     <div class="tvg" :style="{ zoom: scale }">
       <template v-if="step === 'find'">
         <template v-if="corners"><i class="tvg-corner" style="left:0;top:0"></i><i class="tvg-corner" style="right:0;top:0"></i><i class="tvg-corner" style="right:0;bottom:0"></i><i class="tvg-corner" style="left:0;bottom:0"></i></template>
-        <div class="tvg-ask" style="left:220px;top:180px"><h1>{{ found ? 'Found it' : 'Finding the screen' }}</h1>
-          <p>{{ found ? 'The camera sees the whole picture.' : 'The camera is looking for the four white corners. Leave the room as it is for a few seconds.' }}</p></div>
+        <div class="tvg-ask" style="left:220px;top:180px"><h1>{{ found ? t('tv.foundIt') : t('tv.findingScreen') }}</h1>
+          <p>{{ found ? t('tv.seesWhole') : t('tv.lookingCorners') }}</p></div>
         <svg class="tvg-cam" viewBox="0 0 620 350"><polygon v-if="quad" :points="quad" /></svg>
       </template>
       <template v-else-if="step === 'pick'">
-        <div class="tvg-ask"><h1>Which light is behind the TV?</h1><p>It follows the colors on the screen.</p></div>
+        <div class="tvg-ask"><h1>{{ t('tv.whichLight') }}</h1><p>{{ t('tv.followsColors') }}</p></div>
         <div class="tvg-opts" style="bottom:240px">
-          <button v-for="(c, i) in choices" :key="c.strip + c.run" class="tvg-opt" data-tv :data-tv-start="i === 0 ? '' : null" :data-hint="`OK|The ${c.name.toLowerCase()}`" @click="pick(c)">{{ c.name }}</button>
+          <button v-for="(c, i) in choices" :key="c.strip + c.run" class="tvg-opt" data-tv :data-tv-start="i === 0 ? '' : null" :data-hint="`OK|${t('tv.theStrip', { name: c.name.toLowerCase() })}`" @click="pick(c)">{{ c.name }}</button>
         </div>
       </template>
       <template v-else-if="step === 'way'">
-        <div class="tvg-ask"><h1>Where did the light start?</h1><p>The strip behind the TV is lighting up from its first light. Choose the corner it started from, then the way it went.</p></div>
+        <div class="tvg-ask"><h1>{{ t('tv.whereStart') }}</h1><p>{{ t('tv.whereStartSub') }}</p></div>
         <div class="tvg-opts" :style="{ bottom: needsBottom ? '450px' : '330px' }">
-          <button v-for="([v, w], i) in CORNERS" :key="v" class="tvg-opt" :class="{ on: start === v }" data-tv :data-tv-start="i === 0 ? '' : null" :data-hint="`OK|It started ${w.toLowerCase()}`" @click="choose('start', v)">{{ w }}</button>
+          <button v-for="([v, w], i) in CORNERS" :key="v" class="tvg-opt" :class="{ on: start === v }" data-tv :data-tv-start="i === 0 ? '' : null" :data-hint="`OK|${t('tv.startedAt', { corner: w.toLowerCase() })}`" @click="choose('start', v)">{{ w }}</button>
         </div>
         <div class="tvg-opts" :style="{ bottom: needsBottom ? '330px' : '150px' }">
-          <button class="tvg-opt" :class="{ on: first === 'up' }" data-tv data-hint="OK|Up or down the side first" @click="choose('first', 'up')">{{ start.startsWith('top') ? 'Down first' : 'Up first' }}</button>
-          <button class="tvg-opt" :class="{ on: first === 'across' }" data-tv data-hint="OK|Across first" @click="choose('first', 'across')">Across first</button>
+          <button class="tvg-opt" :class="{ on: first === 'up' }" data-tv :data-hint="`OK|${t('tv.upDownHint')}`" @click="choose('first', 'up')">{{ start.startsWith('top') ? t('tv.downFirst') : t('tv.upFirst') }}</button>
+          <button class="tvg-opt" :class="{ on: first === 'across' }" data-tv :data-hint="`OK|${t('tv.acrossFirst')}`" @click="choose('first', 'across')">{{ t('tv.acrossFirst') }}</button>
         </div>
         <div class="tvg-opts" v-if="needsBottom" style="bottom:150px">
-          <span class="tvg-q">Along the bottom too?</span>
-          <button class="tvg-opt" data-tv data-hint="OK|It goes along the bottom too" @click="choose('bottom', 'yes')">Yes</button>
-          <button class="tvg-opt" data-tv data-hint="OK|It stops before the bottom" @click="choose('bottom', 'no')">No</button>
+          <span class="tvg-q">{{ t('tv.alongBottom') }}</span>
+          <button class="tvg-opt" data-tv :data-hint="`OK|${t('tv.alongBottomYes')}`" @click="choose('bottom', 'yes')">{{ t('common.yes') }}</button>
+          <button class="tvg-opt" data-tv :data-hint="`OK|${t('tv.alongBottomNo')}`" @click="choose('bottom', 'no')">{{ t('common.no') }}</button>
         </div>
       </template>
       <template v-else-if="step === 'missed'">
-        <div class="tvg-ask"><h1>Not this time</h1><p>{{ why }}</p><p v-if="chosen">Or mark where the TV is on a phone: open the {{ chosen.name.toLowerCase() }} and choose Where the TV is.</p></div>
+        <div class="tvg-ask"><h1>{{ t('tv.notThisTime') }}</h1><p>{{ why }}</p><p v-if="chosen">{{ t('tv.markOnPhone', { name: chosen.name.toLowerCase() }) }}</p></div>
         <div class="tvg-opts" style="bottom:150px">
-          <button class="tvg-opt" data-tv data-tv-start data-hint="OK|Try again" @click="retry">Try again</button>
-          <button class="tvg-opt" data-tv data-hint="OK|Leave it for now" @click="close">Not now</button>
+          <button class="tvg-opt" data-tv data-tv-start :data-hint="`OK|${t('common.tryAgain')}`" @click="retry">{{ t('common.tryAgain') }}</button>
+          <button class="tvg-opt" data-tv :data-hint="`OK|${t('tv.leaveIt')}`" @click="close">{{ t('common.notNow') }}</button>
         </div>
       </template>
       <template v-else>
-        <div class="tvg-ask"><h1>The light behind the TV follows the picture</h1><p>Whatever is on the TV, the {{ chosen?.name.toLowerCase() }} takes its colors from the edges.</p></div>
-        <div class="tvg-opts" style="bottom:150px"><button class="tvg-opt" data-tv data-tv-start data-hint="OK|Done" @click="close">Done</button></div>
+        <div class="tvg-ask"><h1>{{ t('tv.glowDone') }}</h1><p>{{ t('tv.glowDoneSub', { name: chosen?.name.toLowerCase() ?? '' }) }}</p></div>
+        <div class="tvg-opts" style="bottom:150px"><button class="tvg-opt" data-tv data-tv-start :data-hint="`OK|${t('common.done')}`" @click="close">{{ t('common.done') }}</button></div>
       </template>
-      <div class="tvg-hint" v-if="step !== 'find'"><span v-for="(h, i) in hint" :key="i">{{ h.before }}<kbd v-for="k in h.keys" :key="k">{{ k }}</kbd>{{ h.words }}</span><span><kbd>Back</kbd>Not now</span></div>
+      <div class="tvg-hint" v-if="step !== 'find'"><span v-for="(h, i) in hint" :key="i">{{ h.before }}<kbd v-for="k in h.keys" :key="k">{{ k }}</kbd>{{ h.words }}</span><span><kbd>Back</kbd>{{ t('common.notNow') }}</span></div>
     </div>
   </div>
 </template>

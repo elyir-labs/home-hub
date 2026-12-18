@@ -10,6 +10,8 @@
  * (design/pretend-in-app/, B).
  */
 import SignIn from './SignIn.vue'
+import { t } from './words'
+
 const emit = defineEmits<{ add: []; pretend: [] }>()
 defineProps<{ error?: string }>()
 </script>
@@ -19,11 +21,11 @@ defineProps<{ error?: string }>()
   <main class="hs-page">
     <div class="hs-doors">
       <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6 8 6v8a1 1 0 01-1 1H5a1 1 0 01-1-1z" /></svg>
-      <h1 class="hs-title">Your houses, on any phone.</h1>
-      <p class="hs-lede">Sign in with your Elyir account, the same one as Elyir Bench. Every house you set up or were invited to is waiting.</p>
+      <h1 class="hs-title">{{ t('account.doorsTitle') }}</h1>
+      <p class="hs-lede">{{ t('account.doorsLede') }}</p>
       <p class="hs-error" v-if="error">{{ error }}</p>
     </div>
     <SignIn />
-    <p class="hs-small hs-signin-else">No account? <button class="hs-under" @click="emit('add')">Add a house with its code</button> · <button class="hs-under" @click="emit('pretend')">Try a pretend house</button></p>
+    <p class="hs-small hs-signin-else">{{ t('account.noAccount') }} <button class="hs-under" @click="emit('add')">{{ t('account.addWithCode') }}</button> · <button class="hs-under" @click="emit('pretend')">{{ t('houses.doorsPretend') }}</button></p>
   </main>
 </template>

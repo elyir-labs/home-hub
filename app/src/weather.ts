@@ -20,6 +20,7 @@
 import { cap, isDead, shortName, store, WEATHER_LABEL } from './store'
 import type { Day, Hour } from './api'
 import { locale } from './lang'
+import { t } from './words'
 
 /* The conditions somebody would pick up an umbrella for. `exceptional` is not here on purpose: HA
    uses it for anything an integration cannot name, which is as often a gap in the data as a storm. */
@@ -67,8 +68,8 @@ export function nextChange(now: Date, hours?: Hour[], nowCondition?: string): Ch
 export function changeLine(now: Date, hours?: Hour[], nowCondition?: string): string {
   const c = nextChange(now, hours, nowCondition)
   if (!c) return ''
-  if (c.kind === 'stops') return `Clearing from ${time(c.at)}`
-  return `${WEATHER_LABEL[c.condition] ?? 'Rain'} from ${time(c.at)}`
+  if (c.kind === 'stops') return t('weather.clearing', { time: time(c.at) })
+  return t('weather.wetFrom', { condition: WEATHER_LABEL[c.condition] ?? t('weather.rain'), time: time(c.at) })
 }
 
 /** Today's high and low, where the house has a daily forecast for today. */
@@ -138,7 +139,7 @@ export function openThings(): string[] {
 /** "the back door", "the back door and the kitchen window", "the back door, a window and 2 more". */
 export function listed(names: string[]): string {
   if (names.length === 0) return ''
-  if (names.length === 1) return `the ${names[0]}`
-  if (names.length === 2) return `the ${names[0]} and the ${names[1]}`
-  return `the ${names[0]}, the ${names[1]} and ${names.length - 2} more`
+  if (names.length === 1) return t('weather.the1', { a: names[0] })
+  if (names.length === 2) return t('weather.the2', { a: names[0], b: names[1] })
+  return t('weather.theMore', { a: names[0], b: names[1], n: names.length - 2 })
 }

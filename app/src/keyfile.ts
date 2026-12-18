@@ -4,6 +4,8 @@
  *  "web" (a Web application client) or "installed" (a desktop one) holding the client ID, the secret,
  *  the Cloud project ID and the redirect addresses it was created with. Parsed in the browser only;
  *  the file itself never goes anywhere. */
+import { t } from './words'
+
 export type KeyFile = { client_id: string; client_secret: string; project_id: string | null; kind: 'web' | 'installed' | 'other'; redirects: string[] }
 
 export function parseKeyFile(text: string): KeyFile | null {
@@ -19,7 +21,7 @@ export function parseKeyFile(text: string): KeyFile | null {
 
 /** What to tell the person before they continue, or null when the key looks right for `redirect`. */
 export function keyFileWarning(k: KeyFile, redirect: string | undefined): string | null {
-  if (k.kind === 'installed') return 'This key is for a desktop app. Google Nest needs a Web application client; make one of those and download its file instead.'
-  if (redirect && k.redirects.length && !k.redirects.includes(redirect)) return `This key was downloaded without the redirect address below. Add it on Google's side, or continue if you added it after downloading.`
+  if (k.kind === 'installed') return t('accounts.desktopKey')
+  if (redirect && k.redirects.length && !k.redirects.includes(redirect)) return t('accounts.redirectMissing')
   return null
 }

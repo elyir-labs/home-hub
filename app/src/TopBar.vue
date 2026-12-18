@@ -21,6 +21,7 @@ import WeatherArt from './WeatherArt.vue'
 import People from './People.vue'
 import { narrow, setupLeft, setupNow } from './band'
 import { app, inApp, openHouses } from './inapp'
+import { t } from './words'
 
 const props = defineProps<{ clock: string; day: string; now: Date; tab: 'home' | 'rooms' | 'cameras'; inRoom: boolean; docked?: boolean }>()
 const emit = defineEmits<{ go: [tab: 'home' | 'rooms' | 'cameras'] }>()
@@ -42,8 +43,8 @@ const waiting = computed(waitingToAdd)
 
 const tabs = computed(() => [
   { id: 'home' as const, label: yours.value, icon: 'home' },
-  { id: 'rooms' as const, label: 'Rooms', icon: 'switch' },
-  { id: 'cameras' as const, label: 'Cameras', icon: 'camera' },
+  { id: 'rooms' as const, label: t('app.tabRooms'), icon: 'switch' },
+  { id: 'cameras' as const, label: t('app.tabCameras'), icon: 'camera' },
 ])
 </script>
 
@@ -53,10 +54,10 @@ const tabs = computed(() => [
       <span class="topbar-time display">{{ clock }}</span>
       <span class="topbar-day">{{ day }}</span>
     </div>
-    <nav class="tabs" aria-label="Around the house" v-if="!docked">
+    <nav class="tabs" :aria-label="t('app.tabsLabel')" v-if="!docked">
       <!-- as drawn: the house glyph leads, the tabs are words -->
-      <button v-for="t in tabs" :key="t.id" class="tab" :class="{ active: tab === t.id && !(inRoom && t.id === 'home') }" @click="emit('go', t.id)">
-        <Icon v-if="t.id === 'home'" :name="t.icon" :size="16" /><span>{{ t.label }}</span>
+      <button v-for="b in tabs" :key="b.id" class="tab" :class="{ active: tab === b.id && !(inRoom && b.id === 'home') }" @click="emit('go', b.id)">
+        <Icon v-if="b.id === 'home'" :name="b.icon" :size="16" /><span>{{ b.label }}</span>
       </button>
     </nav>
     <div class="topbar-right">
@@ -64,11 +65,11 @@ const tabs = computed(() => [
            row, and its left end is where a screen says what it is. With one house that is whether it is
            connected; with several it will be the house's name (design/houses/, B). -->
       <button v-if="inApp && app.name" class="house-switch" :class="{ up: store.linkUp, others: app.others }" @click="openHouses"
-              :aria-label="app.others ? `${app.name}. Another house needs you. Switch house` : `${app.name}. Switch house`">
+              :aria-label="app.others ? t('app.switchHouseOthers', { name: app.name }) : t('app.switchHouse', { name: app.name })">
         <span class="house-switch-dot"></span><span class="house-switch-name">{{ app.name }}</span><Icon name="chevron" :size="14" class="house-switch-open" />
       </button>
       <span v-else class="link" :class="linkNow().cls">{{ linkNow().word }}</span>
-      <span class="topbar-wx" v-if="temp" :aria-label="`Outside, ${temp}`">
+      <span class="topbar-wx" v-if="temp" :aria-label="t('app.outside', { temp })">
         <WeatherArt class="topbar-cloud" />
         <span class="topbar-temp">{{ temp }}</span>
       </span>
@@ -76,10 +77,10 @@ const tabs = computed(() => [
            stops shouting after an hour, and this stays for as long as the thing is knocking, so the
            house goes quiet without forgetting. design/knock/. -->
       <People v-if="docked" />
-      <button v-if="!docked" class="topbar-add" :class="{ attention: waiting }" @click="store.sheet = 'add'" :aria-label="waiting ? `Add to the house, ${waiting} waiting` : 'Add to the house'">
+      <button v-if="!docked" class="topbar-add" :class="{ attention: waiting }" @click="store.sheet = 'add'" :aria-label="waiting ? t('app.addWaiting', { n: waiting }) : t('app.addToHouse')">
         <Icon name="plus" :size="18" />
       </button>
-      <button v-if="!docked" class="topbar-add topbar-house" :class="{ attention: updateReady() || unfinished }" @click="store.sheet = 'house'" :aria-label="updateReady() ? 'This house, an update is ready' : unfinished ? 'This house, setup is not finished' : 'This house'">
+      <button v-if="!docked" class="topbar-add topbar-house" :class="{ attention: updateReady() || unfinished }" @click="store.sheet = 'house'" :aria-label="updateReady() ? t('app.thisHouseUpdate') : unfinished ? t('app.thisHouseUnfinished') : t('app.thisHouse')">
         <Icon name="menu" :size="18" />
       </button>
     </div>

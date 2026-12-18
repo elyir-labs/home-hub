@@ -161,6 +161,24 @@ class ThermostatCompanionTests(unittest.TestCase):
         for k in ("own_sensors", "comfort", "air"): self.assertNotIn(k, a)
 
 
+class ZigbeeSettingsAreNotSwitches(unittest.TestCase):
+    """Reported 18 December 2026: every SONOFF plug came in as two switches, and only one worked the
+    plug. The other was its overload lock, which Zigbee2MQTT does not mark as a setting."""
+    def test_a_plug_is_one_switch_and_a_strip_keeps_its_outlets(self):
+        areas = [{"area_id": "living_room", "name": "Living Room"}]
+        devices = [{"id": "plug", "area_id": "living_room"}, {"id": "strip", "area_id": "living_room"}]
+        def sw(eid, dev, uid, name):
+            return {"entity_id": eid, "device_id": dev, "platform": "mqtt", "unique_id": uid, "original_name": name}
+        entities = [sw("switch.plug", "plug", "0xa4c1382c8075ffff_switch_zigbee2mqtt", None),
+                    sw("switch.plug_protect", "plug", "0xa4c1382c8075ffff_switch_outlet_control_protect_zigbee2mqtt", "Outlet control protect"),
+                    sw("switch.strip_l1", "strip", "0x00158d0001234567_switch_l1_zigbee2mqtt", "L1"),
+                    sw("switch.strip_l2", "strip", "0x00158d0001234567_switch_l2_zigbee2mqtt", "L2"),
+                    sw("switch.strip_lock", "strip", "0x00158d0001234567_switch_child_lock_zigbee2mqtt", "Child lock")]
+        states = [{"entity_id": e["entity_id"], "state": "off", "attributes": {"friendly_name": e["entity_id"]}} for e in entities]
+        home = Home().build(areas, devices, entities, states)
+        self.assertEqual(sorted(d for d in home.devices if d.startswith("switch.")), ["switch.plug", "switch.strip_l1", "switch.strip_l2"])
+
+
 class CameraLampTests(unittest.TestCase):
     """A Ring floodlight cam is one unit in HA with a camera entity and a light entity."""
     def snap(self, lamp="off"):
@@ -184,6 +202,40 @@ class CameraLampTests(unittest.TestCase):
         home = Home().build(*self.snap())
         home.apply_state("camera.yard", {"state": "recording", "attributes": {"friendly_name": "Backyard Live view"}})
         self.assertEqual(home.devices["camera.yard"].attrs.get("light"), "light.yard_light")
+
+
+class CameraStreams(unittest.TestCase):
+    """design/away-video/, B: a camera's smaller stream is the same camera, offered to a phone away."""
+    def build(self, *cams):
+        entities = [{"entity_id": eid, "device_id": hw, **e} for eid, hw, e in cams]
+        states = [{"entity_id": eid, "state": "idle", "attributes": {"friendly_name": eid}} for eid, _, _ in cams]
+        return Home().build([{"area_id": "porch", "name": "Porch"}], [{"id": hw, "area_id": "porch"} for hw in {c[1] for c in cams}],
+                            entities, states)
+
+    def test_reolinks_clear_and_fluent_are_one_camera(self):
+        home = self.build(("camera.door_clear", "rl1", {"translation_key": "main", "unique_id": "abc_0_main"}),
+                          ("camera.door_fluent", "rl1", {"translation_key": "sub", "unique_id": "abc_0_sub"}),
+                          ("camera.door_snapshots_fluent", "rl1", {"translation_key": "snapshots_sub", "unique_id": "abc_0_snapshots_sub"}))
+        self.assertEqual(home.smaller, {"camera.door_clear": "camera.door_fluent"})
+        self.assertTrue(home.devices["camera.door_clear"].attrs["smaller"])
+        self.assertNotIn("camera.door_fluent", home.devices)
+        self.assertEqual(sorted(d.id for d in home.rooms["porch"].devices), ["camera.door_clear", "camera.door_snapshots_fluent"])
+
+    def test_the_flag_survives_a_state_change(self):
+        home = self.build(("camera.yard_main", "o1", {"original_name": "MainStream"}), ("camera.yard_sub", "o1", {"original_name": "SubStream"}))
+        home.apply_state("camera.yard_main", {"state": "recording", "attributes": {"friendly_name": "Yard"}})
+        self.assertTrue(home.devices["camera.yard_main"].attrs["smaller"])
+
+    def test_one_stream_or_unclear_words_are_left_alone(self):
+        home = self.build(("camera.only", "g1", {"original_name": "Live view"}),
+                          ("camera.a", "u1", {"original_name": "High resolution channel"}), ("camera.b", "u1", {"original_name": "Medium resolution channel"}),
+                          ("camera.fluent_alone", "rl2", {"translation_key": "sub"}))
+        self.assertEqual(home.smaller, {})
+        self.assertEqual(len(home.rooms["porch"].devices), 4)
+
+    def test_a_two_lens_camera_is_paired_lens_by_lens(self):
+        home = self.build(*[(f"camera.duo_{size}_{lens}", "duo", {"translation_key": f"{size}_lens_{lens}"}) for size in ("main", "sub") for lens in (0, 1)])
+        self.assertEqual(home.smaller, {"camera.duo_main_0": "camera.duo_sub_0", "camera.duo_main_1": "camera.duo_sub_1"})
 
 
 class TwoSwitchesOneLight(unittest.TestCase):

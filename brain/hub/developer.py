@@ -23,6 +23,7 @@ import base64, binascii, hashlib, hmac, json, logging, os, re, socket, struct, t
 from . import network as network_mod
 from . import updates as updates_mod
 from .settings import DATA
+from .words import wording
 
 log = logging.getLogger("hub.developer")
 
@@ -53,25 +54,25 @@ def branch_ok(name: str) -> bool:
 def parse_key(line: str) -> dict:
     """One authorized_keys line, checked: a type we allow, a body that decodes and names that type, a short comment."""
     parts = (line or "").strip().split(None, 2)
-    if len(parts) < 2: raise ValueError("That doesn't look like a public key. It starts with ssh-ed25519 or similar.")
+    if len(parts) < 2: raise ValueError(wording("developer.notAKey"))
     kind, body = parts[0], parts[1]
     comment = parts[2].strip() if len(parts) > 2 else ""
-    if kind not in KEY_TYPES: raise ValueError(f"{kind[:30]} keys aren't accepted. Use an ed25519 key.")
+    if kind not in KEY_TYPES: raise ValueError(wording("developer.typeRefused", kind=kind[:30]))
     try: blob = base64.b64decode(body, validate=True)
-    except (binascii.Error, ValueError): raise ValueError("That key is cut short or has something extra in it.")
-    if _string(blob, 0)[0] != kind.encode(): raise ValueError("That key's body doesn't match its type.")
+    except (binascii.Error, ValueError): raise ValueError(wording("developer.badBody"))
+    if _string(blob, 0)[0] != kind.encode(): raise ValueError(wording("developer.typeMismatch"))
     if kind == "ssh-rsa" and _rsa_bits(blob) < RSA_BITS:
-        raise ValueError(f"That RSA key is too short. Use an ed25519 key, or RSA of at least {RSA_BITS} bits.")
+        raise ValueError(wording("developer.rsaShort", bits=RSA_BITS))
     if len(comment) > 100 or any(ord(c) < 32 or ord(c) > 126 for c in comment):
-        raise ValueError("That key's comment is too long or has odd characters in it.")
+        raise ValueError(wording("developer.badComment"))
     fp = "SHA256:" + base64.b64encode(hashlib.sha256(blob).digest()).decode().rstrip("=")
     return {"line": f"{kind} {body}" + (f" {comment}" if comment else ""), "type": kind, "fingerprint": fp, "name": comment}
 
 
 def _string(blob: bytes, at: int) -> tuple[bytes, int]:
-    if at + 4 > len(blob): raise ValueError("That key is cut short.")
+    if at + 4 > len(blob): raise ValueError(wording("developer.cutShort"))
     n = struct.unpack(">I", blob[at:at + 4])[0]
-    if at + 4 + n > len(blob): raise ValueError("That key is cut short.")
+    if at + 4 + n > len(blob): raise ValueError(wording("developer.cutShort"))
     return blob[at + 4:at + 4 + n], at + 4 + n
 
 
@@ -119,14 +120,14 @@ class Developer:
     def choose_channel(self, channel: str) -> dict:
         channel = (channel or "").strip()
         if channel.lower() in NAMED: channel = channel.lower()
-        elif not branch_ok(channel): raise ValueError("That isn't a branch name.")
+        elif not branch_ok(channel): raise ValueError(wording("developer.notABranch"))
         else:
             try: updates_mod._get(f"https://api.github.com/repos/{updates_mod.REPO}/branches/{urllib.parse.quote(channel, safe='')}")
             except urllib.error.HTTPError as e:
-                if e.code == 404: raise ValueError(f"There is no branch called {channel} on GitHub.")
-                raise ValueError("GitHub didn't answer, so that branch couldn't be checked. Try again in a minute.")
+                if e.code == 404: raise ValueError(wording("developer.noSuchBranch", branch=channel))
+                raise ValueError(wording("developer.branchUnchecked"))
             except Exception:
-                raise ValueError("GitHub didn't answer, so that branch couldn't be checked. Try again in a minute.")
+                raise ValueError(wording("developer.branchUnchecked"))
         self.hub.settings.set(developer_channel=channel)
         CHANNEL_REQUEST.write_text(json.dumps({"at": time.time(), "channel": channel}))
         log.info("asked the host to follow %s", channel)
@@ -156,15 +157,15 @@ class Developer:
     def add_keys(self, lines: list, source: str) -> dict:
         source = str(source or "pasted")
         user = source.split(":", 1)[1] if source.startswith("github:") else ""
-        if source != "pasted" and not (user and GITHUB_USER.match(user)): raise ValueError("Keys come pasted or from a GitHub username.")
+        if source != "pasted" and not (user and GITHUB_USER.match(user)): raise ValueError(wording("developer.keySource"))
         w = self._wanted(); have = {k["fingerprint"] for k in w["keys"]}
-        if not lines: raise ValueError("There was no key in that.")
+        if not lines: raise ValueError(wording("developer.noKey"))
         for line in lines:
             k = parse_key(str(line))
             if k["fingerprint"] in have: continue
-            k.update(name=k["name"] or (f"{user} on GitHub" if user else k["type"]), added=int(time.time()), source=source)
+            k.update(name=k["name"] or (wording("developer.githubKeyName", user=user) if user else k["type"]), added=int(time.time()), source=source)
             w["keys"].append(k); have.add(k["fingerprint"])
-        if len(w["keys"]) > MAX_KEYS: raise ValueError(f"That would be more than {MAX_KEYS} keys.")
+        if len(w["keys"]) > MAX_KEYS: raise ValueError(wording("developer.tooManyKeys", max=MAX_KEYS))
         # The page says adding a key is how SSH is turned on, and has no other switch for it while it is off.
         self._want(True, w["keys"])
         return self.summary()
@@ -178,23 +179,23 @@ class Developer:
 
     def set_ssh(self, on: bool) -> dict:
         w = self._wanted()
-        if on and not w["keys"]: raise ValueError("Add a key first. With none, nothing could sign in.")
+        if on and not w["keys"]: raise ValueError(wording("developer.keyFirst"))
         self._want(bool(on), w["keys"])
         return self.summary()
 
     def github_keys(self, user: str) -> list:
-        if not GITHUB_USER.match(user or ""): raise ValueError("That isn't a GitHub username.")
+        if not GITHUB_USER.match(user or ""): raise ValueError(wording("developer.notAUser"))
         try: text = _get_text(f"https://github.com/{user}.keys")
         except urllib.error.HTTPError as e:
-            if e.code == 404: raise ValueError(f"GitHub has no one called {user}.")
-            raise ValueError("GitHub didn't answer. Try again in a minute.")
-        except Exception: raise ValueError("GitHub didn't answer. Try again in a minute.")
+            if e.code == 404: raise ValueError(wording("developer.noSuchUser", user=user))
+            raise ValueError(wording("developer.githubDown"))
+        except Exception: raise ValueError(wording("developer.githubDown"))
         out = []
         for line in text.splitlines():
             try: k = parse_key(line)
             except ValueError: continue
-            out.append({"line": k["line"], "type": k["type"], "fingerprint": k["fingerprint"], "name": f"{user} on GitHub"})
-        if not out: raise ValueError(f"{user} has no keys on GitHub that this hub accepts.")
+            out.append({"line": k["line"], "type": k["type"], "fingerprint": k["fingerprint"], "name": wording("developer.githubKeyName", user=user)})
+        if not out: raise ValueError(wording("developer.noUsableKeys", user=user))
         return out
 
     def ssh(self) -> dict:
@@ -259,8 +260,8 @@ class Developer:
         for pid, ip in self._screen_ips.items():
             if ip == s.get("ip"):
                 p = self.hub.phones.get(pid)
-                if p: return p.get("name") or s.get("host") or "A screen"
-        return s.get("host") or "A screen"
+                if p: return p.get("name") or s.get("host") or wording("developer.aScreen")
+        return s.get("host") or wording("developer.aScreen")
 
     def _head(self, branch: str) -> str | None:
         return self._cached(f"head:{branch}", lambda: updates_mod._get(updates_mod.COMMIT_API.format(branch=urllib.parse.quote(branch, safe="")))["sha"])

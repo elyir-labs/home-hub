@@ -26,6 +26,7 @@ from datetime import datetime
 from .health import when
 from .messages import said, way
 from .settings import DATA
+from .words import wording
 
 log = logging.getLogger("hub.healed")
 
@@ -37,14 +38,15 @@ NAMED = 2                     # what was cut off, by name, before the rest becom
 
 # Compose's services, in the words the panel already uses for them (provision.PARTS), and the
 # integration whose things go quiet when each one stops. "*" is the engine: everything goes with it.
-PARTS = {"mosquitto": ("Device messages", "mqtt"), "zigbee2mqtt": ("The Zigbee radio", "mqtt"),
-         "ring-mqtt": ("Ring", "mqtt"), "zwave-js-ui": ("The Z-Wave radio", "zwave_js"),
-         "matter-server": ("Matter", "matter"), "homeassistant": ("The hub's main software", "*"),
-         "matter-bridge": ("Sharing with Apple Home, Google Home and Alexa", None),
-         "wyoming-piper": ("The hub's voice", None), "wyoming-whisper": ("The hub's hearing", None),
-         "caddy": ("The connection to this screen", None),
-         "frpc": ("Using the house from anywhere", None),
-         "lan-cert": ("The secure connection at home", None)}
+PARTS = {"mosquitto": (wording("healed.mosquitto"), "mqtt"), "zigbee2mqtt": (wording("healed.zigbee"), "mqtt"),
+         "ring-mqtt": (wording("healed.ring"), "mqtt"), "zwave-js-ui": (wording("healed.zwave"), "zwave_js"),
+         "matter-server": (wording("healed.matter"), "matter"), "homeassistant": (wording("healed.engine"), "*"),
+         "matter-bridge": (wording("healed.sharing"), None),
+         "wyoming-piper": (wording("healed.voice"), None), "wyoming-whisper": (wording("healed.hearing"), None),
+         "hearing-live": (wording("healed.hearingLive"), None),
+         "caddy": (wording("healed.screen"), None),
+         "frpc": (wording("healed.anywhere"), None),
+         "lan-cert": (wording("healed.secure"), None)}
 
 
 def stamp(docker_time: str) -> float | None:
@@ -57,7 +59,7 @@ def stamp(docker_time: str) -> float | None:
 
 
 def named(p: str) -> str:
-    return PARTS.get(p, ("Part of the hub", None))[0]
+    return PARTS.get(p, (wording("healed.unknownPart"), None))[0]
 
 
 def lower(s: str) -> str:
@@ -111,26 +113,25 @@ class Healed:
             a = h.get("stopped") or None
             name = named(h["service"])
             whom = self.whom(h.get("with") or [], h["service"])
-            after = f", so {whom} cut off until the hub started it again itself." if whom else \
-                    ". The hub started it again itself."
             if a and h.get("boot") and abs(a - float(h["boot"])) < BOOT:
-                text = f"The hub lost power at {when(a, tz, now)}. When it came back, {lower(name)} did not{after}"
+                holes = {"when": when(a, tz, now), "part": lower(name), "whom": whom}
+                text = wording("healed.powerCut", **holes) if whom else wording("healed.powerCutAlone", **holes)
             elif a:
-                text = f"{name} stopped at {when(a, tz, now)} and did not start again{after}"
+                holes = {"name": name, "when": when(a, tz, now), "whom": whom}
+                text = wording("healed.stopped", **holes) if whom else wording("healed.stoppedAlone", **holes)
             else:
-                text = f"{name} was not running{after}"
-            span = f"{when(a, tz, now)} – {when(b, tz, now)}" if a and when(a, tz, now) != when(b, tz, now) else when(b, tz, now)
+                text = wording("healed.notRunning", name=name, whom=whom) if whom else wording("healed.notRunningAlone", name=name)
+            span = wording("healed.span", **{"from": when(a, tz, now), "to": when(b, tz, now)}) if a and when(a, tz, now) != when(b, tz, now) else when(b, tz, now)
             out.append({"kind": "over", "subject": f"healed:{h['service']}", "seconds": (b - a) if a else 0,
                         "ts": b, "text": text, "word": "hub", "when": span, "acts": []})
         return out
 
     def whom(self, names: list, svc: str) -> str:
-        if PARTS.get(svc, (None, None))[1] == "*": return "everything in the house was"
+        if PARTS.get(svc, (None, None))[1] == "*": return wording("healed.cutAll")
         if not names: return ""
-        if len(names) == 1: return f"{names[0]} was"
-        if len(names) <= NAMED: return f"{names[0]} and {names[1]} were"
-        rest = len(names) - NAMED
-        return f"{', '.join(names[:NAMED])} and {rest} more {'thing' if rest == 1 else 'things'} were"
+        if len(names) == 1: return wording("healed.cutOne", a=names[0])
+        if len(names) <= NAMED: return wording("healed.cutTwo", a=names[0], b=names[1])
+        return wording("healed.cutMore", a=names[0], b=names[1], n=len(names) - NAMED)
 
     # ---- again: Needs a look ----
     def notes(self, now=None) -> list:

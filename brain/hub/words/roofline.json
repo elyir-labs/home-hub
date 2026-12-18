@@ -1,0 +1,198 @@
+{
+  "about": "The roofline, the outside light made of one or more strip controllers: its occasions and their looks, its evenings, why it is on or off, the which-way-round steps, and what it says when a request can't be done.",
+  "words": {
+    "christmas": {
+      "text": "Christmas",
+      "where": "Name of the Christmas occasion: heading of the look card on the Roofline's pane, the Start it now button, and in sentences about it",
+      "note": "Lowercased, it must stay one of the words the command box matches for this occasion (OCCASION_WORDS in roofline.py): the command box's suggestions are built from it (\"start christmas\")."
+    },
+    "christmasLook": {
+      "text": "Red and green, chasing each other slowly",
+      "where": "The look card's description of the Christmas look on the Roofline's pane, until the household keeps a look of its own",
+      "note": "The chase takes 2.8 seconds a turn, in blocks of four lights."
+    },
+    "halloween": {
+      "text": "Halloween",
+      "where": "Name of the Halloween occasion on the Roofline's look card and in sentences about it",
+      "note": "Lowercased, it must stay one of the command box's words for it."
+    },
+    "halloweenLook": {
+      "text": "Orange and purple, unsteady like embers",
+      "where": "The look card's description of the Halloween look on the Roofline's pane"
+    },
+    "easter": {
+      "text": "Easter",
+      "where": "Name of the Easter occasion on the Roofline's look card and in sentences about it",
+      "note": "Lowercased, it must stay one of the command box's words for it."
+    },
+    "easterLook": {
+      "text": "Spring colors, drifting slowly",
+      "where": "The look card's description of the Easter look on the Roofline's pane",
+      "note": "The colors are pink, mint and lilac."
+    },
+    "july4": {
+      "text": "July 4th",
+      "where": "Name of the July 4th occasion on the Roofline's look card and in sentences about it",
+      "note": "Lowercased, it must stay one of the command box's words for it (\"july 4th\")."
+    },
+    "july4Look": {
+      "text": "Red, white and blue, twinkling",
+      "where": "The look card's description of the July 4th look on the Roofline's pane"
+    },
+    "lookQuick": {
+      "text": "{colors}, {motion} quickly",
+      "where": "The description of a look the household said in the command box or picked colors for, on the Roofline's look card; {colors} is the color names joined with commas and \"and\", {motion} one of the five motion words (still, drifting, flickering, chasing, twinkling). The first letter is capitalized.",
+      "note": "Quickly is half the motion's usual time a turn."
+    },
+    "lookSlow": {
+      "text": "{colors}, {motion} slowly",
+      "where": "The same description for a look at its usual pace; {colors} and {motion} as in lookQuick",
+      "note": "\"Slowly\" is the usual pace, not a slow one."
+    },
+    "lookStill": {
+      "text": "{colors}, {motion}",
+      "where": "The same description for a still look, where {motion} is \"still\""
+    },
+    "heldStill": {
+      "text": "{colors}, held still",
+      "where": "The look card's description on the Roofline's pane when Hold it still is on; {colors} is the part of the look's description before its first comma"
+    },
+    "everyEvening": {
+      "text": "Every evening",
+      "where": "The roofline's evenings setting, as the hub words it for the Roofline's pane",
+      "note": "The panel words this setting itself today; this copy goes out in the roofline's status."
+    },
+    "onlyOccasions": {
+      "text": "Only for occasions",
+      "where": "The roofline's evenings setting, as the hub words it for the Roofline's pane",
+      "note": "The panel words this setting itself today."
+    },
+    "notByItself": {
+      "text": "Not by itself",
+      "where": "The roofline's evenings setting, as the hub words it for the Roofline's pane",
+      "note": "The panel words this setting itself today."
+    },
+    "nthController": {
+      "text": "The {nth} controller",
+      "where": "What a roofline's light strip controller is called until somebody names where it is; shown under each controller on the Roofline's pane. {nth} is first, second … eighth, then 9th, 10th and on, in the order they were set up.",
+      "note": "Must start with \"The \": the panel drops it and lowercases the rest to say \"the second controller is dark\"."
+    },
+    "sayWhere": {
+      "text": "Say where it is.",
+      "where": "Error message when a roofline controller is renamed with an empty name"
+    },
+    "oneStrip": {
+      "text": "A roofline of one strip already goes the only way it can.",
+      "where": "Error message when the way round is asked for on a roofline that has only one strip"
+    },
+    "nobodyInYard": {
+      "text": "Nobody is showing the roof which way round just now.",
+      "where": "Error message when a strip is tapped, or Start again is tapped, on the which-way-round screen after it was closed"
+    },
+    "notAPart": {
+      "text": "That is not a part of this roofline.",
+      "where": "Error message when the which-way-round screen taps a strip that is no longer part of the roofline"
+    },
+    "tapEveryColor": {
+      "text": "Tap every color first, in the order they go round.",
+      "where": "Error message when That's all of them is tapped on the which-way-round screen before every strip's color was tapped"
+    },
+    "watchFirst": {
+      "text": "Watch it go round first.",
+      "where": "Error message when the way round is kept before the white light has been sent round the roof"
+    },
+    "alreadyShowing": {
+      "text": "{name} is already showing.",
+      "where": "Error message (also the command box's reply) when somebody asks to start an occasion while one is already showing; {name} is the occasion showing"
+    },
+    "onlyBefore": {
+      "text": "{name} can only be started in the four weeks before it.",
+      "where": "Error message (also the command box's reply) when somebody asks to start an occasion that is more than four weeks away; {name} is the occasion",
+      "note": "Exactly 28 days."
+    },
+    "nothingSoon": {
+      "text": "Nothing starts in the next four weeks.",
+      "where": "Error message (also the command box's reply) when somebody asks to start the next occasion and none begins within four weeks",
+      "note": "Exactly 28 days."
+    },
+    "notShowing": {
+      "text": "{name} isn't showing.",
+      "where": "Error message (also the command box's reply) when somebody asks to end an occasion that isn't the one showing; {name} is the occasion they named"
+    },
+    "noneShowing": {
+      "text": "No occasion is showing on the roofline.",
+      "where": "Error message (also the command box's reply) when somebody asks to end the occasion and none is showing"
+    },
+    "datesNow": {
+      "text": "Now – {end}",
+      "where": "When the occasion runs, on the Roofline's look card, on the day it was started early; {end} is its last day (\"Jan 6\")"
+    },
+    "datesUntil": {
+      "text": "until {end}",
+      "where": "When the occasion runs, on the Roofline's look card, on later days of an occasion started early; {end} is its last day (\"Jan 6\")"
+    },
+    "pickAColor": {
+      "text": "Pick at least one color.",
+      "where": "Error message when colors are kept on the Roofline's pane with none chosen"
+    },
+    "notAColor": {
+      "text": "“{color}” isn't one of the roof's colors.",
+      "where": "Error message when a color the roof can't show is sent from the Roofline's pane; {color} is what was sent",
+      "note": "The roof's eleven colors are fixed: red, green, white, warm, gold, orange, pink, purple, lilac, blue and mint."
+    },
+    "noRoofline": {
+      "text": "There's no roofline to show it on.",
+      "where": "Error message (also the command box's reply) when a look is said in the command box and the house has no roofline"
+    },
+    "nothingToKeep": {
+      "text": "Nothing is playing on the roof to keep.",
+      "where": "Error message (also the command box's reply) when Keep it is asked for after the said look stopped playing",
+      "note": "A said look plays for 5 minutes, then the roof goes back."
+    },
+    "whichOccasion": {
+      "text": "Which occasion is it for? Say “Christmas: red and white, twinkling”.",
+      "where": "Error message (also the command box's reply) when a said look is kept with no occasion showing or named",
+      "note": "The example must stay a sentence the command box understands."
+    },
+    "eveningsAnswers": {
+      "text": "Every evening, only for occasions, or not by itself.",
+      "where": "Error message when the roofline's evenings are set to something that is none of the three answers",
+      "note": "Lists everyEvening, onlyOccasions and notByItself; keep it in step with them."
+    },
+    "whyEveningsOff": {
+      "text": "Its evenings are off, so it is a light like any other: on when somebody turns it on.",
+      "where": "The sentence on the Roofline's pane saying why the roof is on or off, when it doesn't come on by itself in the evening",
+      "note": "The pane shows only the first sentence of every why line except whyStartedEarly."
+    },
+    "whyStartedEarly": {
+      "text": "On at dusk because it keeps evenings. {name} started early, so that is how it looks.",
+      "where": "Why the roof is on, on the Roofline's pane, during an occasion somebody started early; {name} is the occasion. The pane shows both sentences.",
+      "note": "Dusk is when the sun is 4° below the horizon, about 20 minutes after sunset."
+    },
+    "whyOccasion": {
+      "text": "On at dusk because it keeps evenings. {name} is on in the house, so that is how it looks.",
+      "where": "Why the roof is on, on the Roofline's pane, during an occasion; {name} is the occasion. The pane shows only the first sentence."
+    },
+    "whyEveryday": {
+      "text": "On at dusk because it keeps evenings, in its everyday warm white. No occasion, no colors.",
+      "where": "Why the roof is on, on the Roofline's pane, on an ordinary evening. The pane shows only the first sentence."
+    },
+    "whyNoOccasion": {
+      "text": "No occasion tonight, and its evenings are only for occasions.",
+      "where": "Why the roof is off, on the Roofline's pane, when it comes on only for occasions and none is showing"
+    },
+    "whyEnded": {
+      "text": "Off at {end}, the end of its evenings.",
+      "where": "Why the roof is off, on the Roofline's pane, after tonight's evening ended; {end} is the time it goes off (\"11 PM\")",
+      "note": "11 PM unless the household chose another time."
+    },
+    "whyWillCome": {
+      "text": "It comes on at dusk and goes off at {end}.",
+      "where": "Why the roof is off, on the Roofline's pane, before tonight's evening; {end} is the time it goes off (\"11 PM\")"
+    },
+    "cameOn": {
+      "text": "The roofline came on at dusk",
+      "where": "Line in the band at the top of Home for an hour after the roof came on by itself in the evening; tapping it is the undo"
+    }
+  }
+}

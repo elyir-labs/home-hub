@@ -1,0 +1,72 @@
+/* SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+   SPDX-License-Identifier: AGPL-3.0-or-later */
+/* What every board in this collection shares: the panel's tokens under Warm at 7:40 PM, the answer card,
+   and the strip of chips that drives the turn. The home behind each board is the shipped panel with its
+   bar hidden (assets/wall.jpg, assets/phone.jpg), so only the part being argued is drawn by hand. */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #1d1e1b; }
+body {
+  font-family: "Instrument Sans", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  --ink: #f1eee8; --ink-2: #b9b5ad; --muted: #7f7d77;
+  --edge: rgba(255,255,255,.1); --edge-hi: rgba(255,255,255,.18);
+  --lamp-rgb: 233,184,114; --lamp: rgb(var(--lamp-rgb));
+  --live-rgb: 116,198,157; --live: rgb(var(--live-rgb));
+  --r-lg: 22px; --r-md: 16px; --r-sm: 12px;
+  --ease: cubic-bezier(.2,.7,.2,1);
+}
+.screen { position: relative; overflow: hidden; color: var(--ink); background-size: cover; }
+.wall { width: 1440px; height: 900px; font-size: 17px; background-image: url(assets/wall.jpg); }
+.phone { width: 390px; height: 844px; font-size: 16px; background-image: url(assets/phone.jpg); }
+.phone.light { --ink: #22201c; --ink-2: #5b574f; --muted: #8a857b; --edge: rgba(30,27,22,.1); --edge-hi: rgba(30,27,22,.16); }
+
+/* ---------- the orb, as the panel draws it under Glass and Warm (panel.css, move 7) ---------- */
+.orb { position: relative; flex: none; border-radius: 50%; overflow: hidden; background: #17133d;
+  box-shadow: inset 0 0 0 1.2px rgba(255,255,255,.34), 0 6px 18px -4px rgba(80,40,180,.6); }
+.orb i { position: absolute; filter: blur(7px); }
+.orb .cool { inset: -34%; background: radial-gradient(closest-side at 32% 30%, #8b7bff, transparent 72%), radial-gradient(closest-side at 72% 34%, #57e0d0, transparent 70%); }
+.orb .warm { inset: -30%; opacity: .92; background: radial-gradient(closest-side at 36% 72%, #ff8fc4, transparent 70%), radial-gradient(closest-side at 74% 74%, #ffc98a, transparent 70%); }
+.orb::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(closest-side at 32% 24%, rgba(255,255,255,.62), transparent 56%); }
+
+/* ---------- the bar's pill, as shipped under Warm at night ---------- */
+.pill { position: absolute; display: flex; align-items: center; gap: 12px; height: 62px; padding: 6px 8px 6px 6px;
+  border-radius: 999px; background: linear-gradient(148deg, rgba(58,60,54,.86), rgba(40,42,38,.9));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 18px 40px -18px rgba(0,0,0,.7); }
+.pill .field { flex: 1; min-width: 0; font-size: 18px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: clip; }
+.pill .field .ph { color: var(--muted); }
+.pill .go { flex: none; height: 40px; padding: 0 16px; border-radius: 999px; background: #f1eee8; color: #1e1b24;
+  font-size: 15px; font-weight: 500; display: grid; place-items: center; }
+.pill .go.quiet { background: rgba(255,255,255,.1); color: var(--ink-2); }
+
+/* ---------- words while they are being said ---------- */
+.said { color: var(--ink); }
+.said .tail { color: var(--ink-2); }
+.said .caret { display: inline-block; width: 2px; height: 1em; margin-left: 3px; vertical-align: -.12em; background: var(--lamp); border-radius: 1px; animation: caret 1s steps(2) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+
+/* ---------- the answer, with what was heard above it ---------- */
+.answer { position: absolute; padding: 14px 18px 15px; border-radius: var(--r-md); background: rgba(22,24,30,.94);
+  border: 1px solid var(--edge-hi); box-shadow: 0 14px 40px -12px rgba(0,0,0,.7);
+  transition: opacity 320ms var(--ease), transform 320ms var(--ease); }
+.answer.off { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.answer .heard { display: flex; align-items: center; gap: 8px; font-size: 14.5px; color: var(--ink-2); }
+.answer .heard svg { color: var(--muted); }
+.answer .did { margin-top: 5px; display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 500; }
+.answer .did .tick { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--live-rgb),.18); color: var(--live); }
+.answer .again { margin-top: 10px; display: flex; gap: 8px; }
+.answer .again span { height: 34px; padding: 0 14px; border-radius: 999px; display: grid; place-items: center; font-size: 14.5px; background: rgba(255,255,255,.08); }
+.answer .again span:first-child { background: #f1eee8; color: #1e1b24; }
+
+svg.i { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ---------- the board's own controls, not part of the design ---------- */
+.ctl { position: absolute; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px;
+  border-radius: 12px; border: 1px dashed rgba(255,255,255,.28); background: rgba(10,10,12,.72);
+  font: 500 12px/1 -apple-system, system-ui, sans-serif; color: #d8d4cc; backdrop-filter: blur(8px); }
+.wall .ctl { top: 22px; left: 50%; transform: translateX(-50%); max-width: 640px; }
+.phone .ctl { top: 8px; left: 8px; right: 8px; justify-content: center; }
+.ctl b { font-weight: 600; color: #9e9a92; margin: 0 4px; text-transform: uppercase; letter-spacing: .06em; font-size: 10.5px; }
+.ctl span { cursor: pointer; padding: 6px 9px; border-radius: 8px; background: rgba(255,255,255,.08); white-space: nowrap; }
+.ctl span.on { background: #e9b872; color: #2a1c07; }
+.ctl .now { background: none; color: #e9b872; cursor: default; min-width: 74px; }

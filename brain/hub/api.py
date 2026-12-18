@@ -11,8 +11,9 @@ from fastapi.responses import Response, JSONResponse, FileResponse, StreamingRes
 from starlette.background import BackgroundTask
 from fastapi import Request
 from . import ha_setup
-from . import boxes, doorbell
+from . import boxes, doorbell, meter
 from .ha_adapter import HAAdapter, AuthError
+from .rekey import Rekey
 from . import forecast as forecast_of
 from .model import CONTROLS, Home, kinds_for, kind_of, default_kind
 from .events import EventLog, asked_by
@@ -61,6 +62,7 @@ from .screens import Screens
 from .art import Art
 from .board import Board
 from . import words
+from .words import wording
 from .power import Power
 from .signals import Signals
 from . import things
@@ -125,7 +127,8 @@ class Hub:
     """Keeps the house model alive whatever the driver layer is doing.
 
     driver: "down" (HA not answering) → "fresh" (HA has no owner yet) → "needs-login" (HA is set up
-    but we hold no token) → "connecting" → "ready". Setup endpoints move it along; the loop keeps
+    but we hold no token) → "connecting" → "ready", or "stuck" when HA refuses the hub and it could not let
+    itself back in (hub/rekey.py). Setup endpoints move it along; the loop keeps
     retrying on its own, and the panel is told every time it changes.
     """
     def __init__(self):
@@ -139,6 +142,7 @@ class Hub:
         self.pressed = boxes.Pressed(self.settings)
         self.home.room_colors = {k: list(v) for k, v in (self.settings.get("room_colors") or {}).items()}
         self.home.speaker_pairs = list(self.settings.get("speaker_pairs") or [])
+        self.home.idle = meter.Idle(self.settings.get("plug_idle"))   # what each plug draws doing nothing (hub/meter.py)
         self.home.off_home = set(self.settings.get("off_home") or [])   # what is never on Home, on any screen (design/home-keep/)
         self.home.leads = dict(self.settings.get("leads") or {})   # which part of a fan-with-a-light is the tile, where the owner has said (docs/units.md)
         self.log = EventLog(DATA / "events.db")
@@ -200,6 +204,7 @@ class Hub:
         self.backup = Backup(self)                     # the house as one file, and back
         self.handover = Handover(self)                 # moving out: the house to the next people, kept as it is (design/leaving/)
         self.restart = Restart(self)                   # turning it off and on again, at the smallest rung that could help
+        self.rekey = Rekey(self)                       # back into its own engine when its key is refused
         self.address = Address(self)                   # the house's own name outside, and the switch for it: hub/address.py
         self.elyir = ElyirAccount(self)                # the house on an Elyir account, so people sign in rather than type codes
         self.developer = Developer(self)               # for working on the hub: what it follows, SSH, the screens (design/developer/)
@@ -283,25 +288,31 @@ class Hub:
             try:
                 try: state = await asyncio.to_thread(ha_setup.driver_state, self.ha_url)
                 except Exception:
-                    self._set("down", "The hub is still starting."); await self._nap(3); continue
+                    self._set("down", wording("api.driverStarting")); await self._nap(3); continue
                 if state == "fresh":
                     self._set("fresh"); await self._nap(10); continue
                 if not self.ha_token:
-                    self._set("needs-login", "The engine was set up separately."); await self._nap(10); continue
-                self._set("connecting")
+                    self._set("needs-login", wording("api.driverSetUpSeparately")); await self._nap(10); continue
+                if self.driver != "stuck": self._set("connecting")
                 ha = HAAdapter(self.ha_url, self.ha_token)
                 try: await ha.connect()
                 except AuthError:
-                    self._set("needs-login", "The saved key no longer works."); await self._nap(10); continue
+                    # design/reconnecting/, A: the hub lets itself back in, and a person is asked only when it can't.
+                    if self.driver != "stuck": self._set("down", wording("api.driverStarting"))
+                    how = await self.rekey.let_in()
+                    if how:
+                        self.log.add("home", "engine", None, how, source="hub"); continue
+                    self._set("stuck", wording("api.driverStuck")); await self._nap(30); continue
                 except Exception as e:
-                    self._set("down", f"{e}"); await self._nap(3); continue
+                    log.warning("the home engine did not answer: %s", e)
+                    self._set("down", wording("api.driverStarting")); await self._nap(3); continue
                 self.ha = ha
                 try:
                     await self._connected()
                 except Exception:
                     log.exception("could not read the house"); await ha.close(); await self._nap(3); continue
                 await ha.wait_closed()
-                self._set("connecting", "Reconnecting to the engine.")
+                self._set("connecting")
                 await self._nap(1)
             except asyncio.CancelledError:
                 raise
@@ -316,8 +327,8 @@ class Hub:
             except Exception: log.warning("unknown time zone %r; using the host's", cfg["time_zone"])
         lat, lon = cfg.get("latitude") or 0, cfg.get("longitude") or 0
         if self.settings.get("location"): self.location = self.settings.get("location")
-        elif lat and lon: self.location = {"name": cfg.get("location_name") or "Home", "lat": lat, "lon": lon}
-        elif self.env.get("HOME_LAT") and self.env.get("HOME_LON"): self.location = {"name": "Home", "lat": float(self.env["HOME_LAT"]), "lon": float(self.env["HOME_LON"])}
+        elif lat and lon: self.location = {"name": cfg.get("location_name") or wording("api.placeNameFallback"), "lat": lat, "lon": lon}
+        elif self.env.get("HOME_LAT") and self.env.get("HOME_LON"): self.location = {"name": wording("api.placeNameFallback"), "lat": float(self.env["HOME_LAT"]), "lon": float(self.env["HOME_LON"])}
         else: log.info("no home location yet: the panel will ask for one")
         snap = await self.ha.snapshot()
         self.home.build(*snap)
@@ -352,10 +363,10 @@ class Hub:
             await asyncio.sleep(12 * 3600 if state == "ready" else 60)
 
     def ready(self):
-        if self.driver != "ready": raise HTTPException(503, "The hub is still starting.")
+        if self.driver != "ready": raise HTTPException(503, wording("api.stillStarting"))
 
     def home_dict(self):
-        hears = {"hears": True} if self.ear.enabled else {}    # absent on a hub with no speech model, which is most of them
+        hears = {"hears": True, **({"hears_live": True} if self.ear.live else {})} if self.ear.enabled else {}    # absent on a hub with no speech model, which is most of them
         return {"name": self.settings.get("home_name"), "temp_unit": self.temp_unit, "entry": self.entry, **hears, **self.home.to_dict()}
 
     def set_entry(self, rooms):
@@ -375,7 +386,7 @@ class Hub:
         levels are eventually going. A log fills with every color that was tried and put back; this
         list only ever holds the ones somebody said to keep."""
         room = self.home.rooms.get(room_id)
-        if not room or room_id == "unassigned": raise ValueError("no such room")
+        if not room or room_id == "unassigned": raise ValueError(wording("api.noSuchRoomColor"))
         h, a = round(float(hue)) % 360, max(0, min(100, round(float(amount))))
         # near enough is the same color: a lamp answers with what it managed, not what it was asked
         kept = [c for c in room.colors if not (min(abs(c[0] - h), 360 - abs(c[0] - h)) <= 8 and abs(c[1] - a) <= 8)]
@@ -483,7 +494,7 @@ class Hub:
         Add screen would go on speaking the old language until the brain restarted."""
         code = (code or "").strip()
         if not re.fullmatch(r"[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*", code):
-            raise ValueError("That is not a language tag.")
+            raise ValueError(wording("api.notALanguageTag"))
         parts = code.split("-")
         self.language = "-".join([parts[0].lower(), *parts[1:]])
         self.settings.set(language=self.language)
@@ -617,6 +628,20 @@ class Hub:
             # thermostat's own state for the log or the rules to read as one.
             dev = self.home.apply_state(d["entity_id"], d.get("new_state"))
             if dev: self._broadcast(json.dumps({"type": "device", "device": dev.__dict__}))
+            return
+        if d["entity_id"] in self.home.metered_by:
+            # One reading of a plug: news for its card and pane. Only starting or stopping work goes in the log,
+            # or a plug that reports every few seconds would fill it.
+            plug = self.home.devices.get(self.home.metered_by[d["entity_id"]])
+            was = plug.attrs.get("working") if plug else None
+            dev = self.home.apply_state(d["entity_id"], d.get("new_state"))
+            if not dev: return
+            if was is not None and dev.attrs.get("working") != was:
+                self.log.add("state", dev.id, dev.state, dev.state, source="device", detail={"working": dev.attrs.get("working"), "watts": dev.attrs.get("watts")})
+            if self.home.idle.changed:
+                self.home.idle.changed = False
+                self.settings.set(plug_idle=self.home.idle.seen)
+            self._broadcast(json.dumps({"type": "device", "device": dev.__dict__}))
             return
         old_state = d.get("old_state") or {}
         part = d["entity_id"] in self.home.part_of   # one reading of a car charger: compare the charger, not the reading
@@ -762,7 +787,7 @@ class Hub:
         elif action == "app":
             # A box opening one of its apps: woken first, because a sleeping box does not take a source.
             app = str(data.get("source") or "")
-            if dev.id not in self.home.boxes or app not in (dev.attrs.get("apps") or []): raise ValueError(f"{dev.name} has no app called {app}.")
+            if dev.id not in self.home.boxes or app not in (dev.attrs.get("apps") or []): raise ValueError(wording("api.boxNoApp", name=dev.name, app=app))
             if dev.state in ("off", "standby"): await self.ha.call("media_player", "turn_on", dev.id)
             await self.ha.call("media_player", "select_source", dev.id, source=app)
             self.home.watched.opened(dev.id, app)
@@ -793,7 +818,7 @@ class Hub:
                 else: self.home.color_pinned.discard(dev.id)
                 self.settings.set(color_pinned=sorted(self.home.color_pinned))
             key = (dev.capability.split(".")[0], action)
-            if key not in SERVICE: raise ValueError(f"{dev.capability} cannot {action}")
+            if key not in SERVICE: raise ValueError(wording("api.cannotDo", capability=dev.capability, action=action))
             domain, service = SERVICE[key]
             await self.ha.call(domain, service, dev.id, **data)
             # THE ROOFLINE IS ONE LIGHT ON THE WALL AND SEVERAL TO THE DRIVER (hub/roofline.py). A tap
@@ -809,7 +834,7 @@ class Hub:
         the room: it is somebody finding their way around an app, not doing something to the house."""
         remote = dev.attrs.get("keys") and self.home.box_remotes.get(dev.id)
         command = remote and boxes.command_for(self.home.box_platform.get(dev.id, ""), key)
-        if not command: raise ValueError(f"{dev.name} doesn't take {key} from here.")
+        if not command: raise ValueError(wording("api.boxNoKey", name=dev.name, key=key))
         await self.ha.call("remote", "send_command", remote, command=command)
 
     async def rename_unit(self, dev, name: str):
@@ -834,7 +859,7 @@ class Hub:
         Clearing it, and saying the driver's own word, are the same move: the record goes, and the house
         is back to what the driver says. Raises ValueError when the kind is not one this thing can serve."""
         offer = kinds_for(dev.capability)
-        if kind and kind not in offer: raise ValueError(f"{dev.name} cannot be shown as a {KIND_WORD.get(kind, kind).lower()}.")
+        if kind and kind not in offer: word = KIND_WORD.get(kind, kind).lower(); raise ValueError(wording("api.cannotShowAs", name=dev.name, kind=f"{'an' if word[:1] in 'aeiou' else 'a'} {word}"))
         was = kind_of(dev)
         # Against what it would be shown as anyway, not the driver's word: on a switch the house took
         # for an appliance, "plug" is a disagreement worth keeping, and "appliance" is the way back.
@@ -923,7 +948,7 @@ async def settings_lock(request: Request, call_next):
         if needs_code(m, path) and not signed_in_to_change(phone):
             who = request.client.host if request.client else ""
             wait = hub.lock.waiting(who)
-            if wait > 0: return JSONResponse({"detail": f"Too many tries. Wait {int(wait) + 1} seconds."}, status_code=429)
+            if wait > 0: return JSONResponse({"detail": wording("api.tooManyTries", n=int(wait) + 1)}, status_code=429)
             if not hub.lock.check(request.headers.get("x-hub-code"), who):
                 return JSONResponse({"detail": "code"}, status_code=401)
     return await call_next(request)
@@ -1027,9 +1052,9 @@ def setup_status(): return hub.status()
 @app.post("/setup/owner")
 async def setup_owner(body: dict):
     name, home = (body.get("name") or "").strip(), (body.get("home") or "").strip()
-    if not name: raise HTTPException(400, "A name is needed.")
-    if hub.driver not in ("fresh", "ready", "connecting", "needs-login"): raise HTTPException(503, "The hub is still starting. Try again in a moment.")
-    try: await hub.create_owner(name, home or "Home", (body.get("language") or "").strip())
+    if not name: raise HTTPException(400, wording("api.ownerNameNeeded"))
+    if hub.driver not in ("fresh", "ready", "connecting", "needs-login"): raise HTTPException(503, wording("api.stillStartingSetup"))
+    try: await hub.create_owner(name, home or wording("api.houseNameFallback"), (body.get("language") or "").strip())
     except ha_setup.SetupError as e: raise HTTPException(502, str(e))
     return hub.status()
 
@@ -1037,7 +1062,7 @@ async def setup_owner(body: dict):
 @app.post("/setup/login")
 async def setup_login(body: dict):
     u, p = (body.get("username") or "").strip(), body.get("password") or ""
-    if not u or not p: raise HTTPException(400, "Both the name and the password are needed.")
+    if not u or not p: raise HTTPException(400, wording("api.loginBothNeeded"))
     try: await hub.sign_in(u, p)
     except ha_setup.SetupError as e: raise HTTPException(401, str(e))
     return hub.status()
@@ -1045,7 +1070,7 @@ async def setup_login(body: dict):
 
 @app.post("/setup/home")
 async def setup_home(body: dict):
-    hub.settings.set(home_name=(body.get("name") or "").strip() or "Home")
+    hub.settings.set(home_name=(body.get("name") or "").strip() or wording("api.houseNameFallback"))
     hub._broadcast(json.dumps({"type": "home", "home": hub.home_dict()}))
     return hub.status()
 
@@ -1118,11 +1143,11 @@ def get_ambient():
 async def add_room(body: dict):
     hub.ready()
     name = (body.get("name") or "").strip()
-    if not name: raise HTTPException(400, "A room needs a name.")
+    if not name: raise HTTPException(400, wording("api.roomNameNeeded"))
     for r in hub.home.rooms.values():
         if r.name.lower() == name.lower(): return {"id": r.id, "name": r.name}
     try: a = await hub.ha.send("config/area_registry/create", name=name)
-    except Exception as e: raise HTTPException(502, f"could not add the room: {e}")
+    except Exception as e: raise HTTPException(502, wording("api.couldNotAddRoom", why=e))
     hub.log.add("home", "room", None, name, source="user")
     return {"id": a["area_id"], "name": a["name"]}
 
@@ -1163,14 +1188,14 @@ async def move_device(device_id: str, body: dict):
     """Put a device in a room. Moves the physical thing when there is one, so its other parts follow."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
     room = body.get("room_id") or None
     if room == "unassigned": room = None
-    if room and room not in hub.home.rooms: raise HTTPException(404, "unknown room")
+    if room and room not in hub.home.rooms: raise HTTPException(404, wording("api.unknownRoom"))
     try:
         if dev.hw: await hub.ha.send("config/device_registry/update", device_id=dev.hw, area_id=room)
         if dev.own_room or not dev.hw: await hub.ha.send("config/entity_registry/update", entity_id=dev.id, area_id=None if dev.hw else room)
-    except Exception as e: raise HTTPException(502, f"could not move it: {e}")
+    except Exception as e: raise HTTPException(502, wording("api.couldNotMove", why=e))
     hub.log.add("home", dev.id, dev.room_id, room or "unassigned", source="user", detail={"moved": True})
     return {"ok": True}
 
@@ -1182,13 +1207,13 @@ async def rename_device(device_id: str, body: dict):
     renaming it did not mean to leave its motion sensor called after the old name. docs/units.md."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
     name = (body.get("name") or "").strip()
-    if not name: raise HTTPException(400, "A name is needed.")
+    if not name: raise HTTPException(400, wording("api.deviceNameNeeded"))
     try:
         if body.get("unit") and dev.hw: await hub.rename_unit(dev, name)
         else: await hub.ha.send("config/entity_registry/update", entity_id=dev.id, name=name)
-    except Exception as e: raise HTTPException(502, f"could not rename it: {e}")
+    except Exception as e: raise HTTPException(502, wording("api.couldNotRename", why=e))
     return {"ok": True}
 
 
@@ -1198,13 +1223,13 @@ async def rename_device(device_id: str, body: dict):
 # the person living there cares about, and until they can say so "kitchen lights off" does not touch it.
 
 # The panel's own words for a kind, because "capability" and "domain" are not words this panel uses.
-KIND_WORD = {"light": "Light", "switch": "Plug", "fan": "Fan", "alarm": "Alarm", "appliance": "Appliance", "media": "Speaker",
-             "cover": "Blind", "climate": "Thermostat", "lock": "Lock", "camera": "Camera", "vacuum": "Vacuum"}
+KIND_WORD = {"light": wording("api.kindLight"), "switch": wording("api.kindPlug"), "fan": wording("api.kindFan"),
+             "alarm": wording("api.kindAlarm"), "appliance": wording("api.kindAppliance"), "media": wording("api.kindSpeaker"),
+             "cover": wording("api.kindBlind"), "climate": wording("api.kindThermostat"), "lock": wording("api.kindLock"),
+             "camera": wording("api.kindCamera"), "vacuum": wording("api.kindVacuum")}
 # Why the list is short, said in the panel's own words rather than in HA's. One line per group of kinds
 # that share their controls; the offer is computed, and this only explains it.
-WHY = {("onoff",): "This can be switched on and off, so it can be shown as anything that switches on and off. "
-                  "A plug goes off with Everything off; an appliance is part of a machine and is left alone. "
-                  "An alarm is the one that asks before it sounds."}
+WHY = {("onoff",): wording("api.whyOnOff")}
 
 
 @app.get("/devices/{device_id}/kinds")
@@ -1213,7 +1238,7 @@ async def device_kinds(device_id: str):
     with one entry in it, and none at all for a reading or a lock."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
     offer = kinds_for(dev.capability)
     return {"capability": dev.capability, "kind": kind_of(dev), "offer": offer,
             "words": {k: KIND_WORD.get(k, k) for k in offer},
@@ -1226,7 +1251,7 @@ async def set_device_lead(device_id: str, body: dict):
     and saying it clears the record) or `{"lead": "light"}`. Either part of the fixture may be asked. docs/units.md."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
     lead = (body.get("lead") or "fan").strip()
     try: parts = hub.home.set_lead(dev, lead)
     except ValueError as e: raise HTTPException(400, str(e))
@@ -1236,15 +1261,60 @@ async def set_device_lead(device_id: str, body: dict):
     return {"ok": True, "leads": lead}
 
 
+@app.get("/devices/{device_id}/day")
+async def device_day(device_id: str):
+    """What a plug drew today, hour by hour in kWh, from Home Assistant's own statistics (design/plug-power/, C)."""
+    hub.ready()
+    parts = hub.home.meters.get(device_id)
+    if not parts: raise HTTPException(404, wording("api.unknownDevice"))
+    midnight = datetime.now(hub.tz).replace(hour=0, minute=0, second=0, microsecond=0)
+    hours: list = [None] * 24
+    # The lifetime total first, then today's and the month's: a plug may leave any of them unanswered
+    # (the SONOFF plug's lifetime total stayed unknown after it rejoined), and one with no hours says nothing.
+    for eid in [parts[r] for r in ("total", "today", "month") if r in parts]:
+        if not hub.ha: break
+        try:
+            rows = (await hub.ha.send("recorder/statistics_during_period", start_time=midnight.isoformat(), statistic_ids=[eid],
+                                      period="hour", types=["change"], units={"energy": "kWh"}) or {}).get(eid, [])
+        except Exception: continue
+        for r in rows:
+            at = datetime.fromtimestamp(r["start"] / 1000, hub.tz)
+            if at.date() == midnight.date() and r.get("change") is not None: hours[at.hour] = round(max(0.0, r["change"]), 3)
+        if any(h is not None for h in hours): break
+    return {"since": midnight.timestamp(), "hours": hours}
+
+
+@app.post("/devices/{device_id}/limit")
+async def set_device_limit(device_id: str, body: dict):
+    """The most a plug may draw before it switches itself off: `{"watts": 0}` for never, or one of the others
+    the pane offers. The lock that keeps it off until its own button is pressed goes with it (design/plug-power/, A)."""
+    hub.ready()
+    dev = hub.home.devices.get(device_id)
+    parts = hub.home.meters.get(device_id) or {}
+    if not dev or "cuts_out" not in dev.attrs: raise HTTPException(404, wording("api.unknownDevice"))
+    try: w = int(body.get("watts"))
+    except (TypeError, ValueError): w = -1
+    if w not in meter.LIMITS: raise HTTPException(400, wording("api.limitChoices"))
+    if w:
+        await hub.ha.call("number", "set_value", parts["limit"], value=w)
+        await hub.ha.call("switch", "turn_on", parts["limit_on"])
+        await hub.ha.call("switch", "turn_on", parts["protect"])
+    else:
+        await hub.ha.call("switch", "turn_off", parts["protect"])
+        await hub.ha.call("switch", "turn_off", parts["limit_on"])
+    hub.log.add("home", dev.id, dev.attrs.get("cuts_out"), w, source="user", detail={"cuts_out": w})
+    return {"ok": True, "watts": w}
+
+
 @app.post("/devices/{device_id}/home")
 async def set_device_home(device_id: str, body: dict):
     """Whether this shows on Home: `{"show": "never"}` leaves it off every screen's Home, `{"show": "on"}` puts
     it back to showing while it is on. Always is a screen's own and is kept on the screen (design/home-keep/)."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
     show = (body.get("show") or "").strip()
-    if show not in ("never", "on"): raise HTTPException(400, "On Home is never, or when it's on.")
+    if show not in ("never", "on"): raise HTTPException(400, wording("api.onHomeChoices"))
     never = show == "never"
     if never: hub.home.off_home.add(dev.id); dev.attrs["off_home"] = True
     else: hub.home.off_home.discard(dev.id); dev.attrs.pop("off_home", None)
@@ -1259,7 +1329,7 @@ async def set_device_kind(device_id: str, body: dict):
     """Show this as something else. `{"kind": "light"}`, or the driver's own word (or null) to put it back."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
     try: hub.show_as(dev, (body.get("kind") or "").strip() or None)
     except ValueError as e: raise HTTPException(400, str(e))
     return {"ok": True, "kind": kind_of(dev)}
@@ -1289,11 +1359,11 @@ async def identify_device(device_id: str):
     """
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
     domain = dev.capability.split(".")[0]
-    if domain not in CAN_BLINK: raise HTTPException(400, f"{dev.name} has no way to show you where it is.")
-    if dev.state == "unavailable": raise HTTPException(409, f"{dev.name} is not answering, so there would be nothing to see.")
-    if device_id in _blinking: return {"ok": True, "text": f"{dev.name} is blinking now."}
+    if domain not in CAN_BLINK: raise HTTPException(400, wording("api.cannotBlink", name=dev.name))
+    if dev.state == "unavailable": raise HTTPException(409, wording("api.blinkNotAnswering", name=dev.name))
+    if device_id in _blinking: return {"ok": True, "text": wording("api.blinkingNow", name=dev.name)}
     # read before the first call: the blink's own state events land on this device a moment later
     was, bright, pct = dev.state, dev.attrs.get("brightness"), dev.attrs.get("percentage")
     # a brightness sent to a light that has none is refused outright, the same trap hub.act names
@@ -1312,7 +1382,7 @@ async def identify_device(device_id: str):
             await hub.ha.call(domain, "turn_on", dev.id, **back)
     except Exception as e:
         log.warning("could not blink %s: %s", device_id, e)
-        raise HTTPException(502, f"Could not make {dev.name} blink.")
+        raise HTTPException(502, wording("api.blinkFailed", name=dev.name))
     finally:
         _blinking.discard(device_id)
     hub.log.add("action", dev.id, None, "identify", source="user")
@@ -1321,7 +1391,7 @@ async def identify_device(device_id: str):
     # the row it is written on is already wearing the name. The caveat is, though -- a companion
     # switch with no load wired to it blinks nothing at all, and being told that plainly beats
     # standing under the wrong lamp twice.
-    return {"ok": True, "text": "Shown three times. If you saw nothing, it is in another room, or cannot show itself."}
+    return {"ok": True, "text": wording("api.blinkDone")}
 
 
 @app.post("/devices/{device_id}/check")
@@ -1336,16 +1406,16 @@ async def check_device(device_id: str):
     """
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
     try: await hub.ha.call("homeassistant", "update_entity", dev.id)
     except Exception as e:
         log.warning("could not check %s: %s", device_id, e)
-        raise HTTPException(502, f"Could not ask {dev.name}.")
+        raise HTTPException(502, wording("api.checkFailed", name=dev.name))
     await asyncio.sleep(2)     # give the driver a moment to answer before the panel reads the state back
     fresh = hub.home.devices.get(device_id)
     answering = bool(fresh) and fresh.state != "unavailable"
     return {"ok": True, "answering": answering,
-            "text": f"{dev.name} is answering again." if answering else f"{dev.name} is still not answering."}
+            "text": wording("api.checkAnswering", name=dev.name) if answering else wording("api.checkStillQuiet", name=dev.name)}
 
 
 @app.delete("/devices/{device_id}")
@@ -1364,7 +1434,7 @@ async def forget_device(device_id: str, gone: bool = False):
     """
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
     name = dev.name
     entries: list[str] = []
     kept_by = ""
@@ -1397,7 +1467,7 @@ async def forget_device(device_id: str, gone: bool = False):
                 # it has gone. `gone` is for one that is broken or off the wall (design/other-switch/).
                 if not gone:
                     told = await hub.pair.leave(dev.hw, name)
-                    if told["state"] != "leaving": raise HTTPException(502, f"The hub's radio is not answering, so {name} could not be told. Try again in a moment.")
+                    if told["state"] != "leaving": raise HTTPException(502, wording("api.radioNotAnswering", name=name))
                     return {"ok": True, "tell": True}
                 try: await hub.pair.gone(dev.hw, name)
                 except ValueError as e: raise HTTPException(409, str(e))
@@ -1406,8 +1476,13 @@ async def forget_device(device_id: str, gone: bool = False):
                 entries = list((row or {}).get("config_entries") or [])
                 if not entries: raise RuntimeError("nothing owns it")
                 try:
-                    for entry in entries:
-                        await hub.ha.send("config/device_registry/remove_config_entry_from_device", device_id=dev.hw, config_entry_id=entry)
+                    await hub.ha.send("config/device_registry/remove", device_id=dev.hw)
+                    if (ieee := things.zigbee(row)):
+                        # Out of the registry alone, a Zigbee device is still on the radio's network, and
+                        # Zigbee2MQTT announces it again at its next start. Told to leave, it goes.
+                        try: await hub.ha.call("mqtt", "publish", None, topic="zigbee2mqtt/bridge/request/device/remove",
+                                               payload=json.dumps({"id": ieee, "force": gone}))
+                        except Exception as e: log.warning("could not tell the radio %s is leaving: %s", ieee, e)
                 except Exception as e:
                     # Some accounts never let one thing go (Nest has no way to), and the only door left
                     # took everything else on the account with it: a thermostat taken off the wall
@@ -1423,8 +1498,7 @@ async def forget_device(device_id: str, gone: bool = False):
         raise                  # already in the house's own words, and not about an account
     except Exception as e:
         log.warning("could not forget %s: %s", device_id, e)
-        raise HTTPException(502, f"{name} cannot be removed on its own. "
-                                 f"It goes when {await _account_named(entries)} is removed, from What this house has.")
+        raise HTTPException(502, wording("api.cannotRemoveAlone", name=name, account=await _account_named(entries)))
     hub.log.add("home", dev.id, dev.room_id, "forgotten", source="user", detail={"name": name})
     return {"ok": True, "kept_by": kept_by} if kept_by else {"ok": True}
 
@@ -1437,7 +1511,7 @@ async def _account_named(entries: list[str]) -> str:
     was being talked about. "It goes when Ring does" is the same sentence with the one fact in it
     that makes it actionable. "the account that brought it" is the honest fallback when the engine
     will not say, and it is what the sentence said before."""
-    generic = "the account that brought it"
+    generic = wording("api.accountFallback")
     if not entries: return generic
     try: rows = list(await hub.ha.send("config_entries/get"))
     except Exception: return generic
@@ -1476,7 +1550,7 @@ async def accounts():
     """
     hub.ready()
     try: rows = list(await hub.ha.send("config_entries/get"))
-    except Exception as e: raise HTTPException(502, f"could not read the accounts: {e}")
+    except Exception as e: raise HTTPException(502, wording("api.couldNotReadAccounts", why=e))
     try: devices = list(await hub.ha.send("config/device_registry/list") or [])
     except Exception: devices = []
     waiting = {w["handler"]: w for w in hub.provision.sign_ins}
@@ -1508,15 +1582,15 @@ async def remove_account(entry_id: str):
     """
     hub.ready()
     try: rows = list(await hub.ha.send("config_entries/get"))
-    except Exception as e: raise HTTPException(502, f"could not read the accounts: {e}")
+    except Exception as e: raise HTTPException(502, wording("api.couldNotReadAccounts", why=e))
     row = next((r for r in rows if r.get("entry_id") == entry_id), None)
-    if not row: raise HTTPException(404, "unknown account")
+    if not row: raise HTTPException(404, wording("api.unknownAccount"))
     name = row.get("title") or row.get("domain")
     try:
         await asyncio.to_thread(hub.add._rest, "DELETE", f"/api/config/config_entries/entry/{entry_id}")
     except Exception as e:
         log.warning("could not remove account %s: %s", entry_id, e)
-        raise HTTPException(502, f"{name} could not be removed. Try again in a moment.")
+        raise HTTPException(502, wording("api.accountNotRemoved", name=name))
     hub.log.add("home", entry_id, None, "account removed", source="user", detail={"name": name, "integration": row.get("domain")})
     return {"ok": True}
 
@@ -1538,7 +1612,7 @@ async def catalog():
 async def start_flow(body: dict):
     hub.ready()
     handler = body.get("handler")
-    if not handler: raise HTTPException(400, "what to add is needed")
+    if not handler: raise HTTPException(400, wording("api.whatToAdd"))
     try: return await hub.add.start(handler)
     except Exception as e: raise HTTPException(502, str(e))
 
@@ -1564,7 +1638,7 @@ async def set_credentials(body: dict):
     """The key an account-based integration needs (OAuth client ID and secret); then its flow begins."""
     hub.ready()
     h, cid, sec = body.get("handler"), (body.get("client_id") or "").strip(), (body.get("client_secret") or "").strip()
-    if not (h and cid and sec): raise HTTPException(400, "The client ID and the client secret are both needed.")
+    if not (h and cid and sec): raise HTTPException(400, wording("api.clientIdAndSecret"))
     hints = body.get("hints") if isinstance(body.get("hints"), dict) else None
     try: return await hub.add.set_credentials(h, cid, sec, hints)
     except Exception as e: raise HTTPException(502, str(e))
@@ -1644,7 +1718,7 @@ async def printers_add(pid: str):
     """Ask a printer to let the house in. The answer comes on the printer's screen, so this returns at once
     and the panel follows `asking` on the stream."""
     try: hub.printers.ask(pid)
-    except KeyError as e: raise HTTPException(404, str(e))
+    except KeyError as e: raise HTTPException(404, str(e.args[0]) if e.args else str(e))
     return hub.printers.status()
 
 
@@ -1660,32 +1734,32 @@ async def printers_room(pid: str, body: dict):
     """Put a printer in a room, or in none (`room: null`). Chosen on its pane; never asked when it is added."""
     room = body.get("room")
     try: return hub.printers.set_room(pid, str(room) if room else None)
-    except KeyError as e: raise HTTPException(404, str(e))
+    except KeyError as e: raise HTTPException(404, str(e.args[0]) if e.args else str(e))
     except ValueError as e: raise HTTPException(400, str(e))
 
 
 @app.delete("/printers/{pid}")
 async def printers_forget(pid: str):
     try: await hub.printers.forget(pid)
-    except KeyError as e: raise HTTPException(404, str(e))
+    except KeyError as e: raise HTTPException(404, str(e.args[0]) if e.args else str(e))
     return hub.printers.status()
 
 
 @app.post("/printers/{pid}/action")
 async def printers_action(pid: str, body: dict):
     try: await hub.printers.act(pid, str(body.get("action") or ""), body.get("args") or {})
-    except KeyError as e: raise HTTPException(404, str(e))
+    except KeyError as e: raise HTTPException(404, str(e.args[0]) if e.args else str(e))
     except PermissionError as e: raise HTTPException(403, str(e))
-    except (ConnectionError, RuntimeError, TimeoutError) as e: raise HTTPException(503, str(e) or "The printer didn't answer.")
+    except (ConnectionError, RuntimeError, TimeoutError) as e: raise HTTPException(503, str(e) or wording("api.printerNoAnswer"))
     return hub.printers.view(pid)
 
 
 def _printer_stream(pid: str, what: str, query: str = ""):
     """A printer's camera or thumbnail, passed through: the panel never holds a printer's token."""
     try: status, headers, resp = hub.printers.fetch(pid, what, query)
-    except KeyError as e: raise HTTPException(404, str(e))
-    except OSError: raise HTTPException(503, "The printer isn't answering.")
-    if status != 200: resp.close(); raise HTTPException(502 if status >= 500 else 404, "The printer said no.")
+    except KeyError as e: raise HTTPException(404, str(e.args[0]) if e.args else str(e))
+    except OSError: raise HTTPException(503, wording("api.printerNotAnswering"))
+    if status != 200: resp.close(); raise HTTPException(502 if status >= 500 else 404, wording("api.printerSaidNo"))
     def chunks():
         try:
             while (b := resp.read(64 * 1024)): yield b
@@ -2154,7 +2228,7 @@ async def network_hub(body: dict, request: Request):
         # The one refusal this design makes that restarting does not. A restart away from home is
         # caught by a watchdog on the machine; a wrong network away from home can be right and still
         # leave nobody in the building able to confirm it.
-        raise HTTPException(403, "Changing the network has to be done in the house.")
+        raise HTTPException(403, wording("api.networkInHouse"))
     ssid, password = str(body.get("ssid") or ""), str(body.get("password") or "")
     try:
         if hub.driver == "ready" and sum(1 for p in hub.bridge.pucks.values() if p.get("online")):
@@ -2177,7 +2251,7 @@ def drive_state():
 @app.post("/drive/move")
 def drive_move(body: dict, request: Request):
     if request.state.away:
-        raise HTTPException(403, "Moving the hub onto its drive has to be done in the house.")
+        raise HTTPException(403, wording("api.driveInHouse"))
     try: return hub.drive.move(str(body.get("name") or ""), str(body.get("serial") or ""))
     except ValueError as e: raise HTTPException(400, str(e))
 
@@ -2234,7 +2308,7 @@ async def bridge_reach_links():
 def _switches(body: dict) -> list[str]:
     got = [str(a).lower() for a in (body or {}).get("switches") or []]
     if not got or any(len(a) != 4 or any(c not in "0123456789abcdef" for c in a) for a in got):
-        raise HTTPException(400, "The hub does not know that switch.")
+        raise HTTPException(400, wording("api.unknownSwitch"))
     return got
 
 
@@ -2266,7 +2340,7 @@ async def bridge_light(body: dict):
     level = body.get("level")
     if level is not None:
         try: level = int(level)
-        except (TypeError, ValueError): raise HTTPException(400, "A brightness is 0 to 255.")
+        except (TypeError, ValueError): raise HTTPException(400, wording("api.brightnessRange"))
     try:
         return {"bridges": await hub.bridge.light(
             str(body.get("chip") or ""),
@@ -2297,8 +2371,8 @@ async def bridge_placed(body: dict | None = None):
     night, level = body.get("night"), body.get("level")
     if level is not None:
         try: level = int(level)
-        except (TypeError, ValueError): raise HTTPException(400, "A brightness is 0 to 255.")
-        if not 0 <= level <= 255: raise HTTPException(400, "A brightness is 0 to 255.")
+        except (TypeError, ValueError): raise HTTPException(400, wording("api.brightnessRange"))
+        if not 0 <= level <= 255: raise HTTPException(400, wording("api.brightnessRange"))
     try: return await hub.bridge.placed(night=None if night is None else bool(night), level=level)
     except ValueError as e: raise HTTPException(409, str(e))
 
@@ -2318,10 +2392,10 @@ async def bridge_switch(body: dict):
     oob = None
     if code:
         if len(code) != 64 or any(c not in "0123456789abcdef" for c in code):
-            raise HTTPException(400, "That does not look like a switch's code.")
+            raise HTTPException(400, wording("api.notASwitchCode"))
         uuid, oob = code[:32], code[32:]
     if len(uuid) != 32 or any(c not in "0123456789abcdef" for c in uuid):
-        raise HTTPException(400, "No switch was named.")
+        raise HTTPException(400, wording("api.noSwitchNamed"))
     try:
         return await hub.wallswitch.let_in(uuid, oob)
     except ValueError as e:
@@ -2338,7 +2412,7 @@ async def bridge_adding():
 
 def _switch_addr(addr: str) -> str:
     a = addr.strip().lower()
-    if len(a) != 4 or any(c not in "0123456789abcdef" for c in a): raise HTTPException(400, "No switch was named.")
+    if len(a) != 4 or any(c not in "0123456789abcdef" for c in a): raise HTTPException(400, wording("api.noSwitchNamed"))
     return a
 
 
@@ -2356,7 +2430,7 @@ async def device_wall_switch(device_id: str):
     """The wall switch behind a light, if there is one: how it is set up, for the light's own screen."""
     hub.ready()
     a = await hub.wallswitch.of_device(device_id)
-    if not a: raise HTTPException(404, "This light has no wall switch the house set up.")
+    if not a: raise HTTPException(404, wording("api.noWallSwitch"))
     dev = await hub.wallswitch.device_of(a)
     return {**hub.wallswitch.summary(a), "device_id": device_id, "name": dev.name if dev else None,
             "switches": await hub.wallswitch.switches(a)}
@@ -2381,7 +2455,7 @@ async def bridge_switch_step(addr: str, step: str, body: dict | None = None):
         if step == "name": return await ws.name(a, str(body.get("name") or ""))
     except ValueError as e:
         raise HTTPException(409, str(e))
-    raise HTTPException(404, "unknown step")
+    raise HTTPException(404, wording("api.unknownStep"))
 
 
 @app.get("/bridge/nearby")
@@ -2399,7 +2473,7 @@ async def bridge_blink(body: dict):
     hub.ready()
     uuid = str(body.get("uuid") or "").strip().lower()
     if len(uuid) != 32:
-        raise HTTPException(400, "No switch was named.")
+        raise HTTPException(400, wording("api.noSwitchNamed"))
     try: return await hub.bridge.blink(uuid, int(body.get("seconds") or 5))
     except ValueError as e: raise HTTPException(409, str(e))
 
@@ -2426,7 +2500,7 @@ def bridge_link_add(body: dict):
 def bridge_link_remove(link_id: str):
     hub.ready()
     if not hub.relay.remove(link_id):
-        raise HTTPException(404, "No such link.")
+        raise HTTPException(404, wording("api.noSuchLink"))
     return {"ok": True}
 
 
@@ -2442,7 +2516,7 @@ def get_share():
 def set_share(body: dict):
     """{"on": true, "kinds": ["light", "switch"], "locks": false}. Turning sharing on is a change to
     the house, so it needs the code, like letting a phone in."""
-    if not hub.share.ready(): raise HTTPException(409, "This hub has no sharing key. It needs the installer run again.")
+    if not hub.share.ready(): raise HTTPException(409, wording("api.noSharingKey"))
     return hub.share.set(on=body.get("on"), kinds=body.get("kinds"), locks=body.get("locks"))
 
 
@@ -2450,12 +2524,12 @@ def set_share(body: dict):
 def open_share_window():
     """Let one more app in, for five minutes. Letting an ecosystem into the house is the same kind of
     change as letting a phone in, so it needs the code and it shuts itself."""
-    if not hub.share.ready(): raise HTTPException(409, "This hub has no sharing key. It needs the installer run again.")
-    if not hub.share.settings.get("on"): raise HTTPException(409, "Nothing is shared yet.")
+    if not hub.share.ready(): raise HTTPException(409, wording("api.noSharingKey"))
+    if not hub.share.settings.get("on"): raise HTTPException(409, wording("api.nothingShared"))
     # A door needs something behind it. Without a bridge running there is nothing to open, and the
     # cheerful answer this used to give was the worst kind of wrong on the one page about where a
     # household's devices go: it said the door was open for five minutes and nothing had happened.
-    if not hub.share.running(): raise HTTPException(409, "The part of the hub that talks to other apps is not running, so there is nothing to open yet.")
+    if not hub.share.running(): raise HTTPException(409, wording("api.sharingNotRunning"))
     return hub.share.ask_window()
 
 
@@ -2480,8 +2554,8 @@ def set_device_share(device_id: str, body: dict):
     lamps is the list that page exists to avoid drawing."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
-    if not hub.share.shareable(dev): raise HTTPException(409, "This is not something the house is sharing.")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
+    if not hub.share.shareable(dev): raise HTTPException(409, wording("api.notShareable"))
     return hub.share.set_device(dev, bool(body.get("shared")))
 
 
@@ -2492,7 +2566,7 @@ def share_devices():
     The house comes with it. A Matter node needs a unique id of its own that survives restarts, and
     the hub's own id is the right one: it is random, it says nothing about the house, and it rides
     the backup -- so a restored hub is the same bridge to Apple Home rather than a new one."""
-    return {"home": {"name": hub.settings.get("home_name") or "Home", "id": hub.settings.hub_id()},
+    return {"home": {"name": hub.settings.get("home_name") or wording("api.houseNameFallback"), "id": hub.settings.hub_id()},
             "window": hub.share.window(),
             "devices": hub.share.devices()}
 
@@ -2518,7 +2592,7 @@ async def share_act(device_id: str, action: str, data: dict | None = None):
     stays shut -- and it is logged as `matter`, so *Recent* can say a voice did it and which one."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
     # The gate again, at the moment of acting, and through the one predicate that knows every way a
     # thing can be kept home: the kind, the lock switch, and the owner leaving this one lamp out. A
     # household that changes its mind must not be obeyed on the strength of a list Apple Home fetched
@@ -2545,7 +2619,9 @@ async def pair_pin(body: dict):
     hub.ready()
     try: return await hub.pair.pin(str(body.get("pin") or "").strip())
     except ValueError as e: raise HTTPException(400, str(e))
-    except Exception as e: raise HTTPException(502, f"The radio did not take the code: {e}")
+    except Exception as e:
+        log.warning("the radio refused a code: %s", e)
+        raise HTTPException(502, wording("api.radioRefusedCode"))
 
 
 @app.post("/pair/free")
@@ -2570,9 +2646,9 @@ def _place_name(parts): return ", ".join(p for p in parts if p)
 
 @app.post("/location")
 async def set_location(place: dict):
-    if not all(k in place for k in ("lat", "lon")): raise HTTPException(400, "lat and lon are required")
-    place = {"name": place.get("name") or "Home", "lat": float(place["lat"]), "lon": float(place["lon"]), "tz": place.get("tz")}
-    if not (-90 <= place["lat"] <= 90 and -180 <= place["lon"] <= 180): raise HTTPException(400, "those coordinates are not on Earth")
+    if not all(k in place for k in ("lat", "lon")): raise HTTPException(400, wording("api.latLonRequired"))
+    place = {"name": place.get("name") or wording("api.placeNameFallback"), "lat": float(place["lat"]), "lon": float(place["lon"]), "tz": place.get("tz")}
+    if not (-90 <= place["lat"] <= 90 and -180 <= place["lon"] <= 180): raise HTTPException(400, wording("api.notOnEarth"))
     weather = await hub.set_location(place)
     hub.log.add("home", "location", None, place["name"], source="user", detail={"lat": place["lat"], "lon": place["lon"]})
     return {"ok": True, "weather": weather}
@@ -2590,7 +2666,7 @@ def set_look(look: dict):
     """The house's own look. Unknown keys are ignored rather than refused, so a
     screen running an older panel can still save the settings it does know."""
     if not isinstance(look, dict) or not any(k in LOOK for k in look):
-        raise HTTPException(400, f"nothing to set; expected any of {', '.join(LOOK)}")
+        raise HTTPException(400, wording("api.lookNothingToSet", keys=", ".join(LOOK)))
     return hub.set_look(look)
 
 
@@ -2598,7 +2674,7 @@ def set_look(look: dict):
 async def geo_search(q: str):
     """Towns matching a name, from Open-Meteo's free geocoder."""
     try: r = await asyncio.to_thread(_get_json, f"https://geocoding-api.open-meteo.com/v1/search?name={urllib.parse.quote(q)}&count=6&language={urllib.parse.quote(hub.language.split('-')[0])}&format=json")
-    except Exception as e: raise HTTPException(502, f"search unavailable: {e}")
+    except Exception as e: raise HTTPException(502, wording("api.placeSearchFailed", why=e))
     return [{"name": _place_name([x.get("name"), x.get("admin1"), None if x.get("country_code") == "US" else x.get("country")]),
              "lat": x["latitude"], "lon": x["longitude"], "tz": x.get("timezone")} for x in r.get("results", [])]
 
@@ -2608,11 +2684,11 @@ async def geo_auto():
     """Roughly where the hub is, from its public address. City-level, which is all the sky needs."""
     try:
         d = await asyncio.to_thread(_get_json, "https://ipwho.is/")
-        if not d.get("success"): raise RuntimeError(d.get("message", "no answer"))
+        if not d.get("success"): raise RuntimeError(d.get("message", wording("api.locateNoAnswer")))
         return {"name": _place_name([d.get("city"), d.get("region_code") or d.get("region"), None if d.get("country_code") == "US" else d.get("country")]),
                 "lat": d["latitude"], "lon": d["longitude"], "tz": (d.get("timezone") or {}).get("id")}
     except Exception as e:
-        raise HTTPException(502, f"could not locate the hub: {e}")
+        raise HTTPException(502, wording("api.locateFailed", why=e))
 
 
 @app.get("/geo/reverse")
@@ -2657,7 +2733,7 @@ async def device_image(device_id: str, request: Request):
     """
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
     if dev.capability == "camera": path = f"/api/camera_proxy/{dev.id}"
     elif dev.capability == "media" and dev.attrs.get("entity_picture"): path = dev.attrs["entity_picture"]
     else: raise HTTPException(404, "no image for this device")
@@ -2747,7 +2823,8 @@ def _ws_accept_kwargs(ws: WebSocket) -> dict:
 
 @app.websocket("/devices/{device_id}/webrtc")
 async def device_webrtc(ws: WebSocket, device_id: str):
-    """WebRTC signaling for one viewer: see hub/camera.py for the messages. A camera is the house's to show."""
+    """WebRTC signaling for one viewer: see hub/camera.py for the messages. A camera is the house's to show.
+    `?stream=smaller` asks for its smaller stream, when it has one (design/away-video/, B)."""
     refused = _ws_refused(ws)
     if refused: await ws.close(code=refused); return
     await ws.accept(**_ws_accept_kwargs(ws))
@@ -2755,7 +2832,9 @@ async def device_webrtc(ws: WebSocket, device_id: str):
     if not dev or dev.capability != "camera":
         await ws.send_text(json.dumps({"type": "error", "code": "unknown", "message": "not a camera"}))
         await ws.close(); return
-    try: await camera.relay(hub.ha, dev.id, ws)
+    ice = await asyncio.to_thread(hub.address.video_relay) if from_away(ws.headers) else None
+    stream = hub.home.smaller.get(dev.id, dev.id) if ws.query_params.get("stream") == "smaller" else dev.id
+    try: await camera.relay(hub.ha, stream, ws, ice)
     except WebSocketDisconnect: return
     except Exception as e: log.warning("live view of %s ended: %s", dev.id, e)
     try: await ws.close()
@@ -2768,9 +2847,9 @@ async def device_find(device_id: str, body: dict | None = None):
     (design/garage-board-light/). The board keeps it and says it back; nothing else about its light is the house's."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
     box = str(dev.attrs.get("box") or "")
-    if not re.fullmatch(r"[0-9a-f]{12}", box) or "find" not in dev.attrs: raise HTTPException(400, "this has no light of its own to switch")
+    if not re.fullmatch(r"[0-9a-f]{12}", box) or "find" not in dev.attrs: raise HTTPException(400, wording("api.noBoxLight"))
     on = bool((body or {}).get("on"))
     await hub.ha.call("mqtt", "publish", None, topic=f"garage/{box}/find/set", payload="ON" if on else "OFF", retain=True)
     hub.log.add("action", dev.id, None, "light on its box on" if on else "light on its box off", source="user")
@@ -2782,10 +2861,10 @@ async def device_fan(device_id: str, body: dict | None = None):
     """A thermostat's fan for a while: {"minutes": 30}; 0 stops it."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
-    if dev.capability != "climate" or "on" not in (dev.attrs.get("fan_modes") or []): raise HTTPException(400, "this thermostat has no fan control")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
+    if dev.capability != "climate" or "on" not in (dev.attrs.get("fan_modes") or []): raise HTTPException(400, wording("api.noFanControl"))
     try: minutes = max(0, min(720, int((body or {}).get("minutes") or 0)))
-    except (TypeError, ValueError): raise HTTPException(400, "minutes must be a number")
+    except (TypeError, ValueError): raise HTTPException(400, wording("api.minutesNumber"))
     await hub.fan(dev, minutes)
     if dev.room_id in hub.home.rooms: hub.hold(hub.home.rooms[dev.room_id])
     return {"ok": True, "fan_until": dev.attrs.get("fan_until")}
@@ -2797,16 +2876,16 @@ async def device_timer(device_id: str, body: dict | None = None):
     A coffee maker and a heater are what this is for; a thing with no off has no timer."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
     # capability, like act() above: a timer has to know what can really be switched off, not what it is shown as.
-    if (dev.capability.split(".")[0], "off") not in SERVICE: raise HTTPException(400, "this cannot be put on a timer")
+    if (dev.capability.split(".")[0], "off") not in SERVICE: raise HTTPException(400, wording("api.noTimer"))
     # ...and the one place the OWNER's word has to be read here as well. "On for thirty minutes" is a
     # coffee maker; the same sentence about a siren is thirty minutes of siren, and the panel offered it
     # in one tap on a card beside the button. A timer switches a thing ON, so this is the same rule as
     # everywhere else: quiet is free, loud is not, and loud is never on a timer.
-    if kind_of(dev).split(".")[0] == "alarm": raise HTTPException(400, "an alarm is not put on a timer")
+    if kind_of(dev).split(".")[0] == "alarm": raise HTTPException(400, wording("api.alarmNoTimer"))
     try: minutes = max(0, min(720, int((body or {}).get("minutes") or 0)))
-    except (TypeError, ValueError): raise HTTPException(400, "minutes must be a number")
+    except (TypeError, ValueError): raise HTTPException(400, wording("api.minutesNumber"))
     await hub.run_for(dev, minutes)
     if dev.room_id in hub.home.rooms: hub.hold(hub.home.rooms[dev.room_id])
     return {"ok": True, "off_at": dev.attrs.get("off_at")}
@@ -2817,7 +2896,7 @@ async def device_sense(device_id: str, body: dict | None = None):
     """Sense a thermostat's room from another temperature sensor: {"sensor": "<id>"}; null goes back to its own."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev or dev.capability != "climate": raise HTTPException(404, "unknown thermostat")
+    if not dev or dev.capability != "climate": raise HTTPException(404, wording("api.unknownThermostat"))
     try: await hub.comfort.set_sensor(dev, (body or {}).get("sensor") or None)
     except ValueError as e: raise HTTPException(400, str(e))
     return {"ok": True, **hub.comfort.describe(dev.id)}
@@ -2828,7 +2907,7 @@ async def device_key(device_id: str, body: dict | None = None):
     """A remote's key for the streaming box on the TV: {"key": "up"}. The words are the panel's (hub/boxes.py KEYS)."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
     try: await hub.press(dev, str((body or {}).get("key") or ""))
     except ValueError as e: raise HTTPException(400, str(e))
     return {"ok": True}
@@ -2852,7 +2931,7 @@ async def remote_pressed_counts():
 async def device_action(device_id: str, action: str, data: dict | None = None):
     hub.ready()
     dev = hub.home.devices.get(device_id)
-    if not dev: raise HTTPException(404, "unknown device")
+    if not dev: raise HTTPException(404, wording("api.unknownDevice"))
     try: await hub.act(dev, action, data)
     except ValueError as e: raise HTTPException(400, str(e))
     if action in ("sound", "sound_off"): return {"ok": True, "playing": hub.sounds.describe(dev.id)}
@@ -2893,13 +2972,32 @@ async def say_audio(request: Request):
     runs here: the panel sends the words on to /say with `spoken`, the way it sends anything typed. Only in the house
     (docs/voice.md, *speaking to the house from away*), and the recording is never kept."""
     hub.ready()
-    if not hub.ear.enabled: raise HTTPException(503, "This hub can't listen.")
-    if request.state.away: raise HTTPException(403, "Talking to the house works at home. Type it instead.")
-    if int(request.headers.get("content-length") or 0) > HEAR_MAX: raise HTTPException(413, "That was too long to be one sentence.")
+    if not hub.ear.enabled: raise HTTPException(503, wording("api.cannotListen"))
+    if request.state.away: raise HTTPException(403, wording("api.talkAtHome"))
+    if int(request.headers.get("content-length") or 0) > HEAR_MAX: raise HTTPException(413, wording("api.tooLongToHear"))
     wav = await request.body()
-    if len(wav) > HEAR_MAX: raise HTTPException(413, "That was too long to be one sentence.")
+    if len(wav) > HEAR_MAX: raise HTTPException(413, wording("api.tooLongToHear"))
     try: return {"said": await hub.ear.hear(wav)}
     except EarError as e: raise HTTPException(e.status, str(e))
+
+
+@app.websocket("/say/live")
+async def say_live(ws: WebSocket):
+    """The words as they are said, for the screen to draw while somebody is still talking (hub/live.py). Binary
+    messages are 16 kHz 16-bit mono audio; any text message ends the sentence. Answers {"sofar": "<words>"} each
+    time they change. The sentence the house acts on still goes to /say/audio. At home only, like /say/audio."""
+    refused = _ws_refused(ws) or (4403 if from_away(ws.headers) else None) or (None if hub.ear.live else 4404)
+    if refused: await ws.close(code=refused); return
+    await ws.accept(**_ws_accept_kwargs(ws))
+
+    async def receive():
+        m = await ws.receive()
+        return m.get("bytes") if m.get("type") == "websocket.receive" and m.get("bytes") else None
+
+    try: await hub.ear.live_words(receive, lambda said: ws.send_json({"sofar": said}))
+    except WebSocketDisconnect: return
+    try: await ws.close()
+    except Exception: pass
 
 
 @app.get("/say/complete")
@@ -2908,6 +3006,22 @@ def say_complete(text: str = "", room: str | None = None):
     (design/keyboard/, C). Nothing runs; every sentence is one the grammar understands."""
     hub.ready()
     return {"sentences": hub.commands.complete(text, room)}
+
+
+@app.get("/say/examples")
+def say_examples(room: str | None = None):
+    """{"sentences": [...]}: a few sentences to show under the command box and on setup's last page, each one this
+    house runs now, the room on screen first."""
+    hub.ready()
+    return {"sentences": hub.commands.examples(room)}
+
+
+@app.get("/say/heard")
+def say_heard():
+    """{"heard": [...]}: what was said to a screen today and yesterday, as the hub heard it, newest first, with what came
+    of each (design/listening/, What the house heard). Read from the house's own log; nothing new is kept for it."""
+    hub.ready()
+    return {"heard": hub.commands.heard()}
 
 
 @app.get("/say/clip/{token}")
@@ -2957,12 +3071,12 @@ def phones_me(request: Request):
     """
     phone = hub.phones.identify(_phone_token(request)) if hub.lock.locked else None
     if request.state.away and not (phone and phone.get("remote")):
-        return {"locked": True, "paired": False, "home": "the house", "phone": None, "away": True}   # no name, no way in
+        return {"locked": True, "paired": False, "home": wording("api.houseFallbackAway"), "phone": None, "away": True}   # no name, no way in
     paired = (not hub.lock.locked) or bool(phone)
     # The house's name at home, for the app to reach the hub directly on the Wi-Fi -- told to its own phones only.
     me = hub.phones._public(phone) if phone else None
     if me and ((phone.get("push") or {}).get("apns")) and not hub.address.secret(): me["push_note"] = PUSH_NEEDS_ADDRESS
-    return {"locked": hub.lock.locked, "paired": paired, "home": hub.settings.get("home_name") or "Home",
+    return {"locked": hub.lock.locked, "paired": paired, "home": hub.settings.get("home_name") or wording("api.houseNameFallback"),
             "phone": me, "away": request.state.away, "plugged_in": request.state.screen,
             "lan": hub.address.lan_name() if paired else None, "address": hub.address.public_origin() if paired else None}
 
@@ -2974,7 +3088,7 @@ def phones_me_room(body: dict, request: Request):
     A house with no passcode has no phones to write it on, so there the screen keeps it to itself."""
     hub.ready()
     room = hub.home.rooms.get(str(body.get("room") or ""))
-    if not room: raise HTTPException(404, "No such room.")
+    if not room: raise HTTPException(404, wording("api.noSuchRoom"))
     phone = request.state.phone
     if not phone: return {"room": room.id, "phone": None}
     return {"room": room.id, "phone": hub.phones.place(phone["id"], room.id, room.name)}
@@ -2986,9 +3100,9 @@ def _told(request: Request) -> dict:
     `kind` "wall" alone is only a guess from the browser (an iPad says it is a Mac), so what counts as the wall is
     a screen that said so (?screen=1) or the one that set the house up from a desktop browser."""
     phone = request.state.phone
-    if not phone: raise HTTPException(409, "Only a phone that belongs to the house can be told things.")
+    if not phone: raise HTTPException(409, wording("api.notAPhoneTold"))
     if phone.get("kind") == "screen" or (phone.get("how") == "setup" and phone.get("kind") == "wall"):
-        raise HTTPException(403, "A screen on the wall isn't told things; it shows them.")
+        raise HTTPException(403, wording("api.wallNotTold"))
     return phone
 
 
@@ -3015,10 +3129,10 @@ def phones_move(request: Request):
     """A one-time code that carries this phone to the house's own name (design/away/, C). From inside the house,
     by a phone that is already in, once the house has an address; the phone then opens <address>/?move=<code>."""
     phone = request.state.phone
-    if request.state.away: raise HTTPException(403, "A phone moves to the house's address from inside the house.")
-    if not phone: raise HTTPException(409, "Only a phone that belongs to the house can move to its address.")
+    if request.state.away: raise HTTPException(403, wording("api.moveFromInside"))
+    if not phone: raise HTTPException(409, wording("api.notAPhoneMove"))
     app = hub.address.app_origin()
-    if not app: raise HTTPException(409, "The house has no address of its own yet.")
+    if not app: raise HTTPException(409, wording("api.noAddressYet"))
     code = hub.phones.start_move(phone["id"])
     # Into the one app every house lives in (design/houses/, MoveToApp, decided 3 October): the house's label and
     # the code ride in the fragment, which never leaves the phone -- not in a log, not in a Referer.
@@ -3032,9 +3146,9 @@ def phones_move_claim(body: dict, request: Request):
     that was already in. The token comes back in the body as well as the cookie, because the app on the
     house's own name has to send it to the hub's name at home, where its cookie is not sent."""
     wait = hub.phones.move_wait()
-    if wait > 0: raise HTTPException(429, f"Too many codes that weren't right. Wait {int(wait / 60) + 1} minutes.")
+    if wait > 0: raise HTTPException(429, wording("api.tooManyCodes", n=int(wait / 60) + 1))
     got = hub.phones.claim_move(str(body.get("code") or ""), into_app=request.headers.get("origin") == hub.address.app_origin())
-    if not got: raise HTTPException(410, "That code has run out or isn't right. Get a new one on the house's screen.")
+    if not got: raise HTTPException(410, wording("api.codeExpired"))
     phone, token = got
     return _with_cookie({"token": token, "phone": hub.phones._public(phone, phone), "lan": hub.address.lan_name(),
                          "address": hub.address.public_origin()}, request, phone, token)
@@ -3063,7 +3177,7 @@ def phones_ask(body: dict, request: Request):
     app asking a house with no passcode is let in at once, as every phone on that Wi‑Fi already is."""
     app_asks = _from_app(request)
     if not hub.lock.locked:
-        if not app_asks: raise HTTPException(409, "The house has no passcode, so every phone on the Wi‑Fi can already use it.")
+        if not app_asks: raise HTTPException(409, wording("api.noPasscodeEveryPhone"))
         phone, token = hub.phones.open_to_app(str(body.get("name") or ""), _device_kind(request, body))
         return _with_cookie({"state": "allowed", "phone": hub.phones._public(phone), "token": token, "lan": hub.address.lan_name()},
                             request, phone, token)
@@ -3127,7 +3241,8 @@ async def elyir_unlink(request: Request):
 
 def _inviter(phone: dict | None) -> str:
     acct = (phone or {}).get("account") or {}
-    return acct.get("email") or f"Someone at {hub.settings.get('home_name') or 'the house'}"
+    home = hub.settings.get("home_name")
+    return acct.get("email") or (wording("elyir.someoneAt", home=home) if home else "")
 
 
 @app.post("/elyir/invites")
@@ -3161,11 +3276,11 @@ async def elyir_member_remove(email: str, request: Request):
 @app.post("/phones/code")
 def phones_code(body: dict, request: Request):
     """The code, typed on the phone itself: the owner's way in. Wrong codes count against the address like anywhere else."""
-    if not hub.lock.locked: raise HTTPException(409, "The house has no passcode.")
+    if not hub.lock.locked: raise HTTPException(409, wording("api.noPasscode"))
     who = request.client.host if request.client else ""
     wait = hub.lock.waiting(who)
-    if wait > 0: raise HTTPException(429, f"Too many tries. Wait {int(wait) + 1} seconds.")
-    if not hub.lock.check(str(body.get("code") or ""), who): raise HTTPException(401, "That wasn't it.")
+    if wait > 0: raise HTTPException(429, wording("api.tooManyTries", n=int(wait) + 1))
+    if not hub.lock.check(str(body.get("code") or ""), who): raise HTTPException(401, wording("api.wrongCode"))
     phone, token = hub.phones.with_code(str(body.get("name") or ""), _device_kind(request, body))
     return _with_cookie({"ok": True, "phone": hub.phones._public(phone)}, request, phone, token)
 
@@ -3183,7 +3298,7 @@ def glow_still():
     """What the hub's camera sees, for marking where the TV is on a phone (design/tv-glow/, B). Only the house's own
     phones get this far, and nothing is kept: it is taken when asked and handed straight over."""
     try: data, ctype = glow_mod.helper("/still")
-    except Exception: raise HTTPException(503, "The hub's camera isn't answering.")
+    except Exception: raise HTTPException(503, wording("api.hubCameraNotAnswering"))
     return Response(content=data, media_type=ctype or "image/png", headers={"Cache-Control": "no-store"})
 
 
@@ -3194,7 +3309,7 @@ def glow_corners(body: dict):
     try: return hub.glow.save(body.get("corners") or [], body.get("start"), body.get("first"), bool(body.get("bottom")))
     except GlowError as e: raise HTTPException(409, str(e))
     except ValueError as e: raise HTTPException(400, str(e))
-    except Exception: raise HTTPException(503, "The hub's camera isn't answering.")
+    except Exception: raise HTTPException(503, wording("api.cameraNotAnswering"))
 
 
 @app.post("/glow/chase")
@@ -3202,7 +3317,7 @@ def glow_chase(body: dict):
     """The strip runs a light from its start, so a phone can say which way it goes; {"stop": true} ends it."""
     try: hub.glow.chase(bool(body.get("stop")))
     except GlowError as e: raise HTTPException(409, str(e))
-    except Exception: raise HTTPException(503, "The hub's camera isn't answering.")
+    except Exception: raise HTTPException(503, wording("api.stripNotAnswering"))
     return {"ok": True}
 
 
@@ -3221,7 +3336,7 @@ def speakers_pair(body: dict):
     song in a room are one pair (design/speaker-pair/, B). A pair is one card that plays, pauses and turns up together."""
     hub.ready()
     ids = [str(x) for x in (body.get("speakers") or [])]
-    if len(ids) != 2: raise HTTPException(400, "Two speakers.")
+    if len(ids) != 2: raise HTTPException(400, wording("api.twoSpeakers"))
     try: changed = hub.home.set_pair(ids[0], ids[1], bool(body.get("pair")))
     except KeyError as e: raise HTTPException(404, str(e.args[0]))
     except ValueError as e: raise HTTPException(400, str(e))
@@ -3233,8 +3348,8 @@ def speakers_pair(body: dict):
 @app.post("/phones/plugged-in")
 def phones_plugged_in(request: Request):
     """The screen plugged into the hub joins without the passcode, and is asked only its room (design/tv-join/, C)."""
-    if not hub.lock.locked: raise HTTPException(409, "The house has no passcode.")
-    if not request.state.screen: raise HTTPException(403, "Only the screen plugged into the hub joins without the passcode.")
+    if not hub.lock.locked: raise HTTPException(409, wording("api.noPasscode"))
+    if not request.state.screen: raise HTTPException(403, wording("api.onlyPluggedScreen"))
     phone, token = hub.phones.plugged_in()
     return _with_cookie({"ok": True, "phone": hub.phones._public(phone)}, request, phone, token)
 
@@ -3251,7 +3366,7 @@ def _keys(request: Request):
     hub's oldest promise and it is not this function's to take back, so an unlocked house passes.
     """
     if hub.lock.locked and not holds_keys(request.state.phone):
-        raise HTTPException(403, "Adding phones, or changing what they can do, takes the passcode.")
+        raise HTTPException(403, wording("api.phonesNeedPasscode"))
 
 
 @app.post("/phones/asks/{ask_id}/allow")
@@ -3274,7 +3389,7 @@ def phones_remove(request: Request, phone_id: str):
     # row under People and phones. Taking somebody else out is a key.
     me = request.state.phone
     if not (me and me["id"] == phone_id): _keys(request)
-    if not hub.phones.remove(phone_id): raise HTTPException(404, "No such phone.")
+    if not hub.phones.remove(phone_id): raise HTTPException(404, wording("api.noSuchPhone"))
     return {"ok": True}
 
 
@@ -3299,7 +3414,7 @@ async def room_keep_color(room_id: str, body: dict):
 async def room_intent(room_id: str, state: RoomState):
     hub.ready()
     room = hub.home.rooms.get(room_id)
-    if not room: raise HTTPException(404, "unknown room")
+    if not room: raise HTTPException(404, wording("api.unknownRoom"))
     done, failed = await hub.set_intent(room, state, source="user")
     return {"ok": True, "calls": done, "failed": failed}
 
@@ -3322,7 +3437,7 @@ async def home_intent(state: RoomState):
 def room_why(room_id: str, limit: int = 5):
     """The last few times this room was set, held or shadowed, with each rule's reasons. The assistant explains from this.
     House-wide taps (Bedtime, Everything off) are logged once under `home`, so a room's story includes them."""
-    if room_id != "home" and room_id not in hub.home.rooms: raise HTTPException(404, "unknown room")
+    if room_id != "home" and room_id not in hub.home.rooms: raise HTTPException(404, wording("api.unknownRoom"))
     subjects = "home" if room_id == "home" else (room_id, "home")
     return hub.log.recent(limit, subject=subjects, kinds=("intent", "held", "shadowed", "failed"))
 
@@ -3407,13 +3522,13 @@ def board_morning(body: dict, request: Request):
 def words_today(day: str):
     """The morning's line and the evening's for a screen's own day, "YYYY-MM-DD" (hub/words.py)."""
     try: d = date.fromisoformat(day)
-    except ValueError: raise HTTPException(400, "That isn't a day.") from None
+    except ValueError: raise HTTPException(400, wording("api.notADay")) from None
     return {"day": d.isoformat(), "morning": words.of_the_day("morning", d), "evening": words.of_the_day("evening", d), **words.cards_of_the_day(d)}
 
 
 @app.delete("/board/{item_id}")
 def board_remove(item_id: str):
-    if not hub.board.remove(item_id): raise HTTPException(404, "Nothing like that is up.")
+    if not hub.board.remove(item_id): raise HTTPException(404, wording("api.nothingUp"))
     return _for_screens({"ok": True})
 
 
@@ -3426,7 +3541,7 @@ def photos_screen(screen_id: str, body: dict):
     said = body.get("lines") if isinstance(body.get("lines"), bool) else None
     cards = {k: body[k] for k in ("today", "facts", "jokes", "quotes", "art") if isinstance(body.get(k), bool)}
     screen = hub.screens.show(screen_id, on=on, play=body.get("play"), notes=notes, shows=body.get("shows"), lines=said, cards=cards)
-    if not screen: raise HTTPException(404, "No such screen.")
+    if not screen: raise HTTPException(404, wording("api.noSuchScreen"))
     if "art" in cards or body.get("shows"): hub.art.poke()
     return _for_screens(_named(screen))
 
@@ -3456,7 +3571,7 @@ def background_file(photo_id: str):
 
 def _background_target(target):
     if target != "home" and not (target.startswith("room:") and target[5:] in hub.home.rooms and target[5:] != "unassigned"):
-        raise HTTPException(404, "That room is no longer here.")
+        raise HTTPException(404, wording("api.roomGone"))
 
 
 def _background_changed():
@@ -3470,7 +3585,7 @@ async def background_keep(target: str, request: Request):
     # Stop at the limit while receiving, rather than allocating an unbounded request first.
     data = bytearray()
     async for chunk in request.stream():
-        if len(data) + len(chunk) > PHOTO_MAX: raise HTTPException(413, "That photo is too large to keep.")
+        if len(data) + len(chunk) > PHOTO_MAX: raise HTTPException(413, wording("api.photoTooLarge"))
         data.extend(chunk)
     try: hub.backgrounds.keep(target, bytes(data))
     except ValueError as e: raise HTTPException(400, str(e))
@@ -3520,7 +3635,7 @@ async def photos_add(request: Request):
 
 @app.delete("/photos/{photo_id}")
 def photos_remove(photo_id: str):
-    if not hub.photos.remove(photo_id): raise HTTPException(404, "no such photo")
+    if not hub.photos.remove(photo_id): raise HTTPException(404, wording("api.noSuchPhoto"))
     return _for_screens({"ok": True})
 
 
@@ -3538,13 +3653,15 @@ async def music_find(q: str = ""):
     hub.ready()
     try: return {"items": await hub.music.find(q)}
     except MusicError as e: raise HTTPException(409, str(e))
-    except Exception as e: raise HTTPException(502, f"The music could not be searched: {e}")
+    except Exception as e:
+        log.warning("music search failed: %s", e)
+        raise HTTPException(502, wording("api.musicSearchFailed"))
 
 
 def _music_item(body: dict) -> dict:
     it = (body or {}).get("item") or {}
     if not isinstance(it, dict) or not it.get("uri") or not it.get("name") or it.get("kind") not in ("radio", "playlist", "album", "track", "artist"):
-        raise HTTPException(400, "Say what to play.")
+        raise HTTPException(400, wording("api.sayWhatToPlay"))
     return {k: it.get(k) for k in ("uri", "name", "kind", "by", "art")}
 
 
@@ -3554,10 +3671,12 @@ async def music_play(body: dict):
     hub.ready()
     item = _music_item(body)
     rooms = hub.music.rooms() if body.get("everywhere") else [r for r in body.get("rooms") or [] if isinstance(r, str)]
-    if not rooms: raise HTTPException(400, "Say which room.")
+    if not rooms: raise HTTPException(400, wording("api.sayWhichRoom"))
     try: return {"ok": True, **await hub.music.play(item, rooms)}
     except MusicError as e: raise HTTPException(409, str(e))
-    except Exception as e: raise HTTPException(502, f"The speaker did not take it: {e}")
+    except Exception as e:
+        log.warning("the speaker refused: %s", e)
+        raise HTTPException(502, wording("api.speakerRefused"))
 
 
 @app.post("/music/join")
@@ -3566,7 +3685,9 @@ async def music_join(body: dict):
     hub.ready()
     try: await hub.music.join(str(body.get("room") or ""), str(body.get("into") or ""))
     except MusicError as e: raise HTTPException(409, str(e))
-    except Exception as e: raise HTTPException(502, f"The speaker did not take it: {e}")
+    except Exception as e:
+        log.warning("the speaker refused: %s", e)
+        raise HTTPException(502, wording("api.speakerRefused"))
     return {"ok": True}
 
 
@@ -3575,7 +3696,9 @@ async def music_leave(body: dict):
     hub.ready()
     try: await hub.music.leave(str(body.get("room") or ""))
     except MusicError as e: raise HTTPException(409, str(e))
-    except Exception as e: raise HTTPException(502, f"The speaker did not take it: {e}")
+    except Exception as e:
+        log.warning("the speaker refused: %s", e)
+        raise HTTPException(502, wording("api.speakerRefused"))
     return {"ok": True}
 
 
@@ -3595,8 +3718,8 @@ async def retry_part(part_id: str):
     wait out a five-minute backoff with nothing on the screen saying so."""
     hub.ready()
     try: await hub.provision.retry_part(part_id)
-    except KeyError: raise HTTPException(404, "unknown part")
-    except Exception as e: raise HTTPException(502, f"could not try it again: {e}")
+    except KeyError: raise HTTPException(404, wording("api.unknownPart"))
+    except Exception as e: raise HTTPException(502, wording("api.couldNotRetry", why=e))
     return {"ok": True, "drivers": hub.provision.summary()}
 
 
@@ -3625,8 +3748,7 @@ def backup():
     set up before it did, and the answer is a sentence naming the fix rather than a file.
     """
     if not hub.lock.locked:
-        raise HTTPException(403, "Set a passcode first. This file holds the keys to the house, and "
-                                 "without a code anyone on your Wi‑Fi could ask for it too.")
+        raise HTTPException(403, wording("api.backupNeedsPasscode"))
     path = hub.backup.make()
     return FileResponse(path, media_type="application/gzip", filename=path.name, background=BackgroundTask(shutil.rmtree, path.parent, True))
 
@@ -3649,7 +3771,7 @@ async def handover_ask():
 async def handover(request: Request):
     """Moving out: the people go, the house stays, for the next people. Behind the code, and only in the house."""
     if request.state.away:
-        raise HTTPException(403, "Handing the house over has to be done in the house.")
+        raise HTTPException(403, wording("api.handoverInHouse"))
     try: done = await hub.handover.run(who=_who(request))
     except PermissionError as e: raise HTTPException(403, str(e))
     except ValueError as e: raise HTTPException(409, str(e))
@@ -3662,7 +3784,7 @@ async def reset(request: Request):
     """Start over: erase the house and open on Welcome (design/leaving/, B). Behind the code, and only in the house:
     a phone outside could not see what it was erasing, and nobody would be there to set the hub up again."""
     if request.state.away:
-        raise HTTPException(403, "Starting the hub over has to be done in the house.")
+        raise HTTPException(403, wording("api.startOverInHouse"))
     try: done = await asyncio.to_thread(hub.backup.start_over, who=_who(request))
     except PermissionError as e: raise HTTPException(403, str(e))
     except ValueError as e: raise HTTPException(409, str(e))
@@ -3743,7 +3865,7 @@ def restart_ask(request: Request, rung: str | None = None):
 def restart_go(body: dict, request: Request):
     """Restart, at the rung the body names. Behind the settings code, and behind more than the code."""
     if not _may_restart(request):
-        raise HTTPException(403, "Restarting needs the passcode. Someone who joined with it can do it.")
+        raise HTTPException(403, wording("api.restartNeedsPasscode"))
     try:
         return hub.restart.go(str(body.get("rung") or "hub"), _who(request),
                               away=request.state.away, understood=bool(body.get("understood")))
@@ -3767,7 +3889,7 @@ def _who(request: Request) -> str:
     """Whose tap it was, for the line in the log. A household should be able to see that the hub went
     down at three in the morning and that nobody in the house asked it to."""
     p = request.state.phone or {}
-    return p.get("name") or ("a phone" if p else "the wall")
+    return p.get("name") or (wording("api.whoPhone") if p else wording("api.whoWall"))
 
 
 # ---------- the house's own address, for reaching it from outside ----------
@@ -3785,7 +3907,7 @@ def address_look(name: str):
 @app.post("/address")
 def address_claim(body: dict, request: Request):
     """{"name": "jordan"}: take that address for this house. For the screens that keep the house, like a restart."""
-    if not _may_restart(request): raise HTTPException(403, "The house's web address is chosen on the wall screen, or on a phone that joined with the passcode.")
+    if not _may_restart(request): raise HTTPException(403, wording("api.addressChosenWhere"))
     try: return hub.address.claim(str(body.get("name") or ""), _who(request))
     except LookupError as e: raise HTTPException(409, e.args[0])
     except ValueError as e: raise HTTPException(422, str(e))
@@ -3795,10 +3917,10 @@ def address_claim(body: dict, request: Request):
 @app.post("/address/pay")
 def address_pay(request: Request):
     """A fresh link for the wall's code to the payment page, for a house that has its address and is paying for it now."""
-    if not _may_restart(request): raise HTTPException(403, "The house's web address is paid for from the wall screen, or a phone that joined with the passcode.")
+    if not _may_restart(request): raise HTTPException(403, wording("api.addressPaidWhere"))
     try: pay = hub.address.pay_link()
     except Unreachable as e: raise HTTPException(503, str(e))
-    if not pay: raise HTTPException(409, "There is nothing to pay for here.")
+    if not pay: raise HTTPException(409, wording("api.nothingToPay"))
     return {"pay": pay}
 
 
@@ -3806,7 +3928,7 @@ def address_pay(request: Request):
 def address_turn(want: str, request: Request):
     """on or off: whether the house can be reached from outside. The address is kept either way."""
     if want not in ("on", "off"): raise HTTPException(404)
-    if not _may_restart(request): raise HTTPException(403, "Turning the web address on or off needs the passcode.")
+    if not _may_restart(request): raise HTTPException(403, wording("api.addressTurnPasscode"))
     try: return hub.address.turn(want == "on", _who(request))
     except ValueError as e: raise HTTPException(409, str(e))
 
@@ -3814,7 +3936,7 @@ def address_turn(want: str, request: Request):
 @app.delete("/address")
 def address_forget(request: Request):
     """Give the address back. Anyone may have it after this."""
-    if not _may_restart(request): raise HTTPException(403, "Giving the web address back needs the passcode.")
+    if not _may_restart(request): raise HTTPException(403, wording("api.addressGiveBackPasscode"))
     return hub.address.forget(_who(request))
 
 
@@ -3826,34 +3948,34 @@ def developer(): return hub.developer.summary()
 @app.post("/developer/show")
 def developer_show(request: Request):
     """Whether This house lists the page. Unset, it is listed exactly when the hub is not on releases."""
-    if not _may_restart(request): raise HTTPException(403, "Showing or hiding this page needs the passcode.")
+    if not _may_restart(request): raise HTTPException(403, wording("api.developerPagePasscode"))
     return hub.developer.show(True)
 
 
 @app.post("/developer/hide")
 def developer_hide(request: Request):
-    if not _may_restart(request): raise HTTPException(403, "Showing or hiding this page needs the passcode.")
+    if not _may_restart(request): raise HTTPException(403, wording("api.developerPagePasscode"))
     return hub.developer.show(False)
 
 
 @app.post("/developer/channel")
 def developer_channel(body: dict, request: Request):
     """{"channel": "release" | "main" | "development" | <branch>}: what this hub follows. The host moves it, as an update."""
-    if not _may_restart(request): raise HTTPException(403, "Changing what the hub follows needs the passcode.")
+    if not _may_restart(request): raise HTTPException(403, wording("api.followPasscode"))
     try: return hub.developer.choose_channel(str(body.get("channel") or ""))
     except ValueError as e: raise HTTPException(400, str(e))
 
 
 @app.get("/developer/github-keys")
 def developer_github_keys(request: Request, user: str = ""):
-    if not _may_restart(request): raise HTTPException(403, "Adding a key needs the passcode.")
+    if not _may_restart(request): raise HTTPException(403, wording("api.addKeyPasscode"))
     try: return {"keys": hub.developer.github_keys(user.strip())}
     except ValueError as e: raise HTTPException(400, str(e))
 
 
 def _may_ssh(request: Request) -> None:
-    if not _may_restart(request): raise HTTPException(403, "Changing who can sign in to the hub needs the passcode.")
-    if request.state.away: raise HTTPException(403, "Who can sign in to the hub is changed at home, on the Wi\u2011Fi.")
+    if not _may_restart(request): raise HTTPException(403, wording("api.signInPasscode"))
+    if request.state.away: raise HTTPException(403, wording("api.signInAtHome"))
 
 
 @app.post("/developer/ssh/keys")
@@ -3861,7 +3983,7 @@ def developer_ssh_add(body: dict, request: Request):
     """{"keys": [authorized_keys lines], "source": "pasted" | "github:<user>"}"""
     _may_ssh(request)
     keys = body.get("keys")
-    if not isinstance(keys, list): raise HTTPException(400, "There was no key in that.")
+    if not isinstance(keys, list): raise HTTPException(400, wording("api.noKeyInThat"))
     try: return hub.developer.add_keys([str(k) for k in keys], str(body.get("source") or "pasted"))
     except ValueError as e: raise HTTPException(400, str(e))
 
@@ -3870,7 +3992,7 @@ def developer_ssh_add(body: dict, request: Request):
 def developer_ssh_remove(fingerprint: str, request: Request):
     _may_ssh(request)
     try: return hub.developer.remove_key(fingerprint)
-    except KeyError: raise HTTPException(404, "That key isn't one this hub has.")
+    except KeyError: raise HTTPException(404, wording("api.unknownKey"))
 
 
 @app.post("/developer/ssh")
@@ -3883,15 +4005,15 @@ def developer_ssh(body: dict, request: Request):
 
 @app.post("/developer/screens/update")
 def developer_screens_update(request: Request):
-    if not _may_restart(request): raise HTTPException(403, "Updating the screens needs the passcode.")
+    if not _may_restart(request): raise HTTPException(403, wording("api.updateScreensPasscode"))
     return hub.developer.update_screen(None)
 
 
 @app.post("/developer/screens/{unit}/update")
 def developer_screen_update(unit: str, request: Request):
-    if not _may_restart(request): raise HTTPException(403, "Updating a screen needs the passcode.")
+    if not _may_restart(request): raise HTTPException(403, wording("api.updateScreenPasscode"))
     try: return hub.developer.update_screen(unit)
-    except KeyError: raise HTTPException(404, "That screen hasn't been heard from.")
+    except KeyError: raise HTTPException(404, wording("api.screenNotHeard"))
 
 
 @app.post("/screens/report")
@@ -3899,7 +4021,7 @@ def screens_report(body: dict, request: Request):
     """A screen's own unit, once a minute (startup/screen-report.sh): what it runs. The answer says whether to update now."""
     if request.state.away: raise HTTPException(403)
     try: return hub.developer.report(body or {}, request.client.host if request.client else "")
-    except PermissionError: raise HTTPException(403, "That isn't the key this screen gave before.")
+    except PermissionError: raise HTTPException(403, wording("api.screenKeyChanged"))
     except ValueError: raise HTTPException(400)
 
 
@@ -4019,7 +4141,7 @@ def put_rules(raw: dict):
 def enable_rule(rule_id: str, body: dict):
     raw = hub.engine.as_data()
     row = next((r for r in raw.get("rules", []) if isinstance(r, dict) and r.get("id") == rule_id), None)
-    if not row: raise HTTPException(404, "unknown rule")
+    if not row: raise HTTPException(404, wording("api.unknownRule"))
     row["enabled"] = bool(body.get("enabled", True))
     hub.engine.save({k: v for k, v in raw.items() if k not in ("valid", "errors")})
     return {"ok": True, "enabled": row["enabled"]}
@@ -4028,7 +4150,7 @@ def enable_rule(rule_id: str, body: dict):
 @app.get("/rules/{rule_id}/dry-run")
 def dry_run(rule_id: str):
     out = hub.engine.dry_run(rule_id)
-    if not out: raise HTTPException(404, "unknown rule")
+    if not out: raise HTTPException(404, wording("api.unknownRule"))
     return out
 
 

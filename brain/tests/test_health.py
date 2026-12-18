@@ -33,7 +33,7 @@ class HealthTests(unittest.TestCase):
         with mock.patch("hub.health.shutil.disk_usage", return_value=namedtuple("u", "total used free")(100 * 1024 ** 3, 10 * 1024 ** 3, 90 * 1024 ** 3)):
             notes = self.h.notes()
         self.assertEqual(len(notes), 1)
-        self.assertTrue(notes[0]["text"].startswith("Hall light has not answered since "))
+        self.assertTrue(notes[0]["text"].startswith("Hall light: not answering since "))
         self.assertNotIn("unavailable", notes[0]["text"])
 
     def test_every_offline_thing_gets_its_own_line(self):
@@ -70,9 +70,9 @@ class HealthTests(unittest.TestCase):
                 texts = [n["text"] for n in self.h.notes()]
             updates.STATE = keep
         # Causes first: a person opening this is looking for the thing to do, and a fault is that thing.
-        self.assertEqual(texts, ["Ring needs signing in again.", "Z-Wave radio is not working. The stick vanished.",
-                                 "Nest could not connect: the key expired", "The hub's storage is nearly full: 1.0 GB left.",
-                                 "The last update did not finish. You can try it again from here."])
+        self.assertEqual(texts, ["Ring: needs you to sign in.", "Z-Wave radio: stopped. The stick vanished.",
+                                 "Nest: couldn’t connect. It said: the key expired.", "The hub: storage nearly full. 1.0 GB left.",
+                                 "The last update: didn’t finish. You can try it again from here."])
 
     def test_an_update_that_did_not_start_says_the_house_is_working(self):
         # The rollback already happened. What is left to say is which version, that nothing is broken,
@@ -83,8 +83,8 @@ class HealthTests(unittest.TestCase):
             notes = self.h.update()
             updates.STATE = keep
         self.assertEqual(len(notes), 1)
-        self.assertIn("Version v1.3.0 did not start", notes[0]["text"])
-        self.assertIn("Everything is working", notes[0]["text"])
+        self.assertIn("Version v1.3.0: didn’t start. The hub went back", notes[0]["text"])
+        self.assertIn("everything is working", notes[0]["text"])
         self.assertEqual([a["act"] for a in notes[0]["acts"]], ["update"])
 
     def test_an_update_that_could_not_even_be_put_back_says_so_rather_than_claim_a_rollback(self):
@@ -93,7 +93,7 @@ class HealthTests(unittest.TestCase):
             updates.STATE.write_text(json.dumps({"state": "failed", "finished": 5, "bad": "v1.3.0", "reverted": False}))
             notes = self.h.update()
             updates.STATE = keep
-        self.assertIn("could not put back", notes[0]["text"])
+        self.assertIn("couldn’t go back to the version it was on", notes[0]["text"])
         self.assertIn("get in touch with us", notes[0]["text"])
 
     def test_a_release_that_could_not_be_checked_is_news_and_not_a_job(self):
@@ -104,7 +104,7 @@ class HealthTests(unittest.TestCase):
             notes = self.h.update()
             updates.STATE = keep
         self.assertEqual(notes[0]["acts"], [])
-        self.assertIn("could not be checked", notes[0]["text"])
+        self.assertIn("couldn’t check it", notes[0]["text"])
         self.assertIn("house is working normally", notes[0]["text"])
 
     def test_when_words(self):
@@ -129,30 +129,30 @@ class DriverNoteTests(unittest.TestCase):
     def test_a_sign_in_says_the_maker_and_carries_its_flow(self):
         self.hub.provision.sign_ins = [{"flow_id": "f-nest", "handler": "nest", "kind": "Google Nest", "title": "home-hub", "source": "reauth"}]
         n = self.h.drivers()[0]
-        self.assertEqual(n["text"], "Google Nest needs signing in again: home-hub.")
+        self.assertEqual(n["text"], "Google Nest (home-hub): needs you to sign in. Its devices don’t update until you do.")
         self.assertEqual(n["subject"], "nest")
         self.assertEqual(n["acts"], [{"do": "Sign in again", "act": "flow", "to": "f-nest"}])
         self.assertNotIn("reauth", n["text"])
 
     def test_one_account_of_its_kind_does_not_repeat_itself(self):
         self.hub.provision.sign_ins = [{"flow_id": "f1", "handler": "hue", "kind": "Philips Hue", "title": "Philips Hue", "source": "reauth"}]
-        self.assertEqual(self.h.drivers()[0]["text"], "Philips Hue needs signing in again.")
+        self.assertEqual(self.h.drivers()[0]["text"], "Philips Hue: needs you to sign in. Its devices don’t update until you do.")
 
     def test_a_reconfigure_asks_for_a_setting_not_a_sign_in(self):
         self.hub.provision.sign_ins = [{"flow_id": "f1", "handler": "hue", "kind": "Philips Hue", "title": "Philips Hue", "source": "reconfigure"}]
         n = self.h.drivers()[0]
-        self.assertEqual((n["text"], n["acts"][0]["do"]), ("Philips Hue needs a setting checked.", "Check it"))
+        self.assertEqual((n["text"], n["acts"][0]["do"]), ("Philips Hue: needs a setting checked.", "Check it"))
 
     def test_something_that_could_not_start_carries_its_entry_to_try_again(self):
         self.hub.provision.problems = [{"entry_id": "e-hue", "domain": "hue", "title": "Hue bridge", "state": "setup_error", "reason": "no route"}]
         n = self.h.drivers()[0]
-        self.assertEqual(n["text"], "Hue bridge could not connect: no route")
+        self.assertEqual(n["text"], "Hue bridge: couldn’t connect. It said: no route.")
         self.assertEqual(n["acts"], [{"do": "Try again", "act": "entry", "to": "e-hue"}])
 
     def test_a_part_the_hub_runs_itself_has_no_flow_to_offer(self):
         self.hub.provision.parts = [{"id": "ring", "name": "Ring", "state": "sign-in"}]
         n = self.h.drivers()[0]
-        self.assertEqual(n["text"], "Ring needs signing in again.")
+        self.assertEqual(n["text"], "Ring: needs you to sign in.")
         self.assertEqual(n["acts"], [])
 
 
@@ -188,7 +188,7 @@ class GroupingTests(unittest.TestCase):
         with self.free_disk(): self.assertEqual(self.h.notes(), [])
         self.quiet(2, "e-zw")
         with self.free_disk(): notes = self.h.notes()
-        self.assertEqual([n["text"] for n in notes], ["Z-Wave radio is not working. No Z-Wave stick found."])
+        self.assertEqual([n["text"] for n in notes], ["Z-Wave radio: stopped. No Z-Wave stick found."])
 
     def test_what_no_fault_explains_still_gets_its_own_line(self):
         self.quiet(2, "e-zw")
@@ -275,14 +275,14 @@ class RestartNotes(unittest.TestCase):
         for _ in range(3): self.hub.log.add("home", "restart", "hub", "asked", source="user")
         n = self.notes()[0]
         self.assertEqual(n["kind"], "restart")
-        self.assertIn("restarting is not fixing", n["text"])
+        self.assertIn("Restarting hasn’t fixed it", n["text"])
         self.assertEqual([(a["act"], a["to"]) for a in n["acts"]], [("restart", "everything")])
 
     def test_a_hub_that_restarted_itself_says_so(self):
         """Silent self-healing is how a household runs on a dying card for a year."""
         self.hub.log.add("home", "restart", "everything", "back", source="watchdog", detail={"took": 90})
         n = self.notes()[0]
-        self.assertIn("started itself again", n["text"])
+        self.assertIn("restarted itself at", n["text"])
         self.assertEqual(n["acts"], [])
 
     def test_a_part_that_was_already_asked_offers_the_next_rung(self):
@@ -292,4 +292,4 @@ class RestartNotes(unittest.TestCase):
         acts = self.notes()[0]["acts"]
         self.assertEqual([a["act"] for a in acts], ["part", "restart"])
         self.assertEqual(acts[1]["to"], "hub")
-        self.assertIn("did not come back", acts[1]["ask"])
+        self.assertIn("didn’t come back", acts[1]["ask"])

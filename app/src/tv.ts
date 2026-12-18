@@ -17,6 +17,7 @@ import { isScreen, screenKind, type ScreenKind } from './screen'
 import { typable } from './keys'
 import { canStart, groupOf } from './music'
 import { isBox } from './boxes'
+import { t } from './words'
 
 /* Worked out, not told: a screen for the hub, in Chromium on Linux, that nobody can touch -- a mini PC on a
    TV. A wall screen has a touchscreen and keeps the wall. ?tv=1 forces it for previews, ?tv=0 turns it off.
@@ -94,8 +95,7 @@ export { appsOf, appTint, APPS_SHOWN, boxAsleep, isBox, lastOn } from './boxes'
 /* What the handover says for the two seconds before the TV switches (design/tv-box/, coming back: B, falling back to A).
    A colored button is the way back only where this screen has said it can hear one meant for the box. */
 export function wayBack(colors: boolean, box: string): string {
-  return colors ? 'To come back to the house, press any colored button on the TV’s remote:'
-    : `To come back to the house, press Input on the TV’s remote. When the ${box} goes to sleep, the house comes back by itself.`
+  return colors ? t('tv.wayBackColors') : t('tv.wayBackInput', { box })
 }
 export const HANDOVER_MS = 2200
 
@@ -139,19 +139,19 @@ export const camerasIn = (rooms: Room[]) => rooms.flatMap(r => r.devices.filter(
 
 /* A thing's state in a few words, sized to be read from across the room. */
 export function stateOf(d: Device): string {
-  if (isDead(d)) return 'Not answering'
+  if (isDead(d)) return t('tv.notAnswering')
   if (done[d.id] && !isActive(d)) return doneLine(d.id)
   const c = cap(d), a = d.attrs
-  if (c === 'light') return d.state !== 'on' ? 'Off' : dimmable(d) ? `On, ${lightPct(d)}%` : 'On'
-  if (c === 'cover') return a.current_position != null ? (Number(a.current_position) > 0 ? `${a.current_position}% open` : 'Closed') : d.state === 'open' ? 'Open' : 'Closed'
+  if (c === 'light') return d.state !== 'on' ? t('common.off') : dimmable(d) ? t('tv.onPct', { pct: lightPct(d) }) : t('common.on')
+  if (c === 'cover') return a.current_position != null ? (Number(a.current_position) > 0 ? t('tv.pctOpen', { pct: a.current_position }) : t('tv.closed')) : d.state === 'open' ? t('tv.open') : t('tv.closed')
   if (c === 'climate') {
-    const t = a.sense_from ? a.wanted : a.temperature
-    const doing = ({ heating: 'heating', cooling: 'cooling' } as Record<string, string>)[a.hvac_action] ?? ''
-    return d.state === 'off' ? 'Off' : t == null ? 'On' : `${Math.round(t)}${tempUnit() ? '°' : ''}${doing ? ` · ${doing}` : ''}`
+    const temp = a.sense_from ? a.wanted : a.temperature
+    const doing = ({ heating: t('tv.heating'), cooling: t('tv.cooling') } as Record<string, string>)[a.hvac_action] ?? ''
+    return d.state === 'off' ? t('common.off') : temp == null ? t('common.on') : `${Math.round(temp)}${tempUnit() ? '°' : ''}${doing ? ` · ${doing}` : ''}`
   }
-  if (c === 'media') return d.state === 'playing' ? (a.media_title || 'Playing') : d.state === 'paused' ? 'Paused' : d.state === 'off' ? 'Off' : 'Quiet'
-  if (c === 'lock') return d.state === 'locked' ? 'Locked' : 'Unlocked'
-  return d.state === 'on' ? 'On' : d.state === 'off' ? 'Off' : d.state.charAt(0).toUpperCase() + d.state.slice(1)
+  if (c === 'media') return d.state === 'playing' ? (a.media_title || t('tv.playing')) : d.state === 'paused' ? t('tv.paused') : d.state === 'off' ? t('common.off') : t('tv.quiet')
+  if (c === 'lock') return d.state === 'locked' ? t('tv.locked') : t('tv.unlocked')
+  return d.state === 'on' ? t('common.on') : d.state === 'off' ? t('common.off') : d.state.charAt(0).toUpperCase() + d.state.slice(1)
 }
 
 /* What OK does to a thing. A lock, a thermostat and anything unusual open instead of acting: from across
@@ -160,20 +160,20 @@ export type Ok = { label: string; action: string; guess: { state: string } } | {
 export function okOf(d: Device): Ok {
   const c = cap(d), on = d.state === 'on'
   if (!isDead(d)) {
-    if (c === 'light' || c === 'switch' || c === 'fan') return { label: on ? 'Turn off' : 'Turn on', action: on ? 'off' : 'on', guess: { state: on ? 'off' : 'on' } }
-    if (c === 'cover') { const open = d.state === 'open' || Number(d.attrs.current_position) > 0; return { label: open ? 'Close' : 'Open', action: open ? 'close' : 'open', guess: { state: open ? 'closing' : 'opening' } } }
-    if (c === 'media' && d.state !== 'off') return d.state === 'playing' ? { label: 'Pause', action: 'pause', guess: { state: 'paused' } } : { label: 'Play', action: 'play', guess: { state: 'playing' } }
+    if (c === 'light' || c === 'switch' || c === 'fan') return { label: on ? t('tv.turnOff') : t('tv.turnOn'), action: on ? 'off' : 'on', guess: { state: on ? 'off' : 'on' } }
+    if (c === 'cover') { const open = d.state === 'open' || Number(d.attrs.current_position) > 0; return { label: open ? t('tv.closeCover') : t('tv.open'), action: open ? 'close' : 'open', guess: { state: open ? 'closing' : 'opening' } } }
+    if (c === 'media' && d.state !== 'off') return d.state === 'playing' ? { label: t('tv.pause'), action: 'pause', guess: { state: 'paused' } } : { label: t('tv.play'), action: 'play', guess: { state: 'playing' } }
   }
-  return { label: 'Open', open: true }
+  return { label: t('tv.open'), open: true }
 }
 
 /* What Up and Down do on the band, said in words; empty when a thing has no level. */
 export function levelWords(d: Device): string {
   const c = cap(d)
-  if (c === 'light') return dimmable(d) ? 'Brighter or dimmer' : ''
-  if (c === 'cover') return d.attrs.current_position != null ? 'Open or close' : ''
-  if (c === 'climate') return d.state === 'off' ? '' : 'Warmer or cooler'
-  if (c === 'media') return d.attrs.volume_level != null && d.state !== 'off' ? 'Louder or quieter' : ''
+  if (c === 'light') return dimmable(d) ? t('tv.brighterDimmer') : ''
+  if (c === 'cover') return d.attrs.current_position != null ? t('tv.openClose') : ''
+  if (c === 'climate') return d.state === 'off' ? '' : t('tv.warmerCooler')
+  if (c === 'media') return d.attrs.volume_level != null && d.state !== 'off' ? t('tv.louderQuieter') : ''
   return ''
 }
 
@@ -183,7 +183,7 @@ export function hintFor(d: Device, onBand: boolean): string {
   const ok = okOf(d), lv = levelWords(d)
   const parts = [`OK|${ok.label}`]
   if (onBand && lv) parts.unshift(`▲ ▼|${lv}`)
-  if (!onBand && !('open' in ok)) parts.push('~Hold OK|More')
+  if (!onBand && !('open' in ok)) parts.push(`~${t('tv.hold')} OK|${t('tv.more')}`)
   return parts.join(';')
 }
 export function hintParts(hint: string): { keys: string[]; before: string; words: string }[] {

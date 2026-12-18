@@ -16,6 +16,7 @@ import type { Device } from '../api'
 import { guessNow, isDead, perform } from '../store'
 import Icon from '../Icon.vue'
 import { useSlide } from './slide'
+import { t } from '../words'
 
 const props = defineProps<{ device: Device }>()
 const a = computed(() => props.device.attrs)
@@ -34,7 +35,7 @@ const slide = useSlide({
 <template>
   <div class="rig rig-cover">
     <template v-if="positioned">
-      <div class="rig-window" role="slider" tabindex="0" :aria-label="`${device.name}, how far open`" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="open"
+      <div class="rig-window" role="slider" tabindex="0" :aria-label="t('devices.howFarOpen', { name: device.name })" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="open"
            @pointerdown="slide.down" @pointermove="slide.move" @pointerup="slide.up" @pointercancel="slide.cancel" @keydown="e => slide.key(e, open)">
         <span class="rig-window-sky"></span>
         <span class="rig-blind" :style="{ height: (100 - open) + '%' }">
@@ -43,21 +44,21 @@ const slide = useSlide({
       </div>
       <div class="rig-scale" aria-hidden="true">
         <span class="rig-scale-line"></span>
-        <span class="rig-scale-top">Wide open</span>
+        <span class="rig-scale-top">{{ t('devices.wideOpen') }}</span>
         <span class="rig-scale-now" :style="{ bottom: open + '%' }"><i></i>{{ open }}%</span>
-        <span class="rig-scale-bottom">Closed</span>
+        <span class="rig-scale-bottom">{{ t('devices.scaleClosed') }}</span>
       </div>
     </template>
 
     <div class="rig-cover-acts" :class="{ wide: !positioned }">
       <button class="rig-btn" :disabled="dead" @click="perform(device, 'open', undefined, { state: 'opening' })">
-        <Icon name="plus" :size="20" /><span>Right up</span>
+        <Icon name="plus" :size="20" /><span>{{ t('devices.rightUp') }}</span>
       </button>
       <button class="rig-btn" :disabled="dead || !moving && !positioned" @click="perform(device, 'stop')">
-        <Icon name="close" :size="20" /><span>Stop there</span>
+        <Icon name="close" :size="20" /><span>{{ t('devices.stopThere') }}</span>
       </button>
       <button class="rig-btn" :disabled="dead" @click="perform(device, 'close', undefined, { state: 'closing' })">
-        <Icon name="minus" :size="20" /><span>Right down</span>
+        <Icon name="minus" :size="20" /><span>{{ t('devices.rightDown') }}</span>
       </button>
     </div>
   </div>

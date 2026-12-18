@@ -11,6 +11,8 @@ import { downloadBackup, getStatus, startOver } from './api'
 import { notify } from './store'
 import HoldButton from './HoldButton.vue'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 const emit = defineEmits<{ close: [] }>()
 const going = ref(false), error = ref('')
 let poll = 0
@@ -27,7 +29,7 @@ const backingUp = ref(false)
 async function backUp() {
   if (backingUp.value) return
   backingUp.value = true
-  try { await downloadBackup(); notify('Your backup is on its way. Keep it somewhere safe; it holds the house’s passwords and sign-ins.') }
+  try { await downloadBackup(); notify(t('drive.backupSent')) }
   catch (e: any) { if (!e?.canceled) notify(e.message, 'error') }
   backingUp.value = false
 }
@@ -36,30 +38,30 @@ onUnmounted(() => clearInterval(poll))
 
 <template>
   <div class="sheet-back" @click.self="going || emit('close')">
-    <div class="sheet" role="dialog" aria-label="Start over">
+    <div class="sheet" role="dialog" :aria-label="t('leaving.startOver')">
       <template v-if="!going">
         <div class="sheet-head">
-          <h2 class="display">Start over</h2>
-          <button class="round sheet-close" @click="emit('close')" aria-label="Close"><Icon name="close" :size="20" /></button>
+          <h2 class="display">{{ t('leaving.startOver') }}</h2>
+          <button class="round sheet-close" @click="emit('close')" :aria-label="t('common.close')"><Icon name="close" :size="20" /></button>
         </div>
         <div class="sheet-body">
-          <p class="sheet-lede">For giving the hub away, or for the next people to set up as their own.</p>
+          <p class="sheet-lede">{{ t('leaving.startLede') }}</p>
           <ul class="sov-means">
-            <li class="hard"><b>Erased:</b> everything. Rooms, routines, phones, the passcode, the services the house signed into, what happened here and camera recordings.</li>
-            <li class="hard">Lights that joined through the hub itself have to be reset, one by one, before they can join again. Ones on your Wi‑Fi are found again.</li>
-            <li class="hard">The Wi‑Fi password goes too. On a cable the hub stays online; on Wi‑Fi it comes back on a Wi‑Fi of its own, which the code on its label joins.</li>
-            <li>If the house has a web address, its name is given up and its payments stop.</li>
-            <li>Switches on the wall keep working. The hub restarts and opens on Welcome, in about four minutes.</li>
+            <li class="hard"><Words k="leaving.startErased"><template #label><b>{{ t('leaving.erasedLabel') }}</b></template></Words></li>
+            <li class="hard">{{ t('leaving.startLights') }}</li>
+            <li class="hard">{{ t('leaving.wifiGoes') }}</li>
+            <li>{{ t('leaving.addressGoes') }}</li>
+            <li>{{ t('leaving.startAfter') }}</li>
           </ul>
           <p class="error" v-if="error">{{ error }}</p>
-          <HoldButton label="Hold to erase the hub" :busy="going" @done="go" />
-          <p class="sov-foot">Needs the passcode</p>
-          <p class="sov-foot">Might you want this house back? <button class="sov-link" :class="{ busy: backingUp }" @click="backUp">Back up first</button></p>
+          <HoldButton :label="t('leaving.holdToErase')" :busy="going" @done="go" />
+          <p class="sov-foot">{{ t('leaving.needsPasscode') }}</p>
+          <p class="sov-foot"><Words k="leaving.backUpFirst"><template #button><button class="sov-link" :class="{ busy: backingUp }" @click="backUp">{{ t('leaving.backUpFirstButton') }}</button></template></Words></p>
         </div>
       </template>
       <div class="sheet-body sov-going" v-else>
-        <h2 class="display">The hub is starting over.</h2>
-        <p class="sheet-lede">About four minutes. Switches on the wall keep working, and this screen opens on Welcome by itself. A hub on Wi‑Fi is out of reach of phones until it is set up again.</p>
+        <h2 class="display">{{ t('leaving.starting') }}</h2>
+        <p class="sheet-lede">{{ t('leaving.startingLede') }}</p>
         <div class="sov-bar"><i></i></div>
       </div>
     </div>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+      /* the panel's own tokens, from app/src/panel.css */
+      --ink: #f1eee8; --ink-2: #b9b5ad; --muted: #7f7d77; --lamp: #e9b872; --lamp-ink: #2a1c07; --bg: #0c0d10;
+      --edge: rgba(255,255,255,.1); --edge-hi: rgba(255,255,255,.18); }
+    .stage { position: relative; width: 1440px; height: 900px; overflow: hidden; color: var(--ink); background: linear-gradient(#1d2b40 0%, #24344b 50%, #1b2534 100%); }
+    .clock { position: absolute; left: 40px; top: 26px; font-size: 28px; font-weight: 300; letter-spacing: -.02em; }
+    .clock small { font-size: 13px; color: var(--ink-2); margin-left: 10px; letter-spacing: 0; }
+    .tag { position: absolute; right: 40px; top: 30px; font-size: 13px; color: var(--muted); letter-spacing: .02em; }
+    .band { position: absolute; left: 40px; top: 84px; display: flex; gap: 12px; align-items: center; }
+    .nudge { display: flex; gap: 14px; align-items: center; height: 50px; padding: 0 20px 0 8px; border-radius: 25px; max-width: 760px;
+      background: linear-gradient(rgba(233,184,114,.1), rgba(233,184,114,.1)), rgba(26,28,34,.82); border: 1px solid rgba(233,184,114,.32); white-space: nowrap; }
+    .nudge i { width: 34px; height: 34px; border-radius: 11px; background: rgba(233,184,114,.92); flex: none; }
+    .nudge b { font-size: 15.5px; font-weight: 500; } .nudge span { font-size: 14px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; }
+    .chip { height: 50px; padding: 0 20px; border-radius: 25px; display: flex; align-items: center; font-size: 15.5px; background: rgba(26,28,34,.6); border: 1px solid var(--edge-hi); }
+    .sheet { position: absolute; left: 25px; top: 156px; width: 1390px; height: 700px; border-radius: 30px; background: rgba(22,25,33,.94); border: 1px solid var(--edge); display: grid; grid-template-columns: 320px 1fr; overflow: hidden; }
+    .nav { border-right: 1px solid var(--edge); padding: 34px 40px; color: var(--ink-2); font-size: 15px; display: flex; flex-direction: column; gap: 22px; }
+    .nav .cap { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .nav .on { color: var(--lamp); }
+    .main { padding: 26px 48px; }
+    h1 { font-size: 40px; font-weight: 400; letter-spacing: -.025em; margin: 0 0 18px; }
+    .lede { font-size: 16px; color: var(--ink-2); margin: 0 0 18px; max-width: 760px; line-height: 1.45; }
+    .rows { display: flex; flex-direction: column; gap: 8px; width: 720px; }
+    .r { display: grid; grid-template-columns: 28px 1fr auto; gap: 14px; padding: 13px 14px; border-radius: 16px; background: rgba(255,255,255,.04); border: 1px solid var(--edge); align-items: start; }
+    .r .ic { width: 28px; height: 28px; border-radius: 9px; background: rgba(255,255,255,.08); }
+    .r .t { font-size: 15px; line-height: 1.45; } .r .t b { font-weight: 600; } .r .t .st { color: var(--lamp); }
+    .r .s { font-size: 13px; color: var(--ink-2); margin-top: 3px; line-height: 1.4; }
+    .r .bs { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+    .btn { padding: 7px 14px; border-radius: 999px; font-size: 14px; background: var(--ink); color: var(--bg); font-weight: 500; white-space: nowrap; }
+    .btn.g { background: rgba(255,255,255,.08); color: var(--ink); border: 1px solid var(--edge-hi); font-weight: 400; }
+    u.w { text-decoration: underline wavy rgba(233,184,114,.85); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+    .name { position: absolute; right: 40px; bottom: 16px; font-size: 13px; color: var(--muted); }
+  </style>
+</helmet>
+
+<!-- A — the settled words, one sentence each: the band on Home and the Needs a look page, at the wall's size, with the brain's own sentences. -->
+<div class="stage"><div class="clock">2:02 PM<small>Thursday, December 17</small></div><div class="tag">CONNECTED &nbsp; Jordan and Alex are home</div><div class="band"><div class="nudge"><i></i><b>6 things need a look</b><span>Google Nest needs you to sign in again.</span></div><div class="chip">&bull;&bull;&bull;&nbsp; 2 more</div><div class="chip">Bedtime</div><div class="chip">Everything off</div></div><div class="sheet"><div class="nav"><span>This house</span><span class="cap">Every day</span><span>Routines</span><span>What happened</span><span>What the lights tell you</span><span class="cap">People</span><span>People and phones</span><span>Accounts</span><span class="cap">The hub</span><span class="on">Needs a look</span><span>The hub</span></div><div class="main"><h1>Needs a look</h1><p class="lede">Each of these needs you, with what you can do beside it.</p><div class="rows"><div class="r"><span class="ic"></span><div><div class="t">Google Nest needs you to sign in again.</div></div><div class="bs"><span class="btn">Sign in again</span></div></div><div class="r"><span class="ic"></span><div><div class="t">The Z-Wave radio has stopped.</div><div class="s">6 things stopped answering with it: Front door, Dimmer, Home Theater Light, and 3 more</div></div><div class="bs"><span class="btn">Restart Z-Wave radio</span></div></div><div class="r"><span class="ic"></span><div><div class="t">Hue bridge couldn’t connect. It said: no route to host.</div></div><div class="bs"><span class="btn">Try again</span></div></div><div class="r"><span class="ic"></span><div><div class="t">Bedroom TV hasn’t answered since Sep 6.</div><div class="s">Bedroom · a speaker</div></div><div class="bs"><span class="btn">Check again</span><span class="btn g">It’s gone, remove it</span></div></div><div class="r"><span class="ic"></span><div><div class="t">Hallway bridge hasn’t answered since yesterday at 3 PM. Its switches still work, but the hub can’t see them. Plug it into the hub for a minute to fix it.</div><div class="s">Hallway</div></div><div class="bs"><span class="btn">It’s gone, remove it</span></div></div><div class="r"><span class="ic"></span><div><div class="t">The hub has restarted 4 times in the past hour, and restarting hasn’t fixed it.</div></div><div class="bs"><span class="btn">Full restart</span></div></div></div></div></div><div class="name">A — the settled words, one sentence each</div></div>
+</x-dc>
+</body>
+</html>

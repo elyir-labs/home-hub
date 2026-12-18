@@ -31,6 +31,14 @@ export function createHouse({ env = {}, qr = null } = {}) {
   const dev = (id, name, room_id, capability, state, attrs = {}, maker = null, more = {}) => ({ id, name, room_id, capability, state, attrs, maker, ...more })   // maker: what the registry knows, often nothing
   /* a feature of a machine: a switch the brain took for an appliance from the unit's name (docs/kinds.md), with the unit it belongs to */
   const feature = (id, name, room_id, state, hw, hw_name, maker = 'Samsung') => dev(id, name, room_id, 'switch', state, {}, maker, { guess: 'appliance', hw, hw_name })
+  const ago = (h) => Date.now() / 1000 - h * 3600
+  const heardHere = [
+    { at: ago(30), said: 'play dinner in the kitchen', understood: true, text: 'Playing Dinner in the kitchen.', who: "Jordan's phone", room: 'Kitchen' },
+    { at: ago(21), said: 'good night', understood: true, text: 'Good night. The house is off.', who: 'Bedroom screen', room: null },
+    { at: ago(1.2), said: 'movie in the living room', understood: true, text: 'Movie in the living room.', who: 'Kitchen screen', room: 'Living room' },
+    { at: ago(0.7), said: 'is the front door locked', understood: true, text: 'Front door is locked.', who: "Alex's phone", room: null },
+    { at: ago(0.5), said: 'dim the den land', understood: false, text: null, who: 'Kitchen screen', room: null },
+  ]
   const rooms = [
     { id: 'living', name: 'Living room', intent: 'movie', set_by: 'rule:evening-lights', hold_until: null, devices: [
       /* A bulb that can do color, IN a color, because until one existed here nobody saw that the
@@ -88,11 +96,12 @@ export function createHouse({ env = {}, qr = null } = {}) {
       dev('o1', 'Desk lamp', 'office', 'light', 'on', { brightness: 180, color_mode: 'color_temp', color_temp_kelvin: 2700,
           supported_color_modes: ['color_temp', 'hs'] }, 'Philips Hue'),
       dev('o2', 'Monitor light', 'office', 'light', 'unavailable', { supported_color_modes: ['brightness'] }),
-      dev('o3', 'Office plug', 'office', 'switch', 'on', {}),
+      // a heater in it, measured (design/plug-power/): working, and set to cut out above 1,800 W
+      dev('o3', 'Office plug', 'office', 'switch', 'on', { metered: true, watts: 1240, working: true, working_since: Date.now() / 1000 - 480, today_kwh: 4.6, month_kwh: 61, cuts_out: 1800 }),
     ] },
     { id: 'front', name: 'Front door', intent: 'occupied', set_by: null, hold_until: null, devices: [
       dev('f1', 'Front door', 'front', 'lock', 'locked', {}),
-      dev('f2', 'Doorbell', 'front', 'camera', 'streaming', {}),
+      dev('f2', 'Doorbell', 'front', 'camera', 'streaming', { smaller: true }),   // a second, smaller stream (design/away-video/)
       dev('f3', 'Porch light', 'front', 'light', 'off', { supported_color_modes: ['onoff'] }),
     ] },
     { id: 'garage', name: 'Garage', intent: 'occupied', set_by: null, hold_until: null, devices: [
@@ -165,7 +174,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
      and right in a house. */
   const out = (t, act, tail) => ({ do: 'Remove', act, to: t.id,
     ask: `Remove ${t.name} from the house? ${tail}`, yes: `Yes, remove ${t.name}`, no: 'Keep it' })
-  const status = { driver: env.ENGINE === 'down' ? 'down' : 'ready', reason: env.ENGINE === 'down' ? "The hub's engine is not answering yet." : '',
+  const status = { driver: env.ENGINE === 'down' ? 'down' : 'ready', reason: env.ENGINE === 'down' ? 'This takes a minute or two. Nothing needs doing.' : '',
     version: 'v0.3.0',   // the build this mock is: the panel reloads itself when a status answers with another (store.ts, newBuild)
     screens: 2, setup_done: env.FRESH !== '1', owner: 'Jordan', home: "Jordan's house", location: true, rooms: 8, devices: 30, locked: env.LOCKED === '1',
     drivers: [
@@ -279,7 +288,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
   if (env.FRESH === '1') {
     outOfTheBox()
     const offline = /^(setup|screen)/.test(env.NET ?? '')
-    Object.assign(status, offline ? { driver: 'down', reason: "The hub's engine is not answering yet." } : { driver: 'fresh', reason: '' })
+    Object.assign(status, offline ? { driver: 'down', reason: 'This takes a minute or two. Nothing needs doing.' } : { driver: 'fresh', reason: '' })
   }
   const scenes = { movie: [['light', 'off', {}], ['media', 'on', {}]], guests: [['light', 'on', {}]], asleep: [['light', 'off', {}], ['media', 'off', {}], ['lock', 'lock', {}]], empty: [['light', 'off', {}], ['media', 'pause', {}]], away: [['light', 'off', {}], ['media', 'off', {}], ['switch', 'off', {}], ['lock', 'lock', {}]] }
   const events = [
@@ -372,37 +381,40 @@ export function createHouse({ env = {}, qr = null } = {}) {
     { id: 'l8', name: 'Porch light', where: 'Porch · a light' },
     { id: 'l9', name: 'Garage sensor', where: 'Garage · a plug' },
   ]
+  /* The brain's way of saying a problem (brain/hub/messages.py, design/words-band-messages/, B): the thing, its state,
+     the sentence under them, and the whole as one line. */
+  const said = (head, state, sub = '') => ({ head, state, sub, text: `${head}: ${state[0].toLowerCase()}${state.slice(1)}.${sub ? ' ' + sub : ''}` })
   const notes = env.NEEDSLOOK ? [
-    { kind: 'driver', subject: 'nest', since: null, text: 'Google Nest needs signing in again: home-hub.', with: [],
+    { kind: 'driver', subject: 'nest', since: null, ...said('Google Nest (home-hub)', 'Needs you to sign in', 'Its devices don’t update until you do.'), with: [],
       acts: [{ do: 'Sign in again', act: 'flow', to: 'r1' }] },
-    { kind: 'driver', subject: 'zwave', since: null, text: 'Z-Wave radio is not running: could not connect.', with: quietOnes,
+    { kind: 'driver', subject: 'zwave', since: null, ...said('Z-Wave radio', 'Stopped', 'It couldn’t connect.'), with: quietOnes,
       acts: [{ do: 'Try again', act: 'part', to: 'zwave' }] },
-    { kind: 'driver', subject: 'e-hue', since: null, text: 'Hue bridge could not connect: no route to host', with: [],
+    { kind: 'driver', subject: 'e-hue', since: null, ...said('Hue bridge', 'Couldn’t connect', 'It said: no route to host.'), with: [],
       acts: [{ do: 'Try again', act: 'entry', to: 'e-hue' }] },
     { kind: 'offline', subject: 'l1', name: 'Bedroom TV', where: 'Bedroom · a speaker', since: now - 86400 * 9,
-      text: 'Bedroom TV has been offline since Sep 6.',
+      ...said('Bedroom TV', 'Not answering since Sep 6'),
       acts: [{ do: 'Check again', act: 'check', to: 'l1' },
              { do: "It's gone, remove it", act: 'forget', to: 'l1', yes: 'Yes, remove Bedroom TV',
                ask: 'Remove Bedroom TV from the house? It comes off the account that brought it.' }] },
     // A bridge that never came back (docs/network.md, piece 6). The recovery is a walk to a socket, so
     // it is in the sentence; the one button is the only thing the panel can actually perform.
     { kind: 'bridge', subject: 'c8ebba', name: 'The Hallway bridge', where: 'Hallway', since: now - 86400,
-      text: 'The Hallway bridge hasn’t been heard from since the Wi‑Fi changed to Downstairs. Its switches still work on the wall — the hub just can’t see them. Plug it into the hub for a minute to set it right.',
+      ...said('The Hallway bridge', 'Not answering since the Wi‑Fi changed to Downstairs', 'Its switches still work, but the hub can’t see them. Plug it into the hub for a minute to fix it.'),
       acts: [{ do: 'It’s gone, remove it', act: 'bridge', to: 'c8ebba', yes: 'Yes, remove it', no: 'Keep it',
-               ask: 'Remove the Hallway bridge? Its switches stop appearing on the panel; they keep working on the wall.' }] },
-    { kind: 'storage', subject: null, since: null, acts: [], text: "The hub's storage is nearly full: 35.5 GB left." },
+               ask: 'Remove the Hallway bridge? Its switches stop showing here, but they still work.' }] },
+    { kind: 'storage', subject: null, since: null, acts: [], ...said('The hub', 'Storage nearly full', '35.5 GB left.') },
   ] : []
   // HEALED=1: the hub has had to start Messages itself for the third time this week (healed.py,
   // design/healed/ direction C). Once is a line on What happened and nothing here; this is the repeat.
   if (env.HEALED === '1') notes.push({ kind: 'healed', subject: null, since: now - 3600,
-    text: 'The hub has lost power 3 times this week, and each time Messages did not start again by itself.',
+    ...said('The hub', 'Lost power 3 times this week', 'Each time, Messages didn’t start again by itself.'),
     more: "A power cut can wear out the hub's memory card. A backup now means nothing is lost if it goes.",
     acts: [{ do: 'Back up', act: 'backup', to: null }] })
   // NEEDSLOOK=many: a house where a lot has gone quiet with nothing in common, for the fold on the page.
   if (env.NEEDSLOOK === 'many') {
     for (const q of quietOnes.concat(quietOnes.map(q => ({ ...q, id: q.id + 'b', name: q.name + ' 2' })))) {
       notes.splice(-1, 0, { kind: 'offline', subject: q.id, name: q.name, where: q.where, since: now - 86400,
-        text: `${q.name} has been offline since yesterday.`,
+        ...said(q.name, 'Not answering since yesterday'),
         acts: [{ do: 'Check again', act: 'check', to: q.id },
                { do: "It's gone, remove it", act: 'forget', to: q.id, yes: `Yes, remove ${q.name}`,
                  ask: `Remove ${q.name} from the house? It comes off the account that brought it.` }] })
@@ -632,7 +644,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
       setTimeout(() => {
         if (sig.trying?.id !== id) return
         if (of === 'leaving') {
-          sigStep('decide', 'no', 'The house decided: arriving', 'Because Back door opened with nobody moving by it first. Going out is motion by the door, then the door. Kitchen motion was last heard from 3 days ago; its battery is the likely reason.')
+          sigStep('decide', 'no', 'The house decided: arriving', 'Because Back door opened with nobody moving by it first. Going out is motion by the door, then the door. Kitchen motion was last heard from 3 days ago. Its battery is the likely reason.')
           return end(false)
         }
         sigStep('decide', 'ok', `The house decided: ${of === 'open' ? 'left open' : 'arriving'}`, 'Because Back door opened with nobody moving by it first.')
@@ -719,7 +731,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (p === '/speakers/pair' && req.method === 'POST') { let raw = ''; req.on('data', c => (raw += c)); return req.on('end', () => {
       let b = {}; try { b = JSON.parse(raw) } catch {}
       const [x, y] = (b.speakers || []).map(id => home.rooms.flatMap(r => r.devices).find(d => d.id === id))
-      if (!x || !y) return json(res, { detail: 'No such speakers.' }, 404)
+      if (!x || !y) return json(res, { detail: 'Those speakers are no longer here.' }, 404)
       for (const [d, o] of [[x, y], [y, x]]) { delete d.attrs.pair; delete d.attrs.apart; if (b.pair) d.attrs.pair = o.id; else d.attrs.apart = [o.id]; push({ type: 'device', device: d }) }
       return json(res, { pairs: [] })
     }) }
@@ -905,10 +917,26 @@ export function createHouse({ env = {}, qr = null } = {}) {
       const id = decodeURIComponent(p.split('/')[2])
       const d = rooms.flatMap(r => r.devices).find(x => x.id === id)
       if (!d) return json(res, { detail: 'unknown device' }, 404)
-      if (b.show !== 'never' && b.show !== 'on') return json(res, { detail: "On Home is never, or when it's on." }, 400)
+      if (b.show !== 'never' && b.show !== 'on') return json(res, { detail: 'on Home is never, or on' }, 400)
       if (b.show === 'never') d.attrs.off_home = true; else delete d.attrs.off_home
       push({ type: 'device', device: d })
       return json(res, { ok: true, show: b.show })
+    }) }
+    /* A plug that measures what it draws (design/plug-power/): its day hour by hour, and what it cuts out above */
+    if (p.startsWith('/devices/') && p.endsWith('/day') && req.method === 'GET') {
+      const now = new Date().getHours(), shape = { 7: 0.72, 8: 0.96, 9: 0.99, 10: 0.88 }
+      const hours = Array.from({ length: 24 }, (_, h) => h > now ? null : h === now ? 0.14 : shape[h] ?? 0)
+      const midnight = new Date(); midnight.setHours(0, 0, 0, 0)
+      return json(res, { since: midnight.getTime() / 1000, hours })
+    }
+    if (p.startsWith('/devices/') && p.endsWith('/limit') && req.method === 'POST') { let raw = ''; req.on('data', c => (raw += c)); return req.on('end', () => {
+      let b = {}; try { b = JSON.parse(raw) } catch {}
+      const d = rooms.flatMap(r => r.devices).find(x => x.id === decodeURIComponent(p.split('/')[2]))
+      if (!d || typeof d.attrs.cuts_out !== 'number') return json(res, { detail: 'unknown device' }, 404)
+      if (![0, 1200, 1800].includes(b.watts)) return json(res, { detail: 'a plug cuts out above 1,200 W, 1,800 W, or never' }, 400)
+      d.attrs.cuts_out = b.watts
+      push({ type: 'device', device: d })
+      return json(res, { ok: true, watts: b.watts })
     }) }
     // the two ways out of a quiet thing, and the way back into a part that stopped
     if (p.startsWith('/devices/') && p.endsWith('/check') && req.method === 'POST') {
@@ -1221,7 +1249,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (p === '/phones/me/room' && req.method === 'POST') { let b = ''; req.on('data', c => { b += c }); req.on('end', () => {
       let room = ''; try { room = JSON.parse(b).room } catch {}
       if (rooms.some(r => r.id === room)) return json(res, { room, phone: null })
-      res.writeHead(404, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ detail: 'No such room.' }))
+      res.writeHead(404, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ detail: 'That room is no longer here.' }))
     }); return }
     /* Into the Houses app since 3 October (design/houses/, MoveToApp). K7Q4MPWR is the code that works; any other is
        the brain's 410, so the app's wrong-code line can be seen. */
@@ -1353,18 +1381,28 @@ export function createHouse({ env = {}, qr = null } = {}) {
       return res.end(svg ?? FAKE_QR)
     }
     /* The wall keyboard's completions (design/keyboard/, C), the brain's way: the house's own sentences, typed words first. */
+    const sentences = (here) => rooms.filter((r) => r.id !== 'unassigned').sort((a, b) => (b.id === here) - (a.id === here)).flatMap((r) => {
+      const n = r.name.toLowerCase(), out = []
+      if (r.devices.some((d) => d.capability === 'light')) out.push(`${n} lights off`, `${n} lights on`, `dim the ${n} lights`)
+      if (r.devices.some((d) => d.capability === 'media' && /tv|roku|chromecast|apple tv/i.test(d.name))) out.push(`movie in the ${n}`, `${n} tv off`)
+      return out
+    }).concat('is anything on?')
+    /* The brain's examples: one sentence per kind of thing, the room on screen first, the question last. */
+    const examples = (here) => {
+      const all = sentences(here)
+      return [/ lights off$/, /^movie in the /].map((re) => all.find((s) => re.test(s))).filter(Boolean).concat('is anything on?')
+    }
+    if (p === '/say/examples') return json(res, { sentences: examples(url.searchParams.get('room')) })
     if (p === '/say/complete') {
-      const typed = (url.searchParams.get('text') || '').toLowerCase().replace(/\s+/g, ' ').trim(), here = url.searchParams.get('room')
-      const all = [...rooms].sort((a, b) => (b.id === here) - (a.id === here)).flatMap((r) => {
-        const n = r.name.toLowerCase(), out = []
-        if (r.devices.some((d) => d.capability === 'light')) out.push(`${n} lights off`, `${n} lights on`, `dim the ${n} lights`)
-        if (r.devices.some((d) => d.capability === 'media' && /tv|roku|chromecast|apple tv/i.test(d.name))) out.push(`movie in the ${n}`, `${n} tv off`)
-        return out
-      }).concat('is anything on?')
+      const typed = (url.searchParams.get('text') || '').toLowerCase().replace(/\s+/g, ' ').trim(), all = sentences(url.searchParams.get('room'))
       const hit = (s) => !typed ? 0 : s.startsWith(typed) ? 1 : new RegExp('\\b' + typed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(s) ? 2 : -1
       return json(res, { sentences: all.map((s, i) => [hit(s), i, s]).filter(([h]) => h >= 0).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , s]) => s).slice(0, 6) })
     }
-    if (p === '/say' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => { let t = ''; try { t = JSON.parse(b).text || '' } catch {}
+    /* What the house heard (design/listening/): the spoken sentences of today and yesterday, newest first. A few are
+       made up so the page has something on it; anything said to the mock out loud joins them. */
+    if (p === '/say/heard') return json(res, { heard: [...heardHere].reverse() })
+    if (p === '/say' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => { let t = '', spoken = false; try { ({ text: t = '', spoken = false } = JSON.parse(b)) } catch {}
+      if (spoken) heardHere.push({ at: Date.now() / 1000, said: t, understood: t.length >= 4, text: t.length >= 4 ? 'Kitchen lights off.' : null, who: 'Kitchen screen', room: 'Kitchen' })
       if (/^(is|are|what|who|how)\b/i.test(t)) return json(res, { kind: 'answer', text: 'Front door is locked.', said: t })
       /* C's sentences (design/roofline-early/): start the coming occasion, end it, or back to the dates */
       if (/^(start (the )?christmas|christmas (now|early))$/i.test(t.trim())) return json(res, { kind: 'done', text: 'Christmas has started on the roofline, until Jan 6.', said: t })
@@ -1379,7 +1417,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
         return json(res, { kind: 'look', occasion: occ[0], occasion_name: occ[1], colors: cols, motion: ms[lk[1].toLowerCase()], pace, words: said[0].toUpperCase() + said.slice(1), text: said, said: t }) }
       if (/cosy|cozy|nice/i.test(t)) return json(res, { kind: 'action', device: 'l2', device_name: 'Floor lamp', action: 'on', data: { brightness_pct: 30 }, name: 'Floor lamp on, low', said: t })
       if (/when|every|whenever/i.test(t)) return json(res, { kind: 'rule', id: 'x', name: t, room: 'living', when: { time: '21:00' }, then: { intent: 'movie' }, said: t })
-      if (t.length < 4) { res.writeHead(422, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'The house didn\'t catch that. Try "kitchen lights off", "movie in the den" or "is the front door locked?". Connect the assistant under Routines to ask in your own words.' })) }
+      if (t.length < 4) { res.writeHead(422, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'The house didn\'t catch that. Try ' + examples().map((s) => `"${s}"`).join(', ').replace(/, ([^,]*)$/, ' or $1') + '. Connect the assistant under Routines to ask in your own words.' })) }
       return json(res, { kind: 'done', text: 'Kitchen lights off.', said: t, count: 2 }) }) }
     if (/^\/devices\/[^/]+\/stream/.test(p)) { res.writeHead(502); return res.end() }   // no video here: the viewer settles for stills
     const img = p.match(/^\/devices\/([^/]+)\/image/)
