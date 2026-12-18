@@ -20,6 +20,7 @@
       --ink: #f1eee8; --ink-2: #b9b5ad; --muted: #7f7d77;
       --ink-3: oklch(0.68 0.01 242); --ink-4: oklch(0.76 0.006 242);
       --lamp-rgb: 233,184,114; --lamp: rgb(var(--lamp-rgb)); --lamp-ink: #2a1c07;
+      --warn-rgb: 242,150,58; --warn: rgb(var(--warn-rgb));
       --live-rgb: 116,198,157; --live: rgb(var(--live-rgb));
       --r-lg: 22px; --r-md: 16px; --r-sm: 12px;
     }
@@ -163,14 +164,14 @@
   <div class="abs" style="left: 98px; top: 104px; width: 1244px;">
     <div style="font-size: 56px; letter-spacing: -.025em; line-height: 57px;">Kitchen</div>
     <div style="margin-top: 10px; font-size: 18px; color: var(--ink-2);">1 light on</div>
-    <div style="margin-top: 12px; display: flex; gap: 10px; align-items: center;"><span class="chipline"><svg class="i" width="15" height="15" viewBox="0 0 24 24" stroke-width="2" style="color: var(--lamp);"><path d="M20 6L9 17l-5-5"/></svg>Used by hand &middot; routines stay out for 1 h 18 min <span class="ask">Why?</span></span><span class="reading"><svg class="i" width="15" height="15" viewBox="0 0 24 24" stroke-width="1.8"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M4 21h16M14.5 12h.01"/></svg>Back door <b>Closed</b></span><span class="reading"><svg class="i" width="15" height="15" viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></svg>Humidity <b>51%</b></span></div>
+    <div style="margin-top: 12px; display: flex; gap: 10px; align-items: center;"><span class="chipline"><svg class="i" width="15" height="15" viewBox="0 0 24 24" stroke-width="2" style="color: var(--warn);"><path d="M20 6L9 17l-5-5"/></svg>Used by hand &middot; routines stay out for 1 h 18 min <span class="ask">Why?</span></span><span class="reading"><svg class="i" width="15" height="15" viewBox="0 0 24 24" stroke-width="1.8"><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M4 21h16M14.5 12h.01"/></svg>Back door <b>Closed</b></span><span class="reading"><svg class="i" width="15" height="15" viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></svg>Humidity <b>51%</b></span></div>
   </div>
   <span class="round glass" style="left: 1356px; top: 112px; width: 44px; height: 44px; opacity: .7;"><svg class="i" width="20" height="20" viewBox="0 0 24 24" stroke-width="1.8"><path d="M4 20l4-1 9.5-9.5a2.1 2.1 0 0 0-3-3L5 16z"/></svg></span>
   </div>
   <div class="abs" style="inset: 0; background: rgba(6,7,9,.35);"></div>
 
   <!-- THE PANE, at the shipped panel's geometry for 1440 x 900: .opened-panel 0,225; the words at 49,270, 560 wide; .pane-rig 643,298 -->
-  <div class="pane">
+  <div class="pane" style="background: radial-gradient(60% 70% at 18% 72%, rgba(var(--warn-rgb),.16), transparent 70%), linear-gradient(rgba(26,28,34,.8), rgba(16,17,21,.94)); box-shadow: inset 0 1.4px 0 rgba(var(--warn-rgb),.6), 0 -18px 40px -14px rgba(17,35,60,.53);">
     <span class="round glass" style="left: 1365px; top: 35px; width: 44px; height: 44px;"><svg class="i" width="18" height="18" viewBox="0 0 24 24" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></span>
 
     <!-- what is said: the left column, and this is where all of it lives -->
@@ -183,7 +184,7 @@
         <span class="ctl"><svg class="i" width="20" height="20" viewBox="0 0 24 24" stroke-width="1.8"><path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/></svg></span>
         <span class="ctl"><svg class="i" width="20" height="20" viewBox="0 0 24 24" stroke-width="1.8"><path d="M4 20l4-1 9.5-9.5a2.1 2.1 0 0 0-3-3L5 16z"/></svg></span>
       </div>
-      <div class="dsp" style="margin-top: 38px; font-size: 76px; line-height: 76px; letter-spacing: -.04em;">Staying off</div>
+      <div class="dsp" style="color: var(--warn); margin-top: 38px; font-size: 76px; line-height: 76px; letter-spacing: -.04em;">Staying off</div>
       <p style="margin: 18px 0 0; width: 500px; font-size: 15.5px; line-height: 1.5; color: var(--ink-4);">It was set up on a 12 V power supply, and it&rsquo;s on a 24 V one now.
         A 12 V strip would burn on 24 V, so the controller is keeping it off.</p>
 
@@ -192,13 +193,13 @@
         <span style="display: inline-flex; align-items: baseline; gap: 10px; height: 44px; padding: 0 16px; align-items: center; border-radius: 14px; border: 1px solid var(--edge); background: rgba(255,255,255,.04);">
           <span style="font-size: 13px; color: var(--ink-3);">Set up on</span><span style="font-size: 19px;">12 V</span></span>
         <span style="color: var(--muted);"><svg class="i" width="16" height="16" viewBox="0 0 24 24" stroke-width="1.8"><path d="M9 5l7 7-7 7"/></svg></span>
-        <span style="display: inline-flex; gap: 10px; height: 44px; padding: 0 16px; align-items: center; border-radius: 14px; border: 1px solid rgba(var(--lamp-rgb),.5); background: rgba(var(--lamp-rgb),.1);">
-          <span style="font-size: 13px; color: var(--ink-2);">Plugged into now</span><span style="font-size: 19px; color: var(--lamp);">24 V</span></span>
+        <span style="display: inline-flex; gap: 10px; height: 44px; padding: 0 16px; align-items: center; border-radius: 14px; border: 1px solid rgba(var(--warn-rgb),.5); background: rgba(var(--warn-rgb),.1);">
+          <span style="font-size: 13px; color: var(--ink-2);">Plugged into now</span><span style="font-size: 19px; color: var(--warn);">24 V</span></span>
       </div>
 
       <!-- what to do: one thing, and it is done at the controller, not here -->
-      <div class="card" style="margin-top: 18px; width: 500px; height: 76px;">
-        <span class="ci"><svg class="i" width="18" height="18" viewBox="0 0 24 24" stroke-width="1.8"><path d="M9 2.5v5M15 2.5v5M6 7.5h12v3.5a6 6 0 0 1-12 0zM12 17v4.5"/></svg></span>
+      <div class="card" style="margin-top: 18px; width: 500px; height: 76px; background: rgba(var(--warn-rgb),.12); border-color: rgba(var(--warn-rgb),.55);">
+        <span class="ci" style="background: rgba(var(--warn-rgb),.2); color: var(--warn);"><svg class="i" width="18" height="18" viewBox="0 0 24 24" stroke-width="1.8"><path d="M9 2.5v5M15 2.5v5M6 7.5h12v3.5a6 6 0 0 1-12 0zM12 17v4.5"/></svg></span>
         <span><b>Plug the 12 V supply back in</b><small>It comes on by itself as soon as it has the right one.</small></span>
       </div>
       <div style="margin-top: 14px; font-size: 14px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 4px;">The strip is new as well</div>

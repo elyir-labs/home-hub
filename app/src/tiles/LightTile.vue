@@ -19,7 +19,7 @@ import { t } from '../words'
 const props = defineProps<{ device: Device; always?: boolean }>()
 /* A STRIP THE CONTROLLER IS KEEPING DARK (design/controller-panel/, "held": A, decided 1 October). The
    tile stops claiming a state it cannot have: it says Staying off, and why, with a shield where the bulb
-   was -- in the lamp color, the house's attention color and not a danger color, because the strip is
+   was -- in the warning amber (since 18 December), not the lamp and not a danger color, because the strip is
    being looked after rather than broken. And a tap cannot honor a light that cannot come on, so on this
    one tile a tap opens WHY -- the light's own pane -- instead of doing nothing or flashing it on and off.
    Nothing changes under the finger except that the answer appears (AGENTS.md §4). */

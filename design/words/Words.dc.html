@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>5033 entries</span><span>287 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 37</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 112</span></div>
+  <div class="sum"><span>5033 entries</span><span>275 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 16</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 112</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>144</span></a>
@@ -931,9 +931,9 @@
         <td><div class="text"> · and after dark: <span class="hole">{names}</span></div></td>
         <td class="where">Routines, beside Tonight: routines that wait for movement after dark</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">ownHead</td>
-        <td><div class="text">On its own</div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td><div class="text">On its own</div></td>
         <td class="where">A lamp's or plug's pane: heading over when it comes on and goes off</td>
       </tr>
       <tr>
@@ -946,9 +946,9 @@
         <td><div class="text">off at <span class="hole">{moment}</span></div></td>
         <td class="where">Inside On its own: {what}, when it goes off, like off at bedtime</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">ownSays</td>
-        <td><div class="text">On its own: <span class="hole">{what}</span></div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td><div class="text">On its own: <span class="hole">{what}</span></div></td>
         <td class="where">A lamp's or plug's pane, under its state: when it switches by itself, like On its own: on at sunset, off at bedtime. A tap opens the rows</td>
       </tr>
       <tr>
@@ -1205,7 +1205,7 @@
       </tr>
       <tr class="flagged">
         <td class="key">keptBy</td>
-        <td><div class="text">It has left the house. It is still on <span class="hole">{account}</span>, which would not let it go on its own; removing it in that app forgets it there too.</div><div class="flags"><span class="flag">Personifies the house</span><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">It has left the house. It is still on <span class="hole">{account}</span>, which would not let it go on its own; removing it in that app forgets it there too.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
         <td class="where">Under {name} is removed, when the service it came from refused to drop it; {account} is that service's name (from the hub)</td>
       </tr>
       <tr>
@@ -5171,7 +5171,7 @@
       </tr>
       <tr class="flagged">
         <td class="key">emptyAdd</td>
-        <td><div class="text">Add something and say it lives in the <span class="hole">{room}</span>; it shows up here on its own.</div><div class="flags"><span class="flag">Vague amount or time</span><span class="flag">Personifies the house</span><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">Add something and say it lives in the <span class="hole">{room}</span>; it shows up here on its own.</div><div class="flags"><span class="flag">Vague amount or time</span><span class="flag">Semicolon or dash</span></div></td>
         <td class="where">Under Nothing in this room yet when nothing is waiting to be placed; {room} is the room's name</td>
       </tr>
       <tr>
@@ -5186,7 +5186,7 @@
       </tr>
       <tr class="flagged">
         <td class="key">sortLede</td>
-        <td><div class="text">Check each name and say which room it lives in. It moves there on its own.</div><div class="flags"><span class="flag">Personifies the house</span><span class="flag">Intro over one sentence</span></div></td>
+        <td><div class="text">Check each name and say which room it lives in. It moves there on its own.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
         <td class="where">Under the New devices heading</td>
       </tr>
       <tr class="flagged">
@@ -5676,9 +5676,9 @@
         <td><div class="text">Nothing is on. The rooms are below.</div></td>
         <td class="where">Home's row on the rail and the wall when nothing is on and the rooms are listed under it</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">camerasNone</td>
-        <td><div class="text">No cameras yet. Add one and it shows up here on its own.</div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td><div class="text">No cameras yet. Add one and it shows up here on its own.</div></td>
         <td class="where">The Cameras tab when the house has no cameras</td>
       </tr>
       <tr>
@@ -7756,7 +7756,7 @@
       </tr>
       <tr class="flagged">
         <td class="key">placingLede</td>
-        <td><div class="text">Unplug it and put it on any charger near one of your switches. It says where it is up to on its own light, so you do not have to come back here to find out.</div><div class="flags"><span class="flag">Personifies the house</span><span class="flag">Intro over one sentence</span></div></td>
+        <td><div class="text">Unplug it and put it on any charger near one of your switches. It says where it is up to on its own light, so you do not have to come back here to find out.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
         <td class="where">Under Now find it a home., above the three lights it can show</td>
       </tr>
       <tr>
@@ -9083,7 +9083,7 @@
       </tr>
       <tr class="flagged">
         <td class="key">searchGone</td>
-        <td><div class="text">That one is not waiting any more — it was either added already, or the hub has forgotten it. It will turn up again on its own; or find it by its brand here.</div><div class="flags"><span class="flag">Personifies the house</span><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">That one is not waiting any more — it was either added already, or the hub has forgotten it. It will turn up again on its own; or find it by its brand here.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
         <td class="where">Lede over the brand search when a service handed over from Home or Found nearby is no longer waiting</td>
       </tr>
       <tr class="flagged">
@@ -10257,9 +10257,9 @@
         <td><div class="text">If something's stuck, restart the hub.</div><div class="flags"><span class="flag">Vague amount or time</span></div></td>
         <td class="where">Restart row's value</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">restartSub</td>
-        <td><div class="text">Lights and switches keep working. It takes under a minute and this screen comes back on its own.</div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td><div class="text">Lights and switches keep working. It takes under a minute and this screen comes back on its own.</div></td>
         <td class="where">Second line of the restart row<div class="note">True of the smallest restart, which is the one tapped first; the hub picks a deeper one if somebody restarted in the past half hour</div></td>
       </tr>
       <tr>
@@ -10833,7 +10833,7 @@
       </tr>
       <tr class="flagged">
         <td class="key">sheetMovingLede</td>
-        <td><div class="text">About four minutes. Switches on the wall keep working, and this screen comes back on its own.</div><div class="flags"><span class="flag">Personifies the house</span><span class="flag">Number spelled out</span><span class="flag">Intro over one sentence</span></div></td>
+        <td><div class="text">About four minutes. Switches on the wall keep working, and this screen comes back on its own.</div><div class="flags"><span class="flag">Number spelled out</span><span class="flag">Intro over one sentence</span></div></td>
         <td class="where">Under The house is moving to its own drive.</td>
       </tr>
       <tr>
@@ -14107,7 +14107,7 @@
       </tr>
       <tr class="flagged">
         <td class="key">shareScanSub</td>
-        <td><div class="text">Type that number if the camera will not read the code. It works for five minutes, then stops working on its own.</div><div class="flags"><span class="flag">Personifies the house</span><span class="flag">Number spelled out</span></div></td>
+        <td><div class="text">Type that number if the camera will not read the code. It works for five minutes, then stops working on its own.</div><div class="flags"><span class="flag">Number spelled out</span></div></td>
         <td class="where">Small line under the number beside the code<div class="note">The window is 300 seconds (WINDOW in brain/hub/share.py)</div></td>
       </tr>
       <tr>
@@ -14120,9 +14120,9 @@
         <td><div class="text">Nothing is going out.</div></td>
         <td class="where">Small line under the kind chips, when every kind is off</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">shareKeptOwnPage</td>
-        <td><div class="text"><span class="form">one</span>1 thing is kept home, set on its own page.</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> things are kept home, set on their own page.</div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td><div class="text"><span class="form">one</span>1 thing is kept home, set on its own page.</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> things are kept home, set on their own page.</div></td>
         <td class="where">After the line under the kind chips, when some things are set to stay out of sharing on their own pages<div class="note">Shows straight after the sentence before it with no space between, because of how the page is put together</div></td>
       </tr>
       <tr>
@@ -15544,7 +15544,7 @@
       </tr>
       <tr class="flagged">
         <td class="key">restoringBody</td>
-        <td><div class="text">A few minutes. The lights and switches keep working; this screen comes back on its own.</div><div class="flags"><span class="flag">Personifies the house</span><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text">A few minutes. The lights and switches keep working; this screen comes back on its own.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
         <td class="where">Under Restoring your house</td>
       </tr>
       <tr>
@@ -15557,9 +15557,9 @@
         <td><div class="text">Can't reach the hub</div></td>
         <td class="where">Heading of the full-screen message when this screen cannot reach the hub at all</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">cantReachBody</td>
-        <td><div class="text">Make sure the hub is powered on and this screen is on the same network. It will reconnect on its own.</div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td><div class="text">Make sure the hub is powered on and this screen is on the same network. It will reconnect on its own.</div></td>
         <td class="where">Under Can't reach the hub</td>
       </tr>
       <tr class="flagged">
@@ -16486,14 +16486,14 @@
         <td><div class="text">This phone can’t reach the hub</div></td>
         <td class="where">Bold title of the band along the foot of a phone that can't reach the hub<div class="note">The screen checks every 30 seconds; two misses in a row bring the band up, and a failed tap counts as a miss.</div></td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">phoneBodyAnywhere</td>
-        <td><div class="text">Since <span class="hole">{time}</span>. It keeps trying on its own.</div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td><div class="text">Since <span class="hole">{time}</span>. It keeps trying on its own.</div></td>
         <td class="where">Under the title on a phone set to work away from home; {time} is when the first check failed, like 5:10 PM</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">phoneBodyHome</td>
-        <td><div class="text">Since <span class="hole">{time}</span>. It uses the house on your home Wi‑Fi, so check that it’s connected. It keeps trying on its own.</div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td><div class="text">Since <span class="hole">{time}</span>. It uses the house on your home Wi‑Fi, so check that it’s connected. It keeps trying on its own.</div></td>
         <td class="where">Under the title on a phone that uses the house only at home; {time} is when the first check failed</td>
       </tr>
       <tr>
@@ -19549,9 +19549,9 @@
         <td><div class="text">The hub's radio is not answering, so <span class="hole">{name}</span> could not be told. Try again in a moment.</div></td>
         <td class="where">Error toast when removing a Z-Wave switch and the hub's radio does not answer; {name} is the switch<div class="note">The switch has to be told it is leaving, or it stays tied to this hub and can't be added anywhere else</div></td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">cannotRemoveAlone</td>
-        <td><div class="text"><span class="hole">{name}</span> cannot be removed on its own. It goes when <span class="hole">{account}</span> is removed, from What this house has.</div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td><div class="text"><span class="hole">{name}</span> cannot be removed on its own. It goes when <span class="hole">{account}</span> is removed, from What this house has.</div></td>
         <td class="where">Error toast when removing a device its account won't let go of one at a time; {name} is the device, {account} the account's name (like 'Ring') or accountFallback<div class="note">'What this house has' must match the page's name in the panel</div></td>
       </tr>
       <tr>
@@ -23440,14 +23440,14 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">Not working yet</div></td>
         <td class="where">Line under Device messages or Matter in the Connections list when it is not answering<div class="note">Must start with Not working: health.py reads that to word its Needs a look line.</div></td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">zwaveOff</td>
-        <td><div class="text">Not plugged in. Plug a Z-Wave stick in and it starts on its own.</div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td><div class="text">Not plugged in. Plug a Z-Wave stick in and it starts on its own.</div></td>
         <td class="where">Line under Z-Wave radio in the Connections list when no Z-Wave stick is plugged in; its second sentence is also carried into Needs a look<div class="note">Must start with Not plugged in.: health.py splits it there.</div></td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">zigbeeOff</td>
-        <td><div class="text">Not plugged in. Plug a Zigbee stick in and it starts on its own.</div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td><div class="text">Not plugged in. Plug a Zigbee stick in and it starts on its own.</div></td>
         <td class="where">Line under Zigbee radio in the Connections list when no Zigbee stick is plugged in; its second sentence is also carried into Needs a look<div class="note">Must start with Not plugged in.: health.py splits it there.</div></td>
       </tr>
       <tr>
@@ -24174,7 +24174,7 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       </tr>
       <tr class="flagged">
         <td class="key">roomOnItsOwn</td>
-        <td><div class="text"><span class="hole">{room}</span> cannot go in a list of rooms; use it on its own</div><div class="flags"><span class="flag">Personifies the house</span><span class="flag">Semicolon or dash</span></div></td>
+        <td><div class="text"><span class="hole">{room}</span> cannot go in a list of rooms; use it on its own</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
         <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved; {room} is 'home' or 'entry', in quotes</td>
       </tr>
       <tr>
@@ -25847,9 +25847,9 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td><div class="text">The house doesn't have this switch's key, so it can't finish it. Start the switch over (pull its tab out and back in, then hold a finger on it until it blinks) and add it again.</div></td>
         <td class="where">The reason on Add's That didn't work page when the hub never kept the new switch's own key</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">bridgeNeedsUpdate</td>
-        <td><div class="text">The switch joined, but the bridge needs an update before it can finish setting it up. It updates on its own. Try again once it has.</div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td><div class="text">The switch joined, but the bridge needs an update before it can finish setting it up. It updates on its own. Try again once it has.</div></td>
         <td class="where">The reason on Add's That didn't work page, with a Try again, when the bridge is too old to finish a switch</td>
       </tr>
       <tr>
