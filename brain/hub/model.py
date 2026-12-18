@@ -102,6 +102,20 @@ def seen_at(s) -> float:
     return time.time()
 
 
+# Zigbee2MQTT names an outlet `<address>_switch` (or `_switch_<outlet>` on a strip, its name the outlet's)
+# and a device's on/off settings `_switch_<setting>`, under the setting's own label.
+Z2M_SWITCH = re.compile(r"^0x[0-9a-f]{16}_switch(?:_(.+))?_zigbee2mqtt$")
+
+
+def zigbee_setting(e: dict) -> bool:
+    """A Zigbee switch that is one of the device's settings rather than an outlet. Most come marked as
+    settings already; a few do not (a SONOFF plug's overload lock, reported 18 December 2026), and were
+    a second, useless switch on the plug's card."""
+    m = e.get("platform") == "mqtt" and Z2M_SWITCH.match(str(e.get("unique_id") or ""))
+    if not m or not m.group(1): return False
+    return str(e.get("original_name") or "").lower() != m.group(1)
+
+
 def changed_at(s) -> float:
     """When an entity last CHANGED, as against when it was last heard from. HA keeps the two apart and a
     rule that waits needs the change: a lock that reports itself every minute has not been unlocked a
@@ -417,6 +431,8 @@ class Home:
             domain = eid.split(".")[0]
             if domain == "switch" and e.get("device_id") in camera_devices:
                 continue      # a switch on a camera is a setting (motion detection, siren arm), not a room control
+            if domain == "switch" and zigbee_setting(e):
+                continue
             words = " ".join([eid, str(s["attributes"].get("friendly_name") or ""), str(e.get("original_name") or ""), dev_words.get(e.get("device_id") or "", "")])
             cap = capability_for(domain, s["attributes"].get("device_class") or e.get("original_device_class"), words)
             if not cap: continue
