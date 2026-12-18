@@ -6717,6 +6717,23 @@ select.input {
   font-size: 13.5px;
   color: var(--muted);
 }
+/* Already in Google Home?, above the brand search (design/nest/) */
+.shared-row {
+  width: 100%;
+  margin-bottom: 18px;
+}
+.shared-else {
+  margin: 6px 0 16px;
+  padding-top: 12px;
+  border-top: 1px dotted var(--edge-hi);
+  color: var(--ink-2);
+  font-size: 14.5px;
+}
+.shared-else b {
+  display: block;
+  font-weight: 500;
+  color: var(--ink);
+}
 .radios {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
