@@ -7,7 +7,9 @@ import { failed } from './code'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { store, notify, loadRoutines, loadRoofline, done, keepDone } from './store'
 import { say, act, keepLook, dropLook, type Meant, type Proposal, type Said, type SayAfter } from './api'
-import { canListen, listen, type Ear } from './ear'
+import { canListen, hearingHere, listen, type Ear } from './ear'
+import { talkInApp } from './move'
+import { inApp } from './inapp'
 import { speak, hush as quiet } from './mouth'
 import { tone, wake } from './chime'
 import { drawWave } from './wave'
@@ -78,8 +80,16 @@ const open = computed(() => focused.value || listening.value || !!text.value.tri
    something can actually hear. Where nothing can, which is every house today,
    this is the line it has always been: the tap opens the box to type in. That
    is why the gesture was chosen over hold-to-talk. `ear.ts` has the rest. */
+/* design/orb-at-home/, C: on a page no browser will give a microphone to, the orb says where talking works and
+   opens the switch to the Houses app. Type instead is kept for as long as the page is open. */
+const elsewhere = ref(false)
+let typing = false
 function reach() {
   if (listening.value) return hush()          // a second tap is how you stop
+  if (!open.value && !canListen() && !typing && !elsewhere.value) {
+    const h = hearingHere()
+    if (talkInApp(store.me, inApp, h.hub, h.capture)) { note.value = ''; answer.value = ''; proposal.value = null; heard.value = null; elsewhere.value = true; return }
+  }
   if (open.value || !canListen()) return void field.value?.focus()
   followUps = 0; turn++
   /* a new sentence starts with the last one's answer cleared away -- the same thing `go` does for
@@ -127,6 +137,8 @@ async function typeInstead(sofar = text.value) {
   await nextTick()
   field.value?.focus()
 }
+function switchPhone() { elsewhere.value = false; store.moving = true }
+function typeHere() { elsewhere.value = false; typing = true; void typeInstead() }
 function tryAgain() { heard.value = null; reach() }
 /* A tap on one of the things offered runs the sentence on it, as a yes would. */
 function pick(o: Meant) {
@@ -215,7 +227,7 @@ async function go(spoken = false, after?: SayAfter) {
   const said = text.value.trim()
   if (!said || busy.value) return
   if (!spoken) followUps = 0
-  busy.value = true; note.value = ''; answer.value = ''; proposal.value = null; look.value = null; heard.value = null; typedOptions.value = []
+  busy.value = true; note.value = ''; answer.value = ''; proposal.value = null; look.value = null; heard.value = null; typedOptions.value = []; elsewhere.value = false
   try {
     const r = await say(said, props.room, spoken, after)
     text.value = ''
@@ -314,8 +326,20 @@ async function doIt() {
         <button class="button small ghost" @click="notThis">{{ t('command.notThis') }}</button>
       </div>
     </div>
+    <ul class="drafts say-elsewhere" v-if="elsewhere">
+      <li>
+        <span class="routine-text">
+          <span class="routine-name">{{ t('command.talkInApp') }}</span>
+          <span class="routine-sub">{{ t('command.talkInAppSub') }}</span>
+        </span>
+        <span class="draft-actions">
+          <button class="button small" @click="switchPhone">{{ t('command.switchPhone') }}</button>
+          <button class="button small ghost" @click="typeHere">{{ t('command.typeInstead') }}</button>
+        </span>
+      </li>
+    </ul>
     <!-- While listening this is the words as they are heard, on the sheet above the bar; otherwise the hint. -->
-    <p class="say-hint" v-if="!note && !answer && !proposal && !look && !answering" :aria-live="listening ? 'polite' : undefined">
+    <p class="say-hint" v-if="!note && !answer && !proposal && !look && !elsewhere && !answering" :aria-live="listening ? 'polite' : undefined">
       <template v-if="listening">
         <span class="say-words" v-if="text.trim()">{{ text }}</span>
         <span class="say-wait" v-else-if="!thinking">{{ t('command.listening') }}</span>
