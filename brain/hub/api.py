@@ -11,7 +11,7 @@ from fastapi.responses import Response, JSONResponse, FileResponse, StreamingRes
 from starlette.background import BackgroundTask
 from fastapi import Request
 from . import ha_setup
-from . import boxes, doorbell
+from . import boxes, doorbell, meter
 from .ha_adapter import HAAdapter, AuthError
 from .rekey import Rekey
 from . import forecast as forecast_of
@@ -141,6 +141,7 @@ class Hub:
         self.pressed = boxes.Pressed(self.settings)
         self.home.room_colors = {k: list(v) for k, v in (self.settings.get("room_colors") or {}).items()}
         self.home.speaker_pairs = list(self.settings.get("speaker_pairs") or [])
+        self.home.idle = meter.Idle(self.settings.get("plug_idle"))   # what each plug draws doing nothing (hub/meter.py)
         self.home.off_home = set(self.settings.get("off_home") or [])   # what is never on Home, on any screen (design/home-keep/)
         self.home.leads = dict(self.settings.get("leads") or {})   # which part of a fan-with-a-light is the tile, where the owner has said (docs/units.md)
         self.log = EventLog(DATA / "events.db")
@@ -624,6 +625,20 @@ class Hub:
             # thermostat's own state for the log or the rules to read as one.
             dev = self.home.apply_state(d["entity_id"], d.get("new_state"))
             if dev: self._broadcast(json.dumps({"type": "device", "device": dev.__dict__}))
+            return
+        if d["entity_id"] in self.home.metered_by:
+            # One reading of a plug: news for its card and pane. Only starting or stopping work goes in the log,
+            # or a plug that reports every few seconds would fill it.
+            plug = self.home.devices.get(self.home.metered_by[d["entity_id"]])
+            was = plug.attrs.get("working") if plug else None
+            dev = self.home.apply_state(d["entity_id"], d.get("new_state"))
+            if not dev: return
+            if was is not None and dev.attrs.get("working") != was:
+                self.log.add("state", dev.id, dev.state, dev.state, source="device", detail={"working": dev.attrs.get("working"), "watts": dev.attrs.get("watts")})
+            if self.home.idle.changed:
+                self.home.idle.changed = False
+                self.settings.set(plug_idle=self.home.idle.seen)
+            self._broadcast(json.dumps({"type": "device", "device": dev.__dict__}))
             return
         old_state = d.get("old_state") or {}
         part = d["entity_id"] in self.home.part_of   # one reading of a car charger: compare the charger, not the reading
@@ -1241,6 +1256,48 @@ async def set_device_lead(device_id: str, body: dict):
     hub.log.add("home", dev.id, None, lead, source="user", detail={"leads": True})
     for part in parts: hub._broadcast(json.dumps({"type": "device", "device": part.__dict__}))
     return {"ok": True, "leads": lead}
+
+
+@app.get("/devices/{device_id}/day")
+async def device_day(device_id: str):
+    """What a plug drew today, hour by hour in kWh, from Home Assistant's own statistics (design/plug-power/, C)."""
+    hub.ready()
+    parts = hub.home.meters.get(device_id)
+    if not parts: raise HTTPException(404, wording("api.unknownDevice"))
+    eid = next((parts[r] for r in ("total", "today", "month") if r in parts), None)
+    midnight = datetime.now(hub.tz).replace(hour=0, minute=0, second=0, microsecond=0)
+    hours: list = [None] * 24
+    if eid and hub.ha:
+        try:
+            rows = (await hub.ha.send("recorder/statistics_during_period", start_time=midnight.isoformat(), statistic_ids=[eid],
+                                      period="hour", types=["change"], units={"energy": "kWh"}) or {}).get(eid, [])
+            for r in rows:
+                at = datetime.fromtimestamp(r["start"] / 1000, hub.tz)
+                if at.date() == midnight.date() and r.get("change") is not None: hours[at.hour] = round(max(0.0, r["change"]), 3)
+        except Exception: pass
+    return {"since": midnight.timestamp(), "hours": hours}
+
+
+@app.post("/devices/{device_id}/limit")
+async def set_device_limit(device_id: str, body: dict):
+    """The most a plug may draw before it switches itself off: `{"watts": 0}` for never, or one of the others
+    the pane offers. The lock that keeps it off until its own button is pressed goes with it (design/plug-power/, A)."""
+    hub.ready()
+    dev = hub.home.devices.get(device_id)
+    parts = hub.home.meters.get(device_id) or {}
+    if not dev or "cuts_out" not in dev.attrs: raise HTTPException(404, wording("api.unknownDevice"))
+    try: w = int(body.get("watts"))
+    except (TypeError, ValueError): w = -1
+    if w not in meter.LIMITS: raise HTTPException(400, wording("api.limitChoices"))
+    if w:
+        await hub.ha.call("number", "set_value", parts["limit"], value=w)
+        await hub.ha.call("switch", "turn_on", parts["limit_on"])
+        await hub.ha.call("switch", "turn_on", parts["protect"])
+    else:
+        await hub.ha.call("switch", "turn_off", parts["protect"])
+        await hub.ha.call("switch", "turn_off", parts["limit_on"])
+    hub.log.add("home", dev.id, dev.attrs.get("cuts_out"), w, source="user", detail={"cuts_out": w})
+    return {"ok": True, "watts": w}
 
 
 @app.post("/devices/{device_id}/home")

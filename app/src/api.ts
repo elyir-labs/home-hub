@@ -668,6 +668,11 @@ export async function getDeviceKinds(id: string): Promise<Kinds> {
 /** A fan with a light in it: which part is the tile. 'fan' is the default and clears the record (docs/units.md). */
 export const setDeviceLead = (id: string, lead: 'fan' | 'light') => post<{ ok: boolean; leads: string }>(`/devices/${encodeURIComponent(id)}/lead`, { lead })
 export const setDeviceHome = (id: string, show: 'never' | 'on') => post<{ ok: boolean; show: string }>(`/devices/${encodeURIComponent(id)}/home`, { show })
+/** What a plug drew today, hour by hour in kWh (design/plug-power/, C). */
+export type PlugDay = { since: number; hours: (number | null)[] }
+export async function getPlugDay(id: string): Promise<PlugDay> { const r = await request(`/devices/${encodeURIComponent(id)}/day`); if (!r.ok) await fail(r); return r.json() }
+/** The most a plug may draw before it switches itself off; 0 is never. */
+export const setDeviceLimit = (id: string, watts: number) => post<{ ok: boolean; watts: number }>(`/devices/${encodeURIComponent(id)}/limit`, { watts })
 /** Say what a thing is. The driver's own word puts it back. */
 export const setDeviceKind = (id: string, kind: string | null) => post<{ ok: boolean; kind: string }>(`/devices/${encodeURIComponent(id)}/kind`, { kind })
 /* Every service the house has signed into: how it stands, and how much of the house came in with it.
