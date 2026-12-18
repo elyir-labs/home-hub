@@ -24,6 +24,10 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+/* On an iPhone the Home Screen app opens one status bar short, and the house's frame stopped above an empty
+   band; iOS grows the app to the whole screen only when the page asks for that much (17 December). 100% is
+   the short height and keeps it, 100vh is the screen's. Only there: in a browser tab 100vh is too tall. */
+@media (display-mode: standalone), (display-mode: fullscreen) { html, body { height: 100vh; } }
 body {
   font: 17px/1.4 "Plus Jakarta Sans Variable", -apple-system, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
