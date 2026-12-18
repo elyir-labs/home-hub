@@ -162,21 +162,25 @@ knows what they say**, so a fix to the setup never waits on review.
 
 | The page posts | The shell answers |
 |---|---|
-| `{type: 'nearby:look'}`, from a tap or the screen with no house | `houses:nearby` `{found: [...]}` each time the list changes, until `nearby:stop`; or `{denied: 'bluetooth'}`, `{off: true}` |
+| `{type: 'nearby:look'}`, from a tap or the screen with no house | `houses:nearby` `{found: [...]}` each time the list changes, until `nearby:stop`. `{denied: 'bluetooth'}` or `{off: true}` is said once, and lists of hubs on the Wi-Fi still follow |
 | `{type: 'nearby:stop'}` | nothing |
-| `{type: 'nearby:connect', id}` | `houses:nearby-link` `{id, state: 'open', mtu}`, later `{id, state: 'closed', why}` |
+| `{type: 'nearby:connect', id}` | `houses:nearby-link` `{id, state: 'open', mtu}`, later `{id, state: 'closed', why}`: `asked`, `lost`, `failed`, `write`, `off`, or another word the page shows as lost |
 | `{type: 'nearby:write', id, data}` | nothing; a write that fails closes the link |
 | (the hub notifies) | `houses:nearby-data` `{id, data}`, one per notification, in order |
 | `{type: 'nearby:close', id}` | `houses:nearby-link` `{id, state: 'closed', why: 'asked'}` |
 | `{type: 'nearby:join-wifi', ssid, password}` | `houses:nearby-wifi` `{joined: true}`, `{denied: true}` or `{error}` |
 
-`data` is base64 of one piece (below), never more than `mtu - 3` bytes. Each found hub is
+`data` is base64 of one piece (below), never more than `mtu - 3` bytes. `mtu` is the link's real size, so one piece
+is always one write: BlueZ takes each write as a whole piece, so iOS reports its without-response length plus 3, never
+the 512 a long write would allow. Each found hub is
 `{id, name, via: 'bluetooth', rssi}` for one advertising the setup service (`id` the shell's own handle for it,
 `name` its advertised name, `Hub 4F2A`), or `{id, name, via: 'wifi', host, port, done}` for a `_home-hub._tcp`
-service on this Wi-Fi, where the shell has asked `http://host:port/setup/status` itself and `done` is its
-`setup_done` (null when it did not answer). `nearby:join-wifi` is the way without Bluetooth: iOS's
-`NEHotspotConfiguration`, Android's `WifiNetworkSpecifier`, for the hub's own Wi-Fi only, leaving it again when the
-page closes the step. Only the Houses app's own main frame is believed, as for the list.
+service on this Wi-Fi (`id` is `wifi:` and the service's name, `host` an IPv4 address), where the shell has asked `http://host:port/setup/status` itself and `done` is its
+`setup_done` (null when it did not answer, or refused: a hub that is set up asks strangers for its code). `nearby:join-wifi` is the way without Bluetooth: iOS's
+`NEHotspotConfiguration`, Android's `WifiNetworkSpecifier`, for the hub's own Wi-Fi, left again on `nearby:stop` or a reload.
+`{joined: true}` is not proof (iOS can say it with a wrong password); the page believes the hub when it answers.
+**Not built:** a page on `https://houses.elyir.app` can't reach `http://10.42.0.1`, so once joined, the hub has to be
+reached through the shell, the same way as over Bluetooth. Only the Houses app's own main frame is believed, as for the list.
 
 **The hub** (`brain/hub/nearby.py`, `nearby_bluez.py`) offers one GATT service while the host says it is on no
 network (`network.nearby`, written by `driver-layer/host/network.sh` beside `network.label-key`), advertised with
