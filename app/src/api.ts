@@ -845,9 +845,9 @@ export async function getHealth(): Promise<{ notes: Note[] }> {
 /* What happened while nobody was watching. Every word of this is the brain's, headings included:
    "Still on" is wrong over a door that is still unlocked, and the panel cannot know which it has.
    A finding is a SPAN -- "on for 10 hours" -- which is why there is no timestamp to format here. */
-export type HappenedAct = { do: string; act: 'device' | 'room'; to: string; arg?: string }
+export type HappenedAct = { do: string; act: 'device' | 'room' | 'cameras'; to: string; arg?: string }
 export type HappenedItem = {
-  kind: 'still' | 'over' | 'phone'; subject: string; text: string; when: string; ts: number
+  kind: 'still' | 'over' | 'phone' | 'cameras'; subject: string; text: string; when: string; ts: number
   where?: string        // which room and what sort of thing: enough to walk to it
   seconds?: number      // how long it has been that way; the sort order, already applied
   word?: string         // on | open | unlocked -- what the group heading was built from; hub for the hub starting a part of itself
@@ -922,6 +922,20 @@ export async function getArt(): Promise<ArtState> {
   const r = await request('/art'); if (!r.ok) await fail(r); return r.json()
 }
 export const paintingUrl = (id: string) => apiUrl(`/art/${encodeURIComponent(id)}`)
+/* What the cameras saw (hub/recording.py, design/camera-recording/, B with C's line). `on` is false on a hub that keeps
+   nothing, and the Cameras tab is then the live pictures alone. A moment is one camera's overlapping sightings. */
+export type MomentDay = 'today' | 'yesterday' | 'week'
+export type Moment = {
+  id: string; events: string[]; camera: string; labels: string[]; what: string
+  at: number; seconds: number; when: string; kept: boolean; new: boolean; rang: boolean; going: boolean }
+export type Moments = { on: boolean; day: MomentDay; moments: Moment[]; cameras: string[]; trouble?: boolean }
+export async function getMoments(day: MomentDay): Promise<Moments> {
+  const r = await request(`/cameras/moments?day=${day}`); if (!r.ok) await fail(r); return r.json()
+}
+export const momentPicture = (id: string) => apiUrl(`/cameras/moments/${encodeURIComponent(id)}/picture`)
+export const momentClip = (id: string) => apiUrl(`/cameras/moments/${encodeURIComponent(id)}/clip`)
+export const keepMoment = (m: Moment, keep: boolean) => post<{ kept: boolean }>(`/cameras/moments/${encodeURIComponent(m.id)}/keep`, { events: m.events, keep })
+export const sawMoment = (m: Moment) => post(`/cameras/moments/${encodeURIComponent(m.id)}/seen`, { events: m.events })
 /** The family board: notes and countdowns left for the screens (hub/board.py, design/tv-moments/). */
 export type BoardNote = { id: string; text: string; by: string | null; added: number; until: number | null }
 export type Countdown = { id: string; what: string; date: string; next: string; yearly: boolean; by: string | null; added: number }
@@ -1057,7 +1071,11 @@ export type Said = ({ kind: 'done'; text: string; said: string; count?: number }
   | { kind: 'explain'; question: string; answer: string; said: string } | (Proposal & { said: string })
   /* A look for the roofline, said rather than chosen, and playing on the roof now as a draft: kept only
      when told (design/roofline/SaidC.dc.html). */
-  | { kind: 'look'; occasion: string | null; occasion_name: string | null; colors: string[]; motion: string; pace: string; words: string; text: string; said: string } | (Routine & { kind: 'rule'; said: string })) & Answered
+  | { kind: 'look'; occasion: string | null; occasion_name: string | null; colors: string[]; motion: string; pace: string; words: string; text: string; said: string } | (Routine & { kind: 'rule'; said: string })
+  /* The house was not sure which thing was meant and asks rather than acting ("Did you mean ...?"), or asks once more
+     after a no ("OK, what did you mean?") or a yes to several ("Which one?"). Each option is what saying yes would do. */
+  | { kind: 'ask' | 'again'; text: string; options: Meant[]; said: string }) & Answered
+export type Meant = { id: string; name: string; label: string }
 /* What the house would say out loud, and the clip on the hub that says it. Present only when the sentence
    ARRIVED by microphone and the room is awake — the route decides, not the kind (docs/voice.md). `spoken`
    is the sentence either way, which is what makes it something a test can read without an engine running. */
@@ -1075,8 +1093,10 @@ export async function getHeard(): Promise<HeardRow[]> {
   const r = await request('/say/heard'); if (!r.ok) await fail(r)
   return (await r.json()).heard ?? []
 }
-export const say = (text: string, room?: string | null, spoken = false) =>
-  post<Said>('/say', { text, room: room ?? undefined, ...(spoken ? { spoken: true } : {}) })
+/** After "Did you mean ...?": `meant` runs the sentence on the thing tapped; `answering` sends a spoken yes, no or name. */
+export type SayAfter = { meant: string } | { answering: { said: string; options: string[] } }
+export const say = (text: string, room?: string | null, spoken = false, after?: SayAfter) =>
+  post<Said>('/say', { text, room: room ?? undefined, ...(spoken ? { spoken: true } : {}), ...after })
 /* What the sentence being typed could finish as, in the house's words: the wall keyboard's row above its letters
    (design/keyboard/, C). Read-only; every sentence is one the grammar runs. */
 export async function complete(text: string, room?: string | null): Promise<string[]> {
@@ -1170,36 +1190,25 @@ export const setDeviceShared = (id: string, shared: boolean) => post<Share>(`/de
    payload is MT:… . The cache-buster is because the code changes every time the door opens again. */
 export const shareQrUrl = (n: number) => `/share/qr.svg?v=${n}`
 
-/* The house's own address, for reaching it from outside (brain/hub/address.py). `offer` is whether the
-   panel may offer one at all: closed until a household can actually pay, because an address nobody can
-   pay for is a promise the house cannot keep. `by_hand` is the maker's own hub, carried before then. */
+/* Away from home (brain/hub/address.py; design/one-address/, B). `offer` is whether the panel may ask for it at all:
+   closed until a household can actually pay, because a service nobody can pay for is a promise the house cannot keep.
+   `by_hand` is the maker's own hub, carried before then. The house's name underneath is the hub's, never shown. */
 export type Offer = { open: boolean; price: string | null; pay: string | null; by_hand?: boolean }
 export type AddressState = {
-  offer: Offer; guess: string; house: string | null
+  offer: Offer; house: string | null
   address?: string; want?: 'on' | 'off'; on?: boolean; waiting?: boolean
   carried?: boolean; held_until?: number | null; entitled_until?: number | null; lost?: boolean
   /** Who pays from their Elyir account (the email, masked), how much, and until when. Null until somebody has. */
   paid?: Paid | null
-  /** Only in the answer to taking an address: the payment page the wall's code opens, with a code that runs out. */
+  /** Only in the answer to setting it up: the payment page the wall's code opens, with a code that runs out. */
   pay?: string | null
 }
 export type Paid = { payer: string | null; price: string | null; paid_until: number | null; cancels: boolean }
-export type NameLook = { name: string; free: boolean; address?: string; why?: string; suggestions?: string[] }
 export async function getAddress(): Promise<AddressState> { const r = await request('/address'); if (!r.ok) await fail(r); return r.json() }
-export async function lookAddress(name: string): Promise<NameLook> {
-  const r = await request(`/address/names/${encodeURIComponent(name)}`); if (!r.ok) await fail(r); return r.json()
-}
-/** A taken name throws with `suggestions` on the error, so the screen can offer three that are free. */
-export async function claimAddress(name: string): Promise<AddressState> {
-  const r = await request('/address', { method: 'POST', headers: json, body: JSON.stringify({ name }) })
-  if (r.status === 409) {
-    let suggestions: string[] = []
-    try { suggestions = (await r.json())?.detail?.suggestions ?? [] } catch {}
-    throw Object.assign(new Error('taken'), { suggestions })
-  }
-  if (!r.ok) await fail(r)
-  return r.json()
-}
+/** Set the house up to work away from home, under a name the hub makes up. */
+export const claimAddress = () => post<AddressState>('/address', {})
+/** Not now, before anybody paid: the hub gives the name back rather than keep one nobody wants. */
+export async function forgetAddress(): Promise<AddressState> { const r = await request('/address', { method: 'DELETE' }); if (!r.ok) await fail(r); return r.json() }
 export const turnAddress = (on: boolean) => post<AddressState>(`/address/${on ? 'on' : 'off'}`)
 export const payLink = () => post<{ pay: string }>('/address/pay').then(r => r.pay)
 

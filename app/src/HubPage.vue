@@ -16,7 +16,7 @@ import { hubCanHear } from './ear'
 import { getDrive, type DriveState } from './api'
 import { rowLine } from './drive'
 import { getAddress, turnAddress, type AddressState } from './api'
-import { outsideRow } from './address'
+import { awayRow } from './address'
 import type { Reach } from './switchReach'
 import BridgeCard from './BridgeCard.vue'
 import SwitchReach from './SwitchReach.vue'
@@ -226,10 +226,10 @@ const netSub = computed(() => {
   if (!b.checked) return t(n.how === 'cable' ? 'hub.netGivenCable' : 'hub.netGivenUnchecked', { n: count, ssid: b.ssid ?? '' })
   return t('hub.netGiven', { n: count, ssid: b.ssid ?? '' })
 })
-/* The house's own address, once it has one (design/address/, All three after). A house without one
-   shows nothing here: it is asked once in setup, and where else it is offered is not this page. */
+/* Away from home (design/one-address/, B): on or off once the house has it, and before then how it turns on, with no
+   button -- it is asked for on People, the first time somebody picks Anywhere. */
 const address = ref<AddressState | null>(null)
-const outside = computed(() => outsideRow(address.value))
+const outside = computed(() => awayRow(address.value))
 const turning = ref(false)
 async function loadAddress() { try { address.value = await getAddress() } catch { /* an older hub, or no service: the row stays away */ } }
 async function turnOutside() {
@@ -341,7 +341,8 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
       <li v-if="outside">
         <span class="hub-k">{{ t('hub.addressRow') }}</span>
         <span class="hub-v">{{ outside.value }}<span class="hub-sub line">{{ outside.sub }}</span></span>
-        <button class="button small ghost" :class="{ busy: turning }" @click="turnOutside">{{ outside.action }}</button>
+        <button class="button small ghost" v-if="outside.action" :class="{ busy: turning }" @click="turnOutside">{{ outside.action }}</button>
+        <span v-else></span>
       </li>
       <li :class="{ asking: langOpen }">
         <span class="hub-k">{{ t('hub.languageRow') }}</span>
