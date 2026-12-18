@@ -5,9 +5,6 @@ import { createApp } from 'vue'
 import '@fontsource-variable/plus-jakarta-sans'
 import './houses.css'
 import App from './src/App.vue'
-import { fillScreen } from '../src/fullScreen'
-
-fillScreen()
 
 createApp(App).mount('#app')
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => { /* the app works without it */ })
