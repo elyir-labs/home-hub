@@ -6,11 +6,33 @@
   ],
   "pages": [
     {
+      "id": "together",
+      "name": "All three together"
+    },
+    {
       "id": "directions",
-      "name": "Making a routine by saying it"
+      "name": "The three directions"
     }
   ],
   "artboards": [
+    {
+      "file": "Together.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "All three: one routine, three ways to make it, one card to read it",
+      "page": "together"
+    },
+    {
+      "file": "Together-Routines.dc.html",
+      "x": 1560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Routines, where every routine lives however it was made",
+      "page": "together"
+    },
     {
       "file": "Today-Said.dc.html",
       "x": 0,
@@ -126,12 +148,28 @@
       "page": "directions"
     },
     {
+      "id": "together-why",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "page": "together",
+      "text": "ALL THREE, 18 DECEMBER 2026\n\nAsked after the three directions: \"Why can't we have a combination of all of this? Each has its own convenience.\" And one correction to the words: \"at a time\" reads as \"at a specific time\". That is fixed on B's When list and C's Goes off.\n\nAll three together works as long as there is only ONE routine underneath. The risk in combining them is three features that each keep their own copy: the tree's pane says 6:00 and the routine you said says sunset, and nobody can tell which wins. So every way in writes the same routine, and every one of them ends on A's card.\n\nMAKE IT, three ways:\n- Say it (A): the command box, anywhere, or voice. Fastest, and the only one that works from across the room.\n- New routine (B): on Routines, or from a thing's pane with that thing filled in. For when you'd rather tap, or don't know what the house can do: Start from shows you.\n- On its own (C): on a lamp's or plug's pane. Only for the one shape it fits: one thing, on and off by the clock. It IS a routine; saying \"tree on at sunset\" changes the pane, and the pane changes the routine.\n\nREAD IT, one card: A's read-back, with B's tappable words. It opens from Routines, from the pane's \"Comes on by itself\" line and from Home's Next line.\n\nIT SHOWS in three places: its row on Routines, the line on its pane, and Next on Home.\n\nOne thing changed from C: Tonight lives at the top of Routines, not as a new card on Home. Home is one screen of whole cards, so a Tonight card would push another into \"And more\". Home's Next line already says what comes next, and opens it."
+    },
+    {
+      "id": "together-routines",
+      "x": 1560,
+      "y": 960,
+      "w": 1440,
+      "page": "together",
+      "text": "ROUTINES, REDRAWN\n\nThe same place in This house. At the top, a box to say one, the same grammar as the command box with no key needed, and New routine beside the title. Under it, Tonight: what the house will do this evening on its own, in order, with anything that only happens when something happens (motion, a door) said in a line rather than drawn on the clock. Then every routine by room, each row its sentence in plain words, with its switch. A tap opens the card.\n\nA routine made on a thing's pane shows here like any other, because it is one. A new one wears New until the screen next rests."
+    },
+    {
       "id": "rec",
       "x": -620,
       "y": 1500,
       "w": 500,
-      "text": "RECOMMENDED\n\nA, with C's two lines and B's choices inside the card.\n\nA is what you asked for: say it, or type it, and the house reads it back as a routine. It keeps the rule that simple commands are a fixed grammar with no model, so it works on every hub without a key, and it fixes today's worst failure (the tree on at 2:14 PM) at the same time.\n\nFrom C, keep the line on the thing's pane (\"Comes on by itself at 6:00 PM\"), so a routine is seen where you reach for its thing. Also keep Tonight, but as what Home's Next line opens, not as a new card.\n\nFrom B, the card's tappable words ARE B's choices. A routine you'd rather tap than say starts from New routine on Routines and is this same card with nothing filled in yet.\n\nThe engine work under it is small and comes first: a pair kept as one routine, a one-time date, and bedtime as one house setting. A question for you there: should the roofline's \"until\" (11 PM today) become \"until bedtime\" too?\n\nSomething else? Say it and I'll draw it.",
-      "page": "directions"
+      "page": "directions",
+      "text": "RECOMMENDED (FIRST ROUND)\n\nA, with C's line on the thing's pane and B's choices inside the card.\n\nSuperseded the same day by All three together, on the first page: all three ways in, one routine underneath, A's card for all of them."
     }
   ]
 }
