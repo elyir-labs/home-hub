@@ -1,0 +1,199 @@
+{
+  "name": "Setting up a hub from the app",
+  "areas": [
+    "First run",
+    "Phones and away"
+  ],
+  "reading": [
+    "why",
+    "today",
+    "Today.dc.html",
+    "start",
+    "Start.dc.html",
+    "Found.dc.html",
+    "a",
+    "LabelA.dc.html",
+    "b",
+    "PressB.dc.html",
+    "c",
+    "MatchC.dc.html",
+    "wifi",
+    "WifiList.dc.html",
+    "WifiPassword.dc.html",
+    "WifiWrong.dc.html",
+    "WifiOn.dc.html",
+    "other",
+    "OnCable.dc.html",
+    "NotFound.dc.html",
+    "under",
+    "rec"
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: a new hub, on the first evening, with the app on the phone",
+      "page": "setup"
+    },
+    {
+      "file": "Start.dc.html",
+      "x": 0,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "The first time Elyir Home has no house: it asks for Bluetooth, and says why",
+      "page": "setup"
+    },
+    {
+      "file": "Found.dc.html",
+      "x": 470,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "The new hub turns up by itself, over Bluetooth or on this Wi-Fi",
+      "page": "setup"
+    },
+    {
+      "file": "LabelA.dc.html",
+      "x": 0,
+      "y": 2100,
+      "w": 390,
+      "h": 844,
+      "title": "A: show it is yours by pointing the phone at the code on the hub",
+      "page": "setup"
+    },
+    {
+      "file": "PressB.dc.html",
+      "x": 470,
+      "y": 2100,
+      "w": 390,
+      "h": 844,
+      "title": "B: show it is yours by pressing the hub's power button once",
+      "page": "setup"
+    },
+    {
+      "file": "MatchC.dc.html",
+      "x": 940,
+      "y": 2100,
+      "w": 390,
+      "h": 844,
+      "title": "C: nothing to show; the app asks whether the four on the label match",
+      "page": "setup"
+    },
+    {
+      "file": "WifiList.dc.html",
+      "x": 0,
+      "y": 3100,
+      "w": 390,
+      "h": 844,
+      "title": "Which Wi-Fi is yours: the list is what the hub hears, sent over Bluetooth",
+      "page": "setup"
+    },
+    {
+      "file": "WifiPassword.dc.html",
+      "x": 470,
+      "y": 3100,
+      "w": 390,
+      "h": 844,
+      "title": "Its password, sealed on the phone before it goes over the air",
+      "page": "setup"
+    },
+    {
+      "file": "WifiWrong.dc.html",
+      "x": 940,
+      "y": 3100,
+      "w": 390,
+      "h": 844,
+      "title": "A wrong password is a sentence, and the hub is still right there",
+      "page": "setup"
+    },
+    {
+      "file": "WifiOn.dc.html",
+      "x": 1410,
+      "y": 3100,
+      "w": 390,
+      "h": 844,
+      "title": "On: the phone never left its Wi-Fi, so the house opens in the app",
+      "page": "setup"
+    },
+    {
+      "file": "OnCable.dc.html",
+      "x": 0,
+      "y": 4100,
+      "w": 390,
+      "h": 844,
+      "title": "A hub on a cable is found on this Wi-Fi, and skips the Wi-Fi question",
+      "page": "setup"
+    },
+    {
+      "file": "NotFound.dc.html",
+      "x": 470,
+      "y": 4100,
+      "w": 390,
+      "h": 844,
+      "title": "Not found, or Bluetooth refused: the hub's own Wi-Fi, joined from inside the app",
+      "page": "setup"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "setup",
+      "text": "WHY THIS EXISTS (18 DECEMBER 2026)\n\nTemi asked to start the native work with setting up a hub over Bluetooth and finding the hub. Two things are already decided and are not argued here: design/setup-network/ chose \"A now, B once there is an app\" (19 October), and design/one-app/ chose A, one store app that finds a new hub by itself (18 December, AppA-4).\n\nWhat neither drew is the whole journey inside the app, and one question nobody has answered: before a phone hands a hub its Wi-Fi, how does the hub know the phone is next to it and not next door? That is what the three directions argue. Everything else on this page is the same in all three."
+    },
+    {
+      "id": "today",
+      "page": "setup",
+      "text": "TODAY\n\nTraced from what is built: Elyir Home offers only Add a house with its code and Try a pretend house, so the label is the instructions; then setup-network A (network.sh's own Wi-Fi, the sign-in sheet's Wi-Fi question), hub.local in Safari, and the app last, with the code the house shows. Three apps, two Wi-Fi switches, and step 4 is where people stop."
+    },
+    {
+      "id": "start",
+      "page": "setup",
+      "text": "IN EVERY DIRECTION: HOW IT STARTS\n\nStart, pin 1: Bluetooth is asked for once, on the screen with no house, with the reason in the app's words. iOS shows the sentence we write; it never asks again, so a refusal is answered on NotFound.\n\nA phone that already has a house never looks over Bluetooth: a second hub in a house is a screen, and joins through design/companion/. Add a house with its code stays beside it, for joining a house that is already set up (design/one-app/'s Ask to join takes it over).\n\nFound, pin 1: the hub is found two ways at once: over Bluetooth while it is on no network, and on this Wi-Fi when it has a cable (OnCable). The four letters are the ones on its label, the hub's Wi-Fi name today.\n\nFound, pin 2: Not now keeps it on the Set up a new hub row, still found."
+    },
+    {
+      "id": "a",
+      "page": "setup",
+      "text": "A: THE CODE ON THE HUB\n\nAfter Set it up, the camera opens inside the app and reads the code that is on every hub's label today. It is the hub's own Wi-Fi code, so it already carries the four letters and a password only the box has. The app never joins that Wi-Fi: it uses the password to prove itself to the hub over Bluetooth, and to seal the house's Wi-Fi password so only the hub can open it (pin 2). Pin 3: a label too scuffed to read is typed, the eight characters printed under the code.\n\nFOR: the label already exists and already says what to do, so no hub needs anything new on it. The secret in it is real, so a neighbor in Bluetooth range learns nothing and can claim nothing. The same label sets the hub up again after a new router, months later.\n\nAGAINST: one more thing to point at, after the app already found the hub. A hub flashed at home from a stick has no label, so it needs another way (B's press, below)."
+    },
+    {
+      "id": "b",
+      "page": "setup",
+      "text": "B: A PRESS ON THE HUB\n\nThe hub's own power button, pressed once. While it is waiting to be set up, the hub takes a short press as a yes instead of turning off (logind on the host lets the brain have the key). This is the press decided in September for everything we make: possession is a button on the thing.\n\nFOR: nothing to find, read or type. Works on a hub with no label. The rule we already follow for strips, sensors and garage boards.\n\nAGAINST: the button is the mini PC maker's, not ours, and \"press the power button, it won't turn off\" asks somebody to trust the one button everybody knows turns things off. Every model must be tested, and a Pi 5 without its button pressed in the right way restarts. A press proves somebody is there but gives no secret, so the Wi-Fi password has to be sealed some other way (a key agreed over Bluetooth, which a listener at the moment of setup could in principle attack)."
+    },
+    {
+      "id": "c",
+      "page": "setup",
+      "text": "C: JUST SAY IT MATCHES\n\nThe app shows the four letters it found and asks whether the hub's label says the same.\n\nFOR: the shortest, one tap. Nothing to point at or press.\n\nAGAINST: it proves nothing. Anybody in Bluetooth range of a hub waiting to be set up could answer yes and give it their own Wi-Fi, and then reach Welcome home first and become the house. The four letters were never a secret. Drawn because it is the obvious shortcut, and so its case is on the page."
+    },
+    {
+      "id": "wifi",
+      "page": "setup",
+      "text": "IN EVERY DIRECTION: THE WI-FI\n\nThe question and its words are setup-network's, kept as they are: \"Which Wi-Fi is yours? The hub will use it from now on.\"\n\nWifiList, pin 1: the list is what the hub hears from where it stands, sent to the phone over Bluetooth, strongest first; the hub's view is the one that matters, not the phone's. Pin 2: a hub that can't hear the house's Wi-Fi is told plainly, with the cable as the other answer.\n\nWifiPassword, pin 1: the password is sealed on the phone so only the hub can read it, and is not kept on the phone.\n\nWifiWrong, pin 1: a wrong password is a sentence, as in setup-network A3; the Bluetooth link stays up while the hub tries, so nothing is found again.\n\nWifiOn, pin 1: the phone never left Bluebell, so Carry on opens the hub's own Welcome home inside the app and every step from there is design/setup/'s, unchanged."
+    },
+    {
+      "id": "other",
+      "page": "setup",
+      "text": "IN EVERY DIRECTION: OTHER WAYS IT GOES\n\nOnCable: a hub plugged into the router is found on this Wi-Fi, as Elyir Home already finds a house at home. Nothing to give it, and nothing to prove beyond being on the same Wi-Fi, which is today's rule for Welcome home.\n\nNotFound, pin 1: Bluetooth refused, off, or a hub that has none goes to the way that works today, the hub's own Wi-Fi, but from inside the app: the same code, and pin 2, the phone's own Join prompt (iOS asks once, by name), then back to Bluebell by itself. Nobody visits Settings or a sign-in sheet.\n\nThe browser keeps setup-network A whole, for a phone without the app: nothing lives only in the app."
+    },
+    {
+      "id": "under",
+      "page": "setup",
+      "text": "UNDER EVERY DIRECTION (NOT ON SCREEN)\n\nThe screens are Elyir Home's own web page, drawn in this repository like the rest. The store app only carries Bluetooth and the network search to it, the way it carries notifications today, so a wording fix never waits on App Store review. A web view has no Bluetooth even on Android, so both apps carry it.\n\nThe hub offers Bluetooth only while it is on no network, the same rule as its own Wi-Fi in network.sh, and stops once it is online. It is a small Bluetooth service on the host beside the brain's own use of the radio for strips (BlueZ), saying its four letters and nothing about the house.\n\nThe label's password never crosses the air. Phone and hub prove they both know it with a password-authenticated key exchange (SPAKE2 or similar), and that key seals the Wi-Fi password and the list. A listener learns nothing, and a wrong guess costs a fresh start.\n\nNot in this collection: the press-a-button setup of strips, sensors and garage boards from the phone, which is the next step and its own collection."
+    },
+    {
+      "id": "rec",
+      "page": "setup",
+      "text": "RECOMMENDED: A, WITH B'S PRESS FOR A HUB WITHOUT A LABEL\n\nA keeps the one thing every shipped hub already has, its label, and gives the setup a real secret, so the phone can seal the Wi-Fi password and a neighbor can't claim a hub. It costs one look at the hub, which the person is standing next to anyway.\n\nB's press is the answer for the one hub A can't serve, a hub flashed at home with no label, and only on boxes where we have tested the power button. C is not safe to build.\n\nThe start, the Wi-Fi question, the cable and the fallback are the same whichever is picked."
+    }
+  ],
+  "pages": [
+    {
+      "id": "setup",
+      "name": "Setting up a hub from the app"
+    }
+  ]
+}
