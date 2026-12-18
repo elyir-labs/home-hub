@@ -235,16 +235,17 @@ Do not reopen these, and do not propose around them.
   from its line; how many wires a strip has is the controller's to find out, and a person is asked only
   when it says it could not tell. Pinned by `app/e2e/controller.spec.ts`; the words are
   `brain/hub/controller.py`'s.
-- **A house gets its own web address once, at the end of setup, and the offer is said plainly** (1 October,
-  `design/address/`, C worded Plain; `design/away/`, C; the words are `design/words-people/` and
-  `design/words-setup/`'s). "Use it anywhere?" is the optional last step: the house is complete without
-  it, using it away from home is a service we run, separate from the house, with the price in the open,
-  stop any time, and what stopping does -- and paying happens on a phone, never on the shared wall screen.
-  It is offered only when the service says it can be paid for (`/offer`); a house that said Not now is
-  asked on People the first time a phone is set to Anywhere, and the web address then lives on The hub.
-  Every phone switches to the web address once rather than being handed over each time it is set to Anywhere.
-  The household chooses the name. Pinned by `app/tests/address.test.ts` and `app/e2e/address.spec.ts`; the
-  brain's half is `brain/hub/address.py`, the host's `driver-layer/host/away.sh`, the maker's `relay/service`.
+- **Away from home is asked for when somebody wants it, and a house's name is never on a screen** (13 December 2026,
+  `design/one-address/`, B; it replaces 1 October's address step, `design/address/` and `design/away/`). Setup has no
+  step for it. The first time somebody sets a phone to Anywhere on People, the house says away from home isn't on
+  yet, with the price in the open and stop any time, and a code to pay on a phone, never on the shared wall screen;
+  until then that phone works at home. It is offered only when the service says it can be paid for (`/offer`).
+  The hub's row is Away from home: On, or Off and how it turns on, with no button to turn it on. Underneath, each
+  house still has a name of its own on `elyir.app`, made up by the hub (`hidden_name()`), never chosen and never
+  shown: the relay carries by it without reading anything. Every phone switches to the Houses app once, and the
+  app adds a house from its code alone. Pinned by `app/tests/address.test.ts`, `app/e2e/address.spec.ts` and
+  `brain/tests/test_address.py`; the brain's half is `brain/hub/address.py`, the host's `driver-layer/host/away.sh`,
+  the maker's `relay/service`.
 - **A second screen joins the house's hub; it never builds a second house** (7 October, `design/companion/`, C).
   One home engine per house. A wall screen in a house that has a hub says whose house it found, asks for the
   passcode (or a yes from another screen), then asks which room it is in. It opens on that room and wakes to it.
@@ -541,6 +542,12 @@ Do not reopen these, and do not propose around them.
   the house asks which door rather than a name, and the last screen is the door itself, live, on a phone at the door.
   Finish later keeps it in its room saying Not on a door yet. The page ends by pointing at What the lights tell you
   and switches nothing on. Not built yet: there is no sensor to add.
+- **Talking from a phone happens in the Houses app** (5 December, `design/orb-at-home/`, C). A browser never gives
+  `http://hub.local` a microphone, so on such a page, in a house whose hub can hear, the orb says talking works in the
+  Houses app and opens the switch already built; Type instead types. Only where the move is offered (never a wall, the
+  app, or a house with no address). Do not propose moving phones to the long at-home address by themselves. Pinned by
+  `app/tests/talkInApp.test.ts` and `app/e2e/orb-at-home.spec.ts`; the rule is `talkInApp()` in `app/src/move.ts`,
+  the words `command.talkInApp` and its neighbors in `app/src/words/command.json`.
 - **A house picks one of six styles, and a style restyles the house without rearranging it** (3 December 2026,
   `design/polish/`: Sky, Glass, Clay and Midnight from Styles to choose from; Neon and Ember from Styles with depth,
   Lime held). The Look page offers them in place of Calm, Daylight and Nightfall; a tap tries one on that screen for

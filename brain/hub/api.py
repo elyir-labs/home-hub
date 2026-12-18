@@ -3877,16 +3877,10 @@ def _who(request: Request) -> str:
 def address(): return hub.address.summary()
 
 
-@app.get("/address/names/{name}")
-def address_look(name: str):
-    """As somebody types the address: free, or why not and three that are."""
-    try: return hub.address.look(name)
-    except Unreachable as e: raise HTTPException(503, str(e))
-
-
 @app.post("/address")
 def address_claim(body: dict, request: Request):
-    """{"name": "jordan"}: take that address for this house. For the screens that keep the house, like a restart."""
+    """Set the house up to work away from home, under a name made up here ({"name"} only for a hub's own tools). For
+    the screens that keep the house, like a restart."""
     if not _may_restart(request): raise HTTPException(403, wording("api.addressChosenWhere"))
     try: return hub.address.claim(str(body.get("name") or ""), _who(request))
     except LookupError as e: raise HTTPException(409, e.args[0])
@@ -3896,7 +3890,7 @@ def address_claim(body: dict, request: Request):
 
 @app.post("/address/pay")
 def address_pay(request: Request):
-    """A fresh link for the wall's code to the payment page, for a house that has its address and is paying for it now."""
+    """A fresh link for the wall's code to the payment page, for a house being set up to work away from home."""
     if not _may_restart(request): raise HTTPException(403, wording("api.addressPaidWhere"))
     try: pay = hub.address.pay_link()
     except Unreachable as e: raise HTTPException(503, str(e))

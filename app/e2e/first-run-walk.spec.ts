@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /* First run, walked whole on a hub out of its box: the screen plugged into a hub on its USB stick, with no network
  * and a drive beside it. The drive, the Wi-Fi, Welcome home while the hub downloads, the names, the engine's first
- * account, the passcode, where home is, the rooms, what is in the house, the web address, and Home. Each screen has a
+ * account, the passcode, where home is, the rooms, what is in the house, and Home. Each screen has a
  * spec of its own; this one is for the hand-offs between them, which only a run from one end to the other sees.
  *
  * Its own mock (FRESH=1 NET=screen DRIVE=stick), on a port of its own, since the suite's shares one lived-in house.
@@ -77,8 +77,7 @@ test('a hub out of its box, from the drive and the Wi-Fi to Home, each screen se
   await expect(page.getByRole('heading', { name: "What's in the house?" })).toBeVisible()
   await page.getByRole('button', { name: 'Continue' }).click()
 
-  await page.getByRole('button', { name: 'Not now' }).first().click()
-
+  await expect(page.getByRole('heading', { name: 'Use it anywhere?' }), 'away from home is asked on People, not in setup').toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Maple Court is ready, Robin.' })).toBeVisible()
   await expect(page.getByText('Try typing “is anything on?” in the command box.')).toBeVisible()
   await page.getByRole('button', { name: 'Start using the house' }).click()
