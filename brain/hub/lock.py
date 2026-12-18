@@ -25,6 +25,9 @@ def needs_code(method: str, path: str) -> bool:
     if path.startswith("/devices/") and path.endswith(("/move", "/rename", "/share")): return True   # what leaves the house is a change to it
     if path.startswith("/devices/") and m == "DELETE": return True           # forgetting one is a change to the house, not a tap
     if path.startswith(("/flows", "/credentials")): return True
+    # The Nest steps on a computer, and asking somebody to help with them (design/nest/). Opening them is how a
+    # computer proves itself -- with the passcode or a helper's link -- so it is the one that cannot ask for it.
+    if path.startswith("/nest/setup") and m in ("POST", "DELETE"): return path != "/nest/setup/open"
     if path.startswith("/accounts") and m == "DELETE": return True   # everything it brought goes with it
     if path in ("/location", "/home/entry") and m == "POST": return True
     # The house's language. /look is deliberately NOT on this list -- how the panel looks is taste,

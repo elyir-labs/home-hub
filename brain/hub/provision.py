@@ -130,6 +130,9 @@ class Provision:
         entries = {e["domain"] for e in rows}
         self.domains = {e["entry_id"]: e["domain"] for e in rows}
         sign_ins = await self.hub.add.sign_ins()
+        # The Nest steps on a computer stop at the household's own sign-in, which is offered here like any other.
+        nesting = getattr(self.hub, "nest_setup", None)
+        if nesting and (nest := await nesting.waiting()) and all(w["handler"] != nest["handler"] for w in sign_ins): sign_ins.append(nest)
         if sign_ins != self.sign_ins:
             self.sign_ins = sign_ins; changed = True
         # an account whose token died usually stops working *and* gets a sign-in flow; the flow is the one worth
