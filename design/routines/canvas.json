@@ -1,0 +1,137 @@
+{
+  "name": "Making a routine by saying it",
+  "areas": [
+    "Routines",
+    "Home"
+  ],
+  "pages": [
+    {
+      "id": "directions",
+      "name": "Making a routine by saying it"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today-Said.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: “turn the christmas tree on at 6pm” turns it on now",
+      "page": "directions"
+    },
+    {
+      "file": "Today-Routines.dc.html",
+      "x": 1560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: Routines, two taps deep, with no way to make one",
+      "page": "directions"
+    },
+    {
+      "file": "SayA.dc.html",
+      "x": 0,
+      "y": 1500,
+      "w": 1440,
+      "h": 900,
+      "title": "A: say it with a time, and it is read back as a routine",
+      "page": "directions"
+    },
+    {
+      "file": "SayA-Kept.dc.html",
+      "x": 1560,
+      "y": 1500,
+      "w": 1440,
+      "h": 900,
+      "title": "A, after Keep it: the reply is the undo, and Home says what's next",
+      "page": "directions"
+    },
+    {
+      "file": "SayA-Phone.dc.html",
+      "x": 3120,
+      "y": 1500,
+      "w": 390,
+      "h": 844,
+      "title": "A on a phone, spoken",
+      "page": "directions"
+    },
+    {
+      "file": "BuildB.dc.html",
+      "x": 0,
+      "y": 3000,
+      "w": 1440,
+      "h": 900,
+      "title": "B: New routine, a sentence made of choices",
+      "page": "directions"
+    },
+    {
+      "file": "ThingC.dc.html",
+      "x": 0,
+      "y": 4500,
+      "w": 1440,
+      "h": 900,
+      "title": "C: On its own, on every thing's pane",
+      "page": "directions"
+    },
+    {
+      "file": "TonightC.dc.html",
+      "x": 1560,
+      "y": 4500,
+      "w": 1440,
+      "h": 900,
+      "title": "C, on Home: what the house does tonight on its own",
+      "page": "directions"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "THE QUESTION, 18 DECEMBER 2026\n\n\"I'd like to just say, or type, 'turn the Christmas tree on at a certain time and off when it's bedtime', from simple rules up to more complex ones. If this already exists, it needs to be easier to find. If not, let's make it a great experience.\"\n\nWHAT IS THERE. The hub already has the engine: routines run on a time, sunset or sunrise, somebody coming home or everyone leaving, a door, motion, a room going quiet, with conditions (after dark, weekdays, somebody home) and several outcomes (brain/hub/rules.py). Home's Next line and the Why? sheet already talk about them.\n\nWHAT IS MISSING is every way in for a person:\n- The command box knows no time words. A sentence with a time is done NOW and the time is dropped (commands.py, `_device`: \"on\" matches, so the tree goes on at 2:14 PM).\n- Routines is two taps deep (the menu, This house, Routines). Without an assistant key it has no way to make one, only to switch them on and off.\n- With a key, the assistant writes ONE rule per request, so \"on at 6, off at bedtime\" is likely refused as two.\n- Nothing can be changed or deleted from the panel once kept.\n- \"Bedtime\" is a scene to run now, a fixed 10:30 PM on the TV and a separate 11 PM on the roofline. It is not a time a routine can name.\n\nTHE FIXED RULE THIS WORKS INSIDE. Simple commands stay deterministic: a fixed grammar, no model. The model handles only the rest, and only ever proposes. Every direction here keeps that.\n\nDrawn on the mock house, Sky, 2:14 PM on 18 December, with a Christmas tree plug added to the Living room.",
+      "page": "directions"
+    },
+    {
+      "id": "today",
+      "x": 0,
+      "y": 960,
+      "w": 3000,
+      "text": "TODAY -- FROM THE SHIPPED PANEL\n\nLeft: typed into the command box exactly as you would say it. The reply \"Christmas tree on.\" is the real brain's, and the tree is on at 2:14 in the afternoon. A wrong action with a confident reply is the worst kind of failure, and voice makes it worse, because nobody sees the sentence. This should be fixed whichever direction is picked: a sentence with a time word must never run now.\n\nRight: This house, Routines. Five routines from the mock house, each with a switch. On a house without an assistant key, the only way in is \"Connect the assistant to ask for routines in plain words\", which asks for a key from a model maker. That is not a step a household should meet. The page can't make, change or delete a routine; it can only switch one on or off. Nothing on Home, in the command box's hint or in its completions says routines exist.",
+      "page": "directions"
+    },
+    {
+      "id": "a",
+      "x": 0,
+      "y": 2460,
+      "w": 3510,
+      "text": "A -- SAY IT WITH A TIME\n\nThe command box learns time words, in the fixed grammar, with no model. A sentence that has a time in it is never done now. It is read back as a routine, in the same shape the roofline's look already uses (design/roofline-early/): a sentence above the bar whose words can be tapped to change them, a picture of the evening, and Keep it or Not now. Nothing is kept until Keep it, and the reply after it is the undo.\n\nWHAT IT UNDERSTANDS. When: at 6, at 6:30 PM, at noon, at sunset or sunrise, an hour before sunset, at bedtime, when somebody comes home, when everyone leaves, when the back door opens or is left open, when somebody walks into the kitchen. Then: on, off, dim to 30%, a scene in a room, lock, close, and several things joined by \"and\". Until: \"and off at bedtime\", \"until 11\", \"from sunset to bedtime\", \"for an hour\". Which days: every day unless said, weekdays, weekends, on Mondays, or once (\"tonight\", \"tomorrow at 7\"). Only if: \"if it's dark\", \"if somebody's home\", \"if nobody's home\".\n\nMORE COMPLEX RULES. The card grows: \"Only if...\" adds a condition and \"Also turn on...\" adds another thing, both by tapping, not typing. A sentence the grammar can't place still goes to the assistant when a key is set, and comes back as this same card. The card is the one way a routine is shown, however it was made.\n\nBEDTIME BECOMES A TIME. The first sentence that says bedtime asks for one (10:30 PM offered), and it is one setting for the house: routines, the TV's Bedtime face and the roofline's \"until bedtime\" all read it. Say \"bedtime is 11\" to change it.\n\nFINDING IT. The hint under the bar teaches the time words (\"porch light on at sunset\"). The completions offer them for the house's own things. Home's Next line opens Routines. On a phone, voice gets all of it, because the grammar is the same.\n\nFOR: it is exactly how you asked for it, in words, and it needs no key and no new screen. One card reads back everything the house will do, so a wrong guess is seen before it is kept.\n\nAGAINST: the grammar is ours to grow, and anything it doesn't know needs the assistant. Changing a routine later needs a place, which is Routines: tapping one opens this same card. The engine needs three small additions: a pair kept as one routine (on, then off), a one-time date, and bedtime as a house setting.",
+      "page": "directions"
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 3960,
+      "w": 1440,
+      "text": "B -- BUILD A SENTENCE\n\nRoutines gets New routine, and a routine is a sentence made of choices: When [6:00 PM] [every day], turn [the Christmas tree] [on], and at [bedtime] turn it off. Each choice opens a list (the When list is drawn). Start from offers the common shapes, so nobody begins from nothing. \"Only if...\" and \"And also...\" grow it into the complex rules. New routine is also on every thing's pane, starting with that thing.\n\nFOR: it can show and build every rule the engine can run, it needs no grammar and no key, and editing is the same screen as making. Nothing has to be typed on a wall.\n\nAGAINST: it is a form. Even with Start from, it is six or seven taps for something you could say in one sentence, and you asked to say it. It lives two taps deep, so it fixes making a routine but not finding the place to make one.",
+      "page": "directions"
+    },
+    {
+      "id": "c",
+      "x": 0,
+      "y": 5460,
+      "w": 3000,
+      "text": "C -- ON THE THING ITSELF\n\nEvery lamp and plug gets On its own on its pane: comes on (never, at sunset, a time), goes off (never, at bedtime, a time), which days. It is the roofline's \"keeps its own evenings\" given to everything. The pane's left side says it (\"Comes on by itself at 6:00 PM\"), and Home gains Tonight, on its own: what the house will do this evening, in the order it will happen.\n\nFOR: it is where you reach for the tree, it needs no typing, and most of what a household wants is exactly this shape: one thing, on in the evening, off at bedtime. Tonight shows the whole house's plan at a glance, which nothing does today.\n\nAGAINST: it can't say anything bigger. Two things together, \"only if somebody's home\" or \"when the door opens\" all need a routine anyway, so there are two places for the same idea. Tonight is a new card on Home, and Home is one screen with every card whole, so it pushes a card into \"And more\".",
+      "page": "directions"
+    },
+    {
+      "id": "rec",
+      "x": -620,
+      "y": 1500,
+      "w": 500,
+      "text": "RECOMMENDED\n\nA, with C's two lines and B's choices inside the card.\n\nA is what you asked for: say it, or type it, and the house reads it back as a routine. It keeps the rule that simple commands are a fixed grammar with no model, so it works on every hub without a key, and it fixes today's worst failure (the tree on at 2:14 PM) at the same time.\n\nFrom C, keep the line on the thing's pane (\"Comes on by itself at 6:00 PM\"), so a routine is seen where you reach for its thing. Also keep Tonight, but as what Home's Next line opens, not as a new card.\n\nFrom B, the card's tappable words ARE B's choices. A routine you'd rather tap than say starts from New routine on Routines and is this same card with nothing filled in yet.\n\nThe engine work under it is small and comes first: a pair kept as one routine, a one-time date, and bedtime as one house setting. A question for you there: should the roofline's \"until\" (11 PM today) become \"until bedtime\" too?\n\nSomething else? Say it and I'll draw it.",
+      "page": "directions"
+    }
+  ]
+}
