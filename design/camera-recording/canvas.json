@@ -1,0 +1,226 @@
+{
+  "name": "Watching back what the cameras saw",
+  "areas": [
+    "Cameras"
+  ],
+  "pages": [
+    {
+      "id": "back",
+      "name": "Watching back what the cameras saw"
+    },
+    {
+      "id": "lost",
+      "name": "Watching back what the cameras saw: not chosen"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "page": "back",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: the Cameras tab shows now, and nothing else"
+    },
+    {
+      "file": "TodayViewer.dc.html",
+      "page": "back",
+      "x": 1560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: full screen is the live picture and nothing behind it"
+    },
+    {
+      "file": "TodayHappened.dc.html",
+      "page": "back",
+      "x": 3120,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: What happened knows about doors and lights, never about the cameras"
+    },
+    {
+      "file": "ScrubA.dc.html",
+      "page": "lost",
+      "x": 0,
+      "y": 4400,
+      "w": 1440,
+      "h": 900,
+      "title": "A: each camera says how often it saw something today"
+    },
+    {
+      "file": "ScrubViewerA.dc.html",
+      "page": "lost",
+      "x": 1560,
+      "y": 4400,
+      "w": 1440,
+      "h": 900,
+      "title": "A: full screen goes back along the day, and the marks are what it saw"
+    },
+    {
+      "file": "MomentsB.dc.html",
+      "page": "back",
+      "x": 0,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "B: the cameras live along the top, and what they saw today under them"
+    },
+    {
+      "file": "MomentB.dc.html",
+      "page": "back",
+      "x": 1560,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "B: one of them, opened, plays in the viewer"
+    },
+    {
+      "file": "MomentsPhoneB.dc.html",
+      "page": "back",
+      "x": 3120,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "B: on a phone, the cameras two across and what they saw as a list"
+    },
+    {
+      "file": "DayTabC.dc.html",
+      "page": "lost",
+      "x": 0,
+      "y": 5500,
+      "w": 1440,
+      "h": 900,
+      "title": "C: the Cameras tab stays live, and points at the day"
+    },
+    {
+      "file": "DayC.dc.html",
+      "page": "lost",
+      "x": 1560,
+      "y": 5500,
+      "w": 1440,
+      "h": 900,
+      "title": "C: What happened tells the cameras with the rest of the house, and plays in place"
+    },
+    {
+      "file": "LineB.dc.html",
+      "page": "back",
+      "x": 3630,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "B with C's line: What happened says what the cameras saw, and opens the Cameras tab"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "back",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS EXISTS\n\nHub Plus is meant to record the cameras (docs/host-tiers.md: Frigate, under the extras' caps, footage on a drive the household plugs in). None of it is built, and nothing on screen has been drawn for it. These boards are the screen part, which decides what the rest has to deliver.\n\nToday the panel shows a camera's live picture and a still. It keeps nothing, so the question people bring to a camera screen when they walk in, \"did anybody come while we were out?\", has no answer. And a camera that calls itself Recording gets a green RECORDING chip, though the hub keeps none of it.\n\nThe pretend day on every board: 1 PM on a Tuesday. The cameras saw something 8 times since morning: somebody rang the front door bell at 12:42 and left a box, a car stopped outside the garage at 11:15, a dog crossed the backyard at 10:03, somebody at the front door at 9:04, and 4 more earlier."
+    },
+    {
+      "id": "same",
+      "page": "back",
+      "x": -620,
+      "y": 2200,
+      "w": 500,
+      "text": "IN EVERY DIRECTION (proposed, say if any is wrong)\n\nWhat is kept. Only when a camera sees somebody, a car or an animal: a moment, from a few seconds before to a few after. Not around the clock. That fits weeks onto a drive, and a moment is something a person can find again.\n\nHow long. Two weeks, then it goes by itself. Keep it holds one until somebody deletes it.\n\nWhere. On the drive the household plugged into the hub, and nowhere else. Away from home it plays through the house's own address, as the live picture already does. Moving out takes it with the history.\n\nWhat it says. Somebody, a car, a dog: what the camera saw, never who. A face is never named.\n\nNew. A moment nobody has opened yet has a lamp-colored edge and says New. Opening it takes the edge away, but it stays where it is until the screen goes to rest.\n\nWhich hub. Only a hub big enough to spot people in every frame (HOST_CAN cameras). On a smaller hub the cameras stay live only, and This hub says in a sentence that watching back needs a bigger hub.\n\nThe chip. RECORDING goes. A chip says how old the picture is, or Live."
+    },
+    {
+      "id": "a",
+      "page": "lost",
+      "x": 3120,
+      "y": 4400,
+      "w": 540,
+      "text": "A: EACH CAMERA REWINDS\n\nThe Cameras tab stays as it is; each frame adds how often it saw something today. Full screen gets a line along the day with a mark for each moment. Drag along it or step mark to mark, and Back to live.\n\nFOR: the least new to learn. Every camera app does this, and it grows naturally into recording around the clock later.\n\nAGAINST: you have to choose a camera before you learn anything, so \"did anybody come?\" takes three cameras and three openings to answer. Dragging along a line of marks is a precise gesture that is hard on a wall at arm's length and on a phone. And half the wall stays empty."
+    },
+    {
+      "id": "b",
+      "page": "back",
+      "x": 5190,
+      "y": 1100,
+      "w": 540,
+      "text": "B: THE TAB LEADS WITH WHAT WAS SEEN\n\nThe live frames get shorter and stay along the top; under them, Seen today: what was seen as cards, newest first, each a picture, what, when and how long. As many as fit whole, then one card for the rest, as Home's card for the rest does. Today, Yesterday, This week to go back. A tap plays it in the same full screen the live picture uses, with Earlier, Keep it and Watch live.\n\nOn a phone, the frames two across and the moments as a list.\n\nFOR: the answer is on the tab the moment you open it, from every camera at once, in pictures. It fills the half of the wall that is empty today. It needs nothing new to learn: cards and the viewer already exist.\n\nAGAINST: the live frames lose a third of their height. A house with five or more cameras needs a second look at the top row (sideways, or two rows and fewer moments)."
+    },
+    {
+      "id": "c",
+      "page": "lost",
+      "x": 3120,
+      "y": 5500,
+      "w": 540,
+      "text": "C: THE HOUSE'S DAY TELLS IT\n\nThe Cameras tab stays live, with one button: Seen 8 times today, which opens What happened. There, what the cameras saw leads the page as rows with a picture, and a row opens and plays where it is, the way that page already answers things in place.\n\nFOR: one place for \"what happened while we were out\", where the front door being left unlocked and the person standing at it are read together.\n\nAGAINST: What happened is inside This house, three taps from the wall, and the cameras end up in two places. A busy day of moments pushes the lights still on, the only rows there with buttons, down the page."
+    },
+    {
+      "id": "recommended",
+      "page": "back",
+      "x": -620,
+      "y": 1100,
+      "w": 500,
+      "text": "RECOMMENDED\n\nB.\n\nIt answers the question on the tab that has the cameras, from every camera at once, the moment you open it, and it fills the half of the wall that is empty today. It is built from pieces the panel already has (cards, the full-screen viewer, the card for the rest).\n\nIt costs the live frames a third of their height. On a wall that is still 440 by 248, bigger than any camera on Home.\n\nWorth borrowing from C: one line in What happened's While you were out, \"The cameras saw 8 things\", that opens the Cameras tab. That way the catch-up page mentions the cameras without holding a second copy of them."
+    },
+    {
+      "id": "pick",
+      "page": "back",
+      "x": -620,
+      "y": 3300,
+      "w": 500,
+      "text": "PICK ONE\n\nA, B, C, a mix (say which parts), or something else that you describe.\n\nAnd say if anything in In every direction is wrong. Recording only when something is seen, two weeks, and never naming a face are the ones that shape what gets built."
+    },
+    {
+      "id": "next",
+      "page": "back",
+      "x": -620,
+      "y": 3800,
+      "w": 500,
+      "text": "STILL TO DRAW, ONCE THIS IS PICKED\n\nTurning it on: choosing the drive and saying how long it keeps, as a question during setup and on This hub.\n\nPausing: whether a house can stop keeping moments while people are home, and how a screen says it.\n\nThe doorbell: a ring already comes up in the TV's corner. Does a ring also lead the band on the wall for a few minutes (\"Somebody rang the bell\")?\n\nThe TV: the Cameras row on a TV, and moments with the remote."
+    },
+    {
+      "id": "decided",
+      "page": "back",
+      "x": -620,
+      "y": -700,
+      "w": 500,
+      "text": "DECIDED 17 DECEMBER 2026\n\nB, with C's one line in What happened. The live cameras stay along the top of the Cameras tab with what they saw today under them; a moment plays in the full-screen viewer; What happened's While you were out leads with one line that opens the tab. The defaults in In every direction stand as proposed. A and C are kept, with their cases, on the page after this one."
+    },
+    {
+      "id": "words",
+      "page": "back",
+      "x": -620,
+      "y": 4400,
+      "w": 500,
+      "text": "WORDS, 18 DECEMBER 2026\n\nMoved into the catalogs (app/src/words/cameras.json, brain/hub/words/recording.json) and read against docs/copy.md. The boards on this page were changed to match.\n\nSomebody at the front door became Someone at the front door, the word history already uses for a person the house can't name.\n\n8 times, on all three became 8 times, on all 3 cameras: digits, and what the number counts.\n\nThe cameras saw something 8 times, last at 12:42 pm became 8 clips from the cameras, the last at 12:42 pm. \"Something\" was a vague word where the fact (a clip) was known.\n\nSee them all became See all. Still going became still recording. A minute ago became 1 minute ago.\n\nA car outside the garage is A car at the garage, as built: the camera knows its room, not which side of the door it faces.\n\nThe recorder's own error no longer reaches the screen; Keep it failing says Couldn't keep that clip. Try again in a moment."
+    }
+  ],
+  "reading": [
+    "decided",
+    "why",
+    "Today.dc.html",
+    "TodayViewer.dc.html",
+    "TodayHappened.dc.html",
+    "recommended",
+    "b",
+    "MomentsB.dc.html",
+    "MomentB.dc.html",
+    "MomentsPhoneB.dc.html",
+    "LineB.dc.html",
+    "same",
+    "pick",
+    "next",
+    "a",
+    "ScrubA.dc.html",
+    "ScrubViewerA.dc.html",
+    "c",
+    "DayTabC.dc.html",
+    "DayC.dc.html",
+    "words"
+  ],
+  "decided": {
+    "on": "2026-12-17",
+    "chose": "B, with C's line"
+  }
+}

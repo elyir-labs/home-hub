@@ -684,6 +684,15 @@ Do not reopen these, and do not propose around them.
   is, so nobody is asked. One that can join by itself is expected by the radio and comes in when it has power, at long
   reach when the switch and the radio both can; the page says it can be left. `codeKind()` in `adding.ts`. Not yet run on
   a real switch.
+- **A plug says what it draws only while it is working, and its overload limit is a line under its name**
+  (18 December 2026, `design/plug-power/`, C for what it draws, A for its limit). Working is a few watts over
+  the least the plug has drawn while on, learned over its first day (5 W until then), so a lamp or a sleeping
+  charger still says On and a heater says Using 1.2 kW. The pane says now in watts and since when, today hour by
+  hour, then today's and this month's kWh; no money. A plug that can cut out has "Cuts out above 1,800 W" under
+  its name, opening into Never, 1,200 W and 1,800 W; the house sets the plug's lock and power limit together.
+  A strip measures its outlets together and gets none of it. What a plug that cut out says waits on knowing the
+  hub can tell. `brain/hub/meter.py`, `app/src/plugs.ts`; pinned by `brain/tests/test_meter.py`,
+  `app/tests/plugs.test.ts` and `app/e2e/plug-power.spec.ts`.
 - **A switch that is gone is taken out by a person, on the Light switches sheet** (1 December 2026, `design/switch-remove/`, B with
   A's button). An address a switch had before it was added again is forgotten by the hub itself, because it knows it is the
   same switch (`WallSwitches.tidy()`). Anything else the hub cannot tell from a switch that is out of reach or has lost
@@ -699,6 +708,18 @@ Do not reopen these, and do not propose around them.
   there is no row. When nothing moving gets through, the still refreshes under "Live video can't get through from
   where you are." Pinned by `app/e2e/away-video.spec.ts`, `relay/service/tests/test_app.py`, `brain/tests/test_address.py`,
   `test_camera.py` and `CameraStreams` in `test_model.py`. Not yet watched on a phone on mobile data.
+- **What the cameras saw is under the cameras, and What happened points at it** (17 December 2026,
+  `design/camera-recording/`, B with C's line). On a hub that keeps recordings the Cameras tab is the live frames as
+  one row along the top and the day's moments under them, as many whole cards as fit and then one for the rest, with
+  Today, Yesterday and This week beside the heading; on a phone the frames go two across and the moments are a list.
+  A moment says what was seen and where, never who, and plays in the viewer with Earlier, Keep it and Watch live. What
+  happened's first line counts what the cameras saw while you were out and opens the tab on that day. A tile says how
+  old its picture is and never "Recording". A hub that keeps nothing draws the tab as before. Recording is Hub Plus's
+  (`cameras` in `HOST_CAN` plus a drive in `HUB_RECORDINGS`); Frigate is rented and never on screen. How recording is
+  turned on, and how a camera that can't be recorded says so, are not drawn yet. `brain/hub/recording.py`,
+  `app/src/moments.ts`, `views/CamerasView.vue`, `MomentViewer.vue`; pinned by `app/tests/moments.test.ts`,
+  `app/e2e/camera-recording.spec.ts`, `brain/tests/test_recording.py` and the `tiers` group in
+  `driver-layer/host/tests.sh`.
 
 ---
 
