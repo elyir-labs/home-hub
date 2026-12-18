@@ -161,6 +161,24 @@ class ThermostatCompanionTests(unittest.TestCase):
         for k in ("own_sensors", "comfort", "air"): self.assertNotIn(k, a)
 
 
+class ZigbeeSettingsAreNotSwitches(unittest.TestCase):
+    """Reported 18 December 2026: every SONOFF plug came in as two switches, and only one worked the
+    plug. The other was its overload lock, which Zigbee2MQTT does not mark as a setting."""
+    def test_a_plug_is_one_switch_and_a_strip_keeps_its_outlets(self):
+        areas = [{"area_id": "living_room", "name": "Living Room"}]
+        devices = [{"id": "plug", "area_id": "living_room"}, {"id": "strip", "area_id": "living_room"}]
+        def sw(eid, dev, uid, name):
+            return {"entity_id": eid, "device_id": dev, "platform": "mqtt", "unique_id": uid, "original_name": name}
+        entities = [sw("switch.plug", "plug", "0xa4c1382c8075ffff_switch_zigbee2mqtt", None),
+                    sw("switch.plug_protect", "plug", "0xa4c1382c8075ffff_switch_outlet_control_protect_zigbee2mqtt", "Outlet control protect"),
+                    sw("switch.strip_l1", "strip", "0x00158d0001234567_switch_l1_zigbee2mqtt", "L1"),
+                    sw("switch.strip_l2", "strip", "0x00158d0001234567_switch_l2_zigbee2mqtt", "L2"),
+                    sw("switch.strip_lock", "strip", "0x00158d0001234567_switch_child_lock_zigbee2mqtt", "Child lock")]
+        states = [{"entity_id": e["entity_id"], "state": "off", "attributes": {"friendly_name": e["entity_id"]}} for e in entities]
+        home = Home().build(areas, devices, entities, states)
+        self.assertEqual(sorted(d for d in home.devices if d.startswith("switch.")), ["switch.plug", "switch.strip_l1", "switch.strip_l2"])
+
+
 class CameraLampTests(unittest.TestCase):
     """A Ring floodlight cam is one unit in HA with a camera entity and a light entity."""
     def snap(self, lamp="off"):
