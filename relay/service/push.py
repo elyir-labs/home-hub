@@ -21,7 +21,7 @@ from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 TOPIC = "app.elyir.houses"
 HOSTS = {"sandbox": "https://api.sandbox.push.apple.com", "production": "https://api.push.apple.com"}
 JWT_KEEP = 50 * 60              # Apple refuses a token older than an hour, and one made more often than every 20 minutes
-ALERT = {"title": "Houses", "body": "One of your houses needs a look."}
+ALERT = {"title": "Elyir Home", "body": "One of your houses needs a look."}
 TOKEN = re.compile(r"^[0-9a-fA-F]{64,200}$")
 SEALED = re.compile(r"^[A-Za-z0-9_-]{1,3072}$")
 COLLAPSE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")

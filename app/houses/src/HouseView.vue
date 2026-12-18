@@ -49,7 +49,7 @@ function onMessage(ev: MessageEvent) {
     connected.value = !!m.connected
   } else if (m?.type === 'houses:link') {
     // People asked to put this house on the account signed in here (design/account-signin/, B).
-    if (!mine.session) tellHouse('houses:link-code', { error: 'Sign in to the Houses app first: tap the house’s name at the top, then sign in.' })
+    if (!mine.session) tellHouse('houses:link-code', { error: t('account.signInFirst') })
     else linkCode(mine.session).then(code => tellHouse('houses:link-code', { code }), (e: any) => tellHouse('houses:link-code', { error: e.message }))
   } else if (m?.type === 'houses:open') {
     sheet.value = true

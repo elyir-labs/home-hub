@@ -24,11 +24,11 @@ async function onHubLocal(page: Page, hears: boolean) {
 const tapTheOrb = (page: Page) =>
   page.evaluate(() => { document.querySelector('.say-box')!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
 
-test('on hub.local the orb says talking works in the Houses app, and opens the switch', async ({ page }) => {
+test('on hub.local the orb says talking works in Elyir Home, and opens the switch', async ({ page }) => {
   await onHubLocal(page, true)
   await tapTheOrb(page)
   const card = page.locator('.say-elsewhere')
-  await expect(card).toContainText('Talking to the house works in the Houses app.')
+  await expect(card).toContainText('Talking to the house works in Elyir Home.')
   await expect(page.locator('.say-hint')).toHaveCount(0)
   await card.getByRole('button', { name: 'Switch this phone' }).click()
   await expect(page.getByText('One app for your houses.')).toBeVisible()

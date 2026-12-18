@@ -91,7 +91,7 @@ test('a link from the house carries it in: named by the phone, then opened with 
   await expect(name).toContainText('Lake house')
   await expect(name, 'connected, with the pass the app handed over').toHaveClass(/\bup\b/)
   await name.click()
-  const sheet = page.getByRole('dialog', { name: 'Houses' })
+  const sheet = page.getByRole('dialog', { name: 'Your houses' })
   await expect(sheet).toBeVisible()
   await expect(sheet.locator('.hs-row', { hasText: 'Lake house' })).toBeVisible()
   await expect(sheet.locator('.hs-row', { hasText: 'Add a house' })).toBeVisible()
@@ -105,7 +105,7 @@ test('on an iPhone in Safari nothing is added: the code is shown to carry to the
   const ctx = await browser.newContext({ userAgent: IPHONE, viewport: { width: 390, height: 844 } })
   const page = await ctx.newPage()
   await page.goto(`${APP}/add#h=maple-court&c=K7Q4MPWR`)
-  await expect(page.getByRole('heading', { name: 'Add Houses to your Home Screen.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Add Elyir Home to your Home Screen.' })).toBeVisible()
   await expect(page.locator('.hs-carry .hs-code i:not(.gap)')).toHaveText(['K', '7', 'Q', '4', 'M', 'P', 'W', 'R'])
   const kept = await page.evaluate(() => new Promise(r => { const q = indexedDB.open('houses', 1); q.onsuccess = () => { const db = q.result; if (!db.objectStoreNames.contains('houses')) return r(0); const g = db.transaction('houses').objectStore('houses').count(); g.onsuccess = () => r(g.result) } }))
   expect(kept, 'nothing was added in Safari').toBe(0)
@@ -170,7 +170,7 @@ test('with no house on this Wi-Fi the way to a code is said, on this phone in Sa
   await fresh(page)
   await page.evaluate(() => localStorage.removeItem('houses:near'))
   await page.goto(`${APP}/add`)
-  await expect(page.getByText('No code? In Safari on this phone, open hub.local, then This house, then Add this phone to Houses.')).toBeVisible()
+  await expect(page.getByText('No code? In Safari on this phone, open hub.local, then This house, then Add this phone to Elyir Home.')).toBeVisible()
 })
 
 // ---- the panel inside it -------------------------------------------------------------------------
@@ -340,7 +340,7 @@ async function addHouse(page: Page, label: string, name: string) {
 
 async function houses(page: Page) {
   await page.frameLocator('.hs-frame').locator('.house-switch').click()
-  const sheet = page.getByRole('dialog', { name: 'Houses' })
+  const sheet = page.getByRole('dialog', { name: 'Your houses' })
   await expect(sheet).toBeVisible()
   return sheet
 }
@@ -537,6 +537,6 @@ test('inside the store app the shell is handed every house and the one opened, a
   expect(said.filter(m => m.type === 'houses:opened')).toEqual([{ type: 'houses:opened', id: 'maple-court' }])
 
   await page.frameLocator('.hs-frame').locator('.house-switch').click()
-  await page.getByRole('dialog', { name: 'Houses' }).locator('.hs-row', { hasText: 'Lake house' }).click()
+  await page.getByRole('dialog', { name: 'Your houses' }).locator('.hs-row', { hasText: 'Lake house' }).click()
   await expect.poll(() => page.evaluate(() => (window as any).toShell.filter((m: any) => m.type === 'houses:opened').map((m: any) => m.id))).toEqual(['maple-court', 'lake'])
 })

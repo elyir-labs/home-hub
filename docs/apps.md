@@ -4,6 +4,13 @@
 This is a plan for a decision, not a commitment to build. The decision itself waits on the relay in `docs/away.md`,
 and the reason it can wait is the whole of the first section below.*
 
+## Renamed, 18 December 2026
+
+**The Houses app is called Elyir Home** on screen, in its install name and in the stores, beside Elyir Home Hub
+(`design/one-app/`, A). It is still served at `houses.elyir.app`; `home.elyir.com` comes with the relay change, and
+the old address keeps serving rather than forwarding, because a browser keeps each address's houses apart. Code,
+paths and the shell's message names (`houses`, `HousesShell`) keep the old name. Below, "the Houses app" is this app.
+
 ## Decided, 19 October 2026
 
 **Native, and thin: Swift on iOS, Kotlin on Android, each a web view onto the Houses app. Not Capacitor, and not a
