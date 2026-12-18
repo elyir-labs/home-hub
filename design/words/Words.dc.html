@@ -38,11 +38,11 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4693 entries</span><span>293 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 72</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 119</span></div>
+  <div class="sum"><span>4713 entries</span><span>293 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 72</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 119</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
-    <a href="#panel-devices">devices <span>357</span></a>
+    <a href="#panel-devices">devices <span>372</span></a>
     <a href="#panel-why">why <span>114</span></a>
     <a href="#panel-weather">weather <span>18</span></a>
     <a href="#panel-tiles">tiles <span>60</span></a>
@@ -91,7 +91,7 @@
     <a href="#houses-app-notifications">Houses app · notifications <span>12</span></a>
     <a href="#houses-app-adding">Houses app · adding <span>52</span></a>
     <a href="#hub-address">Hub · address <span>8</span></a>
-    <a href="#hub-api">Hub · api <span>134</span></a>
+    <a href="#hub-api">Hub · api <span>139</span></a>
     <a href="#hub-assistant">Hub · assistant <span>28</span></a>
     <a href="#hub-backgrounds">Hub · backgrounds <span>1</span></a>
     <a href="#hub-backup">Hub · backup <span>3</span></a>
@@ -521,6 +521,86 @@
         <td class="key">homeNever</td>
         <td><div class="text">Never</div></td>
         <td class="where">A device's pane (opened by holding its card): third of three choices under the On Home row: the card is never on Home, on every screen</td>
+      </tr>
+      <tr>
+        <td class="key">cutsOutAbove</td>
+        <td><div class="text">Cuts out above <span class="hole">{watts}</span></div></td>
+        <td class="where">A plug's pane (opened by holding its card): quiet row under the name, on a plug that can switch itself off when what is plugged in draws too much; {watts} is like 1,800 W. Tapping it opens the three choices</td>
+      </tr>
+      <tr>
+        <td class="key">neverCutsOut</td>
+        <td><div class="text">Never cuts out</div></td>
+        <td class="where">The same row on a plug's pane, when the plug is set never to switch itself off</td>
+      </tr>
+      <tr>
+        <td class="key">limitNever</td>
+        <td><div class="text">Never</div></td>
+        <td class="where">First of the choices under a plug's Cuts out row: the plug never switches itself off</td>
+      </tr>
+      <tr>
+        <td class="key">limitWhy</td>
+        <td><div class="text">Over that it switches itself off, and only its own button turns it back on.</div></td>
+        <td class="where">Sentence under a plug's Cuts out choices, while a limit is chosen</td>
+      </tr>
+      <tr>
+        <td class="key">limitNeverWhy</td>
+        <td><div class="text">It stays on however much is plugged into it.</div></td>
+        <td class="where">Sentence under a plug's Cuts out choices, while Never is chosen</td>
+      </tr>
+      <tr>
+        <td class="key">limitFailed</td>
+        <td><div class="text">Couldn't change when it cuts out</div></td>
+        <td class="where">Error toast when a plug's Cuts out choice did not reach it</td>
+      </tr>
+      <tr>
+        <td class="key">plugWatts</td>
+        <td><div class="text"><span class="hole">{n}</span> W</div></td>
+        <td class="where">An amount of power a plug draws, or its limit; {n} is whole watts with the thousands separated (1,240)</td>
+      </tr>
+      <tr>
+        <td class="key">plugKilowatts</td>
+        <td><div class="text"><span class="hole">{n}</span> kW</div></td>
+        <td class="where">What a plug draws on its card from 1,000 watts up; {n} has one decimal (1.2)</td>
+      </tr>
+      <tr>
+        <td class="key">plugKwh</td>
+        <td><div class="text"><span class="hole">{n}</span> kWh</div></td>
+        <td class="where">Energy a plug has used; {n} has one decimal under 10 (4.6) and none above (61)</td>
+      </tr>
+      <tr>
+        <td class="key">plugUsing</td>
+        <td><div class="text">Using <span class="hole">{amount}</span></div></td>
+        <td class="where">A plug's card while what is plugged in is working, in place of On; {amount} is like 1.2 kW or 140 W and is bold<div class="note">Only while it draws more than a few watts over what it draws doing nothing, so a lamp or a sleeping charger still says On.</div></td>
+      </tr>
+      <tr>
+        <td class="key">plugUsingNow</td>
+        <td><div class="text">Using <span class="hole">{amount}</span> right now.</div></td>
+        <td class="where">A plug's pane, under the large On, while it is working and the hub has not seen it start; {amount} is like 1,240 W and is bold</td>
+      </tr>
+      <tr>
+        <td class="key">plugUsingSince</td>
+        <td><div class="text">Using <span class="hole">{amount}</span> right now, since <span class="hole">{time}</span>.</div></td>
+        <td class="where">A plug's pane, under the large On, while it is working; {amount} is like 1,240 W and is bold, {time} like 12:52 PM</td>
+      </tr>
+      <tr>
+        <td class="key">plugToday</td>
+        <td><div class="text"><span class="hole">{amount}</span> today</div></td>
+        <td class="where">Under the hour-by-hour chart on a plug's pane, before the month; {amount} is like 4.6 kWh and is bold</td>
+      </tr>
+      <tr>
+        <td class="key">plugMonth</td>
+        <td><div class="text"><span class="hole">{amount}</span> this month</div></td>
+        <td class="where">Under the hour-by-hour chart on a plug's pane, after today; {amount} is like 61 kWh and is bold</td>
+      </tr>
+      <tr>
+        <td class="key">plugDay</td>
+        <td><div class="text">What it drew each hour today</div></td>
+        <td class="where">Screen reader label for the hour-by-hour chart on a plug's pane</td>
+      </tr>
+      <tr>
+        <td class="key">noon</td>
+        <td><div class="text">Noon</div></td>
+        <td class="where">Middle of the day's strip on a motion or door sensor's pane</td>
       </tr>
       <tr>
         <td class="key">removeRow</td>
@@ -2176,11 +2256,6 @@
         <td class="key">midnight</td>
         <td><div class="text">Midnight</div></td>
         <td class="where">Left end of the day's strip on a motion or door sensor's pane</td>
-      </tr>
-      <tr>
-        <td class="key">noon</td>
-        <td><div class="text">Noon</div></td>
-        <td class="where">Middle of the day's strip on a motion or door sensor's pane</td>
       </tr>
       <tr>
         <td class="key">stripNow</td>
@@ -17981,6 +18056,11 @@
         <td class="where">Error toast when the home engine refused a new name for a device; {why} is the engine's error, in English</td>
       </tr>
       <tr>
+        <td class="key">limitChoices</td>
+        <td><div class="text">a plug cuts out above 1,200 W, 1,800 W, or never</div></td>
+        <td class="where">Error toast when a plug's limit is something other than the three the pane offers<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
+      </tr>
+      <tr>
         <td class="key">onHomeChoices</td>
         <td><div class="text">on Home is never, or on</div></td>
         <td class="where">Error toast when a device's On Home choice is something other than the two the pane offers<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
@@ -18549,6 +18629,26 @@
         <td class="key">notALanguageTag</td>
         <td><div class="text">not a language tag</div></td>
         <td class="where">Error toast on The hub's language when the language sent isn't one<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
+      </tr>
+      <tr>
+        <td class="key">printerNotAnswering</td>
+        <td><div class="text">The printer isn't answering.</div></td>
+        <td class="where">A printer's camera or picture on its pane, when the printer can't be reached</td>
+      </tr>
+      <tr>
+        <td class="key">printerSaidNo</td>
+        <td><div class="text">The printer said no.</div></td>
+        <td class="where">A printer's camera or picture on its pane, when the printer refused it</td>
+      </tr>
+      <tr>
+        <td class="key">hubCameraNotAnswering</td>
+        <td><div class="text">The hub's camera isn't answering.</div></td>
+        <td class="where">Marking where the TV is on a phone, when the hub's camera can't be reached</td>
+      </tr>
+      <tr>
+        <td class="key">screenKeyChanged</td>
+        <td><div class="text">That isn't the key this screen gave before.</div></td>
+        <td class="where">A screen's own report to the hub when it comes with a different key, read by whoever works on the hub</td>
       </tr>
     </table>
   </section>
