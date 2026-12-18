@@ -3999,11 +3999,11 @@ def put_rules(raw: dict):
 
 @app.post("/rules/{rule_id}/enable")
 def enable_rule(rule_id: str, body: dict):
-    raw = hub.engine.as_data()
+    raw = hub.engine._file()
     row = next((r for r in raw.get("rules", []) if isinstance(r, dict) and r.get("id") == rule_id), None)
     if not row: raise HTTPException(404, wording("api.unknownRule"))
     row["enabled"] = bool(body.get("enabled", True))
-    hub.engine.save({k: v for k, v in raw.items() if k not in ("valid", "errors")})
+    hub.engine.save(raw)
     return {"ok": True, "enabled": row["enabled"]}
 
 

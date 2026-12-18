@@ -268,6 +268,7 @@ class Engine:
 
     def save(self, raw):
         """Replace the file, but only with something every rule of which can run."""
+        raw = {k: v for k, v in raw.items() if k not in ("valid", "errors", "bedtime")}
         _, errors = validate(raw, set(self.hub.home.rooms))
         if errors: raise ValueError("; ".join(errors))
         tmp = RULES_PATH.with_suffix(".tmp")

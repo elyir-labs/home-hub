@@ -6,7 +6,9 @@
 import { failed } from './code'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { store, notify, loadRoutines, loadRoofline, done, keepDone } from './store'
-import { say, act, keepLook, dropLook, type Proposal, type Said } from './api'
+import { say, act, keepLook, dropLook, removeRoutine, type Proposal, type Said, type Routine } from './api'
+import RoutineCard from './RoutineCard.vue'
+import { sentenceText } from './routine'
 import { canListen, listen, type Ear } from './ear'
 import { speak, hush as quiet } from './mouth'
 import { tone, wake } from './chime'
@@ -63,8 +65,9 @@ const soft = () => (props.room ? store.rooms.find(r => r.id === props.room)?.int
    longer while its reply is merely unread. The replies hang above the bar on their own sheets and
    do not need the box wide to be read, and holding it open for them meant a sentence the house
    could not place left a 460px box on the wall with no way back to the orb but typing another one.
-   A sentence somebody is still typing does keep it open, and `e2e/say.spec.ts` holds that. */
-const open = computed(() => focused.value || listening.value || !!text.value.trim() || busy.value)
+   A sentence somebody is still typing does keep it open, and `e2e/say.spec.ts` holds that. So does a routine
+   being read back: its card hangs from the box, and a box shutting under a tapped word took the word with it. */
+const open = computed(() => focused.value || listening.value || !!text.value.trim() || busy.value || !!drafted.value)
 /* The whole pill is the way in, because at rest the orb is all there is to aim
    at and the input behind it is clipped to nothing.
    And the orb is the microphone -- settled 12 September 2026 -- but only where
@@ -78,7 +81,7 @@ function reach() {
      something typed, and without it the house appears to be answering what you are only now saying.
      `quiet()` is that same clearing for the half you hear: talking over the last answer is the one
      way a voice can be ruder than silence. */
-  note.value = ''; answer.value = ''; proposal.value = null; heard.value = null; quiet()
+  note.value = ''; answer.value = ''; proposal.value = null; heard.value = null; drafted.value = null; kept.value = null; quiet()
   /* inside the tap, so the tones and the spoken answer seconds later are allowed to sound (chime.ts) */
   wake()
   ear = listen({
@@ -178,16 +181,26 @@ async function notThis() { look.value = null; try { await dropLook(); loadRoofli
 watch(() => store.sayStart, async (start) => {
   if (start == null) return
   store.sayStart = null
-  hush(); note.value = ''; answer.value = ''; proposal.value = null; look.value = null; heard.value = null
+  hush(); note.value = ''; answer.value = ''; proposal.value = null; look.value = null; heard.value = null; drafted.value = null
   text.value = start
   await nextTick()
   field.value?.focus()
 }, { immediate: true })
 
+/* A sentence with a time in it is never done now: it comes back as a routine on the card, kept only when told
+   (design/routines/). Once kept, the reply says what was kept and is its undo. */
+const drafted = ref<Routine | null>(null)
+const kept = ref<{ id: string; text: string } | null>(null)
+function onKept(r: Routine) { drafted.value = null; kept.value = { id: r.id, text: t('command.routineKept', { name: r.name, sentence: sentenceText(r) }) } }
+async function undoKept() {
+  const k = kept.value; if (!k) return
+  try { await removeRoutine(k.id); kept.value = null; loadRoutines(); notify(t('command.routineUndone')) } catch (e: any) { notify(e.message, 'error') }
+}
+
 async function go(spoken = false) {
   const said = text.value.trim()
   if (!said || busy.value) return
-  busy.value = true; note.value = ''; answer.value = ''; proposal.value = null; look.value = null; heard.value = null
+  busy.value = true; note.value = ''; answer.value = ''; proposal.value = null; look.value = null; heard.value = null; drafted.value = null; kept.value = null
   try {
     const r = await say(said, props.room, spoken)
     text.value = ''
@@ -206,6 +219,7 @@ async function go(spoken = false) {
     else if (r.kind === 'action') { proposal.value = r; note.value = t('command.proposalReady') }
     else if (r.kind === 'rule') { note.value = t('command.ruleWritten'); loadRoutines() }
     else if (r.kind === 'look') look.value = r
+    else if (r.kind === 'routine') drafted.value = r.routine
   } catch (e: any) {
     /* What was said goes into the answer rather than being left in the box. A spoken sentence is not
        "a sentence somebody is still typing" -- nobody is mid-word -- so leaving it there only held
@@ -221,8 +235,9 @@ async function go(spoken = false) {
   /* and put the cursor back where it was. `busy` disables the input, which drops focus, and nothing
      was giving it back -- so after every sentence a keyboard was left outside the box and had to
      find its way in again. Under a face that rests the box, it also shut it on somebody who was
-     plainly still talking to the house. */
-  if (!spoken) { await nextTick(); field.value?.focus() }
+     plainly still talking to the house. Not after a routine read back: what comes next is a tap on its card, and
+     the bar lays itself out again when the box lets go of the keyboard, which moved the card out from under it. */
+  if (!spoken && !drafted.value) { await nextTick(); field.value?.focus() }
 }
 async function doIt() {
   const p = proposal.value; if (!p || doing.value) return
@@ -267,7 +282,9 @@ async function doIt() {
       </div>
     </div>
     <!-- While listening this is the words as they are heard, on the sheet above the bar; otherwise the hint. -->
-    <p class="say-hint" v-if="!note && !answer && !proposal && !look" :aria-live="listening ? 'polite' : undefined">
+    <RoutineCard class="say-look say-routine" v-if="drafted" :routine="drafted" fresh @kept="onKept" @close="drafted = null" />
+    <p class="say-answer say-kept" v-if="kept" role="status"><Icon name="check" :size="14" /><span>{{ kept.text }}</span><button class="linkish" type="button" @click.stop="undoKept">{{ t('common.undo') }}</button></p>
+    <p class="say-hint" v-if="!note && !answer && !proposal && !look && !drafted && !kept" :aria-live="listening ? 'polite' : undefined">
       <template v-if="listening">
         <span class="say-words" v-if="text.trim()">{{ text }}</span>
         <span class="say-wait" v-else-if="!thinking">{{ t('command.listening') }}</span>

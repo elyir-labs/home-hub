@@ -114,6 +114,7 @@
     "shadowed": {"text": "A routine wanted {state} but another got there first", "where": "A Why sheet row: two routines wanted the room at once and the other won; the second line is the losing routine's name"},
     "failed": {"text": "A routine tried but something didn't answer", "where": "A Why sheet row: a routine ran but a device did not respond; the second line is the routine's name and what failed"},
     "houseChanged": {"text": "The whole house changed", "where": "A Why sheet row for a change of the whole house the panel has no sentence for; the second line is the log's raw kind"},
-    "roomChanged": {"text": "The room changed", "where": "A Why sheet row for a change of the room the panel has no sentence for"}
+    "roomChanged": {"text": "The room changed", "where": "A Why sheet row for a change of the room the panel has no sentence for"},
+    "trigBedtime": { "text": "at bedtime", "where": "Fragment of the generated sentences that explain routines: a routine that starts at the house's bedtime" }
   }
 }

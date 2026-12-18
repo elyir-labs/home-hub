@@ -54,6 +54,7 @@ export function triggerWords(w: Record<string, any> | undefined, past: boolean):
   if ('contact' in w) return past ? t(w.contact === 'open' ? 'why.trigOpened' : 'why.trigClosed', { device: devName(w.device) }) : w.contact === 'open' ? t('why.trigOpens') : t('why.trigCloses')
   if ('idle' in w) return t(past ? 'why.trigIdlePast' : 'why.trigIdle', { dur: dur(w.idle) })
   if ('time' in w) return t('why.trigAt', { time: clock(w.time) })
+  if ('bedtime' in w) return t('why.trigBedtime')
   if ('sun' in w) { const o = Number(w.offset) || 0, sun = w.sun === 'set' ? t('why.sunset') : t('why.sunrise'); return o ? t(o < 0 ? 'why.trigSunBefore' : 'why.trigSunAfter', { dur: dur(Math.abs(o)), sun }) : t('why.trigSunAt', { sun }) }
   if ('presence' in w) {
     const what = w.presence === 'nobody' ? (past ? t('why.trigLeftPast') : t('why.trigLeft')) : (past ? t('why.trigHomePast') : t('why.trigHome'))

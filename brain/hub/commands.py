@@ -430,8 +430,16 @@ class Commands:
         """A few sentences to show as examples: different kinds of thing, the room on screen first, and the question
         anybody can ask last. All of them run in this house now, so no example names a room or thing it lacks."""
         here = self.hub.home.rooms.get(room_id) if room_id and room_id != "unassigned" else None
-        mine = _pick(_room_sentences(here), n - 1) if here else []
-        return _pick(self._sentences(here), n - 1, mine) + [ANYTHING_ON]
+        timed = self._timed_sentences(here)[:1] if n >= 3 else []   # one routine said, so the time words are seen
+        mine = _pick(_room_sentences(here), n - 1 - len(timed)) if here else []
+        return _pick(self._sentences(here), n - 1 - len(timed), mine) + timed + [ANYTHING_ON]
+
+    def _timed_sentences(self, here) -> list[str]:
+        """A routine to say for each room with lights, the room on screen first (design/routines/): a sentence with a
+        time in it is read back as a routine, never done now."""
+        rooms = [r for r in self.hub.home.rooms.values() if r.id != "unassigned" and any(kind_of(d) == "light" for d in r.devices)]
+        rooms.sort(key=lambda r: r is not here)
+        return [f"{r.name.lower()} lights on at sunset" for r in rooms]
 
     def _try(self, sentences: list[str]) -> str:
         key = ("commands.try1", "commands.try2", "commands.try3")[len(sentences) - 1]
@@ -444,7 +452,7 @@ class Commands:
         rooms.sort(key=lambda r: r is not here)
         out = self._roof_sentences()
         for r in rooms: out += _room_sentences(r)
-        return out + self._music_sentences(here) + [ANYTHING_ON]
+        return out + self._music_sentences(here) + self._timed_sentences(here) + [ANYTHING_ON]
 
     def _music_sentences(self, here) -> list[str]:
         """Music by the house's own names: what it has played, here, everywhere, and in each room with a speaker. Only
