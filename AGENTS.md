@@ -587,7 +587,8 @@ Do not reopen these, and do not propose around them.
   evening by the clock), and rows that open the same card in place; one removed keeps its row as Bring it back. A lamp's
   or a plug's pane says On its own (comes on, goes off, which days) and writes the same routine. A routine's end undoes
   only what its own start did. The house has one bedtime (10:30 PM until somebody sets another), which routines and the
-  TV's night face follow. The words are "At a specific time", never "At a time". `RoutineCard.vue`, `routine.ts`,
+  TV's night face follow. Only what says bedtime follows it: a time somebody set stays that time, near bedtime or not,
+  and nothing is moved onto bedtime for them (the roofline's own 11 PM stays its own). The words are "At a specific time", never "At a time". `RoutineCard.vue`, `routine.ts`,
   `OnItsOwn.vue`, `brain/hub/rules.py`; pinned by `app/tests/routine.test.ts`, `app/e2e/routines.spec.ts` and
   `brain/tests/test_routines_said.py`.
 - **Home says one reminder, in one place** (4 December 2026, `design/polish/`, One reminder, MoreC). On every screen what
