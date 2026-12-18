@@ -2,7 +2,7 @@
 
 This guide covers how the words on screen should sound. [`wording.md`](wording.md) covers which word
 to use for what (*Anywhere*, *The hub*, *add*, *Not answering*); when the two disagree on a term,
-wording.md wins. Both apply to everything a person reads or hears: the panel, the Houses app, the
+wording.md wins. Both apply to everything a person reads or hears: the panel, the Elyir Home app, the
 brain's sentences, toasts, errors, the band and notifications.
 
 The words live in catalogs, not in components. See [Where the words live](#where-the-words-live) at
@@ -126,7 +126,7 @@ Every word on screen is in a catalog file, one per area, with a note on where it
 | What | Catalog | Read with |
 | --- | --- | --- |
 | The panel | `app/src/words/<area>.json` | `t('area.key', { vars })`, or `<Words k="area.key">` for a sentence with a link inside |
-| The Houses app | `app/houses/src/words/<area>.json` | the same, from `houses/src/words` |
+| The Elyir Home app (`app/houses`) | `app/houses/src/words/<area>.json` | the same, from `houses/src/words` |
 | The hub's sentences | `brain/hub/words/<module>.json`, one per module | `wording('module.key', **holes)` from `hub/words.py` |
 | The brain's messages | `brain/hub/messages.py` (its `TABLE`) | `messages.say()` |
 

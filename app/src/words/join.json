@@ -1,5 +1,5 @@
 {
-  "about": "A phone, a wall screen or a TV joining a house that has a passcode, by asking or by typing the passcode, and moving a phone into the Houses app once the house has its own web address.",
+  "about": "A phone, a wall screen or a TV joining a house that has a passcode, by asking or by typing the passcode, and moving a phone into the Elyir Home app once the house has its own web address.",
   "words": {
     "houseFallback": { "text": "the house", "where": "Fills {home} in the join screens' headings when the hub has not said the house's name yet" },
     "deviceIpad": { "text": "iPad", "where": "Fills {device} on the phone's join screen and in the name the house is told, on an iPad" },
@@ -48,14 +48,14 @@
     "allow": { "text": "Allow it", "where": "Bold button name inside the line after a phone asks to join", "note": "Must match the button on the pane that asks the house (asks.allowIt)" },
     "waitingAnswer": { "text": "Waiting for someone to answer…", "where": "Status line with a pulsing dot on the phone's join screen after asking" },
 
-    "moveHead": { "text": "One app for your houses.", "where": "Heading of the page that moves a phone into the Houses app, opened from a line on Home once the house has a web address" },
-    "moveLede": { "text": "Switch this phone to {address} once. This house is in it, and any other house you join goes there too.", "where": "Under One app for your houses.; {address} is the Houses app's address in bold, like houses.elyir.app" },
+    "moveHead": { "text": "One app for your houses.", "where": "Heading of the page that moves a phone into the Elyir Home app, opened from a line on Home once the house has a web address" },
+    "moveLede": { "text": "Switch this phone to {address} once. This house is in it, and any other house you join goes there too.", "where": "Under One app for your houses.; {address} is the Elyir Home app's address in bold, like houses.elyir.app" },
     "moveStep1": { "text": "Switch this phone", "where": "First numbered step on the move page" },
-    "moveStep1Sub": { "text": "It opens Houses, with this house in it.", "where": "Under the first step on the move page" },
+    "moveStep1Sub": { "text": "It opens Elyir Home, with this house in it.", "where": "Under the first step on the move page" },
     "moveStep2": { "text": "Add it to your Home Screen", "where": "Second numbered step on the move page" },
     "moveStep2Sub": { "text": "Share, then Add to Home Screen.", "where": "Under the second step on the move page", "note": "Must match the words on the iPhone's Share sheet" },
     "moveStep3": { "text": "Delete the old icon", "where": "Third numbered step on the move page" },
-    "moveStep3Sub": { "text": "Houses works at home too.", "where": "Under the third step on the move page" },
-    "moveGo": { "text": "Switch this phone", "where": "Main button on the move page; opens the Houses app with a one-time code" }
+    "moveStep3Sub": { "text": "Elyir Home works at home too.", "where": "Under the third step on the move page" },
+    "moveGo": { "text": "Switch this phone", "where": "Main button on the move page; opens the Elyir Home app with a one-time code" }
   }
 }

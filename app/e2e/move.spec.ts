@@ -43,7 +43,7 @@ test.describe('on a phone', () => {
   test('This house has the way into the app too, for a phone not in it yet', async ({ page }) => {
     await withAddress(page)
     await page.goto('/?sheet=house')
-    const door = page.getByRole('button', { name: /Add this phone to Houses/ })
+    const door = page.getByRole('button', { name: /Add this phone to Elyir Home/ })
     await expect(door).toBeVisible()
     await door.click()
     await expect(page.locator('main.move h1')).toHaveText('One app for your houses.')

@@ -47,7 +47,7 @@
     "phoneVisitEnded": { "text": "ended {name}'s visit, as planned.", "where": "Who changed what row: a guest's day or weekend ran out; {name} is the phone" },
     "phoneHomeOnly": { "text": "set {name} to Home only.", "where": "Who changed what row: somebody set a phone to work only at home; {name} is the phone", "note": "Home only must match the choice's name on People" },
     "phoneTurnedDown": { "text": "turned down {name}'s request to be added.", "where": "Who changed what row: somebody said Not now to a phone asking to join; {name} is the phone" },
-    "phoneMoved": { "text": "switched {name} to the Houses app.", "where": "Who changed what row: a phone was moved into the Houses app, which reaches the house away from home; {name} is the phone" },
+    "phoneMoved": { "text": "switched {name} to Elyir Home.", "where": "Who changed what row: a phone was moved into the Elyir Home app, which reaches the house away from home; {name} is the phone" },
     "phoneAnywhere": { "text": "set {name} to Anywhere.", "where": "Who changed what row: somebody let a phone use the house away from home; {name} is the phone", "note": "Anywhere must match the choice's name on People" },
     "draftApproved": { "text": "approved a suggested routine.", "where": "Who changed what row: somebody kept a routine the house suggested" },
     "draftDiscarded": { "text": "turned down a suggested routine.", "where": "Who changed what row: somebody turned down a routine the house suggested" },
