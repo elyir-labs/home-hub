@@ -81,6 +81,13 @@ Films and recordings need a disk the house does not. The system drive holds the 
 a drive the household plugs in, found and named in plain words during setup, the way a radio stick is found today.
 A hub with no such drive offers neither, rather than filling the drive the house runs from.
 
+Camera recording is built this way (17 December 2026, `design/camera-recording/`, B with C's line). The `cameras`
+profile runs only where `HOST_CAN` has `cameras` and `HUB_RECORDINGS` names a folder on that drive; until the screen
+that finds the drive is drawn, `HUB_RECORDINGS` is written into `.env` by hand. The brain writes Frigate's config
+(`brain/hub/recording.py`), keeps only sightings of somebody, a car or an animal, for two weeks, and records only
+cameras the house reaches on the network itself (a Generic Camera, ONVIF or HomeKit connection): a Ring or Nest camera
+comes through its maker's cloud and has nothing local to record.
+
 ## What the panel says
 
 The panel says what this hub is in plain words under This hub, for example "This hub plays music. Films and camera

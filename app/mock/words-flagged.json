@@ -133,6 +133,7 @@
  "hub printers.askExpiredSub": {"flags":["spelled"],"text":"An ask lasts two minutes. Ask again, then tap Allow on {name}’s screen."},
  "hub provision.zigbeeOff": {"flags":["person"],"text":"Not plugged in. Plug a Zigbee stick in and it starts on its own."},
  "hub provision.zwaveOff": {"flags":["person"],"text":"Not plugged in. Plug a Z-Wave stick in and it starts on its own."},
+ "hub recording.unknown": {"flags":["vague"],"text":"something"},
  "hub restart.againEverything": {"flags":["vague"],"text":"You did a full restart {ago}. If something's still stuck, powering it off and on starts it fresh, radios included."},
  "hub restart.againHub": {"flags":["vague"],"text":"You restarted the hub {ago}. If something's still stuck, a full restart starts everything the hub runs again, the radios included."},
  "hub restart.unknownRung": {"flags":["negation","vague","person"],"text":"That is not something the hub knows how to restart."},

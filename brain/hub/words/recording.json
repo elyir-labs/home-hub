@@ -1,0 +1,20 @@
+{
+  "about": "What the hub says about camera recordings (recording.py): what each clip shows, the line it puts first on What happened, and what it says when the recorder doesn't answer.",
+  "words": {
+    "person": { "text": "someone", "where": "Inside a clip's name on the Cameras tab and in the viewer (\"Someone at the front door\"), for a person the camera saw", "note": "Never who: a face is never named. The first word of a clip's name is given a capital" },
+    "car": { "text": "a car", "where": "Inside a clip's name, for a car (\"A car at the garage\")" },
+    "dog": { "text": "a dog", "where": "Inside a clip's name, for a dog" },
+    "cat": { "text": "a cat", "where": "Inside a clip's name, for a cat" },
+    "unknown": { "text": "something", "where": "Inside a clip's name when the recorder couldn't say what it saw", "note": "Rare: the recorder only keeps people, cars, dogs and cats" },
+    "both": { "text": "{first} and {last}", "where": "A clip's name when the camera saw more than one kind: \"Someone and a car in the driveway\"; {first} may itself be a list joined with commas" },
+    "the": { "text": "the {room}", "where": "The room in a clip's name, lowercased: \"at the front door\"; left out when the room's name is somebody's (\"Jordan's room\")" },
+    "at": { "text": "at {place}", "where": "The end of a clip's name when the room is a doorway, a gate, a porch or the garage: \"at the front door\"" },
+    "in": { "text": "in {place}", "where": "The end of a clip's name for any other room: \"in the backyard\"" },
+    "line": { "one": "1 clip from the cameras, {at}.", "other": "{n} clips from the cameras, the last {at}.", "where": "First row under While you were out (or In the last 36 hours) on What happened, on a hub that records; {at} is one of the at entries below. A tap opens the Cameras tab on that day" },
+    "lineOne": { "one": "1 clip from the camera, {at}.", "other": "{n} clips from the camera, the last {at}.", "where": "The same row in a house with one camera" },
+    "atTime": { "text": "at {when}", "where": "{at} in the What happened row for a clip from today; {when} like 12:42 pm" },
+    "onDay": { "text": "on {when}", "where": "{at} in the What happened row for an older clip; {when} is a weekday or a date like Aug 30" },
+    "seeThem": { "text": "See them", "where": "Right side of the What happened row about clips, in the lamp color with an arrow; opens the Cameras tab on the day the row counted" },
+    "noAnswer": { "text": "The recordings didn’t answer. Try again in a moment.", "where": "Notice at the foot of the screen when Keep it in the clip viewer reached the hub but not its recorder", "note": "The recorder's own error is logged, never shown" }
+  }
+}

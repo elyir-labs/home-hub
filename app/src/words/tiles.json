@@ -7,7 +7,6 @@
     "withMotion": { "text": "{state} · Motion", "where": "State line of a light or switch with a motion sensor built in, while it sees someone; {state} is On, Off or On, 40%" },
 
     "cameraOpen": { "text": "Open {name} camera", "where": "Screen reader label for a camera card; {name} is the camera's name", "note": "A tap opens the camera full screen" },
-    "cameraRecording": { "text": "Recording", "where": "Red chip in the top corner of a camera card while the camera is recording", "note": "The card itself shows stills, not live video, so Recording is the only live word it uses" },
     "cameraLoading": { "text": "Loading", "where": "Chip in the top corner of a camera card before its first picture arrives", "note": "Once a picture arrives the chip shows how old it is instead" },
 
     "lightStayingOff": { "text": "Staying off", "where": "State line of a light strip its controller is keeping dark, when the controller gives no word of its own", "note": "Decided in AGENTS.md §5 (design/controller-panel/). The reason follows on the next line, and a tap opens the light's pane instead of switching it" },
