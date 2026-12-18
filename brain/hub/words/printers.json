@@ -35,12 +35,12 @@
     "askWord": { "text": "{word}.", "where": "Line under askAllowed otherwise; {word} is the printer's state word (ready, done) with a capital first letter" },
     "hubName": { "text": "{home} hub", "where": "The name the hub gives itself when it asks a printer to let it in, so it shows on the printer's screen and in its list of phones; {home} is the house's name, or the home entry below" },
     "home": { "text": "Home", "where": "{home} in hubName when the house has no name" },
-    "noPrinter": { "text": "No printer by that name.", "where": "Error toast from a printer's pane (choosing its room, removing it, its buttons, its camera) when the printer is gone", "note": "Shown with quote marks around it today, because of how this error is passed along" },
-    "noRoom": { "text": "There's no room by that name.", "where": "Error toast when choosing a printer's room, if the room is gone" },
-    "notOnWifi": { "text": "That printer isn't on the Wi-Fi.", "where": "Error toast on Add when asking a printer that is no longer found", "note": "Spelled Wi-Fi with an ordinary hyphen here, unlike most of the hub's Wi‑Fi. Shown with quote marks around it today, because of how this error is passed along" },
-    "noPrinterOnWifi": { "text": "No printer by that name on the Wi-Fi.", "where": "The same toast, if the printer went while being asked", "note": "Spelled Wi-Fi with an ordinary hyphen" },
+    "noPrinter": { "text": "That printer is no longer here.", "where": "Error toast from a printer's pane (choosing its room, removing it, its buttons, its camera) when the printer is gone", "note": "Shown with quote marks around it today, because of how this error is passed along" },
+    "noRoom": { "text": "That room is no longer here.", "where": "Error toast when choosing a printer's room, if the room is gone" },
+    "notOnWifi": { "text": "That printer isn't on the Wi‑Fi.", "where": "Error toast on Add when asking a printer that is no longer found", "note": "Spelled Wi-Fi with an ordinary hyphen here, unlike most of the hub's Wi‑Fi. Shown with quote marks around it today, because of how this error is passed along" },
+    "noPrinterOnWifi": { "text": "There's no printer by that name on the Wi‑Fi.", "where": "The same toast, if the printer went while being asked", "note": "Spelled Wi-Fi with an ordinary hyphen" },
     "notConnected": { "text": "The printer isn't connected.", "where": "Error toast after a printer's button (Pause, Resume, Stop) when the hub has lost the printer" },
     "atThePrinter": { "text": "That has to be done at the printer.", "where": "Error toast after a printer's button that the printer only takes from its own screen" },
-    "nothingPrinting": { "text": "Nothing printing.", "where": "Error toast when asking for the current print's picture when nothing is printing", "note": "Shown with quote marks around it today, because of how this error is passed along" }
+    "nothingPrinting": { "text": "nothing is printing", "where": "Error toast when asking for the current print's picture when nothing is printing", "note": "A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead." }
   }
 }

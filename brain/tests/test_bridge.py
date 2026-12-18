@@ -668,7 +668,7 @@ class ABoardTheHouseCannotUse(unittest.TestCase):
         said = self.b.status()["text"]
         self.assertIn("ESP32-C3", said)
         self.assertNotIn("argument", said.lower())
-        self.assertIn("Nothing was written to it", said)
+        self.assertIn("Nothing was put on it", said)
 
     def test_it_says_so_once_and_then_leaves_it_alone(self):
         """The bug that made it unbearable: dismissing it did not stick, because probing a
