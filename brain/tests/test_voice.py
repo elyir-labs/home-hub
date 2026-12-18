@@ -61,16 +61,16 @@ class SpokenTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(made["spoken"], "There's something to confirm on the screen.")
         why = await self.say("why did the hall light come on?")
         self.assertEqual(why["kind"], "explain")
-        self.assertEqual(why["spoken"], "There's an answer on the screen.")
+        self.assertEqual(why["spoken"], "The answer is on the screen.")
         self.assertNotIn("evening routine", why["spoken"])          # the paragraph itself, never
-        self.assertEqual(spoken_line({"kind": "rule", "text": "x"}), "I've written that up; it's waiting under Routines.")
+        self.assertEqual(spoken_line({"kind": "rule", "text": "x"}), "The house wrote that up as a routine. It's waiting under Routines.")
 
     async def test_not_understood_says_so_and_never_reads_a_list_of_things_to_type(self):
         short = NotUnderstood("There is no lock in the house yet.")
         self.assertEqual(short.spoken, "There is no lock in the house yet.")
         long = NotUnderstood('The house didn\'t catch that. Try "kitchen lights off", "movie in the den" or '
                              '"is the front door locked?". Connect the assistant under Routines to ask in your own words.')
-        self.assertEqual(long.spoken, "I didn't catch that.")
+        self.assertEqual(long.spoken, "The house didn't catch that.")
 
     async def test_how_it_arrived_is_kept_with_the_sentence(self):
         """The log is what the grammar grows from, and people do not type the sentences they say."""
@@ -250,6 +250,19 @@ class RouteTests(ApiTest):
             self.assertTrue(r.json()["detail"])
             clip = self.client.get(r.json()["speak"]["url"])
         self.assertEqual(clip.status_code, 200)
+
+    def test_did_you_mean_is_asked_out_loud_and_answered_by_voice(self):
+        engine, synth = self.enable()
+        with engine, synth:
+            r = self.client.post("/say", json={"text": "turn on the disco light in the kitchen", "spoken": True})
+            ask = r.json()
+            self.assertEqual((r.status_code, ask["kind"]), (200, "ask"))
+            self.assertEqual(ask["speak"]["text"], ask["text"])
+            ids = [o["id"] for o in ask["options"]]
+            r = self.client.post("/say", json={"text": "no", "spoken": True, "answering": {"said": ask["said"], "options": ids}})
+            self.assertEqual(r.json()["kind"], "again")
+            r = self.client.post("/say", json={"text": ask["said"], "meant": ids[0]})
+            self.assertEqual(r.json()["kind"], "done")
 
     def test_a_house_with_no_voice_is_the_house_we_have_today(self):
         r = self.client.post("/say", json={"text": "kitchen lights off", "spoken": True})

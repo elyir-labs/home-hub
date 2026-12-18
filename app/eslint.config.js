@@ -61,6 +61,19 @@ export default ts.config(
     },
   },
   {
+    // Every word on screen comes from the catalog (src/words/, docs/copy.md), so it can be read and
+    // rewritten in one place. What is left in a template is punctuation, a key printed on a remote, a
+    // digit, or a word that has to match something typed or a name on a label.
+    files: ['src/**/*.vue', 'houses/**/*.vue'],
+    rules: {
+      'vue/no-bare-strings-in-template': ['error', { allowlist: [
+        '(', ')', ',', '.', '&', '+', '-', '=', '*', '/', '#', '%', '!', '?', ':', '[', ']', '{', '}', '<', '>',
+        '·', '•', '‐', '–', '—', '−', '|', '°', '…', '✕', '×', '⌫', '••••', '▲', '▼', '◀', '▶', '’', '“', '”', '→', '›', '●',
+        '0', '1', '2', '3', 'C', 'OK', 'Back', 'hub.local', 'erase',
+      ] }],
+    },
+  },
+  {
     // The mock brain and the shot scripts are Node, not the panel.
     files: ['mock/**/*.mjs', '*.config.ts', 'e2e/**/*.ts', 'tests/**/*.ts'],
     rules: { 'no-console': 'off', '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }] },

@@ -17,12 +17,13 @@ import { alwaysIds } from '../onhome'
 import Attention from '../Attention.vue'
 import RoomGrid from '../RoomGrid.vue'
 import CameraTile from '../tiles/CameraTile.vue'
+import { t } from '../words'
 
 const props = defineProps<{ rooms: Room[]; now: Date; topNav?: boolean }>()   // now: the clock the shell shows, so a preview hour agrees with itself; topNav: the command box is in the bar below
 defineEmits<{ open: [id: string] }>()
 
 const hour = computed(() => props.now.getHours())
-const greeting = computed(() => hour.value < 5 ? 'Good night' : hour.value < 12 ? 'Good morning' : hour.value < 17 ? 'Good afternoon' : hour.value < 21 ? 'Good evening' : 'Good night')
+const greeting = computed(() => hour.value < 5 ? t('home.goodNight') : hour.value < 12 ? t('home.goodMorning') : hour.value < 17 ? t('home.goodAfternoon') : hour.value < 21 ? t('home.goodEvening') : t('home.goodNight'))
 const line = computed(houseLine)
 const next = computed(() => upcomingLine(props.now))   // what the house will do next on its own
 /* The strip stands while anything is on AND while anything is still saying it has just been turned off --
@@ -33,14 +34,14 @@ const next = computed(() => upcomingLine(props.now))   // what the house will do
 const always = computed(() => alwaysIds().filter(id => { const d = deviceById(id); return !!d && !d.attrs?.off_home }))
 const notKept = (ds: { id: string }[]) => ds.filter(d => !alwaysIds().includes(d.id))
 const anyOn = computed(() => notKept(whatsOn()).length > 0 || notKept(justDone()).length > 0)
-const onLabel = computed(() => notKept(whatsOn()).length ? 'On right now' : 'Just turned off')
+const onLabel = computed(() => notKept(whatsOn()).length ? t('home.onNow') : t('home.justOff'))
 const cameras = computed(() => props.rooms.flatMap(r => r.devices.filter(d => cap(d) === 'camera')))
 /* A print, under the band and above what is on (design/printers/PhoneB): on a phone it is often the reason
    the app was opened. A short block of its own, headed with what the prints are doing. */
 const prints = computed(() => printCards(store.printers?.printers ?? [], keptPrints()))
 const printLabel = computed(() => {
   const looks = prints.value.map(cardLook)
-  return looks.includes('printing') ? 'Printing' : looks.includes('waiting') ? 'Waiting for you' : looks.includes('fault') ? 'Stopped' : 'Done'
+  return looks.includes('printing') ? t('home.printsPrinting') : looks.includes('waiting') ? t('home.printsWaiting') : looks.includes('fault') ? t('home.printsStopped') : t('home.printsDone')
 })
 
 const tick = ref(Date.now())   // its own clock, so "3 minutes ago" keeps up; not props.now, which is the hour the shell is showing
@@ -65,7 +66,7 @@ onUnmounted(() => { clearInterval(t1); clearInterval(t2); clearInterval(t3) })
       <div>
         <h1 class="display">{{ greeting }}</h1>
         <p class="lede">{{ line }}</p>
-        <p class="home-next" v-if="next"><Icon name="sparkle" :size="14" />{{ next }}</p>
+        <button class="home-next" v-if="next" @click="store.sheet = 'routines'"><Icon name="sparkle" :size="14" />{{ next }}<Icon name="chevron" :size="14" /></button>
       </div>
       <SceneBar :room="null" />
     </header>
@@ -80,7 +81,7 @@ onUnmounted(() => { clearInterval(t1); clearInterval(t2); clearInterval(t3) })
     </div>
 
     <div class="block" v-if="always.length">
-      <h2 class="label">Always here</h2>
+      <h2 class="label">{{ t('home.alwaysHere') }}</h2>
       <AlwaysHere />
     </div>
 
@@ -90,18 +91,18 @@ onUnmounted(() => { clearInterval(t1); clearInterval(t2); clearInterval(t3) })
     </div>
 
     <div class="block" v-if="cameras.length">
-      <h2 class="label">Cameras</h2>
+      <h2 class="label">{{ t('home.cameras') }}</h2>
       <div class="camera-row">
         <CameraTile v-for="c in cameras" :key="c.id" :device="c" compact v-hold="() => (store.opened = c)" />
       </div>
     </div>
     <div class="block">
-      <h2 class="label">Rooms</h2>
+      <h2 class="label">{{ t('home.rooms') }}</h2>
       <RoomGrid :rooms="rooms" @open="$emit('open', $event)" />
     </div>
 
     <div class="block" v-if="recent.length">
-      <h2 class="label">Recently</h2>
+      <h2 class="label">{{ t('home.recently') }}</h2>
       <ul class="recent">
         <li v-for="e in recent" :key="e.key">
           <span class="recent-icon"><Icon :name="e.icon" :size="16" /></span>

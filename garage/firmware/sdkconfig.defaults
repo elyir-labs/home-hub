@@ -1,1 +1,24 @@
 CONFIG_IDF_TARGET="esp32s3"
+# Fixes over Wi-Fi (partitions.csv): two slots, and a bootloader that takes a new image back if it
+# never proves itself. Both are a cable's to put there, once.
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+# Bluetooth, for the one thing it does: a board in no house yet is found and let in over it
+# (main/way_in.h). The board is only ever connected TO, by one hub at a time, and never pairs, so
+# everything else NimBLE can be is left out to keep the image inside its slot (partitions.csv).
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_ROLE_CENTRAL=n
+CONFIG_BT_NIMBLE_ROLE_OBSERVER=n
+CONFIG_BT_NIMBLE_SECURITY_ENABLE=n
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
+CONFIG_BT_NIMBLE_ENABLE_CONN_REATTEMPT=n
+CONFIG_BT_NIMBLE_50_FEATURE_SUPPORT=n
+# The session the hub opens is SRP6a and nothing older is offered.
+CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_0=n
+CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_1=n
+CONFIG_ESP_PROTOCOMM_SUPPORT_SECURITY_VERSION_2=y
+# The session's sums are done on the Bluetooth host's own task, so it is given room for them.
+CONFIG_BT_NIMBLE_HOST_TASK_STACK_SIZE=6144

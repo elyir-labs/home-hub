@@ -1,5 +1,7 @@
 {
-  "areas": ["Light strips"],
+  "areas": [
+    "Light strips"
+  ],
   "pages": [
     {
       "id": "held",
@@ -375,6 +377,14 @@
       "y": 1100,
       "w": 560,
       "text": "APPROVED 2 OCTOBER 2026\n\nThe household approved this board as drawn: a second strip's line on its light's pane carries the one act. \"Make it a light of its own\" asks only a room; \"Make it part of Under-cabinet\" asks nothing, and its tile leaving is the confirmation (the scene exception in AGENTS.md section 4, because the change is the thing the person asked for and the joined light is right there). The split-off light is named for its room until renamed. Built in #44 before this approval; this note makes the board the spec it already was."
+    },
+    {
+      "id": "held-amber",
+      "page": "held",
+      "x": -620,
+      "y": -1500,
+      "w": 560,
+      "text": "AMBER, 18 DECEMBER 2026\n\nA held strip now wears the warning amber that design/plug-cutout/ chose for a plug that cut out, in place of the lamp: the tile's edge, shield and Staying off, the room's Why? chip, the supply it is plugged into now, the pane's reading, its step, its top edge and a wash behind the words, and the row on Needs a look. The lamp stays the color of light that is on, so something kept dark no longer borrows it. InRoomA, HeldPane and NeedsLookB are redrawn in amber; the words are unchanged."
     }
   ],
   "reading": [

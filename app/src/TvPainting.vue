@@ -10,6 +10,7 @@
 import { computed } from 'vue'
 import { paintingUrl, type Painting } from './api'
 import { ART_LOOK, hang } from './restTv'
+import { t } from './words'
 
 const props = defineProps<{ painting: Painting; tall: number; drift?: { x: number; y: number } }>()
 
@@ -25,7 +26,7 @@ const by = computed(() => [props.painting.painter, props.painting.year].filter(B
     <img class="tvrest-painting-look" :src="paintingUrl(painting.id)" alt="" :style="{ transformOrigin: focus, animationDuration: `${ART_LOOK}ms` }" />
   </div>
   <div class="tvrest-plaque" :style="{ left: `${box.label}px`, animationDelay: `${ART_LOOK}ms`, ...moved }">
-    <div class="tvrest-card-cap">A painting</div>
+    <div class="tvrest-card-cap">{{ t('rest.painting') }}</div>
     <div class="tvrest-plaque-title">{{ painting.title }}</div>
     <div class="tvrest-plaque-by">{{ by }}</div>
     <div class="tvrest-plaque-line" v-if="painting.line">{{ painting.line }}</div>

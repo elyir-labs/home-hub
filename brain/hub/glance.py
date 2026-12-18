@@ -12,17 +12,19 @@ a sensor, camera, charger or appliance, and never something the household took o
 import math, time
 
 from .model import kind_of
+from .words import wording
 
 ACTIVE = {"on", "playing", "open", "unlocked", "cleaning", "streaming", "recording"}
 PASSIVE = {"sensor", "motion", "contact", "camera", "charger", "appliance"}
 NO_SKY = {"", "unknown", "unavailable"}
 
-ALL_OFF = "Everything is off"
-ON_IN_ROOM = "On in the {room}"
-ON_IN_ROOMS = "On in {count} rooms"
-NOBODY = "Nobody home"
-ONE_PERSON = "1 person home"
-PEOPLE = "{count} people home"
+# The ones with a {hole} are templates, filled by .format below.
+ALL_OFF = wording("glance.allOff")
+ON_IN_ROOM = wording("glance.onInRoom")
+ON_IN_ROOMS = wording("glance.onInRooms")
+NOBODY = wording("glance.nobodyHome")
+ONE_PERSON = wording("glance.onePersonHome")
+PEOPLE = wording("glance.peopleHome")
 
 
 def on_rooms(home) -> list:
@@ -60,7 +62,7 @@ def glance(hub) -> dict:
     who = who_is_home(hub.presence)
     if who: said.append(who)
     return {
-        "name": hub.settings.get("home_name") or "Home",
+        "name": hub.settings.get("home_name") or wording("glance.defaultName"),
         "temp": f"{math.floor(float(t) + 0.5)}°" if isinstance(t, (int, float)) else None,   # half up, as the panel's Math.round
         "sky": None if sky in NO_SKY else sky,
         "said": said,

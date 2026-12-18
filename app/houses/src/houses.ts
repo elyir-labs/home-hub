@@ -12,6 +12,7 @@
 import { reactive } from 'vue'
 import { all, put } from './db'
 import { handHouses } from './shell'
+import { t } from './words'
 
 export type HouseRecord = {
   id: string          // the house's label in the zone: `jordan` of jordan.elyir.app
@@ -62,11 +63,6 @@ export function originOf(label: string, here: { hostname: string; protocol: stri
 export const pretendAt = (here: { hostname: string }, dev = devHouse()) =>
   here.hostname === 'localhost' || here.hostname === '127.0.0.1' ? dev : 'https://hub.elyir.com/try'
 
-/** The house a house's address names: `jordan` of https://jordan.elyir.app or jordan.elyir.app. */
-export function labelOf(address: string): string {
-  const host = address.replace(/^https?:\/\//, '').split('/')[0].toLowerCase()
-  return host.split('.')[0].replace(/[^a-z0-9-]/g, '')
-}
 
 /** B, where you are: the house whose Wi-Fi this phone is on; else the one opened last. */
 export function houseToOpen(houses: Pick<House, 'id' | 'reach' | 'opened'>[]): string | null {
@@ -89,10 +85,56 @@ const bearer = (token: string) => ({ Authorization: `Bearer ${token}` })
 export async function claim(origin: string, code: string): Promise<{ token: string; lan: string | null; home: string }> {
   const r = await fetch(`${origin}/phones/move/claim`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: codeOf(code) }) })
   const body = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(body.detail || 'The house did not answer. Try again in a moment.')
+  if (!r.ok) throw new Error(body.detail || t('adding.noAnswer'))
   let home = 'Home'
   try { home = (await (await fetch(`${origin}/phones/me`, { headers: bearer(body.token) })).json()).home || home } catch { /* the name is only a suggestion */ }
   return { token: body.token, lan: body.lan ?? null, home }
+}
+
+/** What this phone is, for the name a house is asked to add it under: "Jordan's iPhone", or "An iPhone" before a
+    name is given -- the panel's own join screen words it the same way. */
+export function deviceOf(ua: string, touch = false): string {
+  if (/iPad/.test(ua) || (/Macintosh/.test(ua) && touch)) return 'iPad'
+  if (/iPhone/.test(ua)) return 'iPhone'
+  if (/Android/.test(ua)) return /Mobile/.test(ua) ? t('adding.deviceAndroidPhone') : t('adding.deviceAndroidTablet')
+  return t('adding.devicePhone')
+}
+export const phoneName = (who: string, device: string) =>
+  who.trim() ? t('adding.phoneOwned', { who: who.trim(), device }) : t(/^[AEIOU]/i.test(device) ? 'adding.phoneAn' : 'adding.phoneA', { device })
+
+/** Where to ask a house from (design/houses-code/, B): its name at home, which it tells anybody, because asking to
+    join is refused through the internet. A house that has no name at home yet can't be asked from the app. On a
+    developer's machine the mock brain is home. */
+export async function askingAt(origin: string, here: { hostname: string }): Promise<string | null> {
+  if (here.hostname === 'localhost' || here.hostname === '127.0.0.1') return origin
+  try {
+    const r = await fetch(`${origin}/phones/here`, { cache: 'no-store', signal: AbortSignal.timeout(6000) })
+    const lan = r.ok ? (await r.json()).lan : null
+    return typeof lan === 'string' && lan ? `https://${lan}` : null
+  } catch { return null }
+}
+
+export type Asked = { id?: string; state?: 'allowed' | 'waiting' | 'gone'; token?: string; lan?: string | null }
+
+/** Ask the house to add this phone. A house with no passcode answers at once with the pass (state "allowed"). */
+export async function askToJoin(base: string, name: string): Promise<Asked> {
+  const r = await fetch(`${base}/phones/ask`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, kind: 'phone' }) })
+  const body = await r.json().catch(() => ({}))
+  if (r.status === 403) throw new Error(t('adding.askFromWifi'))
+  if (!r.ok) throw new Error(body.detail || t('adding.noAnswer'))
+  return body
+}
+
+/** Whether the house has answered: waiting, allowed with the pass, or gone (not now, or nobody answered in time). */
+export async function askState(base: string, id: string): Promise<Asked> {
+  const r = await fetch(`${base}/phones/claim/${encodeURIComponent(id)}`, { cache: 'no-store' })
+  if (!r.ok) return { state: 'waiting' }
+  return r.json()
+}
+
+/** Stop asking: the ask comes off every screen in the house at once. */
+export async function stopAsking(base: string, id: string) {
+  try { await fetch(`${base}/phones/claim/${encodeURIComponent(id)}`, { method: 'DELETE' }) } catch { /* it fades on its own */ }
 }
 
 /** Which named houses are on the same Wi-Fi as this phone (AppFirst). The relay (nearby.elyir.app) knows only
@@ -101,7 +143,8 @@ export async function claim(origin: string, code: string): Promise<{ token: stri
     or not at all. Found 3 October, when the list on the maker's own Wi-Fi was one house and three printers.
     A hub too old to answer this app is left out as well -- it could not be added from here anyway. */
 export async function nearby(here: { hostname: string }): Promise<string[]> {
-  if (here.hostname === 'localhost') return []
+  /* on a developer's machine there is no relay: a test names the houses "on this Wi-Fi" itself */
+  if (here.hostname === 'localhost') { try { return JSON.parse(localStorage.getItem('houses:near') || '[]') } catch { return [] } }
   const zone = here.hostname.split('.').slice(1).join('.')
   let names: string[]
   try {

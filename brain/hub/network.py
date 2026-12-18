@@ -21,10 +21,11 @@ A hub with no host script at all -- a developer's laptop, a container on somebod
 answers here. It reports what it can see for itself and says plainly that it cannot change it,
 which is better than a panel that offers a button that does nothing.
 """
-import json, logging, os, socket, time
+import json, logging, os, re, socket, time
 from pathlib import Path
 
 from .settings import DATA
+from .words import wording
 
 log = logging.getLogger("hub.network")
 
@@ -52,10 +53,16 @@ def lan_ip() -> str:
 
 
 def hostname() -> str:
-    """The name this hub actually answers to, for the pucks to resolve.
+    """The name this hub actually answers to, for the pucks to resolve and for a phone to open.
 
-    Not a guess: install.sh sets `hub`, but a second hub on the same LAN becomes `hub-2`, and a puck
-    told the wrong name falls back to an address that will one day be somebody else's."""
+    Not a guess, and not the machine's own name either: install.sh sets `hub`, and a second hub on the same
+    LAN is still called `hub` but answers as `hub-2`, because the first one holds hub.local. Only the host's
+    name service knows which, so the host says (network.sh, every minute). A page that gave the machine's
+    name sent a phone to the other hub, and a puck told it resolves somebody else's machine."""
+    try:
+        n = str(json.loads(STATE.read_text()).get("hostname") or "").strip()
+        if re.fullmatch(r"[A-Za-z0-9-]{1,63}", n): return n
+    except Exception: pass
     try:
         n = socket.gethostname().split(".")[0].strip()
         return n or "hub"
@@ -223,9 +230,9 @@ class Network:
         could tell it so."""
         ssid = (ssid or "").strip()
         if not ssid:
-            raise ValueError("Which Wi‑Fi? The name is needed.")
+            raise ValueError(wording("network.nameNeeded"))
         if not self.managed():
-            raise ValueError("This hub's network is looked after by the machine it runs on, so it can't be changed from here.")
+            raise ValueError(wording("network.notOurs"))
         self._ask("join", ssid=ssid, password=password or "")
         self.hub.log.add("home", "network", None, f"joining {ssid}", source="user")
         return {**self.state(), "moving": {"ssid": ssid, "since": time.time()}}

@@ -23,6 +23,7 @@
       --lamp-rgb: 233,184,114; --lamp: rgb(var(--lamp-rgb)); --lamp-ink: #2a1c07;
       --live-rgb: 116,198,157; --live: rgb(var(--live-rgb));
       --danger-rgb: 224,138,138; --danger: rgb(var(--danger-rgb));
+      --warn-rgb: 242,150,58; --warn: rgb(var(--warn-rgb));
       /* the light's own color, which the pane takes its accent from: the roofline's rgb_color */
       --tint-rgb: 255,120,90; --tint: rgb(var(--tint-rgb)); --tint-ink: oklch(.24 .06 33.9);
     }
@@ -85,7 +86,7 @@
     .sheet-x { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); color: #fff; }
     .boxrow { display: grid; grid-template-columns: 8px 1fr auto; align-items: center; column-gap: 14px; padding: 9px 16px; border-radius: 16px; border: 1px solid var(--edge); background: rgba(255,255,255,.04); }
     .boxrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--live); }
-    .boxrow.dark .dot { background: var(--danger); }
+    .boxrow.dark .dot { background: var(--warn); }
     .boxrow em { font-style: italic; }
     .sd { border-radius: 24px; border: 1px solid var(--edge); background: rgba(255,255,255,.05); padding: 20px 22px; }
 
@@ -175,8 +176,8 @@
       </span>
     </sc-for>
     <sc-if value="{{dark}}">
-      <span class="abs" style="left: {{ring.x}}px; top: 110px; width: {{ring.w}}px; height: 36px; border-radius: 18px; border: 2px dashed rgba(var(--danger-rgb),.9); box-shadow: 0 0 0 4px rgba(var(--danger-rgb),.1);"></span>
-      <p class="abs" style="right: 34px; top: 212px; width: 520px; text-align: right; font-size: 15px; line-height: 21px; color: var(--danger);">On a different power supply. Plug the 12 V supply back in.</p>
+      <span class="abs" style="left: {{ring.x}}px; top: 110px; width: {{ring.w}}px; height: 36px; border-radius: 18px; border: 2px dashed rgba(var(--warn-rgb),.9); box-shadow: 0 0 0 4px rgba(var(--warn-rgb),.1);"></span>
+      <p class="abs" style="right: 34px; top: 212px; width: 520px; text-align: right; font-size: 15px; line-height: 21px; color: var(--warn);">On a different power supply. Plug the 12 V supply back in.</p>
     </sc-if>
     <sc-if value="{{well}}">
       <p class="abs" style="right: 34px; top: 212px; width: 520px; text-align: right; font-size: 15px; line-height: 21px; color: var(--muted);">All three answered when it came on, at 4:52 PM.</p>
@@ -240,7 +241,7 @@ class Component extends DCLogic {
     const { roof, arrows, segs } = layout(still, dark)
     const bx = segs.B2.x - BOXW / 2 - 4
     const fine = { state: 'Fine', ink: 'var(--muted)', dot: 'var(--live)' }
-    const bad = { state: 'Dark', ink: 'var(--danger)', dot: 'var(--danger)' }
+    const bad = { state: 'Dark', ink: 'var(--warn)', dot: 'var(--warn)' }
     return {
       dark, well: !dark, roof, arrows,
       boxes: [
@@ -250,7 +251,7 @@ class Component extends DCLogic {
       ],
       ring: { x: (segs.C1.x - 14).toFixed(1), w: (X1 + 40 - segs.C1.x).toFixed(1) },
       status: dark ? 'On, but the garage end is dark.' : 'On at dusk, because it keeps evenings.',
-      statusInk: dark ? 'var(--danger)' : 'var(--ink-2)',
+      statusInk: dark ? 'var(--warn)' : 'var(--ink-2)',
       motion: motionChips(this, still),
       lookWords: still ? 'Red and green, held still' : 'Red and green, chasing each other slowly',
       tryLabel: 'The roof',

@@ -1,0 +1,27 @@
+{
+  "about": "Questions the house puts to whoever is at a screen: a phone on the Wi-Fi asking to be added, with the answers and how long it may stay, and whether two speakers playing the same song are one pair.",
+  "words": {
+    "wantsAdded": { "text": "{name} wants to be added", "where": "Heading and screen reader label of the pane that rises when a phone asks to join, and the line in the band once the pane is put aside; {name} is the name the phone asked with, like Sam's iPhone" },
+    "putAside": { "text": "Put this aside", "where": "Screen reader label on the close button of the pane asking to add a phone", "note": "Putting it aside answers nothing: the ask stays in the band" },
+    "fromApp": { "text": "From Elyir Home, on the Wi‑Fi", "where": "Small line over the heading of the pane asking to add a phone, when the ask came from the Elyir Home app" },
+    "fromWifi": { "text": "A phone on the Wi‑Fi", "where": "Small line over the heading of the pane asking to add a phone" },
+    "says": { "text": "Allow it and it can use the house from your Wi‑Fi — the lights, the locks, everything this screen can do. It starts as Home only. If you are not sure whose phone this is, say not now.", "where": "Body of the pane asking to add a phone, before choosing" },
+    "howLong": { "text": "For how long? You can change this later under People.", "where": "Body of the pane asking to add a phone, after Allow it, above the three spans", "note": "A day is 24 hours from the moment it is allowed and 3 days is 72 hours (SPANS in brain/hub/phones.py); People shows when it ends" },
+    "allowIt": { "text": "Allow it", "where": "Main button on the pane asking to add a phone; shows how long to allow it for" },
+    "forToday": { "text": "For a day", "where": "Button on the pane asking to add a phone, after Allow it", "note": "24 hours from now (SPANS in brain/hub/phones.py)" },
+    "forWeekend": { "text": "For 3 days", "where": "Button on the pane asking to add a phone, after Allow it", "note": "72 hours from now (SPANS in brain/hub/phones.py)" },
+    "keep": { "text": "Keep", "where": "Button on the pane asking to add a phone, after Allow it: allows it for good" },
+    "allowedToday": { "text": "{name} is allowed for a day.", "where": "Toast after allowing a phone for a day; {name} is the phone's name" },
+    "allowedWeekend": { "text": "{name} is allowed for 3 days.", "where": "Toast after allowing a phone for 3 days; {name} is the phone's name" },
+    "allowed": { "text": "{name} is allowed.", "where": "Toast after allowing a phone for good; {name} is the phone's name" },
+    "moreWaiting": { "one": "One more phone is waiting. They come one at a time.", "other": "{n} more phones are waiting. They come one at a time.", "where": "Foot of the pane asking to add a phone, when other phones are also asking; {n} is how many besides this one" },
+    "aPhone": { "text": "A phone", "where": "Fills {name} in the band's line when the asking phone has no name" },
+    "manyWant": { "text": "{n} phones want to be added", "where": "Line in the band when several phones are asking and the pane was put aside; {n} is how many, always 2 or more" },
+    "tapToAnswer": { "text": "Tap to allow it, or to say not now.", "where": "Second line of the band's line for a phone asking to be added; a tap brings the pane back" },
+
+    "pairHead": { "text": "Are these two one pair?", "where": "Heading and screen reader label of the sheet asked the first time two speakers in a room play the same song" },
+    "pairLede": { "text": "The {first} and the {second} are playing the same song in the {room}. As a pair, they're one card that plays, pauses and turns up together.", "where": "Under Are these two one pair?; {first} and {second} are the speakers' short names, {room} the room's name in lowercase" },
+    "onePair": { "text": "One pair", "where": "Main button on the speaker pair question; makes them one card for good" },
+    "twoSpeakers": { "text": "Two speakers", "where": "Second button on the speaker pair question; keeps two cards" }
+  }
+}

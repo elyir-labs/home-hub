@@ -31,6 +31,7 @@ from .model import kind_of
 from .provision import PARTS
 from .restart import DEEPER, HOUR, WEARY
 from .settings import DATA
+from .words import wording
 
 LOW_FREE = 2 * 1024 ** 3     # bytes; below this, or below a tenth of the disk, storage is "nearly full"
 RETRIED = 10 * 60            # seconds a part counts as "already asked", so the next rung is offered instead
@@ -41,8 +42,10 @@ PART_DOMAIN = {pid: domain for pid, _, _, domain, _ in PARTS if domain}
 
 # What a thing is, for a line that has to help somebody walk to it. The panel's own KIND_WORD (api.py) is
 # the label on a menu; these are the same idea in the middle of a sentence.
-KIND_WORDS = {"light": "a light", "switch": "a plug", "fan": "a fan", "media": "a speaker", "cover": "a blind",
-              "climate": "a thermostat", "lock": "a lock", "camera": "a camera", "vacuum": "a vacuum", "charger": "a car charger"}
+KIND_WORDS = {"light": wording("health.kindLight"), "switch": wording("health.kindSwitch"), "fan": wording("health.kindFan"),
+              "media": wording("health.kindMedia"), "cover": wording("health.kindCover"), "climate": wording("health.kindClimate"),
+              "lock": wording("health.kindLock"), "camera": wording("health.kindCamera"), "vacuum": wording("health.kindVacuum"),
+              "charger": wording("health.kindCharger")}
 
 
 def when(ts, tz, now=None) -> str:
@@ -51,7 +54,7 @@ def when(ts, tz, now=None) -> str:
     d, n = datetime.fromtimestamp(ts, tz), datetime.fromtimestamp(now, tz)
     days = (n.date() - d.date()).days
     if days <= 0: return d.strftime("%-I:%M %p").lower()
-    if days == 1: return "yesterday"
+    if days == 1: return wording("health.yesterday")
     if days < 7: return d.strftime("%A")
     return d.strftime("%b %-d")
 
@@ -96,7 +99,7 @@ class Health:
         on its own ("Dimmer is offline") is a riddle in a house with more than one room."""
         room = self.hub.home.rooms.get(d.room_id)
         # a garage door reaches the house as a cover, and "a blind" is the wrong word for a way in (app/src/garage.ts)
-        what = "a garage door" if (d.attrs or {}).get("device_class") == "garage" else KIND_WORDS.get(kind_of(d).split(".")[0])
+        what = wording("health.kindGarage") if (d.attrs or {}).get("device_class") == "garage" else KIND_WORDS.get(kind_of(d).split(".")[0])
         return " · ".join(x for x in ((room.name if room else None), what) if x)
 
     def about(self, d) -> dict:
@@ -134,7 +137,7 @@ class Health:
         """
         out = []
         for b in self.hub.bridge.quiet():
-            it = f"The {b['room']} bridge" if b["room"] else "A bridge"
+            it = wording("health.theBridge", room=b["room"]) if b["room"] else wording("health.aBridge")
             if b["missed"]: line = message("bridge.quiet", "moved", name=it, network=b["missed"])
             elif b["since"]: line = message("bridge.quiet", name=it, when=when(b["since"], self.hub.tz))
             else: line = message("bridge.quiet", "unsure", name=it)
@@ -142,6 +145,12 @@ class Health:
                 "kind": "bridge", "subject": b["chip"], "since": b["since"], "where": b["room"],
                 "name": it, **line,
                 "acts": [way("bridge.quiet", "forget", b["chip"], name=it)],
+            })
+        for b in self.hub.bridge.far():
+            it = wording("health.theBridge", room=b["room"]) if b["room"] else wording("health.aBridge")
+            out.append({
+                "kind": "bridge", "subject": b["chip"], "since": b["since"], "where": b["room"], "name": it,
+                **message("bridge.far", name=it, when=when(b["since"] or time.time(), self.hub.tz)),
             })
         return out
 
@@ -179,7 +188,7 @@ class Health:
         # accounts waiting for a person. `flow` is the conversation that finishes it, so the panel can offer it here.
         for w in self.hub.provision.sign_ins:
             mid, act = ("account.check", "check") if w.get("source") == "reconfigure" else ("account.signed_out", "sign_in")
-            who = w.get("kind") or w.get("title") or "An account"
+            who = w.get("kind") or w.get("title") or wording("health.anAccount")
             titled = bool(w.get("title") and w["title"] != who)
             out.append({"kind": "driver", "subject": w.get("handler"), "since": None,
                         **message(mid, "titled" if titled else None, name=who, title=w.get("title")),

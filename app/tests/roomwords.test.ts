@@ -4,10 +4,11 @@
    says what the device says, and how a thing is says it like a person. So a device that cannot be reached
    has one name everywhere it is drawn, and the thermostat's tile and pane offer the same modes in the
    thermostat's own words. These fail on purpose if a tile or a pane grows a word of its own again. */
-import { readFileSync, readdirSync } from 'node:fs'
+import { readdirSync } from 'node:fs'
+import { readSource } from './source'
 import { describe, expect, it } from 'vitest'
 
-const src = (p: string) => readFileSync(`src/${p}`, 'utf8')
+const src = (p: string) => readSource(`src/${p}`)
 const room = ['readings.ts', 'pane.ts', 'Viewer.vue', ...readdirSync('src/tiles').map(f => `tiles/${f}`), ...readdirSync('src/panes').map(f => `panes/${f}`)]
 const quoted = (s: string) => [...s.matchAll(/'([^'\n]*)'/g)].map(m => m[1])
 

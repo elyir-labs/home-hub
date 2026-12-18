@@ -1,0 +1,9 @@
+{
+  "about": "Notifications to phones: the house's name on a notification, and the errors when a phone turns notifications on.",
+  "words": {
+    "home": { "text": "Home", "where": "Title of a notification on a phone, when the household never named the house", "note": "The Elyir Home app titles a notification with its own name for the house when it has one, so this shows only on a phone that has no name for it. The notification's body is the Needs a look line, from messages.py." },
+    "needsAddress": { "text": "Notifications from this house reach this phone once away from home is on.", "where": "Note handed to a phone in the store app (as push_note on its own record) when it has notifications on but the house isn't set up for away from home, so nothing can reach it", "note": "No panel screen reads push_note yet (December 2026); it is meant for the store app's Notifications setting." },
+    "cannotReach": { "text": "That isn't a way to reach this phone.", "where": "Error toast when turning on notifications on a phone fails because what the browser or app handed over is incomplete or malformed" },
+    "keyMismatch": { "text": "This phone's key doesn't match itself.", "where": "Error toast when turning on notifications fails because the phone's signing key pair doesn't belong together" }
+  }
+}

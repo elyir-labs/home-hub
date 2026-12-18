@@ -13,6 +13,11 @@
 # registry and the releases server are a directory and a `file://` URL; the only Docker in here is a
 # shell script on PATH that prints what the daemon would have said.
 #
+# The scripts under test are written for the hub's Linux, and stay that way. A Mac's own bash (3.2) cannot
+# parse some of them and its sed takes `-i` differently, which once showed as 18 failures that meant
+# nothing about the hub. So on a Mac the tests run them with Homebrew's bash and GNU sed, or stop and say
+# what to install: brew install bash gnu-sed
+#
 #   driver-layer/host/tests.sh            all of it
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -497,6 +502,129 @@ I
 }
 
 
+# Camera recordings go to a USB drive chosen on the screen, and never onto the hub's own disk (design/recording-on/, A).
+recording() {
+  group "Recordings: the USB drive chosen on the screen, and nothing on the hub's own disk"
+  local root; root="$(mktemp -d)"
+  local dir="$root/hub" bin="$root/bin" fake="$root/fake" data dl mnt="$root/mnt" var="$root/var"
+  dl="$dir/driver-layer"; data="$dl/brain-data"
+  mkdir -p "$bin" "$fake" "$data/frigate" "$dl"
+  for c in docker chattr wipefs sfdisk mkfs.ext4 partprobe udevadm; do
+    printf '#!/usr/bin/env bash\necho "%s $*" >> "$FAKE/log"\n' "$c" > "$bin/$c"
+  done
+  printf '#!/usr/bin/env bash\necho "tier" >> "$FAKE/log"\n' > "$dl/host-tier.sh"
+  cat > "$bin/lsblk" <<'L'
+#!/usr/bin/env bash
+case "$*" in
+  *-J*) cat "$FAKE/lsblk.json" ;;
+  *-lno*) d="${*: -1}"; d="${d#/dev/}"; printf '%s disk\n%s1 part\n' "$d" "$d" ;;
+  *UUID*) echo fresh-uuid ;;
+esac
+L
+  cat > "$bin/findmnt" <<'F'
+#!/usr/bin/env bash
+[ -f "$FAKE/mounted" ]
+F
+  cat > "$bin/mount" <<'M'
+#!/usr/bin/env bash
+echo "mount $*" >> "$FAKE/log"
+if [ "${*: -1}" = "$HUB_REC_MNT" ] || [ "$1" = "$HUB_REC_MNT" ]; then touch "$FAKE/mounted"; fi
+M
+  cat > "$bin/umount" <<'U'
+#!/usr/bin/env bash
+echo "umount $*" >> "$FAKE/log"
+if [ "${*: -1}" = "$HUB_REC_MNT" ]; then rm -f "$FAKE/mounted"; fi
+U
+  cat > "$bin/df" <<'D'
+#!/usr/bin/env bash
+echo Avail; echo 931000000000
+D
+  chmod +x "$bin"/* "$dl/host-tier.sh"
+  # USB disks: a drive the hub can write to, one it can't, and the stick the system runs from; and a drive inside.
+  local other='{"name": "sdc", "type": "disk", "tran": "usb", "serial": "SN2", "model": "Old drive", "size": 500107862016, "mountpoint": null,
+  "children": [{"name": "sdc1", "type": "part", "fstype": "hfsplus", "uuid": "X", "size": 500000000000, "mountpoint": null}]},'
+  drives() {
+    local first='{"name": "sdb", "type": "disk", "tran": "usb", "serial": "SN1", "model": "SanDisk Extreme", "size": 1000204886016, "mountpoint": null,
+  "children": [{"name": "sdb1", "type": "part", "fstype": "exfat", "uuid": "AB-CD", "size": 1000204000000, "mountpoint": null}]},'
+    [ "${1:-}" = gone ] && first=""
+    cat > "$fake/lsblk.json" <<J
+{"blockdevices": [ $first $other
+ {"name": "sda", "type": "disk", "tran": "usb", "serial": "STICK", "model": "Stick", "size": 32000000000, "mountpoint": null,
+  "children": [{"name": "sda2", "type": "part", "fstype": "ext4", "uuid": "R", "size": 31000000000, "mountpoint": "/"}]},
+ {"name": "nvme0n1", "type": "disk", "tran": "nvme", "serial": "NV", "model": "Inside", "size": 512000000000, "mountpoint": null}
+]}
+J
+  }
+  run() { if [ -n "${1:-}" ]; then printf '%s' "$1" > "$data/recordings.request"; fi; rm -f "$fake/log"
+          PATH="$bin:$PATH" FAKE="$fake" HOME_HUB_DIR="$dir" HUB_VAR="$var" HUB_FSTAB="$root/fstab" HUB_REC_MNT="$mnt" \
+            HUB_PEEK="$root/peek" "$HERE/recordings.sh" >/dev/null 2>&1; }
+  st() { python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(($1))" "$data/recordings.json" 2>&1; }
+  env_() { grep -m1 "^$1=" "$dl/.env" | cut -d= -f2-; }
+  log_has() { grep -qF -- "$1" "$fake/log" 2>/dev/null; }
+
+  printf 'HOST_CAN=music,cameras\nCOMPOSE_PROFILES=zigbee\n' > "$dl/.env"; : > "$root/fstab"; drives
+  run
+  is "the USB drives are listed, never the stick the hub runs from or a drive inside" "$(st '[x["model"] for x in d["drives"]]')" "['SanDisk Extreme', 'Old drive']"
+  is "...with the room on each" "$(st 'd["drives"][0]["free"]')" 931000000000
+  log_has "mount -o ro" && ok "...looked at read-only" || no "...looked at read-only" "$(cat "$fake/log" 2>/dev/null)"
+  is "...and a drive the hub can't write to says so" "$(st 'd["drives"][1]["writable"]')" False
+  is "nothing is recording yet" "$(st 'd["on"], d["can"]')" "(False, True)"
+
+  run '{"want": "on", "serial": "SN1"}'
+  is "on puts the recordings in a folder of their own on that drive" "$(env_ HUB_RECORDINGS)" "$mnt/home-hub-recordings"
+  is "...mounted by its own id, and skipped at boot if it's missing" "$(cat "$root/fstab")" "UUID=AB-CD $mnt exfat nofail,noatime,x-systemd.device-timeout=5s 0 0"
+  log_has "docker compose up -d frigate" && ok "...and starts the recorder" || no "...and starts the recorder" "$(cat "$fake/log")"
+  [ -f "$data/recordings.request" ] && no "...and takes the request away" "it is still there" || ok "...and takes the request away"
+  is "...and says it is on" "$(st 'd["on"], d["mounted"], d["drive"]["serial"], d["drives"][0]["recording"]')" "(True, True, 'SN1', True)"
+
+  drives gone
+  run
+  log_has "docker compose --profile cameras rm -sf frigate" && ok "the drive pulled out stops the recorder" || no "the drive pulled out stops the recorder" "$(cat "$fake/log")"
+  log_has "chattr +i $mnt" && ok "...and nothing can be written where it was" || no "...and nothing can be written where it was" "$(cat "$fake/log")"
+  is "...and still says which drive it wants" "$(st 'd["on"], d["mounted"], d["drive"]["serial"]')" "(True, False, 'SN1')"
+  drives
+  run
+  log_has "docker compose up -d frigate" && ok "plugged back in, it is mounted and recording again" || no "plugged back in, it is mounted and recording again" "$(cat "$fake/log")"
+
+  mkdir -p "$mnt/home-hub-recordings/clips" "$mnt/theirs"; touch "$mnt/home-hub-recordings/clips/a.mp4" "$mnt/theirs/photo.jpg" "$data/frigate/frigate.db"
+  run '{"want": "clear"}'
+  [ -e "$mnt/home-hub-recordings/clips/a.mp4" ] && no "delete all clips deletes the clips" "a.mp4 is still there" || ok "delete all clips deletes the clips"
+  [ -e "$data/frigate/frigate.db" ] && no "...and what the recorder knew of them" "frigate.db is still there" || ok "...and what the recorder knew of them"
+  [ -e "$mnt/theirs/photo.jpg" ] && ok "...and leaves the drive's own files alone" || no "...and leaves the drive's own files alone" "photo.jpg is gone"
+
+  run '{"want": "off"}'
+  is "off takes the folder out of .env" "$(grep -c '^HUB_RECORDINGS=' "$dl/.env")" 0
+  is "...and the drive out of fstab" "$(grep -c "$mnt" "$root/fstab")" 0
+  log_has "docker compose --profile cameras rm -sf frigate" && ok "...and stops the recorder" || no "...and stops the recorder" "$(cat "$fake/log")"
+  log_has "chattr +i $mnt" && ok "...and closes the empty folder" || no "...and closes the empty folder" "$(cat "$fake/log")"
+  [ -e "$mnt/theirs/photo.jpg" ] && ok "...leaving everything on the drive" || no "...leaving everything on the drive" "it was deleted"
+
+  local before bad
+  printf 'HOST_CAN=music\nCOMPOSE_PROFILES=zigbee\n' > "$dl/.env"; before="$(cat "$dl/.env")"
+  run '{"want": "on", "serial": "SN1"}'
+  is "a hub that can't record is refused" "$(st 'd["asked"].get("refused", "")')" hub
+  is "...and .env is untouched" "$(cat "$dl/.env")" "$before"
+
+  printf 'HOST_CAN=music,cameras\n' > "$dl/.env"; before="$(cat "$dl/.env")"
+  for bad in '{"want": "on", "serial": "NOPE"}' '{"want": "on", "serial": "STICK"}' '{"want": "on", "serial": "NV"}' '{"want": "on", "serial": ""}' \
+             '{"want": "on", "serial": "SN1\tx"}' '{"want": "on; reboot", "serial": "SN1"}'; do
+    run "$bad"
+    if [ "$(cat "$dl/.env")" = "$before" ] && ! log_has "docker compose up"; then ok "refused, nothing started: $bad"; else no "refused, nothing started: $bad" "$(cat "$dl/.env")"; fi
+  done
+
+  run '{"want": "on", "serial": "SN2"}'
+  is "a drive it can't write to is not erased unasked" "$(st 'd["asked"].get("refused", "")')" unwritable
+  log_has wipefs && no "...nothing is wiped" "$(cat "$fake/log")" || ok "...nothing is wiped"
+  run '{"want": "on", "serial": "SN2", "erase": "yes"}'
+  log_has wipefs && no "erase has to be true, not a word" "$(cat "$fake/log")" || ok "erase has to be true, not a word"
+  run '{"want": "on", "serial": "SN2", "erase": true}'
+  if log_has "wipefs -a /dev/sdc" && log_has "mkfs.ext4 -q -F -L Recordings /dev/sdc1"; then ok "erase: true wipes that drive and makes one partition"; else no "erase: true wipes that drive and makes one partition" "$(cat "$fake/log")"; fi
+  is "...and records on it" "$(env_ HUB_RECORDINGS)" "$mnt/home-hub-recordings"
+  is "...by its new id" "$(cut -d' ' -f1 "$root/fstab")" "UUID=fresh-uuid"
+  rm -rf "$root"
+}
+
+
 # A unit with a screen asks this before it installs a hub of its own (design/companion/, C). The
 # network is a script on PATH: avahi-browse says who announced themselves, curl says who answers like
 # a hub, and hostname says which addresses are this unit's own.
@@ -523,6 +651,7 @@ SH
   is "...asked by its name, because its front door has forgotten the address the router gave it since" \
     "$(ANNOUNCED="$hub" HUBS="http://hub.local" MINE="192.168.1.30" find_hub)" "http://hub.local"
   ANNOUNCED="" HUBS="" MINE="192.168.1.30" find_hub >/dev/null; is "no hub, and it says so" "$?" "1"
+  PATH="/usr/bin:/bin" FIND_FOR=0 bash -c 'command -v avahi-browse >/dev/null' || { PATH="/usr/bin:/bin" FIND_FOR=0 "$HERE/../../startup/find-hub.sh" >/dev/null; is "nothing to look with is not the same as no hub" "$?" "2"; }
   ANNOUNCED="$hub" HUBS="" MINE="192.168.1.30" find_hub >/dev/null; is "something announcing itself that does not answer like a hub is not one" "$?" "1"
   is "its own announcement is not another hub" "$(ANNOUNCED="$hub" HUBS="http://hub.local" MINE="192.168.1.20" find_hub)" ""
   local self='=;lo;IPv4;hub-2;_home-hub._tcp;local;hub-2.local;127.0.0.1;80;"path=/"'
@@ -763,7 +892,7 @@ becoming() {
   group "first boot makes a screen, or a hub, and never a second hub when told it is a screen"
   local root dir bin drm; root=$(mktemp -d); dir="$root/opt"; bin="$root/bin"; drm="$root/drm"
   mkdir -p "$dir/startup" "$bin" "$drm"
-  printf '#!/usr/bin/env bash\n[ -n "${FOUND:-}" ] && echo "$FOUND"\n' > "$dir/startup/find-hub.sh"
+  printf '#!/usr/bin/env bash\n[ -n "${BLIND:-}" ] && exit 2\n[ -n "${FOUND:-}" ] && echo "$FOUND"\n' > "$dir/startup/find-hub.sh"
   printf '#!/usr/bin/env bash\ntouch "%s/screen-installed"\n' "$root" > "$dir/startup/install.sh"
   printf '#!/usr/bin/env bash\ntouch "%s/hub-installed"\n' "$root" > "$dir/install.sh"
   for c in hostnamectl apt-get avahi-browse; do printf '#!/usr/bin/env bash\nexit 0\n' > "$bin/$c"; done
@@ -825,6 +954,8 @@ becoming() {
   is "no hub found while on no network: it runs the house for now, and looks once more when it is on one" "$(ran) $(looks)" "hub screen done again"
   ROUTE=eth0 boot "" "" dsi
   is "no hub found on a network: the look was a real one, and is not repeated" "$(ran) $(looks)" "hub screen done no"
+  ROUTE=eth0 BLIND=1 boot "" "" dsi
+  is "on a network with nothing to look with: that was no look either, and it looks once more" "$(ran) $(looks)" "hub screen done again"
   boot "" "" "" "" "Raspberry Pi 4 Model B Rev 1.5"
   is "a hub with no screen never looks, then or later" "$(looks)" "no"
   boot hub "" dsi
@@ -1155,6 +1286,8 @@ esac
 exit 0
 SH
   printf '#!/usr/bin/env bash\nexit 0\n' > "$bin/sleep"; cp "$bin/sleep" "$bin/ping"
+  printf '#!/usr/bin/env bash\n[ -n "${ANSWERS_AS:-}" ] && echo "s \\"$ANSWERS_AS\\"" || exit 1\n' > "$bin/busctl"
+  printf '#!/usr/bin/env bash\necho hub\n' > "$bin/hostname"
   chmod +x "$bin"/*
   conf() { printf 'HUB_SETUP_SSID="Elyir Hub 4F2A"\nHUB_SETUP_PASS="kite-maple-41"\n' > "$root/conf"; }
   tick() { PATH="$bin:$PATH" ROOT="$root" HUB_NET="$net" HUB_CONF="$root/conf" HOME_HUB_DIR="$dir" HOME_HUB_SETUP_FIRST=0 HOME_HUB_NETWORK_SETTLE=5 "$HERE/network.sh"; }
@@ -1226,6 +1359,29 @@ print("" if v is None else str(v).lower())' "$data/network.json" "$1"; }
   fresh; ROUTE=enp3s0 CABLE=1 tick
   is "plugged into the router, it never offers its own" "$(grep -c 'con-name home-hub-setup' "$root/asked")" "0"
   is "a cable NetworkManager does not manage is still a cable" "$(python3 -c 'import json,sys; print([l["up"] for l in json.load(open(sys.argv[1]))["links"] if l["kind"]=="ethernet"])' "$data/network.json")" "[True]"
+  # A second hub in a house is still called hub, and answers as hub-2 because the first has hub.local.
+  fresh; ROUTE=enp3s0 CABLE=1 ANSWERS_AS=hub-2 tick
+  is "it says the name it answers to on the network, not the machine's own" "$(field hostname)" "hub-2"
+  fresh; ROUTE=enp3s0 CABLE=1 tick
+  is "...and the machine's own when nothing can say otherwise" "$(field hostname)" "hub"
+
+  # Findable over Bluetooth by a phone holding the label (design/app-setup/, A), whether or not its own Wi-Fi came up.
+  fresh; DEAD=1 tick
+  is "on nothing: offered over Bluetooth by the label's name, even when its own Wi-Fi would not start" \
+    "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["name"])' "$data/network.nearby")" "Elyir Hub 4F2A"
+  is "...with the label's password for the brain alone" \
+    "$(cat "$data/network.label-key") $(stat -c %a "$data/network.label-key" 2>/dev/null || stat -f %Lp "$data/network.label-key")" "kite-maple-41 600"
+  is "...and never in the picture anything can read" "$(grep -c kite-maple "$data/network.json")" "0"
+  ROUTE=wlp1s0 tick
+  is "home: still offered a little while, so the phone that gave it the Wi-Fi is told" "$([ -f "$data/network.label-key" ] && echo kept) $(grep -c '"home"' "$data/network.nearby")" "kept 1"
+  python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["home"]=1; json.dump(d,open(sys.argv[1],"w"))' "$data/network.nearby"
+  ROUTE=wlp1s0 tick
+  is "...and then not at all" "$([ -e "$data/network.nearby" ] || [ -e "$data/network.label-key" ] && echo kept || echo gone)" "gone"
+  fresh; ROUTE=enp3s0 CABLE=1 tick
+  is "plugged into the router, never offered over Bluetooth" "$([ -e "$data/network.nearby" ] && echo offered || echo not)" "not"
+  printf '' > "$root/conf"; fresh; tick
+  is "a hub with no label is not offered this way" "$([ -e "$data/network.nearby" ] && echo offered || echo not)" "not"
+  conf
 
   fresh; SAVED=Bluebell HOME_HUB_SETUP_LOST=300 PATH="$bin:$PATH" ROOT="$root" HUB_NET="$net" HUB_CONF="$root/conf" HOME_HUB_DIR="$dir" HOME_HUB_SETUP_FIRST=0 "$HERE/network.sh"
   is "a hub that had a Wi-Fi waits before offering its own: a router rebooting is not a reason" "$(grep -c 'con-name home-hub-setup' "$root/asked")" "0"
@@ -1244,7 +1400,8 @@ print("" if v is None else str(v).lower())' "$data/network.json" "$1"; }
   # A unit with a screen that looked for the house's hub while on nothing looks once more when it is first online
   # (firstboot.sh leaves the mark), and asks to be that hub's screen with the word This screen would leave.
   mkdir -p "$dir/startup" "$root/screen"
-  printf '#!/usr/bin/env bash\n[ -n "${FOUND:-}" ] && echo "$FOUND"\n' > "$dir/startup/find-hub.sh"; chmod +x "$dir/startup/find-hub.sh"
+  printf '#!/usr/bin/env bash\n[ -n "${BLIND:-}" ] && exit 2\n[ -n "${FOUND:-}" ] && echo "$FOUND"\n' > "$dir/startup/find-hub.sh"; chmod +x "$dir/startup/find-hub.sh"
+  for c in apt-get dnf; do printf '#!/usr/bin/env bash\necho "%s $*" >> "$ROOT/asked"\n' "$c" > "$bin/$c"; chmod +x "$bin/$c"; done
   look() { HUB_LOOK_AGAIN="$root/look" HUB_FIRSTBOOT_MARK="$root/done" ELYIR_ROLE_REQUEST="$root/screen/role.request" finish; }
   again() { fresh; rm -f "$root/screen/role.request" "$data/settings.json" "$root/finish"; : > "$root/look"; : > "$root/done"; }
   word() { cat "$root/screen/role.request" 2>/dev/null; }
@@ -1256,6 +1413,9 @@ print("" if v is None else str(v).lower())' "$data/network.json" "$1"; }
   is "...and does not go on installing a hub of its own" "$(grep -c 'systemd-run' "$root/asked")" "0"
   again; ROUTE=wlp1s0 look
   is "online, and no hub: it runs the house, and does not look again" "$(word) $(waits)" " looked"
+  again; ROUTE=wlp1s0 BLIND=1 look
+  is "online with nothing to look with: that is not a look, and it waits to make one" "$(word) $(waits)" " waiting"
+  command -v avahi-browse >/dev/null 2>&1 || is "...and fetches what it looks with, now there is a network" "$(grep -c 'apt-get install -y --no-install-recommends avahi-utils' "$root/asked")" "1"
   again; printf '{\n "setup_done": true\n}' > "$data/settings.json"; ROUTE=wlp1s0 FOUND=http://hub.local look
   is "a house somebody finished setting up here is never given away" "$(word) $(waits)" " looked"
   again; rm -f "$root/done"; ROUTE=wlp1s0 FOUND=http://hub.local look
@@ -1911,6 +2071,9 @@ tiers() {
   is "an old two-core box with 4 GB is a small hub" "$(gets x86_64 2 3900000 intel none)" "small music"
   is "a mini PC with no encoder plays no films" "$(gets x86_64 4 7900000 none none)" "large music"
 
+  is "a small hub listens with the smallest speech model" "$("$t" hears small)" "tiny.en"
+  is "...and a mini PC with the one measured to answer in a second" "$("$t" hears large)" "base.en"
+
   local d; d="$(mktemp -d)"
   cp "$t" "$d/"; echo "HOST_PINNED=1" > "$d/.env"; echo "HOST_TIER=small" >> "$d/.env"
   "$d/host-tier.sh" >/dev/null 2>&1
@@ -1923,6 +2086,14 @@ tiers() {
   printf 'HOST_PINNED=1\nHOST_CAN=films\nCOMPOSE_PROFILES=music\n' > "$d/.env"
   "$d/host-tier.sh" >/dev/null 2>&1
   is "...and stops where it cannot, leaving none rather than nothing" "$(grep '^COMPOSE_PROFILES=' "$d/.env")" "COMPOSE_PROFILES=none"
+  printf 'HOST_PINNED=1\nHOST_CAN=music,films,cameras\nCOMPOSE_PROFILES=zigbee\n' > "$d/.env"
+  "$d/host-tier.sh" >/dev/null 2>&1
+  is "a hub that can record records nothing until it has somewhere to keep it" "$(grep '^COMPOSE_PROFILES=' "$d/.env")" "COMPOSE_PROFILES=zigbee,music"
+  printf 'HOST_PINNED=1\nHOST_CAN=music,films,cameras\nHUB_RECORDINGS=/mnt/recordings\nCOMPOSE_PROFILES=zigbee,music\n' > "$d/.env"
+  "$d/host-tier.sh" >/dev/null 2>&1
+  is "...and records once it has" "$(grep '^COMPOSE_PROFILES=' "$d/.env")" "COMPOSE_PROFILES=zigbee,music,cameras"
+  sed -i.bak '/^HUB_RECORDINGS=/d' "$d/.env"; "$d/host-tier.sh" >/dev/null 2>&1
+  is "...and stops when the drive is taken away" "$(grep '^COMPOSE_PROFILES=' "$d/.env")" "COMPOSE_PROFILES=zigbee,music"
   rm -rf "$d"
 }
 
@@ -2214,9 +2385,62 @@ zigbee_kept() {
   rm -rf "$root"
 }
 
+# ------------------------------------------------------------ letting the brain back into its engine
+# design/reconnecting/, A. The request carries nothing; the account comes from settings.json and must have
+# the shape the brain gives every name it makes, and the password is made here and handed back root-only.
+rekeying() {
+  group "the brain is let back into its engine with a new password, and only into its own account"
+  local root; root="$(mktemp -d)"
+  local dir="$root/hub" bin="$root/bin" fake="$root/fake" data
+  data="$dir/driver-layer/brain-data"
+  mkdir -p "$bin" "$fake" "$data"
+  cat > "$bin/docker" <<'D'
+#!/usr/bin/env bash
+echo "$*" >> "$FAKE/docker"
+case "$*" in *change_password*) [ ! -f "$FAKE/refuse" ] ;; esac
+D
+  chmod +x "$bin/docker"
+  run() { rm -f "$fake/docker"; PATH="$bin:$PATH" FAKE="$fake" HOME_HUB_DIR="$dir" "$HERE/rekey.sh" >/dev/null 2>&1; }
+  said() { python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["ok"], len(r.get("password","")) >= 20, r.get("why",""))' "$data/rekey.json" 2>/dev/null || echo none; }
+  ran() { sed 's/change_password \([a-z0-9]*\) .*/change_password \1 <new>/' "$fake/docker" 2>/dev/null | tr '\n' '|'; }
+
+  printf '{"ha": {"username": "jordan", "password": "old"}}' > "$data/settings.json"
+  run
+  is "no request, nothing done" "$(ran)" ""
+
+  touch "$data/rekey.request"; run
+  is "the engine is stopped, its own command sets a new password for the hub's account, and it starts again" "$(ran)" \
+     "compose stop homeassistant|compose run --rm --no-deps --entrypoint python3 homeassistant -m homeassistant --script auth --config /config change_password jordan <new>|compose up -d homeassistant|"
+  is "...the new password is handed back" "$(said)" "True True "
+  is "...where only root can read it" "$(stat -c %a "$data/rekey.json" 2>/dev/null || stat -f %Lp "$data/rekey.json")" "600"
+  [ -f "$data/rekey.request" ] && no "...and the request is used up" "still there" || ok "...and the request is used up"
+  grep -qF "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["password"])' "$data/rekey.json")" "$data/rekey.log" \
+    && no "...and the password is not in the log" "it is" || ok "...and the password is not in the log"
+
+  touch "$fake/refuse" "$data/rekey.request"; run
+  is "an engine that will not take it says so" "$(said)" "False False the engine would not set a new password"
+  is "...and is started again all the same" "$(ran | tr '|' '\n' | grep -v '^$' | tail -1)" "compose up -d homeassistant"
+  rm -f "$fake/refuse"
+
+  printf '{"ha": {"username": "jordan; touch %s/owned"}}' "$fake" > "$data/settings.json"
+  touch "$data/rekey.request"; run
+  is "an account the hub did not make is never touched" "$(ran)" ""
+  is "...and says why" "$(said)" "False False not an account this hub made"
+  [ -e "$fake/owned" ] && no "...and what the brain wrote is never run" "it ran" || ok "...and what the brain wrote is never run"
+  rm -rf "$root"
+}
+
 for need in git openssl curl python3; do
   command -v "$need" >/dev/null 2>&1 || { echo "these tests need $need"; exit 2; }
 done
-signatures; holds; undo; radios; hearing; tiers; watchdog; owing; away; finding; becoming; changing; usb_first; following; developing; reporting; catching_up; keeping; speaking; remote; sizing; guessing; awake; setting_up; offering; moving_in; asking_first; starting_next; moving; trying; stick_root; growing; describing; starting_over; shutting; zigbee_kept
+if [ "$(uname)" = Darwin ]; then
+  brew="$(brew --prefix 2>/dev/null || true)"
+  hub_bash="$brew/opt/bash/bin"; hub_sed="$brew/opt/gnu-sed/libexec/gnubin"
+  if [ -z "$brew" ] || [ ! -x "$hub_bash/bash" ] || [ ! -x "$hub_sed/sed" ]; then
+    echo "on a Mac these tests need the hub's bash and sed: brew install bash gnu-sed"; exit 2
+  fi
+  PATH="$hub_bash:$hub_sed:$PATH"
+fi
+signatures; holds; undo; radios; hearing; tiers; watchdog; owing; away; finding; becoming; changing; usb_first; following; developing; reporting; catching_up; keeping; speaking; remote; sizing; guessing; awake; setting_up; offering; moving_in; asking_first; starting_next; moving; trying; stick_root; growing; describing; starting_over; shutting; zigbee_kept; rekeying; recording
 printf '\n%s passed, %s failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

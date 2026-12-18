@@ -171,10 +171,65 @@ vocabulary. Home Assistant stays the driver layer.
 The right model is the fastest one that hears the house's own names reliably on the host at hand, and the grammar
 helps by handing the recognizer the vocabulary it should expect (room and device names as a bias list). What has to be
 measured before committing is the latency of each model size on each class of host, written into the table below once
-measured; the figures there now are expectations, not results. A Pi 5 is expected to manage Whisper's *tiny* or *base*
-model in one to three seconds for a short sentence; a NUC-class x86 box should run *small* or *medium* in under a
-second, and a host with a GPU can run *large-v3* and still answer faster than the Pi. None of this is a reason to reach
-for a cloud: a house that wants better hearing buys a better box, and the same image runs on it.
+measured. **Measured on 2 December 2026 on an Intel N150 with 8 GB** (three of its four cores, int8): *base.en* answers
+a short command in 1.1 s, *small.en* in 3.1 s and *medium.en* in 9.4 s, so the earlier expectation that a NUC-class box
+would run *small* or *medium* in under a second was wrong, and *base.en* is what the large tier listens with. A Pi 5 has
+not been measured yet. None of this is a reason to reach for a cloud: a house that wants better hearing buys a better
+box, and the same image runs on it.
+
+**The house's names go with every sentence** (18 December 2026). The brain sends its rooms and the things in them that
+can be worked (`house_words()` in `ear.py`) in Wyoming's own field for them, `transcript_names` on `transcribe`, to both
+models. `wyoming-faster-whisper` does not read that field yet, so it is started through `driver-layer/whisper/names.py`,
+which makes the names that came with a sentence its prompt, budgeted the server's own way; the live model listens for
+them as hotwords. Whisper gets them only on *base.en*: on 2 December's test of 20 sentences a prompt moved *base.en*
+from 19 to 20 and made *tiny.en* (a Pi's) and *small.en* worse.
+
+Measured on the living room NUC: 36 commands, 26 of them naming one of that house's things, in seven synthetic voices,
+each clean and with room noise 10 dB under the voice, scored by whether the grammar then did what the typed sentence
+does.
+
+| | Without the names | With them |
+|---|---|---|
+| Whisper base.en, a command with a name, clean | 83% | 83% |
+| the same, with room noise | 76% | 83% |
+| a command with no name in it | 97% | 100% |
+| time per sentence | 1.00 s | 1.05 s |
+| Zipformer (live words), a command with a name, clean | 55% | 63% |
+| the same, with room noise | 45% | 54% |
+
+Whisper stopped writing an LED plug as a plant, a light strip as "light straight" or "live stream", a porch light as
+a port light and a streaming box's initials as a number, and made nothing up on clips of noise alone; about four in
+364 got worse ("pause" as "past"). The live
+model's hotwords cost about 4% more of its work. The same test found four things for the grammar rather than the
+models, fixed with it: a name split or run together ("night light" for the Nightlight), Christmas for Xmas, a
+percentage said in words, and a longer name in another room losing to a shorter one in this room. What a model still
+mishears (*den lamp* as *Den Land*) is the grammar's to absorb, as an alias with a test.
+
+**The words as they are said** (design/listening/, C, step 3). Whisper reads a finished recording, so on its own the
+words appear only when the sentence is over. A screen also shows them while somebody is talking, from a second, small
+streaming model that only draws: the screen sends the same sound to `/say/live` a tenth of a second at a time, the
+brain passes it to `hearing-live` (`brain/hub/live.py`, run from the brain's own image), and the words come back each
+time they change. When the sentence ends it still goes whole to Whisper through `/say/audio`, and Whisper's words are
+the ones that run, go on the card and go in What the house heard. If the live words cannot connect, nothing else
+changes. It is on wherever the house hears; `VOICE_STT_LIVE=off` turns it off.
+
+Chosen from a measurement on 17 December 2026 on the same N150. The clips were 30: ten house commands in three
+synthetic voices, fed 100 ms at a time as a microphone would, on one core, with sherpa-onnx 2.0.4.
+
+| Model | Right | First word after speech starts | All words after speech ends | Share of one core |
+|---|---|---|---|---|
+| Whisper base.en (the house's, not streaming) | 25/30 | at the end | 0.97 s | about 1 s of work per sentence |
+| NeMo FastConformer transducer, 80 ms, int8 | 21/30 | 0.78 s | 0.47 s | 0.45 |
+| **Zipformer en 2023-06-26 mobile (chosen)** | 20/30 | 0.91 s | 0.50 s | 0.065 |
+| Kroko 2025-08-06 | 19/30 | 1.26 s | 0.77 s | 0.03 |
+| Zipformer en 20M 2023-02-17 mobile | 0/30 (drops each first word) | | | 0.03 |
+| Nemotron streaming 0.6B, 160 ms, int8 | 25/30 | too slow to run live | | 2.2 (7.6 on three threads) |
+| Parakeet unified 0.6B, streaming 560 ms, int8 | 27/30 | too slow to run live | | 3.0 |
+
+The Zipformer is nearly as accurate as the FastConformer for a seventh of the work, is Apache-2.0, and is small
+enough that a Pi 5 should run it (not measured). Every streaming model heard "set the living room" as "said", which
+Whisper does not, and that is why they only draw. More threads made every model slower on this box. The model is
+fetched on the service's first start (305 MB, 83 MB kept) and checked against the hashes in `live.py`.
 
 Exit test: unplug the router's uplink; from the wall, say "movie in the den"; the room changes and the toast shows.
 
@@ -201,20 +256,24 @@ The hub already runs on anything with systemd and Docker: Pi 5, NUC, mini PC, VM
 the pieces are Compose profiles, and what is turned on and how big depends on the host. The choice is made once, on
 the host, and can be overridden.
 
-| Host class | How it is recognized | Speech-to-text | Wake word | Text-to-speech |
+| Host class | Speech-to-text | Short command | Wake word | Text-to-speech |
 |---|---|---|---|---|
-| Small: Pi 5 with 4 GB, or any arm64 with 4 cores and under 6 GB | `nproc`, `/proc/meminfo`, `uname -m` | faster-whisper *tiny* or *base*, int8 | On the satellite only (microWakeWord); the hub does not listen | Piper low-quality voice |
-| Medium: Pi 5 with 8 GB, or arm64 with 8 GB or more | as above | faster-whisper *small*, int8 | Satellite first; openWakeWord on the hub for a panel microphone | Piper medium voice |
-| Large: x86-64 with 4+ cores and 8 GB or more (NUC, mini PC, VM) | `uname -m` x86_64 plus cores and memory | faster-whisper *small* or *medium*, float16 where the CPU allows | openWakeWord on the hub for every microphone, satellites included | Piper high-quality voice |
-| Accelerated: any of the above with a usable GPU or NPU | `/dev/dri` with a supported driver, `nvidia-smi`, Hailo or Coral present | *large-v3* on the accelerator | as Large | as Large, or a neural voice if the accelerator has room |
+| Small: under 8 GB | faster-whisper *tiny.en*, int8 | not measured | On the satellite only (microWakeWord); the hub does not listen | Piper low-quality voice |
+| Medium: Pi 5 or CM5 with 8 GB | *base.en*, int8 | not measured | Satellite first; openWakeWord on the hub for a panel microphone | Piper medium voice |
+| Large: x86-64 with 4+ cores and 8 GB or more | *base.en*, int8 | **1.1 s measured** (N150; *small.en* 3.1 s, *medium.en* 9.4 s) | openWakeWord on the hub for every microphone, satellites included | Piper high-quality voice |
+| Accelerated: any of the above with a usable GPU or NPU | *base.en* until something bigger is measured on it | not measured | as Large | as Large, or a neural voice if the accelerator has room |
 
-Expected latency for a short sentence, to be replaced by measurements: Small 1 to 3 s, Medium about 1.5 s, Large under
-1 s, Accelerated well under 1 s.
+The sizes are `host-tier.sh`'s (`docs/host-tiers.md`). The measurements were 20 clips of ten house commands in two
+synthetic voices, so they say how long a model takes and little about how well it hears a real voice across a kitchen.
+*base.en* got 19 of the 20 exactly right, *tiny.en* 17, *small.en* 19, *medium.en* 20. Models named *.en* hear English
+only; a house in another language is not offered the microphone until a multilingual model is set by hand
+(`VOICE_STT_MODEL=base`) and measured.
 
 How it is chosen: `driver-layer/host-tier.sh` measures the machine on every install and writes
 `HOST_TIER=small|medium|large|accelerated` (`docs/host-tiers.md`, which also decides what else a hub is offered); the
-voice takes its size from that rather than a `VOICE_TIER` of its own, and `install.sh` writes the matching `VOICE_STT_MODEL`, `VOICE_TTS_VOICE` and `VOICE_WAKE=satellite|hub` into `driver-layer/.env`, the way
-it writes the radio profiles today, and a hand-edited value there wins over the guess. The voice containers read
+voice takes its size from that rather than a `VOICE_TIER` of its own. The same script writes `HOST_STT_MODEL`, the
+speech model for that size, and a `VOICE_STT_MODEL` written by hand in `driver-layer/.env` wins over it. The voice
+(`VOICE_TTS_VOICE`) and the wake word (`VOICE_WAKE`) are not sized yet. The voice containers read
 those variables; nothing else in the stack changes between tiers, and the brain speaks the same Wyoming to all of them.
 The panel says which tier it is running under *This hub* in plain words ("Listening with the small model; a bigger hub
 would hear better"), and the health list says so if the chosen model keeps missing (recognition confidence low, or
@@ -345,6 +404,13 @@ Exit test: from the wall, tap the orb and say "kitchen lights off"; the orb hold
 sentence is spoken, the lights go off, and the toast reads *Kitchen lights off.* within two seconds of the last word.
 No model was called, and no audio left the house.
 
+**The wall has since become two things, and one of them is a browser again** (noted 2 December 2026). A wall unit
+running our own image is Chromium on Linux (`startup/wall.sh`), opened on `http://localhost`, which a browser treats
+as secure. So it uses `getUserMedia`, the first of the two sources above, and `wall.sh` allows the microphone without
+a permission question, since nobody at a wall can answer one. A screen showing another box's hub reaches it by plain
+http, and `wall.sh` tells the browser that one address is the house's own. The Android kiosk still needs its bridge,
+and until that is built a tap there opens the box to type in.
+
 ## A wake word is another route, not a replacement for the tap
 
 *Added 12 September 2026, from the question "isn't it possible to have a wake word too, or instead?"*
@@ -461,10 +527,10 @@ answer is.
 |---|---|
 | `done` | the `spoken` variant. *"Living room TV on."* |
 | `answer` | the `spoken` variant, shortened as above. *"One of the two kitchen lights is on."* |
-| `explain` | a pointer, never the paragraph. *"There's an answer on the screen."* |
+| `explain` | a pointer, never the paragraph. *"The answer is on the screen."* |
 | `action` | a pointer, never the proposal. *"There's something to confirm on the screen."* Nothing happens until a hand does it; that rule does not move for voice |
-| `rule` | a pointer. *"I've written that up; it's waiting under Routines."* |
-| not understood -- the 422 | spoken, always. *"I didn't catch that."* Silence here reads as the house ignoring you, and `Say.vue` has already learned that lesson once on the screen |
+| `rule` | a pointer. *"The house wrote that up as a routine. It's waiting under Routines."* |
+| not understood -- the 422 | spoken, always. *"The house didn't catch that."* The house speaks of itself as the house, out loud as on screen (`design/words-house-says/`, A) Silence here reads as the house ignoring you, and `Say.vue` has already learned that lesson once on the screen |
 
 **A message is never spoken.** Not a receipt, not a house message, not an attention chip, and -- the one worth saying
 plainly -- **not an alert**. `docs/messages.md` gives the four classes and routes an alert to the band, the log, and a
@@ -596,6 +662,24 @@ is a new plan, and the first thing it has to say is what the relay can see.
    to listen to before any engine existed. What is left of this milestone is the hearing half and the measurements --
    and the latency table above is still expectations rather than results, because there is nothing to measure until
    speech-to-text lands.
+   **The hearing half is built, 2 December 2026, and is off until a hub is told to listen.** `wyoming-whisper` runs
+   beside Piper under the same `voice` profile, on loopback only. `brain/hub/ear.py` speaks Wyoming to it, and
+   `POST /say/audio` takes one recording and answers with its words, which the panel then sends to `/say` with `spoken`
+   exactly as the preview did. The route refuses a phone that is away, and nothing is kept. `/home` says `hears` when
+   the hub has a model for the house's language. In the panel, `ear.ts` opens this screen's microphone where the page is
+   allowed one, and `hearing.ts` decides the sentence is over after 0.9 s of quiet (six seconds if nobody starts,
+   fifteen at most). With *base.en* that is about two seconds from the last word to the answer on an N150. To turn it
+   on: add `voice` to `COMPOSE_PROFILES` and set `VOICE_STT=whisper` and `VOICE_TTS=piper` in `driver-layer/.env`.
+   Pinned by `brain/tests/test_ear.py`, `app/tests/hearing.test.ts`, `app/tests/ear.test.ts` and
+   `app/e2e/hearing.spec.ts`, whose browser is given a sound file as its microphone.
+
+   A phone on `http://hub.local` can never have a microphone, so there the orb says talking works in the Houses app
+   and opens the switch to it, whose page is the house's secure at-home one with the microphone allowed (5 December
+   2026, `design/orb-at-home/`, C). A wall stays on typing there.
+
+   What is left of this milestone: the exit test said by a person at a real wall, since everything so far was a
+   recorded voice; the Pi 5's row in the table; the Android kiosk's `AudioRecord` bridge; and how a household turns
+   this on from the panel, which is a screen and so starts as a board.
 4. **Shape 1 on phones** -- which is now a smaller milestone than it was, and later. Its recognition was measured on
    14 September 2026 and Chrome's is a cloud service unless somebody has fetched the model, so this no longer waits
    only on the certificate in `docs/away.md`: it waits on shape 2, whose recognizer it will use. What is left of it

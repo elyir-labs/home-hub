@@ -13,16 +13,17 @@
    opens itself -- which is what keeps it honest about the strand layout.ts says must be carried. */
 import { store } from './store'
 import Icon from './Icon.vue'
+import { t } from './words'
 
-const name = () => store.asks[0]?.name ?? 'A phone'
+const name = () => store.asks[0]?.name ?? t('asks.aPhone')
 </script>
 
 <template>
   <button class="nudge ask attention" v-if="store.asks.length && store.askAside" @click="store.askAside = false">
     <span class="nudge-icon"><Icon name="phone" :size="20" /></span>
     <span class="nudge-text">
-      <span class="nudge-title">{{ store.asks.length > 1 ? `${store.asks.length} phones want to be added` : `${name()} wants to be added` }}</span>
-      <span class="nudge-sub">Tap to allow it, or to say not now.</span>
+      <span class="nudge-title">{{ store.asks.length > 1 ? t('asks.manyWant', { n: store.asks.length }) : t('asks.wantsAdded', { name: name() }) }}</span>
+      <span class="nudge-sub">{{ t('asks.tapToAnswer') }}</span>
     </span>
   </button>
 </template>

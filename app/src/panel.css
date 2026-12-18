@@ -28,11 +28,16 @@
   --live: rgb(var(--live-rgb));
   --danger-rgb: 224, 138, 138;
   --danger: rgb(var(--danger-rgb));
+  /* something to look at that is not broken: a plug that cut out (design/plug-cutout/, amber). Its own
+     orange, so it never reads as the lamp's On, nor as the danger rose. */
+  --warn-rgb: 242, 150, 58;
+  --warn: rgb(var(--warn-rgb));
   /* the same three as TEXT. On a dark page they are the colors themselves; a light page needs them
      deeper to be read, while a chip filled with the color is fine as it is (see the light block) */
   --lamp-text: var(--lamp);
   --live-text: var(--live);
   --danger-text: var(--danger);
+  --warn-text: var(--warn);
   /* what a hairline, a track, a hover or a quiet fill is drawn in ON THE PAGE: white over the dark
      sky, ink over the light one. Not for anything drawn on a picture -- a camera frame, artwork, a
      dial -- which is dark in either shade and keeps its white. */
@@ -98,6 +103,7 @@
   --lamp-text: #8a5a14;
   --live-text: #2a7a52;
   --danger-text: #a8423c;
+  --warn-text: #a4520c;
   --surface-rgb: 255, 255, 255;
   --surface: rgba(var(--surface-rgb), 0.66);
   --surface-hi: rgba(30, 27, 36, 0.06);
@@ -186,6 +192,7 @@
   --lamp-text: var(--lamp);
   --live-text: var(--live);
   --danger-text: var(--danger);
+  --warn-text: var(--warn);
   --surface-hi: rgba(255, 255, 255, 0.08);
   --surface-press: rgba(255, 255, 255, 0.13);
   --edge: rgba(255, 255, 255, 0.1);
@@ -277,7 +284,7 @@ input:focus-visible {
   position: relative;
   display: grid;
   grid-template-columns: 256px 1fr;
-  height: 100dvh;
+  height: var(--app-h, 100dvh);
   /* clip, not hidden: the sky's drifting bloom reaches past the edges, and a hidden box with something past its edge
      can still be scrolled -- a field focused during first run once left Home drawn 256px up and to the left. */
   overflow: clip;
@@ -895,9 +902,6 @@ input:focus-visible {
   color: var(--ink-2);
   font-size: 14.5px;
   margin-top: 8px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .room-card.active .room-card-activity {
   color: var(--lamp-text);
@@ -986,9 +990,6 @@ input:focus-visible {
   font-size: 12.5px;
   color: var(--muted);
   line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .scene:active {
   transform: scale(0.98);
@@ -1101,6 +1102,12 @@ input:focus-visible {
 .room-line > * {
   flex: 0 0 auto;
   margin: 0;
+}
+/* a sentence, so it is the one thing on the line that wraps rather than running past the edge */
+.room-line > .kept-line {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-align: left;
 }
 .tiles {
   flex: 1 1 auto;
@@ -1572,9 +1579,6 @@ input:focus-visible {
     margin-top: 5px;
     font-size: 12.5px;
     max-width: 100%;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   /* ---------- what is playing ----------
      At full the artwork IS the card, edge to edge, with the words laid on it and
@@ -1925,6 +1929,10 @@ input:focus-visible {
 .tile.on .tile-state {
   color: var(--ink-2);
 }
+.tile-state b {
+  font-weight: 500;
+  color: var(--card-ink, var(--ink));
+}
 /* a change that never reached the hub (design/out-of-reach/): the card keeps its place, drained, and says so */
 .tile.unreached {
   border-color: rgba(var(--lamp-rgb), 0.22);
@@ -2169,9 +2177,6 @@ input:focus-visible {
   font-size: 19px;
   font-weight: 500;
   line-height: 1.2;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .tile.media.off .media-title,
 .tile.media.dead .media-title {
@@ -2474,9 +2479,16 @@ input:focus-visible {
   .tiles > .tile.wide {
     grid-column: span 2;
   }
+  /* the line takes the screen's width rather than the name's (design/room-head/, C): out from under the
+     name past the back button, and on under the pencil. Both are 44px and the head's gap is 14px. */
   .room-line {
     flex-wrap: wrap;
     overflow: visible;
+    gap: 8px;
+    margin: 14px calc(-44px - 14px) 0;
+  }
+  .room-line > .kept-line {
+    flex-basis: 100%;
   }
   .tile.media {
     grid-template-columns: 72px 1fr;
@@ -2653,18 +2665,16 @@ input:focus-visible {
   color: var(--muted);
 }
 
+/* The cameras wrap rather than running off the screen's edge (design/polish/, Nothing cut off): as many across as
+   fit at 240px or more, and on a phone one under another. */
 .camera-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 12px;
-  overflow-x: auto;
-  margin: 0 -40px;
-  padding: 2px 40px 6px;
-  scroll-snap-type: x proximity;
+  padding: 2px 0 6px;
 }
 .tile.camera.compact {
-  flex: 0 0 280px;
-  width: 280px;
-  scroll-snap-align: start;
+  min-width: 0;
 }
 .tile.camera {
   cursor: pointer;
@@ -2706,9 +2716,7 @@ input:focus-visible {
   color: var(--ink-2);
 }
 .recent-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
 }
 .recent-when {
   font-size: 13px;
@@ -2923,6 +2931,17 @@ input:focus-visible {
   opacity: 0.7;
   font-size: 0.95em;
 }
+/* The two ways out when the hub could not let itself back in (design/reconnecting/, A): stacked, the safe one first. */
+.offline-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 340px);
+  margin-top: 8px;
+}
+.offline-actions .button {
+  justify-content: center;
+}
 .offline-icon {
   width: 60px;
   height: 60px;
@@ -2987,7 +3006,7 @@ input:focus-visible {
 }
 .viewer-frame {
   position: relative;
-  width: min(100%, 1280px, calc((100dvh - 48px) * 16 / 9));
+  width: min(100%, 1280px, calc((var(--app-h, 100dvh) - 48px) * 16 / 9));
   aspect-ratio: 16 / 9;
   border-radius: 24px;
   overflow: hidden;
@@ -3055,6 +3074,47 @@ input:focus-visible {
   position: absolute;
   right: 24px;
   bottom: 22px;
+}
+/* Under the picture, away from home (design/away-video/): what the picture is and Sharper, or why it is a still. */
+.viewer:has(.viewer-under) {
+  grid-template-rows: auto auto;
+  align-content: center;
+  gap: 24px;
+}
+.viewer:has(.viewer-under) .viewer-frame {
+  width: min(100%, 1280px, calc((var(--app-h, 100dvh) - 140px) * 16 / 9));
+}
+.viewer-under {
+  width: min(100%, 1280px);
+  margin: 0;
+}
+.viewer-size {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.viewer-say {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+.viewer-say b {
+  color: #fff;
+  font-weight: 500;
+}
+/* Over the dark veil in every style, as drawn: a dark chip, and the lamp's when Sharper is on. */
+.viewer-size .chip-btn {
+  flex: none;
+  background: rgba(18, 20, 25, 0.72);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.72);
+}
+.viewer-size .chip-btn.on {
+  background: var(--lamp);
+  color: var(--lamp-ink);
+  border-color: transparent;
 }
 .viewer-actions {
   display: flex;
@@ -4405,14 +4465,6 @@ input:focus-visible {
     width: 36px;
     height: 36px;
   }
-  .camera-row {
-    margin: 0 -16px;
-    padding: 2px 16px 6px;
-  }
-  .tile.camera.compact {
-    flex-basis: 240px;
-    width: 240px;
-  }
   .recent li {
     font-size: 14px;
   }
@@ -4424,6 +4476,9 @@ input:focus-visible {
     width: 100%;
     border-radius: 0;
     border: 0;
+  }
+  .viewer-under {
+    padding: 0 24px;
   }
   .viewer-name {
     font-size: 22px;
@@ -4486,10 +4541,6 @@ input:focus-visible {
   font-size: 13.5px;
   color: var(--ink-2);
   line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 @media (max-width: 639px), (max-width: 860px) and (orientation: landscape) {
   .nudge {
@@ -4499,9 +4550,6 @@ input:focus-visible {
   .nudge-text {
     flex-direction: column;
     gap: 2px;
-  }
-  .nudge-sub {
-    -webkit-line-clamp: 3;
   }
 }
 
@@ -4533,7 +4581,7 @@ input:focus-visible {
 .sheet {
   position: relative;
   width: min(100%, 560px);
-  max-height: calc(100dvh - 48px);
+  max-height: calc(var(--app-h, 100dvh) - 48px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -4709,7 +4757,7 @@ input:focus-visible {
   }
   .sheet {
     width: 100%;
-    max-height: 92dvh;
+    max-height: calc(var(--app-h, 100dvh) * 0.92);
     border-radius: 24px 24px 0 0;
   }
   .sheet-head {
@@ -4759,10 +4807,10 @@ input:focus-visible {
   overflow-x: hidden;
   min-width: 0;
   /* The scroller is the screen, exactly. It is the shell's only child while first run is
-     up, and the shell is 100dvh with nothing spilling out of it -- but the grid row it
+     up, and the shell is the screen's height with nothing spilling out of it -- but the grid row it
      sits in resolves to its own content height here, which left the column shorter than
      the wall and defeated the centering below. Said outright rather than inherited. */
-  height: 100dvh;
+  height: var(--app-h, 100dvh);
   /* Was a flat 8vh top / 60px bottom, which on a 1280x800 wall spent 124px on air
      and then pushed Continue off the bottom of the two tallest steps. */
   padding: clamp(28px, 6vh, 72px) 24px clamp(24px, 4vh, 48px);
@@ -4992,109 +5040,6 @@ input:focus-visible {
   color: var(--ink-2);
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-/* From outside, too? -- the optional last step of setup (AddressStep.vue; design/address/, OfferPlain).
-   The address, the price in the open and what stopping does, in one card. `address-` throughout:
-   this sheet is flat, and words like .form or .price already mean something somewhere else. */
-.address-form {
-  width: min(100%, 640px);
-  padding: 18px 20px 20px;
-  border-radius: var(--r-lg);
-  background: rgba(var(--wash-rgb), 0.035);
-  border: 1px solid var(--edge-hi);
-}
-.address-row {
-  display: flex;
-  flex-wrap: wrap;               /* on a phone the verdict goes under the field rather than off the edge (design/store-app/, C) */
-  align-items: center;
-  gap: 8px 18px;
-}
-.address-name {
-  display: flex;
-  align-items: stretch;
-}
-.address-name .input {
-  width: 200px;
-  border-radius: 14px 0 0 14px;
-  border-right: 0;
-}
-.address-zone {
-  display: flex;
-  align-items: center;
-  height: 50px;
-  padding: 0 14px;
-  border-radius: 0 14px 14px 0;
-  background: rgba(var(--wash-rgb), 0.03);
-  border: 1px solid var(--edge);
-  color: var(--ink-2);
-  font-size: 17px;
-}
-.address-said {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  font-size: 14px;
-}
-.address-said.ok {
-  color: var(--live-text);
-}
-.address-said.no {
-  color: var(--danger-text);
-}
-.address-picks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-.address-picks .chip-btn {
-  padding: 7px 14px;
-  font-size: 14px;
-  color: var(--ink);
-}
-.address-picks .chip-btn span {
-  color: var(--muted);
-  margin-left: -7px;
-}
-.address-cost {
-  margin: 18px 0 0;
-  font-size: 15px;
-  color: var(--ink-2);
-}
-.address-amount {
-  font-size: 30px;
-  color: var(--ink);
-  margin-right: 4px;
-}
-.address-stop {
-  margin: 6px 0 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-.address-step .setup-actions {
-  margin-top: 18px;
-}
-.address-out {
-  margin: 10px 0 0;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--muted);
-}
-.address-pay {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-.address-wait {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-}
-.address-wait .setup-status {
-  margin: 0;
 }
 /* Move this phone (MovePage.vue; design/away/, NamedC-move): three steps, only the first of which the page can
    do, numbered in quiet circles the way the board draws them. `move-` throughout: the sheet is flat. */
@@ -5696,7 +5641,8 @@ select.input {
    `display: contents`, the spare line lands in the grid's first column and
    widens it past the step button, which walks the number off the card's center.
    The third-width rule above turns it back on. */
-.clim-short {
+.clim-short,
+.clim-glance {
   display: none;
 }
 .clim-btn {
@@ -6420,9 +6366,6 @@ select.input {
 .door-hint {
   font-size: 12.5px;
   color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .door.attention .door-hint {
   color: var(--lamp-text);
@@ -6774,6 +6717,23 @@ select.input {
   font-size: 13.5px;
   color: var(--muted);
 }
+/* Already in Google Home?, above the brand search (design/nest/) */
+.shared-row {
+  width: 100%;
+  margin-bottom: 18px;
+}
+.shared-else {
+  margin: 6px 0 16px;
+  padding-top: 12px;
+  border-top: 1px dotted var(--edge-hi);
+  color: var(--ink-2);
+  font-size: 14.5px;
+}
+.shared-else b {
+  display: block;
+  font-weight: 500;
+  color: var(--ink);
+}
 .radios {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -6922,6 +6882,401 @@ select.input {
 }
 .routines li.off .routine-name {
   color: var(--ink-2);
+}
+
+/* ---------- A routine, read back (RoutineCard.vue, design/routines/, all three together) ----------
+   The sentence is the card: every word that can change is a word to tap, its choices open under it,
+   and the evening is drawn below in lamp. Shared by the command box, Routines and a row opened in place. */
+.rcard {
+  margin-top: 14px;
+  padding: 22px 24px 20px;
+  border-radius: var(--r-lg);
+  border: 1px solid rgba(var(--lamp-rgb), 0.32);
+  background: var(--surface);
+  backdrop-filter: var(--frost);
+}
+.rcard-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.rcard-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  color: var(--lamp-text);
+  background: rgba(var(--wash-rgb), 0.08);
+}
+.rcard-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rcard-name {
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.rcard-room {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.rcard-say {
+  margin: 18px 0 0;
+  font-size: 22px;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+}
+.rcard-bit {
+  white-space: nowrap;
+}
+.rcard-word {
+  color: var(--ink);
+  border-bottom: 2px dotted rgba(var(--lamp-rgb), 0.75);
+  line-height: 1.25;
+}
+.rcard-word.on {
+  color: var(--lamp-text);
+}
+.rcard-pick,
+.rcard-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.chip-btn.dash {
+  background: transparent;
+  border-style: dashed;
+}
+.chip-btn.picked {
+  color: var(--ink);
+  border-color: rgba(var(--lamp-rgb), 0.6);
+  background: rgba(var(--lamp-rgb), 0.12);
+}
+.rcard-x {
+  display: grid;
+  place-items: center;
+  margin-right: -6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.rcard-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+}
+.rcard-step-b {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  background: rgba(var(--wash-rgb), 0.06);
+}
+.rcard-step-v {
+  min-width: 88px;
+  text-align: center;
+  font-size: 16px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.rcard-step.small .rcard-step-b {
+  height: 30px;
+  padding: 0 8px;
+}
+.rcard-step.small .rcard-step-v {
+  min-width: 76px;
+  font-size: 15px;
+}
+.rcard-line,
+.tonight-line {
+  position: relative;
+  height: 46px;
+  margin: 18px 0 0;
+}
+.rcard-axis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(var(--wash-rgb), 0.09);
+}
+.rcard-on {
+  position: absolute;
+  top: 6px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--lamp);
+  box-shadow: 0 0 18px rgba(var(--lamp-rgb), 0.45);
+}
+.rcard-dot,
+.tonight-dot {
+  position: absolute;
+  top: 5px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: var(--lamp);
+}
+.tonight-dot {
+  width: 10px;
+  height: 10px;
+  top: 8px;
+  margin-left: -5px;
+  box-shadow: 0 0 0 3px var(--surface);
+}
+.rcard-tick {
+  position: absolute;
+  top: 26px;
+  transform: translateX(-50%);
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rcard-tick.named {
+  color: var(--ink-2);
+}
+.rcard-tick.first {
+  transform: none;
+}
+.rcard-tick.last {
+  transform: translateX(-100%);
+}
+.rcard-bed {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--edge);
+  background: rgba(var(--wash-rgb), 0.04);
+}
+.rcard-bed-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 16px;
+}
+.rcard-bed-why {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.rcard-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.rcard-starts {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.rcard-remove {
+  margin-left: auto;
+  font-size: 14px;
+}
+.rcard-foot .button.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--bg);
+}
+/* design/routines/SayA: while a routine is read back the box keeps the sentence and has the bar to itself, the
+   rest stepping aside as it does while somebody types; the card stands centered over the box; and the page behind
+   sits under a veil, so the card is the one thing to answer */
+.bottombar .say-look.say-routine {
+  left: 50%;
+  translate: -50% 0;
+  width: 816px;
+  max-width: calc(100vw - 20px);
+  margin: 0;
+}
+.dock-body:has(.say-routine) > :not(.say),
+.bottombar:not(.dock):has(.say-routine) > :not(.say) {
+  display: none;
+}
+.bottombar:not(.dock) .say:has(.say-routine) {
+  flex: 1 1 auto;
+}
+/* painted first inside the bar, so the box above it stays lit; fixed, so it covers the page (nothing in the bar's
+   own chain is a backdrop root while a card is up) */
+.bottombar:has(.say-routine)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 13, 24, 0.5);
+  backdrop-filter: blur(5px);
+}
+:root[data-shade='light'] .bottombar:has(.say-routine)::before {
+  background: oklch(0.4 0.04 265 / 0.28);
+}
+.say-kept {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.say-kept .linkish {
+  margin-left: auto;
+}
+
+/* Routines: the say box and New routine side by side; Tonight; rows that open their card in place */
+.routines-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.routines-top .search {
+  flex: 1 1 280px;
+}
+.routines-add {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.routines-shapes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+.routines-things {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.routines-things-room {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.routines-shapes > .linkish {
+  align-self: flex-start;
+}
+.routine-open {
+  text-align: left;
+}
+.routines li.routine-editing {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.routines li.routine-editing .rcard {
+  margin-top: 0;
+}
+.routines li.routine-gone {
+  opacity: 0.6;
+}
+.tonight {
+  margin: 0 0 18px;
+}
+.tonight-line {
+  margin-top: 4px;
+}
+.tonight-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+.tonight-item {
+  display: inline-flex;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.tonight-at {
+  color: var(--lamp-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* On its own, on a lamp's or a plug's pane (OnItsOwn.vue, design/routines/ThingC) */
+.own {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.own-head {
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.own-fold {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.own-fold svg:first-child {
+  color: var(--lamp-text);
+}
+.own-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.own-sum {
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--lamp-rgb), 0.6);
+  text-underline-offset: 4px;
+}
+.own-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--edge);
+  background: var(--surface);
+}
+.own-what {
+  flex: 1;
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 16px;
+}
+.own-what small {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.own-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.own-more {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.5;
 }
 
 /* ---------- What the lights tell you (SignalsPage.vue, design/signal/Chosen.dc.html) ----------
@@ -8075,7 +8430,7 @@ select.input {
     align-items: center;
   }
   .rail-home .bento {
-    --row: clamp(80px, calc((100dvh - 352px) / 2), 196px);
+    --row: clamp(80px, calc((var(--app-h, 100dvh) - 352px) / 2), 196px);
     flex: 1;
     margin: 0 -24px;
     padding-left: 24px;
@@ -8171,11 +8526,9 @@ select.input {
    phone or a 7-inch a thing that is off is a short bar at the end. */
 .scenes-pills {
   grid-column: 1 / -1;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 8px;
   margin: 6px 0 0;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 .scenes.scenes-pills .scene {
   flex: none;
@@ -8232,6 +8585,10 @@ select.input {
   .tiles > .tile.wide[data-size='half'],
   .tiles > .tile.wide[data-size='third'] {
     grid-column: auto;
+  }
+  /* a card that needs the width, or would sit alone in its row, takes the row (design/room-head/, Fit; RoomView's across) */
+  .tiles > .tile[data-across][data-size] {
+    grid-column: 1 / -1;
   }
   .tiles > .tile[data-size='half'] {
     grid-row: span 2;
@@ -9729,11 +10086,6 @@ select.input {
 .shell[data-nav='top'][data-layout='wall'] .nudge {
   flex: 0 0 auto;
 }
-/* and one line of sub, so a long sentence cannot do what a fourth chip cannot.
-   Wall gives up the second line of everything else it draws for the same reason. */
-.shell[data-nav='top'][data-layout='wall'] .nudge-sub {
-  -webkit-line-clamp: 1;
-}
 /* the left third: 460 of the board's 1440, and it holds its share rather than a
    fixed width, because the row beside it is what gets the rest */
 /* measured from the screen's edge rather than the stage's, which is where the
@@ -9909,6 +10261,147 @@ select.input {
 .wall-stage .bento .tile.climate {
   width: calc(var(--row) * 0.957);
 }
+/* The row ends at the screen's edge (design/polish/, Cut-MoreC, chosen 4 December 2026). As many cards as fit
+   whole, and the last of them gives its lower half to a card listing the rest, which opens Rooms. BentoRow
+   measures where the edge falls. The card takes its column's width and adds none of its own. */
+.wall-stage .bento .bento-card.halved {
+  grid-row: span 1;
+  height: auto;
+  align-self: stretch;
+}
+.wall-stage .bento .bento-rest {
+  grid-row: span 1;
+  contain: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+}
+.wall-stage .bento .bento-rest.beside {
+  grid-row: span 2;
+  contain: none;
+  width: var(--beside);
+  height: var(--tall-card);
+  align-self: center;
+}
+.bento-rest-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 17px;
+  font-weight: 500;
+}
+/* The rest as small switches (design/more-on/, A): the big cards at a third of the size, two across under the
+   last card and as many as fit beside it. The grid's own size says how many places there are (restcard.ts). */
+.bento-rest-rooms {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.bento-rest-grid {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(var(--across, 2), minmax(0, 1fr));
+  grid-auto-rows: minmax(58px, 1fr);
+  align-content: start;
+  gap: 8px;
+}
+.rest-chip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 4px 10px 8px;
+  border-radius: var(--r-md);
+  border: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.rest-dot {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink-2);
+}
+.rest-dot.lit {
+  background: rgba(var(--lamp-rgb), calc(0.12 + var(--l, 1) * 0.2));
+  color: var(--lamp);
+  box-shadow: 0 0 calc(6px + var(--l, 1) * 14px) rgba(var(--lamp-rgb), calc(0.15 + var(--l, 1) * 0.3));
+}
+.rest-dot.run {
+  background: rgba(var(--live-rgb), 0.14);
+  color: var(--live);
+}
+.rest-chip-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  margin-bottom: 2px;
+}
+.rest-chip-words > :first-child { font-size: 13.5px; font-weight: 500; }
+.rest-chip-words > :last-child { font-size: 12px; color: var(--ink-2); }
+.rest-chip.kept .rest-chip-words > :first-child { color: var(--ink-2); }
+.rest-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 4px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.rest-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--live);
+}
+.rest-chip:has(.lit) .rest-bar i { background: var(--lamp); }
+.rest-more {
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  background: none;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--ink) 16%, transparent);
+  color: var(--ink-2);
+  font-size: 14px;
+}
+.rest-stack { display: flex; }
+.rest-stack .rest-dot { width: 22px; height: 22px; }
+.rest-stack .rest-dot + .rest-dot { margin-left: -8px; }
+/* the house's scenes, which the row no longer carries on a wall, as buttons beside the reminder */
+.nudges > .band-scenes {
+  grid-column: auto;
+  flex-wrap: nowrap;
+  flex: none;
+  align-self: center;
+  margin: 0;
+}
 
 /* ---------- what is playing, on glass ----------
    design/player/RowA.dc.html, chosen 24 September: the cover is the card, and
@@ -9947,7 +10440,7 @@ select.input {
   position: relative;
   z-index: 1;
   border-radius: var(--r-lg);
-  padding: 18px 20px 20px;
+  padding: 14px 16px 16px;
 }
 [data-face='glass'] .wall-stage .bento .tile.media .media-text {
   gap: 3px;
@@ -9960,13 +10453,14 @@ select.input {
   font-size: 19px;
   font-weight: 600;
   letter-spacing: -0.015em;
-  white-space: nowrap;
 }
+/* the episode line is whole even where it takes two lines, so the glass is kept tight enough to stay at the cover's foot then too (Nothing cut off) */
 [data-face='glass'] .wall-stage .bento .tile.media .media-sub {
   color: var(--ink-2);
+  font-size: 13px;
 }
 [data-face='glass'] .wall-stage .bento .tile.media .media-controls {
-  margin-top: 16px;
+  margin-top: 12px;
   flex-wrap: wrap;
   justify-content: center;
   gap: 0 30px;
@@ -9977,7 +10471,7 @@ select.input {
   order: -1;
   flex: 0 0 100%;
   height: 3px;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
   border-radius: 3px;
   background: rgba(var(--wash-rgb), 0.24);
 }
@@ -10098,7 +10592,7 @@ select.input {
   /* 548 of the board's 900, which is what there is room for once the greeting is
      gone: two rows and the gap between them, and taller than the Rail's by the
      whole height of the header it does not have */
-  --row: clamp(168px, calc((100dvh - 332px) / 2), 264px);
+  --row: clamp(168px, calc((var(--app-h, 100dvh) - 332px) / 2), 264px);
 }
 
 /* On a phone there is no left third to give away: the screen is already a
@@ -10627,6 +11121,24 @@ select.input {
   width: 460px;
   max-width: 80vw;
 }
+/* design/orb-at-home/, C: the card that points to the Houses app is one sheet across the phone, words above
+   and the two answers in a row under them */
+.say-elsewhere li {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.say-elsewhere .draft-actions {
+  flex-direction: row;
+}
+.bottombar .say-elsewhere {
+  max-width: calc(100vw - 32px);
+  border-radius: var(--r-md);
+}
+.bottombar .say-elsewhere li {
+  padding: 14px 16px;
+  background: none;
+  border: 0;
+}
 
 /* What the box says back is made of what the box is made of. These four hang over
    the bar on their own, so they were the last paper literal left inside the face --
@@ -10657,16 +11169,17 @@ select.input {
 }
 /* The bar's own glass is a backdrop root, so a sheet inside it blurs only the bar and not the tiles it
    reaches up over: a short answer sits over empty sky, but a look or a draft lies across the bento and
-   its words were read through the tiles. Those two get a backing under the glass. */
-[data-face='glass'] .bottombar :is(.say-look, .drafts) {
+   its words were read through the tiles. Those get a backing under the glass, and so does the card after a
+   spoken sentence, which reaches up over the tiles on a wall. */
+[data-face='glass'] .bottombar :is(.say-look, .drafts, .say-heard, .say-note:has(.say-heard-meant)) {
   background-color: rgba(var(--surface-rgb), 0.94);
 }
-:root[data-shade='light'] .bottombar :is(.say-look, .drafts) {
+:root[data-shade='light'] .bottombar :is(.say-look, .drafts, .say-heard, .say-note:has(.say-heard-meant)) {
   background-color: rgba(var(--surface-rgb), 0.985);
 }
 /* And while one is open the bar sets its own blur down: under it, the parts of the card that hang
    out of the bar still showed the rows behind them, whatever the card's own backing. */
-[data-face='glass'] .dock-body:has(.say-look, .drafts) {
+[data-face='glass'] .dock-body:has(.say-look, .drafts, .say-heard, .say-heard-meant) {
   backdrop-filter: none;
 }
 
@@ -10959,7 +11472,7 @@ select.input {
 }
 /* only while somebody is in it: a sentence left unsent keeps the box wide, and the dock grows to hold it
    rather than leaving no way out of it */
-.dock-body:has(.say:focus-within, .say.listening) > :not(.say) {
+.dock-body:has(.say-box:focus-within, .say.listening) > :not(.say) {
   display: none;
 }
 /* the bar above it keeps what a glance wants: the time, whether the house is connected, and who is home */
@@ -11219,7 +11732,7 @@ select.input {
 .bento {
   --row: clamp(
     150px,
-    calc((100dvh - 500px) / 2),
+    calc((var(--app-h, 100dvh) - 500px) / 2),
     196px
   ); /* 196 on a 900-tall wall, as drawn; smaller rather than scrolling on a shorter screen */
   display: grid;
@@ -11346,9 +11859,6 @@ select.input {
 .bento .tile.media .media-title {
   font-size: 21px;
   white-space: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
 }
 .bento .tile.media .media-controls {
   margin-top: 14px;
@@ -11479,14 +11989,16 @@ select.input {
      so there is no dark glass to keep a light number for -- which is what --ink-lit was doing here. */
 }
 .bento .tile.climate .clim-doing {
+  display: none;
+}
+.bento .tile.climate .clim-glance {
+  display: block;
+  color: var(--ink-2);
   grid-column: 1 / -1;
   grid-row: 3;
   margin-top: 8px;
   font-size: 12.5px;
   text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   min-width: 0;
 }
 
@@ -11549,9 +12061,6 @@ select.input {
 .bento .scene-card .scene-hint {
   color: var(--card-ink-2, var(--ink-2));
   white-space: normal;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
 }
 .bento .scene-card .scene.active .scene-icon,
 .bento .scene-card .scene.done .scene-icon {
@@ -11584,8 +12093,24 @@ select.input {
   white-space: normal;
 }
 .shell[data-nav='top'] .nudge-sub {
-  -webkit-line-clamp: 1;
   font-size: 13px;
+}
+/* A sub is never cut with "..." (design/polish/, Nothing cut off), and on a screen hung wide the band still has one
+   chip's height. So there the sentence sits beside its title rather than under it, and wraps: two lines beside one
+   is the height of a title over one. e2e/cut.spec.ts holds the band clear of the row. */
+@media (orientation: landscape) and (min-width: 861px) {
+  .shell[data-nav='top'] .nudge {
+    max-width: 640px;
+  }
+  .shell[data-nav='top'] .nudge-text {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+  .shell[data-nav='top'] .nudge-title {
+    flex: none;
+    white-space: nowrap;
+  }
 }
 
 @media (max-width: 639px), (max-width: 860px) and (orientation: landscape) {
@@ -12370,6 +12895,52 @@ select.input {
   color: var(--ink-2);
   max-width: 30em;
 }
+/* A plug that measures what it draws (design/plug-power/PaneC): now, the day, then the totals. */
+.plug-now,
+.plug-sums {
+  margin: 6px 0 0;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.plug-now b,
+.plug-sums b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.plug-day {
+  margin-top: 24px;
+  max-width: 560px;
+}
+.plug-day svg {
+  display: block;
+  width: 100%;
+  height: 100px;
+}
+.plug-day rect.past {
+  fill: rgba(var(--lamp-rgb), 0.55);
+}
+.plug-day rect.now {
+  fill: var(--lamp);
+}
+.plug-day rect.later {
+  fill: rgba(var(--wash-rgb), 0.12);
+}
+.plug-day-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.plug-day + .plug-sums {
+  margin-top: 6px;
+}
+/* one line on a wall, as LineOpenA drew it, rather than leaving "on." alone under it */
+.opened-limit .opened-kind-why {
+  max-width: 62ch;
+}
 /* The instrument is the OBJECT of this pane: it travels further than the pane did and settles
    after it has landed, which is the move the 260px watermark used to make and the reason a pane
    reads as a thing rather than a picture. It keeps that beat instead of the body's four, so it
@@ -12478,7 +13049,92 @@ select.input {
   flex: none;
 }
 .pane-why.roof-wrong {
-  color: var(--danger-text);
+  color: var(--warn-text);
+}
+/* TWO SWITCHES FOR ONE LIGHT (design/switch-pair/SwitchesB-light.dc.html, chosen 30 November 2026): the
+   light's own screen lists them, each with what its sensor last saw, above the line about the wall. */
+.pane-pair {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.pane-pair-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.pane-pair-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: inherit;
+  font-size: 14.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: var(--edge);
+  cursor: pointer;
+}
+.pane-pair-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 0 6px 0 12px;
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, .045);
+  border: 1px solid var(--edge);
+}
+.pane-pair-says {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.pane-pair-name {
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--ink);
+}
+.pane-pair-saw {
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.pane-pair-saw.now {
+  color: var(--lamp);
+}
+.pane-pair-field {
+  font: inherit;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--lamp);
+  outline: none;
+  padding: 0;
+  min-width: 0;
+}
+.pane-pair-pen {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: var(--r-sm);
 }
 @media (max-height: 860px) and (min-width: 861px) {
   .pane-body.pane-roof {
@@ -14121,33 +14777,180 @@ button.reading[data-held] {
   transition: transform 0.18s var(--ease);
 }
 
-/* ---------- move 6: the house is listening ----------
+/* ---------- the house is listening (design/listening/, C, chosen 17 December 2026) ----------
  *
- * The last of the eight to find somewhere to live. design/nightfall Motion, 6 -
- * Listening: the orb held at 1.18 while somebody is talking, 320ms in and 520ms
- * out, and one ring when the sentence lands -- scale(.86) out to scale(2.2),
- * opacity peaking at .55 and gone by the end. Once per sentence, not a pulse: a
- * pulse is a loading spinner, and this is the house hearing one thing.
+ * Move 6 held the orb at 1.18 for the whole turn, and on a wall that read as frozen: waiting for
+ * somebody to start, the sentence itself, the quiet that ends it and the hub working out the words all
+ * looked the same. Now the bar becomes the wave for the turn. It opens wider than it does for typing,
+ * the orb and the field step aside, the wave (Say.vue, wave.ts) fills it and follows the voice, and the
+ * keyboard sits at one end for typing instead with Stop at the other. The words stand on the sheet
+ * above the bar, big enough to check from across the room. One ring still marks the sentence landing.
  *
- * The held state is the half the canvas was NOT drawn with, and it is here
- * because a tap has no letting go: the board's ring is the mark at the end, so
- * something has to say the house is still there while the sentence is being
- * said. Under reduced motion that is all that is left of this move, and it is
- * carried in words -- Say.vue puts "Listening…" in the line under the box --
- * because a state that persists cannot say itself by moving.
- *
- * The scale is on the orb ITSELF and the ring is a sibling, never a wrapper
- * around the two: the orb's blooms are blurred with `filter` behind their own
- * `backdrop-filter`, and this file has three entries already for what happens
- * when an ancestor forms a backdrop root. Keeping the scale here means never
- * having to find out whether a transform makes one more.
+ * Under reduced motion the wave does not move (wave.ts draws the line brightening with the voice), and
+ * the words on the sheet still say Listening… and Working it out…, which is what a state that persists
+ * has to do when it cannot say itself by moving.
  */
-.say-orb {
-  transition: transform 520ms var(--settle, var(--ease));
+.say-wave,
+.say-kbd,
+.say-stop {
+  display: none;
 }
-.say.listening .say-orb {
-  transform: scale(1.18);
-  transition-duration: 320ms;
+.say.listening .say-box {
+  position: relative;
+  box-shadow: 0 10px 44px -12px rgba(139, 123, 255, 0.5);
+}
+.say.listening .say-wave {
+  display: block;
+  position: absolute;
+  inset: 0 58px;
+  width: calc(100% - 116px);
+  height: 100%;
+  pointer-events: none;
+}
+.say.listening :is(.say-orb, .say-box input, .say-box .button) {
+  visibility: hidden;
+}
+.say.listening :is(.say-kbd, .say-stop) {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: rgba(var(--wash-rgb), 0.08);
+  color: var(--ink-2);
+}
+.say-kbd {
+  left: 6px;
+}
+.say-stop {
+  right: 6px;
+}
+.bottombar.dock .say.listening {
+  max-width: none;
+}
+.bottombar.dock .say.listening .say-box {
+  width: min(920px, calc(100vw - 80px));
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+[data-face='glass'] .bottombar.dock .say.listening .say-box {
+  background-image: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+[data-face='glass'] .bottombar.dock .say.listening .say-box::after {
+  display: none;
+}
+.dock-body:has(.say.listening) {
+  box-shadow:
+    0 24px 60px -18px rgba(0, 0, 0, 0.7),
+    0 10px 44px -12px rgba(139, 123, 255, 0.5);
+}
+@media (max-width: 639px) {
+  .bottombar.dock:has(.say.listening) {
+    padding-inline: 10px;
+  }
+  .bottombar.dock .say.listening .say-box {
+    width: calc(100vw - 38px);
+  }
+}
+/* the words on the sheet above, as wide as the bar */
+.bottombar .say.listening .say-hint {
+  right: 0;
+  padding: 16px 24px 18px;
+  border-radius: var(--r-lg);
+  white-space: normal;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.say-wait {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.say-work {
+  display: block;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.say-words + .say-work {
+  margin-top: 6px;
+}
+@media (max-width: 639px), (max-width: 860px) and (orientation: landscape) {
+  .bottombar .say.listening .say-hint {
+    font-size: 23px;
+    padding: 14px 18px 16px;
+  }
+}
+/* what was heard, above what came of it: on the answer's own sheet, so it is made of what every face makes
+   that sheet of */
+.say-answer.say-heard {
+  flex-direction: column;
+  gap: 5px;
+  min-width: 320px;
+  max-width: min(60ch, 80vw);
+}
+.say-heard-said {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.say-answer .say-heard-said svg {
+  color: var(--muted);
+  margin: 0;
+}
+.say-heard-did {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.say-heard-tick {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(var(--live-rgb), 0.18);
+  color: var(--live-text);
+}
+.say-answer .say-heard-tick svg {
+  color: inherit;
+  margin: 0;
+}
+.say-heard-again {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+/* "Did you mean ...?": each thing it might be, as what saying yes would do */
+.say-heard-meant {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.say-note .say-heard-meant {
+  margin-top: 8px;
+}
+/* while the house listens for the answer, under the question */
+.say-heard-listen {
+  font-size: 15px;
+  color: var(--ink-2);
 }
 /* A sibling of the box, not a child: the pill is `overflow: hidden` under glass
    and would clip the ring at 56px, and the orb is clipped tighter still to keep
@@ -14190,12 +14993,6 @@ button.reading[data-held] {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .say-orb {
-    transition: none;
-  }
-  .say.listening .say-orb {
-    transform: none;
-  }
   /* the move collapses to the fade every one of the eight collapses to -- and it
      keeps an animation rather than losing one, because Say.vue takes the ring
      off on its own animationend and a ring that never ended would never go */
@@ -14268,6 +15065,394 @@ button.reading[data-held] {
   min-width: 0;
   min-height: 0;
   scroll-snap-align: start;
+}
+
+/* ---------- what the cameras saw (design/camera-recording/, B with C's line) ----------
+ * On a hub that keeps recordings the frames are one row of three along the top, and the day's moments run under
+ * them as cards of 256, as many as fit whole and then one for the rest (moments.ts). The stage still does not
+ * scroll on a wall. On a phone the frames go two across and the moments are a list, and the page scrolls. */
+.cameras.recorded .cameras-all {
+  flex: 0 0 auto;
+  grid-auto-columns: calc((100% - 2 * 20px) / 3);
+}
+/* Offering to keep recordings (design/recording-on/, A): the frames are one row, four across as the board drew them, and
+   the offer takes the place the clips will have. */
+.cameras.offering .cameras-all {
+  flex: 0 0 auto;
+  grid-auto-columns: calc((100% - (var(--cam-across, 3) - 1) * 20px) / var(--cam-across, 3));
+}
+.cameras.offering .cameras-all > .tile.camera {
+  border-radius: var(--r-lg);
+}
+.cameras.recorded .cameras-all > .tile.camera {
+  border-radius: var(--r-lg);
+}
+.stage:has(> .cameras.recorded.on-phone),
+.stage:has(> .cameras.offering.on-phone) {
+  overflow-y: auto;
+}
+.cameras.recorded.on-phone .cameras-all,
+.cameras.offering.on-phone .cameras-all {
+  width: 100%;
+  grid-auto-flow: row;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+  gap: 12px;
+  overflow: visible;
+}
+.cameras.recorded.on-phone .cameras-all > .tile.camera,
+.cameras.offering.on-phone .cameras-all > .tile.camera {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-md);
+}
+.cameras.recorded.on-phone .tile.camera .tile-icon,
+.cameras.offering.on-phone .tile.camera .tile-icon {
+  display: none;
+}
+.cameras.recorded.on-phone .tile.camera .tile-name,
+.cameras.offering.on-phone .tile.camera .tile-name {
+  font-size: 14px;
+}
+.cameras.recorded.on-phone .tile.camera .camera-bottom,
+.cameras.offering.on-phone .tile.camera .camera-bottom {
+  left: 11px;
+  bottom: 9px;
+}
+.cameras.recorded.on-phone .tile.camera .camera-top,
+.cameras.offering.on-phone .tile.camera .camera-top {
+  top: 8px;
+  right: 8px;
+}
+.cameras.recorded.on-phone .tile.camera .chip,
+.cameras.offering.on-phone .tile.camera .chip {
+  font-size: 10px;
+  padding: 3px 7px;
+}
+.moments {
+  flex: 0 0 auto;
+  margin-top: 29px;
+}
+.moments-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.moments-title {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.moments-h {
+  font-size: 13px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.moments-s {
+  font-size: 14.5px;
+  color: var(--muted);
+}
+.moments-days {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-hi);
+}
+.moments-days button {
+  font: inherit;
+  font-size: 14px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.moments-days button.on {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--ink);
+}
+.moments-row {
+  display: flex;
+  gap: 20px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.moment {
+  flex: 0 0 256px;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.moment-pic {
+  position: relative;
+  display: block;
+  height: 144px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  background: var(--bg-2);
+}
+.moment-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.moment-len {
+  position: absolute;
+  right: 9px;
+  bottom: 8px;
+  font-size: 12px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(12, 13, 16, 0.62);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.moment-what {
+  margin-top: 11px;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.moment-when {
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.moment-when b {
+  font-weight: 500;
+  color: var(--lamp);
+}
+.moment.new .moment-pic {
+  border-color: rgba(var(--lamp-rgb), 0.75);
+}
+.moment.rest .moment-pic {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding: 0 20px;
+  background: var(--surface-hi);
+}
+.moment-n {
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.moment-l {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.moment:active,
+.moment-row:active {
+  transform: scale(0.985);
+}
+.moments-none {
+  margin: 14px 0 0;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+.cameras.on-phone .moments {
+  margin-top: 26px;
+}
+.cameras.on-phone .moments-h {
+  font-size: 12px;
+  letter-spacing: 1.4px;
+}
+.moments-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.moment-row {
+  width: 100%;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.moment-row .moment-pic {
+  flex: none;
+  width: 112px;
+  height: 63px;
+  border-radius: var(--r-sm);
+  border: 0;
+}
+.moment-row.new .moment-pic {
+  box-shadow: 0 0 0 2px var(--lamp);
+}
+.moment-row .moment-len {
+  right: 5px;
+  bottom: 5px;
+  font-size: 10.5px;
+  padding: 2px 6px;
+}
+.moment-row.rest .moment-pic {
+  display: grid;
+  place-items: center;
+  background: var(--surface-hi);
+}
+.moment-row.rest .moment-n {
+  font-size: 18px;
+}
+.moment-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.moment-row .moment-what {
+  margin-top: 0;
+  font-size: 15px;
+}
+.moment-row .moment-when {
+  font-size: 13px;
+}
+
+/* The viewer, playing one moment: the live viewer's frame, with play, how far in, Earlier, Keep it and Watch live
+   along its foot (MomentB). */
+.moment-viewer .viewer-video {
+  object-fit: contain;
+  background: #000;
+}
+.moment-bar {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.moment-play {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #121418;
+  cursor: pointer;
+}
+.moment-time {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
+  font-variant-numeric: tabular-nums;
+}
+.moment-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+}
+.moment-track i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: #fff;
+}
+.moment-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  font: inherit;
+  font-size: 15px;
+  color: #fff;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.moment-pill.on {
+  background: var(--lamp);
+  color: var(--lamp-ink);
+  font-weight: 500;
+}
+.moment-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--live);
+}
+/* A phone's frame is too short to carry the foot, so it hangs under the picture there. */
+@media (max-width: 639px), (max-width: 860px) and (orientation: landscape) {
+  .moment-viewer .viewer-frame {
+    overflow: visible;
+    margin-bottom: 120px;
+  }
+  .moment-viewer .viewer-video {
+    border-radius: inherit;
+  }
+  .moment-bar {
+    top: calc(100% + 14px);
+    bottom: auto;
+    left: 16px;
+    right: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .moment-track {
+    flex-basis: calc(100% - 200px);
+  }
+}
+
+/* What happened's camera line: the whole row is the button. */
+.happened-seen {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.happened-see {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 1px;
+  font-size: 13.5px;
+  color: var(--lamp-text);
+  white-space: nowrap;
 }
 
 /* ---------- a camera that is coming, and not one that is stuck ----------
@@ -14627,6 +15812,36 @@ button.reading[data-held] {
 .bridge-steps li.live .bridge-tick {
   border-color: var(--lamp);
 }
+/* The same list while anything is added, ticked off as the house gets to each part, with a line of its
+   own under a part that is slow or is where it stopped (design/adding-wait/, B). */
+.add-steps {
+  max-width: 560px;
+  margin-top: 4px;
+}
+.add-steps li {
+  align-items: start;
+}
+.add-steps li > span:last-child {
+  display: grid;
+  gap: 2px;
+  padding-top: 2px;
+}
+.add-steps small {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.add-steps li.stopped {
+  color: var(--ink);
+}
+.add-steps li.stopped .bridge-tick {
+  border-color: var(--danger);
+  color: var(--danger-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.add-steps li.stopped small {
+  color: var(--danger-text);
+}
 /* the three things its light can say, as a legend to take away with you */
 .bridge-lights {
   list-style: none;
@@ -14933,6 +16148,45 @@ button.reading[data-held] {
   width: 100%;
   height: 100%;
 }
+/* a phone whose camera says no: one picture of the code (design/camera-refused/) */
+.code-picture {
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  gap: 6px;
+}
+.code-picture .bridge-icon {
+  margin-bottom: 6px;
+}
+.code-picture .bridge-sub {
+  margin: 13px 0;
+  line-height: 1.5;
+  max-width: 30ch;
+}
+.code-picture .button {
+  margin-top: 12px;
+}
+.code-picture-missed {
+  color: var(--danger);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.code-picture-quiet {
+  margin: 12px 0 13px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 32ch;
+}
+.code-picture-quiet button {
+  font: inherit;
+  font-weight: 500;
+  color: var(--lamp-text);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
 @media (max-width: 639px), (max-width: 860px) and (orientation: landscape) {
   .handoff {
     grid-template-columns: 1fr;
@@ -15088,24 +16342,26 @@ button.reading[data-held] {
 
 /* ---------- a strip the controller is keeping dark (design/controller-panel/, "held": A) ----------
    The tile stops claiming a state it cannot have. It keeps its glass and its size, and says Staying off
-   in the lamp color with the reason under it in the muted ink, a shield where the bulb was: the house's
-   attention color, never the danger one, because the strip is being looked after rather than broken.
-   The edge carries the same lamp at half, so a room with one of these reads at a glance which it is. */
-.tile.light.held {
-  border-color: rgba(var(--lamp-rgb), 0.5);
+   in the warning amber with the reason under it in the muted ink, a shield where the bulb was: amber, never
+   the danger color, because the strip is being looked after rather than broken, and never the lamp, which
+   is the color of light that is on (amber since 18 December, design/plug-cutout/). */
+.tile.light.held,
+.tile.plain.cut {
+  border-color: rgba(var(--warn-rgb), 0.5);
   box-shadow:
-    0 0 0 1px rgba(var(--lamp-rgb), 0.18),
+    0 0 0 1px rgba(var(--warn-rgb), 0.18),
     0 24px 50px -32px rgba(0, 0, 0, 0.85);
 }
-.tile.light.held .tile-icon {
-  background: rgba(var(--lamp-rgb), 0.12);
-  color: var(--lamp-text);
+.tile.light.held .tile-icon,
+.tile.plain.cut .tile-icon {
+  background: rgba(var(--warn-rgb), 0.14);
+  color: var(--warn-text);
 }
 .held-state {
   display: block;
   font-size: 15px;
   font-weight: 500;
-  color: var(--lamp-text);
+  color: var(--warn-text);
 }
 .held-why {
   display: block;
@@ -15113,10 +16369,10 @@ button.reading[data-held] {
   font-size: 13.5px;
   color: var(--muted);
 }
-/* ...and the room's own line carries it first, the same chip as "Used by hand", washed in the lamp. */
+/* ...and the room's own line carries it first, the same chip as "Used by hand", washed in amber. */
 .why-line.held-line {
-  background: rgba(var(--lamp-rgb), 0.12);
-  border-color: rgba(var(--lamp-rgb), 0.42);
+  background: rgba(var(--warn-rgb), 0.12);
+  border-color: rgba(var(--warn-rgb), 0.42);
   color: var(--ink);
 }
 
@@ -15147,8 +16403,8 @@ button.reading[data-held] {
   background: rgba(var(--wash-rgb), 0.04);
 }
 .held-supply.now {
-  border-color: rgba(var(--lamp-rgb), 0.5);
-  background: rgba(var(--lamp-rgb), 0.1);
+  border-color: rgba(var(--warn-rgb), 0.5);
+  background: rgba(var(--warn-rgb), 0.1);
 }
 .held-supply-k {
   font-size: 13px;
@@ -15162,7 +16418,7 @@ button.reading[data-held] {
   color: var(--ink);
 }
 .held-supply.now .held-supply-v {
-  color: var(--lamp-text);
+  color: var(--warn-text);
 }
 .held-step {
   display: flex;
@@ -15184,7 +16440,7 @@ button.reading[data-held] {
   height: 36px;
   border-radius: 50%;
   background: rgba(var(--wash-rgb), 0.08);
-  color: var(--lamp-text);
+  color: var(--warn-text);
 }
 .held-step b {
   display: block;
@@ -15203,13 +16459,37 @@ button.reading[data-held] {
 .pane-rig.held > * {
   opacity: 0.5;
 }
-/* Needs a look's row for it wears the same lamp wash, and sorts first (the brain puts it there). */
+
+/* A held light's or a cut-out plug's pane (design/plug-cutout/, A in amber): amber on its reading, its step,
+   its edge and a wash behind the words. */
+.opened-panel.warn .opened-big {
+  color: var(--warn-text);
+}
+.opened-panel.warn {
+  border-top-color: rgba(var(--warn-rgb), 0.6);
+}
+.opened-panel.warn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(60% 70% at 18% 72%, rgba(var(--warn-rgb), 0.16), transparent 70%);
+}
+.opened-panel.warn .held-step {
+  background: rgba(var(--warn-rgb), 0.12);
+  border-color: rgba(var(--warn-rgb), 0.55);
+}
+.opened-panel.warn .held-step-icon {
+  background: rgba(var(--warn-rgb), 0.2);
+  color: var(--warn-text);
+}
+/* Needs a look's row for it wears the same amber wash, and sorts first (the brain puts it there). */
 .notes li.note-held {
-  border-color: rgba(var(--lamp-rgb), 0.42);
-  background: rgba(var(--lamp-rgb), 0.08);
+  border-color: rgba(var(--warn-rgb), 0.42);
+  background: rgba(var(--warn-rgb), 0.08);
 }
 .notes li.note-held .recent-icon {
-  color: var(--lamp-text);
+  color: var(--warn-text);
 }
 
 /* ---------- a look for the roofline, said (design/roofline/SaidC.dc.html) ----------
@@ -17252,6 +18532,16 @@ html[data-wall] [data-moving] *::after {
   color: var(--bg);
   font-weight: 500;
 }
+.sw-seg button.sw-going,
+.sw-k small.sw-going {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+.sw-seg button:disabled:not(.on) {
+  opacity: .4;
+}
+.sw-k small.sw-refused {
+  color: var(--danger);
+}
 .sw-seg.plain {
   align-items: center;
   gap: 12px;
@@ -17298,4 +18588,440 @@ html[data-wall] [data-moving] *::after {
 }
 .tile.garage.on .tile-state {
   color: var(--lamp-text);
+}
+
+/* Which wall switches are reaching the hub: the bridge in the middle, a ring per switch that passes a message on
+   (design/switch-reach/, B). On a phone the rings are a list, so the picture and its key give way to the groups. */
+.sheet.sr {
+  width: min(100%, 1180px);
+}
+.sr-two {
+  display: grid;
+  grid-template-columns: 700px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+.sr-map {
+  display: block;
+  width: 700px;
+  height: 560px;
+}
+.sr-map .ring {
+  fill: none;
+  stroke: rgba(var(--wash-rgb), 0.13);
+  stroke-width: 1.5;
+}
+.sr-map .ring.r1 {
+  fill: rgba(var(--live-rgb), 0.05);
+}
+.sr-map text {
+  font-family: inherit;
+  fill: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+}
+.sr-map text.sub {
+  fill: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.sr-dot {
+  cursor: pointer;
+}
+.sr-dot .hit {
+  fill: transparent;
+}
+.sr-map .ok {
+  fill: var(--live);
+}
+.sr-map .slow {
+  fill: var(--lamp);
+}
+.sr-map .none {
+  fill: rgb(22, 24, 30);
+  stroke: var(--danger);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+.sr-map .wait {
+  fill: rgb(22, 24, 30);
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+.sr-map .picked {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.sr-map .hub {
+  fill: rgba(var(--lamp-rgb), 0.16);
+  stroke: var(--lamp);
+  stroke-width: 1.5;
+}
+.sr-map .core {
+  fill: var(--lamp);
+}
+.sr-say {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  font-size: 17px;
+  color: var(--ink);
+}
+.sr-say i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lamp);
+  flex: 0 0 auto;
+}
+.sr-say.ok i {
+  background: var(--live);
+}
+.sr-say .pulse-dot {
+  flex: 0 0 auto;
+}
+.sr-card {
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  margin-bottom: 14px;
+}
+.sr-card.bad {
+  border-color: rgba(var(--danger-rgb), 0.35);
+  background: linear-gradient(rgba(var(--danger-rgb), 0.07), rgba(var(--danger-rgb), 0.07)), var(--surface);
+}
+.sr-card h3 {
+  margin: 0 0 4px;
+  font-size: 15.5px;
+  font-weight: 500;
+}
+.sr-card p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.sr-card p + p,
+.sr-card dl + p {
+  margin-top: 8px;
+}
+.sr-card dl {
+  margin: 10px 0 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  font-size: 13.5px;
+}
+.sr-card dt {
+  color: var(--muted);
+}
+.sr-card dd {
+  margin: 0;
+  color: var(--ink);
+}
+.sr-key {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.sr-key li {
+  display: grid;
+  grid-template-columns: 26px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.sr-key li b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.sr-key svg {
+  display: block;
+}
+.sr-key circle {
+  stroke: rgba(var(--wash-rgb), 0.22);
+  stroke-width: 1.2;
+}
+.sr-key circle.on {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.sr-how {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 0;
+}
+.sr-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+.sr-foot span {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.sr-groups {
+  display: none;
+}
+.sr-groups h3 {
+  margin: 18px 0 2px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sr-groups ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sr-groups li {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--edge);
+  font-size: 15px;
+  cursor: pointer;
+}
+.sr-groups li i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--live);
+}
+.sr-groups li.slow i {
+  background: var(--lamp);
+}
+.sr-groups li.none i {
+  background: none;
+  border: 1.5px dashed var(--danger);
+}
+.sr-groups li.wait i {
+  background: none;
+  border: 1.5px solid var(--muted);
+}
+.sr-groups b {
+  font-weight: 500;
+}
+.sr-groups em {
+  font-style: normal;
+  color: var(--ink-2);
+}
+.sr-groups small {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.sr-groups li.slow small {
+  color: var(--lamp-text);
+}
+.sr-groups li.none small {
+  color: var(--danger-text);
+}
+@media (max-width: 1100px) {
+  .sr-two {
+    grid-template-columns: 1fr;
+  }
+  .sr-map,
+  .sr-key,
+  .sr-how {
+    display: none;
+  }
+  .sr-groups {
+    display: block;
+  }
+}
+
+/* What each switch talks through (design/switch-links/, B): the certain links at rest, one switch's lines when tapped. */
+.sr-line {
+  stroke: rgba(var(--wash-rgb), 0.3);
+  stroke-width: 1.5;
+}
+.sr-line.own {
+  stroke: var(--lamp);
+  stroke-width: 2.5;
+}
+.sr-line.way {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.sr-line.wifi {
+  stroke: var(--lamp);
+  stroke-width: 2;
+  stroke-dasharray: 2 6;
+  stroke-linecap: round;
+}
+.sr-hub {
+  fill: rgb(22, 24, 30);
+  stroke: var(--lamp);
+  stroke-width: 1.5;
+}
+.sr-map.quiet .sr-dot:not(.on) {
+  opacity: 0.35;
+}
+.sr-legend {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.sr-legend li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+.sr-legend svg {
+  display: block;
+}
+@media (max-width: 1100px) {
+  .sr-legend {
+    display: none;
+  }
+}
+
+/* Finding which switches hear each other (design/switch-links-ask/, B). */
+.sr-ask {
+  margin: 0 0 4px;
+}
+.sr-ask .button {
+  margin-top: 14px;
+}
+.sr-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(var(--wash-rgb), .14);
+  margin: 14px 0 12px;
+  overflow: hidden;
+}
+.sr-bar b {
+  display: block;
+  height: 100%;
+  background: var(--lamp);
+  border-radius: 2px;
+  transition: width .6s ease;
+}
+.sr-found {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 14px 0 0;
+}
+.sr-found button {
+  font: inherit;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-bottom: 1px solid rgba(var(--wash-rgb), .3);
+  padding: 0;
+  cursor: pointer;
+}
+
+/* A switch on the wall, tapped (prove/Tap.vue; design/other-switch/). The plate is drawn the color a
+   plate is, on either theme, so it reads as the object and not as part of the page. */
+.tap-stage {
+  display: grid;
+  place-items: center;
+  height: 120px;
+  margin-bottom: 14px;
+  border-radius: var(--r-lg);
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--edge);
+}
+.tap-plate {
+  fill: #e9e6df;
+  stroke: rgba(0, 0, 0, 0.25);
+}
+.tap-paddle {
+  fill: #dedad1;
+  stroke: rgba(0, 0, 0, 0.28);
+}
+.tap-seam {
+  stroke: rgba(0, 0, 0, 0.18);
+}
+.tap-ring {
+  stroke: rgba(var(--lamp-rgb), 0.9);
+  stroke-width: 2;
+}
+.tap-ring.far {
+  stroke: rgba(var(--lamp-rgb), 0.4);
+  stroke-width: 1.2;
+}
+.tap-said {
+  margin-bottom: 10px;
+}
+.tap-waiting {
+  margin-top: 16px;
+}
+/* A thing being removed that has to hear it (told.ts): the pane's and the list's waiting line. */
+.told-wait {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* Taking out a switch that is gone (design/switch-remove/, B with A's button). */
+.sr-act {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 16px;
+}
+.sr-gone.out h3,
+.sr-gone.out p,
+.sr-gone li.out b {
+  color: var(--muted);
+}
+.sr-gone ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.sr-gone li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 14px;
+  align-items: center;
+  padding: 9px 0;
+  border-top: 1px solid rgba(var(--wash-rgb), .1);
+}
+.sr-gone li b {
+  font-weight: 500;
+  font-size: 15px;
+  cursor: pointer;
+}
+.sr-gone li small {
+  grid-column: 1;
+  font-size: 13px;
+  color: var(--muted);
+}
+.sr-gone li .button {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.sr-gone > .button {
+  margin-top: 18px;
+}
+
+/* Needs a look, a row (design/words-band-messages/, B): the thing, its state in its tile's words, then the
+   sentence under them. */
+.note-head b {
+  font-weight: 600;
+}
+.note-state {
+  color: var(--lamp-text);
+}
+.note-sub {
+  font-size: 13px;
+  color: var(--ink-2);
 }

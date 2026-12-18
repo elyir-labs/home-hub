@@ -15,6 +15,7 @@
  */
 import { reactive } from 'vue'
 import { carry } from './door'
+import { t } from './words'
 
 /** The app, and its dev server on its developer's own machine. */
 export const APP_ORIGINS = ['https://houses.elyir.app', 'http://localhost:5174']
@@ -23,6 +24,18 @@ export const APP_ORIGINS = ['https://houses.elyir.app', 'http://localhost:5174']
 export const inApp = (() => {
   try { return window.parent !== window && new URLSearchParams(location.search).has('app') } catch { return false }
 })()
+
+/* Inside the app the frame is the screen, and the panel sizes itself to the frame rather than to 100dvh: in the
+   Home Screen app on an iPhone, 100dvh inside the frame came out about 52pt short of it, so the sky stopped above
+   the bottom of the screen and the dock floated over an empty band (12 December). --app-h is the frame's own
+   height; panel.css reads it wherever it would have used 100dvh, and keeps 100dvh everywhere else. */
+export function fitFrame(root = document.documentElement) {
+  const fit = () => root.style.setProperty('--app-h', `${root.clientHeight}px`)
+  fit()
+  window.addEventListener('resize', fit)
+  return fit
+}
+if (inApp) fitFrame()
 
 /** The store app around the Houses app, and its storefront as two letters ('' when it could not say). Read only
     inside the app: design/store-app/ (C) is about what the stores allow, and a browser is not a store. */
@@ -71,6 +84,23 @@ export function carried(): Promise<void> {
 /** Tell the app something. Only once it has spoken, and only to it. */
 export function tell(type: string, data: Record<string, unknown> = {}) {
   if (inApp && appOrigin) window.parent.postMessage({ type, ...data }, appOrigin)
+}
+
+/** A code from the app to put this house on the Elyir account signed in there (design/account-signin/, B). The app
+    signs in first if it has to; a person who backs out of that gets an Error that says nothing went wrong. */
+export function linkCode(wait = 5 * 60_000): Promise<string> {
+  if (!inApp || !appOrigin) return Promise.reject(new Error(t('elyir.notInApp')))
+  return new Promise((resolve, reject) => {
+    const done = (ev: MessageEvent) => {
+      if (ev.source !== window.parent || ev.origin !== appOrigin || ev.data?.type !== 'houses:link-code') return
+      window.removeEventListener('message', done); clearTimeout(timer)
+      if (typeof ev.data.code === 'string' && ev.data.code) resolve(ev.data.code)
+      else reject(Object.assign(new Error(ev.data.error || t('passcode.tryAgain')), { canceled: !ev.data.error }))
+    }
+    const timer = window.setTimeout(() => { window.removeEventListener('message', done); reject(Object.assign(new Error(''), { canceled: true })) }, wait)
+    window.addEventListener('message', done)
+    tell('houses:link')
+  })
 }
 
 /** Somebody tapped the house's name: the app opens Houses over it (HereB-sheet). */

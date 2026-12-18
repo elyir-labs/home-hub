@@ -5,7 +5,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { startPair, getPair, pairPin, stopPair, type Pair } from '../api'
-import { everyDevice, pressRadios, matterUp, whatArrived, type Act, type Caught, type Working } from '../adding'
+import { everyDevice, pressRadios, matterUp, rejoined, whatArrived, type Act, type Caught, type Working } from '../adding'
+import { t } from '../words'
 
 /*
  * PRESS IT. Beat two for a thing out of a box: a plug, a bulb, a sensor, a remote.
@@ -51,13 +52,13 @@ async function refresh() {
   if (s === 'done') return void arrived()
   /* Something is part-way in. The screen stops asking for a press and starts reporting, because the
      press has already happened -- beat three begins the moment the house has hold of something. */
-  if (s === 'found' && !holding) { holding = true; emit('working', { text: 'Adding it…', how_long: 'A few seconds while the house works out what it is.' }) }
-  if (s === 'failed') return emit('wrong', pair.value.text ?? 'That did not work.', true)
+  if (s === 'found' && !holding) { holding = true; emit('working', { text: t('adding.addingIt'), how_long: t('adding.fewSeconds') }) }
+  if (s === 'failed') return emit('wrong', pair.value.text ?? t('adding.didNotWork'), true)
   if (s === 'closed') {
     /* the window ran out on its own. With one radio that is the end of the conversation; with two it
        is simply the other one's turn, which is nothing a person needs told about. */
     if (radios.length > 1) return void openDoor(at.value + 1)
-    return emit('wrong', pair.value.text ?? 'Nothing was added. Put the device in pairing mode and try again.', true)
+    return emit('wrong', pair.value.text ?? t('adding.pressNothing'), true)
   }
   /* time for the other radio, if there is one and nothing is part-way through joining */
   if (s === 'listening' && radios.length > 1 && Date.now() - turned > SLICE) return void openDoor(at.value + 1)
@@ -68,8 +69,8 @@ async function refresh() {
    four needs the thing itself, so this waits for it rather than sending somebody off to find it. */
 async function arrived() {
   clearTimeout(poll)
-  if (!holding) emit('working', { text: 'Adding it…', how_long: 'A few seconds while the house works out what it is.' })
-  const c = await whatArrived(before)
+  if (!holding) emit('working', { text: t('adding.addingIt'), how_long: t('adding.fewSeconds') })
+  const c = await rejoined(pair.value.device?.hw, before) ?? await whatArrived(before)
   emit('caught', c.device_id ? c : { ...c, name: pair.value.device?.name ?? undefined })
 }
 
@@ -78,9 +79,9 @@ async function sendPin() {
   try { pair.value = await pairPin(pin.value.trim()); pin.value = '' } catch (e: any) { error.value = e.message }
 }
 
-const code = { label: 'It came with a QR code', run: () => emit('proof', 'code', 'matter') }
+const code = { label: t('adding.qrCode'), run: () => emit('proof', 'code', 'matter') }
 watch(pair, p => {
-  if (p.needs === 'pin') emit('acts', [{ label: 'Continue', primary: true, run: sendPin }])
+  if (p.needs === 'pin') emit('acts', [{ label: t('common.continue'), primary: true, run: sendPin }])
   else emit('acts', matterUp() ? [code] : [])
 }, { immediate: true, deep: true })
 
@@ -89,18 +90,18 @@ onUnmounted(() => { clearTimeout(poll); if (live.value) stopPair().catch(() => {
 </script>
 
 <template>
-  <p class="flow-desc">Press its button now. Most want one long press, or switching off and on three times &mdash; the box will say.</p>
+  <p class="flow-desc">{{ t('adding.pressLede') }}</p>
 
   <div class="press-line" style="margin-bottom: 14px">
-    <span class="press-said"><span class="pulse-dot"></span>{{ pair.state === 'found' ? pair.text : 'Looking for it…' }}</span>
+    <span class="press-said"><span class="pulse-dot"></span>{{ pair.state === 'found' ? pair.text : t('adding.lookingForIt') }}</span>
   </div>
 
   <template v-if="pair.needs === 'pin'">
     <label class="field">
-      <span class="field-label">The 5&#8209;digit code on its sticker</span>
+      <span class="field-label">{{ t('adding.pinLabel') }}</span>
       <input class="input code-input" v-model="pin" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" @keydown.enter="sendPin" />
     </label>
     <p class="error" v-if="error">{{ error }}</p>
   </template>
-  <p class="sheet-status" v-else>It stops looking after a few minutes.</p>
+  <p class="sheet-status" v-else>{{ t('adding.pressStops') }}</p>
 </template>

@@ -1,0 +1,52 @@
+/* A garage door that cannot do what was asked (design/garage-door-says/). The room, the pane's frame and the dock
+   are pictures of the shipped panel on the pretend house at 1 PM, 2 December 2026, with the three doors hidden;
+   the doors' tiles and the inside of the pane are drawn, at the places and in the values the shipped ones report. */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #0d1626; }
+body { font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #f1eee8; }
+.wall { position: relative; width: 1440px; height: 900px; overflow: hidden; }
+.wall > img.bg { position: absolute; inset: 0; width: 1440px; height: 900px; }
+.tile { position: absolute; width: 317px; height: 160px; border-radius: 24px; overflow: hidden;
+  background: linear-gradient(112deg, rgba(0,0,0,0) 26%, rgba(255,255,255,.11) 45%, rgba(255,255,255,.02) 56%, rgba(0,0,0,0) 64%),
+              linear-gradient(148deg, oklch(0.549 0.014 243 / .34), oklch(0.479 0.012 243 / .12) 46%, oklch(0.509 0.014 243 / .24));
+  backdrop-filter: blur(26px) saturate(1.38); border: 1px solid rgba(233,184,114,.55);
+  box-shadow: inset 0 -46px 56px -48px rgba(18,39,66,.9), 0 23px 52px -26px rgba(13,32,58,.58), 0 2px 10px rgba(13,32,58,.37); }
+.tile.quiet { border-color: rgba(255,255,255,.13); }
+.tile .icon { position: absolute; left: 19px; top: 18px; width: 18px; height: 18px; color: #b9b5ad; }
+.tile .nm { position: absolute; left: 48px; top: 16px; font-size: 16px; font-weight: 500; }
+.tile .state { position: absolute; left: 19px; right: 19px; top: 122px; font-size: 14.5px; color: #e9b872; white-space: nowrap; }
+.tile.quiet .state { color: #b9b5ad; }
+.tile .state u { text-underline-offset: 3px; color: #f1eee8; }
+.tile .art { position: absolute; left: 216px; top: 16px; width: 84px; height: 73px; }
+.chip { position: absolute; display: flex; align-items: center; gap: 9px; height: 37px; padding: 8px 14px 8px 12px; border-radius: 999px;
+  font-size: 13.5px; color: #b9b5ad; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.1); white-space: nowrap; }
+.chip svg { width: 15px; height: 15px; } .chip u { color: #f1eee8; text-underline-offset: 3px; }
+.name { position: absolute; left: 49px; top: 295px; font-size: 56px; line-height: 58.24px; letter-spacing: -1.68px; }
+.big { position: absolute; left: 49px; top: 509px; font-weight: 250; font-size: 76px; line-height: 76px; letter-spacing: -3.04px; white-space: nowrap; }
+.under { position: absolute; left: 51px; top: 606px; font-size: 17px; color: #b9b5ad; width: 540px; line-height: 1.45; }
+.fact { position: absolute; left: 49px; top: 742px; width: 560px; border-top: 1px solid rgba(255,255,255,.1); padding-top: 18px; }
+.fact b { display: block; font-size: 20px; font-weight: 500; } .fact span { font-size: 13px; letter-spacing: .78px; color: oklch(0.674 0.01 243); }
+.rig { position: absolute; left: 670px; top: 325px; width: 694px; height: 548px; }
+.stage { display: grid; place-items: center; height: 410px; }
+.go, .say, .armed, .no { position: absolute; left: 0; top: 430px; width: 694px; height: 118px; border-radius: 26px; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 500; }
+.go { background: #e9b872; color: #2a1c07; }
+.armed { background: rgba(233,184,114,.16); border: 1px solid #e9b872; color: #e9b872; }
+.say { justify-content: flex-start; flex-direction: column; align-items: flex-start; padding: 26px 30px; gap: 6px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); font-weight: 400; }
+.say b { font-weight: 500; font-size: 19px; } .say span { font-size: 15.5px; color: #b9b5ad; }
+.no { background: rgba(233,184,114,.10); border: 1px solid rgba(233,184,114,.5); color: #e9b872; flex-direction: column; gap: 5px; }
+.no span { font-size: 15.5px; font-weight: 400; color: #b9b5ad; }
+.whybox { position: absolute; left: 49px; top: 606px; width: 560px; border-radius: 22px; padding: 18px 22px; background: rgba(233,184,114,.08); border: 1px solid rgba(233,184,114,.4); }
+.whybox b { display: block; font-weight: 500; font-size: 17px; color: #e9b872; margin-bottom: 6px; } .whybox span { font-size: 15.5px; color: #d9d5cc; line-height: 1.45; }
+.why-tag { position: absolute; z-index: 5; padding: 8px 12px; border-radius: 10px; font-size: 13px; line-height: 1.35; max-width: 250px;
+  background: rgba(10,12,16,.9); border: 1px solid rgba(233,184,114,.6); color: #f1eee8; }
+.why-tag b { color: #e9b872; }
+/* the phone, in the light shade it wears at 1 PM */
+.phone { position: relative; width: 390px; height: 844px; overflow: hidden; font-family: "Instrument Sans", -apple-system, system-ui, sans-serif; color: #1e1b24; }
+.phone > img.bg { position: absolute; inset: 0; width: 390px; height: 844px; }
+.phone .name { left: 37px; top: 191px; font-size: 34px; line-height: 35.36px; letter-spacing: -.85px; }
+.phone .big { left: 37px; top: 372px; font-weight: 400; font-size: 36px; line-height: 40px; letter-spacing: -1.2px; }
+.phone .under { left: 37px; top: 420px; width: 316px; font-size: 15px; color: #57546a; }
+.phone .rig { left: 56px; top: 500px; width: 278px; height: 250px; }
+.phone .stage { height: 140px; }
+.phone .armed, .phone .say { left: 0; top: 152px; width: 278px; height: 84px; border-radius: 22px; }
+.phone .armed { background: rgba(233,184,114,.25); border-color: #b8863e; color: #8a5a14; }

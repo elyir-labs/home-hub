@@ -4,9 +4,10 @@
 -->
 <script setup lang="ts">
 import { inApp } from './inapp'
+import { t } from './words'
 import { narrow } from './band'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { store, start, halt, deviceById, load, foundCount, visibleRooms, activity, roomActive, houseLine, weatherLine, needsSetup, dismissToast, updateReady, forgetDone, cap, linkNow, clockNow, runScene, scenesFor, notify, removedRooms, removedRoom } from './store'
+import { store, start, halt, deviceById, load, foundCount, visibleRooms, activity, roomActive, houseLine, weatherLine, needsSetup, dismissToast, updateReady, forgetDone, cap, linkNow, clockNow, runScene, scenesFor, notify, removedRooms, removedRoom, restartHub } from './store'
 import { bringBack } from './roomEdit'
 import { bandFor, probe, reach } from './reach'
 import { door } from './door'
@@ -31,12 +32,15 @@ import { bedtime, loadRestPhotos, localDay, nightOf, reportScreen, rest, SLEEP_A
 import { sleepTv } from './thisScreen'
 import type { Device } from './api'
 import { countPress } from './api'
+import { backgroundFor, useBackgroundPhoto } from './backgrounds'
+import { pictureFor, pictureSrc } from './roomPictures'
 import { lock } from './code'
 import Sky from './Sky.vue'
 import ArtDefs from './ArtDefs.vue'
 import HomeView from './views/HomeView.vue'
 import RoomView from './views/RoomView.vue'
 import Viewer from './Viewer.vue'
+import MomentViewer from './MomentViewer.vue'
 import WhySheet from './WhySheet.vue'
 import SwitchSheet from './SwitchSheet.vue'
 import BridgeSheet from './BridgeSheet.vue'
@@ -56,7 +60,9 @@ import { clockParts, restingFacts, restWeather } from './resting'
 import WeatherArt from './WeatherArt.vue'
 import { glassVars, isTone, toneVars, type ToneName } from './tone'
 import { isFace, isLayout, isNav, type FaceName, type LayoutName, type NavName } from './layout'
-import { feelFrom, placeOf, TOUCHED_AT, READ_AT, TALL_AT } from './look'
+import { placeOf, TOUCHED_AT, READ_AT, TALL_AT } from './look'
+import { isNightAnswer, nightFrom, own, setupLookPreview, styleFrom, trying, veilAt } from './style'
+import TryStyle from './TryStyle.vue'
 import { picked, shade, shadeOf } from './shade'
 import RailView from './views/RailView.vue'
 import WallView from './views/WallView.vue'
@@ -64,9 +70,11 @@ import RoomsView from './views/RoomsView.vue'
 import CamerasView from './views/CamerasView.vue'
 import TopBar from './TopBar.vue'
 import Household from './Household.vue'
+import StartOverSheet from './StartOverSheet.vue'
 import { locale } from './lang'
 
 const now = ref(new Date())
+const stuckStartOver = ref(false)
 const screen = isScreen()   // a wall screen for a hub elsewhere, or for this one: it has a room of its own (design/companion/, C)
 const selected = ref<string | null>(new URLSearchParams(location.search).get('room') ?? (screen ? screenRoom() : null) ?? safeGet('room'))   // ?room=kitchen deep-links a kiosk
 function safeGet(k: string) { try { return localStorage.getItem(k) } catch { return null } }
@@ -83,6 +91,8 @@ const setup = computed(() => !!store.status && (store.previewSetup || needsSetup
 /* The house is not showing: either this phone is not in it yet, or it is being reached from outside and
    the house did not open. Both put a screen of their own up in place of everything. */
 /* A screen in the house with no room yet is asked for one before anything else shows. */
+const previewingSetup = computed(() => setup.value && setupLookPreview.value && !!trying.value)
+const showingHome = computed(() => !setup.value || previewingSetup.value)
 const placing = computed(() => screen && !lock.unpaired && !lock.away && !store.moving && !setup.value && needsRoom(rooms.value))
 const shut = computed(() => lock.unpaired || !!lock.away || store.moving || placing.value)   // a page that is the whole screen: nothing of the house under it
 const panel = computed(() => isPage(store.sheet))   // This house is open, on one of its pages
@@ -160,11 +170,34 @@ const tvMusic = computed(() => {
 })
 const toneParam = params.get('tone'), layoutParam = params.get('layout')
 
-/* The house's feel, which is what the Look page actually writes: one of three,
-   and it supplies the face and the tone unless somebody has been under
-   Customize and set one by hand. Falls back to Calm, so a hub that has never
-   been asked and an old one that has no feel stored both land somewhere real. */
-const feel = computed(() => feelFrom(store.ambient.look))
+/* The house's style (style.ts), which is what the Look page writes, or this screen's own. It settles the face, the tone and,
+   where it has one, light or dark. A style being tried on this screen, or ?style=, wins for now. */
+const styleParam = params.get('style')
+const style = computed(() => styleFrom(store.ambient.look, trying.value?.id ?? styleParam, own.value))
+watch(() => style.value.id, id => { document.documentElement.dataset.style = id }, { immediate: true })
+// Load the chosen photo before showing it. A late response from the previous room cannot
+// paint over the current room; a missing image leaves the room's built-in picture.
+const backgroundId = computed(() => style.value.id === 'glass'
+  ? backgroundFor(store.ambient.backgrounds, room.value?.id ?? null, homeRoom(rooms.value, screen)) : null)
+const photoFailed = ref(false)
+const backgroundPhoto = useBackgroundPhoto(backgroundId, photoFailed)
+// The built-in picture never shows while a photo is on its way, only instead of one.
+const backgroundPicture = computed(() => style.value.id === 'glass' && (!backgroundId.value || photoFailed.value)
+  ? pictureFor(store.ambient.pictures, rooms.value, room.value?.id ?? null, homeRoom(rooms.value, screen)) : null)
+const backgroundStyle = computed(() => {
+  const url = backgroundPhoto.value ?? (backgroundPicture.value && pictureSrc(backgroundPicture.value))
+  return url ? { '--room-photo': `url("${url}")` } : {}
+})
+const backgroundMark = computed(() => backgroundPhoto.value ? backgroundId.value : backgroundPicture.value ? `picture:${backgroundPicture.value}` : null)
+
+const nightParam = params.get('night')
+const veil = computed(() => veilAt(style.value, isNightAnswer(nightParam) ? nightParam : nightFrom(store.ambient.look), store.sky.elevation))
+watch(veil, v => {
+  const root = document.documentElement
+  root.style.setProperty('--night-veil', v.toFixed(3))
+  if (v > 0) root.dataset.night = ''
+  else delete root.dataset.night
+}, { immediate: true })
 
 /* Where this screen is. The ONE thing here that is the screen's answer rather
    than the house's, and only because it is not a preference: a phone is a phone.
@@ -186,14 +219,14 @@ const place = computed(() => { const p = placeOf(width.value, height.value); ret
 const darkOS = window.matchMedia('(prefers-color-scheme: dark)')
 const prefersDark = ref(darkOS.matches)
 const onScheme = () => (prefersDark.value = darkOS.matches)
-const shadeNow = computed(() => shadeOf(picked.value, width.value >= TOUCHED_AT, prefersDark.value, params.get('shade')))
+const shadeNow = computed(() => (!params.get('shade') && style.value.shade) || shadeOf(picked.value, width.value >= TOUCHED_AT, prefersDark.value, params.get('shade')))
 watch(shadeNow, s => {
   shade.value = s
   document.documentElement.dataset.shade = s
   document.documentElement.style.colorScheme = s
 }, { immediate: true })
 
-const toneName = computed<ToneName>(() => isTone(toneParam) ? toneParam : (isTone(store.ambient.look?.tone) ? store.ambient.look!.tone as ToneName : feel.value.tone))
+const toneName = computed<ToneName>(() => isTone(toneParam) ? toneParam : style.value.tone)
 const tone = computed(() => toneVars(store.sky.elevation, store.sky.condition, toneName.value, shadeNow.value))
 const layout = computed<LayoutName>(() => isLayout(layoutParam) ? layoutParam : (isLayout(store.ambient.look?.layout) ? store.ambient.look!.layout as LayoutName : place.value.layout))
 
@@ -203,7 +236,7 @@ const layout = computed<LayoutName>(() => isLayout(layoutParam) ? layoutParam : 
 /* what the panel is made of: paper, or glass. The house's answer like the rest,
    and ?face=glass previews it for this tab alone. */
 const faceParam = params.get('face')
-const face = computed<FaceName>(() => isFace(faceParam) ? faceParam : (isFace(store.ambient.look?.face) ? store.ambient.look!.face as FaceName : feel.value.face))
+const face = computed<FaceName>(() => isFace(faceParam) ? faceParam : style.value.face)
 /* the pane's own properties, derived from the same sky the tone is -- and from
    the tone itself, which it ignored until 17 Sep 2026, so that Warm and Cool
    and Pastel did nothing at all on this face. A face that is not on costs
@@ -225,6 +258,8 @@ const tab = ref<'home' | 'rooms' | 'cameras'>('home')
 /* The dock along the foot of every screen (design/every-screen/, B) */
 const docked = computed(() => nav.value === 'top')
 function go(t: 'home' | 'rooms' | 'cameras') { tab.value = t; open(null) }
+/* What happened's camera line: the Cameras tab, on the day the line counted. Taken once, then cleared. */
+watch(() => store.goCameras, d => { if (d) { store.cameraDay = d; go('cameras'); store.goCameras = null } })
 /* A room just taken away (design/room-edit/, A): its card stays on the Rooms tab, drained, as the undo. Where
    there is no Rooms tab, the line saying it went carries the same undo. Watched rather than told: the house's
    push that the room is gone can arrive before the answer, and takes the room screen down with it. */
@@ -234,7 +269,7 @@ function roomRemoved(id: string) {
   if (docked.value) return go('rooms')
   open(null)
   const gone = removedRooms[id]
-  if (gone) notify(gone.said, 'info', { label: 'Bring it back', run: () => bringBack(id) })
+  if (gone) notify(gone.said, 'info', { label: t('app.bringItBack'), run: () => bringBack(id) })
 }
 
 /* an opened device lends the room its color: a warm lamp pushes the field
@@ -408,7 +443,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="shell" :data-ringing="tv && store.ringing ? '' : null" :data-held="wall && !idle ? '' : null" :data-ambient="ambient" :data-nav="nav" :data-face="face" :data-layout="layout" :data-flat="face === 'glass' && flat ? '' : null" :style="[tone, glass, openTint]" :class="{ resting: idle, 'in-setup': setup || shut, 'opened-shell': !!store.opened || !!store.printer || store.outside || panel || asking, 'house-open': panel && docked, 'pane-open': !!store.opened && docked }">
+  <div class="shell" :data-room-photo="backgroundMark" :data-ringing="tv && store.ringing ? '' : null" :data-held="wall && !idle ? '' : null" :data-ambient="ambient" :data-nav="nav" :data-face="face" :data-layout="layout" :data-flat="face === 'glass' && flat ? '' : null" :style="[tone, glass, openTint, backgroundStyle]" :class="{ resting: idle, 'in-setup': (setup && !previewingSetup) || shut, 'opened-shell': !!store.opened || !!store.printer || store.outside || panel || asking, 'house-open': panel && docked, 'pane-open': !!store.opened && docked }">
     <Sky :quiet="!idle && !setup" :held="wall && !idle" :resting="idle" />
     <!-- glass lays its blooms on the sky the canvas just painted, under the veil -->
     <div class="sky-bloom" v-if="face === 'glass'"></div>
@@ -418,9 +453,10 @@ onUnmounted(() => {
     <Join v-else-if="lock.unpaired" @joined="rejoin" />
     <MovePage v-else-if="store.moving" />
     <Setup v-else-if="setup" />
-    <ScreenRoom v-else-if="placing" :home="store.status?.home || 'the house'" :locked="!!store.status?.locked" :rooms="rooms" :screens="store.phones" @placed="open" />
-    <TopBar v-if="!setup && !shut && !tv && nav === 'top'" :clock="clock" :day="day" :now="shown" :tab="tab" :in-room="!!room" :docked="docked" @go="go" />
-    <aside class="rail" v-if="!setup && !shut && !tv && nav === 'side'">
+    <ScreenRoom v-else-if="placing" :home="store.status?.home || t('app.theHouseLower')" :locked="!!store.status?.locked" :rooms="rooms" :screens="store.phones" @placed="open" />
+    <TryStyle />
+    <TopBar :inert="previewingSetup || undefined" v-if="showingHome && !shut && !tv && nav === 'top'" :clock="clock" :day="day" :now="shown" :tab="tab" :in-room="!!room" :docked="docked" @go="go" />
+    <aside class="rail" :inert="previewingSetup || undefined" v-if="showingHome && !shut && !tv && nav === 'side'">
       <div class="rail-clock">
         <div class="rail-time">{{ clock }}</div>
         <div class="rail-day">{{ day }}</div>
@@ -428,9 +464,9 @@ onUnmounted(() => {
       </div>
       <nav class="rail-nav">
         <button class="rail-item" :class="{ active: !room }" @click="open(null)">
-          <Icon name="home" :size="20" /><span>Home</span>
+          <Icon name="home" :size="20" /><span>{{ t('app.railHome') }}</span>
         </button>
-        <div class="rail-label">Rooms</div>
+        <div class="rail-label">{{ t('app.railRooms') }}</div>
         <button v-for="r in rooms" :key="r.id" class="rail-item" :class="{ active: room?.id === r.id, attention: r.id === 'unassigned' }" @click="open(r.id)">
           <span class="dot" :class="{ on: roomActive(r) }"></span>
           <span class="rail-name">{{ r.name }}</span>
@@ -439,12 +475,12 @@ onUnmounted(() => {
       </nav>
       <div class="rail-tail">
         <button class="rail-item rail-add" :class="{ attention: foundCount() }" @click="store.sheet = 'add'">
-          <Icon name="plus" :size="16" /><span class="rail-name">Add to the house</span>
-          <span class="rail-sub" v-if="foundCount()">{{ foundCount() }} found nearby</span>
+          <Icon name="plus" :size="16" /><span class="rail-name">{{ t('app.addToHouse') }}</span>
+          <span class="rail-sub" v-if="foundCount()">{{ t('app.foundNearby', { n: foundCount() }) }}</span>
         </button>
         <button class="rail-item rail-house" :class="{ attention: updateReady() }" @click="store.sheet = 'house'">
-          <Icon name="menu" :size="16" /><span class="rail-name">This house</span>
-          <span class="rail-sub" v-if="updateReady()">An update is ready</span>
+          <Icon name="menu" :size="16" /><span class="rail-name">{{ t('app.thisHouse') }}</span>
+          <span class="rail-sub" v-if="updateReady()">{{ t('app.updateReady') }}</span>
         </button>
       </div>
       <div class="rail-foot">
@@ -452,7 +488,7 @@ onUnmounted(() => {
       </div>
     </aside>
 
-    <main class="stage" :class="{ hushed: band?.hushed }" v-if="!setup && !shut && (!tv || offline)">
+    <main class="stage" :inert="previewingSetup || undefined" :class="{ hushed: band?.hushed }" v-if="showingHome && !shut && (!tv || offline)">
 
       <div class="offline" v-if="offline">
         <!-- A restart is the one thing this panel does that destroys the thing doing it, and it is
@@ -461,9 +497,9 @@ onUnmounted(() => {
              says "this may never end". The figure is the hub's own last restart at this rung. -->
         <template v-if="store.restarting">
           <span class="offline-icon pulse"><Icon name="refresh" :size="28" /></span>
-          <h1 class="display">{{ store.restarting.rung === 'machine' ? 'Powering the hub off and on' : store.restarting.rung === 'everything' ? 'Full restart' : 'Restarting the hub' }}</h1>
-          <p>{{ store.restarting.left > 0 ? `Back in about ${store.restarting.left} seconds.` : 'Taking longer than usual. Still trying.' }}</p>
-          <p class="keeps">{{ store.restarting.rung === 'hub' ? 'Lights and switches keep working.' : 'Switches on the wall keep working.' }}</p>
+          <h1 class="display">{{ store.restarting.rung === 'machine' ? t('app.poweringOffOn') : store.restarting.rung === 'everything' ? t('app.fullRestart') : t('app.restartingHub') }}</h1>
+          <p>{{ store.restarting.left > 0 ? t('app.backInAbout', { n: store.restarting.left }) : t('app.takingLonger') }}</p>
+          <p class="keeps">{{ store.restarting.rung === 'hub' ? t('app.lightsKeepWorking') : t('app.wallKeepsWorking') }}</p>
         </template>
         <!-- An update, and only the part of one that is actually dark. For the several minutes
              before this the brain is up, the house works, and the wait is a line on Home and on This
@@ -472,27 +508,39 @@ onUnmounted(() => {
              runs out is the whole of piece 1 in a sentence -- the hub is not stuck, it is deciding. -->
         <template v-else-if="store.updating">
           <span class="offline-icon pulse"><Icon name="refresh" :size="28" /></span>
-          <h1 class="display">Updating the hub</h1>
-          <p>{{ store.updating.left > 0 ? `Back in about ${store.updating.left} seconds.` : 'Taking longer than usual. If it doesn’t come back, the hub puts the old version back by itself.' }}</p>
-          <p class="keeps">Lights and switches keep working.</p>
+          <h1 class="display">{{ t('app.updatingHub') }}</h1>
+          <p>{{ store.updating.left > 0 ? t('app.backInAbout', { n: store.updating.left }) : t('app.updateTakingLonger') }}</p>
+          <p class="keeps">{{ t('app.lightsKeepWorking') }}</p>
+        </template>
+        <!-- design/reconnecting/, A: the hub tried to let itself back into its own records and couldn't. The
+             only screen in that story with buttons, because it is the only moment a person can help. -->
+        <template v-else-if="store.loaded && store.status?.driver === 'stuck' && !store.restoring">
+          <span class="offline-icon"><Icon name="home" :size="28" /></span>
+          <h1 class="display">{{ t('app.hubStuck') }}</h1>
+          <p>{{ store.status.reason }}</p>
+          <div class="offline-actions">
+            <button class="button" @click="restartHub('everything')">{{ t('app.stuckRestart') }}</button>
+            <button class="button ghost" @click="stuckStartOver = true">{{ t('app.stuckStartOver') }}</button>
+          </div>
+          <p class="keeps">{{ t('app.stuckSmall') }}</p>
         </template>
         <template v-else-if="store.loaded && store.status && store.status.driver !== 'ready'">
           <span class="offline-icon pulse"><Icon name="home" :size="28" /></span>
-          <h1 class="display">{{ store.restoring ? 'Restoring your house' : store.status.driver === 'down' ? 'The hub is starting' : 'Reconnecting' }}</h1>
-          <p>{{ store.restoring ? 'A few minutes. The lights and switches keep working; this screen comes back on its own.' : store.status.reason || 'The house will be back in a moment. Nothing needs doing.' }}</p>
+          <h1 class="display">{{ store.restoring ? t('app.restoring') : store.status.driver === 'down' ? t('app.hubStarting') : t('app.reconnecting') }}</h1>
+          <p>{{ store.restoring ? t('app.restoringBody') : store.status.reason || t('app.backInAMoment') }}</p>
         </template>
         <template v-else-if="store.error">
           <span class="offline-icon"><Icon name="home" :size="28" /></span>
-          <h1 class="display">Can't reach the hub</h1>
-          <p>Make sure the hub is powered on and this screen is on the same network. It will reconnect on its own.</p>
+          <h1 class="display">{{ t('app.cantReach') }}</h1>
+          <p>{{ t('app.cantReachBody') }}</p>
           <!-- No Restart here on purpose: there is nobody listening to ask. This is the floor of the
                ladder, and the physical answer is the only one left. docs/restart.md, piece 5. -->
-          <p class="keeps">If this lasts a few minutes, unplug the hub for ten seconds and plug it back in.</p>
-          <button class="button" @click="load()"><Icon name="refresh" :size="18" /> Try again</button>
+          <p class="keeps">{{ t('app.unplugIt') }}</p>
+          <button class="button" @click="load()"><Icon name="refresh" :size="18" /> {{ t('common.tryAgain') }}</button>
         </template>
         <template v-else>
           <span class="offline-icon pulse"><Icon name="home" :size="28" /></span>
-          <p class="empty">Finding the house…</p>
+          <p class="empty">{{ t('app.findingHouse') }}</p>
         </template>
       </div>
       <Transition v-else name="view" mode="out-in">
@@ -500,15 +548,17 @@ onUnmounted(() => {
         <RoomsView v-else-if="nav === 'top' && tab === 'rooms'" key="rooms" :rooms="rooms" :woke="woke" @open="open" />
         <CamerasView v-else-if="nav === 'top' && tab === 'cameras'" key="cameras" :rooms="rooms" :woke="woke" />
         <RailView v-else-if="layout === 'rail'" key="home-rail" :rooms="rooms" :now="shown" :top-nav="nav === 'top'" :woke="woke" @open="open" @rooms="go('rooms')" />
-        <WallView v-else-if="layout === 'wall'" key="home-wall" :rooms="rooms" :now="shown" :top-nav="nav === 'top'" :woke="woke" @open="open" />
+        <WallView v-else-if="layout === 'wall'" key="home-wall" :rooms="rooms" :now="shown" :top-nav="nav === 'top'" :woke="woke" @open="open" @rooms="go('rooms')" />
         <HomeView v-else key="home-stack" :rooms="rooms" :now="shown" :top-nav="nav === 'top'" @open="open" />
       </Transition>
     </main>
+    <StartOverSheet v-if="stuckStartOver" @close="stuckStartOver = false" />
     <TvView v-if="tv && !setup && !shut && !offline && !idle" :rooms="rooms" :here="tvRoom" :home="tvHome" :now="shown" @open="open" />
 
-    <Household v-if="!setup && !shut && !tv && nav === 'top'" :room="room?.id ?? null" :docked="docked" :tab="tab" :in-room="!!room" :now="shown" @go="go" />
+    <Household :inert="previewingSetup || undefined" v-if="showingHome && !shut && !tv && nav === 'top'" :room="room?.id ?? null" :docked="docked" :tab="tab" :in-room="!!room" :now="shown" @go="go" />
 
     <Viewer />
+    <MomentViewer />
     <Opened v-if="store.opened" :class="{ docked }" />
     <MusicPane v-if="store.musicPane" />
     <PrinterPane v-if="store.printer" />
@@ -545,7 +595,7 @@ onUnmounted(() => {
       <div class="reach-band" v-if="band" role="status">
         <span class="reach-band-icon"><Icon name="unlinked" :size="22" /></span>
         <span class="reach-band-text"><b>{{ band.title }}</b><small>{{ band.body }}</small></span>
-        <button class="reach-band-act" @click="probe()"><Icon name="refresh" :size="16" />Try now</button>
+        <button class="reach-band-act" @click="probe()"><Icon name="refresh" :size="16" />{{ t('reach.tryNow') }}</button>
       </div>
     </Transition>
 
@@ -557,10 +607,10 @@ onUnmounted(() => {
     </Transition>
 
     <Transition name="idle">
-      <div class="idle" v-if="idle && tvMusic && tvRoom" aria-label="Tap to wake" :class="{ 'on-cover': !!tvMusic.attrs.entity_picture }">
+      <div class="idle" v-if="idle && tvMusic && tvRoom" :aria-label="t('rest.tapToWake')" :class="{ 'on-cover': !!tvMusic.attrs.entity_picture }">
         <TvRecord :d="tvMusic" :room="tvRoom" :time="restTime.time" :period="restTime.period ?? ''" :day="day" :temp="restWx?.temp ?? null" :under="tvBand" />
       </div>
-      <div class="idle" v-else-if="idle" aria-label="Tap to wake" :class="{ 'under-band': tvBand }">
+      <div class="idle" v-else-if="idle" :aria-label="t('rest.tapToWake')" :class="{ 'under-band': tvBand }">
         <TvRest v-if="tv || wallPhotos" :now="shown" :room="tvRoom" :since="restSince" :wall="!tv" />
         <template v-else>
         <div class="idle-wx" v-if="restWx">

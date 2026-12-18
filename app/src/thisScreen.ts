@@ -8,6 +8,7 @@
    to say here, and the page shows only what the panel keeps itself. ?helper= points it elsewhere for a
    preview. */
 import { ref } from 'vue'
+import { t } from './words'
 
 export type Turn = 0 | 90 | 180 | 270
 export type Role = 'hub' | 'screen'
@@ -22,7 +23,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   const r = await fetch(base + path, body === undefined ? { signal: AbortSignal.timeout(2500) }
     : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(8000) })
   const out = await r.json().catch(() => ({}))
-  if (!r.ok) throw new Error(out.error || 'This screen didn’t answer.')
+  if (!r.ok) throw new Error(out.error || t('screen.noAnswer'))
   return out as T
 }
 
@@ -48,14 +49,14 @@ export async function ask(): Promise<Here | null> {
    right answer is the one that looks upright from where somebody is standing, so nobody has to work out
    which way left is. Their order is the board's and is pinned by tests/thisScreen.test.ts. */
 export const WAYS: { by: Turn; name: string }[] = [
-  { by: 0, name: 'As it is' }, { by: 90, name: 'Turn right' }, { by: 180, name: 'Turn over' }, { by: 270, name: 'Turn left' },
+  { by: 0, name: t('screen.wayAsIs') }, { by: 90, name: t('screen.wayRight') }, { by: 180, name: t('screen.wayOver') }, { by: 270, name: t('screen.wayLeft') },
 ]
 
 export const turned = (from: Turn, by: Turn): Turn => ((from + by) % 360) as Turn
 
 /** What the row says under the pictures once a turn has been made, beside its Put it back. */
 export function turnedLine(by: Turn): string {
-  return by === 180 ? 'Turned over a moment ago.' : by === 90 ? 'Turned right a moment ago.' : 'Turned left a moment ago.'
+  return t(by === 180 ? 'screen.turnedOver' : by === 90 ? 'screen.turnedRight' : 'screen.turnedLeft')
 }
 
 /** The last turn made here, so Put it back can undo it. Cleared when the screen goes to rest. */
@@ -70,8 +71,8 @@ export async function turn(by: Turn) {
 }
 
 export async function putBack() {
-  const t = lastTurn.value; if (!t) return
-  const r = await call<{ turn: Turn }>('/turn', { turn: t.from })
+  const last = lastTurn.value; if (!last) return
+  const r = await call<{ turn: Turn }>('/turn', { turn: last.from })
   if (here.value) here.value = { ...here.value, turn: r.turn }
   lastTurn.value = null
 }
@@ -81,8 +82,8 @@ export const becomeRole = (to: Role) => call('/role', { to })
 
 /** The line under This screen's door: where it is, and what it does. */
 export function doorHint(room: string | null, role: Role | null, home: string): string {
-  const what = role === 'hub' ? 'runs the house' : role === 'screen' ? `shows ${home}` : ''
-  return [room, what].filter(Boolean).join(' · ') || 'This screen'
+  const what = role === 'hub' ? t('screen.doorRunsHouse') : role === 'screen' ? t('screen.doorShows', { home }) : ''
+  return [room, what].filter(Boolean).join(' · ') || t('screen.doorFallback')
 }
 
 /** The TV this screen is plugged into, sent to standby over HDMI (design/rest-tv/). A screen with no TV behind it has

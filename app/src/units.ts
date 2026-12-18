@@ -22,6 +22,7 @@
 import type { Device, Room } from './api'
 import { cap, deviceById, shortName, store, unitNamed } from './store'
 import { isReading } from './readings'
+import { t } from './words'
 
 /** One row of New devices: a device on its own, or a unit with its parts. `lead` is the device the
     row acts through -- its rename, move and suggestion are the unit's -- and it is the part a person
@@ -53,9 +54,9 @@ export function unitName(parts: Device[]): string {
 /** The word for a part under its unit's name: "Light · Motion". The part's own name where it is
     not simply the unit's name plus its kind -- a sensor somebody called "Steps" is "Steps". */
 export function partWord(d: Device, unit: string): string {
-  const words: Record<string, string> = { light: 'Light', switch: 'Switch', fan: 'Fan', motion: 'Motion', contact: 'Door sensor', media: 'Speaker',
-    cover: 'Blind', lock: 'Lock', climate: 'Thermostat', camera: 'Camera', vacuum: 'Vacuum', alarm: 'Alarm', appliance: 'Appliance' }
-  const k = cap(d), kind = k === 'sensor' ? ({ temperature: 'Temperature', humidity: 'Humidity', illuminance: 'Light level' } as Record<string, string>)[d.capability.split('.')[1]] ?? 'Reading' : words[k] ?? k
+  const words: Record<string, string> = { light: t('devices.partLight'), switch: t('devices.partSwitch'), fan: t('devices.partFan'), motion: t('devices.partMotion'), contact: t('devices.partDoor'), media: t('devices.partSpeaker'),
+    cover: t('devices.partBlind'), lock: t('devices.partLock'), climate: t('devices.partThermostat'), camera: t('devices.partCamera'), vacuum: t('devices.partVacuum'), alarm: t('devices.partAlarm'), appliance: t('devices.appliance') }
+  const k = cap(d), kind = k === 'sensor' ? ({ temperature: t('devices.partTemperature'), humidity: t('devices.partHumidity'), illuminance: t('devices.partLightLevel') } as Record<string, string>)[d.capability.split('.')[1]] ?? t('devices.partReading') : words[k] ?? k
   const n = d.name.trim(), u = unit.trim().toLowerCase()
   if (!n || n.toLowerCase() === u) return kind
   const rest = n.toLowerCase().startsWith(u + ' ') ? n.slice(u.length + 1).trim() : n
@@ -77,10 +78,16 @@ export function renameParts(parts: Device[], was: string, name: string) {
 /** The motion sensor built into this thing, when the brain has said there is one and it is in view. */
 export const eyeOf = (d: Device): Device | undefined => d.attrs.motion ? deviceById(String(d.attrs.motion)) : undefined
 /** Seeing motion right now, through its own sensor. */
-export const seeing = (d: Device) => eyeOf(d)?.state === 'on'
+export const seeing = (d: Device) => eyesOf(d).some(e => e.state === 'on')
+/** Every sensor that sees for this thing: its own, and the one on the other wall switch for the same light. */
+export function eyesOf(d: Device): Device[] {
+  const ids = Array.isArray(d.attrs.motions) ? d.attrs.motions.map(String) : d.attrs.motion ? [String(d.attrs.motion)] : []
+  return ids.map(deviceById).filter((e): e is Device => !!e)
+}
 /** A motion sensor that is on a tile in this room already, and so has no chip of its own on the strip. */
 export function onATile(sensor: Device, room: Room): boolean {
-  return cap(sensor) === 'motion' && room.devices.some(d => d.attrs.motion === sensor.id && !isReading(d))
+  return cap(sensor) === 'motion' && room.devices.some(d => !isReading(d)
+    && (d.attrs.motion === sensor.id || (Array.isArray(d.attrs.motions) && d.attrs.motions.includes(sensor.id))))
 }
 /** Said on the strip for the sensors that stay there: their own name, with the unit's in front taken off. */
 export const sensorName = (d: Device, room?: Room | null) => d.hw_name && shortName(d, room).toLowerCase().startsWith(d.hw_name.toLowerCase() + ' ') ? shortName(d, room).slice(d.hw_name.length + 1) : shortName(d, room)
@@ -114,8 +121,8 @@ export const isCarried = (d: Device, room: Room) => {
 }
 /** A fan's speed in a word: the three the pane offers, or On where it does not say. */
 export function speedWord(d: Device): string {
-  if (d.state !== 'on') return 'Off'
+  if (d.state !== 'on') return t('common.off')
   const pct = Number(d.attrs.percentage)
-  if (!Number.isFinite(pct) || !pct) return 'On'
-  return pct <= 40 ? 'Low' : pct <= 75 ? 'Medium' : 'High'
+  if (!Number.isFinite(pct) || !pct) return t('common.on')
+  return pct <= 40 ? t('devices.speedLow') : pct <= 75 ? t('devices.speedMedium') : t('devices.speedHigh')
 }

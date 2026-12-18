@@ -5,8 +5,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { nearbySwitches, blinkSwitch, letSwitchIn, type Waiting } from '../api'
-import { asThing, type Act, type Caught, type Working } from '../adding'
+import { asThing, type Act, type Caught, type Stopped, type Working } from '../adding'
+import { switchStopped, switchWaiting } from '../addingSwitch'
 import Icon from '../Icon.vue'
+import { t } from '../words'
 
 /*
  * IT BLINKS. Beat two for a switch that is already screwed to a wall.
@@ -22,7 +24,7 @@ import Icon from '../Icon.vue'
  * Draws its middle and nothing else: the title, the buttons and the ending are the shell's.
  * design/adding/Proving.dc.html, and design/puck/Held.dc.html before it.
  */
-const emit = defineEmits<{ working: [Working], caught: [Caught], wrong: [string, boolean?], acts: [Act[]], proof: [string, string?] }>()
+const emit = defineEmits<{ working: [Working], caught: [Caught], wrong: [string, boolean?, Stopped?], acts: [Act[]], proof: [string, string?] }>()
 
 const step = ref<'looking' | 'none' | 'asking'>('looking')
 const waiting = ref<Waiting[]>([])
@@ -38,7 +40,7 @@ async function look() {
   emit('acts', [])
   try {
     const r = await nearbySwitches()
-    if (r.state === 'failed') return emit('wrong', r.text ?? 'The house couldn’t look for switches.', true)
+    if (r.state === 'failed') return emit('wrong', r.text ?? t('adding.blinkCouldntLook'), true)
     waiting.value = r.waiting ?? []
     spokenFor.value = r.claimed_elsewhere ?? []
     at.value = 0
@@ -58,29 +60,29 @@ async function offer() {
 
 function notThisOne() {
   if (more.value > 0) { at.value++; offer() }
-  else { step.value = 'none'; said.value = 'That was the last one nearby.' }
+  else { step.value = 'none'; said.value = t('adding.blinkLastOne') }
 }
 
 async function yesThatOne() {
   const who = here.value
   if (!who?.uuid) return
-  emit('working', { text: 'Adding it…', how_long: 'Around half a minute. You can put your phone down.' })
+  emit('working', switchWaiting())
   try {
     const r = await letSwitchIn(who.uuid)
-    if (r.state === 'failed') return emit('wrong', r.text ?? 'That switch wasn’t added.', true)
-    emit('caught', { device_id: r.device_id, name: r.name, switch: r.setup ? r.switch : undefined, what: asThing(r.text) || 'a light that dims, and a motion sensor' })
+    if (r.state === 'failed') return emit('wrong', r.text ?? t('adding.blinkNotAdded'), true, switchStopped(r))
+    emit('caught', { device_id: r.device_id, name: r.name, switch: r.setup ? r.switch : undefined, what: asThing(r.text) || t('adding.switchWhat') })
   } catch (e: any) { emit('wrong', e.message, true) }
 }
 
 /* What this piece needs offering, in the state it is in. The shell puts them in order and adds the
    way out; the words themselves are the house's, not this screen's. */
-const theCode = { label: 'I can reach the code', run: () => emit('proof', 'code', 'switch') }
+const theCode = { label: t('adding.reachCode'), run: () => emit('proof', 'code', 'switch') }
 watch([step, more], () => {
   if (step.value === 'asking') emit('acts', [
-    { label: 'That’s the one', primary: true, run: yesThatOne },
-    { label: more.value > 0 ? 'Try the next one' : 'No, none of them', run: notThisOne },
+    { label: t('adding.thatsTheOne'), primary: true, run: yesThatOne },
+    { label: more.value > 0 ? t('adding.tryNext') : t('adding.noneOfThem'), run: notThisOne },
   ])
-  else if (step.value === 'none') emit('acts', [{ label: 'Look again', primary: true, run: look }, theCode])
+  else if (step.value === 'none') emit('acts', [{ label: t('adding.lookAgain'), primary: true, run: look }, theCode])
   else emit('acts', [])
 }, { immediate: true })
 
@@ -88,28 +90,28 @@ onMounted(look)
 </script>
 
 <template>
-  <p class="flow-desc pulse" v-if="step === 'looking'">Looking for a switch waiting to be added…</p>
+  <p class="flow-desc pulse" v-if="step === 'looking'">{{ t('adding.blinkLooking') }}</p>
 
   <!-- nothing claimable, which is two situations wanting opposite things said -->
   <template v-else-if="step === 'none'">
-    <p class="flow-desc">{{ said || 'Nothing nearby is waiting to be added.' }}</p>
+    <p class="flow-desc">{{ said || t('adding.blinkNone') }}</p>
     <div class="bridge-row" v-if="spokenFor.length" style="margin-bottom: 18px">
       <span class="bridge-icon"><Icon name="switch" :size="18" /></span>
       <span class="bridge-text">
-        <span class="bridge-name">{{ spokenFor.length === 1 ? 'One is on another network' : `${spokenFor.length} are on another network` }}</span>
-        <span class="bridge-sub">Pull its little tab out and push it back, then hold a finger flat on it until it blinks. Then look again.</span>
+        <span class="bridge-name">{{ t('adding.blinkElsewhere', { n: spokenFor.length }) }}</span>
+        <span class="bridge-sub">{{ t('adding.blinkElsewhereSub') }}</span>
       </span>
     </div>
-    <p class="flow-desc" v-else>A switch out of a box is already asking, with nothing to press. One that has been set up before needs its tab pulled out and pushed back, then a finger held on it until it blinks.</p>
+    <p class="flow-desc" v-else>{{ t('adding.blinkNoneHelp') }}</p>
   </template>
 
   <!-- the identity check: one blinking switch, one question -->
   <template v-else>
-    <p class="flow-desc">{{ waiting.length === 1 ? 'One switch is waiting.' : `${waiting.length} switches are waiting.` }} It should be blinking now.</p>
+    <p class="flow-desc">{{ t('adding.blinkWaiting', { n: waiting.length }) }}</p>
     <div class="press-line" style="margin-bottom: 18px">
-      <span class="press-said"><span class="pulse-dot"></span>Is the blinking one the switch you just touched?</span>
+      <span class="press-said"><span class="pulse-dot"></span>{{ t('adding.blinkAsk') }}</span>
     </div>
-    <p class="sheet-status" v-if="more > 0">{{ more }} more nearby.</p>
-    <p class="sheet-status" v-else-if="waiting.length > 1">The last one nearby.</p>
+    <p class="sheet-status" v-if="more > 0">{{ t('adding.blinkMore', { n: more }) }}</p>
+    <p class="sheet-status" v-else-if="waiting.length > 1">{{ t('adding.blinkLast') }}</p>
   </template>
 </template>

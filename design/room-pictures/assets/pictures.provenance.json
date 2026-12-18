@@ -1,0 +1,18 @@
+{
+  "tool": "Figma AI image generation (gpt-image-2.5-flare)",
+  "date": "2026-12-12",
+  "purpose": "Built-in room pictures for Glass, drawn so they read as a kind of room and never as somebody's house. A first round of four kinds in three styles, for choosing a style.",
+  "processing": "PNG 1536x1024 from the generator, converted with cwebp -q 80.",
+  "shared": "Every prompt shares: seen straight on, no people, no text, no logos, no frames, large quiet pale wall or sky in the upper half, furniture or the house kept low, light and airy, warm palette of cream, oat, sage and soft terracotta.",
+  "styles": {
+    "painted": "Editorial gouache illustration, soft visible brushstrokes, slightly simplified shapes.",
+    "clay": "Soft matte 3D render of a miniature diorama, rounded clay-like forms, soft global illumination.",
+    "paper": "Flat layered cut-paper illustration, overlapping shapes with very subtle shadows and paper grain."
+  },
+  "subjects": {
+    "living": "a simple sofa, a low table, a floor lamp, a rug, a plant and a wide window",
+    "kitchen": "a run of simple cabinets, a counter with a kettle and a bowl of fruit, open shelves with a few jars, a window",
+    "bedroom": "a made bed, a bedside table with a small lamp, a plant, a window with curtains",
+    "house": "an ordinary two-story family house from the front garden in late-afternoon light, a path, a tree and low shrubs"
+  }
+}

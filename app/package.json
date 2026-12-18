@@ -20,6 +20,9 @@
     "art-sheet:check": "node mock/art-sheet.mjs --check",
     "weather-sheet": "node mock/weather-sheet.mjs",
     "weather-sheet:check": "node mock/weather-sheet.mjs --check",
+    "words-sheet": "node mock/words-sheet.mjs",
+    "words-sheet:check": "node mock/words-sheet.mjs --check",
+    "lint:words": "node mock/words-lint.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
@@ -31,8 +34,14 @@
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource-variable/nunito": "^5.3.0",
+    "@fontsource-variable/outfit": "^5.3.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
+    "@fontsource-variable/space-grotesk": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
+    "@noble/curves": "^1.9.7",
+    "jsqr": "^1.4.0",
     "vue": "^3.5.41"
   },
   "devDependencies": {

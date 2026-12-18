@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /* Where a spoken sentence comes from.
 
-   Nothing in any house can listen yet -- docs/voice.md left the wall's words to the hub and a
-   phone's to a certificate that does not exist -- so the first thing asserted here is the
-   DEGRADATION, because it is the one every panel is running today: the orb answers no, and Say.vue
-   falls back to the line it has always had. The rest holds the preview honest, since move 6 is
-   drawn against it and a move drawn against a lie is drawn wrong. */
+   The first thing asserted here is the DEGRADATION, because it is what most panels run: where nothing
+   can listen the orb answers no, and Say.vue falls back to the line it has always had. Then when the
+   hub's ear is offered, and the preview, which move 6 is drawn against. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { canListen, listen } from '../src/ear'
+import { canListen, hubHears, listen } from '../src/ear'
+import { door } from '../src/door'
 
 const at = (search: string) => vi.stubGlobal('location', { ...window.location, search })
 const heard: string[] = []
@@ -21,12 +20,14 @@ const hooks = () => window as unknown as { __hear?: (s: string) => void; __ended
 
 afterEach(() => {
   heard.length = 0
+  hubHears(false)
+  door.token = ''; door.lan = ''; door.base = ''
   delete hooks().__hear
   delete hooks().__ended
   vi.unstubAllGlobals()
 })
 
-describe('a house with nothing to listen with, which is every house today', () => {
+describe('a house with nothing to listen with', () => {
   it('says so, so the tap can stay the way into the box', () => {
     at('')
     expect(canListen()).toBe(false)
@@ -271,5 +272,127 @@ describe('a browser that can hear, behind the flag', () => {
     vi.stubGlobal('webkitSpeechRecognition', undefined)
     expect(canListen()).toBe(false)
     expect(listen(listener)).toBeNull()
+  })
+})
+
+/* The hub's ear is offered only where all three hold: the hub has a speech model, this page may open
+   a microphone, and the phone is in the house. Anywhere else the tap types, as it always has. */
+describe("the hub's ear", () => {
+  const microphone = (secure = true) => {
+    vi.stubGlobal('isSecureContext', secure)
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn() } })
+    vi.stubGlobal('AudioContext', class {})
+    vi.stubGlobal('AudioWorkletNode', class {})
+  }
+
+  it('listens on a screen with a microphone when the hub can hear', () => {
+    at(''); microphone(); hubHears(true)
+    expect(canListen()).toBe(true)
+  })
+
+  it('types when the hub has no speech model', () => {
+    at(''); microphone()
+    expect(canListen()).toBe(false)
+  })
+
+  it('types on a page the browser will not give a microphone to', () => {
+    at(''); microphone(false); hubHears(true)
+    expect(canListen()).toBe(false)
+    expect(listen(listener)).toBeNull()
+  })
+
+  it('types away from home, and listens once the hub answers at home', () => {
+    microphone(); hubHears(true)
+    vi.stubGlobal('location', { ...window.location, search: '', protocol: 'https:', hostname: 'maple-court.elyir.app' })
+    door.token = 't'; door.lan = '192-168-1-53.maple-court.home.elyir.app'
+    expect(canListen()).toBe(false)
+    door.base = `https://${door.lan}`
+    expect(canListen()).toBe(true)
+  })
+
+  it('says so in plain words when the microphone is refused', async () => {
+    at(''); microphone(); hubHears(true)
+    ;(navigator.mediaDevices.getUserMedia as ReturnType<typeof vi.fn>).mockRejectedValue(Object.assign(new Error('no'), { name: 'NotAllowedError' }))
+    expect(listen(listener)).not.toBeNull()
+    await vi.waitFor(() => expect(heard).toEqual(['(failed) This screen is not allowed to use its microphone. Allow it and try again, or type instead.']))
+  })
+})
+
+/* The words as they are said (design/listening/, C, step 3): the same sound goes to the hub a tenth of a second at a
+   time while somebody talks, and the words that come back are only drawn. The sentence itself still goes whole to the
+   hub when it ends, whatever happened to the live words. */
+describe('the words as they are said', () => {
+  type Sock = { url: string; sent: (ArrayBuffer | string)[]; readyState: number; onopen: (() => void) | null; onmessage: ((e: { data: string }) => void) | null; close(): void }
+  let socks: Sock[]
+  let tap: { port: { onmessage: ((e: { data: Float32Array }) => void) | null } }
+  const words: string[] = []
+  const talker = { ...listener, hearing: (s: string) => words.push(s) }
+
+  beforeEach(() => {
+    socks = []; words.length = 0
+    vi.stubGlobal('isSecureContext', true)
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [{ stop() {} }] }) } })
+    vi.stubGlobal('AudioContext', class {
+      sampleRate = 16000
+      destination = {}
+      audioWorklet = { addModule: async () => {} }
+      createMediaStreamSource() { return { connect() {} } }
+      close() { return Promise.resolve() }
+    })
+    vi.stubGlobal('AudioWorkletNode', class { port = { onmessage: null }; constructor() { tap = this as never } connect() {} })
+    vi.stubGlobal('WebSocket', Object.assign(class {
+      sent: (ArrayBuffer | string)[] = []; readyState = 0; onopen: (() => void) | null = null; onmessage = null; binaryType = ''
+      constructor(public url: string) { socks.push(this as never) }
+      send(m: ArrayBuffer | string) { this.sent.push(m) }
+      close() { this.readyState = 3 }
+    }, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 }))
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ said: 'Kitchen lights off.' }), { headers: { 'Content-Type': 'application/json' } })))
+    URL.createObjectURL = () => 'blob:tap'
+    URL.revokeObjectURL = () => {}
+    at('')
+  })
+
+  const frames = (n: number, loud: number) => { for (let i = 0; i < n; i++) tap.port.onmessage?.({ data: new Float32Array(320).map((_, k) => (k % 2 ? loud : -loud) + 0.001 * Math.sin(k)) }) }
+  const started = () => vi.waitFor(() => expect(tap?.port.onmessage).toBeTruthy())
+
+  it('sends the sound as it comes, draws the words that come back, and still hears the whole sentence', async () => {
+    hubHears(true, true)
+    listen(talker)
+    await started()
+    const ws = socks[0]
+    expect(ws.url).toMatch(/\/say\/live$/)
+    frames(10, 0.001)
+    ws.readyState = 1; ws.onopen?.()
+    frames(50, 0.3)
+    const sound = ws.sent.filter((m) => m instanceof ArrayBuffer) as ArrayBuffer[]
+    expect(sound.length).toBeGreaterThan(5)
+    expect(sound[1].byteLength).toBe(1600 * 2)    // a tenth of a second at 16 kHz, 16-bit
+    ws.onmessage?.({ data: JSON.stringify({ sofar: 'kitchen lights' }) })
+    expect(words).toEqual(['kitchen lights'])
+    frames(60, 0)
+    expect(ws.sent.at(-1)).toBe('end')
+    await vi.waitFor(() => expect(heard).toEqual(['Kitchen lights off.']))
+    expect(ws.readyState).toBe(3)
+    ws.onmessage?.({ data: JSON.stringify({ sofar: 'too late' }) })
+    expect(words).toEqual(['kitchen lights'])
+  })
+
+  it('opens nothing on a hub that cannot show them, and the sentence is heard as before', async () => {
+    hubHears(true)
+    listen(talker)
+    await started()
+    frames(10, 0.001); frames(50, 0.3); frames(60, 0)
+    await vi.waitFor(() => expect(heard).toEqual(['Kitchen lights off.']))
+    expect(socks).toEqual([])
+  })
+
+  it('a hub that never answers on the live words still hears the sentence', async () => {
+    hubHears(true, true)
+    listen(talker)
+    await started()
+    frames(10, 0.001); frames(50, 0.3); frames(60, 0)
+    await vi.waitFor(() => expect(heard).toEqual(['Kitchen lights off.']))
+    expect(socks[0].sent).toEqual([])
+    expect(words).toEqual([])
   })
 })

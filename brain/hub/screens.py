@@ -18,6 +18,7 @@ import re
 import time
 
 from .settings import DATA
+from .words import wording
 
 STATE = DATA / "screens-shown.json"
 FORGET_AFTER = 30 * 86400
@@ -55,7 +56,7 @@ class Screens:
 
     def said(self, sid: str, room: str | None = None, tv: bool | None = None, by: str = "screen") -> dict:
         """What a screen says about itself. A person's answer about what it is beats the screen's own guess, always."""
-        if not isinstance(sid, str) or not ID.match(sid): raise ValueError("A screen needs its own id.")
+        if not isinstance(sid, str) or not ID.match(sid): raise ValueError(wording("screens.needsId"))
         rec = self.items.setdefault(sid, {"id": sid, "room": None, "tv": None, "tv_by": None, "photos": None})
         if room is not None: rec["room"] = room or None
         if isinstance(tv, bool):

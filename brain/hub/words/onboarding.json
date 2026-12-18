@@ -1,0 +1,67 @@
+{
+  "about": "Adding a device that signs in to a service: the steps for services that need their own developer key, and what to do when a device could not be added.",
+  "words": {
+    "guideNest": {
+      "text": "Google asks each home to bring its own key. It takes about 20 minutes, and Google charges a one-time US $5 for Nest access.\n\n1. Open the [Google Cloud credentials page]({oauth_creds_url}) and, if asked, create a project.\n1. In that project, enable two APIs: [Smart Device Management](https://console.cloud.google.com/apis/library/smartdevicemanagement.googleapis.com) and [Cloud Pub/Sub](https://console.cloud.google.com/apis/library/pubsub.googleapis.com). Without the first, Nest will say it is added and then never connect.\n1. On the [consent screen]({oauth_consent_url}) choose **External** and save, then choose **Publish app**. Left in testing, Google signs the house out every week.\n1. Back on the credentials page choose **Create credentials**, then **OAuth client ID**, type **Web application**, and add this redirect: **{redirect_url}**\n1. Copy the client ID and client secret into the boxes below, or drop the key file Google offers.\n\nThe next screens walk through the Nest side, one step at a time. After you sign in, a page may ask for this hub's address (it may call it a Home Assistant URL). Type **{ha_url}**.",
+      "where": "Shown, as numbered steps with links, on the sign-in step on Add before signing in to Nest, which makes each home bring its own developer key; {oauth_creds_url} and {oauth_consent_url} are Google's pages, {redirect_url} the address to paste into Google, {ha_url} the hub's engine address like http://hub.local:8123",
+      "note": "Written in a small markdown: **bold**, [text](link) and '1.' numbered steps. Google's one-time Nest fee is US $5. Names Home Assistant only in brackets, because the page that asks once per browser (the sign-in's way back to the hub) uses that word: docs/wording.md's exception for words the household has to match."
+    },
+    "guideGoogle": {
+      "text": "Google asks each home to bring its own key. It takes a few minutes and costs nothing.\n\n1. Open the [Google Cloud credentials page]({oauth_creds_url}) and, if asked, create a project.\n1. On the [consent screen]({oauth_consent_url}) choose **External** and save, then choose **Publish app**. Left in testing, Google signs the house out every week.\n1. Back on the credentials page choose **Create credentials**, then **OAuth client ID**, type **Web application**, and add this redirect: **{redirect_url}**\n1. Copy the client ID and client secret into the boxes below.\n\nAfter you sign in, a page may ask for this hub's address (it may call it a Home Assistant URL). Type **{ha_url}**.",
+      "where": "Shown, as numbered steps with links, on the sign-in step on Add before signing in to a Google service other than Nest, which makes each home bring its own developer key; {oauth_creds_url} and {oauth_consent_url} are Google's pages, {redirect_url} the address to paste into Google, {ha_url} the hub's engine address",
+      "note": "Written in a small markdown: **bold**, [text](link) and '1.' numbered steps. Names Home Assistant only in brackets, because the page that asks once per browser (the sign-in's way back to the hub) uses that word: docs/wording.md's exception for words the household has to match."
+    },
+    "guideOther": {
+      "text": "{kind} asks each home to bring its own key, made on its developer site ([how]({more_info_url})).\n\n1. Create an app there.\n1. Set its redirect address to **{redirect_url}**\n1. Copy the client ID and client secret into the boxes below.\n\nAfter you sign in, a page may ask for this hub's address (it may call it a Home Assistant URL). Type **{ha_url}**.",
+      "where": "Shown, as numbered steps with links, on the sign-in step on Add before signing in to any other service, which makes each home bring its own developer key; {kind} is the service's name, {more_info_url} its help page, {redirect_url} the address to paste into its developer site, {ha_url} the hub's engine address",
+      "note": "Written in a small markdown: **bold**, [text](link) and '1.' numbered steps. Names Home Assistant only in brackets, because the page that asks once per browser (the sign-in's way back to the hub) uses that word: docs/wording.md's exception for words the household has to match."
+    },
+    "needsKey": {
+      "text": "{kind} needs a key of its own",
+      "where": "Title of the sign-in step on Add's step that asks for a service's own developer key; {kind} is the service's name, like Nest"
+    },
+    "clientId": {
+      "text": "Client ID",
+      "where": "Label of the first field on the developer-key step of the sign-in step on Add",
+      "note": "OAuth's standard name; the guide above it tells people to copy it from the service's site."
+    },
+    "clientSecret": {
+      "text": "Client secret",
+      "where": "Label of the second field on the developer-key step of the sign-in step on Add",
+      "note": "OAuth's standard name; the guide above it tells people to copy it from the service's site."
+    },
+    "standbyAndroidTv": {
+      "text": "Android TVs switch their Wi‑Fi off in standby unless the TV's own settings allow it (look for Network standby, Remote start, or Wake on network). Turn the TV fully on, then try again.",
+      "where": "Added after the reason on the sign-in step's Not added screen (on Add) when an Android TV could not be reached while adding it"
+    },
+    "standbyCast": {
+      "text": "Turn it on, or make sure it is not in a deep sleep, then try again.",
+      "where": "Added after the reason on the sign-in step's Not added screen (on Add) when a Chromecast or Google speaker could not be reached while adding it"
+    },
+    "standbyRoku": {
+      "text": "Turn the Roku on with its remote, then try again.",
+      "where": "Added after the reason on the sign-in step's Not added screen (on Add) when a Roku could not be reached while adding it"
+    },
+    "standbySamsung": {
+      "text": "Turn the TV on with its remote, then try again. The first time, the TV asks on screen whether to allow the hub.",
+      "where": "Added after the reason on the sign-in step's Not added screen (on Add) when a Samsung TV could not be reached while adding it"
+    },
+    "standbyLg": {
+      "text": "Turn the TV on with its remote, then try again. The first time, the TV asks on screen whether to allow the hub.",
+      "where": "Added after the reason on the sign-in step's Not added screen (on Add) when an LG TV could not be reached while adding it",
+      "note": "Same words as standbySamsung."
+    },
+    "unreachable": {
+      "text": "The hub could not reach {name}. Make sure it is switched on (not only on standby) and on the same Wi‑Fi as the hub, then try again.",
+      "where": "Added after the reason on the sign-in step's Not added screen (on Add) when the device being added could not be reached, for kinds with no line of their own; {name} is the device or the kind of device"
+    },
+    "alreadyHere": {
+      "text": "It is already part of the house.",
+      "where": "Added after the reason on the sign-in step's Not added screen (on Add) when the device being added is already set up"
+    },
+    "wentWrong": {
+      "text": "Something went wrong on the way in. Try again in a moment.",
+      "where": "Added after the reason on the sign-in step's Not added screen (on Add) when adding a device failed for a reason the engine didn't name"
+    }
+  }
+}

@@ -11,6 +11,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { pretendAt } from './houses'
 import { shell } from './shell'
+import { t } from './words'
 
 const emit = defineEmits<{ leave: [] }>()
 const base = pretendAt(location)
@@ -19,7 +20,7 @@ const frame = ref<HTMLIFrameElement | null>(null)
 
 function onMessage(ev: MessageEvent) {
   if (!frame.value || ev.source !== frame.value.contentWindow || ev.origin !== new URL(base).origin) return
-  if (ev.data?.type === 'houses:ready') frame.value.contentWindow!.postMessage({ type: 'houses:token', token: 'pretend', lan: null, name: 'Pretend house', others: false }, ev.origin)
+  if (ev.data?.type === 'houses:ready') frame.value.contentWindow!.postMessage({ type: 'houses:token', token: 'pretend', lan: null, name: t('houses.pretendName'), others: false }, ev.origin)
   else if (ev.data?.type === 'houses:open') emit('leave')
 }
 onMounted(() => window.addEventListener('message', onMessage))
@@ -28,6 +29,6 @@ onUnmounted(() => window.removeEventListener('message', onMessage))
 
 <template>
   <div class="hs-house">
-    <iframe ref="frame" class="hs-frame" :src="src" title="A pretend house" allow="fullscreen" referrerpolicy="no-referrer"></iframe>
+    <iframe ref="frame" class="hs-frame" :src="src" :title="t('houses.pretendFrame')" allow="fullscreen" referrerpolicy="no-referrer"></iframe>
   </div>
 </template>

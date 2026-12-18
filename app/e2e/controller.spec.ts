@@ -36,6 +36,8 @@ test.describe('a strip held dark (held: A with B’s row)', () => {
     await expect(tile).toContainText('Under-cabinet strip')
     await expect(tile.locator('.held-state')).toHaveText('Staying off')
     await expect(tile.locator('.held-why')).toHaveText('It’s on a different power supply')
+    // in the warning amber a cut-out plug wears (design/controller-panel/, amber since 18 December), never the lamp
+    expect(await tile.locator('.held-state').evaluate(e => getComputedStyle(e).color)).toBe('rgb(242, 150, 58)')
     // no dimmer and no drawing: the tile stops claiming a state it cannot have
     await expect(tile.locator('.fill')).toHaveCount(0)
     const first = page.locator('.room-line > *').first()
@@ -69,6 +71,8 @@ test.describe('a strip held dark (held: A with B’s row)', () => {
     expect(step.y + step.height).toBeLessThanOrEqual(900)
     await expect(page.locator('.held-supply').first()).toContainText('12 V')
     await expect(page.locator('.held-supply.now')).toContainText('24 V')
+    await expect(page.locator('.opened-panel.warn')).toBeVisible()
+    expect(await page.locator('.opened-big').evaluate(e => getComputedStyle(e).color)).toBe('rgb(242, 150, 58)')
     // the power button stays, disabled rather than gone; the instrument is there at half strength
     await expect(page.locator('.opened-acts .ctl.primary')).toBeDisabled()
     const op = await page.locator('.pane-rig.held > *').first().evaluate(el => getComputedStyle(el).opacity)
@@ -88,7 +92,7 @@ test.describe('a strip held dark (held: A with B’s row)', () => {
     const row = page.locator('.notes li').first()
     await expect(row).toHaveClass(/note-held/)
     await expect(row).toContainText('Under-cabinet strip is staying off.')
-    await expect(page.locator('.page-lede')).toContainText('the parts of it that need you')
+    await expect(page.locator('.page-lede')).toContainText('Each of these needs you')
     await row.getByRole('button', { name: 'Show me' }).click()
     await expect(page.locator('.opened-big')).toHaveText('Staying off')
   })
@@ -271,6 +275,12 @@ test.describe('the Roofline’s own pane: the roof, drawn (pane: C)', () => {
     expect(n.y + n.height).toBeLessThanOrEqual(900)
     await expect(page.locator('.roof-plate .roof-box-state')).toHaveText(['Fine', 'Fine', 'Dark'])
     await expect(page.locator('.pane-why')).toHaveText('On, but the garage end is dark.')
+    // in the warning amber, never the danger red (design/roofline/, amber since 18 December)
+    const amber = 'rgb(242, 150, 58)'
+    expect(await next.evaluate(e => getComputedStyle(e).color)).toBe(amber)
+    expect(await page.locator('.pane-why').evaluate(e => getComputedStyle(e).color)).toBe(amber)
+    expect(await page.locator('.roof-plate .roof-box-state').nth(2).evaluate(e => getComputedStyle(e).color)).toBe(amber)
+    expect(await page.locator('.roof-plate .roof-ring').evaluate(e => getComputedStyle(e).borderTopColor)).toBe('rgba(242, 150, 58, 0.9)')
     expect(await scrollers(page)).toEqual([])
   })
 

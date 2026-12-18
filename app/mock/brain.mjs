@@ -39,7 +39,7 @@ const server = http.createServer((req, res) => {
   req.on('data', c => chunks.push(c))
   req.on('end', async () => {
     if (artRoute(req, res)) return
-    const answer = await house.handle({ method: req.method, url: req.url, headers: req.headers, body: Buffer.concat(chunks).toString() })
+    const answer = await house.handle({ method: req.method, url: req.url, headers: req.headers, body: req.url.startsWith('/backgrounds/') ? Buffer.concat(chunks) : Buffer.concat(chunks).toString() })
     if (!answer.pass) { res.writeHead(answer.status, answer.headers); return res.end(answer.body) }
     for (const [k, v] of Object.entries(answer.headers)) res.setHeader(k, v)
     const p = new URL(req.url, 'http://x').pathname
@@ -63,7 +63,7 @@ function frame(text) {
 }
 // keep the websocket open; the panel shows Connected, and the house's pushes are sent when there is something to say
 server.on('upgrade', (req, socket) => {
-  if (/\/webrtc$/.test(req.url)) return socket.destroy()   // no WebRTC here either
+  if (/\/webrtc(\?|$)/.test(req.url)) return socket.destroy()   // no WebRTC here either
   const key = req.headers['sec-websocket-key']
   const accept = crypto.createHash('sha1').update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64')
   // A page that carries its pass as the subprotocol pair `hub, <token>` (the house's own name, the Houses app) must
@@ -74,4 +74,4 @@ server.on('upgrade', (req, socket) => {
   socket.on('close', () => live.delete(socket))
   socket.on('error', () => { live.delete(socket); })
 })
-server.listen(PORT, () => console.log(`mock brain on http://localhost:${PORT}/`))
+server.listen(PORT, () => console.log(`mock brain on http://localhost:${server.address().port}/`))

@@ -14,6 +14,14 @@ export function offerMove(me: Me | null | undefined, inApp: boolean): boolean {
   return !!me?.address && !!p && !p.in_app && p.kind !== 'wall' && !inApp
 }
 
+/** Add this phone to Houses, on This house (design/houses-code/, A's button): the band line's rule without "not in
+    the app yet". A phone that switched before can still lose the house from the app, or miss the code, and this
+    page is the one place a code for it is made, so the way stays for as long as the page is open outside the app. */
+export function toAppDoor(me: Me | null | undefined, inApp: boolean): boolean {
+  const p = me?.phone
+  return !!me?.address && !!p && p.kind !== 'wall' && !inApp
+}
+
 /** Since 3 October the move goes into the Houses app rather than to the house's own name (design/houses/,
     MoveToApp): houses.<zone>, the zone being the house's own. A phone that moved to the name before then
     has not moved into the app, so it is offered the move once more. */
@@ -36,3 +44,9 @@ export const switchFor = (p: Phone, hasAddress: boolean, keys: boolean) => hasAd
 
 /** The away screen waits, and opens by itself, only for a phone the house knows -- told so by the brain's own words. */
 export const waitsToBeLetOut = (said: string | null | undefined) => !!said && said.startsWith('This phone works on your home')
+
+/** The orb on a page that cannot have a microphone (http://hub.local), in a house that can hear: it points to the
+    Houses app, where the house opens on its secure page and the orb listens (design/orb-at-home/, C). Only where
+    the move is offered at all -- so never on a wall, never inside the app, never in a house with no address. */
+export const talkInApp = (me: Me | null | undefined, inApp: boolean, hubHears: boolean, canCapture: boolean) =>
+  hubHears && !canCapture && offerMove(me, inApp)

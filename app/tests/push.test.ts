@@ -71,8 +71,8 @@ describe('the line under Notifications', () => {
     expect(lineFor('partial', ['Home', 'Lake house', 'Elm Street'])).toBe('Home, Lake house and Elm Street can’t tell this phone yet. They will be asked again.')
   })
   it('says what to do when the phone rules it out', () => {
-    expect(lineFor('needs-install', [], IPHONE)).toBe('On iPhone they work only from the Home Screen. Add Houses there first.')
-    expect(lineFor('needs-install', [], IPAD, 5)).toBe('On iPad they work only from the Home Screen. Add Houses there first.')
+    expect(lineFor('needs-install', [], IPHONE)).toBe('On iPhone they work only from the Home Screen. Add Elyir Home there first.')
+    expect(lineFor('needs-install', [], IPAD, 5)).toBe('On iPad they work only from the Home Screen. Add Elyir Home there first.')
     expect(lineFor('blocked')).toBe('This phone is set not to allow them. You can change that in Settings.')
     expect(lineFor('unsupported')).toBe('This browser can’t show notifications.')
   })

@@ -40,7 +40,8 @@ everything. A Pi with an AI board is `accelerated` and still has no video encode
 | `assistant` | 16 GB, and x86 or an NVIDIA GPU | A local model worth answering with wants several gigabytes to itself, beside everything else. |
 
 The voice follows `HOST_TIER` directly, using the table in `docs/voice.md`. That table's `VOICE_TIER` is this
-`HOST_TIER`, and nothing writes a second one.
+`HOST_TIER`, and nothing writes a second one. The script writes `HOST_STT_MODEL` beside it: the speech model a machine
+that size listens with (`host-tier.sh hears <tier>`).
 
 **Pinning.** `HOST_PINNED=1` in `.env` leaves every `HOST_*` line as somebody wrote it, for a box that measures
 wrong or a test. Otherwise the answer is rewritten on every run, so a house restored onto a bigger box grows into it
@@ -79,6 +80,15 @@ Films and recordings need a disk the house does not. The system drive holds the 
 (a library's index, a model) fits beside it on Hub Plus's 512 GB. The films themselves and the camera footage go on
 a drive the household plugs in, found and named in plain words during setup, the way a radio stick is found today.
 A hub with no such drive offers neither, rather than filling the drive the house runs from.
+
+Camera recording is built this way (17 December 2026, `design/camera-recording/`, B with C's line). The `cameras`
+profile runs only where `HOST_CAN` has `cameras` and `HUB_RECORDINGS` names a folder on that drive. The drive is chosen
+on the Cameras tab (18 December 2026, `design/recording-on/`, A): `driver-layer/host/recordings.sh` lists the USB drives,
+mounts the chosen one by its id with `nofail`, writes `HUB_RECORDINGS` and starts the recorder, and stops it when the
+drive is pulled out. The empty mount point is immutable, so a missing drive never fills the hub's own disk. The brain
+writes Frigate's config (`brain/hub/recording.py`), keeps only sightings of somebody, a car or an animal, for one week,
+two or a month as chosen, and records only cameras the house reaches on the network itself (a Generic Camera, ONVIF or
+HomeKit connection): a Ring or Nest camera comes through its maker's cloud and has nothing local to record.
 
 ## What the panel says
 

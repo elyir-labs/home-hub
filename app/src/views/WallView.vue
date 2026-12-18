@@ -41,14 +41,16 @@ import Attention from '../Attention.vue'
 import RoomGrid from '../RoomGrid.vue'
 import WeatherArt from '../WeatherArt.vue'
 import BentoRow from './BentoRow.vue'
+import SceneBar from '../SceneBar.vue'
 import { locale } from '../lang'
+import { t } from '../words'
 
 const props = defineProps<{ rooms: Room[]; now: Date; topNav?: boolean; woke?: number }>()
-defineEmits<{ open: [id: string] }>()
+defineEmits<{ open: [id: string]; rooms: [] }>()
 
 const hour = computed(() => props.now.getHours())
 /* the scenes card is named for the part of the day it serves */
-const when = computed(() => hour.value < 5 ? 'Tonight' : hour.value < 12 ? 'This morning' : hour.value < 17 ? 'This afternoon' : 'Tonight')
+const when = computed(() => hour.value < 5 ? t('home.whenTonight') : hour.value < 12 ? t('home.whenMorning') : hour.value < 17 ? t('home.whenAfternoon') : t('home.whenTonight'))
 
 const temp = computed(() => weatherParts().temp)
 const says = computed(() => weatherParts().label)
@@ -63,30 +65,31 @@ const sun = computed(() => {
   const up = store.sky.elevation > -0.833
   const at = nextSun(props.now, !up)
   if (!at) return ''
-  return `${up ? 'Sunset' : 'Sunrise'} ${at.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })}`
+  const time = at.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })
+  return up ? t('home.sunset', { time }) : t('home.sunrise', { time })
 })
 const also = computed(() => {
   const w = store.ambient.weather
-  if (w?.humidity != null) return `Humidity ${Math.round(w.humidity)}%`
-  if (w?.wind_speed != null) return `Wind ${Math.round(w.wind_speed)} ${w.wind_unit ?? ''}`.trim()
+  if (w?.humidity != null) return t('home.humidity', { pct: Math.round(w.humidity) })
+  if (w?.wind_speed != null) return t('home.wind', { speed: Math.round(w.wind_speed), unit: w.wind_unit ?? '' }).trim()
   return ''
 })
 
 const clock = ref(Date.now())
-let t: number | undefined
-onMounted(() => { t = window.setInterval(() => (clock.value = Date.now()), 20000) })
-onUnmounted(() => clearInterval(t))
+let ticking: number | undefined
+onMounted(() => { ticking = window.setInterval(() => (clock.value = Date.now()), 20000) })
+onUnmounted(() => clearInterval(ticking))
 </script>
 
 <template>
   <section class="home wall-home" :class="{ 'top-nav': topNav }">
-    <Attention :say="!topNav" />
+    <Attention :say="!topNav"><SceneBar :room="null" class="scenes-pills band-scenes" /></Attention>
 
     <div class="wall-stage">
       <!-- the sky, and the one pane of glass hung in front of it -->
       <div class="wall-wx" v-if="temp || says">
         <WeatherArt class="wall-cloud" />
-        <button class="wall-loz" @click="store.outside = true" :aria-label="`Outside, ${temp} ${says}`">
+        <button class="wall-loz" @click="store.outside = true" :aria-label="t('home.outsideLabel', { temp, says })">
           <div class="wall-temp" v-if="temp">{{ temp }}</div>
           <div class="wall-says" v-if="says">{{ says }}</div>
           <div class="wall-sub" v-if="sun">{{ sun }}</div>
@@ -94,15 +97,15 @@ onUnmounted(() => clearInterval(t))
         </button>
       </div>
 
-      <BentoRow :rooms="rooms" :when="when" :woke="woke">
+      <BentoRow :rooms="rooms" :when="when" :woke="woke" edge @rooms="$emit('rooms')">
         <template #quiet>
-          <p class="empty wall-quiet">Nothing is on.{{ topNav ? '' : ' The rooms are below.' }}</p>
+          <p class="empty wall-quiet">{{ topNav ? t('home.quiet') : t('home.quietBelow') }}</p>
         </template>
       </BentoRow>
     </div>
 
     <div class="block" v-if="!topNav">
-      <h2 class="label">Rooms</h2>
+      <h2 class="label">{{ t('home.rooms') }}</h2>
       <RoomGrid :rooms="rooms" @open="$emit('open', $event)" />
     </div>
   </section>

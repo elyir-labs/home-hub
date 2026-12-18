@@ -1,0 +1,31 @@
+# The SP803E's table: 4 MB, and the bottom of it exactly where WLED left it.
+#
+# A unit arrives running WLED, with a USB port that cannot program it, so the only way onto it is over
+# the air (strip/mover/). That means WLED's ESP-IDF 3.3 bootloader stays at 0x1000 for the life of the
+# unit -- rewriting a bootloader over the air is the one step a power cut can never be forgiven -- and
+# this table is written over WLED's at 0x8000 exactly once, by the mover, as the last thing it does.
+#
+# WHY THE BOTTOM IS WLED'S. The mover's safety rests on nothing below 0x10000 moving: nvs at 0x9000
+# (0x5000) and otadata at 0xE000 (0x2000) are where WLED's bootloader and WLED's table already put them,
+# and ota_0 starts at 0x10000 where WLED's app0 does, which is where the mover itself runs. So the
+# otadata the mover writes before the table means the same thing under either table, and the one window
+# a power cut could matter in is the single sector at 0x8000 (strip/mover/README.md).
+#
+# Above that it is ours. Two app slots of 1.75 MB each -- WLED's were 1.5 MB, and this firmware is about
+# 1.65 MB -- with ota_1 at 0x1D0000, where the mover writes the first image. Then the rest under the same
+# NAMES as partitions-matter.csv, because esp-matter, the factory and our own code find them by name:
+#   esp_secure_cert, fctry   the certified-Matter pair, free while unused and unrecoverable if left out
+#   coredump                 64 KB, the same as every other strip
+#   storage                  whatever is left, to the end of the flash
+# No phy_init: this firmware keeps the radio's calibration in nvs, as the default build does
+# (CONFIG_ESP_PHY_INIT_DATA_IN_PARTITION is not set), so nothing would ever read it.
+#
+# Name,           Type, SubType,  Offset,   Size,     Flags
+nvs,              data, nvs,      0x9000,   0x5000,
+otadata,          data, ota,      0xE000,   0x2000,
+ota_0,            app,  ota_0,    0x10000,  0x1C0000,
+ota_1,            app,  ota_1,    0x1D0000, 0x1C0000,
+esp_secure_cert,  0x3F, 0x00,     0x390000, 0x2000,
+fctry,            data, nvs,      0x392000, 0x6000,
+coredump,         data, coredump, 0x398000, 0x10000,
+storage,          data, spiffs,   0x3A8000, 0x58000,

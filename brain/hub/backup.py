@@ -13,9 +13,10 @@ home-hub-restore.path on the host stops the house, unpacks, and starts it again.
 import fnmatch, io, json, os, re, sqlite3, tarfile, tempfile, time
 from pathlib import Path
 from .settings import DATA, ROOT
+from .words import wording
 
 DRIVER = Path(os.environ.get("HUB_DRIVER") or ROOT.parent / "driver-layer")
-DATA_FILES = ("settings.json", "events.db", "rules.json", "scenes.json", "phones.json", "address.json", "printers.json")
+DATA_FILES = ("settings.json", "events.db", "rules.json", "scenes.json", "phones.json", "address.json", "printers.json", "backgrounds", "room-pictures.json")
 # what to take from the driver layer, and what to leave behind inside each part
 PARTS = [
     (".env", ()),
@@ -85,7 +86,7 @@ class Backup:
                     if n.startswith("/") or ".." in n.split("/"): raise ValueError
                 manifest = json.loads(tar.extractfile("manifest.json").read())
         except (tarfile.TarError, ValueError, KeyError, OSError, AttributeError):
-            raise ValueError("That is not a backup this hub can read.")
+            raise ValueError(wording("backup.unreadable"))
         ARCHIVE.parent.mkdir(parents=True, exist_ok=True)
         ARCHIVE.write_bytes(body)
         REQUEST.write_text(json.dumps({"at": time.time(), "manifest": manifest}))
@@ -98,9 +99,9 @@ class Backup:
         secret, and asks. A hub with no code has nothing standing between anybody on the Wi-Fi and this, which is
         the reason /backup refuses there too."""
         if not self.hub.lock.locked:
-            raise PermissionError("Set a passcode first. Without one, anyone on your Wi\u2011Fi could erase the hub.")
+            raise PermissionError(wording("backup.passcodeFirst"))
         if any(p.exists() for p in (RESET, REQUEST, ARCHIVE)):
-            raise ValueError("The hub is already being started over or restored.")
+            raise ValueError(wording("backup.busy"))
         try: self.hub.address.forget(who)
         except Exception: pass         # the host takes the address's secret out of .env either way
         self.hub.log.add("home", "reset", None, "requested", source="user", detail={"who": who})

@@ -27,6 +27,7 @@ import { homeTab } from './layout'
 import Icon from './Icon.vue'
 import Say from './Say.vue'
 import People from './People.vue'
+import { t } from './words'
 
 type Tab = 'home' | 'rooms' | 'cameras'
 const props = defineProps<{ room?: string | null; docked?: boolean; tab?: Tab; inRoom?: boolean; now?: Date }>()
@@ -34,8 +35,8 @@ const emit = defineEmits<{ go: [tab: Tab] }>()
 
 const places = computed(() => [
   { id: 'home' as const, label: homeTab((props.now ?? new Date()).getHours()), icon: 'home' },
-  { id: 'rooms' as const, label: 'Rooms', icon: 'rooms' },
-  { id: 'cameras' as const, label: 'Cameras', icon: 'camera' },
+  { id: 'rooms' as const, label: t('people.dockRooms'), icon: 'rooms' },
+  { id: 'cameras' as const, label: t('people.dockCameras'), icon: 'camera' },
 ])
 const here = (t: Tab) => props.tab === t && !(props.inRoom && t === 'home')
 
@@ -61,21 +62,21 @@ function place(t: Tab) { if (isPage(store.sheet)) store.sheet = null; store.open
 <template>
   <footer class="bottombar" :class="{ dock: docked }">
     <template v-if="docked">
-      <nav class="dock-body" aria-label="Around the house">
+      <nav class="dock-body" :aria-label="t('people.dockLabel')">
         <Say :room="room" />
         <div class="dock-places">
-          <button v-for="t in places" :key="t.id" class="dock-place" :class="{ active: here(t.id) }" :aria-current="here(t.id) ? 'page' : undefined" @click="place(t.id)">
-            <Icon :name="t.icon" :size="18" /><span>{{ t.label }}</span>
+          <button v-for="pl in places" :key="pl.id" class="dock-place" :class="{ active: here(pl.id) }" :aria-current="here(pl.id) ? 'page' : undefined" @click="place(pl.id)">
+            <Icon :name="pl.icon" :size="18" /><span>{{ pl.label }}</span>
           </button>
         </div>
         <button v-if="playing" class="dock-now" @click="store.opened = playing.device" :aria-label="`${playing.title}, ${playing.where}`">
           <span class="dock-now-art"><Icon name="media" :size="16" /></span>
           <span class="dock-now-text"><b>{{ playing.title }}</b><small>{{ playing.where }}</small></span>
         </button>
-        <button class="dock-door dock-add" :class="{ attention: waiting, active: store.sheet === 'add' }" @click="store.sheet = store.sheet === 'add' ? null : 'add'" :aria-label="waiting ? `Add to the house, ${waiting} waiting` : 'Add to the house'">
+        <button class="dock-door dock-add" :class="{ attention: waiting, active: store.sheet === 'add' }" @click="store.sheet = store.sheet === 'add' ? null : 'add'" :aria-label="waiting ? t('people.dockAddWaiting', { n: waiting }) : t('people.dockAdd')">
           <Icon name="plus" :size="20" />
         </button>
-        <button class="dock-door dock-house" :class="{ attention: updateReady() || unfinished, active: housing }" @click="store.sheet = housing ? null : 'house'" :aria-label="updateReady() ? 'This house, an update is ready' : unfinished ? 'This house, setup is not finished' : 'This house'">
+        <button class="dock-door dock-house" :class="{ attention: updateReady() || unfinished, active: housing }" @click="store.sheet = housing ? null : 'house'" :aria-label="updateReady() ? t('people.dockHouseUpdate') : unfinished ? t('people.dockHouseSetup') : t('people.dockHouse')">
           <Icon name="menu" :size="20" />
         </button>
       </nav>

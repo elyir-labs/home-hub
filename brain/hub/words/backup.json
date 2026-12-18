@@ -1,0 +1,8 @@
+{
+  "about": "Backing up the hub, putting a backup back, and Start over (erasing the house): why each is refused.",
+  "words": {
+    "unreadable": { "text": "That is not a backup this hub can read.", "where": "Error toast after choosing a file to restore on The hub page, when the file isn't a hub backup or is damaged" },
+    "passcodeFirst": { "text": "Set a passcode first. Without one, anyone on your Wi‑Fi could erase the hub.", "where": "Error on the Start over sheet (last row of The hub page) in a house with no passcode", "note": "The panel normally refuses before asking; this answers an out-of-date page." },
+    "busy": { "text": "The hub is already being started over or restored.", "where": "Error on the Start over sheet, and on the Moving out sheet (People), when Start over, a restore or Moving out is already under way" }
+  }
+}

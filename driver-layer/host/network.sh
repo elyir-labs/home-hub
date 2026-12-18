@@ -40,13 +40,17 @@ REQ="$DATA/network.request"; STATE="$DATA/network.json"; LOG="$DATA/network.log"
 SETTLE="${HOME_HUB_NETWORK_SETTLE:-180}"
 CONF="${HUB_CONF:-/etc/home-hub.conf}"
 SYS_NET="${HUB_NET:-/sys/class/net}"
-SETUP_CON=home-hub-setup; SETUP_IF=hubsetup0; SETUP_ADDR=10.42.0.1
+SETUP_CON="home-hub-setup"; SETUP_IF=hubsetup0; SETUP_ADDR=10.42.0.1
 SETUP="$DATA/network.setup"; JOINED="$DATA/network.joined"; OFFLINE="$DATA/network.offline"
 # The setup Wi-Fi's password, for the one screen plugged into this hub to show (design/screen-wifi/, C). A
 # file of its own because network.setup is copied whole into network.json, which anything can read; this
 # one is root's alone, and exists only while that Wi-Fi does.
 KEY="$DATA/network.setup-key"
 FAILED="$DATA/network.setup-failed"   # no Wi-Fi of its own could be made: the first start says plug it in instead
+# Findable over Bluetooth by a phone holding the label (design/app-setup/, A; brain/hub/nearby.py). Written
+# while the hub is on no network, whether or not its own Wi-Fi could be made, and gone HOLD after it is home.
+# The label's password beside it is root's alone, like KEY, and is never in anything the panel reads.
+NEARBY="$DATA/network.nearby"; LABEL="$DATA/network.label-key"
 # How long a hub is on nothing before it offers its own Wi-Fi. Short on a hub that has never had a
 # Wi-Fi, because somebody is standing there with the box; long on one that had one, because a router
 # rebooting is not a reason to start broadcasting.
@@ -70,10 +74,19 @@ say() { echo "$(date -Is) $*" >> "$LOG"; }
 # nmcli's terse output, one field, for one device.
 dev_field() { nmcli -t -g "$1" device show "$2" 2>/dev/null | head -1; }
 
+# The name this hub answers to on the network, which is avahi's to say and not the machine's own: a second hub
+# in a house is still called hub, and answers as hub-2 because the first one has hub.local. A page that sent a
+# phone to the machine's name sent it to the other hub.
+mdns_name() {
+  local n
+  n="$(busctl --system call org.freedesktop.Avahi / org.freedesktop.Avahi.Server GetHostName 2>/dev/null | sed -n 's/^s "\([A-Za-z0-9-]*\)"$/\1/p')"
+  printf '%s' "${n:-$(hostname -s 2>/dev/null || echo hub)}"
+}
+
 write_state() {
   local tmp="$STATE.tmp" first=1
   {
-    printf '{"at": %s, "hostname": "%s", "links": [' "$(date +%s)" "$(hostname -s 2>/dev/null || echo hub)"
+    printf '{"at": %s, "hostname": "%s", "links": [' "$(date +%s)" "$(mdns_name)"
     # Every wired and wireless device NetworkManager admits to, with what it is doing. A device that
     # is present but down still belongs here: "this hub has a radio and is not using it" is a
     # different sentence from "this hub has no radio", and the panel has to tell them apart.
@@ -308,6 +321,26 @@ setup_tick() {
   [ $(( now - $(cat "$OFFLINE") )) -ge "$wait" ] && setup_up
 }
 
+nearby_tick() {
+  if [ -z "$SETUP_PASS" ] || [ -z "$SETUP_SSID" ]; then rm -f "$NEARBY" "$LABEL"; return; fi
+  local now; now=$(date +%s)
+  if at_home; then
+    [ -f "$NEARBY" ] || return 0
+    local home; home="$(python3 -c 'import json,sys; print(int(json.load(open(sys.argv[1])).get("home") or 0))' "$NEARBY" 2>/dev/null || echo 0)"
+    if [ "$home" = 0 ]; then
+      python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["home"]=int(sys.argv[2]); json.dump(d,open(sys.argv[1],"w"))' "$NEARBY" "$now" 2>/dev/null
+    elif [ $(( now - home )) -ge "$HOLD" ]; then
+      rm -f "$NEARBY" "$LABEL"; say "nearby: home, no longer offered over Bluetooth"
+    fi
+    return 0
+  fi
+  if [ ! -f "$NEARBY" ] || grep -q '"home"' "$NEARBY"; then
+    printf '{"name": %s, "since": %s}' "$(json_str "$SETUP_SSID")" "$now" > "$NEARBY"
+    say "nearby: on no network, offered over Bluetooth as $SETUP_SSID"
+  fi
+  [ -f "$LABEL" ] || (umask 077; printf '%s' "$SETUP_PASS" > "$LABEL")
+}
+
 # A hub that started without internet (install.sh) finishes installing once it is online. Not more
 # often than every two minutes: a route out is not proof the registry answers, and an install that
 # finds it still cannot reach it leaves the mark again.
@@ -331,9 +364,14 @@ LOOK="${HUB_LOOK_AGAIN:-/var/lib/home-hub/look-again}"
 ROLE_REQ="${ELYIR_ROLE_REQUEST:-/var/lib/elyir-screen/role.request}"
 look_again() {
   [ -f "$LOOK" ] && [ -f "${HUB_FIRSTBOOT_MARK:-/var/lib/home-hub/firstboot.done}" ] && at_home || return 0
+  grep -qs '"setup_done": *true' "$DATA/settings.json" && { rm -f "$LOOK"; return 0; }
+  # Nothing to look with is not a look (find-hub.sh says 2): fetch it now there is a network, and keep the mark
+  # until a look has really been made.
+  have avahi-browse || apt-get install -y --no-install-recommends avahi-utils >/dev/null 2>&1 || dnf install -y avahi-tools >/dev/null 2>&1 || true
+  local hub found=0; hub="$(FIND_FOR="${HOME_HUB_LOOK_FOR:-15}" "$DIR/startup/find-hub.sh" 2>/dev/null)" || found=$?
+  [ "$found" = 2 ] && { say "online: nothing to look for the house's hub with yet, so it looks again shortly"; return 0; }
   rm -f "$LOOK"
-  grep -qs '"setup_done": *true' "$DATA/settings.json" && return 0
-  local hub; hub="$(FIND_FOR="${HOME_HUB_LOOK_FOR:-15}" "$DIR/startup/find-hub.sh" 2>/dev/null)" || { say "online: no other hub on this network, so this one runs the house"; return 0; }
+  [ "$found" = 0 ] || { say "online: no other hub on this network, so this one runs the house"; return 0; }
   [ -d "$(dirname "$ROLE_REQ")" ] || return 0
   say "online: this house already has a hub at $hub, so this unit becomes its screen"
   printf screen > "$ROLE_REQ"
@@ -455,6 +493,7 @@ if [ -f "$REQ" ]; then
   esac
 else
   setup_tick
+  nearby_tick
   look_again && finish_install
 fi
 

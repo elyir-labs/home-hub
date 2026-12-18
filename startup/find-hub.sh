@@ -10,8 +10,12 @@
 # address: a hub's front door answers hub.local and the address it had when it was installed, and the
 # router may have handed it another since. This unit's own announcements are skipped. FIND_FOR seconds
 # (default 20) covers a network that is still coming up.
+#
+# Exits 2 when it could not look at all, for want of avahi-browse. That is not "no hub": a unit that took
+# it for one ran a second house beside the hub it should have joined, so whoever asks looks again later.
 set -uo pipefail
 FIND_FOR=${FIND_FOR:-20}
+command -v avahi-browse >/dev/null 2>&1 || exit 2
 
 mine=" $(hostname -I 2>/dev/null) 127.0.0.1 "
 until_at=$(( $(date +%s) + FIND_FOR ))

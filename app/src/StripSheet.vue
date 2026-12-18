@@ -5,10 +5,12 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { store, notify, refreshStrip } from './store'
-import { adoptStrip, stripCounted, dismissStrip, readStripOnce, stripAgain, stripDone, stripEnds, stripEvenings, stripReach, stripRoofline, stripRoom, stripSaw, stripSecond, stripWifi, type Evenings } from './api'
+import { DOOR, MOVES, TWO, isGarageKnock, knockWords } from './knock'
+import { adoptStrip, stripCounted, dismissStrip, readStripOnce, stripAgain, stripDone, stripEnds, stripEvenings, stripReach, stripRoofline, stripRoom, stripDoor, stripNoBeam, stripOpen, stripSaw, stripSecond, stripWifi, type Evenings } from './api'
 import Icon from './Icon.vue'
 import StripArt from './StripArt.vue'
 import { stripWaiting } from './adding'
+import { t } from './words'
 
 /*
  * Setting a light strip up, on the wall.
@@ -34,48 +36,58 @@ const busy = ref(false)
    be. Nothing has been decided, the job is still `order`, and walking away leaves it exactly there. */
 const other = ref(false)
 
+const words = computed(() => knockWords(b.value?.kind))
+const garage = computed(() => isGarageKnock(b.value?.kind))
 const TITLE: Record<string, string> = {
-  knocking: 'A light strip is here.',
-  press: 'Press the button on it.',
-  rhythm: 'How many times does it flash?',
-  working: 'Setting it up.',
-  order: 'Is it red?',
-  length: 'How far does it go?',
-  'order:colors': 'Are the colors right?',
-  'length:length': 'Let’s measure it again.',
-  'ready:colors': 'All set.',
-  'ready:length': 'All set.',
-  room: 'Where is it?',
-  ready: 'Added.',
-  failed: 'That did not work.',
-  wifi: 'One thing it needs.',
+  knocking: t('strip.titleKnocking'),
+  press: t('strip.titlePress'),
+  rhythm: t('strip.titleRhythm'),
+  working: t('strip.titleWorking'),
+  order: t('strip.titleOrder'),
+  length: t('strip.titleLength'),
+  'order:colors': t('strip.titleColorsAgain'),
+  'length:length': t('strip.titleLengthAgain'),
+  'ready:colors': t('strip.titleFixed'),
+  'ready:length': t('strip.titleFixed'),
+  room: t('strip.titleRoom'),
+  ready: t('strip.titleReady'),
+  failed: t('strip.titleFailed'),
+  wifi: t('strip.titleWifi'),
   /* A strip controller's beats. design/controller-panel/AskWhichC.dc.html: the second strip is pointed
      out by lighting it, never by a socket number. design/roofline/: the two last beats for a light that
      is outside -- whether it is more of the Roofline, and its evenings, asked once. */
-  second: 'There’s a second strip.',
-  'order:2': 'Is it red too?',
-  'length:2': 'How far does the second one go?',
-  'room:2': 'Where is the second one?',
-  lit: 'Is it lit now?',
-  roofline: 'Is this more of the Roofline?',
-  evenings: 'Most rooflines are on from dusk until bedtime.',
+  second: t('strip.titleSecond'),
+  'order:2': t('strip.titleOrder2'),
+  'length:2': t('strip.titleLength2'),
+  'room:2': t('strip.titleRoom2'),
+  lit: t('strip.titleLit'),
+  roofline: t('roofline.setupMoreTitle'),
+  evenings: t('roofline.setupEveningsTitle'),
 }
 const title = computed(() =>
   b.value?.needs === 'wifi' ? TITLE.wifi
+  : garage.value && b.value?.state === 'knocking' ? words.value.title
+  : garage.value && b.value?.state === 'door' && b.value?.of ? (b.value.of[0] === 1 ? TWO.firstTitle : TWO.secondTitle)
+  : garage.value && b.value?.state === 'door' ? DOOR.title
+  : garage.value && b.value?.state === 'ready' && (b.value?.doors_done?.length ?? 0) > 1 ? MOVES.bothDone(b.value!.doors_done!)
+  : garage.value && b.value?.state === 'seen' ? (b.value?.moves ? MOVES.seenTitle : DOOR.seenTitle)
+  : garage.value && b.value?.state === 'stop' ? MOVES.stopTitle
+  : garage.value && b.value?.state === 'try' ? MOVES.tryTitle
+  : garage.value && b.value?.state === 'ready' && b.value?.door ? (b.value?.moves && !b.value?.nobeam ? MOVES.done(b.value.door) : DOOR.done(b.value.door))
   : b.value?.state === 'order' && b.value?.asking === 'lit' ? TITLE.lit
-  : b.value?.state === 'order' && (other.value || b.value?.asking === 'which') ? 'Then what is it showing?'
+  : b.value?.state === 'order' && (other.value || b.value?.asking === 'which') ? t('strip.titleWhich')
   : b.value?.state === 'room' && b.value?.placing_run === 2 ? TITLE['room:2']
   : b.value?.run === 2 && TITLE[`${b.value.state}:2`] ? TITLE[`${b.value.state}:2`]
-  : TITLE[`${b.value?.state}:${b.value?.revisit}`] ?? TITLE[b.value?.state ?? ''] ?? 'A light strip')
+  : TITLE[`${b.value?.state}:${b.value?.revisit}`] ?? TITLE[b.value?.state ?? ''] ?? t('strip.titleFallback'))
 
 /* Somebody who came back to fix something already knows what a light strip is and what this screen
    does. Repeating the introduction at them is the panel forgetting it has met them. */
 const back = computed(() => b.value?.revisit)
 const lede = computed(() => {
   if (back.value === 'colors' && b.value?.state === 'order')
-    return 'It is showing what it thinks red is. If that is not what you can see, the colors have been coming out in the wrong order.'
+    return t('strip.ledeColorsAgain')
   if (back.value === 'length' && b.value?.state === 'length')
-    return 'Filling up again, from the end it plugs in at. Tap when it reaches the far end of the strip as it is now.'
+    return t('strip.ledeLengthAgain')
   return ''
 })
 /* THE LAST BEAT DOES NOT CLAIM THE ROOM IT HAS NOT GOT. Putting a light in a room needs the house
@@ -85,15 +97,15 @@ const lede = computed(() => {
    and set the whole strip up again. The brain keeps the choice now (hub/strip.py `_owed`), so this
    only has to say which of the two is true. */
 const finished = computed(() =>
-  back.value === 'colors' ? 'Its colors are right now.'
-  : back.value === 'length' ? 'It knows where it ends now.'
-  : b.value?.placing ? `It is a light in the house now — on, dim, any color, on a schedule. It will be in ${b.value.placing} as soon as the house has finished noticing it.`
-  : 'It is a light in the house now — on, dim, any color, on a schedule, in the room it lives in.')
+  back.value === 'colors' ? t('strip.finishedColors')
+  : back.value === 'length' ? t('strip.finishedLength')
+  : b.value?.placing ? t('strip.finishedPlacing', { room: b.value.placing })
+  : t('strip.finished'))
 
 /* ONE STEP, where a bridge has three. The hub does not hand over the Wi-Fi any more and never sees
    the password: commissioning carries it, encrypted, and does the letting-in at the same time. Two
    lines here would be a progress bar with nothing behind one of them. */
-const STEPS = { letting: 'Adding it to the house' } as const
+const STEPS = { letting: t('strip.stepAdding') } as const
 const ORDER = ['letting'] as const
 const at = computed(() => ORDER.indexOf((b.value?.step ?? 'letting') as any))
 const steps = computed(() => ORDER.map((id, i) => ({ id, text: STEPS[id], done: i < at.value, live: i === at.value })))
@@ -106,11 +118,11 @@ const steps = computed(() => ORDER.map((id, i) => ({ id, text: STEPS[id], done: 
    candy-stripe -- so "stripes" answers how many channels it has, which nobody has to be taught to see.
    "Nothing at all" is the only one that is a fault, and it goes somewhere else. */
 type Pick = { id: string; name: string; sub?: string; show: 'red' | 'green' | 'blue' | 'stripes' | 'dark' }
-const RED: Pick = { id: 'red', name: 'Red', show: 'red' }
-const GREEN: Pick = { id: 'green', name: 'Green', show: 'green' }
-const BLUE: Pick = { id: 'blue', name: 'Blue', show: 'blue' }
-const STRIPES: Pick = { id: 'stripes', name: 'Stripes of color', sub: 'Not one color all along', show: 'stripes' }
-const NOTHING: Pick = { id: 'nothing', name: 'Nothing at all', sub: 'Dark end to end', show: 'dark' }
+const RED: Pick = { id: 'red', name: t('strip.pickRed'), show: 'red' }
+const GREEN: Pick = { id: 'green', name: t('strip.pickGreen'), show: 'green' }
+const BLUE: Pick = { id: 'blue', name: t('strip.pickBlue'), show: 'blue' }
+const STRIPES: Pick = { id: 'stripes', name: t('strip.pickStripes'), sub: t('strip.pickStripesSub'), show: 'stripes' }
+const NOTHING: Pick = { id: 'nothing', name: t('strip.pickNothing'), sub: t('strip.pickNothingSub'), show: 'dark' }
 /* Each question gets the set that is honest for IT, and both come to four.
    The first has already asked about red, so red is not offered as an answer to itself; stripes
    belongs here because this is where somebody would first notice it. The second is only ever reached
@@ -145,6 +157,28 @@ const again = () => run(stripAgain)
    the finger that touched it (AGENTS.md §4). */
 const chose = ref('')
 const room = (id: string) => { chose.value = id; run(() => stripRoom(id)) }
+/* WHICH DOOR, AND WHERE (design/garage-door-setup/). Two answers on one screen and one Next, so both
+   chosen chips stay lit until it is tapped. "Something else" opens a field for a name of their own. */
+const doorName = ref(''), doorRoom = ref(''), ownName = ref(false)
+const pickName = (n: string) => { ownName.value = false; doorName.value = n }
+const doorReady = computed(() => !!doorName.value.trim() && !!doorRoom.value)
+const door = () => { if (doorReady.value) run(() => stripDoor(doorName.value.trim(), doorRoom.value)) }
+/* Finish later is a real answer: the door is named and in its room, and simply learns where it is the
+   next time it moves. So the house's job ends here, the same as Done. */
+const later = () => { close(); run(stripDone) }
+const noBeam = () => run(stripNoBeam)
+/* The one open from the house. Tapped once; the button says it was heard until the board says the door moved. */
+const asked = ref(false)
+const openHere = () => { asked.value = true; run(stripOpen) }
+/* The ticks for a door the house can move, in the order they come. */
+const movesTicks = computed(() => {
+  const s = b.value?.seen ?? { open: false, shut: false }
+  return [
+    { id: 'shut', done: !!s.shut, text: s.shut ? MOVES.shut : MOVES.waitShut },
+    { id: 'open', done: !!s.open, text: s.open ? MOVES.open : MOVES.waitOpen },
+    { id: 'again', done: !!s.again, text: s.again ? MOVES.again : MOVES.waitAgain },
+  ]
+})
 /* The second room is a second question, so the first one's tap is not left lit on it. */
 watch(() => b.value?.placing_run, () => { chose.value = '' })
 /* Part of this light, or a light of its own; more of the Roofline, or its own; and its evenings. The
@@ -155,9 +189,9 @@ const second = (as: 'part' | 'own') => { picked.value = as; run(() => stripSecon
 const roofline = (more: boolean) => { picked.value = more ? 'more' : 'own'; run(() => stripRoofline(more)) }
 const evenings = (mode: Evenings) => { picked.value = mode; run(() => stripEvenings(mode)) }
 const EVENINGS: { id: Evenings; name: string; sub: string }[] = [
-  { id: 'every', name: 'Every evening', sub: 'On at dusk, off at 11 PM, all year' },
-  { id: 'occasion', name: 'Only for occasions', sub: 'Halloween, Christmas and the rest' },
-  { id: 'never', name: 'Not by itself', sub: 'A light like any other' },
+  { id: 'every', name: t('roofline.everyEvening'), sub: t('roofline.everyEveningSub') },
+  { id: 'occasion', name: t('roofline.onlyOccasions'), sub: t('roofline.onlyOccasionsSub') },
+  { id: 'never', name: t('roofline.notByItself'), sub: t('roofline.notByItselfSub') },
 ]
 
 /* A PRESS, ON THE THING (design/door/PressIt.dc.html, design/strip/Press.dc.html). The one thing our
@@ -181,7 +215,7 @@ const send = () => run(() => stripCounted(counts.value.join('')))
 const ssid = ref(''), password = ref('')
 const tell = () => {
   const name = ssid.value.trim()
-  if (!name) return notify('Which Wi‑Fi? The name is needed.', 'error')
+  if (!name) return notify(t('strip.needWifiName'), 'error')
   run(() => stripWifi(name, password.value))
 }
 
@@ -220,25 +254,25 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
     <div class="sheet strip" role="dialog" :aria-label="title">
       <div class="sheet-head">
         <h2 class="display">{{ title }}</h2>
-        <button class="round sheet-close" v-if="b.state !== 'working'" @click="close" aria-label="Close"><Icon name="close" :size="20" /></button>
+        <button class="round sheet-close" v-if="b.state !== 'working'" @click="close" :aria-label="t('common.close')"><Icon name="close" :size="20" /></button>
       </div>
       <div class="sheet-body">
 
         <!-- it has power and is saying hello. Nothing of the house's has gone anywhere yet, and the
              identity check is the object: it is two meters of lit strip and it is the only one lit. -->
         <template v-if="b.state === 'knocking'">
-          <p class="sheet-lede">Something was plugged in nearby a moment ago. If it is a light strip of yours, it is the one that just came on.</p>
-          <div class="stage">
+          <p class="sheet-lede">{{ words.lede }}</p>
+          <div class="stage" v-if="!garage">
             <StripArt show="lit" />
-            <span class="caption"><span class="pulse-dot"></span>It is lit right now</span>
+            <span class="caption"><span class="pulse-dot"></span>{{ t('strip.litNow') }}</span>
           </div>
           <div class="bridge-row">
             <span class="bridge-icon"><Icon name="lock" :size="18" /></span>
-            <span class="bridge-text"><span class="bridge-name">Nothing is added yet</span><span class="bridge-sub">Until you tap That’s the one, nothing of yours is on it.</span></span>
+            <span class="bridge-text"><span class="bridge-name">{{ t('strip.nothingAdded') }}</span><span class="bridge-sub">{{ t('strip.nothingAddedSub') }}</span></span>
           </div>
           <div class="flow-actions">
-            <button class="button" :class="{ busy }" @click="adopt">That’s the one</button>
-            <button class="button ghost" @click="dismiss">Not mine</button>
+            <button class="button" :class="{ busy }" @click="adopt">{{ t('strip.thatsTheOne') }}</button>
+            <button class="button ghost" @click="dismiss">{{ t('strip.notMine') }}</button>
           </div>
         </template>
 
@@ -246,52 +280,53 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
              on the controller of the thing just unpacked (design/strip/Press.dc.html). A strip that
              came through Matter's door never reaches this. -->
         <template v-else-if="b.state === 'press'">
-          <p class="sheet-lede">The button is on its controller — the small box the strip plugs into. A short press, and it is yours — there is nothing to read, count or type.</p>
-          <div class="stage">
+          <p class="sheet-lede">{{ words.press }}</p>
+          <div class="stage" v-if="!garage">
             <StripArt show="lit" />
-            <span class="caption">It is lit, steady, so you can see which one you have</span>
+            <span class="caption">{{ t('strip.pressCaption') }}</span>
           </div>
-          <p class="waiting"><span class="pulse-dot"></span>Waiting for the press…</p>
-          <div class="flow-actions">
-            <button class="button ghost wide" :class="{ busy }" @click="reach">It has no button I can reach</button>
+          <p class="waiting"><span class="pulse-dot"></span>{{ t('strip.waitingPress') }}</p>
+          <!-- a garage door's box has no flashes to count instead: its button is the only way in -->
+          <div class="flow-actions" v-if="!garage">
+            <button class="button ghost wide" :class="{ busy }" @click="reach">{{ t('strip.noButton') }}</button>
           </div>
         </template>
 
         <!-- THE RUNG BELOW, and the only way here is the button above (design/strip/ReachRhythm.dc.html). -->
         <template v-else-if="b.state === 'rhythm'">
-          <p class="sheet-lede">It has started flashing in four groups, over and over. Count each group and tap the numbers. There is still nothing to read off a label.</p>
+          <p class="sheet-lede">{{ t('strip.rhythmLede') }}</p>
           <div class="stage">
             <StripArt show="lit" />
-            <span class="caption"><span class="pulse-dot"></span>Watch it, then tap what you counted</span>
+            <span class="caption"><span class="pulse-dot"></span>{{ t('strip.rhythmCaption') }}</span>
           </div>
           <div class="rhythm-row">
             <button v-for="(n, i) in counts" :key="i" class="rhythm-count" :class="{ set: n >= 1 }"
-                    @click="bump(i)" :aria-label="`Group ${i + 1}, ${n || 'not counted'}`">
+                    @click="bump(i)" :aria-label="n ? t('strip.groupCounted', { group: i + 1, n }) : t('strip.groupNotCounted', { group: i + 1 })">
               <span class="rhythm-n">{{ n || '–' }}</span>
-              <span class="rhythm-sub">{{ n === 1 ? 'flash' : 'flashes' }}</span>
+              <span class="rhythm-sub">{{ t('strip.flashes', { n }) }}</span>
             </button>
           </div>
           <div class="flow-actions">
-            <button class="button" :class="{ busy }" :disabled="!counted" @click="send">That’s it</button>
-            <button class="button ghost" @click="dismiss">I can’t see it either</button>
+            <button class="button" :class="{ busy }" :disabled="!counted" @click="send">{{ t('strip.countedIt') }}</button>
+            <button class="button ghost" @click="dismiss">{{ t('strip.cantSeeEither') }}</button>
           </div>
         </template>
 
         <!-- it needs the one thing the hub cannot know for a thing it has never met -->
         <template v-else-if="b.needs === 'wifi'">
-          <p class="sheet-lede">{{ b.text || 'It needs the house’s Wi‑Fi. Tell it once; nothing after this asks again.' }}</p>
-          <label class="field"><span class="field-label">Wi‑Fi name</span><input class="input" v-model="ssid" autocomplete="off" autocapitalize="off" spellcheck="false" @keydown.enter="tell" /></label>
-          <label class="field"><span class="field-label">Password</span><input class="input" type="password" v-model="password" autocomplete="off" @keydown.enter="tell" /></label>
+          <p class="sheet-lede">{{ b.text || t('strip.wifiLede') }}</p>
+          <label class="field"><span class="field-label">{{ t('strip.wifiName') }}</span><input class="input" v-model="ssid" autocomplete="off" autocapitalize="off" spellcheck="false" @keydown.enter="tell" /></label>
+          <label class="field"><span class="field-label">{{ t('strip.password') }}</span><input class="input" type="password" v-model="password" autocomplete="off" @keydown.enter="tell" /></label>
           <div class="flow-actions">
-            <button class="button" :class="{ busy }" @click="tell">Continue</button>
-            <button class="button ghost" @click="close">Not now</button>
+            <button class="button" :class="{ busy }" @click="tell">{{ t('common.continue') }}</button>
+            <button class="button ghost" @click="close">{{ t('common.notNow') }}</button>
           </div>
         </template>
 
         <!-- the hub is talking to it over Bluetooth. Nothing to do, so nothing to press. -->
         <template v-else-if="b.state === 'working'">
-          <p class="sheet-lede">It’s being added now, over Bluetooth, and it joins your Wi‑Fi along the way. A moment. You can walk away; the wall screen will say when it’s done.</p>
-          <div class="stage"><StripArt show="lit" /></div>
+          <p class="sheet-lede">{{ t('strip.workingLede') }}</p>
+          <div class="stage" v-if="!garage"><StripArt show="lit" /></div>
           <ul class="bridge-steps">
             <li v-for="s in steps" :key="s.id" :class="{ done: s.done, live: s.live }">
               <span class="bridge-tick"><Icon v-if="s.done" name="check" :size="13" /><span v-else-if="s.live" class="pulse-dot"></span></span>
@@ -304,47 +339,47 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
              Asked once, with the strips themselves as the picture: both lit is what one light looks
              like; one lit and one dark is two. Part of this light is first. -->
         <template v-else-if="b.state === 'second'">
-          <p class="sheet-lede">It’s on the same controller — the one glowing now. Is it part of the light you just set up?</p>
+          <p class="sheet-lede">{{ t('strip.secondLede') }}</p>
           <div class="two-picks">
             <button class="pick" :class="{ on: picked === 'part', busy }" :aria-pressed="picked === 'part'" @click="second('part')">
               <span class="two"><i class="lit long"></i><i class="lit short"></i></span>
-              <span class="bridge-name">Part of this light</span><span class="bridge-sub">On, off and colors together</span>
+              <span class="bridge-name">{{ t('strip.partOfThis') }}</span><span class="bridge-sub">{{ t('strip.partOfThisSub') }}</span>
             </button>
             <button class="pick" :class="{ on: picked === 'own', busy }" :aria-pressed="picked === 'own'" @click="second('own')">
               <span class="two"><i class="lit long"></i><i class="short"></i></span>
-              <span class="bridge-name">A light of its own</span><span class="bridge-sub">Its own switch, in any room</span>
+              <span class="bridge-name">{{ t('strip.ownLight') }}</span><span class="bridge-sub">{{ t('strip.ownLightSub') }}</span>
             </button>
           </div>
-          <p class="after left">Either way it’s asked if it’s red and how far it goes. This can be changed later, on the light.</p>
+          <p class="after left">{{ t('strip.secondAfter') }}</p>
         </template>
 
         <!-- IT TRIES THE OTHER WAY, AND ASKS AGAIN (design/controller-panel/TryAgainA.dc.html). Only
              when the controller said it could not tell how many wires the strip has (MeasureC, the
              decided C): "Nothing at all" is given a job, and still dark is the real failure. -->
         <template v-else-if="b.state === 'order' && b.asking === 'lit'">
-          <p class="sheet-lede">Some strips take their colors a different way. It’s being sent that way now — look at it again.</p>
+          <p class="sheet-lede">{{ t('strip.litLede') }}</p>
           <div class="stage">
             <StripArt show="red" />
-            <span class="caption">Lit, end to end, if that was it</span>
+            <span class="caption">{{ t('strip.litCaption') }}</span>
           </div>
           <div class="flow-actions">
-            <button class="button" :class="{ busy }" @click="saw('lit')">Yes, it’s lit</button>
-            <button class="button ghost" @click="saw('dark')">Still dark</button>
+            <button class="button" :class="{ busy }" @click="saw('lit')">{{ t('strip.yesLit') }}</button>
+            <button class="button ghost" @click="saw('dark')">{{ t('strip.stillDark') }}</button>
           </div>
         </template>
 
         <!-- MORE OF THE ROOFLINE (design/roofline/OneLight.dc.html, decided C then A). A box's own setup
              is unchanged; only this last beat is new, and only when a roofline already exists. -->
         <template v-else-if="b.state === 'roofline'">
-          <p class="sheet-lede">Or a light of its own. The Roofline stays one light on the wall, however many controllers it is.</p>
+          <p class="sheet-lede">{{ t('roofline.setupMoreLede') }}</p>
           <div class="two-picks">
             <button class="pick" :class="{ on: picked === 'more', busy }" :aria-pressed="picked === 'more'" @click="roofline(true)">
               <span class="two"><i class="lit long"></i><i class="lit short"></i></span>
-              <span class="bridge-name">More of the Roofline</span><span class="bridge-sub">One tile, one switch, one look</span>
+              <span class="bridge-name">{{ t('roofline.setupMore') }}</span><span class="bridge-sub">{{ t('roofline.setupMoreSub') }}</span>
             </button>
             <button class="pick" :class="{ on: picked === 'own', busy }" :aria-pressed="picked === 'own'" @click="roofline(false)">
               <span class="two"><i class="lit long"></i><i class="short"></i></span>
-              <span class="bridge-name">A light of its own</span><span class="bridge-sub">Its own tile and switch</span>
+              <span class="bridge-name">{{ t('roofline.setupOwn') }}</span><span class="bridge-sub">{{ t('roofline.setupOwnSub') }}</span>
             </button>
           </div>
         </template>
@@ -353,7 +388,7 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
              the roof turns on because it was asked to keep evenings, by the household, once. An
              occasion decides only how it looks. -->
         <template v-else-if="b.state === 'evenings'">
-          <p class="sheet-lede">Shall this one? It can be changed any time from the Roofline.</p>
+          <p class="sheet-lede">{{ t('roofline.setupEveningsLede') }}</p>
           <ul class="picks one">
             <li v-for="e in EVENINGS" :key="e.id">
               <button class="pick row" :class="{ on: picked === e.id, busy }" :aria-pressed="picked === e.id" @click="evenings(e.id)">
@@ -366,20 +401,20 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
         <!-- WHICH COLOR COMES OUT FIRST. Strips do not agree and nothing can be read back off one, so
              it is lit and the household names what they see. design/strip/Order.dc.html -->
         <template v-else-if="b.state === 'order' && !other && b.asking === 'red'">
-          <p class="sheet-lede">{{ lede || (b.run === 2 ? 'The second strip is showing red the way the first one takes it. If it is the same make, that is one tap.' : 'Strips do not all put their colors in the same order, and there is no way to ask one. So: look at it.') }}</p>
+          <p class="sheet-lede">{{ lede || (b.run === 2 ? t('strip.orderLede2') : t('strip.orderLede')) }}</p>
           <div class="stage">
             <StripArt show="red" />
-            <span class="caption">All of it, one color</span>
+            <span class="caption">{{ t('strip.orderCaption') }}</span>
           </div>
           <div class="flow-actions">
-            <button class="button" :class="{ busy }" @click="saw('red')">Yes, that’s red</button>
-            <button class="button ghost" @click="other = true">No — it’s something else</button>
+            <button class="button" :class="{ busy }" @click="saw('red')">{{ t('strip.yesRed') }}</button>
+            <button class="button ghost" @click="other = true">{{ t('strip.somethingElse') }}</button>
           </div>
         </template>
 
         <!-- whatever they are looking at IS the answer -->
         <template v-else-if="b.state === 'order'">
-          <p class="sheet-lede">Whatever you are looking at is the answer. Tap it and the strip is right from then on.</p>
+          <p class="sheet-lede">{{ t('strip.whichLede') }}</p>
           <ul class="picks">
             <li v-for="p in picks" :key="p.id">
               <button class="pick" :class="{ busy }" @click="saw(p.id)">
@@ -394,15 +429,15 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
         <!-- HOW FAR IT GOES. It fills from the plug end; the moment the far end lights, the picture
              stops changing, and that is the thing a person can catch. design/strip/Fill.dc.html -->
         <template v-else-if="b.state === 'length'">
-          <p class="sheet-lede">{{ lede || 'It is lighting up one at a time, from the end it plugs in at. Tap the moment the far end of your strip comes on.' }}</p>
+          <p class="sheet-lede">{{ lede || t('strip.lengthLede') }}</p>
           <div class="stage">
             <StripArt show="fill" />
-            <span class="ends"><span>Where it plugs in</span><span>… still dark, still filling</span></span>
-            <span class="caption"><span class="pulse-dot"></span>Missed it? It empties and fills again, as many times as you need</span>
+            <span class="ends"><span>{{ t('strip.plugEnd') }}</span><span>{{ t('strip.stillFilling') }}</span></span>
+            <span class="caption"><span class="pulse-dot"></span>{{ t('strip.lengthCaption') }}</span>
           </div>
           <div class="flow-actions stack">
-            <button class="button wide" :class="{ busy }" @click="ends">That’s the whole of it</button>
-            <button class="button ghost wide" @click="again">Start again</button>
+            <button class="button wide" :class="{ busy }" @click="ends">{{ t('strip.wholeOfIt') }}</button>
+            <button class="button ghost wide" @click="again">{{ t('strip.startAgain') }}</button>
           </div>
           <!-- CLOSE ENOUGH IS FINE, AND SAYING SO IS WHAT KEEPS THIS BEAT ONE TAP. Tapping a beat
                late or early is a few lights out either way, and somebody who does not know it can
@@ -410,12 +445,12 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
                afterwards -- on the strip's own light pane, which is where the length was decided to
                live for ever after (design/strip/Nudge.dc.html). This line is only honest because
                that control exists; it went in with it. -->
-          <p class="after">A light or two out is fine. You can change where it ends afterwards, from the light.</p>
+          <p class="after">{{ t('strip.lengthAfter') }}</p>
         </template>
 
         <!-- the ordinary room chips every other new device gets. Nothing here is invented. -->
         <template v-else-if="b.state === 'room'">
-          <p class="sheet-lede">{{ b.placing_run === 2 ? 'The second strip is a light of its own, so it has a room of its own. It is the one glowing now.' : 'That is the only thing left to say. It is lit, all of it, and it is yours.' }}</p>
+          <p class="sheet-lede">{{ b.placing_run === 2 ? t('strip.roomLede2') : t('strip.roomLede') }}</p>
           <div class="stage"><StripArt show="lit" /></div>
           <div class="press-rooms">
             <button class="chip-btn" v-for="r in b.rooms ?? []" :key="r.id" :class="{ on: chose === r.id }"
@@ -423,20 +458,101 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
           </div>
         </template>
 
+        <!-- A GARAGE DOOR, AFTER THE PRESS: which door and where, then the house sees it move once. -->
+        <template v-else-if="b.state === 'door'">
+          <p class="sheet-lede">{{ b.of ? (b.of[0] === 1 ? TWO.firstLede : TWO.secondLede) : DOOR.lede }}</p>
+          <div class="press-rooms">
+            <button class="chip-btn" v-for="n in b.names ?? []" :key="n" :class="{ on: !ownName && doorName === n }"
+                    :aria-pressed="!ownName && doorName === n" @click="pickName(n)">{{ n }}</button>
+            <button class="chip-btn" :class="{ on: ownName }" :aria-pressed="ownName" @click="ownName = true; doorName = ''">{{ DOOR.other }}</button>
+          </div>
+          <label class="field" v-if="ownName"><span class="field-label">{{ t('strip.doorName') }}</span><input class="input" v-model="doorName" maxlength="40" @keydown.enter="door" /></label>
+          <p class="sheet-lede door-where">{{ DOOR.where }}</p>
+          <div class="press-rooms">
+            <button class="chip-btn" v-for="r in b.rooms ?? []" :key="r.id" :class="{ on: doorRoom === r.id }"
+                    :aria-pressed="doorRoom === r.id" @click="doorRoom = r.id">{{ r.name }}</button>
+          </div>
+          <div class="flow-actions"><button class="button" :class="{ busy }" :disabled="!doorReady" @click="door">{{ t('common.next') }}</button></div>
+        </template>
+
+        <!-- A DOOR THE HOUSE CAN MOVE is seen further: there and back, then turned back by its sensors. -->
+        <template v-else-if="b.state === 'seen' && b.moves">
+          <p class="sheet-lede"><template v-if="b.of">{{ b.door }}. </template>{{ MOVES.seenLede }}</p>
+          <ul class="bridge-steps">
+            <li v-for="(tick, i) in movesTicks" :key="tick.id" :class="{ done: tick.done, live: !tick.done && movesTicks.slice(0, i).every(x => x.done) }">
+              <span class="bridge-tick"><Icon v-if="tick.done" name="check" :size="13" /><span v-else-if="movesTicks.slice(0, i).every(x => x.done)" class="pulse-dot"></span></span>
+              <span>{{ tick.text }}</span>
+            </li>
+          </ul>
+          <div class="flow-actions"><button class="button ghost" @click="later">{{ DOOR.later }}</button></div>
+        </template>
+
+        <template v-else-if="b.state === 'stop'">
+          <p class="sheet-lede"><template v-if="b.of">{{ b.door }}. </template>{{ MOVES.stopLede }} {{ MOVES.stopNote }}</p>
+          <ul class="bridge-steps">
+            <li class="done"><span class="bridge-tick"><Icon name="check" :size="13" /></span><span>{{ t('strip.stopTick', { shut: MOVES.shut, open: MOVES.open.toLowerCase() }) }}</span></li>
+            <li :class="{ done: b.seen?.stopped, live: !b.seen?.stopped }">
+              <span class="bridge-tick"><Icon v-if="b.seen?.stopped" name="check" :size="13" /><span v-else class="pulse-dot"></span></span>
+              <span>{{ b.seen?.stopped ? MOVES.stopped : MOVES.waitStopped }}</span>
+            </li>
+          </ul>
+          <div class="flow-actions"><button class="button ghost wide" @click="noBeam">{{ MOVES.noBeam }}</button></div>
+          <div class="flow-actions"><button class="button ghost" @click="later">{{ DOOR.later }}</button></div>
+        </template>
+
+        <template v-else-if="b.state === 'try'">
+          <p class="sheet-lede"><template v-if="b.of">{{ b.door }}. </template>{{ MOVES.tryLede }} {{ MOVES.tryNote }}</p>
+          <div class="flow-actions">
+            <button class="button" :class="{ busy }" :disabled="asked" @click="openHere">{{ asked ? MOVES.trying : MOVES.tryButton }}</button>
+            <button class="button ghost" @click="later">{{ DOOR.later }}</button>
+          </div>
+        </template>
+
+        <template v-else-if="b.state === 'ready' && garage && b.door && b.moves">
+          <p class="flow-done">
+            <span class="done-icon"><Icon name="check" :size="20" /></span>
+            <span>{{ (b.doors_done?.length ?? 0) > 1 ? MOVES.bothLede : b.nobeam ? MOVES.doneNoBeam : `${MOVES.doneLede} ${MOVES.doneWarn}` }}</span>
+          </p>
+          <div class="flow-actions"><button class="button" @click="close">{{ t('common.done') }}</button></div>
+        </template>
+
+        <template v-else-if="b.state === 'seen'">
+          <p class="sheet-lede">{{ DOOR.seenLede }}</p>
+          <ul class="bridge-steps">
+            <li :class="{ done: b.seen?.open, live: !b.seen?.open }">
+              <span class="bridge-tick"><Icon v-if="b.seen?.open" name="check" :size="13" /><span v-else class="pulse-dot"></span></span>
+              <span>{{ b.seen?.open ? DOOR.open : DOOR.waitOpen }}</span>
+            </li>
+            <li :class="{ done: b.seen?.shut, live: b.seen?.open && !b.seen?.shut }">
+              <span class="bridge-tick"><Icon v-if="b.seen?.shut" name="check" :size="13" /><span v-else-if="b.seen?.open" class="pulse-dot"></span></span>
+              <span>{{ b.seen?.shut ? DOOR.shut : DOOR.waitShut }}</span>
+            </li>
+          </ul>
+          <div class="flow-actions"><button class="button ghost" @click="later">{{ DOOR.later }}</button></div>
+        </template>
+
+        <template v-else-if="b.state === 'ready' && garage && b.door">
+          <p class="flow-done">
+            <span class="done-icon"><Icon name="check" :size="20" /></span>
+            <span>{{ DOOR.doneLede }}</span>
+          </p>
+          <div class="flow-actions"><button class="button" @click="close">{{ t('common.done') }}</button></div>
+        </template>
+
         <template v-else-if="b.state === 'ready'">
           <p class="flow-done">
             <span class="done-icon"><Icon name="check" :size="20" /></span>
-            <span>{{ finished }}</span>
+            <span>{{ words.ready ?? finished }}</span>
           </p>
-          <div class="flow-actions"><button class="button" @click="close">Done</button></div>
+          <div class="flow-actions"><button class="button" @click="close">{{ t('common.done') }}</button></div>
         </template>
 
         <!-- It did not work, in the brain's words and never a library's. The brain's sentence must
              not open the way the title does: the first one to reach a screen began "That did not
              work." under a heading reading "That did not work." -->
         <template v-else>
-          <p class="sheet-lede">{{ b.text || 'The hub could not finish setting it up.' }}</p>
-          <div class="flow-actions"><button class="button ghost" @click="close">Not now</button></div>
+          <p class="sheet-lede">{{ b.text || t('strip.failedLede') }}</p>
+          <div class="flow-actions"><button class="button ghost" @click="close">{{ t('common.notNow') }}</button></div>
         </template>
       </div>
     </div>
@@ -444,6 +560,10 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
 </template>
 
 <style scoped>
+/* the second question on the which-door screen, set apart from the first one's answers */
+.door-where {
+  margin-top: 18px;
+}
 /* Scoped rather than added to panel.css: every name in here is about a strip and nothing else draws
    one, and panel.css is a flat global sheet where a repeated class silently restyles the other
    component (AGENTS.md §4). NetworkSheet.vue does the same for the same reason. */

@@ -156,6 +156,26 @@ Its updates come from the hub like any strip's, but from its own release: `tools
 builds `releases/strip/esp32s3-roofbox-ship.bin`, and the hub offers each strip the release for the board
 it reports (`brain/hub/bridge_updates.py`, `StripKind`). `tools/dev.sh strip` builds the board the strip says it is.
 
+## The SP803E
+
+BTF-LIGHTING's SP803E, bought rather than made, is a board too: an **original ESP32** (not an S3) with 4 MB of
+flash and no PSRAM, the strip's data on GPIO 16 and its button on GPIO 0 (`main/board.h`). It has its own target
+and its own table, so it builds in its own directory:
+
+    idf.py -B build-sp803e -DSTRIP_BOARD=sp803e set-target esp32
+    idf.py -B build-sp803e -DSTRIP_BOARD=sp803e build          # -> build-sp803e/strip-sp803e.bin
+
+**It is never flashed by cable.** Its USB port cannot program it, so it arrives running WLED and is converted over
+its own Wi-Fi by `strip/mover/`, whose README is the procedure. That keeps WLED's ESP-IDF 3.3 bootloader at 0x1000
+for good, and three things follow, all in `sdkconfig.defaults.sp803e`: the table keeps WLED's bottom of the flash
+(`partitions-sp803e.csv`), the image is 4 MB DIO at 40 MHz, and `CONFIG_ESP_SYSTEM_ESP32_SRAM1_REGION_AS_IRAM` is
+never on, because that bootloader refuses such an image. Its updates take the same path as every strip's, from
+`tools/build-strip.sh sp803e` (`releases/strip/esp32-sp803e-ship.bin`); because that bootloader probably cannot take
+an image back, the firmware does it itself when it has to (`main/trial.h`).
+
+**Its slot is close to full**: 1.65 MB of 1.75 MB, 6% free. Anything that grows the image is measured against this
+board first.
+
 ## When a strip stays dark, run this first
 
     idf.py -p <port> -DSELFTEST=1 -DDATA_PIN=48 build flash monitor
@@ -226,6 +246,9 @@ a strip that paired once and never again. (`main/press.h`, held to it by `test_p
     c++ -std=c++17 -O1 -o /tmp/wire test_wire_native.cpp && /tmp/wire
     c++ -std=c++17 -O1 -o /tmp/look test_look_native.cpp && /tmp/look
     c++ -std=c++17 -O1 -o /tmp/follow test_follow_native.cpp && /tmp/follow
+    c++ -std=c++17 -O1 -o /tmp/trial test_trial_native.cpp && /tmp/trial
+    c++ -std=c++17 -O1 -DSTRIP_BOARD_SP803E -o /tmp/px test_pixels_native.cpp && /tmp/px
+    c++ -std=c++17 -O1 -o /tmp/layout ../mover/test_layout_native.cpp && /tmp/layout
 
 On a Mac whose newest SDK will not link, add `-isysroot /Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk`.
 

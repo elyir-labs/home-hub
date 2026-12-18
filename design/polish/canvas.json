@@ -1,0 +1,1062 @@
+{
+  "name": "The look, the styles to choose from, styles with depth, and one reminder",
+  "areas": [
+    "Home",
+    "Settings"
+  ],
+  "pages": [
+    {
+      "id": "look",
+      "name": "The look, shown on Home"
+    },
+    {
+      "id": "styles",
+      "name": "Styles to choose from",
+      "decided": {
+        "on": "2026-12-03",
+        "chose": "Sky, Glass, Clay and Midnight",
+        "board": "KitSheet.dc.html"
+      }
+    },
+    {
+      "id": "depth",
+      "name": "Styles with depth",
+      "decided": {
+        "on": "2026-12-03",
+        "chose": "Neon and Ember; Lime held",
+        "board": "Depth-Neon.dc.html"
+      }
+    },
+    {
+      "id": "remind",
+      "name": "One reminder, in one place",
+      "decided": {
+        "on": "2026-12-04",
+        "chose": "MoreC",
+        "board": "Remind-MoreC.dc.html"
+      }
+    },
+    {
+      "id": "cut",
+      "name": "Nothing cut off",
+      "decided": {
+        "on": "2026-12-04",
+        "chose": "MoreC",
+        "board": "Cut-MoreC.dc.html"
+      }
+    },
+    {
+      "id": "own",
+      "name": "A style for just this screen",
+      "decided": {
+        "on": "2026-12-05",
+        "chose": "AskA",
+        "board": "Own-AskA.dc.html"
+      }
+    }
+  ],
+  "reading": [
+    "why",
+    "Today.dc.html",
+    "today",
+    "Today-Phone.dc.html",
+    "Settings-Today.dc.html",
+    "GlassA.dc.html",
+    "a",
+    "GlassA-Phone.dc.html",
+    "GlassA-Kit.dc.html",
+    "LitB.dc.html",
+    "b",
+    "LitB-Phone.dc.html",
+    "LitB-Kit.dc.html",
+    "PageC.dc.html",
+    "c",
+    "PageC-Phone.dc.html",
+    "PageC-Kit.dc.html",
+    "rec",
+    "s-why",
+    "s-rules",
+    "KitSheet.dc.html",
+    "s-sheet",
+    "Pick.dc.html",
+    "s-pick",
+    "s-night",
+    "Trying-Clay.dc.html",
+    "Kit-Sky.dc.html",
+    "s-sky",
+    "Kit-Sky-Phone.dc.html",
+    "Kit-Glass.dc.html",
+    "s-glass",
+    "Kit-Glass-Phone.dc.html",
+    "Kit-Clay.dc.html",
+    "s-clay",
+    "Kit-Clay-Phone.dc.html",
+    "Kit-Midnight.dc.html",
+    "s-mid",
+    "Kit-Midnight-Phone.dc.html",
+    "Kit-Porcelain.dc.html",
+    "s-por",
+    "Kit-Porcelain-Phone.dc.html",
+    "s-rec",
+    "s-decided",
+    "d-decided",
+    "d-why",
+    "DepthSheet.dc.html",
+    "d-sheet",
+    "Depth-Layers.dc.html",
+    "d-layers",
+    "Depth-Ember.dc.html",
+    "d-ember",
+    "Depth-Ember-Phone.dc.html",
+    "Depth-Lime.dc.html",
+    "d-lime",
+    "Depth-Lime-Phone.dc.html",
+    "Depth-Neon.dc.html",
+    "d-neon",
+    "Depth-Neon-Phone.dc.html",
+    "d-rec",
+    "r-decided",
+    "r-why",
+    "Remind-Today.dc.html",
+    "r-today",
+    "Remind-Today-Phone.dc.html",
+    "Remind-OneA.dc.html",
+    "r-a",
+    "Remind-OneA-Phone.dc.html",
+    "Remind-SortB.dc.html",
+    "r-b",
+    "Remind-MoreC.dc.html",
+    "r-c",
+    "Remind-MoreC-Phone.dc.html",
+    "r-rec"
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: Home on the wall at 7 PM, as it ships",
+      "page": "look"
+    },
+    {
+      "file": "Today-Phone.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today: Home on a phone",
+      "page": "look"
+    },
+    {
+      "file": "Settings-Today.dc.html",
+      "x": 0,
+      "y": 1060,
+      "w": 2920,
+      "h": 900,
+      "title": "Today: This house and The hub",
+      "page": "look"
+    },
+    {
+      "file": "GlassA.dc.html",
+      "x": 0,
+      "y": 2140,
+      "w": 1440,
+      "h": 900,
+      "title": "A: one glass, Home on the wall",
+      "page": "look"
+    },
+    {
+      "file": "GlassA-Phone.dc.html",
+      "x": 1520,
+      "y": 2140,
+      "w": 390,
+      "h": 844,
+      "title": "A: one glass, Home on a phone",
+      "page": "look"
+    },
+    {
+      "file": "GlassA-Kit.dc.html",
+      "x": 1990,
+      "y": 2140,
+      "w": 1440,
+      "h": 900,
+      "title": "A: one glass: the rules and the parts",
+      "page": "look"
+    },
+    {
+      "file": "LitB.dc.html",
+      "x": 0,
+      "y": 3220,
+      "w": 1440,
+      "h": 900,
+      "title": "B: lit tiles, Home on the wall",
+      "page": "look"
+    },
+    {
+      "file": "LitB-Phone.dc.html",
+      "x": 1520,
+      "y": 3220,
+      "w": 390,
+      "h": 844,
+      "title": "B: lit tiles, Home on a phone",
+      "page": "look"
+    },
+    {
+      "file": "LitB-Kit.dc.html",
+      "x": 1990,
+      "y": 3220,
+      "w": 1440,
+      "h": 900,
+      "title": "B: lit tiles: the rules and the parts",
+      "page": "look"
+    },
+    {
+      "file": "PageC.dc.html",
+      "x": 0,
+      "y": 4300,
+      "w": 1440,
+      "h": 900,
+      "title": "C: fewer boxes, Home on the wall",
+      "page": "look"
+    },
+    {
+      "file": "PageC-Phone.dc.html",
+      "x": 1520,
+      "y": 4300,
+      "w": 390,
+      "h": 844,
+      "title": "C: fewer boxes, Home on a phone",
+      "page": "look"
+    },
+    {
+      "file": "PageC-Kit.dc.html",
+      "x": 1990,
+      "y": 4300,
+      "w": 1440,
+      "h": 900,
+      "title": "C: fewer boxes: the rules and the parts",
+      "page": "look"
+    },
+    {
+      "file": "KitSheet.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "The five styles side by side: the same parts in each",
+      "page": "styles"
+    },
+    {
+      "file": "Pick.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Choosing a style, on This house",
+      "page": "styles"
+    },
+    {
+      "file": "Trying-Clay.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Trying one for a minute before keeping it",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Sky.dc.html",
+      "x": 0,
+      "y": 1080,
+      "w": 1440,
+      "h": 900,
+      "title": "Sky: B's lit tiles, as the house's own style, on the wall",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Sky-Phone.dc.html",
+      "x": 1520,
+      "y": 1080,
+      "w": 390,
+      "h": 844,
+      "title": "Sky: B's lit tiles, as the house's own style, on a phone",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Glass.dc.html",
+      "x": 0,
+      "y": 2160,
+      "w": 1440,
+      "h": 900,
+      "title": "Glass: frosted panes, blue for on, on the wall",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Glass-Phone.dc.html",
+      "x": 1520,
+      "y": 2160,
+      "w": 390,
+      "h": 844,
+      "title": "Glass: frosted panes, blue for on, on a phone",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Clay.dc.html",
+      "x": 0,
+      "y": 3240,
+      "w": 1440,
+      "h": 900,
+      "title": "Clay: soft, rounded and playful, on the wall",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Clay-Phone.dc.html",
+      "x": 1520,
+      "y": 3240,
+      "w": 390,
+      "h": 844,
+      "title": "Clay: soft, rounded and playful, on a phone",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Midnight.dc.html",
+      "x": 0,
+      "y": 4320,
+      "w": 1440,
+      "h": 900,
+      "title": "Midnight: dark and carved, a violet glow, on the wall",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Midnight-Phone.dc.html",
+      "x": 1520,
+      "y": 4320,
+      "w": 390,
+      "h": 844,
+      "title": "Midnight: dark and carved, a violet glow, on a phone",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Porcelain.dc.html",
+      "x": 0,
+      "y": 5400,
+      "w": 1440,
+      "h": 900,
+      "title": "Porcelain: white and sculpted, with lit displays, on the wall",
+      "page": "styles"
+    },
+    {
+      "file": "Kit-Porcelain-Phone.dc.html",
+      "x": 1520,
+      "y": 5400,
+      "w": 390,
+      "h": 844,
+      "title": "Porcelain: white and sculpted, with lit displays, on a phone",
+      "page": "styles"
+    },
+    {
+      "file": "DepthSheet.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Ember, Lime and Neon side by side: the same parts, and Needs a look, in each",
+      "page": "depth"
+    },
+    {
+      "file": "Depth-Layers.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Ember, taken apart: the layers behind the cards",
+      "page": "depth"
+    },
+    {
+      "file": "Depth-Ember.dc.html",
+      "x": 0,
+      "y": 1080,
+      "w": 1440,
+      "h": 900,
+      "title": "Ember: black, under an orange layer, on the wall",
+      "page": "depth"
+    },
+    {
+      "file": "Depth-Ember-Phone.dc.html",
+      "x": 1520,
+      "y": 1080,
+      "w": 390,
+      "h": 844,
+      "title": "Ember: black, under an orange layer, on a phone",
+      "page": "depth"
+    },
+    {
+      "file": "Depth-Lime.dc.html",
+      "x": 0,
+      "y": 2160,
+      "w": 1440,
+      "h": 900,
+      "title": "Lime: dark gray, a splash of lime, the readings as dials, on the wall",
+      "page": "depth"
+    },
+    {
+      "file": "Depth-Lime-Phone.dc.html",
+      "x": 1520,
+      "y": 2160,
+      "w": 390,
+      "h": 844,
+      "title": "Lime: dark gray, a splash of lime, the readings as dials, on a phone",
+      "page": "depth"
+    },
+    {
+      "file": "Depth-Neon.dc.html",
+      "x": 0,
+      "y": 3240,
+      "w": 1440,
+      "h": 900,
+      "title": "Neon: dark glass with glowing edges, on the wall",
+      "page": "depth"
+    },
+    {
+      "file": "Depth-Neon-Phone.dc.html",
+      "x": 1520,
+      "y": 3240,
+      "w": 390,
+      "h": 844,
+      "title": "Neon: dark glass with glowing edges, on a phone",
+      "page": "depth"
+    },
+    {
+      "file": "Remind-Today.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: an ordinary busy week on the wall",
+      "page": "remind"
+    },
+    {
+      "file": "Remind-Today-Phone.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today: the same week on a phone (already sorted by kind)",
+      "page": "remind"
+    },
+    {
+      "file": "Remind-OneA.dc.html",
+      "x": 0,
+      "y": 1160,
+      "w": 1440,
+      "h": 900,
+      "title": "OneA: the one line that matters most, and nothing else",
+      "page": "remind"
+    },
+    {
+      "file": "Remind-OneA-Phone.dc.html",
+      "x": 1520,
+      "y": 1160,
+      "w": 390,
+      "h": 844,
+      "title": "OneA on a phone",
+      "page": "remind"
+    },
+    {
+      "file": "Remind-SortB.dc.html",
+      "x": 0,
+      "y": 2320,
+      "w": 1440,
+      "h": 900,
+      "title": "SortB: the wall sorts the way the phone does",
+      "page": "remind"
+    },
+    {
+      "file": "Remind-MoreC.dc.html",
+      "x": 0,
+      "y": 3480,
+      "w": 1440,
+      "h": 900,
+      "title": "MoreC: what needs you keeps its line; the rest is one chip",
+      "page": "remind"
+    },
+    {
+      "file": "Remind-MoreC-Phone.dc.html",
+      "x": 1520,
+      "y": 3480,
+      "w": 390,
+      "h": 844,
+      "title": "MoreC on a phone",
+      "page": "remind"
+    },
+    {
+      "file": "Cut-Today.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: Home runs three screens wide, and the edge cuts a card",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-Today-Room.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: the living room, with the reading lamp cut at the edge",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-Today-Phone.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today on a phone: cameras cut at the edge, scene hints in \"...\"",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-Today-PhoneRoom.dc.html",
+      "x": 3510,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today on a phone: the room's scenes run off the edge",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-FitA.dc.html",
+      "x": 0,
+      "y": 1160,
+      "w": 1440,
+      "h": 900,
+      "title": "FitA: Home is what fits; the rest is in its room",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-FitA-Room.dc.html",
+      "x": 1520,
+      "y": 1160,
+      "w": 1440,
+      "h": 900,
+      "title": "FitA: the room narrows its columns until it fits",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-FitA-Phone.dc.html",
+      "x": 3040,
+      "y": 1160,
+      "w": 390,
+      "h": 844,
+      "title": "FitA on a phone: the cameras stack",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-FitA-PhoneRoom.dc.html",
+      "x": 3510,
+      "y": 1160,
+      "w": 390,
+      "h": 844,
+      "title": "FitA on a phone: the scenes wrap",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-PagesB.dc.html",
+      "x": 0,
+      "y": 2320,
+      "w": 1440,
+      "h": 900,
+      "title": "PagesB: Home still sweeps, a whole screen at a time",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-PagesB-Room.dc.html",
+      "x": 1520,
+      "y": 2320,
+      "w": 1440,
+      "h": 900,
+      "title": "PagesB: the room turns a page for the reading lamp",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-PagesB-Phone.dc.html",
+      "x": 3040,
+      "y": 2320,
+      "w": 390,
+      "h": 844,
+      "title": "PagesB on a phone: one camera at a time, with dots",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-PagesB-PhoneRoom.dc.html",
+      "x": 3510,
+      "y": 2320,
+      "w": 390,
+      "h": 844,
+      "title": "PagesB on a phone: the scenes end on an arrow",
+      "page": "cut"
+    },
+    {
+      "file": "Cut-MoreC.dc.html",
+      "x": 0,
+      "y": 3480,
+      "w": 1440,
+      "h": 900,
+      "title": "MoreC: what fits, then one card that lists the rest",
+      "page": "cut"
+    },
+    {
+      "file": "Own-Today.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: the Look page says the style is for every screen, and there is no other answer",
+      "page": "own"
+    },
+    {
+      "file": "Own-Today-Try.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: trying Clay, and Keep it keeps it for the whole house",
+      "page": "own"
+    },
+    {
+      "file": "Own-AskA.dc.html",
+      "x": 0,
+      "y": 1080,
+      "w": 1440,
+      "h": 900,
+      "title": "AskA: keeping a style asks who it is for, Every screen or Just this screen",
+      "page": "own"
+    },
+    {
+      "file": "Own-AskA-Phone.dc.html",
+      "x": 1520,
+      "y": 1080,
+      "w": 390,
+      "h": 844,
+      "title": "AskA on a phone: the same question on two lines",
+      "page": "own"
+    },
+    {
+      "file": "Own-AskA-Look.dc.html",
+      "x": 1990,
+      "y": 1080,
+      "w": 1440,
+      "h": 900,
+      "title": "AskA, afterwards: the Look page says this screen has its own, and the way back",
+      "page": "own"
+    },
+    {
+      "file": "Own-SwitchB.dc.html",
+      "x": 0,
+      "y": 2160,
+      "w": 1440,
+      "h": 900,
+      "title": "SwitchB: Show it on, Every screen or Just this screen, above the styles",
+      "page": "own"
+    },
+    {
+      "file": "Own-SwitchB-Own.dc.html",
+      "x": 1520,
+      "y": 2160,
+      "w": 1440,
+      "h": 900,
+      "title": "SwitchB, set to Just this screen",
+      "page": "own"
+    },
+    {
+      "file": "Own-ScreenC.dc.html",
+      "x": 0,
+      "y": 3240,
+      "w": 1440,
+      "h": 900,
+      "title": "ScreenC: a Style row on This screen, Same as the house or Its own",
+      "page": "own"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "look",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS EXISTS\n\n3 December 2026. The hub is meant for households, not hobbyists, and it should look and feel finished. One by one the screens are good. Together they don't yet look like one product.\n\nThis collection decides THE LOOK: what a card is, how \"on\" is shown, which colors exist, how text is set, and when the screen speaks. It shows that on Home, on the wall and on a phone, because Home is where the look is judged. Settings, Add and a room follow in their own collections once a look is picked, using these rules.\n\nEvery board shows the same house at the same minute (the mock brain at 7:00 PM, Thursday), so the only difference between A, B and C is the look.\n\nWHATEVER IS PICKED, THESE FOUR RULES HOLD (they're on every kit, and they aren't what's being decided):\n1. Nothing cut off. Home ends flush on one screen. No card is clipped at the edge and no sentence ends in \"...\".\n2. Quiet when all is well. No \"Connected\" in the corner. The screen speaks only when something is wrong (the out-of-reach band, already decided, is how).\n3. One reminder, in one place: the most important one, under the clock. The others wait on This house. \"Found 2 new things\" goes back to the dot on +, where design/knock/ put it.\n4. Sentence case. No labels in small capitals, no maker names on a card, no version number as a headline.\n\nLEFT AS THEY ARE: the dock (every-screen, B), the three tabs, the orb. One change to the dock: on Home it doesn't repeat what's playing, because Home already shows it.\n\n\"SOMETHING ELSE -- I'LL DESCRIBE IT\" IS A REAL OPTION.\n\n3 DECEMBER, LATER: The owner answered with something else -- a choice of styles (playful, classy, glass), with reference pictures -- so the next page draws five. B became the house's own style there, called Sky; A and C stay here as the record."
+    },
+    {
+      "id": "today",
+      "page": "look",
+      "x": -620,
+      "y": 1060,
+      "w": 500,
+      "text": "TODAY\n\nTaken from the shipped panel on the mock brain (?at=19 and ?sheet=house / ?sheet=hub), from development at 2477dbf.\n\nWhat makes it look like a hobbyist build, top to bottom:\n- Every card brings its own color: the light is pink because its bulb is, the thermostat is solid blue, the floor lamp is gold, the TV is brown, the weather is a pill. Nobody chose the palette; the devices did.\n- A card is cut off at the right edge of Home and of the living room. On a wall that reads as broken, not as \"scroll for more\".\n- PHILIPS HUE and SONOS in capitals on tiles. Raw device types (\"speaker\", \"tv\") on Add. \"v0.3.0\" is the first line of The hub.\n- CONNECTED is in the corner all the time.\n- Set a passcode appears three times on This house (strip, top card, sidebar). Accounts appears twice.\n- Text cut off: \"48% humi...\", \"Lights and scree...\", \"Anyone on your Wi-Fi can change the house right now. A...\".\n- Settings are spec-sheet rows (a small-caps label, a value, a pill), and the descriptions explain how the system works rather than what you can do."
+    },
+    {
+      "id": "a",
+      "page": "look",
+      "x": -620,
+      "y": 2140,
+      "w": 500,
+      "text": "A -- ONE GLASS\n\nRefine what's there. Every card is the same frosted glass with the same edge and radius. The warm lamp color is the only thing that says \"on\": the icon chip fills and the level glows. A light that's off is the same card, quiet.\n\nFOR: the smallest step from today, and the most \"premium\" at night. It keeps the sky as the star of the screen, since the cards are glass over it. Easy to build: it mostly removes per-device color from panel.css.\n\nAGAINST: \"on\" is a small signal. Across a room, six lights on and six lights off look nearly the same, and the wall is read from across a room. At a glance it's a page of identical dark rectangles, so the eye has to read words to learn anything."
+    },
+    {
+      "id": "b",
+      "page": "look",
+      "x": -620,
+      "y": 3220,
+      "w": 500,
+      "text": "B -- LIT TILES\n\nWhat's on is lit. A light, fan or plug that's on is a warm paper card with dark ink, and the level is a bar along its foot. What's off is the glass. The pictures (the film, the door, the weather, the thermostat) stay glass because they show a picture or a number, not on or off.\n\nFOR: it answers the question people stand in front of a wall to ask, \"what's on?\", in one glance from across the room, before reading a word. It's the convention households already know from the phone in their pocket. It turns the lamp color from decoration into meaning: warm means a light is giving light. And it still lets the sky be the sky.\n\nAGAINST: a house with everything on is a wall of bright cards, which is bright at night. The wall rests and dims, and the paper is warm rather than white, but it's still the loudest of the three. It's also the biggest change to the cards' CSS."
+    },
+    {
+      "id": "c",
+      "page": "look",
+      "x": -620,
+      "y": 4300,
+      "w": 500,
+      "text": "C -- FEWER BOXES\n\nHome is a page you read, not a board of cards. One sentence in the serif (already the resting screen's) says who's home and what's on. The only cards left are pictures: the film and the door. Rooms are a list with a switch each: the switch for the room's lights, the row to go in.\n\nFOR: the calmest and most distinctive of the three, closer to a well-made magazine than a dashboard. Nothing else in the category looks like it. The sentence does work cards can't (\"it's cooling to 71°\"), and the room switches make Everything off nearly unnecessary.\n\nAGAINST: it changes what Home is, not only how it looks. Single lights are no longer on Home, so dimming the floor lamp is now two taps, not one. The sentence has to be written by the brain for every house and every hour, and a bad sentence is worse than a card. It also makes the Rooms tab (the ranked bento, decided) half redundant, which reopens a settled decision."
+    },
+    {
+      "id": "rec",
+      "page": "look",
+      "x": -620,
+      "y": 5380,
+      "w": 500,
+      "text": "RECOMMENDED: B, lit tiles.\n\nThe wall's job is to answer \"what's on?\" from across the room, and only B does that without reading. It keeps the sky, gives the lamp color one meaning, and the four shared rules take care of most of what looks unfinished today.\n\nIf B is too bright at night when lived with, A is the fallback: the same rules with a quieter \"on\". C is the most beautiful board and the wrong Home, because it reopens the Rooms tab. Its sentence is worth keeping for the resting screen and for the phone's greeting.\n\nNext, once a look is picked: settings (This house and The hub) in the same rules, then Add, then a room."
+    },
+    {
+      "id": "s-why",
+      "page": "styles",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS PAGE EXISTS\n\n3 December 2026. The owner answered the first page with something else: a set of UI kits to choose from, to try out, and maybe to let households choose their own style (\"playful, classy, glass\"), with five reference pictures. Those were a frosted tactile kit, a soft clay dashboard, a dark carved home app (shown twice) and a white sculpted set with black lit displays.\n\nTHE PANEL ALREADY HAS A PLACE FOR THIS. The Look page offers Calm, Daylight and Nightfall (look.ts). Each is a material (paper or glass) and a card tone, with a Customize section under it for material, cards, layout and getting around. Those three differ mostly in color. A style here is a whole kit: its own surfaces, its own way of saying on, its own type, its own controls. So the proposal is to REPLACE Calm, Daylight and Nightfall and the material and card choices under Customize with one row of styles. Layout and getting around stay.\n\nFIVE, DRAWN FROM THE PICTURES AND NOT COPIED FROM THEM:\n- Sky: the house as it is, with B from the first page (what's on is lit). The default.\n- Glass: the frosted tactile kit. Light, crisp, blue for on, a cyan ring on the thermostat.\n- Clay: the playful one. Soft rounded clay, chunky type (Nunito), each kind of thing its own color: lights butter, the fan lavender, the thermostat teal, the weather sky blue.\n- Midnight: the classy one. Dark carved surfaces, raised round controls, violet glow for on, the thermostat as a dial.\n- Porcelain: white sculpted surfaces with black displays set into them, lit cyan, like the clock and the dials in the last picture.\n\nEvery Home here is the same house at the same minute, with the same markup. The only thing that changes is the stylesheet, which is what makes a picker honest: choosing a style restyles the house and never rearranges it."
+    },
+    {
+      "id": "s-rules",
+      "page": "styles",
+      "x": -620,
+      "y": -760,
+      "w": 500,
+      "text": "WHAT EVERY STYLE MUST KEEP (the contract, checked on the kit sheet)\n\n1. On is unmistakable, without color alone. Every style says on at least two ways: a fill or glow AND a switch or a level bar. Midnight is where this is closest to failing (see its note), so its tiles carry a switch.\n2. Readable at arm's length. Body text holds 4.5:1 against its own surface. Soft 3D styles are famous for failing this, so the soft part is the surface and the text stays solid ink.\n3. The same words, the same places, the same sizes of thing. A style can't hide a control, move a card or rename anything.\n4. Pictures stay pictures. The film, the camera and the weather drawing look the same in every style; a style frames them, it doesn't recolor them.\n5. The four rules from the first page: nothing cut off, quiet when all is well, one reminder in one place, sentence case."
+    },
+    {
+      "id": "s-sheet",
+      "page": "styles",
+      "x": 0,
+      "y": -760,
+      "w": 560,
+      "text": "THE KIT SHEET\n\nFive columns, the same parts in each: a lamp off, a lamp on, a switch off and on, a button and a scene, the thermostat, and the tabs. Any new part the panel grows gets a row here, and a part isn't done until it reads in all five columns. That's the real cost of choosing styles: every future screen is drawn once and checked five times."
+    },
+    {
+      "id": "s-pick",
+      "page": "styles",
+      "x": 1520,
+      "y": -760,
+      "w": 560,
+      "text": "CHOOSING IT\n\nThe Style page shows each style live: the previews are this screen at this minute, not pictures, as the Look page already does. Tapping one tries it on the whole screen for a minute, with Keep it and Go back on a bar under the clock (the next board). If nobody answers, it goes back on its own, so a curious tap on a shared wall never changes the house's look by accident.\n\nEvery screen in the house: by default a style is the household's, and phones and other wall screens follow it. A screen can pick its own, since the Look page is already per screen.\n\nAt night: the light styles (Glass, Clay, Porcelain) dim after sunset. Sky follows the hour already. Midnight is already dark."
+    },
+    {
+      "id": "s-sky",
+      "page": "styles",
+      "x": -620,
+      "y": 1080,
+      "w": 500,
+      "text": "SKY (default)\n\nB from the first page, kept as the house's own style: the evening sky behind, glass cards, and anything that's on is a warm lit card.\n\nFOR: it's the hub's identity (the sky moves with the real weather and hour), and it reads \"what's on\" from across the room.\nAGAINST: a house with everything on is bright at night; the wall rests and dims."
+    },
+    {
+      "id": "s-glass",
+      "page": "styles",
+      "x": -620,
+      "y": 2160,
+      "w": 500,
+      "text": "GLASS (the frosted tactile kit)\n\nFrosted white panes over a soft gray, raised pill buttons, blue for on, and a cyan ring for the thermostat. Switches on every tile.\n\nFOR: the most \"consumer electronics\" of the five: crisp, light, familiar from phones. Works in a bright kitchen.\nAGAINST: it's the only style that needs blur behind every card, which costs the most to draw on a Pi; the panel already gates glass on screens that can blur (layout.ts FACES), and Glass would follow the same rule. It's also bright at night (it dims)."
+    },
+    {
+      "id": "s-clay",
+      "page": "styles",
+      "x": -620,
+      "y": 3240,
+      "w": 500,
+      "text": "CLAY (playful)\n\nSoft rounded clay, chunky rounded type, embossed icons, and each kind of thing in its own clay color: lights are butter, the fan lavender, the thermostat teal, the weather sky blue. Off is plain gray clay.\n\nFOR: the warmest and friendliest, and the one a family with kids picks. The colors carry meaning: yellow always means a light that's on.\nAGAINST: the most opinionated. It's the only style where on uses a different color per kind of thing, so the kit sheet has to grow a row for every new device kind. Its heavy type is wider, so long names wrap sooner."
+    },
+    {
+      "id": "s-mid",
+      "page": "styles",
+      "x": -620,
+      "y": 4320,
+      "w": 500,
+      "text": "MIDNIGHT (classy)\n\nDark carved surfaces, raised round controls, violet glow for on, and the thermostat as a dial.\n\nFOR: the calmest at night and the most \"high end\"; a wall in a dark living room disappears until it's needed.\nAGAINST: on is the weakest signal of the five. A lit icon and a violet bar on a dark card is easy to miss from across the room, which is why its tiles carry a switch, and why its phone (where switches don't fit) is the board to look at hardest. Carved shadows are cheaper than blur, but there are many of them."
+    },
+    {
+      "id": "s-por",
+      "page": "styles",
+      "x": -620,
+      "y": 5400,
+      "w": 500,
+      "text": "PORCELAIN (white and sculpted)\n\nWhite sculpted surfaces, and black displays set into them for the things that are a reading: the clock, the weather, the thermostat, the chip of a light that's on, all lit cyan.\n\nFOR: the most distinctive. It looks like an object rather than an app, which suits a screen on a wall.\nAGAINST: it's the only style where the pictures change material (weather and thermostat become displays), so every new card needs a second drawing, not just a restyle. That makes it the most expensive style to keep up."
+    },
+    {
+      "id": "s-rec",
+      "page": "styles",
+      "x": -620,
+      "y": 6480,
+      "w": 500,
+      "text": "RECOMMENDED\n\nBuild the styles as a real feature: one markup, each style a stylesheet over the panel's tokens (panel.css), chosen on the Look page in place of Calm, Daylight and Nightfall. Add ?style= for previewing, as ?tone= and ?face= work today, so every style can be tried on the real panel before anyone else sees it.\n\nOffer households four at first: Sky (default), Glass, Clay (playful) and Midnight (classy). These match the three words in the request plus the house's own style.\n\nHold Porcelain back. It's beautiful, but it's the only one that redraws the pictures, so it doubles the drawing for every new card. Add it once the first four have held up through a few new screens.\n\nFive is the ceiling, not the start: each style is checked on every screen forever.\n\n\"SOMETHING ELSE -- I'LL DESCRIBE IT\" IS A REAL OPTION, and so is a different set of names or a sixth reference picture."
+    },
+    {
+      "id": "s-decided",
+      "page": "styles",
+      "x": -620,
+      "y": -1500,
+      "w": 500,
+      "text": "DECIDED 3 DECEMBER 2026\n\nThe owner chose the four: Sky, Glass, Clay and Midnight, made switchable on the panel. Porcelain is held back, for the reason in its note: it is the only style that redraws the pictures.\n\nThe boards on this page are the spec for the four. The kit sheet is the contract each one is checked against."
+    },
+    {
+      "id": "d-why",
+      "page": "depth",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS PAGE EXISTS\n\n3 December 2026. With the four picked, the owner sent four more pictures and asked for depth and more styles like them: a black phone with an orange layer cut in waves stepping down the screen; a dark gray phone with a lime blob in its top corner and the clock and battery as dark round dials set into it (the circled corner is the part the owner likes); and dark glass cards whose edges glow in a gradient.\n\nWhat was taken from each, not copied:\n- Ember, from the orange one: a single orange layer the head sits on, with a wavy cut edge and a real shadow falling on the cards, and two dark steps with a lit edge rising from the foot. The cards themselves stay plain dark cards.\n- Lime, from the circled corner: a lime blob in the top corner of the screen with small dark bubbles beside it, and the weather card poured half full of lime with its readings as dark dials sitting in it (a dotted ring for the temperature, a small ring for humidity). That card is the only one that changes shape, and it keeps everything it said.\n- Neon, from the gradient cards: every card's edge is a gradient (teal, violet, pink), dim when off and bright, with a glow, when on.\n\nThe same house, the same minute, the same markup as every other board: the depth is drawn BEHIND the cards (depth.css, and deco() in polish.js), and nothing in front of it moves. The contract from the styles page holds: on is said two ways (fill and switch), text stays readable, nothing is cut off, sentence case, no maker names. Needs a look is drawn on the sheet in all three, because Neon's pink edge is the closest any style has come to red."
+    },
+    {
+      "id": "d-sheet",
+      "page": "depth",
+      "x": 0,
+      "y": -760,
+      "w": 560,
+      "text": "THE SHEET\n\nThe same parts as the four-style kit sheet, plus a card that needs a look. In all three, Needs a look is a solid red line, a red mark and the words: never an edge color, never a glow. That is the rule that keeps Neon's pink honest."
+    },
+    {
+      "id": "d-layers",
+      "page": "depth",
+      "x": 1520,
+      "y": -760,
+      "w": 560,
+      "text": "WHAT DEPTH COSTS TO BUILD\n\nEach layer is one SVG shape (or a clip-path) with one drop shadow, drawn once behind the page. Nothing that can be touched sits on a layer, so a layer never needs to know about a card and a card never needs to know about a layer; a style is still a stylesheet plus a few shapes.\n\nThe costs are real but small:\n- Shapes are drawn per screen shape. A wave cut for a 1440-wide wall turns into steep humps when squeezed onto a phone, so each layer needs a wall shape and a phone shape (these boards already needed that).\n- Shadows on large shapes are the expensive part on a Pi. One drop shadow per layer, drawn once and not animated, is fine; a glow that breathes is not.\n- Neon's glows are shadows on every card. On a Pi 5 that is the same order of cost as Glass's blur, so it gets the same rule: a screen that cannot keep up gets them turned down."
+    },
+    {
+      "id": "d-ember",
+      "page": "depth",
+      "x": -620,
+      "y": 1080,
+      "w": 500,
+      "text": "EMBER\n\nBlack, with one orange layer the clock, the reminder and the scenes sit on, cut in waves, its shadow falling on the cards. Two dark steps with a lit orange edge rise from the foot and show in the gaps and around the bar. On is orange: the chip, the switch, the level.\n\nFOR: the most striking of everything drawn so far, and the most \"depth\": you can see what is in front of what. Black cards are calm at night; the orange is only at the top and on what is on.\nAGAINST: orange is loud, and a whole band of it at the top of a wall is a lot of color in a living room at night (it would want to dim after sunset, like the light styles). Text ON the orange has to be near-black, and orange text on black is only safe large, so the style never writes small words in orange. The waves need room: on a phone the orange takes the top third and has to be a gentler shape, and on a small 7-inch wall it would crowd the head."
+    },
+    {
+      "id": "d-lime",
+      "page": "depth",
+      "x": -620,
+      "y": 2160,
+      "w": 500,
+      "text": "LIME\n\nDark gray, a lime blob in the top corner behind who is home and the scenes, small dark bubbles, and the weather card poured half full of lime with the temperature in a dotted dial and the humidity in a small ring. On is lime.\n\nFOR: playful without being childish, and the circled corner really is the best moment on any board: the dials sitting in the lime are the most object-like readings the panel has drawn. Lime on dark gray has excellent contrast, and dark ink on lime does too.\nAGAINST: the blob competes with content. It has to stay in the corner and behind, and it must never sit under words it makes hard to read (the phone needed its blob made bigger so the time sat wholly on lime). The weather card is the only card in any style that changes shape, which bends rule 3 of the contract; it keeps every reading it had, but the kit sheet would need a row for it. And a lime screen is very green: some households will love it, more will not."
+    },
+    {
+      "id": "d-neon",
+      "page": "depth",
+      "x": -620,
+      "y": 3240,
+      "w": 500,
+      "text": "NEON\n\nDark glass cards with gradient edges (teal, violet, pink), dim when off, bright and glowing when on, over two soft blooms of light in opposite corners.\n\nFOR: on is the clearest of the three from across a room: the lit cards glow and the off ones do not. It is the closest to the gradient-card picture, and the least work: no shapes at all, only edges and glows on the cards that already exist.\nAGAINST: the glow costs GPU on a Pi (see the cost note). The gradient ends in pink, which sits close to Needs a look's red; the sheet shows they stay apart only because Needs a look is a solid line with words, and that rule must never be relaxed. Gradients on every card tire quickly; it is the style most likely to feel dated in a year."
+    },
+    {
+      "id": "d-rec",
+      "page": "depth",
+      "x": -620,
+      "y": 4320,
+      "w": 500,
+      "text": "RECOMMENDED\n\nBuild Neon next, then Ember.\n\nNeon is the cheapest to build (edges and glows on the cards that exist, no new shapes), it says on more clearly than any style drawn so far, and it is a clear step from Midnight for households who want something livelier. It needs the same can-this-screen-keep-up rule as Glass, which the four already bring.\n\nEmber is the best answer to \"depth\": it is the one that really looks layered. It is second because its shapes need drawing for each screen shape and it needs a night rule for its orange. Build it after Neon, once the four have settled.\n\nHold Lime. The circled corner is lovely, but it is the one style that changes a card's shape, and the green is the most divisive color here. A good use of it without a whole style: the dotted-dial weather card could become a Sky option later.\n\n\"SOMETHING ELSE -- I'LL DESCRIBE IT\" IS A REAL OPTION, and so is another picture."
+    },
+    {
+      "id": "d-decided",
+      "page": "depth",
+      "x": -620,
+      "y": -420,
+      "w": 500,
+      "text": "DECIDED 3 DECEMBER 2026\n\nThe owner chose Neon and Ember, built as the fifth and sixth styles on the Look page beside the four. Lime is held.\n\nEmber's orange hangs from the top of the screen and, on a phone or a tall screen, ends just under the greeting whatever its length, so the cards are never read on orange. Its night rule is not built yet."
+    },
+    {
+      "id": "s-night",
+      "page": "styles",
+      "x": 2080,
+      "y": -760,
+      "w": 560,
+      "text": "AT NIGHT, BUILT 3 DECEMBER 2026\n\nThe At night row is under the styles on the Look page, and only when the house's style is one that dims: Glass, Clay and Ember (Ember's orange is the loudest thing on a wall after dark). Dim is the answer a house starts with; Stay as is is kept by the hub, for every screen.\n\nDim is a warm, dark veil over the whole screen, sheets included, that never takes a tap. It comes in with the sun: nothing at sunset, all of it by dusk (the sun 6 degrees down), so it never changes all at once while somebody is looking. Sky, Midnight and Neon are already dark at night and have no row."
+    },
+    {
+      "id": "r-why",
+      "page": "remind",
+      "x": -620,
+      "y": -40,
+      "w": 500,
+      "text": "WHY THIS PAGE EXISTS\n\n3 December 2026. The owner asked to build rule 3 from the first page: \"One reminder, in one place: the most important one, under the clock. The others wait on This house.\"\n\nIT CAN'T BE BUILT AS WRITTEN, because it undoes two choices already made:\n- design/band/ (2 October) sorted the PHONE's band by kind and kept the WALL's as it was, on purpose: \"the passcode line on a wall is the screen everybody walks past, which is the point of it.\"\n- design/knock/ (22 September) made a knock one line in the band, \"exactly as a thing found on the network already is.\" Rule 3 said found things go back to the dot on +, which misread knock: the dot was always as well as the line, not instead of it.\n\nSo this page draws the rule three ways, each honest about what it reopens. Every board is the real panel on the mock house at 7 PM, with an ordinary busy week: something stopped answering, an update is ready, two things were found nearby, and no passcode yet."
+    },
+    {
+      "id": "r-today",
+      "page": "remind",
+      "x": -620,
+      "y": 520,
+      "w": 500,
+      "text": "TODAY\n\nThe wall shows four lines across the top, every one in the same amber, and the fourth runs off the edge. Nothing tells you which one matters: the porch light that isn't answering looks exactly like the update.\n\nThe phone already does better (design/band/, B with C): what needs you keeps a line, news is one row of chips, and the passcode is on This house under Finish setting up."
+    },
+    {
+      "id": "r-a",
+      "page": "remind",
+      "x": -620,
+      "y": 1160,
+      "w": 500,
+      "text": "ONE A -- ONE LINE\n\nThe band shows the single most important thing and nothing else. Everything else waits on This house, and the dot on the menu (already there) says something does.\n\nOrder, most important first: a phone asking to join, the power out, something that needs a look, a thing knocking in its first hour, the hub updating, a signal being tried, the strip controller, then setup (passcode, where home is), then news.\n\nFOR: the quietest. The wall reads like a finished product.\nAGAINST: two urgent things at once (a phone asking while the porch light is down) means one is hidden. And it reopens both band (the wall's passcode line) and knock (found things lose their line)."
+    },
+    {
+      "id": "r-b",
+      "page": "remind",
+      "x": -620,
+      "y": 2320,
+      "w": 500,
+      "text": "SORT B -- THE WALL SORTS LIKE THE PHONE\n\nBring the phone's decided band to the wall: what needs you keeps its full line; news (the update, found things) becomes a short chip with its title only; setup (the passcode, where home is) moves to Finish setting up on This house.\n\nFOR: one rule for every screen, already proven on the phone. Nothing urgent is ever hidden.\nAGAINST: it's three things, not one, so it doesn't meet the rule as the owner asked it. It reopens band's wall clause (the passcode leaves the wall)."
+    },
+    {
+      "id": "r-c",
+      "page": "remind",
+      "x": -620,
+      "y": 3480,
+      "w": 500,
+      "text": "MORE C -- WHAT NEEDS YOU, THEN ONE CHIP\n\nWhat needs you keeps its line, exactly as on the phone (usually none, rarely more than one: a phone asking, the power out, something not answering, a knock in its first hour). Everything else is ONE chip, \"3 more\", that opens This house, where each already has its row: Finish setting up, the update on The hub, found things on Add.\n\nFOR: one reminder in one place on an ordinary day, without ever hiding something urgent. Knock keeps its line for its first hour, as decided. The same on the wall and the phone.\nAGAINST: news loses its words on Home: \"An update is ready\" is a count until somebody taps. It still reopens band's wall clause (the passcode leaves the wall)."
+    },
+    {
+      "id": "r-rec",
+      "page": "remind",
+      "x": 1980,
+      "y": -40,
+      "w": 500,
+      "text": "RECOMMENDED: MORE C\n\nIt's the rule as asked on an ordinary day (one line, one place) and it never hides something that needs a person now, which A does. Knock keeps its first hour, as decided. The cost is the passcode line leaving the wall, which band kept on purpose; This house's Finish setting up and the menu's dot still carry it.\n\nTo build: the band keeps needs (band.ts KIND) as lines on every screen; news and setup become one \"N more\" chip that opens This house. Pinned by a test that a week like this one is one line and one chip.\n\n\"SOMETHING ELSE -- I'LL DESCRIBE IT\" IS A REAL OPTION, and so is keeping Today."
+    },
+    {
+      "id": "r-decided",
+      "page": "remind",
+      "x": 1980,
+      "y": -560,
+      "w": 500,
+      "text": "DECIDED 4 DECEMBER 2026\n\nThe owner chose More C: what needs a person keeps its line; everything else is one chip.\n\nBuilt with one change from the board: the chip opens the folded lines in place rather than This house, because some of them (the car charging, the house's power, what's new) have no row on This house to wait in. It stays open until the screen looks away, like anything else just touched."
+    },
+    {
+      "id": "c-why",
+      "page": "cut",
+      "x": -620,
+      "y": -40,
+      "w": 500,
+      "text": "WHY THIS PAGE EXISTS\n\n4 December 2026. The owner asked to build rule 1 from the first page: nothing cut off. Home ends flush on one screen, no card is clipped at the edge, and no sentence ends in \"...\".\n\nMeasured on the shipped panel (every main screen, wall and phone), the rule is broken in two different ways:\n\nTEXT IN \"...\", in nine places: the passcode line in the band, the thermostat's \"Currently 74°F · Cooling · 48% humi...\", the scenes' hints (\"Lights and scree...\"), This house's row hints, a room card's activity on a phone (\"2 lights on · The Bea...\"), the speaker's song on a phone (\"Blue i...\"), the kitchen's music chips. That part isn't a choice: every board below lets the words wrap onto a second line, and where two lines aren't enough the words get shorter. It's the same on A, B and C.\n\nCARDS CUT AT THE EDGE, in four places, and this is the choice. Home on the wall is a row three screens wide (14 cards, 4337px), and the screen's edge cuts the Bedtime card. A room with more than four columns cuts its last one. On a phone, the cameras and a room's scenes run sideways off the edge.\n\nThis takes something back either way. Home sweeping sideways and a room running on past the edge were both earlier choices (design/home-keep's \"the rest off the right edge\", design/room C \"the overflow goes sideways\"). The first page's rule says \"if there is more, a room holds it\". These boards draw what that costs."
+    },
+    {
+      "id": "c-today",
+      "page": "cut",
+      "x": -620,
+      "y": 520,
+      "w": 500,
+      "text": "TODAY\n\nThe shipped panel on the mock house at 7 PM. On the wall the Bedtime card is a 32px sliver at the right edge, which reads as broken, not as \"swipe\". The living room cuts the reading lamp the same way. On a phone the next camera and the fourth scene peek in from the edge.\n\nCut-off text on these four: the passcode line, the thermostat's humidity, the scene hints, the room cards, the speaker's song."
+    },
+    {
+      "id": "c-a",
+      "page": "cut",
+      "x": -620,
+      "y": 1160,
+      "w": 500,
+      "text": "FIT A -- WHAT FITS, AND NOTHING MORE\n\nHome shows the cards that fit on one screen, in the order it already ranks them (the doorbell and thermostat column, what's playing, then the brightest light). The rest is still in its room and on the Rooms tab, which already says what's on. The scenes move up beside the reminder as two buttons, the way the kit boards drew them.\n\nA room narrows its columns until it fits (five columns of 256px here). On a phone, which already scrolls down, nothing runs sideways: the cameras stack and the scenes wrap.\n\nFOR: the rule exactly as written, and the calmest Home.\nAGAINST: on a busy evening Home stops telling you what else is on. The floor lamp and the kitchen lights are on, and Home doesn't show that anywhere."
+    },
+    {
+      "id": "c-b",
+      "page": "cut",
+      "x": -620,
+      "y": 2320,
+      "w": 500,
+      "text": "PAGES B -- STILL SWEEPS, A WHOLE SCREEN AT A TIME\n\nKeep Home's sweep, and stop it from ever resting on a cut card. The row moves a whole screen at a time and always stops with whole cards. Dots under it say how many screens there are, and \"Swipe for 10 more\" says what's past the edge. A room does the same, and a phone shows one camera at a time with dots. A phone's scenes end on an arrow.\n\nFOR: nothing is taken off Home, and the gesture people already know stays.\nAGAINST: the \"more\" is still out of sight. It's text asking you to swipe, which is the hobbyist feeling the first page set out to remove. Snapping by whole screens also fights the sweep's momentum on a slow Pi."
+    },
+    {
+      "id": "c-c",
+      "page": "cut",
+      "x": -620,
+      "y": 3480,
+      "w": 500,
+      "text": "MORE C -- WHAT FITS, THEN ONE CARD THAT HOLDS THE REST\n\nThe same idea as the band's chip (Remind, More C). Home shows what fits, and the last place is a card that lists what didn't fit: \"And 9 more on\", the first four by name and room, then \"and 3 more, and 2 cameras\". Tapping it opens Rooms. To make room, the brightest light takes half its column, like the doorbell and thermostat. The scenes move up beside the reminder, as on A.\n\nRooms and phones are A's: a room narrows its columns until it fits, and a phone wraps rather than running sideways. Only when a room can't fit even at its narrowest (about 13 things) does its last place become the same \"N more\" card, opening the room's list.\n\nFOR: one screen, nothing cut, and Home still accounts for everything that's on. It's one rule across the house: show what fits, then say how many more, in one place.\nAGAINST: the list card is small writing on a wall that's read from across a room. Its rows have to be large and few: four names at most."
+    },
+    {
+      "id": "c-rec",
+      "page": "cut",
+      "x": 3980,
+      "y": -40,
+      "w": 500,
+      "text": "RECOMMENDED: MORE C\n\nIt's the rule as written (one screen, nothing cut, \"if there is more, a room holds it\") without A's cost: Home still says what else is on. It's the same shape as the band you picked this morning, so the house has one way of saying \"and more\". B keeps the sweep but keeps the \"more\" out of sight, which is what the rule is against.\n\nUnder any direction:\n- Text wraps to two lines, and is written shorter where two aren't enough. Nothing ends in \"...\".\n- A test fails if any card on Home, a room or a phone row sits partly outside the screen, or if any text is cut. It checks every style.\n\nWhat C takes back: design/home-keep's \"the scenes card keeps its place\" (it moves up beside the reminder) and Home's sideways sweep on the wall. design/room C's \"the overflow goes sideways\" becomes \"the last place says how many more\".\n\n\"Something else -- I'll describe it\" is a real option."
+    },
+    {
+      "id": "c-decided",
+      "page": "cut",
+      "x": 3980,
+      "y": -760,
+      "w": 500,
+      "text": "DECIDED 4 DECEMBER 2026\n\nThe owner chose More C. On a wall, Home shows as many cards as fit whole and ends on one card that lists the rest (\"And 9 more on\", four by name and room, then how many more) and opens Rooms. The scenes are two buttons in the band, beside the reminder. A room narrows its columns until it fits. On a phone the cameras and a room's scenes wrap. No text ends in \"...\".\n\nWhat building it added to the board:\n- When the room left before the edge is wide enough (230px or more, as at 1280x800), the rest card takes that room as a column of its own and lists the same four, rather than taking half of the last card.\n- On a wall, a band line's sentence sits beside its title and wraps to two lines there, so the band keeps one chip's height and the passcode sentence (design/words-band) is shown whole.\n- Clay's thick level bar sat on a light's \"On, 35%\". Its words stand higher now.\n- The thermostat's sentence can't fit one line on Home's card, and two lines cost the dial its size. On Home it says \"Cooling, 74°F now\"; the humidity stays in its pane and its room.\n- The glass player's episode line is a little smaller, so it stays one line at 1280 and the glass stays at the cover's foot.\n- A screen using the Rail (a 7-inch hung wide, a tablet) keeps its own row and scenes card for now: with the scenes beside the reminder, its band ran to two lines and pushed the row past the dock. Its band does take the wall's one-line layout.\n\nNot built: the Rail's row still sweeps sideways. A room too big to fit even at 200px columns (about 13 things) still runs past the edge. The board's answer for it, a last place saying how many more, needs a list of the room to open, and there isn't one yet.\n\nPinned by app/e2e/cut.spec.ts, in all six styles."
+    },
+    {
+      "id": "o-why",
+      "page": "own",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS PAGE EXISTS\n\n5 December 2026. The owner asked to build \"just this screen\": a style one screen keeps for itself while the rest of the house shows the house's. The Styles page (decided 3 December) already promised it in its note on choosing: \"by default a style is the household's, and phones and other wall screens follow it. A screen can pick its own.\" It was never drawn.\n\nWhat it reverses: the Look page's own comment says there is no \"apply to this screen only\", because two screens disagreeing about how they look is a bug. The styles changed that. A style is now a matter of taste and of the room (a bright Glass kitchen, a dark Ember bedroom TV, a phone that likes Clay), the way light or dark already was.\n\nTHE SAME ON EVERY BOARD\n- The house's style stays the default, and a new screen shows it.\n- A screen's own style is kept on the screen itself (like light or dark), never sent to the hub, so it never changes another screen.\n- When the house changes its style, a screen with its own keeps its own.\n- At night (Dim or Stay as is) stays the house's answer and applies to whichever style a screen shows.\n- The way back is always one tap: show the house's style here too."
+    },
+    {
+      "id": "o-today",
+      "page": "own",
+      "x": -620,
+      "y": 760,
+      "w": 500,
+      "text": "TODAY\n\nThe Look page says \"Everyone sees the style you pick here, on every screen in the house.\" Tapping a style tries it here for a minute; Keep it writes it to the hub, and every screen changes."
+    },
+    {
+      "id": "o-a",
+      "page": "own",
+      "x": -620,
+      "y": 1080,
+      "w": 500,
+      "text": "ASKA: ASK WHEN IT IS KEPT\n\nNothing on the Look page changes until the moment it matters. Trying a style is the same; the bar's Keep it becomes the question: Keep it for Every screen, or Just this screen (and Go back). On a phone the bar takes two lines.\n\nAfterwards the Look page says so in its first line: \"This screen shows Clay, just here. Every other screen shows Sky, the house's style,\" with Show Sky here too. The two cards are labeled This screen and Everyone else.\n\nFOR: no new setting to understand before you need it. The question comes up only when somebody has just picked a look they like, which is exactly when they know the answer. One way in, the Look page, for walls and phones alike.\nAGAINST: the bar gets wide (on a 1280 wall it covers the corner's names while it is up) and needs two lines on a phone. Somebody who wants only a different style here has to read one more question."
+    },
+    {
+      "id": "o-b",
+      "page": "own",
+      "x": -620,
+      "y": 2160,
+      "w": 500,
+      "text": "SWITCHB: SAY WHO FIRST\n\nA row at the top of the Look page: Show it on, Every screen or Just this screen. Every tap below then tries and keeps for whichever is set. The try bar stays as it is.\n\nFOR: the bar stays small, and the page states plainly what a pick will do before anybody taps.\nAGAINST: a mode. Somebody who left it on Just this screen last month and now wants the whole house changed taps Clay, keeps it, and only this screen changes. It is also a question everybody reads every time, though almost nobody needs it."
+    },
+    {
+      "id": "o-c",
+      "page": "own",
+      "x": -620,
+      "y": 3240,
+      "w": 500,
+      "text": "SCREENC: ON THIS SCREEN\n\nThe Look page stays the house's. This screen (which already holds a screen's room, what it is and light or dark) gets a Style row: Same as the house, or Its own with the six styles under it.\n\nFOR: it is where everything that is \"just this screen\" already lives, and the Look page's promise (everyone sees this) stays true.\nAGAINST: This screen is only on wall screens and TVs (?screen=1); a phone has no such page, so a phone would need the row somewhere else (under This phone on the Look page). And the picker here has no try-for-a-minute, or needs a second one. Two places to pick a style."
+    },
+    {
+      "id": "o-rec",
+      "page": "own",
+      "x": 1520,
+      "y": 3240,
+      "w": 500,
+      "text": "RECOMMENDED: AskA, ask when it is kept.\n\nIt adds no setting and no mode: the question is asked once, at the moment somebody has just chosen a look and knows who it is for. The Look page then says in its first line that this screen differs, with the way back beside it, so a screen with its own style is never a mystery to the next person who opens it.\n\nIf the wide bar is a problem on the smaller wall, its words can shorten (Everyone / Just here) rather than moving the question elsewhere."
+    },
+    {
+      "id": "o-decided",
+      "page": "own",
+      "x": 1520,
+      "y": 4040,
+      "w": 500,
+      "text": "DECIDED 5 DECEMBER 2026: AskA, ask when it is kept.\n\nBuilt as drawn: trying a style is unchanged, and keeping one asks Every screen or Just this screen (Go back beside them). The house's own style asks nothing, since keeping it here is this screen following the house again. A screen's own style is kept in its browser, never on the hub. The Look page then says \"This screen shows Clay, just here. Every other screen shows Sky, the house's style\" with Show Sky here too, and labels the two cards This screen and Everyone else. The door to the page says \"Sky, Clay on this screen\".\n\nOn a phone the question takes two lines, its answers in 14px so each stays on one line. On a 1280 wall the bar covers the corner's names while it is up, as the case against said."
+    }
+  ]
+}

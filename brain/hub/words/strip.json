@@ -1,0 +1,259 @@
+{
+  "about": "Adding a light strip or a garage door board, and the strips the house has: the add sheet's failure pages, the error toasts for steps out of turn, the band lines and Needs a look rows for a strip held dark or a strip newly plugged in, and the Roofline pane's controller rows.",
+  "words": {
+    "leftDoor": {
+      "text": "Left door",
+      "where": "One of the answers offered when the hub asks which door a new garage door board is for; the answer becomes the door's name, used later in sentences like \"Left door is open\"",
+      "note": "A name another garage door already has is not offered again."
+    },
+    "middleDoor": {
+      "text": "Middle door",
+      "where": "One of the answers offered for which door a new garage door board is for; becomes its name"
+    },
+    "rightDoor": {
+      "text": "Right door",
+      "where": "One of the answers offered for which door a new garage door board is for; becomes its name"
+    },
+    "garageDoor": {
+      "text": "Garage door",
+      "where": "One of the answers offered for which door a new garage door board is for; becomes its name"
+    },
+    "gone": { "text": "The strip stopped asking to be added before it could be set up. If it was unplugged, plug it back in and it will ask again.", "where": "Lede of the failure page on the add-a-light-strip sheet when the strip stopped advertising before it could be set up (most often because it restarted)", "note": "A strip gets a new Bluetooth address every time it restarts, so the hub looks for it once more before saying this." },
+    "noMatter": { "text": "This hub cannot add that kind of light yet, because a part of it has never been set up. That is ours to fix rather than yours, and it is nothing you have done wrong.", "where": "Lede of the failure page on the add-a-light-strip sheet when the hub's Matter part was never set up, so it can't add a light that joins that way", "note": "The fix is ours (an update), not the household's." },
+    "noBluetooth": {
+      "text": "This hub has no Bluetooth to look for a light strip with.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet, or the line on Add while it looks, when the hub has no Bluetooth of its own and no bridge heard anything",
+      "note": "A mini PC hub may have no Bluetooth; its bridges listen instead."
+    },
+    "stillStarting": {
+      "text": "The hub is still starting. Try again in a moment.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when the hub's home engine hasn't finished starting"
+    },
+    "wifiNotPassed": {
+      "text": "The hub could not pass your Wi‑Fi on. Try again in a moment.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when the hub couldn't hand the house's Wi‑Fi to its Matter part"
+    },
+    "needsCode": {
+      "text": "That light strip needs its setup code.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when a strip that joins through Matter was added without its setup code"
+    },
+    "codeRefused": {
+      "text": "The strip did not take the code. Check it, and that the strip is still lit.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when the strip refused the setup code"
+    },
+    "wouldNotFinish": {
+      "text": "The strip would not finish being added. Unplug it and try again.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when the strip refused to finish joining"
+    },
+    "wrongFlashes": { "text": "Those were not the flashes it is showing. Count them again. It shows a new set every time it is plugged in.", "where": "Lede of the failure page on the add-a-light-strip sheet when the flashes somebody counted off the strip were wrong", "note": "A strip shows a new set of flashes every time it is plugged in." },
+    "nobodyPressed": { "text": "Nobody pressed the button on it. The button is on the controller, at the end it plugs in at. Tap That’s the one again to start over.", "where": "Lede of the failure page on the add-a-light-strip sheet when nobody pressed the strip's button in time", "note": "\"That’s the one\" must match the panel's button on the sheet's first step." },
+    "stoppedPartWay": {
+      "text": "The strip stopped answering part way through. Try again a little nearer the hub.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when the Bluetooth link to the strip dropped during setup"
+    },
+    "bridgeBusy": {
+      "text": "A bridge is busy setting something else up. Try again in a minute.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when the bridge (a small puck that relays for the hub) that heard the strip is busy setting up something else"
+    },
+    "bridgeCouldNotReach": {
+      "text": "The bridge that can hear the strip could not reach it. Try again.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when the bridge that heard the strip couldn't connect to it"
+    },
+    "bridgeOddAnswer": {
+      "text": "That strip did not answer the way it should. Unplug it and try again.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when the strip answered the bridge in a way it shouldn't"
+    },
+    "bridgeLostIt": {
+      "text": "The bridge that was reaching the strip lost it part way through. Try again.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when the bridge reaching the strip lost it part way through"
+    },
+    "aLightStrip": {
+      "text": "A light strip",
+      "where": "Heading of the add sheet for a strip nobody has named yet, and the name on its line on Add"
+    },
+    "theRoomYouChose": {
+      "text": "the room you chose",
+      "where": "Stands in for the room's name in the add sheet's last step (\"…in {room}\") when the room has no name the hub can read"
+    },
+    "tooFar": { "text": "That strip is a long way from the hub, which only just heard it when it asked. Set it up in the same room as the hub, then put it where you want it.", "where": "Lede of the failure page on the add-a-light-strip sheet whenever setup fails and the hub heard the strip only faintly, in place of whatever went wrong", "note": "Faintly means below -60 dBm: from a real hub a link holds at -51 and dies within 5 seconds at -64." },
+    "aGarageDoor": {
+      "text": "A garage door",
+      "where": "Heading of the add sheet for a garage door board nobody has named yet, and the name on its line on Add"
+    },
+    "noneWaiting": {
+      "text": "There is no light strip waiting to be added.",
+      "where": "Error toast when That's mine is tapped for a strip that is no longer asking to be added"
+    },
+    "nothingToPress": {
+      "text": "Nothing is waiting to be pressed just now.",
+      "where": "Error toast when I can't reach the button is tapped and the sheet is no longer waiting for a press"
+    },
+    "nothingToCount": {
+      "text": "Nothing is asking to be counted just now.",
+      "where": "Error toast when counted flashes are sent and the sheet is no longer asking for them"
+    },
+    "fourGroups": {
+      "text": "Four groups, and each one is between one and six flashes.",
+      "where": "Error toast when the flashes counted off the strip aren't four numbers from 1 to 6"
+    },
+    "whichWifi": {
+      "text": "Which Wi‑Fi? The name is needed.",
+      "where": "Error toast when the Wi‑Fi step of the add sheet is sent without a network name"
+    },
+    "neverReachedHub": {
+      "text": "It joined your Wi‑Fi but never reached the hub. Try it nearer the router.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when the strip joined the Wi‑Fi but didn't reach the hub within a minute",
+      "note": "The hub waits 60 seconds."
+    },
+    "doorSetupFailed": {
+      "text": "Setting that up did not work. Unplug it and try again.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when setting up a garage door board failed for a reason the hub has no words for"
+    },
+    "stripSetupFailed": {
+      "text": "Setting that light strip up did not work. Unplug it and try again.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when setting up a light strip failed for a reason the hub has no words for"
+    },
+    "noColorQuestion": {
+      "text": "Nothing is asking about colors just now.",
+      "where": "Error toast when a color is picked on the add sheet's color step after the step has passed"
+    },
+    "darkEitherWay": {
+      "text": "Nothing lit up either way, so no power is reaching it. Check the strip is plugged in at both ends, and that its supply is on.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when the strip stayed dark both ways the hub tried sending it colors"
+    },
+    "litOrDark": {
+      "text": "Is it lit now, or still dark?",
+      "where": "Error toast when the is-it-lit-now question is answered with something other than lit or dark"
+    },
+    "nothingLit": {
+      "text": "Nothing lit up. Check the strip is plugged in at both ends.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when the household says nothing on the strip lit up"
+    },
+    "notAColor": {
+      "text": "That is not one of the colors it can be showing.",
+      "where": "Error toast when the color step is answered with something that isn't red, green, blue or stripes"
+    },
+    "cantWorkWith": {
+      "text": "That strip is not one this hub can work with yet.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when the two color answers fit no color order the hub knows"
+    },
+    "nothingMeasured": {
+      "text": "Nothing is being measured just now.",
+      "where": "Error toast when the length step is answered, or started again, after it has passed"
+    },
+    "noLength": {
+      "text": "The strip did not say how long it is. Try that again.",
+      "where": "Lede of the failure page on the add-a-light-strip sheet when the strip didn't say how many lights it lit up to"
+    },
+    "noSecondQuestion": {
+      "text": "Nothing is asking about a second strip just now.",
+      "where": "Error toast when the second-strip question is answered after it has passed"
+    },
+    "partOrOwn": {
+      "text": "Part of this light, or a light of its own?",
+      "where": "Error toast when the second-strip question is answered with neither of its two answers",
+      "note": "The two answers are Part of this light and A light of its own; keep the wording in step with the panel's buttons."
+    },
+    "oneAtATime": {
+      "text": "Something else is being set up just now. One at a time.",
+      "where": "Error toast when somebody starts asking a strip something while another strip or garage door is being set up"
+    },
+    "controllerNotAnswering": {
+      "text": "That controller is not answering just now.",
+      "where": "Error toast when a strip controller is asked about its second strip and it isn't online"
+    },
+    "unknownStrip": {
+      "text": "That light strip is not one this hub knows about.",
+      "where": "Error toast when a light strip the hub doesn't know is removed, adjusted or asked a setup question again"
+    },
+    "midSetup": {
+      "text": "That light strip is in the middle of being set up. Finish that first.",
+      "where": "Error toast when a light strip is removed while it is being set up"
+    },
+    "stripNotAnswering": {
+      "text": "That light strip is not answering just now.",
+      "where": "Error toast when a light strip that is offline is adjusted or asked a setup question again"
+    },
+    "cantAskAgain": {
+      "text": "That is not something a light strip can be asked again.",
+      "where": "Error toast when a setup question a strip doesn't have is asked again"
+    },
+    "onlyOneStrip": {
+      "text": "That controller has only one strip set up.",
+      "where": "Error toast when the second strip of a controller that has only one is asked about or split off"
+    },
+    "noDoorWaiting": {
+      "text": "There is no garage door waiting to be told which door it is.",
+      "where": "Error toast when the which-door step is sent and no garage door is waiting for it"
+    },
+    "doorNeedsName": {
+      "text": "Which door? It needs a name.",
+      "where": "Error toast when the which-door step is sent with an empty name"
+    },
+    "pickARoom": {
+      "text": "Where is that door? Pick a room.",
+      "where": "Error toast when the which-door step is sent without a room, or with one the house doesn't have"
+    },
+    "nothingTurnsBack": {
+      "text": "Nothing is waiting to see the door turn back.",
+      "where": "Error toast when No safety sensors is tapped and the garage door setup isn't at that step"
+    },
+    "nothingToOpen": {
+      "text": "Nothing is waiting to be opened from here.",
+      "where": "Error toast when Open it from here is tapped and the garage door setup isn't at that step"
+    },
+    "noRoomWaiting": {
+      "text": "There is no light strip waiting for a room.",
+      "where": "Error toast when a room is chosen and no light strip is waiting for one"
+    },
+    "noRooflineQuestion": {
+      "text": "Nothing is asking about the roofline just now.",
+      "where": "Error toast when the more-of-the-roofline question is answered after it has passed"
+    },
+    "noEveningsQuestion": {
+      "text": "Nothing is asking about evenings just now.",
+      "where": "Error toast when the evenings question is answered after it has passed"
+    },
+    "pluggedInRoom": {
+      "text": "Something new is plugged into the {room} controller",
+      "where": "Line in the band at the top of Home when a strip is plugged into a controller's second socket after setup; {room} is the controller's room, lowercased"
+    },
+    "pluggedIn": {
+      "text": "Something new is plugged into a strip controller",
+      "where": "The same band line when the controller's room isn't known"
+    },
+    "whereLightStrip": {
+      "text": "a light strip",
+      "where": "Second half of a Needs a look row's where line (\"Kitchen · a light strip\") for a strip the controller is keeping dark"
+    },
+    "bandRoomStayingOff": {
+      "text": "The {room} strip is staying off",
+      "where": "Line in the band at the top of Home when a strip's controller keeps it dark because of its power supply; {room} is the room's name, lowercased"
+    },
+    "bandRoomSwitchedOff": {
+      "text": "The {room} strip has switched off",
+      "where": "Line in the band when a strip's controller cut it off (it kept cutting out, or a wire is in the wrong place); {room} is the room's name, lowercased"
+    },
+    "bandNameStayingOff": {
+      "text": "{name} is staying off",
+      "where": "The same band line for a strip that isn't in a room; {name} is the light's name"
+    },
+    "bandNameSwitchedOff": {
+      "text": "{name} has switched off",
+      "where": "The same band line for a strip that isn't in a room and was cut off; {name} is the light's name"
+    },
+    "boxNotAnswering": {
+      "text": "Not answering",
+      "where": "State of one controller in the Roofline pane's list of controllers when it is offline"
+    },
+    "boxUnplugged": {
+      "text": "It may be unplugged, or out of reach of the Wi‑Fi.",
+      "where": "Line under Not answering for an offline controller in the Roofline pane's list, also the roof's line under its picture"
+    },
+    "boxDark": {
+      "text": "Dark",
+      "where": "State of one controller in the Roofline pane's list when it is keeping a strip dark; the line under it is the controller's reason and next step",
+      "note": "The healthy state, Fine, stays in code: the panel compares against it."
+    }
+  }
+}

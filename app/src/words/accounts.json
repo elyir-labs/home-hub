@@ -1,0 +1,22 @@
+{
+  "about": "Accounts, under This house: the services the house signed into to bring things in (a camera's or thermostat's maker), signing one in again or removing it, and the checks on a Google key file pasted while adding one.",
+  "words": {
+    "lede": { "text": "Everything the house has signed into. Removing one takes back everything it brought, so the house asks first.", "where": "First line of the Accounts page" },
+    "signedIn": { "text": "Signed in", "where": "First part of a service's second line when it works" },
+    "needsSignIn": { "text": "Needs signing in", "where": "First part of a service's second line when its sign-in ran out" },
+    "notAnswering": { "text": "Not answering", "where": "First part of a service's second line when it has stopped answering" },
+    "broughtNothing": { "text": "Nothing of the house came in with it", "where": "Second part of a service's line, after a dot, when nothing was added through it" },
+    "brought": { "one": "1 thing in the house came in with it", "other": "{n} things in the house came in with it", "where": "Second part of a service's line, after a dot; {n} is how many things it brought", "note": "Removing the service removes these things too" },
+    "signInAgain": { "text": "Sign in again", "where": "Button on a service that needs signing in; opens the Add page on that sign-in" },
+    "removeThings": { "one": "Remove, and the 1 thing?", "other": "Remove, and the {n} things?", "where": "The Remove button after one tap, on a service that brought things; a second tap removes" },
+    "removeIt": { "text": "Remove it?", "where": "The Remove button after one tap, on a service that brought nothing" },
+    "removedWith": { "text": "{name} is removed, with everything that came with it.", "where": "Toast after removing a service that brought things" },
+    "removed": { "text": "{name} is removed.", "where": "Toast after removing a service that brought nothing" },
+    "rowLabel": { "text": "Accounts", "where": "Label of the only row on the Accounts page when nothing is signed in" },
+    "none": { "text": "Nothing signed in yet.", "where": "Value of that row" },
+    "noneSub": { "text": "Things that live behind an account — a camera, a thermostat, a doorbell — are added from {add}, and appear here once they are.", "where": "Second line of that row; {add} is the Add page's name, in italics" },
+
+    "desktopKey": { "text": "This key is for a desktop app. Google Nest needs a Web application client; make one of those and download its file instead.", "where": "Warning in the sign-in step of adding Google Nest, after its key file is chosen, when the file was made for a desktop app" },
+    "redirectMissing": { "text": "This key was downloaded without the redirect address below. Add it on Google's side, or continue if you added it after downloading.", "where": "Warning in the sign-in step of adding Google Nest, after its key file is chosen, when the redirect address shown below is not in the file" }
+  }
+}

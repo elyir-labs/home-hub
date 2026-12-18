@@ -1,0 +1,26 @@
+# BTF-LIGHTING's SP803E, on top of sdkconfig.defaults (CMakeLists.txt, STRIP_BOARD=sp803e).
+#
+# An original ESP32 with 4 MB of flash and no PSRAM, which boots through the ESP-IDF 3.3 bootloader WLED
+# put there and nothing ever replaces (partitions-sp803e.csv, strip/mover/README.md). Every setting below
+# that is not about size is about being started by that bootloader.
+CONFIG_IDF_TARGET="esp32"
+
+# 4 MB, and the table that keeps WLED's bottom of the flash.
+# CONFIG_ESPTOOLPY_FLASHSIZE_8MB is not set
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions-sp803e.csv"
+
+# THE FLASH SETTINGS IN THIS IMAGE'S HEADER ARE OBEYED BY IT, NOT BY THE BOOTLOADER. An ESP32 app sets
+# the flash clock from its own header as it starts, while the read mode stays whatever WLED's bootloader
+# chose. DIO at 40 MHz is what every ESP32 flash chip runs, so the image is right on any unit, whatever
+# BTF's build said.
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_40M=y
+
+# NEVER ON FOR THIS BOARD. It moves app code into memory a bootloader from before ESP-IDF 5.1 still uses,
+# and that bootloader refuses the image ("overlaps bootloader stack") and falls back to the other slot.
+# CONFIG_ESP_SYSTEM_ESP32_SRAM1_REGION_AS_IRAM is not set
+
+# The oldest silicon the image will start on. The 3.3 bootloader compares this byte with the chip's
+# major revision and refuses the image if the chip is older, so it stays at 0, as WLED's own image is.
+CONFIG_ESP32_REV_MIN_0=y

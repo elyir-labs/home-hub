@@ -12,6 +12,7 @@ import { actingOf } from '../tone'
 import Icon from '../Icon.vue'
 import DeviceArt from '../DeviceArt.vue'
 import { climateStep } from '../levels'
+import { t } from '../words'
 
 /* A thermostat, laid out like the dial on the wall: the number you set large in the middle with a
    step either way, what the room is actually doing beneath it, then the modes, then the fan with
@@ -27,8 +28,8 @@ const mode = computed(() => props.device.state)                       // heat, c
 const off = computed(() => mode.value === 'off')
 const range = computed(() => mode.value === 'heat_cool' && a.value.target_temp_low != null && a.value.target_temp_high != null)
 const fmt = (t: number | null | undefined) => t == null ? '–' : String(step.value === 1 ? Math.round(t) : Math.round(t * 2) / 2)
-const ACTION: Record<string, string> = { heating: 'Heating', cooling: 'Cooling', idle: 'Nothing to do', fan: 'Fan running', drying: 'Drying', preheating: 'Warming up', defrosting: 'Defrosting' }
-const MODES: Record<string, string> = { heat: 'Heat', cool: 'Cool', heat_cool: 'Auto', auto: 'Auto', off: 'Off', fan_only: 'Fan', dry: 'Dry' }
+const ACTION: Record<string, string> = { heating: t('tiles.climateHeating'), cooling: t('tiles.climateCooling'), idle: t('tiles.climateIdle'), fan: t('tiles.climateFanRunning'), drying: t('tiles.climateDrying'), preheating: t('tiles.climatePreheating'), defrosting: t('tiles.climateDefrosting') }
+const MODES: Record<string, string> = { heat: t('tiles.climateModeHeat'), cool: t('tiles.climateModeCool'), heat_cool: t('tiles.climateModeAuto'), auto: t('tiles.climateModeAuto'), off: t('common.off'), fan_only: t('tiles.climateModeFan'), dry: t('tiles.climateModeDry') }
 const modes = computed(() => ((a.value.hvac_modes ?? []) as string[]).filter(m => m in MODES))
 /* sensing from another room: the big number is what that room should reach; the hub moves the thermostat */
 const sensing = computed(() => !!a.value.sense_from && !range.value)
@@ -54,18 +55,18 @@ const senseBusy = ref(false)
 async function sense(id: string | null) {
   if (senseBusy.value || (id ?? null) === (a.value.sense_from ?? null)) return
   senseBusy.value = true
-  try { await setSense(props.device.id, id); notify(id ? `Using ${sensors.value.find(s => s.id === id)?.label ?? 'that sensor'} for the temperature.` : 'Back to its own sensor.') }
-  catch (e: any) { notify(failed('Couldn’t change the sensor', e), 'error') }
+  try { await setSense(props.device.id, id); notify(id ? t('tiles.climateUsingSensor', { sensor: sensors.value.find(s => s.id === id)?.label ?? t('tiles.climateThatSensor') }) : t('tiles.climateOwnSensor')) }
+  catch (e: any) { notify(failed(t('tiles.climateSensorFailed'), e), 'error') }
   senseBusy.value = false
 }
 const doing = computed(() => {
-  if (dead.value) return 'Not answering'
+  if (dead.value) return t('tiles.notAnswering')
   const parts = sensing.value
-    ? [`${a.value.sense_name} ${fmt(a.value.sense_temp)}${unit.value}`, `thermostat ${fmt(a.value.current_temperature)}${unit.value}, set to ${fmt(a.value.temperature)}${unit.value}`]
-    : [`Currently ${fmt(a.value.current_temperature)}${unit.value}`]
+    ? [`${a.value.sense_name} ${fmt(a.value.sense_temp)}${unit.value}`, t('tiles.climateThermostatAt', { now: `${fmt(a.value.current_temperature)}${unit.value}`, set: `${fmt(a.value.temperature)}${unit.value}` })]
+    : [t('tiles.climateCurrently', { now: `${fmt(a.value.current_temperature)}${unit.value}` })]
   if (!off.value) parts.push(ACTION[a.value.hvac_action] ?? MODES[mode.value] ?? mode.value)
-  if (a.value.preset_mode === 'eco') parts.push('Eco')
-  if (a.value.current_humidity != null) parts.push(`${Math.round(a.value.current_humidity)}% humidity`)
+  if (a.value.preset_mode === 'eco') parts.push(t('tiles.climateEco'))
+  if (a.value.current_humidity != null) parts.push(t('tiles.climateHumidity', { pct: Math.round(a.value.current_humidity) }))
   return parts.join(' · ')
 })
 /* The same thing said in the width a third has: the unit, what the house is
@@ -73,12 +74,23 @@ const doing = computed(() => {
    humidity" is a desk sentence; on a tile read from the far side of a room it
    was being ellipsized in the middle of the only part that mattered. */
 const short = computed(() => {
-  if (dead.value) return 'Not answering'
-  if (off.value) return `${unit.value} · off`
+  if (dead.value) return t('tiles.notAnswering')
+  if (off.value) return t('tiles.climateShortOff', { unit: unit.value })
   const act = (ACTION[a.value.hvac_action] ?? MODES[mode.value] ?? mode.value).toLowerCase()
   const cur = fmt(a.value.current_temperature)
   const moving = a.value.hvac_action === 'heating' || a.value.hvac_action === 'cooling'
-  return cur === '–' ? `${unit.value} · ${act}` : moving ? `${unit.value} · ${act}, ${cur} now` : `${unit.value} · now ${cur}`
+  return cur === '–' ? `${unit.value} · ${act}` : moving ? t('tiles.climateShortMoving', { unit: unit.value, doing: act, now: cur }) : t('tiles.climateShortNow', { unit: unit.value, now: cur })
+})
+/* What the card on Home says, in the one line its width has (design/polish/, Nothing cut off): what the house
+   is doing and the number it is doing it from. Two lines would cost the dial its size, so the humidity is left
+   to the pane and the room. */
+const glance = computed(() => {
+  if (dead.value) return t('tiles.notAnswering')
+  const cur = fmt(a.value.current_temperature)
+  const now = cur === '–' ? '' : t('tiles.climateNow', { temp: `${cur}${unit.value}` })
+  if (off.value) return now ? `${t('common.off')} · ${now}` : t('common.off')
+  const act = ACTION[a.value.hvac_action] ?? MODES[mode.value] ?? mode.value
+  return now ? `${act}, ${now}` : act
 })
 function nudge(dir: 1 | -1) {
   if (dead.value || off.value) return
@@ -113,7 +125,7 @@ const artState = computed(() => ({
 const acting = computed(() => off.value || dead.value ? '' : actingOf(doingNow.value))
 
 /* the fan: Home Assistant only knows on and off (and "on" means hours), so the hub keeps the timer */
-const FAN = [{ m: 15, label: '15 min' }, { m: 30, label: '30 min' }, { m: 60, label: '1 hr' }, { m: 120, label: '2 hr' }]
+const FAN = [{ m: 15, label: t('tiles.fanMinutes', { n: 15 }) }, { m: 30, label: t('tiles.fanMinutes', { n: 30 }) }, { m: 60, label: t('tiles.fanHours', { n: 1 }) }, { m: 120, label: t('tiles.fanHours', { n: 2 }) }]
 const hasFan = computed(() => Array.isArray(a.value.fan_modes) && a.value.fan_modes.includes('on'))
 const now = ref(Date.now())
 let tick: number | undefined
@@ -121,13 +133,13 @@ onMounted(() => { tick = window.setInterval(() => (now.value = Date.now()), 1500
 onUnmounted(() => clearInterval(tick))
 const fanLeft = computed(() => a.value.fan_until ? Math.max(0, Math.round((a.value.fan_until * 1000 - now.value) / 60000)) : null)
 const fanOn = computed(() => a.value.fan_mode === 'on' || (a.value.fan_until != null && a.value.fan_until * 1000 > now.value))
-const fanText = computed(() => !fanOn.value ? 'Fan' : fanLeft.value != null ? `Fan · ${fanLeft.value < 1 ? 'under a minute' : fanLeft.value + ' min'} left` : 'Fan · running')
+const fanText = computed(() => !fanOn.value ? t('tiles.fan') : fanLeft.value != null ? t('tiles.fanLeft', { left: fanLeft.value < 1 ? t('tiles.fanUnderMinute') : t('tiles.fanMinutes', { n: fanLeft.value }) }) : t('tiles.fanRunning'))
 const fanBusy = ref(false)
 async function fan(minutes: number) {
   if (dead.value || fanBusy.value) return
   fanBusy.value = true
-  try { await setFan(props.device.id, minutes); notify(minutes ? `Fan on for ${fanFor(minutes)}.` : 'Fan off.') }
-  catch (e: any) { notify(failed('The fan didn’t answer', e), 'error') }
+  try { await setFan(props.device.id, minutes); notify(minutes ? t('tiles.fanOnFor', { time: fanFor(minutes) }) : t('tiles.fanOff')) }
+  catch (e: any) { notify(failed(t('tiles.fanFailed'), e), 'error') }
   fanBusy.value = false
 }
 </script>
@@ -141,7 +153,7 @@ async function fan(minutes: number) {
       </div>
 
       <div class="clim-dial">
-        <button class="clim-btn" :disabled="off || dead" @click="nudge(-1)" aria-label="Lower the target"><Icon name="minus" :size="20" /></button>
+        <button class="clim-btn" :disabled="off || dead" @click="nudge(-1)" :aria-label="t('tiles.climateLower')"><Icon name="minus" :size="20" /></button>
         <div class="clim-center">
           <!-- The dial goes round the number, not into a corner: this tile has no
                quiet corner, and art.ts drew it as the dial on the wall with the
@@ -152,10 +164,11 @@ async function fan(minutes: number) {
             <span class="clim-big" v-else-if="range">{{ fmt(a.target_temp_low) }}<span class="clim-dash">–</span>{{ fmt(a.target_temp_high) }}<span class="clim-unit">{{ unit }}</span></span>
             <span class="clim-big" v-else>{{ fmt(shown) }}<span class="clim-unit">{{ unit }}</span></span>
           </div>
-          <span class="clim-doing">{{ off && !dead ? `Off · ${doing}` : doing }}</span>
+          <span class="clim-doing">{{ off && !dead ? `${t('common.off')} · ${doing}` : doing }}</span>
           <span class="clim-short">{{ short }}</span>
+          <span class="clim-glance">{{ glance }}</span>
         </div>
-        <button class="clim-btn" :disabled="off || dead" @click="nudge(1)" aria-label="Raise the target"><Icon name="plus" :size="20" /></button>
+        <button class="clim-btn" :disabled="off || dead" @click="nudge(1)" :aria-label="t('tiles.climateRaise')"><Icon name="plus" :size="20" /></button>
       </div>
 
       <div class="clim-rows" v-if="!dead">
@@ -163,15 +176,15 @@ async function fan(minutes: number) {
           <button v-for="m in modes" :key="m" class="clim-chip" :class="{ on: m === mode }" @click="setMode(m)">{{ MODES[m] }}</button>
         </div>
         <div class="clim-row sense" v-if="sensors.length">
-          <span class="clim-fan-label"><Icon name="sensor" :size="18" />{{ range ? 'Auto uses the thermostat\'s own sensor' : 'Sensor' }}</span>
+          <span class="clim-fan-label"><Icon name="sensor" :size="18" />{{ range ? t('tiles.climateAutoSensor') : t('tiles.climateSensor') }}</span>
           <template v-if="!range">
-            <button class="clim-chip" :class="{ on: !a.sense_from }" :disabled="senseBusy" @click="sense(null)">Thermostat</button>
+            <button class="clim-chip" :class="{ on: !a.sense_from }" :disabled="senseBusy" @click="sense(null)">{{ t('tiles.climateThermostat') }}</button>
             <button v-for="s in sensors" :key="s.id" class="clim-chip" :class="{ on: a.sense_from === s.id }" :disabled="senseBusy" @click="sense(s.id)">{{ s.label }}</button>
           </template>
         </div>
         <div class="clim-row fan" v-if="hasFan" :class="{ running: fanOn }">
           <span class="clim-fan-label"><Icon name="fan" :size="20" :class="{ spin: fanOn }" />{{ fanText }}</span>
-          <template v-if="fanOn"><button class="clim-chip stop" :disabled="fanBusy" @click="fan(0)">Stop</button></template>
+          <template v-if="fanOn"><button class="clim-chip stop" :disabled="fanBusy" @click="fan(0)">{{ t('tiles.fanStop') }}</button></template>
           <template v-else><button v-for="f in FAN" :key="f.m" class="clim-chip" :disabled="fanBusy" @click="fan(f.m)">{{ f.label }}</button></template>
         </div>
       </div>

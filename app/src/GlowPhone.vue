@@ -10,6 +10,7 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { glowChase, glowCorners, glowStill } from './api'
 import Icon from './Icon.vue'
+import { t } from './words'
 
 const props = defineProps<{ name: string; set: boolean }>()
 const emit = defineEmits<{ done: [] }>()
@@ -45,42 +46,42 @@ async function choose(kind: 'start' | 'first' | 'bottom', v: string) {
   busy.value = false
 }
 onUnmounted(() => { if (step.value === 'way') glowChase(true).catch(() => {}) })
-const CORNERS = [['bottom-left', 'Bottom left'], ['top-left', 'Top left'], ['top-right', 'Top right'], ['bottom-right', 'Bottom right']]
+const CORNERS = [['bottom-left', t('strip.cornerBottomLeft')], ['top-left', t('strip.cornerTopLeft')], ['top-right', t('strip.cornerTopRight')], ['bottom-right', t('strip.cornerBottomRight')]]
 </script>
 
 <template>
   <div class="sheet-back" @click.self="emit('done')">
-    <div class="sheet gp" role="dialog" aria-label="Where the TV is">
+    <div class="sheet gp" role="dialog" :aria-label="t('strip.glowLabel')">
       <div class="sheet-head">
-        <h2 class="display">{{ step === 'way' ? 'Where did the light start?' : step === 'done' ? 'Done' : 'Where is the TV?' }}</h2>
-        <button class="round sheet-close" aria-label="Close" @click="emit('done')"><Icon name="close" :size="20" /></button>
+        <h2 class="display">{{ step === 'way' ? t('strip.glowTitleWay') : step === 'done' ? t('strip.glowTitleDone') : t('strip.glowTitleMark') }}</h2>
+        <button class="round sheet-close" :aria-label="t('common.close')" @click="emit('done')"><Icon name="close" :size="20" /></button>
       </div>
       <div class="sheet-body" v-if="step === 'mark'">
-        <p class="sheet-lede">Drag the four dots to the corners of the TV's picture, as the hub's camera sees it. The picture isn't kept.</p>
+        <p class="sheet-lede">{{ t('strip.glowMarkLede') }}</p>
         <div class="gp-frame" ref="frame" @pointermove="move" @pointerup="up" @pointercancel="up">
-          <img v-if="!broken" :src="src" alt="What the hub's camera sees" draggable="false" @error="broken = true" />
-          <p v-else class="gp-none">The hub's camera isn't answering.</p>
+          <img v-if="!broken" :src="src" :alt="t('strip.glowCameraAlt')" draggable="false" @error="broken = true" />
+          <p v-else class="gp-none">{{ t('strip.glowCameraQuiet') }}</p>
           <svg viewBox="0 0 100 56.25" preserveAspectRatio="none"><polygon :points="outline" /></svg>
           <button v-for="(d, i) in dots" :key="i" class="gp-dot" :style="{ left: `${d[0] * 100}%`, top: `${d[1] * 100}%` }"
-                  :aria-label="['Top left', 'Top right', 'Bottom right', 'Bottom left'][i] + ' corner'" @pointerdown.prevent="down(i, $event)"></button>
+                  :aria-label="t('strip.cornerDot', { corner: [t('strip.cornerTopLeft'), t('strip.cornerTopRight'), t('strip.cornerBottomRight'), t('strip.cornerBottomLeft')][i] })" @pointerdown.prevent="down(i, $event)"></button>
         </div>
         <p class="error" v-if="error">{{ error }}</p>
-        <button class="button big gp-go" :class="{ busy }" :disabled="broken" @click="marked">That's the TV</button>
+        <button class="button big gp-go" :class="{ busy }" :disabled="broken" @click="marked">{{ t('strip.thatsTheTv') }}</button>
       </div>
       <div class="sheet-body" v-else-if="step === 'way'">
-        <p class="sheet-lede">The {{ name.toLowerCase() }} is lighting up from its first light. Choose the corner it started from, then the way it went.</p>
+        <p class="sheet-lede">{{ t('strip.glowWayLede', { name: name.toLowerCase() }) }}</p>
         <div class="gp-opts"><button v-for="[v, w] in CORNERS" :key="v" class="clim-chip" :class="{ on: start === v }" @click="choose('start', v)">{{ w }}</button></div>
         <div class="gp-opts">
-          <button class="clim-chip" :class="{ on: first === 'up' }" @click="choose('first', 'up')">{{ start.startsWith('top') ? 'Down first' : 'Up first' }}</button>
-          <button class="clim-chip" :class="{ on: first === 'across' }" @click="choose('first', 'across')">Across first</button>
+          <button class="clim-chip" :class="{ on: first === 'up' }" @click="choose('first', 'up')">{{ start.startsWith('top') ? t('strip.downFirst') : t('strip.upFirst') }}</button>
+          <button class="clim-chip" :class="{ on: first === 'across' }" @click="choose('first', 'across')">{{ t('strip.acrossFirst') }}</button>
         </div>
-        <div class="gp-opts" v-if="needsBottom"><span class="gp-q">Along the bottom too?</span>
-          <button class="clim-chip" @click="choose('bottom', 'yes')">Yes</button><button class="clim-chip" @click="choose('bottom', 'no')">No</button></div>
+        <div class="gp-opts" v-if="needsBottom"><span class="gp-q">{{ t('strip.alongBottom') }}</span>
+          <button class="clim-chip" @click="choose('bottom', 'yes')">{{ t('common.yes') }}</button><button class="clim-chip" @click="choose('bottom', 'no')">{{ t('common.no') }}</button></div>
         <p class="error" v-if="error">{{ error }}</p>
       </div>
       <div class="sheet-body" v-else>
-        <p class="sheet-lede">The {{ name.toLowerCase() }} follows the picture now.</p>
-        <button class="button big gp-go" @click="emit('done')">Done</button>
+        <p class="sheet-lede">{{ t('strip.glowDoneLede', { name: name.toLowerCase() }) }}</p>
+        <button class="button big gp-go" @click="emit('done')">{{ t('common.done') }}</button>
       </div>
     </div>
   </div>

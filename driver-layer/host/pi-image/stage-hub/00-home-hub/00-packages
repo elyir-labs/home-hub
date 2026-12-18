@@ -2,6 +2,7 @@ git
 curl
 ca-certificates
 avahi-daemon
+avahi-utils
 iw
 bluez
 dnsmasq-base

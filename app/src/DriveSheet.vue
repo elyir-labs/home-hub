@@ -12,6 +12,8 @@ import { lost } from './drive'
 import DriveCard from './DriveCard.vue'
 import HoldButton from './HoldButton.vue'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 const props = defineProps<{ state: DriveState }>()
 const emit = defineEmits<{ close: [] }>()
@@ -37,27 +39,27 @@ onUnmounted(() => clearInterval(poll))
 
 <template>
   <div class="sheet-back" @click.self="moving || emit('close')">
-    <div class="sheet" role="dialog" aria-label="Move the hub onto this computer’s drive">
+    <div class="sheet" role="dialog" :aria-label="t('drive.sheetTitle')">
       <template v-if="!moving">
         <div class="sheet-head">
-          <h2 class="display">Move the hub onto this computer’s drive</h2>
-          <button class="round sheet-close" @click="emit('close')" aria-label="Close"><Icon name="close" :size="20" /></button>
+          <h2 class="display">{{ t('drive.sheetTitle') }}</h2>
+          <button class="round sheet-close" @click="emit('close')" :aria-label="t('common.close')"><Icon name="close" :size="20" /></button>
         </div>
         <div class="sheet-body" v-if="state.drive">
           <DriveCard :drive="state.drive" />
           <ul class="dsh-means">
-            <li class="hard">Everything on the drive is deleted for good: <b>{{ lost(state.drive) }}</b>. The house comes with the hub: rooms, phones and passcode.</li>
-            <li>The hub restarts to move, for about four minutes. Switches on the wall keep working.</li>
-            <li>Afterwards the stick can come out.</li>
+            <li class="hard"><Words k="drive.sheetLost"><template #lost><b>{{ lost(state.drive) }}</b></template></Words></li>
+            <li>{{ t('drive.sheetRestart') }}</li>
+            <li>{{ t('drive.sheetStick') }}</li>
           </ul>
           <p class="error" v-if="error">{{ error }}</p>
-          <HoldButton label="Hold to erase the drive" :busy="moving" @done="go" />
-          <p class="dsh-foot">Needs the passcode</p>
+          <HoldButton :label="t('drive.holdToErase')" :busy="moving" @done="go" />
+          <p class="dsh-foot">{{ t('drive.needsPasscode') }}</p>
         </div>
       </template>
       <div class="sheet-body dsh-moving" v-else>
-        <h2 class="display">The house is moving to its own drive.</h2>
-        <p class="sheet-lede">About four minutes. Switches on the wall keep working, and this screen comes back on its own.</p>
+        <h2 class="display">{{ t('drive.sheetMoving') }}</h2>
+        <p class="sheet-lede">{{ t('drive.sheetMovingLede') }}</p>
         <div class="dsh-bar"><i></i></div>
       </div>
     </div>

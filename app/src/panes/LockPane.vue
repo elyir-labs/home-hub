@@ -19,6 +19,7 @@ import type { Device } from '../api'
 import { isDead, perform, store } from '../store'
 import Icon from '../Icon.vue'
 import { useSlide } from './slide'
+import { t } from '../words'
 
 const props = defineProps<{ device: Device }>()
 const dead = computed(() => isDead(props.device))
@@ -56,21 +57,21 @@ const doorCam = computed(() => store.rooms.find(r => r.id === props.device.room_
     </div>
 
     <div class="rig-lock-side">
-      <span class="rig-lbl">{{ locked ? 'To unlock it' : 'To lock it' }}</span>
+      <span class="rig-lbl">{{ locked ? t('devices.toUnlock') : t('devices.toLock') }}</span>
       <div class="rig-track" :class="{ dead, busy }" role="slider" tabindex="0"
-           :aria-label="locked ? `Slide to unlock ${device.name}` : `Slide to lock ${device.name}`"
+           :aria-label="locked ? t('devices.slideUnlockLabel', { name: device.name }) : t('devices.slideLockLabel', { name: device.name })"
            aria-valuemin="0" aria-valuemax="100" :aria-valuenow="at"
            @pointerdown="slide.down" @pointermove="slide.move" @pointerup="slide.up" @pointercancel="slide.cancel"
            @keydown="e => slide.key(e, at)">
         <span class="rig-track-fill" :style="{ width: Math.max(at, 0) + '%' }"></span>
         <span class="rig-track-knob" :class="{ open: !locked }" :style="{ left: at + '%' }"><Icon :name="locked ? 'lock' : 'unlock'" :size="30" /></span>
-        <span class="rig-track-words">{{ busy ? 'Just a moment…' : locked ? 'Slide to unlock' : 'Slide to lock' }}</span>
+        <span class="rig-track-words">{{ busy ? t('devices.justMoment') : locked ? t('devices.slideUnlock') : t('devices.slideLock') }}</span>
       </div>
-      <p class="rig-note">{{ locked ? 'It stays locked until you slide it all the way.' : 'Left unlocked.' }}</p>
+      <p class="rig-note">{{ locked ? t('devices.staysLocked') : t('devices.leftUnlocked') }}</p>
 
       <div class="rig-lock-acts" v-if="doorCam">
         <button class="rig-btn" @click="store.viewer = doorCam!; store.opened = null">
-          <Icon name="camera" :size="20" /><span>See who is there</span>
+          <Icon name="camera" :size="20" /><span>{{ t('devices.seeWho') }}</span>
         </button>
       </div>
     </div>

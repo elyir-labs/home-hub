@@ -8,6 +8,8 @@ import { store, notify } from './store'
 import { getWhy, explainRoom, type Event } from './api'
 import { explain, whenText } from './why'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 /* Why a room is the way it is: its last few intent events from the log, each as a sentence. Rendered, never generated. */
 const room = computed(() => store.rooms.find(r => r.id === store.whyRoom) ?? null)
@@ -38,15 +40,15 @@ onUnmounted(() => window.removeEventListener('keydown', key))
 
 <template>
   <div class="sheet-back" @click.self="close">
-    <div class="sheet" role="dialog" aria-label="Why this room is like this">
+    <div class="sheet" role="dialog" :aria-label="t('why.sheetLabel')">
       <div class="sheet-head">
-        <h2 class="display">Why the {{ room?.name ?? 'room' }} is like this</h2>
-        <button class="round sheet-close" @click="close" aria-label="Close"><Icon name="close" :size="20" /></button>
+        <h2 class="display">{{ room ? t('why.head', { room: room.name }) : t('why.headNoRoom') }}</h2>
+        <button class="round sheet-close" @click="close" :aria-label="t('common.close')"><Icon name="close" :size="20" /></button>
       </div>
       <div class="sheet-body">
-      <p class="sheet-lede">The last few times this room changed, and what changed it.</p>
-      <p class="sheet-status" v-if="loading">Looking back…</p>
-      <p class="sheet-status" v-else-if="!rows.length">Nothing has set this room yet. Pick a scene, or wait for a routine to notice something.</p>
+      <p class="sheet-lede">{{ t('why.lede') }}</p>
+      <p class="sheet-status" v-if="loading">{{ t('why.looking') }}</p>
+      <p class="sheet-status" v-else-if="!rows.length">{{ t('why.empty') }}</p>
       <ul class="why" v-else>
         <li v-for="r in rows" :key="r.key">
           <span class="why-icon"><Icon :name="r.icon" :size="16" /></span>
@@ -56,11 +58,11 @@ onUnmounted(() => window.removeEventListener('keydown', key))
       </ul>
       <form class="search ask-why" v-if="store.assistant?.configured" @submit.prevent="ask">
         <Icon name="sparkle" :size="18" />
-        <input v-model="question" :disabled="asking" placeholder="Ask, like “why did the light come on?”" aria-label="Ask about this room" />
-        <button class="button small" type="submit" :class="{ busy: asking }">{{ asking ? 'Thinking…' : 'Ask' }}</button>
+        <input v-model="question" :disabled="asking" :placeholder="t('why.askPlaceholder')" :aria-label="t('why.askLabel')" />
+        <button class="button small" type="submit" :class="{ busy: asking }">{{ asking ? t('why.thinking') : t('why.ask') }}</button>
       </form>
       <p class="why-answer" v-if="answer">{{ answer }}</p>
-      <p class="sheet-foot" v-if="store.routines.length || store.assistant?.configured">Routines decide these on their own. <button class="linkish" @click="store.sheet = 'routines'">See all routines</button></p>
+      <p class="sheet-foot" v-if="store.routines.length || store.assistant?.configured"><Words k="why.foot"><template #link><button class="linkish" @click="store.sheet = 'routines'">{{ t('why.seeAll') }}</button></template></Words></p>
       </div>
     </div>
   </div>

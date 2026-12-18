@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { foundLine, nameFor, next, progress, said, steps, switchLine } from '../src/switchSetup'
+import { readSource } from './source'
+import { countWord, foundLine, nameFor, next, progress, said, steps, switchLine, switchName, switchSaw, type SwitchRow } from '../src/switchSetup'
 
 /* Setting a wall switch up on its light, pinned to the board that was picked (design/switch-setup/, C).
    The order is the argument: what can be seen first, what has to be said last. */
@@ -63,7 +64,7 @@ describe('the board it was built from', () => {
 
   it('asks about the bulbs by what was seen on the way down, with the four answers the board draws', () => {
     const board = readFileSync('../design/switch-setup/DimDownA.dc.html', 'utf8')
-    const vue = readFileSync('src/SwitchSetup.vue', 'utf8')
+    const vue = readSource('src/SwitchSetup.vue')
     for (const answer of ['It got dimmer, smoothly, all the way down', 'It stayed bright, then went off near the end',
                           'It flickered or buzzed', 'I can&rsquo;t see it from here']) {
       expect(board).toContain(answer)
@@ -74,15 +75,54 @@ describe('the board it was built from', () => {
   it('names the row for the choice it is, and the light points back to it', () => {
     const choose = canvas.pages.find((p: { id: string }) => p.id === 'choose')
     expect(choose.decided.chose).toMatch(/^A/)
-    expect(readFileSync('src/SwitchSetup.vue', 'utf8')).toContain('From the switch')
+    expect(readSource('src/SwitchSetup.vue')).toContain('From the switch')
     expect(readFileSync('src/Opened.vue', 'utf8')).toContain('pane-switch')
   })
 
   it('never sends anybody to the tab in the middle of the dim test (dim test A, picked 22 November)', () => {
     const dimTest = canvas.pages.find((p: { id: string }) => p.id === 'dim-test')
     expect(dimTest.decided.chose).toMatch(/^A/)
-    const vue = readFileSync('src/SwitchSetup.vue', 'utf8')
+    const vue = readSource('src/SwitchSetup.vue')
     expect(vue).not.toContain('Watch again')
     expect(vue).not.toContain('It didn’t change')
+  })
+})
+
+/* Two switches for one light, on the light's own screen (design/switch-pair/, B, picked 30 November). */
+describe('a light with two switches', () => {
+  const noon = new Date(2026, 10, 30, 12, 0).getTime()
+  const row = (over: Partial<SwitchRow> = {}): SwitchRow => ({ switch: '0030', light: true, name: null, sees: 'now', since: noon / 1000, ...over })
+
+  it('tells them apart by which has the light, until somebody names one', () => {
+    expect(switchName(row())).toBe('Switch with the light')
+    expect(switchName(row({ light: false }))).toBe('Other switch')
+    expect(switchName(row({ light: false, name: 'Top of the stairs' }))).toBe('Top of the stairs')
+  })
+
+  it('says what each sensor last saw', () => {
+    expect(switchSaw(row(), noon)).toBe('Sees someone now')
+    expect(switchSaw(row({ sees: 'before', since: new Date(2026, 10, 30, 6, 52).getTime() / 1000 }), noon)).toMatch(/^Last saw someone at 6:52/)
+    expect(switchSaw(row({ sees: 'before', since: new Date(2026, 10, 29, 18, 52).getTime() / 1000 }), noon)).toMatch(/^Last saw someone yesterday, 6:52/)
+    expect(switchSaw(row({ sees: 'silent' }), noon)).toBe('Not answering')
+    expect(switchSaw(row({ sees: 'none', since: null }), noon)).toBe('')
+  })
+
+  it('leaves "Wall switch" off the line under them, which the rows have said', () => {
+    expect(switchLine({ light: true, dims: false, walkin: 'on_off' }, true)).toBe('On and off only · comes on when someone walks in')
+    expect(switchLine({ light: true, dims: true, walkin: 'nothing' }, true)).toBe('Dims')
+  })
+
+  it('was built from the board that was picked', () => {
+    const canvas = JSON.parse(readFileSync('../design/switch-pair/canvas.json', 'utf8'))
+    expect(canvas.pages[0].decided.chose).toMatch(/^B/)
+  })
+})
+
+/* design/switch-more/, A with B's counting words (30 November 2026): a light can have more than two
+   switches, so the screen counts them and nothing says Both. */
+describe('more than two switches for one light', () => {
+  it('counts them in a word', () => {
+    expect([2, 3, 4].map(countWord)).toEqual(['Two', 'Three', 'Four'])
+    expect(countWord(12)).toBe('12')
   })
 })
