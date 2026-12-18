@@ -286,6 +286,16 @@ Do not reopen these, and do not propose around them.
   storefront its button opens the payment page in the browser, on every other storefront setup has no such step.
   Pinned by `app/tests/storefront.test.ts` and `app/e2e/houses.spec.ts`.
 
+- **A phone uses one app, Elyir Home, and the browser is only for a guest** (18 December 2026, `design/one-app/`, A).
+  Every phone opens its houses in the store app, signed in with the Elyir account, and nowhere else: no Add to Home
+  Screen, no hub.local icon, no move, no eight letters. hub.local on a phone offers the app, or Just use it now for a
+  guest who installs nothing. A new phone at home asks to join the house on its Wi-Fi and a phone already in says yes
+  (or the wall, with its passcode); somebody beside you scans a square on your phone; an invite is for somebody who is
+  not there. Every house is in the app whether or not it pays for away; Anywhere is the paid switch, not the way in. The
+  app finds a new hub on the first evening and sets it up (`design/setup-network/`'s B). Houses is renamed **Elyir
+  Home**, beside Elyir Home Hub, at `home.elyir.com` (never on `elyir.app`; `home.elyir.app` holds the at-home names),
+  with `houses.elyir.app` forwarding; inside it a house is still a house. This takes back "nobody signs in to use the
+  house" and "every phone switches to the web address once". Not built yet.
 - **We watch our own services from the outside, and never the visitor or the house** (25 October 2026). Uptime, the
   relay's health and the site's traffic are read from what Cloudflare, Hetzner and GitHub already see, with no new
   vendor: `watch/`, a Worker that checks each service every minute and mails the operator, and reads the relay's numbers
