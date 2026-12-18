@@ -19,7 +19,7 @@ test('a sentence with a time is read back, not done, and kept only when told', a
   await page.keyboard.press('Enter')
   const card = page.locator('.say-routine')
   await expect(card).toContainText('On at 6:30 AM, for an hour, on weekdays.')
-  await expect(card).toContainText('Nothing changes now.')
+  await expect(card).toContainText(/Starts (later today|tonight|tomorrow|[A-Z][a-z]+day)/)
   expect(seen.filter(w => !w.endsWith('/say'))).toEqual([])
 
   await card.getByRole('button', { name: 'on weekdays' }).click()
@@ -97,4 +97,22 @@ test('a plug says on its own pane when it comes on and goes off', async ({ page 
   await own.locator('.own-row', { hasText: 'Comes on' }).getByRole('button', { name: 'Never' }).click()
   await expect(page.locator('.own-fold')).toHaveText('Set it to come on or go off by itself')
   expect(seen.some(w => w.startsWith('DELETE /rules/'))).toBe(true)
+})
+
+test('a plug that shows its day of use keeps On its own behind the clock, so the pane still fits', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/?room=office&layout=wall&nav=top&at=13:00', { waitUntil: 'networkidle' })
+  const tile = page.locator('.tile.plain', { has: page.locator('.tile-state b') }).first()
+  await expect(tile).toBeVisible()
+  await page.waitForTimeout(400)
+  const box = (await tile.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + Math.min(24, box.height / 2))
+  await page.mouse.down()
+  await expect(page.locator('.pane-rig')).toHaveCount(1, { timeout: 10000 })
+  await page.mouse.up()
+  await page.waitForTimeout(700)
+
+  await expect(page.locator('.own-fold')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Set it to come on or go off by itself' }).click()
+  await expect(page.locator('.own')).toBeVisible()
 })

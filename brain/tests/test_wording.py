@@ -71,3 +71,21 @@ def test_no_dash_or_semicolon_in_a_sentence():
     said = [f"{area}.{k}" for area, a in words.catalog().items() for k, e in a["words"].items()
             for f in ("text", "zero", "one", "other") if (e.get(f) or "")[:1].isupper() and re.search(r"—|;", e[f])]
     assert said == []
+
+
+def test_no_reply_is_written_outside_the_catalog():
+    """AGENTS.md §6: every word a person reads lives in hub/words/. A sentence typed straight into an error or a
+    Said() is one the words sheet never shows, so nobody reviews it, and it drifts from how the house speaks."""
+    import ast
+    sentence = re.compile(r"^[A-Z][a-z’']*\s\S.*[.?!]$")
+    found = []
+    for path in sorted(HUB.parent.rglob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text())):
+            if not isinstance(node, ast.Call): continue
+            name = getattr(node.func, "id", None) or getattr(node.func, "attr", None)
+            if name not in ("HTTPException", "Said"): continue
+            for arg in [*node.args, *(k.value for k in node.keywords if k.arg == "detail")]:
+                first = arg.values[0] if isinstance(arg, ast.JoinedStr) and arg.values else arg
+                if isinstance(first, ast.Constant) and isinstance(first.value, str) and sentence.match(first.value.strip() + ("." if isinstance(arg, ast.JoinedStr) else "")):
+                    found.append(f"{path.relative_to(HUB.parent)}:{node.lineno} {first.value}")
+    assert found == []

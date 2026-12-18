@@ -40,7 +40,9 @@ import { failed } from './code'
  * See design/device for the boards all of that was drawn on.
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { forgetDevice, getDeviceEvents, getDeviceKinds, moveDevice, renameDevice, setDeviceHome, setDeviceKind, setDeviceLead, setDeviceShared, type Device, type Event, type Kinds } from './api'
+import { forgetDevice, getDeviceEvents, getDeviceKinds, moveDevice, renameDevice, setDeviceHome, setDeviceKind, setDeviceLead, setDeviceLimit, setDeviceShared, type Device, type Event, type Kinds } from './api'
+import { limitChoices, limitSay, limitWord, metered, working } from './plugs'
+import PlugDay from './panes/PlugDay.vue'
 import { TOLD, waitForTaps } from './told'
 import { partnerOf, partsOf, renameParts, renamesUnit } from './units'
 import { isMachine } from './machines'
@@ -324,6 +326,17 @@ async function showOnHome(v: OnHome) {
   }
 }
 
+/* The most a plug may draw before it switches itself off (design/plug-power/LineOpenA). */
+const limiting = ref(false)
+const limitLine = computed(() => dev.value ? limitSay(dev.value) : null)
+async function cutOutAbove(w: number) {
+  const d = dev.value; if (!d || d.attrs.cuts_out === w) return
+  const was = d.attrs.cuts_out
+  d.attrs.cuts_out = w
+  try { await setDeviceLimit(d.id, w) }
+  catch (e: any) { d.attrs.cuts_out = was; notify(failed(t('devices.limitFailed'), e), 'error') }
+}
+
 /* Rename or move it, HERE. The verb used to open the house's settings panel, which has no rename in it --
    a promise the button made and the panel broke. The name and the room are the two things a person can see
    and disagree with (the kind is the third, above), so they are edited where they are read: the head of
@@ -521,6 +534,17 @@ onUnmounted(() => {
                 <p class="opened-kind-why">{{ onHomeWhy(onHome, room?.name ?? null, homeFull) }}</p>
               </div>
             </div>
+            <!-- what a plug cuts out above: the same quiet row (design/plug-power/, A) -->
+            <div class="opened-kind opened-limit" v-if="limitLine && !editing">
+              <button class="opened-kind-say" :aria-expanded="limiting" @click="limiting = !limiting">{{ limitLine }}</button>
+              <div class="opened-kind-pick" v-if="limiting">
+                <div class="opened-kind-row">
+                  <button v-for="w in limitChoices(dev!)" :key="w" class="opened-kind-one" :class="{ on: dev!.attrs.cuts_out === w }"
+                          :aria-pressed="dev!.attrs.cuts_out === w" @click="cutOutAbove(w)">{{ limitWord(w) }}</button>
+                </div>
+                <p class="opened-kind-why">{{ dev!.attrs.cuts_out ? t('devices.limitWhy') : t('devices.limitNeverWhy') }}</p>
+              </div>
+            </div>
             <!-- whether the other apps can see this one. Only where the house is sharing this kind at
                  all: a switch that cannot mean anything is worse than no switch. docs/matter.md.
                  Not on the Roofline's pane, where it is the chip on the room's line instead. -->
@@ -605,10 +629,11 @@ onUnmounted(() => {
               </div>
             </template>
             <p class="pane-why" :class="{ 'roof-wrong': roofSaid.wrong }" v-else-if="roofSaid">{{ roofSaid.text }}</p>
-            <p class="pane-why" v-else-if="why">{{ why }}<template v-if="quiet"> {{ quiet }}</template></p>
+            <p class="pane-why" v-else-if="why && !(dev && working(dev))">{{ why }}<template v-if="quiet"> {{ quiet }}</template></p>
             <p class="pane-why" v-else-if="quiet">{{ quiet }}</p>
-            <!-- a lamp's pane has no height to spare for the line; its clock says the same -->
-            <OnItsOwn v-if="ownable && !held && kind !== 'light'" :device="dev" summary @open="owning = !owning" />
+            <PlugDay v-if="dev && metered(dev) && !held" :device="dev" :key="dev.id" />
+            <!-- a lamp's pane, or a plug's with its day of use, has no height to spare for the line; the clock says the same -->
+            <OnItsOwn v-if="ownable && !held && kind !== 'light' && !metered(dev)" :device="dev" summary @open="owning = !owning" />
             <div class="pane-pair" v-if="switchRows.length">
               <span class="pane-pair-head"><span>{{ t('devices.itsSwitches') }}</span>
                 <button class="pane-pair-add" @click="openSwitch(true)"><Icon name="plus" :size="17" />{{ t('devices.addSwitch') }}</button></span>

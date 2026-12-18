@@ -17,6 +17,7 @@ import { makerWord } from '../telling'
 import { reach, stillLine } from '../reach'
 import { isGarage, moving, nextFor, raised, tileWords, watched } from '../garage'
 import { t } from '../words'
+import { tileUsing } from '../plugs'
 
 const props = defineProps<{ device: Device; always?: boolean }>()
 const kind = computed(() => cap(props.device))
@@ -59,6 +60,7 @@ const label = computed(() => {
   return eye.value ? t('tiles.withMotion', { state: base }) : base       // a switch with its own motion sensor (units.ts) says so on its one line
 })
 const eye = computed(() => seeing(props.device))
+const using = computed(() => dead.value ? null : tileUsing(props.device))   // a plug while what is in it is working (plugs.ts)
 /* a fan with a light in it, when the fan is the tile: the light is a row on it (units.ts) */
 const carried = computed(() => leadsFixture(props.device) ? partnerOf(props.device) : undefined)
 function tapCarried() {
@@ -98,6 +100,7 @@ function tap() {
       <span class="tile-icon"><Icon :name="iconFor(device)" /></span>
       <span class="tile-name">{{ name }}</span>
       <span class="tile-state" v-if="still"><span class="tile-said">{{ still.said }}</span><span class="tile-why">{{ still.why }}</span></span>
+      <span class="tile-state" v-else-if="using">{{ using.before }}<b>{{ using.amount }}</b>{{ using.after }}</span>
       <span class="tile-state" v-else :class="{ big: kind === 'sensor' }">{{ label }}</span>
       <!-- a cover says how far in a bar as well as in words: "70% open" is the
            number, the bar is the picture of it, and the board draws both -->
