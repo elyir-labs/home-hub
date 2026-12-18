@@ -684,6 +684,15 @@ Do not reopen these, and do not propose around them.
   is, so nobody is asked. One that can join by itself is expected by the radio and comes in when it has power, at long
   reach when the switch and the radio both can; the page says it can be left. `codeKind()` in `adding.ts`. Not yet run on
   a real switch.
+- **A plug says what it draws only while it is working, and its overload limit is a line under its name**
+  (18 December 2026, `design/plug-power/`, C for what it draws, A for its limit). Working is a few watts over
+  the least the plug has drawn while on, learned over its first day (5 W until then), so a lamp or a sleeping
+  charger still says On and a heater says Using 1.2 kW. The pane says now in watts and since when, today hour by
+  hour, then today's and this month's kWh; no money. A plug that can cut out has "Cuts out above 1,800 W" under
+  its name, opening into Never, 1,200 W and 1,800 W; the house sets the plug's lock and power limit together.
+  A strip measures its outlets together and gets none of it. What a plug that cut out says waits on knowing the
+  hub can tell. `brain/hub/meter.py`, `app/src/plugs.ts`; pinned by `brain/tests/test_meter.py`,
+  `app/tests/plugs.test.ts` and `app/e2e/plug-power.spec.ts`.
 - **A switch that is gone is taken out by a person, on the Light switches sheet** (1 December 2026, `design/switch-remove/`, B with
   A's button). An address a switch had before it was added again is forgotten by the hub itself, because it knows it is the
   same switch (`WallSwitches.tidy()`). Anything else the hub cannot tell from a switch that is out of reach or has lost

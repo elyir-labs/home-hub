@@ -9,7 +9,7 @@ import re, time
 from dataclasses import dataclass, field, asdict
 from datetime import datetime
 
-from . import boxes, camera, doorbell
+from . import boxes, camera, doorbell, meter
 from .words import wording
 
 # Things we make answer to the maker's name, whatever older firmware still calls itself. A bridge
@@ -277,6 +277,12 @@ class Home:
         self.part_of: dict[str, str] = {}   # a car charger's reading -> the charger it belongs to (the plug's id)
         self.charger_parts: dict[str, dict[str, str]] = {}   # charger id -> {"plug", "charging", "power"} -> its reading's id
         self._parts: dict[str, dict] = {}    # the latest HA state of each such reading, to work the charger out from
+        self.meters: dict[str, dict[str, str]] = {}   # a plug that measures what it draws -> role -> its reading (hub/meter.py)
+        self.metered_by: dict[str, str] = {}     # one of those readings -> its plug
+        self._readings: dict[str, dict] = {}
+        self.idle = meter.Idle()                 # what each plug draws doing nothing; the hub gives it settings
+        self._working: dict[str, float] = {}     # plug -> since when it has been working
+        self._known: set[str] = set()
         self.fixtures: dict[str, dict] = {}   # device id -> what a fan-with-a-light's parts know about each other ({"light": id} on the fan, {"fan": id} on the light, "leads" on both): docs/units.md
         self.leads: dict[str, str] = {}    # hardware id -> which part of a fixture is the tile ("fan" or "light"), where the owner has said; fan otherwise. Kept in settings with `kinds`
         self.hardware: dict[str, dict] = {}   # driver device id -> {"name", "manufacturer", "model"}: what the maker called the unit, for naming new things
@@ -467,6 +473,10 @@ class Home:
             self._charger(d)
             self.devices[d.id] = d
             self.rooms[room].devices.append(d)
+        self.meters = meter.readings(entities, st, {d.id for d in self.devices.values() if d.capability == "switch"})
+        self.metered_by = {eid: plug for plug, parts in self.meters.items() for eid in parts.values()}
+        self._readings = {eid: st[eid] for eid in self.metered_by if eid in st}
+        for plug in self.meters: self._meter(self.devices[plug])
         # A camera's smaller stream is not a camera of its own: it is the same picture, for a phone away.
         self.smaller = camera.smaller_streams(entities, {d.id for d in self.devices.values() if d.capability == "camera"})
         for big, small in self.smaller.items():
@@ -574,6 +584,23 @@ class Home:
         d.since = changed_at(parts["plug"]) if parts.get("plug") else time.time()
         if d.state == "charging" and parts.get("charging"): d.since = changed_at(parts["charging"])
 
+    def _meter(self, d: Device, now: float | None = None):
+        parts = self.meters.get(d.id)
+        if not parts: return
+        now = time.time() if now is None else now
+        r = lambda role: self._readings.get(parts[role]) if role in parts else None
+        on, w = d.state == "on", meter.watts(r("power"))
+        self.idle.see(d.id, on, w, now)
+        working = self.idle.working(d.id, on, w, now)
+        if not working: self._working.pop(d.id, None)
+        elif d.id not in self._working: self._working[d.id] = now if d.id in self._known else d.since   # met already working: since it came on
+        self._known.add(d.id)
+        kwh = lambda role: round(v, 2) if (v := meter.number(r(role))) is not None else None
+        d.attrs.update(watts=round(w) if w is not None else None, working=working, working_since=self._working.get(d.id),
+                       today_kwh=kwh("today"), month_kwh=kwh("month"), metered=True)
+        lim = meter.limit(parts, self._readings)
+        if lim is not None: d.attrs["cuts_out"] = lim
+
     def _speaker(self, d: Device):
         """A speaker the engine can play on: its own state, or the engine's while the engine is the one playing it."""
         p = self.players.get(d.id)
@@ -675,6 +702,12 @@ class Home:
             self._parts[entity_id] = new_state
             self._charger(d)
             return d
+        if entity_id in self.metered_by:
+            d = self.devices.get(self.metered_by[entity_id])
+            if not d or not new_state: return None
+            self._readings[entity_id] = new_state
+            self._meter(d)
+            return d
         d = self.devices.get(entity_id)
         if not d or not new_state: return None
         d.state = new_state["state"]
@@ -683,6 +716,7 @@ class Home:
         d.seen = seen_at(new_state)
         d.since = changed_at(new_state)
         if d.id in self.players: self._speaker(d)
+        self._meter(d)
         return d
 
     def to_dict(self):
