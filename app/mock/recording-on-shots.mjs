@@ -51,15 +51,15 @@ try {
   await shot('phone-cameras-bare', async (p) => { await cameras(p); await p.addStyleTag({ content: BARE }) }, undefined, PHONE)
   await shot('wall-hub', async () => {}, '/?at=13:00&wx=sunny&sheet=hub')
   await shot('wall-hub-bare', (p) => p.addStyleTag({ content: '.house-page .page > *, .house-head .display { visibility: hidden !important }' }), '/?at=13:00&wx=sunny&sheet=hub')
-  await shot('wall-hub-off', (p) => p.evaluate(hubRow, ['Cameras', 'Nothing they see is kept.',
-    'Plug a USB drive into the hub and it can keep what the cameras see, to watch back.', 'Set up']), '/?at=13:00&wx=sunny&sheet=hub')
-  await shot('wall-hub-on', (p) => p.evaluate(hubRow, ['Cameras', 'Keeping what they see for two weeks.',
-    'On the SanDisk drive plugged into the hub, 912 GB free. Garage View and Backyard cam; the Side gate comes through Ring.', 'Change']),
+  await shot('wall-hub-off', (p) => p.evaluate(hubRow, ['Cameras', 'Not recording',
+    'Plug a USB drive into the hub to save clips when a camera sees a person, car or animal.', 'Set up']), '/?at=13:00&wx=sunny&sheet=hub')
+  await shot('wall-hub-on', (p) => p.evaluate(hubRow, ['Cameras', 'Recording 3 cameras',
+    'Clips kept for 2 weeks on SanDisk Extreme · 912 GB free. Side gate can’t be recorded.', 'Change']),
     '/?at=13:00&wx=sunny&sheet=hub')
   await shot('wall-home-drive', (p) => p.evaluate(() => {
     const line = document.querySelector('.nudge')
-    line.querySelector('.nudge-title').textContent = 'A drive was plugged into the hub'
-    line.querySelector('.nudge-sub').textContent = 'The hub can keep what the cameras see on it, to watch back.'
+    line.querySelector('.nudge-title').textContent = 'SanDisk Extreme · Plugged in'
+    line.querySelector('.nudge-sub').textContent = 'Use it to save camera recordings.'
     line.querySelector('.nudge-icon').innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="9" width="10" height="12" rx="2"/><path d="M9 9V4h6v5M10.5 6h0M13.5 6h0"/></svg>'
   }))
   await browser.close()
