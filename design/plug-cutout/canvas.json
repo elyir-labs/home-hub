@@ -7,6 +7,10 @@
   {
    "id": "cutout",
    "name": "A plug that has cut out"
+  },
+  {
+   "id": "cutout-lost",
+   "name": "A plug that has cut out: not chosen"
   }
  ],
  "artboards": [
@@ -29,55 +33,136 @@
    "title": "Today: its pane, opened"
   },
   {
-   "file": "CardA.dc.html",
+   "file": "CardLamp.dc.html",
    "page": "cutout",
    "x": 0,
    "y": 1100,
    "w": 1440,
    "h": 900,
-   "title": "A: held, as a strip the controller keeps dark is"
+   "title": "Lamp: the card"
   },
   {
-   "file": "PaneA.dc.html",
+   "file": "PaneLamp.dc.html",
    "page": "cutout",
    "x": 1560,
    "y": 1100,
    "w": 1440,
    "h": 900,
-   "title": "A: its pane, opened"
+   "title": "Lamp: the pane"
   },
   {
-   "file": "PhoneA.dc.html",
+   "file": "PhoneLamp.dc.html",
    "page": "cutout",
    "x": 3120,
    "y": 1100,
    "w": 390,
    "h": 844,
-   "title": "A: on a phone"
+   "title": "Lamp: on a phone"
   },
   {
-   "file": "CardB.dc.html",
+   "file": "CardAmber.dc.html",
    "page": "cutout",
    "x": 0,
    "y": 2200,
+   "w": 1440,
+   "h": 900,
+   "title": "Amber: the card"
+  },
+  {
+   "file": "PaneAmber.dc.html",
+   "page": "cutout",
+   "x": 1560,
+   "y": 2200,
+   "w": 1440,
+   "h": 900,
+   "title": "Amber: the pane"
+  },
+  {
+   "file": "PhoneAmber.dc.html",
+   "page": "cutout",
+   "x": 3120,
+   "y": 2200,
+   "w": 390,
+   "h": 844,
+   "title": "Amber: on a phone"
+  },
+  {
+   "file": "CardRose.dc.html",
+   "page": "cutout",
+   "x": 0,
+   "y": 3300,
+   "w": 1440,
+   "h": 900,
+   "title": "Rose: the card"
+  },
+  {
+   "file": "PaneRose.dc.html",
+   "page": "cutout",
+   "x": 1560,
+   "y": 3300,
+   "w": 1440,
+   "h": 900,
+   "title": "Rose: the pane"
+  },
+  {
+   "file": "PhoneRose.dc.html",
+   "page": "cutout",
+   "x": 3120,
+   "y": 3300,
+   "w": 390,
+   "h": 844,
+   "title": "Rose: on a phone"
+  },
+  {
+   "file": "CardA.dc.html",
+   "page": "cutout-lost",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A as first worded: held, as a strip the controller keeps dark is"
+  },
+  {
+   "file": "PaneA.dc.html",
+   "page": "cutout-lost",
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A as first worded: its pane, before docs/copy.md"
+  },
+  {
+   "file": "PhoneA.dc.html",
+   "page": "cutout-lost",
+   "x": 3120,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A as first worded: on a phone"
+  },
+  {
+   "file": "CardB.dc.html",
+   "page": "cutout-lost",
+   "x": 0,
+   "y": 1100,
    "w": 1440,
    "h": 900,
    "title": "B: Off, with the reason after it"
   },
   {
    "file": "PaneB.dc.html",
-   "page": "cutout",
+   "page": "cutout-lost",
    "x": 1560,
-   "y": 2200,
+   "y": 1100,
    "w": 1440,
    "h": 900,
    "title": "B: its pane, opened"
   },
   {
    "file": "HomeC.dc.html",
-   "page": "cutout",
+   "page": "cutout-lost",
    "x": 0,
-   "y": 3300,
+   "y": 2200,
    "w": 1440,
    "h": 900,
    "title": "C: A, and a line on Home until somebody presses it"
@@ -93,44 +178,73 @@
    "text": "WHY THIS EXISTS\n\nA SONOFF plug set to cut out above its limit (design/plug-power/, A, built 18 December 2026) switches itself off when what is plugged in draws too much, and then locks: only the button on the plug switches it back on. The house cannot.\n\nToday that plug looks exactly like one somebody switched off, and a tap on it asks for something the plug refuses. Nothing anywhere says why the heater went cold.\n\nThe boards use the pretend house's Office plug as a desk heater that cut out at 12:52 PM, drawing 1,950 W over its 1,800 W limit."
   },
   {
-   "id": "know",
+   "id": "decided",
    "page": "cutout",
    "x": -620,
    "y": 1100,
    "w": 500,
+   "text": "DECIDED 18 DECEMBER 2026\n\nA: the card and the pane are held, as a strip the controller keeps dark is. Its words are rewritten to docs/copy.md, and the pane wears a warning color.\n\nTHE WORDS\nCard: Cut out, then Press the button on the plug.\nPane: Cut out. It turned off at 12:52 PM while drawing 1,950 W. Its limit is 1,800 W.\nStep: Press the button on the plug. That turns it back on. If it cuts out again, move something to another outlet.\n\nWhat changed from the first A: the house no longer \"can't\" (copy.md: don't personify it), no semicolon, no twist at the end, and the advice says what to do rather than what the heater \"wants\". The disabled Switch it on already says the hub can't switch it, so no sentence repeats it."
+  },
+  {
+   "id": "know",
+   "page": "cutout",
+   "x": -620,
+   "y": 4400,
+   "w": 500,
    "text": "HOW THE HOUSE KNOWS, IN EVERY DIRECTION\n\nThe plug does not say \"I cut out\" in anything Zigbee2MQTT passes on. What the house can see for certain: the plug went off without the house asking, and the last thing it was drawing was at or near its limit. That is the rule, and it is only ever said of a plug whose limit is on.\n\nThe plug also keeps a fault code the house can read on demand. On a healthy plug it reads 0x06020000 (the Facial LED plug, 18 December). What a cut-out changes in it is learned from one real trip, and then it confirms the rule rather than replacing it.\n\nIt stops being Cut out the moment the plug is on again: somebody pressed its button."
   },
   {
-   "id": "a",
+   "id": "color",
    "page": "cutout",
    "x": 3560,
    "y": 1100,
+   "w": 500,
+   "text": "WHICH WARNING COLOR\n\nEach row is the same A in one color, on the reading, the step, the card's edge and a wash behind the words.\n\nLAMP: the panel's accent, the held strip's color. FOR: one way to say \"held\". AGAINST: the lamp means On everywhere else, and in the Office it is the desk lamp's On, 71% one card over.\n\nAMBER: an orange of its own, not yet in the palette. FOR: reads as a warning and never as On. AGAINST: a new color token, drawn in all six styles before it ships (AGENTS.md section 4).\n\nROSE: the danger color. FOR: nobody misses it. AGAINST: nothing broke. The plug did its job, and red says otherwise."
+  },
+  {
+   "id": "rec-color",
+   "page": "cutout",
+   "x": 3560,
+   "y": 2200,
+   "w": 500,
+   "text": "RECOMMENDED: AMBER\n\nThe lamp in this panel means a thing is on, so a cut-out plug in the lamp reads as a plug that is on. Rose says broken. Amber is the one that says \"look at this\" without either. If it is picked, the held strip should move to it too, so both held things keep one color."
+  },
+  {
+   "id": "rec",
+   "page": "cutout-lost",
+   "x": -620,
+   "y": 0,
+   "w": 500,
+   "text": "RECOMMENDED THEN: A\n\nThe panel already says \"the house cannot switch this, here is why, here is the step\" one way, for a strip held dark, and a cut-out plug is the same sentence. B is quieter but makes the card lie a little, and C spends Home's one loud place on something the person who caused it usually already knows.\n\nIf you want C's line, it can come later for a plug that has been cut out for an hour, the way a knock's line folds after its hour."
+  },
+  {
+   "id": "a",
+   "page": "cutout-lost",
+   "x": 3560,
+   "y": 0,
    "w": 500,
    "text": "A: HELD, AS A STRIP IS\n\nThe card wears what a strip the controller holds dark wears (decided 1 October, design/controller-panel/): the lamp at its edge, \"Cut out\" in the lamp, the next step under it in muted ink. A tap opens the pane and never tries a switch that cannot work.\n\nThe pane says what happened in one sentence and gives the one thing to do as a step, the held strip's shape. Switch it on stays in place at half strength, as a held strip's control does.\n\nFOR: the panel already has one way to say \"the house cannot switch this, and here is why\", and a household learns it once. The lamp, never the danger rose: nothing is broken, the plug did its job.\n\nAGAINST: a plug that cut out is louder than a plug somebody switched off, for as long as it stays off."
   },
   {
    "id": "b",
-   "page": "cutout",
+   "page": "cutout-lost",
    "x": 3120,
-   "y": 2200,
+   "y": 1100,
    "w": 500,
-   "text": "B: OFF, WITH THE REASON AFTER IT\n\nThe card stays the card's own ink: \"Off \u00b7 Cut out at 12:52 PM\". A tap still opens the pane rather than trying.\n\nThe pane keeps Off as its reading, one sentence under it, the day and the totals, and puts what to do in the place of Switch it on.\n\nFOR: quieter. A heater that cut out is not an emergency, and the plug in a room nobody is in should not glow.\n\nAGAINST: the card looks like any Off until somebody reads the second half, and a tap that opens a pane where a tap usually switches is a surprise nothing on the card announced."
+   "text": "B: OFF, WITH THE REASON AFTER IT\n\nThe card stays the card's own ink: \"Off · Cut out at 12:52 PM\". A tap still opens the pane rather than trying.\n\nThe pane keeps Off as its reading, one sentence under it, the day and the totals, and puts what to do in the place of Switch it on.\n\nFOR: quieter. A heater that cut out is not an emergency, and the plug in a room nobody is in should not glow.\n\nAGAINST: the card looks like any Off until somebody reads the second half, and a tap that opens a pane where a tap usually switches is a surprise nothing on the card announced."
   },
   {
    "id": "c",
-   "page": "cutout",
+   "page": "cutout-lost",
    "x": 1560,
-   "y": 3300,
-   "w": 500,
-   "text": "C: A, AND A LINE ON HOME\n\nThe card and the pane are A's. On top, Home's band gives it a line of its own, with the things that need a person now, and on every screen, until the plug is on again. The passcode and the rest fold into the chip.\n\nFOR: a heater in a child's room that cut out at night is found by whoever walks past any screen, not only whoever opens the Office.\n\nAGAINST: \"needs a person now\" is a high bar on purpose (design/polish/, One reminder). Most cut-outs are a kettle and a toaster on one plug, and the person who did it is standing beside it."
-  },
-  {
-   "id": "rec",
-   "page": "cutout",
-   "x": -620,
    "y": 2200,
    "w": 500,
-   "text": "RECOMMENDED: A\n\nThe panel already says \"the house cannot switch this, here is why, here is the step\" one way, for a strip held dark, and a cut-out plug is the same sentence. B is quieter but makes the card lie a little, and C spends Home's one loud place on something the person who caused it usually already knows.\n\nIf you want C's line, it can come later for a plug that has been cut out for an hour, the way a knock's line folds after its hour."
+   "text": "C: A, AND A LINE ON HOME\n\nThe card and the pane are A's. On top, Home's band gives it a line of its own, with the things that need a person now, and on every screen, until the plug is on again. The passcode and the rest fold into the chip.\n\nFOR: a heater in a child's room that cut out at night is found by whoever walks past any screen, not only whoever opens the Office.\n\nAGAINST: \"needs a person now\" is a high bar on purpose (design/polish/, One reminder). Most cut-outs are a kettle and a toaster on one plug, and the person who did it is standing beside it."
   }
- ]
+ ],
+ "decided": {
+  "on": "2026-12-18",
+  "chose": "A, with its words rewritten to docs/copy.md and a warning color on the pane; which color is still open",
+  "board": "PaneAmber.dc.html"
+ }
 }
