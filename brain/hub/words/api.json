@@ -135,6 +135,10 @@
     "updateScreenPasscode": {"text": "Updating a screen needs the passcode.", "where": "Error on For working on the hub's Update now for one screen, by a phone that may not", "note": "The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused."},
     "screenNotHeard": {"text": "That screen hasn't been heard from.", "where": "Error on For working on the hub's Update now for a screen the hub has never heard from"},
     "unknownRule": {"text": "unknown rule", "where": "Error toast on Routines when changing or removing a routine that is already gone"},
-    "notALanguageTag": { "text": "not a language tag", "where": "Error toast on The hub's language when the language sent isn't one", "note": "A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead." }
+    "notALanguageTag": { "text": "not a language tag", "where": "Error toast on The hub's language when the language sent isn't one", "note": "A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead." },
+    "printerNotAnswering": { "text": "The printer isn't answering.", "where": "A printer's camera or picture on its pane, when the printer can't be reached" },
+    "printerSaidNo": { "text": "The printer said no.", "where": "A printer's camera or picture on its pane, when the printer refused it" },
+    "hubCameraNotAnswering": { "text": "The hub's camera isn't answering.", "where": "Marking where the TV is on a phone, when the hub's camera can't be reached" },
+    "screenKeyChanged": { "text": "That isn't the key this screen gave before.", "where": "A screen's own report to the hub when it comes with a different key, read by whoever works on the hub" }
   }
 }

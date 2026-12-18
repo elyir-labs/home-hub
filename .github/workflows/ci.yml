@@ -124,6 +124,10 @@ jobs:
       # review done against words the panel no longer shows
       - name: the words sheet still matches the catalogs
         run: cd app && npm run words-sheet:check
+      # docs/copy.md's patterns, checked on every new line; one that is right anyway is accepted in
+      # app/mock/words-flagged.json, where the review sees it
+      - name: no new line breaks the copy rules
+        run: cd app && npm run lint:words -- --check
       # the boot splash is rendered from startup/sequence.mjs, and the board chosen in design/boot/
       # is its spec; this fails when the three stop agreeing
       - name: the startup still matches its board

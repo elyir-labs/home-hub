@@ -1,10 +1,17 @@
 /*
  * The patterns docs/copy.md lists as tells of copy that says little, each as a test a script can run.
- * They are flags for a person to look at, not errors: "something" is sometimes the right word. The
- * words sheet shows them beside each entry, and `npm run lint:words` counts them.
+ * They are flags for a person to look at: "something" is sometimes the right word. The words sheet shows
+ * them beside each entry, and `npm run lint:words` counts them.
+ *
+ * CI runs --check, which fails on a flag that is not in words-flagged.json, so a new line that breaks
+ * docs/copy.md is caught in its own pull request rather than in the next wording pass. One that is
+ * right anyway is kept with --accept, and the list's diff puts that choice in front of the review.
+ * An entry on the list whose words change is checked again.
  *
  *   node mock/words-lint.mjs            every flagged entry, by pattern
  *   node mock/words-lint.mjs --counts   only how many of each
+ *   node mock/words-lint.mjs --check    fail on a flag not on the list
+ *   node mock/words-lint.mjs --accept   write every flag there is now to the list
  */
 import { createServer } from 'vite'
 import { execFileSync } from 'node:child_process'
@@ -88,8 +95,35 @@ print(json.dumps(out))`
   })
 }
 
+const ACCEPTED = path.join(HERE, 'words-flagged.json')
+
+/** Flags on `all` that the accepted list does not cover: a new entry, a new flag, or changed words. */
+export function unaccepted(all, accepted) {
+  return all.filter((x) => x.flags.length).flatMap((x) => {
+    const ok = accepted[idOf(x)]
+    const same = ok && ok.text === x.forms.join(' | ')
+    return x.flags.filter((f) => !same || !ok.flags.includes(f)).map((f) => ({ x, f }))
+  })
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const all = await everyEntry()
+  if (process.argv.includes('--accept')) {
+    const list = Object.fromEntries(all.filter((x) => x.flags.length).map((x) => [idOf(x), { flags: x.flags, text: x.forms.join(' | ') }]).sort(([a], [b]) => a.localeCompare(b)))
+    fs.writeFileSync(ACCEPTED, '{\n' + Object.entries(list).map(([k, v]) => ` ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n') + '\n}\n')
+    console.log(`${Object.keys(list).length} entries kept as they are in ${path.relative(ROOT, ACCEPTED)}`)
+    process.exit(0)
+  }
+  if (process.argv.includes('--check')) {
+    const bad = unaccepted(all, JSON.parse(fs.readFileSync(ACCEPTED, 'utf8')))
+    for (const { x, f } of bad) console.log(`${LABEL[f]}: ${idOf(x)}  ${x.forms.join(' | ')}`)
+    if (bad.length) {
+      console.log(`\n${bad.length} line(s) break docs/copy.md. Reword them, or if one is right anyway run \`npm run lint:words -- --accept\` and say why in the pull request.`)
+      process.exit(1)
+    }
+    console.log('every flagged line is one already accepted')
+    process.exit(0)
+  }
   const counts = process.argv.includes('--counts')
   let total = 0
   for (const id of Object.keys(LABEL)) {
