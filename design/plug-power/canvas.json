@@ -1,0 +1,225 @@
+{
+  "name": "What a plug draws, and its overload limit",
+  "areas": [
+    "Plugs"
+  ],
+  "pages": [
+    {
+      "id": "power",
+      "name": "What a plug draws"
+    },
+    {
+      "id": "limit",
+      "name": "Its overload limit"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "page": "power",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: a plug that measures what it draws, and says only On"
+    },
+    {
+      "file": "TodayPane.dc.html",
+      "page": "power",
+      "x": 1560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: the plug's pane, opened"
+    },
+    {
+      "file": "CardA.dc.html",
+      "page": "power",
+      "x": 0,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "A: the card says what it draws, always"
+    },
+    {
+      "file": "PaneA.dc.html",
+      "page": "power",
+      "x": 1560,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "A: opened, what it draws now and what it has used"
+    },
+    {
+      "file": "PaneB.dc.html",
+      "page": "power",
+      "x": 1560,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "B: the card stays On, and the pane draws the day"
+    },
+    {
+      "file": "CardC.dc.html",
+      "page": "power",
+      "x": 0,
+      "y": 3300,
+      "w": 1440,
+      "h": 900,
+      "title": "C: the card says what it draws only while it is working"
+    },
+    {
+      "file": "PaneC.dc.html",
+      "page": "power",
+      "x": 1560,
+      "y": 3300,
+      "w": 1440,
+      "h": 900,
+      "title": "C: opened, what it draws now, and the day"
+    },
+    {
+      "file": "PhoneC.dc.html",
+      "page": "power",
+      "x": 3120,
+      "y": 3300,
+      "w": 390,
+      "h": 844,
+      "title": "C: opened on a phone"
+    },
+    {
+      "file": "LineA.dc.html",
+      "page": "limit",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "A: its limit is a line under its name"
+    },
+    {
+      "file": "LineOpenA.dc.html",
+      "page": "limit",
+      "x": 1560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "A: the line opened"
+    },
+    {
+      "file": "EditB.dc.html",
+      "page": "limit",
+      "x": 0,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "B: its limit is with its name, under the pencil"
+    },
+    {
+      "file": "CutOut.dc.html",
+      "page": "limit",
+      "x": 0,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "Every direction: a plug that has cut out says so"
+    },
+    {
+      "file": "CutOutPane.dc.html",
+      "page": "limit",
+      "x": 1560,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "Every direction: a plug that has cut out, opened"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "power",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS EXISTS\n\n18 December 2026: the SONOFF Zigbee plugs in the living room hub's house measure what they draw -- watts now, current, voltage, and energy today, this month and in all -- and the panel shows none of it. The brain leaves power and energy off room cards on purpose (SENSOR_CLASSES in brain/hub/model.py: \"power/energy belong to an energy view\"), and there is no energy view for a plug.\n\nThe same day the plug's overload lock came off its card (#176), where it was a second switch that did nothing a person expected. It needs a place of its own: that is the second page, \"Its overload limit\".\n\nThe boards use the pretend house's Office plug as a desk heater: on 7 to 11 this morning, off, and back on at 12:52."
+    },
+    {
+      "id": "same",
+      "page": "power",
+      "x": -620,
+      "y": 1100,
+      "w": 500,
+      "text": "IN EVERY DIRECTION\n\nThe numbers are the plug's own. Today and this month are counters the plug keeps (energy_today, energy_month), so they are right even if the hub was off for an hour. The day, hour by hour, comes from the plug's 24-hour record or the engine's history; either is enough.\n\nWatts under 1,000 are said in W, above in kW on the card (1.2 kW) and in W in the pane (1,240 W), where the precision is wanted.\n\nNo money. The house does not know the price of a kWh, and a guessed bill is worse than none.\n\nA plug that does not measure (most do not) looks exactly as it does today."
+    },
+    {
+      "id": "a",
+      "page": "power",
+      "x": 3120,
+      "y": 1100,
+      "w": 520,
+      "text": "A: THE CARD SAYS WHAT IT DRAWS, ALWAYS\n\n\"On · 42 W\" on every plug that is on and measures. The pane adds a sentence and two totals.\n\nFOR: the simplest rule there is, and nothing to explain. A glance at a room tells you what everything is drawing.\n\nAGAINST: most of the time the number means nothing. A lamp at 42 W, a charger at 1 W, a TV asleep at 0.5 W: a wall of numbers nobody acts on, and the one that matters (a heater left on) looks like the others."
+    },
+    {
+      "id": "b",
+      "page": "power",
+      "x": 3120,
+      "y": 2200,
+      "w": 520,
+      "text": "B: THE CARD STAYS ON, AND THE PANE DRAWS THE DAY\n\nNothing changes in the room. Opened, the plug shows today hour by hour and the two totals.\n\nFOR: the room stays as calm as it is; the story is there for whoever asks. A day drawn as bars answers \"was the heater on all morning?\" at a glance, which two numbers cannot.\n\nAGAINST: a heater left running is invisible until somebody thinks to open its plug -- the one case where the number should find the person."
+    },
+    {
+      "id": "c",
+      "page": "power",
+      "x": 3630,
+      "y": 3300,
+      "w": 520,
+      "text": "C: THE CARD SAYS IT ONLY WHILE IT IS WORKING\n\nThe card says \"Using 1.2 kW\" while the plug draws more than a few watts above what it draws idle, and On otherwise. The pane says what it draws now and since when, the day as B draws it, and the totals.\n\nFOR: the number appears exactly when it means something -- a heater, a kettle, a dryer -- and a lamp or a charger stays quiet. It is the rule the panel already keeps: say it where you reach for it, when it changes what somebody would do.\n\nAGAINST: \"a few watts above idle\" is a rule the house has to learn per plug (a TV's idle is not a charger's), and the first day may say Using for something small. The card's line now has two forms."
+    },
+    {
+      "id": "recommended",
+      "page": "power",
+      "x": -620,
+      "y": 2200,
+      "w": 500,
+      "text": "RECOMMENDED\n\nC.\n\nThe one plug worth a number on the wall is the one drawing real power -- the heater left on in the office -- and C is the only direction that puts that number in front of a person without making every lamp say its watts. In the pane, the day as bars (B's) answers the question people actually ask of a plug: has it been on, and when.\n\nAsked of the plug's idle: learned from its own lowest readings while on, with a floor of 5 W until it knows."
+    },
+    {
+      "id": "why-limit",
+      "page": "limit",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "ITS OVERLOAD LIMIT\n\nThe SONOFF plug can switch itself off when what is plugged in draws too much, and then only its own button switches it back on: the house cannot. Zigbee2MQTT shows this as five settings: a lock (\"outlet control protect\") and a limit each for current, voltage and power, each with an on/off. Until #176 the lock was a second switch on the plug's card.\n\nA household has one question here -- should it cut out, and at how much -- so every direction asks it as one number in watts, and the house sets the lock and the three limits together. The voltage and current limits stay at the plug's own maximums.\n\n1,800 W is what a 15 A outlet carries; 1,200 W suits a space heater on a shared circuit."
+    },
+    {
+      "id": "a-limit",
+      "page": "limit",
+      "x": 3120,
+      "y": 0,
+      "w": 520,
+      "text": "A: A LINE UNDER ITS NAME\n\n\"Cuts out above 1,800 W\" (or \"Never cuts out\") is a third quiet line under the plug's name, with Show this as and On Home. It opens in place into three answers and one sentence, exactly as they do.\n\nFOR: it is said, not hidden. Somebody who opens the plug learns it will cut out before it does, and the place to change it is the line that says so. It uses a pattern the pane already has, so nothing new to learn.\n\nAGAINST: one more line on every measuring plug's pane, for a setting most people set once or never."
+    },
+    {
+      "id": "b-limit",
+      "page": "limit",
+      "x": 1560,
+      "y": 1100,
+      "w": 520,
+      "text": "B: WITH ITS NAME, UNDER THE PENCIL\n\nThe same line, but only while editing: beside the name, the room and Remove it from the house.\n\nFOR: the pane stays as it is. The things set once and left live together.\n\nAGAINST: nobody looks under the pencil to find out what a plug will do. The first anyone learns of the limit is the plug cutting out -- and then the pencil is not where they look for why."
+    },
+    {
+      "id": "cut",
+      "page": "limit",
+      "x": 3120,
+      "y": 2200,
+      "w": 520,
+      "text": "IN EVERY DIRECTION: A PLUG THAT HAS CUT OUT\n\nThe house cannot switch it back on, so the card says so where the hand goes -- \"Cut out · Press its button\" -- and a tap opens the pane rather than trying. The pane says when and how much, and where the switch was, what to do instead. As a garage door the house cannot move does (design/garage-door-says, A).\n\nOPEN: whether the hub can tell. Zigbee2MQTT has no \"cut out\" reading for this plug; the house may only see it go off while drawing over its limit with nobody asking. Trip one under a load and watch what it reports before building this."
+    },
+    {
+      "id": "recommended-limit",
+      "page": "limit",
+      "x": -620,
+      "y": 1100,
+      "w": 500,
+      "text": "RECOMMENDED\n\nA.\n\nA plug that can switch itself off for good is something a person should be able to learn by looking, not by being surprised. A says it in plain words on the pane and is changed where it is said; B hides it where nobody looks for it."
+    }
+  ]
+}
