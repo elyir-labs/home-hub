@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>All three, for us: a house is given away from home free from the admin console, with a date and a note, instead of an invite code</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1440px; height: 900px; overflow: hidden; font-family: 'Figtree', -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+    --bg: #eceef2; --surface: #fff; --surface-2: #e2e6ec; --ink: #14171f; --ink-2: #4b5260; --ink-3: #7b8290; --line: rgba(20, 23, 31, .08);
+    --accent: #1f6fe0; --accent-text: #1a5fc4; --green: #1d7d46; --amber: #f0a93b; --tint: rgba(31, 111, 224, .1);
+    --shadow: 0 1px 2px rgba(15, 20, 30, .06), 0 6px 20px rgba(15, 20, 30, .05); background: var(--bg); color: var(--ink); }
+  .top { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; } .mark { width: 28px; height: 28px; border-radius: 8px; background: #111827; color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .env { display: inline-flex; border-radius: 99px; background: var(--surface-2); padding: 3px; gap: 3px; margin-left: 8px; }
+  .env span { font-size: 13px; font-weight: 650; padding: 5px 12px; border-radius: 99px; color: var(--ink-3); } .env .on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+  .who { font-size: 13.5px; color: var(--ink-3); }
+  .layout { display: flex; height: 844px; }
+  nav { width: 200px; padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; background: var(--surface); border-right: 1px solid var(--line); }
+  nav a { padding: 9px 12px; border-radius: 10px; font-size: 14.5px; font-weight: 550; color: var(--ink-2); } nav a.on { background: var(--tint); color: var(--accent-text); font-weight: 700; }
+  main { flex: 1; padding: 22px 28px; display: flex; gap: 22px; }
+  .col { flex: 1; min-width: 0; }
+  h1 { font-size: 24px; letter-spacing: -.02em; margin: 0; } .head p { margin: 3px 0 14px; color: var(--ink-3); font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; font-size: 14px; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); font-weight: 700; padding: 11px 14px; border-bottom: 1px solid var(--line); }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--line); } tr.sel td { background: var(--tint); }
+  .chip { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; }
+  .green { background: rgba(29,125,70,.12); color: var(--green); } .blue { background: var(--tint); color: var(--accent-text); } .gray { background: var(--surface-2); color: var(--ink-2); } .amber { background: rgba(240,169,59,.18); color: #8a5a00; }
+  .card { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow); padding: 20px 22px; width: 460px; flex: none; align-self: flex-start; display: flex; flex-direction: column; gap: 14px; }
+  .card h2 { font-size: 19px; margin: 0; letter-spacing: -.01em; } .muted { color: var(--ink-3); font-size: 14px; }
+  .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); font-weight: 700; }
+  .seg { display: flex; background: var(--surface-2); border-radius: 99px; padding: 3px; gap: 3px; } .seg span { flex: 1; text-align: center; font-size: 14px; font-weight: 650; padding: 7px 0; border-radius: 99px; color: var(--ink-2); }
+  .seg .on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+  .input { font-size: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--ink-3); }
+  .b { white-space: nowrap; font-size: 14px; font-weight: 650; height: 38px; padding: 0 16px; border-radius: 99px; display: inline-flex; align-items: center; border: 1px solid var(--line); }
+  .b.accent { background: var(--accent); color: #fff; border-color: transparent; }
+  .kv { display: grid; grid-template-columns: 130px 1fr; gap: 8px 12px; font-size: 14px; } .kv span:nth-child(odd) { color: var(--ink-3); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 2px 0; }
+</style>
+</head>
+<body>
+<div class="top"><div class="brand"><span class="mark">e</span><b>Elyir admin</b><span class="env"><span class="on">Production</span><span>Staging</span></span></div><span class="who">robin@example.com &middot; Sign out</span></div>
+<div class="layout">
+<nav><a>People</a><a>Houses</a><a class="on">Home hubs</a><a>Invites</a><a>Staging testers</a><a>Audit</a><a>Health</a></nav>
+<main>
+<div class="col">
+  <div class="head"><h1>Home hubs</h1><p>6 hubs &middot; 2 paying &middot; 1 came with the hub &middot; 3 given free</p></div>
+  <table>
+    <tr><th>House</th><th>Away from home</th><th>Belongs to</th><th>Last seen</th></tr>
+    <tr><td><b>Jordan&rsquo;s house</b></td><td><span class="chip green">Paying &middot; monthly</span></td><td>alex@example.com</td><td>2 min ago</td></tr>
+    <tr><td><b>Maple Court</b></td><td><span class="chip blue">Came with the hub &middot; to Dec 2027</span></td><td>sam@example.com</td><td>just now</td></tr>
+    <tr class="sel"><td><b>Test bench 3</b></td><td><span class="chip gray">At home only</span></td><td>dev@example.com</td><td>just now</td></tr>
+    <tr><td><b>Living room NUC</b></td><td><span class="chip amber">Free &middot; to Mar 13 &middot; testing</span></td><td>robin@example.com</td><td>just now</td></tr>
+    <tr><td><b>Pi on the desk</b></td><td><span class="chip amber">Free &middot; always &middot; ours</span></td><td>robin@example.com</td><td>1 h ago</td></tr>
+    <tr><td><b>The cabin</b></td><td><span class="chip green">Paying &middot; yearly</span></td><td>pat@example.com</td><td>yesterday</td></tr>
+  </table>
+</div>
+<div class="card">
+  <h2>Test bench 3</h2>
+  <div class="kv"><span>Belongs to</span><span>dev@example.com</span><span>Away from home</span><span>At home only. Nobody has asked for it yet.</span><span>Hub</span><span>NUC &middot; follows development</span></div>
+  <hr>
+  <span class="lbl">Give away from home free</span>
+  <div class="seg"><span>A month</span><span class="on">3 months</span><span>A year</span><span>Always</span></div>
+  <div class="input">Why (shows in the audit log): testing the music pane</div>
+  <div style="display: flex; gap: 10px; align-items: center;"><span class="b accent">Give it until March 13</span><span class="muted">Turns on within a minute. No code to pass on.</span></div>
+  <hr>
+  <span class="muted">A house that is paying can&rsquo;t be given it free here; the person stops their plan first, so nobody pays for something they also have for nothing. Taking it back ends it at once and is written to the audit log.</span>
+</div>
+</main>
+</div>
+</body>
+</html>
