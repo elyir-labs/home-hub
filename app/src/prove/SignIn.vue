@@ -6,7 +6,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { getCatalog, startFlow, getFlow, submitFlow, cancelFlow, setCredentials, type CatalogItem, type Step, type Field } from '../api'
 import { notify } from '../store'
-import { everyDevice, whatArrived, type Act, type Caught, type Working } from '../adding'
+import { everyDevice, sharedFirst, sharedRow, whatArrived, type Act, type Caught, type Working } from '../adding'
 import Icon from '../Icon.vue'
 import { parseKeyFile, keyFileWarning } from '../keyfile'
 import { t } from '../words'
@@ -28,7 +28,7 @@ import Words from '../words/Words.vue'
  * design/adding/Proving.dc.html.
  */
 const props = defineProps<{ on?: string | null }>()
-const emit = defineEmits<{ working: [Working], caught: [Caught], wrong: [string, boolean?], acts: [Act[]], head: [string] }>()
+const emit = defineEmits<{ working: [Working], caught: [Caught], wrong: [string, boolean?], acts: [Act[]], head: [string], proof: [string, string?] }>()
 
 const step = ref<Step | null>(null)
 const before = everyDevice()
@@ -78,7 +78,11 @@ async function open(flowId: string) {
   try { show(await getFlow(flowId)) } catch { gone.value = true; loadCatalog() }
   busy.value = false
 }
-async function begin(c: CatalogItem) {
+/* A Nest that Google Home can share comes in by its code, with no key of the home's own; the account is
+   the way on from there (design/nest/). */
+async function begin(c: CatalogItem | { domain: string }, account = false) {
+  const first = account ? null : sharedFirst(c.domain)
+  if (first) return emit('proof', 'code', first)
   busy.value = true; q.value = ''
   try { show(await startFlow(c.domain)) } catch (e: any) { emit('wrong', t('adding.couldntStart', { why: e.message }), false) }
   busy.value = false
@@ -137,7 +141,8 @@ watch(step, s => {
 
 /* Walking away from a flow this screen started closes it, so the hub is not left holding a half-asked
    question. A conversation handed over by somebody else is not this screen's to close. */
-onMounted(() => { if (props.on) open(props.on); else loadCatalog() })
+const brand = props.on?.startsWith('brand:') ? props.on.slice(6) : null
+onMounted(() => { if (brand) begin({ domain: brand }, true); else if (props.on) open(props.on); else loadCatalog() })
 onUnmounted(() => {
   clearTimeout(poll)
   const own = step.value?.flow_id !== props.on
@@ -147,8 +152,13 @@ onUnmounted(() => {
 
 <template>
   <!-- no flow yet: which maker is it -->
-  <template v-if="!step">
+  <template v-if="!step && !brand">
+    <button class="way shared-row" v-if="sharedRow() && !gone && !brand" @click="emit('proof', 'code', 'google')">
+      <span class="way-icon"><Icon name="home" :size="21" /></span>
+      <span class="way-text"><span class="way-title">{{ t('adding.sharedRow') }}</span><span class="way-sub">{{ t('adding.sharedRowSub') }}</span></span>
+    </button>
     <p class="flow-desc" v-if="gone">{{ t('adding.searchGone') }}</p>
+    <p class="flow-desc" v-else-if="sharedRow()">{{ t('adding.searchLedeOr') }}</p>
     <p class="flow-desc" v-else>{{ t('adding.searchLede') }}</p>
     <label class="search">
       <Icon name="search" :size="18" />
@@ -160,7 +170,7 @@ onUnmounted(() => {
     <p class="sheet-status" v-else-if="q.trim().length > 1 && catalog">{{ t('adding.noMatch') }}</p>
   </template>
 
-  <template v-else>
+  <template v-else-if="step">
     <div class="flow-desc" v-if="step.description" v-html="step.description"></div>
 
     <template v-if="step.type === 'credentials'">

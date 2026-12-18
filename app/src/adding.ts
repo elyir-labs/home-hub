@@ -39,6 +39,16 @@ export const radiosUp = () => new Set((store.status?.drivers ?? []).filter(p => 
 /** The ones a thing joins by being pressed. Matter is not one of them: it joins by its printed code. */
 export const pressRadios = () => ['zigbee', 'zwave'].filter(r => radiosUp().has(r))
 export const matterUp = () => radiosUp().has('matter')
+/*
+ * SHARED FROM GOOGLE HOME (design/nest/, B with C's row). Something already set up in Google Home can be shared
+ * with the house by a code from Google Home's own menu: no account, no key of the home's own. A Nest search opens
+ * that first, with the Google account as the way on for what Google Home won't share; the row above the search
+ * opens it for anything else. Apple Home and Alexa share the same way and join the row once each is tried.
+ */
+export type Shared = 'nest' | 'google'
+export const sharedFirst = (domain: string): Shared | null => (domain === 'nest' && matterUp() ? 'nest' : null)
+export const sharedRow = () => matterUp()
+
 /** A bridge is set up, so the switches already in the walls can be reached at all. */
 export const bridged = () => (store.bridge?.bridges ?? 0) > 0
 

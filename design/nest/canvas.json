@@ -6,11 +6,29 @@
  "pages": [
   {
    "id": "code",
-   "name": "A Nest thermostat, shared with a code"
+   "name": "A Nest thermostat, shared with a code",
+   "decided": {
+    "on": "2026-12-18",
+    "chose": "B, with C's row",
+    "board": "CodeB.dc.html"
+   }
   },
   {
    "id": "account",
-   "name": "When it has to be the Google account"
+   "name": "When it has to be the Google account",
+   "decided": {
+    "on": "2026-12-18",
+    "chose": "A, with B's button",
+    "board": "ComputerA.dc.html"
+   }
+  },
+  {
+   "id": "code-lost",
+   "name": "A Nest thermostat, shared with a code: not chosen"
+  },
+  {
+   "id": "account-lost",
+   "name": "When it has to be the Google account: not chosen"
   }
  ],
  "artboards": [
@@ -25,30 +43,30 @@
   },
   {
    "file": "PicturesA.dc.html",
-   "x": 1560,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "A — which Nest is it, by picture",
-   "page": "code"
+   "page": "code-lost"
   },
   {
    "file": "CodeB.dc.html",
-   "x": 3120,
+   "x": 1560,
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "B — the code first, the account behind it",
+   "title": "B, with C's row — the code first, the account behind it",
    "page": "code"
   },
   {
    "file": "AlreadyC.dc.html",
-   "x": 4680,
+   "x": 1560,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "C — one way for anything already in another app",
-   "page": "code"
+   "page": "code-lost"
   },
   {
    "file": "AccountToday.dc.html",
@@ -65,26 +83,26 @@
    "y": 0,
    "w": 1440,
    "h": 900,
-   "title": "A — on a computer, one step at a time, ticked by the house",
+   "title": "A, with B's button — on a computer, one step at a time, ticked by the house",
    "page": "account"
   },
   {
    "file": "HelperB.dc.html",
-   "x": 3120,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "B — ask someone to set it up",
-   "page": "account"
+   "page": "account-lost"
   },
   {
    "file": "StepsC.dc.html",
-   "x": 4680,
+   "x": 1560,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "C — today's road, one step per screen",
-   "page": "account"
+   "page": "account-lost"
   }
  ],
  "annotations": [
@@ -97,20 +115,12 @@
    "text": "WHY THIS EXISTS\n\n18 December 2026: adding a Nest today means a Google Cloud project, an OAuth client, a US $5 fee and three of Google's developer pages. Nobody who just wants to control their thermostat will get through it.\n\nTWO PAGES. This one is the short road: Nest thermostats that Google Home can share with a code, over Matter, which the hub already speaks. The next page is the long road, for everything else, made bearable.\n\nNOT ON THESE PAGES: Elyir becoming a Google partner, which would end the developer pages for every Nest. That is a business decision, held for now.\n\nTAKEN AS GIVEN: the four beats of Add and their words (design/adding/), Add is not a tab, no screen names a radio, nothing on screen says Home Assistant or Matter."
   },
   {
-   "id": "pick",
+   "id": "decided",
    "page": "code",
    "x": -620,
-   "y": -560,
+   "y": -460,
    "w": 500,
-   "text": "PICK ONE\n\nA, B, C, a mix, or something else — describe it."
-  },
-  {
-   "id": "recommended",
-   "page": "code",
-   "x": -620,
-   "y": -400,
-   "w": 500,
-   "text": "RECOMMENDED: B, with C's row\n\nB asks Google Home, which knows better than any drawing of ours whether a thermostat can be shared, and it is one screen. C's row on Something with its own app gives the same code screen to anything already in Google Home, Apple Home or Alexa, so Nest is not a special case for long.\n\nCost: the steps are other apps' menus written in our words, and have to be kept up as those apps change. Apple Home and Alexa wait until they are tried on real devices; Google Home ships first."
+   "text": "DECIDED 18 DECEMBER 2026\n\nB, with C's row. Searching Nest opens Share it from the Google Home app: four steps and the code box, with Use my Google account under them for what Google Home won't share. Above the search on Something with its own app, C's row, Already in Google Home?, opens the same code screen for anything set up there.\n\nThe row names Google Home only for now. Apple Home and Alexa join it once each is tried on a real device, with their own steps.\n\nThe code goes to the Matter commissioning that ships, asked to look on the network only, because a shared thing is already on the Wi-Fi."
   },
   {
    "id": "today",
@@ -122,8 +132,8 @@
   },
   {
    "id": "picturesa",
-   "page": "code",
-   "x": 1560,
+   "page": "code-lost",
+   "x": 0,
    "y": 960,
    "w": 680,
    "text": "A — WHICH NEST IS IT, BY PICTURE\n\nFOR: the person answers by looking at the wall. The cost of the long road is said up front, and only to those who need it.\n\nAGAINST: a drawing per model, kept forever; a model that gains sharing in an update is sent the long way until we redraw. A wrong pick lands on the wrong screen."
@@ -131,15 +141,15 @@
   {
    "id": "codeb",
    "page": "code",
-   "x": 3120,
+   "x": 1560,
    "y": 960,
    "w": 680,
    "text": "B — THE CODE FIRST, THE ACCOUNT BEHIND IT\n\nFOR: one screen, no question about models: if Google Home offers the menu, it works. No fee, no developer pages, local, and it keeps working with the internet down.\n\nAGAINST: somebody with an older thermostat reads four steps before the line under them tells them to go the other way.\n\nTO BUILD: onboarding.py answers a Nest search with a code step before the key; the code goes to the Matter commissioning that ships. New words for Google Home's menus."
   },
   {
    "id": "alreadyc",
-   "page": "code",
-   "x": 4680,
+   "page": "code-lost",
+   "x": 1560,
    "y": 960,
    "w": 680,
    "text": "C — ONE WAY FOR ANYTHING ALREADY IN ANOTHER APP\n\nFOR: covers every Matter device a household set up through another app, not one brand, and works for the next maker on the day it ships.\n\nAGAINST: three apps' menus to keep in words, and one more choice on the way in. Somebody who searched Nest must find Google Home already chosen."
@@ -147,7 +157,7 @@
   {
    "id": "whatever",
    "page": "code",
-   "x": 6240,
+   "x": 3120,
    "y": 0,
    "w": 560,
    "text": "WHATEVER IS CHOSEN\n\nShared this way, a thermostat keeps working in Google Home too, schedule and all. What comes across is its mode, the temperature it is set to and the one it reads. Eco and Nest's own room sensors don't: the hub's own way of sensing a room from another sensor (comfort.py) covers the second.\n\nA thermostat already added the long way is not moved. A house that has both sees two thermostats; the second is offered as the same one, to be decided when it is built.\n\nAll of this to be checked on a real Nest Thermostat on the NUC before words promise it."
@@ -161,20 +171,12 @@
    "text": "THE LONG ROAD STAYS FOR NOW\n\nCameras, doorbells, smoke alarms and the older thermostats can only come in through a Google account, and until Elyir is a Google partner Google makes every home make its own key. These directions do not shorten Google's pages. They change where the job is done, who does it, how much is carried by hand, and whether the house can tell each step worked."
   },
   {
-   "id": "pick-account",
+   "id": "decided-account",
    "page": "account",
    "x": -620,
-   "y": -560,
+   "y": -460,
    "w": 500,
-   "text": "PICK ONE\n\nA, B, C, a mix, or something else — describe it."
-  },
-  {
-   "id": "recommended-account",
-   "page": "account",
-   "x": -620,
-   "y": -400,
-   "w": 500,
-   "text": "RECOMMENDED: A, with B's button\n\nA is what the job needs: a computer, six steps with one open, copied rather than typed, ticked by the house where it can check. B's Ask someone to do it beside it is the honest path for the household these pages are about, and it needs A's page anyway, because the helper opens the same steps.\n\nCost: a page on the hub that guides somebody through Google's site, kept up as Google changes; and a one-job link guarded like the passcode."
+   "text": "DECIDED 18 DECEMBER 2026\n\nA, with B's button. The screen says plainly that this part needs a computer, about twenty minutes and Google's $5. The computer gets six steps, one open at a time, ticked by the house where it can check. Ask someone to do it sends a link that opens this one job and nothing else, for a day, behind the passcode.\n\nWhatever was picked: Google's consent screen is published, not left in Testing. Google's own help says a Testing app's sign-in ends seven days after consent."
   },
   {
    "id": "accounttoday",
@@ -194,16 +196,16 @@
   },
   {
    "id": "helperb",
-   "page": "account",
-   "x": 3120,
+   "page": "account-lost",
+   "x": 0,
    "y": 960,
    "w": 680,
    "text": "B — ASK SOMEONE TO SET IT UP\n\nFOR: matches who the household is: they will ask somebody, so that is the designed path. The household's own sign-in is kept for last and is theirs.\n\nAGAINST: a link that adds an account to the house: one use, one job, a day, behind the passcode. A helper far away needs the house's web address."
   },
   {
    "id": "stepsc",
-   "page": "account",
-   "x": 4680,
+   "page": "account-lost",
+   "x": 1560,
    "y": 960,
    "w": 680,
    "text": "C — TODAY'S ROAD, ONE STEP PER SCREEN\n\nFOR: least to build, on the sign-in piece that ships.\n\nAGAINST: the same afternoon cut into slices. On a phone, Google's consoles beside these steps are miserable, and nobody is told it is a computer job until they are in it."

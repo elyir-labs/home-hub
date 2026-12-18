@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { readSource } from './source'
 import type { Device } from '../src/api'
 import { DOOR, MOVES, TWO, knockWords } from '../src/knock'
-import { SHOUTS_FOR, SLOW_LINE, SWITCH_AT, SWITCH_STAGES, asThing, caughtFrom, doors, kindOf, stagesOf, rejoinedFrom, stripSheetOpen, stripWaiting, waitingBand, tapTurns, FIRST_TRY, TAP, TAP_SAID, codeKind, BY_CODE } from '../src/adding'
+import { SHOUTS_FOR, SLOW_LINE, SWITCH_AT, SWITCH_STAGES, asThing, caughtFrom, doors, kindOf, sharedFirst, sharedRow, stagesOf, rejoinedFrom, stripSheetOpen, stripWaiting, waitingBand, tapTurns, FIRST_TRY, TAP, TAP_SAID, codeKind, BY_CODE } from '../src/adding'
 import { TOLD } from '../src/told'
 import { store } from '../src/store'
 
@@ -37,6 +37,18 @@ describe('the doors of beat one', () => {
     const thing = doors().find(d => d.id === 'thing')!
     expect(thing.title).toBe('A plug, bulb or sensor')
     expect(`${thing.title} ${thing.sub}`.toLowerCase()).not.toMatch(/zigbee|z.wave|matter|radio|mesh/)
+  })
+})
+
+describe('shared from Google Home (design/nest/, B with C\'s row)', () => {
+  beforeEach(() => { store.status = { drivers: [] } as any })
+  it('sends a Nest to its code first, only when the hub can take one', () => {
+    expect(sharedFirst('nest')).toBeNull()
+    expect(sharedRow()).toBe(false)
+    store.status = { drivers: [{ id: 'matter', state: 'ready' }] } as any
+    expect(sharedFirst('nest')).toBe('nest')
+    expect(sharedFirst('hue')).toBeNull()
+    expect(sharedRow()).toBe(true)
   })
 })
 

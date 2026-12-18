@@ -761,6 +761,16 @@ Do not reopen these, and do not propose around them.
   2026, the amber notes in `design/controller-panel/` and `design/roofline/`): the amber means something a person has
   to put right, the lamp stays the color of light that is on, and the danger red is not for a strip being looked
   after. Pinned in `app/e2e/controller.spec.ts`.
+- **A Nest comes in by a code from Google Home before anyone is sent to Google's developer pages** (18 December 2026,
+  `design/nest/`: B with C's row; A with B's button for the account). Searching Nest opens Share it from the Google Home
+  app, its four steps and the code box, with Use my Google account under them for what Google Home won't share
+  (cameras, doorbells, smoke alarms, older thermostats). The row above the brand search, Already in Google Home?, opens
+  the same screen for anything set up there; Apple Home and Alexa join it once each is tried on a real device. A shared
+  code is looked for on the network only. Google's consent screen is published in the guide, never left in testing,
+  where Google ends the sign-in after seven days. The account itself is done on a computer, in six steps ticked by the
+  house where it can check, with Ask someone to do it beside them: not built yet. `sharedFirst()` in `app/src/adding.ts`,
+  the shared half of `prove/Code.vue`; pinned by `app/tests/adding.test.ts`, `app/e2e/nest.spec.ts` and
+  `brain/tests/test_pairing.py`.
 - **A switch that is gone is taken out by a person, on the Light switches sheet** (1 December 2026, `design/switch-remove/`, B with
   A's button). An address a switch had before it was added again is forgotten by the hub itself, because it knows it is the
   same switch (`WallSwitches.tidy()`). Anything else the hub cannot tell from a switch that is out of reach or has lost

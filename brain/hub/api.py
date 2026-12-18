@@ -2618,7 +2618,7 @@ def pair_status(): return hub.pair.status()
 @app.post("/pair")
 async def pair_start(body: dict):
     hub.ready()
-    try: return await hub.pair.start(body.get("kind") or "", body.get("code"))
+    try: return await hub.pair.start(body.get("kind") or "", body.get("code"), bool(body.get("shared")))
     except ValueError as e: raise HTTPException(400, str(e))
 
 

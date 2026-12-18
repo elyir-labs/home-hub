@@ -8,7 +8,7 @@ import { addSwitch, startPair, getPair, stopPair, qrUrl } from '../api'
 import { codeReader, phoneOpens, readPicture, type Reader } from '../scan'
 import { store } from '../store'
 import Icon from '../Icon.vue'
-import { asThing, codeKind, everyDevice, whatArrived, BY_CODE, type Act, type Caught, type Stopped, type Working } from '../adding'
+import { asThing, codeKind, everyDevice, whatArrived, BY_CODE, type Act, type Caught, type Shared, type Stopped, type Working } from '../adding'
 import { switchStopped, switchWaiting } from '../addingSwitch'
 import { t } from '../words'
 import Words from '../words/Words.vue'
@@ -32,22 +32,26 @@ import Words from '../words/Words.vue'
  * browser gives no camera to: the phone still lets a page ask for a single photograph, so the code
  * is read from that. It is never shown the wall's face (design/camera-refused/, C with A's line).
  *
+ * A CODE FROM GOOGLE HOME is the Matter half again, for something already set up there: Google Home's own
+ * menu makes the code, and these steps say where it is (design/nest/, B with C's row).
+ *
  * design/adding/Proving.dc.html, and design/puck/Scan.dc.html before it.
  */
 const props = defineProps<{ on?: string | null }>()
-const emit = defineEmits<{ working: [Working], caught: [Caught], wrong: [string, boolean?, Stopped?], acts: [Act[]], proof: [string, string?] }>()
-const matter = props.on === 'matter'
+const emit = defineEmits<{ working: [Working], caught: [Caught], wrong: [string, boolean?, Stopped?], acts: [Act[]], proof: [string, string?], head: [string] }>()
+const shared = props.on === 'nest' || props.on === 'google' ? props.on as Shared : null
+const matter = props.on === 'matter' || !!shared
 
 /* ---- the Matter half: a code short enough to be read out and typed ---- */
 const typed = ref(''), error = ref(''), joining = ref(false)
 const before = everyDevice()
 let poll: number | undefined
 async function addTyped() {
-  if (!typed.value.trim()) { error.value = t('adding.codeNeeded'); return }
+  if (!typed.value.trim()) { error.value = shared ? t('adding.sharedCodeNeeded') : t('adding.codeNeeded'); return }
   error.value = ''
   emit('working', { text: t('adding.addingIt'), how_long: t('adding.upToMinuteWifi') })
   try {
-    const p = await startPair('matter', typed.value.trim())
+    const p = await startPair('matter', typed.value.trim(), !!shared)
     joining.value = true
     if (p.state === 'failed') return emit('wrong', p.text ?? t('adding.codeNotUsable'), true)
     watchIt()
@@ -151,15 +155,33 @@ watch([canScan, typed], () => {
   else emit('acts', [noCode])
 }, { immediate: true })
 
-onMounted(async () => { canScan.value = await ableToScan(); if (canScan.value) look() })
+onMounted(async () => { if (shared) emit('head', t('adding.sharedHead')); canScan.value = await ableToScan(); if (canScan.value) look() })
 /* Walking out on a Matter thing half way in shuts the door behind you: the hub is left listening
    otherwise, and the next person to add something finds a door they did not open. */
 onUnmounted(() => { stop(); clearTimeout(poll); if (joining.value) stopPair().catch(() => {}) })
 </script>
 
 <template>
+  <!-- a code from Google Home, for something already set up there -->
+  <template v-if="shared">
+    <p class="flow-desc">{{ shared === 'nest' ? t('adding.sharedStaysNest') : t('adding.sharedStays') }}</p>
+    <div class="flow-desc"><ol>
+      <li>{{ shared === 'nest' ? t('adding.sharedStepOpenNest') : t('adding.sharedStepOpen') }}</li>
+      <li><Words k="adding.sharedStepSettings"><template #settings><b>{{ t('adding.googleSettings') }}</b></template><template #linked><b>{{ t('adding.googleLinked') }}</b></template></Words></li>
+      <li><Words k="adding.sharedStepCode"><template #link><b>{{ t('adding.googleLinkApps') }}</b></template><template #pairing><b>{{ t('adding.googleUseCode') }}</b></template></Words></li>
+      <li>{{ t('adding.sharedStepType') }}</li>
+    </ol></div>
+    <label class="field">
+      <span class="field-label">{{ t('adding.sharedLabel') }}</span>
+      <input class="input" v-model="typed" :placeholder="t('adding.matterPlaceholder')" autocomplete="off" inputmode="numeric" spellcheck="false" @keydown.enter="addTyped" />
+    </label>
+    <p class="error" v-if="error">{{ error }}</p>
+    <p class="shared-else" v-if="shared === 'nest'"><b>{{ t('adding.sharedNotOffered') }}</b> {{ t('adding.sharedNotOfferedNest') }} <button type="button" class="linkish" @click="emit('proof', 'signin', 'brand:nest')">{{ t('adding.sharedUseAccount') }}</button></p>
+    <p class="field-hint" v-else>{{ t('adding.sharedNotThere') }}</p>
+  </template>
+
   <!-- Matter: the code is on the box, and it is short -->
-  <template v-if="matter">
+  <template v-else-if="matter">
     <p class="flow-desc">{{ t('adding.matterLede') }}</p>
     <label class="field">
       <span class="field-label">{{ t('adding.matterLabel') }}</span>
