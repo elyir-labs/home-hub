@@ -155,6 +155,14 @@ More than one session works in this tree at a time, and the git index is shared 
 
 Branch off `development`; pull requests target `development`, not `main`.
 
+**A session finishes its own pull request** (18 December 2026). Once its checks are green, the session that
+opened it merges it, deletes the branch on the remote and locally, and removes the worktree it made
+(`git worktree remove <path>`, then `git worktree prune`). A merged branch or a forgotten worktree left behind is
+clutter that `tools/dev.sh` then has to report on every session. On red, fix it or say why it can't be fixed
+there. The one wait is a pull request that is waiting on a person: boards with no pick yet, or a question still
+open. Say that is why it is open. Push to a branch only while its pull request is still open
+(`gh pr view <n> --json state`): once it is merged, a follow-up is a new branch and a new pull request.
+
 ---
 
 ## 4. Panel rules that nothing catches for you
