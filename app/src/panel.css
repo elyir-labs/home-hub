@@ -10685,6 +10685,24 @@ select.input {
   width: 460px;
   max-width: 80vw;
 }
+/* design/orb-at-home/, C: the card that points to the Houses app is one sheet across the phone, words above
+   and the two answers in a row under them */
+.say-elsewhere li {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.say-elsewhere .draft-actions {
+  flex-direction: row;
+}
+.bottombar .say-elsewhere {
+  max-width: calc(100vw - 32px);
+  border-radius: var(--r-md);
+}
+.bottombar .say-elsewhere li {
+  padding: 14px 16px;
+  background: none;
+  border: 0;
+}
 
 /* What the box says back is made of what the box is made of. These four hang over
    the bar on their own, so they were the last paper literal left inside the face --

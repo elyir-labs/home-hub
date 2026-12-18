@@ -542,6 +542,12 @@ Do not reopen these, and do not propose around them.
   the house asks which door rather than a name, and the last screen is the door itself, live, on a phone at the door.
   Finish later keeps it in its room saying Not on a door yet. The page ends by pointing at What the lights tell you
   and switches nothing on. Not built yet: there is no sensor to add.
+- **Talking from a phone happens in the Houses app** (5 December, `design/orb-at-home/`, C). A browser never gives
+  `http://hub.local` a microphone, so on such a page, in a house whose hub can hear, the orb says talking works in the
+  Houses app and opens the switch already built; Type instead types. Only where the move is offered (never a wall, the
+  app, or a house with no address). Do not propose moving phones to the long at-home address by themselves. Pinned by
+  `app/tests/talkInApp.test.ts` and `app/e2e/orb-at-home.spec.ts`; the rule is `talkInApp()` in `app/src/move.ts`,
+  the words `command.talkInApp` and its neighbors in `app/src/words/command.json`.
 - **A house picks one of six styles, and a style restyles the house without rearranging it** (3 December 2026,
   `design/polish/`: Sky, Glass, Clay and Midnight from Styles to choose from; Neon and Ember from Styles with depth,
   Lime held). The Look page offers them in place of Calm, Daylight and Nightfall; a tap tries one on that screen for
