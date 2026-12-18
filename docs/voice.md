@@ -177,9 +177,32 @@ would run *small* or *medium* in under a second was wrong, and *base.en* is what
 not been measured yet. None of this is a reason to reach for a cloud: a house that wants better hearing buys a better
 box, and the same image runs on it.
 
-The bias list did not survive contact with the server: `wyoming-faster-whisper` takes a prompt when it starts, not with
-each sentence, so the house's names cannot be handed over as they change. On the same test they moved *base.en* from 19
-of 20 to 20 of 20 and made *tiny.en* and *small.en* worse, so nothing is lost by leaving them out. What the model
+**The house's names go with every sentence** (18 December 2026). The brain sends its rooms and the things in them that
+can be worked (`house_words()` in `ear.py`) in Wyoming's own field for them, `transcript_names` on `transcribe`, to both
+models. `wyoming-faster-whisper` does not read that field yet, so it is started through `driver-layer/whisper/names.py`,
+which makes the names that came with a sentence its prompt, budgeted the server's own way; the live model listens for
+them as hotwords. Whisper gets them only on *base.en*: on 2 December's test of 20 sentences a prompt moved *base.en*
+from 19 to 20 and made *tiny.en* (a Pi's) and *small.en* worse.
+
+Measured on the living room NUC: 36 commands, 26 of them naming one of that house's things, in seven synthetic voices,
+each clean and with room noise 10 dB under the voice, scored by whether the grammar then did what the typed sentence
+does.
+
+| | Without the names | With them |
+|---|---|---|
+| Whisper base.en, a command with a name, clean | 83% | 83% |
+| the same, with room noise | 76% | 83% |
+| a command with no name in it | 97% | 100% |
+| time per sentence | 1.00 s | 1.05 s |
+| Zipformer (live words), a command with a name, clean | 55% | 63% |
+| the same, with room noise | 45% | 54% |
+
+Whisper stopped writing an LED plug as a plant, a light strip as "light straight" or "live stream", a porch light as
+a port light and a streaming box's initials as a number, and made nothing up on clips of noise alone; about four in
+364 got worse ("pause" as "past"). The live
+model's hotwords cost about 4% more of its work. The same test found four things for the grammar rather than the
+models, fixed with it: a name split or run together ("night light" for the Nightlight), Christmas for Xmas, a
+percentage said in words, and a longer name in another room losing to a shorter one in this room. What a model still
 mishears (*den lamp* as *Den Land*) is the grammar's to absorb, as an alias with a test.
 
 **The words as they are said** (design/listening/, C, step 3). Whisper reads a finished recording, so on its own the

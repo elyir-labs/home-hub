@@ -24,9 +24,14 @@ class Stream:
     def input_finished(self): self.done = True
 
 
+LISTENED_FOR = []
+
+
 class Rec:
     """Hears one more word of SAID for every chunk with sound in it, in the model's capitals."""
-    def create_stream(self): return Stream()
+    def create_stream(self, hotwords=None):
+        LISTENED_FOR.append(hotwords)
+        return Stream()
     def is_ready(self, s): return False
     def decode_stream(self, s): pass
     def get_result(self, s): return " ".join(SAID[: s.chunks]).upper()
@@ -74,15 +79,29 @@ class FetchTests(unittest.TestCase):
         self.assertFalse(live.model_dir(self.dir / "data").exists())
 
 
+class HotwordTests(unittest.TestCase):
+    def test_names_become_the_models_capitals_one_phrase_each(self):
+        self.assertEqual(live.hotwords(["Kids’ Room", "DenTV4469", "Christmas Tree", "christmas tree", "4469", ""]),
+                         "KIDS' ROOM/DENTV/CHRISTMAS TREE")
+        self.assertEqual(live.hotwords(None), "")
+
+    def test_the_models_word_pieces_ship_with_the_brain(self):
+        rows = [line.split("\t") for line in live.VOCAB.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(rows), 500)
+        self.assertEqual(rows[3][0], "S")      # tokens.txt's own order, which the recognizer reads ids from
+        for _piece, score in rows: float(score)
+
+
 class SampleTests(unittest.TestCase):
     def test_sixteen_bit_sound_becomes_the_floats_the_model_takes(self):
         self.assertEqual(live.samples(b"\x00\x40\x00\xc0\x01"), [0.5, -0.5])
 
 
 class ServiceTests(unittest.IsolatedAsyncioTestCase):
-    async def talk(self, port, chunks, audio=None):
+    async def talk(self, port, chunks, audio=None, names=None):
         reader, writer = await asyncio.open_connection("127.0.0.1", port)
         audio = audio or {"rate": 16000, "width": 2, "channels": 1}
+        if names: await voice._write_event(writer, "transcribe", {"language": "en", "transcript_names": names})
         await voice._write_event(writer, "audio-start", audio)
         for c in chunks: await voice._write_event(writer, "audio-chunk", audio, c)
         await voice._write_event(writer, "audio-stop", {})
@@ -96,6 +115,13 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         got = await self.talk(port, [b"\x10\x00" * 800, b"\x00\x00" * 800, b"\x10\x00" * 800])
         self.assertEqual(got, [("transcript-chunk", "kitchen"), ("transcript-chunk", "kitchen lights"),
                                ("transcript", "kitchen lights")])
+
+    async def test_the_house_names_are_listened_for(self):
+        port = await serve(self)
+        LISTENED_FOR.clear()
+        await self.talk(port, [b"\x10\x00" * 800], names=["Kitchen", "Christmas Tree"])
+        await self.talk(port, [b"\x10\x00" * 800])
+        self.assertEqual(LISTENED_FOR, ["KITCHEN/CHRISTMAS TREE", None])
 
     async def test_sound_it_cannot_read_is_refused(self):
         port = await serve(self)
@@ -114,6 +140,18 @@ class BrainSideTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(await ear.Ear(None).live_words(receive, send, "127.0.0.1", port))
         self.assertEqual(shown, ["kitchen", "kitchen lights", "kitchen lights off"])
+
+    async def test_the_house_names_go_with_the_audio(self):
+        from tests.test_commands import Hub
+        port = await serve(self)
+        LISTENED_FOR.clear()
+        chunks = iter([b"\x10\x00" * 800])
+
+        async def receive(): return next(chunks, None)
+        async def send(words): pass
+
+        await ear.Ear(Hub()).live_words(receive, send, "127.0.0.1", port)
+        self.assertIn("KITCHEN CEILING", LISTENED_FOR[0].split("/"))
 
     async def test_with_no_live_model_running_the_screen_is_told_quietly(self):
         server = await asyncio.start_server(lambda r, w: None, "127.0.0.1", 0)
