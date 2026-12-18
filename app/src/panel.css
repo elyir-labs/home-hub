@@ -7082,11 +7082,34 @@ select.input {
   border-color: var(--danger);
   color: var(--bg);
 }
-/* above the bar it is placed as the roofline's look card is (.say-look), only wider, for the sentence */
+/* design/routines/SayA: while a routine is read back the box keeps the sentence and has the bar to itself, the
+   rest stepping aside as it does while somebody types; the card stands centered over the box; and the page behind
+   sits under a veil, so the card is the one thing to answer */
 .bottombar .say-look.say-routine {
-  width: 680px;
-  max-width: calc(100vw - 32px);
+  left: 50%;
+  translate: -50% 0;
+  width: 816px;
+  max-width: calc(100vw - 20px);
   margin: 0;
+}
+.dock-body:has(.say-routine) > :not(.say),
+.bottombar:not(.dock):has(.say-routine) > :not(.say) {
+  display: none;
+}
+.bottombar:not(.dock) .say:has(.say-routine) {
+  flex: 1 1 auto;
+}
+/* painted first inside the bar, so the box above it stays lit; fixed, so it covers the page (nothing in the bar's
+   own chain is a backdrop root while a card is up) */
+.bottombar:has(.say-routine)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgba(9, 13, 24, 0.5);
+  backdrop-filter: blur(5px);
+}
+:root[data-shade='light'] .bottombar:has(.say-routine)::before {
+  background: oklch(0.4 0.04 265 / 0.28);
 }
 .say-kept {
   display: flex;
