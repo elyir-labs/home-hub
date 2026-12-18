@@ -49,7 +49,7 @@
     "answer": { "text": "The answer", "where": "After the OK key at the foot of a resting TV, on a trivia card before the answer shows" },
     "punchline": { "text": "The punchline", "where": "After the OK key at the foot of a resting TV, on a joke card before the punchline shows" },
     "theRoom": { "text": "The {room}", "where": "After the OK key at the foot of a resting TV: OK wakes it on its room; {room} is lowercased" },
-    "bedtime": { "text": "Bedtime", "where": "Bold beside the moon on the Bedtime face of a resting TV, and after the OK key at its foot", "note": "The Bedtime face shows from 10:30 PM to 4 AM while anything is still on." },
+    "bedtime": { "text": "Bedtime", "where": "Bold beside the moon on the Bedtime face of a resting TV, and after the OK key at its foot", "note": "The Bedtime face shows from the house's bedtime (10:30 PM until somebody sets another on a routine) to 4 AM while anything is still on." },
 
     "goodMorning": { "text": "Good morning", "where": "Small heading on the morning card, the first time a screen rests after first light" },
     "leftFromBy": { "text": "Left last night, from {by}", "where": "Under the morning's line when somebody left it the night before" },

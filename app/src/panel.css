@@ -6847,6 +6847,378 @@ select.input {
   color: var(--ink-2);
 }
 
+/* ---------- A routine, read back (RoutineCard.vue, design/routines/, all three together) ----------
+   The sentence is the card: every word that can change is a word to tap, its choices open under it,
+   and the evening is drawn below in lamp. Shared by the command box, Routines and a row opened in place. */
+.rcard {
+  margin-top: 14px;
+  padding: 22px 24px 20px;
+  border-radius: var(--r-lg);
+  border: 1px solid rgba(var(--lamp-rgb), 0.32);
+  background: var(--surface);
+  backdrop-filter: var(--frost);
+}
+.rcard-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.rcard-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  display: grid;
+  place-items: center;
+  color: var(--lamp-text);
+  background: rgba(var(--wash-rgb), 0.08);
+}
+.rcard-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rcard-name {
+  font-size: 22px;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.rcard-room {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.rcard-say {
+  margin: 18px 0 0;
+  font-size: 22px;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+}
+.rcard-bit {
+  white-space: nowrap;
+}
+.rcard-word {
+  color: var(--ink);
+  border-bottom: 2px dotted rgba(var(--lamp-rgb), 0.75);
+  line-height: 1.25;
+}
+.rcard-word.on {
+  color: var(--lamp-text);
+}
+.rcard-pick,
+.rcard-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.chip-btn.dash {
+  background: transparent;
+  border-style: dashed;
+}
+.chip-btn.picked {
+  color: var(--ink);
+  border-color: rgba(var(--lamp-rgb), 0.6);
+  background: rgba(var(--lamp-rgb), 0.12);
+}
+.rcard-x {
+  display: grid;
+  place-items: center;
+  margin-right: -6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.rcard-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+}
+.rcard-step-b {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  background: rgba(var(--wash-rgb), 0.06);
+}
+.rcard-step-v {
+  min-width: 88px;
+  text-align: center;
+  font-size: 16px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.rcard-step.small .rcard-step-b {
+  height: 30px;
+  padding: 0 8px;
+}
+.rcard-step.small .rcard-step-v {
+  min-width: 76px;
+  font-size: 15px;
+}
+.rcard-line,
+.tonight-line {
+  position: relative;
+  height: 46px;
+  margin: 18px 0 0;
+}
+.rcard-axis {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(var(--wash-rgb), 0.09);
+}
+.rcard-on {
+  position: absolute;
+  top: 6px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--lamp);
+  box-shadow: 0 0 18px rgba(var(--lamp-rgb), 0.45);
+}
+.rcard-dot,
+.tonight-dot {
+  position: absolute;
+  top: 5px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: var(--lamp);
+}
+.tonight-dot {
+  width: 10px;
+  height: 10px;
+  top: 8px;
+  margin-left: -5px;
+  box-shadow: 0 0 0 3px var(--surface);
+}
+.rcard-tick {
+  position: absolute;
+  top: 26px;
+  transform: translateX(-50%);
+  font-size: 12.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.rcard-tick.named {
+  color: var(--ink-2);
+}
+.rcard-tick.first {
+  transform: none;
+}
+.rcard-tick.last {
+  transform: translateX(-100%);
+}
+.rcard-bed {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--edge);
+  background: rgba(var(--wash-rgb), 0.04);
+}
+.rcard-bed-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 16px;
+}
+.rcard-bed-why {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.rcard-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.rcard-starts {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.rcard-remove {
+  margin-left: auto;
+  font-size: 14px;
+}
+.rcard-foot .button.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--bg);
+}
+/* above the bar it is placed as the roofline's look card is (.say-look), only wider, for the sentence */
+.bottombar .say-look.say-routine {
+  width: 680px;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+}
+.say-kept {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.say-kept .linkish {
+  margin-left: auto;
+}
+
+/* Routines: the say box and New routine side by side; Tonight; rows that open their card in place */
+.routines-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.routines-top .search {
+  flex: 1 1 280px;
+}
+.routines-add {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.routines-shapes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+.routines-things {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.routines-things-room {
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.routines-shapes > .linkish {
+  align-self: flex-start;
+}
+.routine-open {
+  text-align: left;
+}
+.routines li.routine-editing {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.routines li.routine-editing .rcard {
+  margin-top: 0;
+}
+.routines li.routine-gone {
+  opacity: 0.6;
+}
+.tonight {
+  margin: 0 0 18px;
+}
+.tonight-line {
+  margin-top: 4px;
+}
+.tonight-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+.tonight-item {
+  display: inline-flex;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.tonight-at {
+  color: var(--lamp-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* On its own, on a lamp's or a plug's pane (OnItsOwn.vue, design/routines/ThingC) */
+.own {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.own-head {
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.own-fold {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.own-fold svg:first-child {
+  color: var(--lamp-text);
+}
+.own-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.own-sum {
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--lamp-rgb), 0.6);
+  text-underline-offset: 4px;
+}
+.own-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--edge);
+  background: var(--surface);
+}
+.own-what {
+  flex: 1;
+  min-width: 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 16px;
+}
+.own-what small {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.own-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.own-more {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
 /* ---------- What the lights tell you (SignalsPage.vue, design/signal/Chosen.dc.html) ----------
    A row is the routine row's shape with two more columns: a preview of the signal, drawn in the
    EMITTER color the strip is sent (--c, set per row -- never a palette token, because an LED is not a

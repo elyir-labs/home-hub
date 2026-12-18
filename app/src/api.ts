@@ -755,15 +755,28 @@ export async function getDeviceEvents(id: string, limit = 8): Promise<Event[]> {
 export async function getWhy(roomId: string, limit = 6): Promise<Event[]> {
   const r = await request(`/rooms/${encodeURIComponent(roomId)}/why?limit=${limit}`); if (!r.ok) await fail(r); return r.json()
 }
-/* Routines: the brain's rules.json, read whole and switched on or off one at a time. The panel never edits one here. */
+/* Routines: the brain's rules.json. A routine is kept, changed and taken away one at a time, always from the card
+   that reads it back (design/routines/). `until` and `after` are its end: when it comes and what is undone then. */
 export type Outcome = Record<string, any>
-export type Routine = { id: string; name: string; room: string | string[]; when: Record<string, any>; if?: any[][]; then: Outcome | Outcome[]; enabled?: boolean; by?: string; said?: string; why?: string; noticed?: string; created?: number }
+export type Routine = { id: string; name: string; room: string | string[]; when: Record<string, any>; if?: any[][]; then: Outcome | Outcome[]; enabled?: boolean; by?: string; said?: string; why?: string; noticed?: string; created?: number
+  until?: Record<string, any>; after?: Outcome | Outcome[]; once?: string }
+/** The house's bedtime: every routine "at bedtime" and the TV's night face follow it. `set` is false until somebody said one. */
+export type Bedtime = { at: string; set: boolean }
 /* A routine's rooms and outcomes, always as lists. `room` is one id, "home", "entry" or several ids; `then`
    is one outcome or several run in order. Everything on the panel reads them through these two, so a rule
    that names three rooms is not a shape each caller has to remember to handle. */
 export const roomsOf = (r: Routine): string[] => Array.isArray(r.room) ? r.room : [r.room]
 export const outcomesOf = (r: Routine): Outcome[] => Array.isArray(r.then) ? r.then : r.then ? [r.then] : []
-export type RoutineFile = { rules: Routine[]; drafts?: Routine[]; valid: boolean; errors: string[] }
+export type RoutineFile = { rules: Routine[]; drafts?: Routine[]; valid: boolean; errors: string[]; bedtime?: Bedtime }
+type Kept = { routine: Omit<Routine, 'id'> & { id?: string }; bedtime?: string }
+export const addRoutine = (k: Kept) => post<Routine>('/rules/new', k)
+export async function changeRoutine(id: string, k: Kept): Promise<Routine> {
+  const r = await request(`/rules/${encodeURIComponent(id)}`, { method: 'PUT', headers: json, body: JSON.stringify(k) }); if (!r.ok) await fail(r); return r.json()
+}
+export async function removeRoutine(id: string): Promise<{ removed: Routine }> {
+  const r = await request(`/rules/${encodeURIComponent(id)}`, { method: 'DELETE' }); if (!r.ok) await fail(r); return r.json()
+}
+export const setBedtime = (at: string) => post<Bedtime>('/rules/bedtime', { at })
 export async function getRoutines(): Promise<RoutineFile> {
   const r = await request('/rules'); if (!r.ok) await fail(r); return r.json()
 }
@@ -1089,6 +1102,8 @@ export type Said = ({ kind: 'done'; text: string; said: string; count?: number }
   /* A look for the roofline, said rather than chosen, and playing on the roof now as a draft: kept only
      when told (design/roofline/SaidC.dc.html). */
   | { kind: 'look'; occasion: string | null; occasion_name: string | null; colors: string[]; motion: string; pace: string; words: string; text: string; said: string } | (Routine & { kind: 'rule'; said: string })
+  /* A sentence with a time in it, read back as a routine and not done now: kept only from the card (design/routines/). */
+  | { kind: 'routine'; routine: Routine; bedtime: Bedtime; text: string; said: string }
   /* The house was not sure which thing was meant and asks rather than acting ("Did you mean ...?"), or asks once more
      after a no ("OK, what did you mean?") or a yes to several ("Which one?"). Each option is what saying yes would do. */
   | { kind: 'ask' | 'again'; text: string; options: Meant[]; said: string }) & Answered

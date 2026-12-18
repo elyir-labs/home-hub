@@ -66,7 +66,7 @@ onUnmounted(() => { clearInterval(t1); clearInterval(t2); clearInterval(t3) })
       <div>
         <h1 class="display">{{ greeting }}</h1>
         <p class="lede">{{ line }}</p>
-        <p class="home-next" v-if="next"><Icon name="sparkle" :size="14" />{{ next }}</p>
+        <button class="home-next" v-if="next" @click="store.sheet = 'routines'"><Icon name="sparkle" :size="14" />{{ next }}<Icon name="chevron" :size="14" /></button>
       </div>
       <SceneBar :room="null" />
     </header>

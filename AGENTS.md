@@ -586,6 +586,18 @@ Do not reopen these, and do not propose around them.
   loading, only instead of one. The kinds are `KINDS` in `brain/hub/backgrounds.py` and `app/src/roomPictures.ts`, held
   together by `app/tests/roomPictures.test.ts`. Pinned by that test, `app/e2e/room-pictures.spec.ts` and `brain/tests/test_backgrounds.py`.
 
+- **A routine is said, built or set on its thing, and every way ends on one card** (18 December 2026, `design/routines/`,
+  all three together, Tonight on Routines). A sentence with a time in it is never done now: the fixed grammar reads the
+  time, the end, the days and any condition (`brain/hub/when.py`) and answers with a routine, read back on a card whose
+  every changeable word is a tap, with the evening drawn under it; nothing is kept until Keep it, and the reply is the
+  undo. Routines has the same box at the top, New routine (a common shape, then the thing), Tonight, on its own (the
+  evening by the clock), and rows that open the same card in place; one removed keeps its row as Bring it back. A lamp's
+  or a plug's pane says On its own (comes on, goes off, which days) and writes the same routine. A routine's end undoes
+  only what its own start did. The house has one bedtime (10:30 PM until somebody sets another), which routines and the
+  TV's night face follow. Only what says bedtime follows it: a time somebody set stays that time, near bedtime or not,
+  and nothing is moved onto bedtime for them (the roofline's own 11 PM stays its own). The words are "At a specific time", never "At a time". `RoutineCard.vue`, `routine.ts`,
+  `OnItsOwn.vue`, `brain/hub/rules.py`; pinned by `app/tests/routine.test.ts`, `app/e2e/routines.spec.ts` and
+  `brain/tests/test_routines_said.py`.
 - **Home says one reminder, in one place** (4 December 2026, `design/polish/`, One reminder, MoreC). On every screen what
   needs a person now keeps its own line in the band (a phone asking, the power out, the hub updating, a knock in its
   first hour, the strip controller, a signal being tried, Needs a look). Everything else -- news, things found nearby,
