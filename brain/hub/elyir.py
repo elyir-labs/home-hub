@@ -48,7 +48,26 @@ class ElyirAccount:
     # ---- what the house holds ----
     @property
     def linked(self) -> bool:
-        return bool(self.state.get("token"))
+        """On a person's account. A house made known only to be paid for (adopt) isn't, until somebody pays."""
+        return bool(self.state.get("token")) and not self.state.get("unowned")
+
+    @property
+    def token(self) -> str | None:
+        return self.state.get("token") or None
+
+    def adopt(self, hub: str, token: str) -> None:
+        """Known to the account so that its away from home can be paid for, with nobody in it yet (address.py)."""
+        if self.token: return
+        self.state = {"hub": hub, "token": token, "unowned": True, "members": []}
+        self._save()
+
+    def owned(self) -> None:
+        """Somebody paid, and is the house's owner on the account now. The next check fetches who."""
+        if not self.state.get("unowned"): return
+        self.state.pop("unowned")
+        self.state["linked"] = time.time()
+        self._save()
+        self.hub.log.add("house", "elyir", None, "on an Elyir account", source="user", detail={})
 
     def _save(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -95,7 +114,8 @@ class ElyirAccount:
         if self.linked: raise AccountError(409, wording("elyir.alreadyLinked"))
         code = (code or "").strip()
         if not code or len(code) > 200: raise AccountError(400, wording("elyir.badCode"))
-        got = await self.call("POST", "/v1/hubs", {"code": code, **self._door()}, hub_token=False)
+        # A house made known only to be paid for is claimed by the code rather than made again.
+        got = await asyncio.to_thread(self._call, "POST", "/v1/hubs", {"code": code, **self._door()}, self.token)
         if not str(got.get("token") or "").startswith("hb_"): raise AccountError(503, wording("elyir.unreachable"))
         self.state = {"hub": got.get("hub"), "token": got["token"], "linked": time.time(), "members": []}
         self._save()
@@ -106,9 +126,9 @@ class ElyirAccount:
     async def unlink(self, tell: bool = True) -> None:
         """Off the account: Start over, Moving out, or somebody who can change things here saying so. The account is
         told when it can be; the house forgets either way, and the phones that came in with it go."""
-        if not self.linked: return
+        if not self.token: return
         if tell:
-            try: await self.call("DELETE", "/v1/hubs/self")
+            try: await asyncio.to_thread(self._call, "DELETE", "/v1/hubs/self", None, self.token)
             except AccountError as e: log.warning("the account wasn't told the house left: %s", e)
         self.state = {}
         try: self.path.unlink()

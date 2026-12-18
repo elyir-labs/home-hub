@@ -58,30 +58,30 @@ HUB_TOKEN = "hb_" + "h" * 43
 
 
 class Account:
-    """account.elyir.com, as far as the hub can tell: bench-cloud's cloud/hubs.py."""
+    """account.elyir.com, as far as the hub can tell: bench-cloud's cloud/hubpay.py."""
     def __init__(self):
-        self.hubs: dict[str, dict] = {}       # token -> {"name", "home", "paid"}
+        self.hubs: dict[str, dict] = {}       # token -> {"label", "name", "paid"}
         self.codes = 0
 
     def __call__(self, method, url, body=None, secret=None):
         path = url.removeprefix("https://account.example")
-        if path == "/v1/hubs" and method == "POST":
-            self.hubs[HUB_TOKEN] = {"name": body["name"], "home": body["home"], "paid": False}
+        if path == "/v1/hub" and method == "POST":
+            self.hubs[HUB_TOKEN] = {"label": body["label"], "name": body["name"], "paid": False}
             self.codes += 1
-            return 200, {"hub": "hb1", "hub_token": HUB_TOKEN, "code": f"hc_{self.codes}", "code_expires": 0}
+            return 200, {"hub": "h_1", "token": HUB_TOKEN, "code": f"hp_{self.codes}"}
         hub = self.hubs.get(secret or "")
         if hub is None: return 401, {"error": "This hub isn't known here."}
         if path == "/v1/hub/code":
             self.codes += 1
-            return 200, {"code": f"hc_{self.codes}", "code_expires": 0}
+            return 200, {"code": f"hp_{self.codes}"}
         if path == "/v1/hub/ticket":
-            return (200, {"ticket": f"ticket-for-{hub['name']}", "until": 1.9e9, "expires": 0}) if hub["paid"] else (403, {"error": "not paid"})
+            return (200, {"ticket": f"ticket-for-{hub['label']}", "until": 1.9e9, "expires": 0}) if hub["paid"] else (403, {"error": "not paid"})
         if path == "/v1/hub" and method == "DELETE":
             hub["paid"], hub["ended"] = False, True
             return 204, None
         if path == "/v1/hub":
-            return 200, {"name": hub["name"], "payer": "t•••i@example.com" if hub["paid"] else None,
-                         "plan": {"on": hub["paid"], "until": 1.9e9 if hub["paid"] else None, "cancels": False, "price": "$3 a month"}}
+            return 200, ({"payer": "sam@example.com", "plan": {"name": "monthly", "price": "$3 a month", "until": 1.9e9, "cancels": False}}
+                         if hub["paid"] else {"payer": None, "plan": None})
         return 404, None
 
 
@@ -230,13 +230,32 @@ class Addressing(ApiTest):
 
     def test_claiming_hands_the_wall_a_code_for_the_payment_page_and_keeps_the_token(self):
         out = self.client.post("/address", json={"name": "jordan"}).json()
-        self.assertEqual(out["pay"], "https://account.example/hub?c=hc_1")
-        self.assertEqual(self.service.account.hubs[HUB_TOKEN], {"name": "jordan", "home": "Jordan's house", "paid": False})
+        self.assertEqual(out["pay"], "https://account.example/hub?c=hp_1")
+        self.assertEqual(self.service.account.hubs[HUB_TOKEN], {"label": "jordan", "name": "Jordan's house", "paid": False})
         self.assertNotIn(HUB_TOKEN, json.dumps(out)); self.assertNotIn(HUB_TOKEN, json.dumps(self.client.get("/address").json()))
-        self.assertEqual(json.loads((self.data / "address.json").read_text())["account"], {"api": "https://account.example", "token": HUB_TOKEN})
+        # the house's one token on the account is the account link's, kept as not anybody's yet
+        kept = json.loads((self.data / "elyir-account.json").read_text())
+        self.assertEqual((kept["token"], kept["hub"], kept["unowned"]), (HUB_TOKEN, "h_1", True))
+        self.assertFalse(self.hub.elyir.linked)
+        self.assertNotIn("account", json.loads((self.data / "address.json").read_text()))
         # asked again (the wall's code ran out, or it is opened in the browser again): the same hub, a fresh code
-        self.assertEqual(self.client.post("/address/pay").json(), {"pay": "https://account.example/hub?c=hc_2"})
+        self.assertEqual(self.client.post("/address/pay").json(), {"pay": "https://account.example/hub?c=hp_2"})
         self.assertEqual(len(self.service.account.hubs), 1)
+
+    def test_a_house_already_on_an_account_asks_it_for_the_code(self):
+        self.hub.elyir.state = {"hub": "h_9", "token": HUB_TOKEN, "members": []}
+        self.service.account.hubs[HUB_TOKEN] = {"label": "", "name": "Jordan's house", "paid": False}
+        out = self.client.post("/address", json={"name": "jordan"}).json()
+        self.assertEqual(out["pay"], "https://account.example/hub?c=hp_1")
+        self.assertIn(("POST", "https://account.example/v1/hub/code"), self.service.calls)
+        self.assertNotIn(("POST", "https://account.example/v1/hub"), self.service.calls)
+
+    def test_once_it_is_paid_the_house_is_on_the_payers_account(self):
+        self.client.post("/address", json={"name": "jordan"})
+        self.service.account.hubs[HUB_TOKEN]["paid"] = True
+        self.assertTrue(self.hub.address.carry())
+        self.assertTrue(self.hub.elyir.linked)
+        self.assertNotIn("unowned", json.loads((self.data / "elyir-account.json").read_text()))
 
     def test_nothing_to_pay_by_hand_or_with_no_address(self):
         self.assertEqual(self.client.post("/address/pay").status_code, 409)
@@ -252,7 +271,7 @@ class Addressing(ApiTest):
         self.assertEqual(out.json()["house"], "jordan"); self.assertIsNone(out.json()["pay"])
         self.assertEqual(self.client.post("/address/pay").status_code, 503)
         self.service.account = account
-        self.assertEqual(self.client.post("/address/pay").json(), {"pay": "https://account.example/hub?c=hc_1"})
+        self.assertEqual(self.client.post("/address/pay").json(), {"pay": "https://account.example/hub?c=hp_1"})
 
     def test_once_it_is_paid_the_wall_moves_on_by_itself_and_says_who_pays(self):
         self.client.post("/address", json={"name": "jordan"})
@@ -262,7 +281,7 @@ class Addressing(ApiTest):
         self.hub.address._tried = 0; self.hub.address._paid = None
         seen = self.client.get("/address").json()
         self.assertTrue(seen["carried"])
-        self.assertEqual(seen["paid"], {"payer": "t•••i@example.com", "price": "$3 a month", "paid_until": 1.9e9, "cancels": False})
+        self.assertEqual(seen["paid"], {"payer": "sam@example.com", "price": "$3 a month", "paid_until": 1.9e9, "cancels": False, "free": False})
 
     def test_the_account_is_asked_only_while_somebody_may_be_paying(self):
         self.client.post("/address", json={"name": "jordan"})
