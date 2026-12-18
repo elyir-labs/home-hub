@@ -40,18 +40,12 @@
       "text": "Say which door it is for.",
       "where": "Error message when the which-door step is sent with an empty name"
     },
-    "unknownRoom": {
-      "text": "The hub does not know that room.",
-      "where": "Error message when the which-door step names a room the house doesn't have (it was removed meanwhile)"
-    },
+    "unknownRoom": { "text": "That room is no longer here.", "where": "Error message when the which-door step names a room the house doesn't have (it was removed meanwhile)" },
     "notWaitingToFinish": {
       "text": "That sensor is not waiting to be finished.",
       "where": "Error message when a sensor marked Not on a door yet is tapped but is already finished, or another is being added"
     },
-    "unknownSensor": {
-      "text": "The hub does not know that sensor.",
-      "where": "Error message when removing a door sensor the hub has already forgotten"
-    },
+    "unknownSensor": { "text": "That sensor is no longer here.", "where": "Error message when removing a door sensor the hub has already forgotten" },
     "theDoorSensor": {
       "text": "The door sensor",
       "where": "Name used in the confirmation after a door sensor is removed, when it was removed before it was given a door"

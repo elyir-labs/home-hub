@@ -18,16 +18,8 @@
       "text": "Garage door",
       "where": "One of the answers offered for which door a new garage door board is for; becomes its name"
     },
-    "gone": {
-      "text": "The strip stopped asking to be added before it could be set up. If it was unplugged, plug it back in — it will ask again.",
-      "where": "Lede of the failure page on the add-a-light-strip sheet when the strip stopped advertising before it could be set up (most often because it restarted)",
-      "note": "A strip gets a new Bluetooth address every time it restarts, so the hub looks for it once more before saying this."
-    },
-    "noMatter": {
-      "text": "This hub cannot add that kind of light yet — a part of it has never been set up. That is ours to fix rather than yours, and it is nothing you have done wrong.",
-      "where": "Lede of the failure page on the add-a-light-strip sheet when the hub's Matter part was never set up, so it can't add a light that joins that way",
-      "note": "The fix is ours (an update), not the household's."
-    },
+    "gone": { "text": "The strip stopped asking to be added before it could be set up. If it was unplugged, plug it back in and it will ask again.", "where": "Lede of the failure page on the add-a-light-strip sheet when the strip stopped advertising before it could be set up (most often because it restarted)", "note": "A strip gets a new Bluetooth address every time it restarts, so the hub looks for it once more before saying this." },
+    "noMatter": { "text": "This hub cannot add that kind of light yet, because a part of it has never been set up. That is ours to fix rather than yours, and it is nothing you have done wrong.", "where": "Lede of the failure page on the add-a-light-strip sheet when the hub's Matter part was never set up, so it can't add a light that joins that way", "note": "The fix is ours (an update), not the household's." },
     "noBluetooth": {
       "text": "This hub has no Bluetooth to look for a light strip with.",
       "where": "Lede of the failure page on the add-a-light-strip sheet, or the line on Add while it looks, when the hub has no Bluetooth of its own and no bridge heard anything",
@@ -53,16 +45,8 @@
       "text": "The strip would not finish being added. Unplug it and try again.",
       "where": "Lede of the failure page on the add-a-light-strip sheet when the strip refused to finish joining"
     },
-    "wrongFlashes": {
-      "text": "Those were not the flashes it is showing. Count them again — and note it shows a new set every time it is plugged in.",
-      "where": "Lede of the failure page on the add-a-light-strip sheet when the flashes somebody counted off the strip were wrong",
-      "note": "A strip shows a new set of flashes every time it is plugged in."
-    },
-    "nobodyPressed": {
-      "text": "Nobody pressed the button on it. The button is on the controller, at the end it plugs in at — tap That’s the one again to start over.",
-      "where": "Lede of the failure page on the add-a-light-strip sheet when nobody pressed the strip's button in time",
-      "note": "\"That’s the one\" must match the panel's button on the sheet's first step."
-    },
+    "wrongFlashes": { "text": "Those were not the flashes it is showing. Count them again. It shows a new set every time it is plugged in.", "where": "Lede of the failure page on the add-a-light-strip sheet when the flashes somebody counted off the strip were wrong", "note": "A strip shows a new set of flashes every time it is plugged in." },
+    "nobodyPressed": { "text": "Nobody pressed the button on it. The button is on the controller, at the end it plugs in at. Tap That’s the one again to start over.", "where": "Lede of the failure page on the add-a-light-strip sheet when nobody pressed the strip's button in time", "note": "\"That’s the one\" must match the panel's button on the sheet's first step." },
     "stoppedPartWay": {
       "text": "The strip stopped answering part way through. Try again a little nearer the hub.",
       "where": "Lede of the failure page on the add-a-light-strip sheet when the Bluetooth link to the strip dropped during setup"
@@ -91,11 +75,7 @@
       "text": "the room you chose",
       "where": "Stands in for the room's name in the add sheet's last step (\"…in {room}\") when the room has no name the hub can read"
     },
-    "tooFar": {
-      "text": "That strip is a long way from the hub — it was only just audible when it asked. Set it up in the same room as the hub, then put it where you want it.",
-      "where": "Lede of the failure page on the add-a-light-strip sheet whenever setup fails and the hub heard the strip only faintly, in place of whatever went wrong",
-      "note": "Faintly means below -60 dBm: from a real hub a link holds at -51 and dies within 5 seconds at -64."
-    },
+    "tooFar": { "text": "That strip is a long way from the hub, which only just heard it when it asked. Set it up in the same room as the hub, then put it where you want it.", "where": "Lede of the failure page on the add-a-light-strip sheet whenever setup fails and the hub heard the strip only faintly, in place of whatever went wrong", "note": "Faintly means below -60 dBm: from a real hub a link holds at -51 and dies within 5 seconds at -64." },
     "aGarageDoor": {
       "text": "A garage door",
       "where": "Heading of the add sheet for a garage door board nobody has named yet, and the name on its line on Add"

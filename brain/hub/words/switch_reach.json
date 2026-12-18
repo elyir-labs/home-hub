@@ -71,7 +71,7 @@
     "checkStopped": { "text": "The bridge stopped answering before it had asked every switch. Try again in a minute.", "where": "Summary line of the Light switches sheet after a check that did not finish, until the next one" },
     "checkFailed": { "text": "The bridge could not be asked. Try again in a minute.", "where": "Summary line of the Light switches sheet after a check could not be sent, until the next one" },
     "linksRunningTitle": { "text": "Finding which switches hear each other", "where": "Heading of the card with a progress bar while the hub finds which switches hear each other" },
-    "linksRunningText": { "text": "About {time} left. No light changes, and every switch works as usual. You can close this; it carries on.", "where": "Line under the progress bar while the hub finds which switches hear each other; {time} is like two minutes" },
+    "linksRunningText": { "text": "About {time} left. No light changes, and every switch works as usual. You can close this, and it carries on.", "where": "Line under the progress bar while the hub finds which switches hear each other; {time} is like two minutes" },
     "linksFound": { "text": "Which switches hear each other was found {when}.", "where": "Line at the foot of the Light switches sheet once it has been found, beside Look again; {when} is how long ago or a date and time" },
     "linksOfferTitle": { "text": "See what each switch talks through", "where": "Heading of the card offering to find which switches hear each other", "note": "Offered once, in words, with how long it takes (AGENTS.md §5, switch-links-ask)." },
     "linksOfferButton": { "text": "Find out", "where": "Button on the card offering to find which switches hear each other" },
