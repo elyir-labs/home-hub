@@ -84,6 +84,11 @@ class WireTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.got[1][1], {"rate": 16000, "width": 2, "channels": 1})
         self.assertGreater(kinds.count("audio-chunk"), 1)
 
+    async def test_the_house_names_go_with_the_sentence_in_wyomings_own_field(self):
+        port = await self.whisper()
+        await ear.recognize(b"\0" * 3200, 16000, 2, 1, "en", "127.0.0.1", port, names=["Kitchen", "Christmas Tree"])
+        self.assertEqual(self.got[0], ("transcribe", {"language": "en", "transcript_names": ["Kitchen", "Christmas Tree"]}))
+
     async def test_a_model_that_hangs_up_is_one_kind_of_failure(self):
         port = await self.whisper(answer=[])
         with self.assertRaises(ear.EarError): await ear.recognize(b"\0" * 3200, 16000, 2, 1, "en", "127.0.0.1", port)
@@ -99,10 +104,29 @@ class WireTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ear.EarError): await ear.recognize(b"\0" * 3200, 16000, 2, 1, "en", "127.0.0.1", port)
 
 
+class HouseWordsTests(unittest.TestCase):
+    def test_the_rooms_then_the_things_that_can_be_worked_each_once(self):
+        from tests.test_commands import Hub
+        home = Hub().home
+        home.rooms["kitchen"].devices.append(home.devices["light.kitchen_ceiling"])   # said twice, kept once
+        words = ear.house_words(home)
+        rooms = [r.name for r in home.rooms.values() if r.devices and r.id != "unassigned"]
+        self.assertEqual(words[:len(rooms)], rooms)
+        for name in ("Kitchen ceiling", "Kitchen speaker", "Den thermostat", "Front door", "Garage door"):
+            self.assertIn(name, words)
+        self.assertNotIn("Kitchen temperature", words)     # a reading, not a thing anybody tells what to do
+        self.assertNotIn("Kasa KL125 Bulb", words)          # not in a room yet
+        self.assertNotIn("Kids' room", words)               # nothing in it to say
+        self.assertEqual(len(words), len({w.lower() for w in words}))
+
+    def test_no_house_no_names(self):
+        self.assertEqual(ear.house_words(None), [])
+
+
 class RouteTests(ApiTest):
     def hearing(self, said="Kitchen lights off.", model="base.en"):
         async def fake(pcm, rate, width, channels, language, *a, **kw):
-            self.asked = (len(pcm), rate, language)
+            self.asked, self.names = (len(pcm), rate, language), kw.get("names")
             if isinstance(said, Exception): raise said
             return said
         return mock.patch.multiple(ear, ENGINE="whisper", MODEL=model, recognize=fake)
@@ -120,12 +144,18 @@ class RouteTests(ApiTest):
             r = self.send()
         self.assertEqual((r.status_code, r.json()), (200, {"said": "Kitchen lights off."}))
         self.assertEqual(self.asked, (32000, 16000, "en"))
+        self.assertEqual(self.names, ear.house_words(api.hub.home))
 
     def test_the_words_are_a_sentence_the_house_runs_as_it_stands(self):
         """What the model writes -- a capital, a full stop -- goes to /say untouched and is understood."""
         with self.hearing():
             said = self.send().json()["said"]
             self.assertEqual(self.client.post("/say", json={"text": said, "spoken": True}).status_code, 200)
+
+    def test_only_the_model_the_names_were_measured_with_is_given_them(self):
+        with self.hearing(model="tiny.en"):
+            self.send()
+        self.assertEqual(self.names, [])
 
     def test_a_quiet_room_is_nothing_said_rather_than_a_failure(self):
         with self.hearing(said=""):

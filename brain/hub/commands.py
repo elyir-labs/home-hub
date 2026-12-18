@@ -133,6 +133,7 @@ def _fits(d, t: str) -> int:
 
 def norm(s: str) -> str:
     s = (s or "").replace("’", "'").replace("‘", "'").lower()
+    s = re.sub(r"\bx-?mas\b", "christmas", s)    # a thing named "Outdoor Xmas Light" is said with "Christmas"
     s = re.sub(r"[^\w\s'%/-]", " ", s)
     return re.sub(r"\s+", " ", s).strip()
 
@@ -174,6 +175,14 @@ def _spoken(text: str):
     n = 0
     for w in run: n = (n or 1) * 100 if w == "hundred" else n + WORD_NUM[w]
     return float(n)
+
+
+def _pct(text: str):
+    """A percentage, typed ("40%") or said ("forty percent", "forty per cent")."""
+    m = re.search(r"(\d+)\s*(%|percent|per cent)", text)
+    if m: return int(m.group(1))
+    m = re.search(rf"((?:\b(?:{'|'.join(w for w in WORD_NUM if len(w) > 2)}|hundred)\s+)+)(?:percent|per cent)\b", text)
+    return int(_spoken(m.group(1))) if m else None
 
 
 def _minutes(text: str):
@@ -553,7 +562,7 @@ class Commands:
     async def _meant(self, said: str, meant: str) -> dict:
         d = self.hub.home.devices.get(meant)
         if d is None or d.room_id == "unassigned": raise NotUnderstood(wording("commands.sayWhat"))
-        _, t = find_room(_tidy(said), self.hub.home.rooms)
+        _, t = find_room(self._spell(_tidy(said)), self.hub.home.rooms)
         return await self._device([d], t, kind_of(d).split(".")[0], None, said, self.hub.home.rooms.get(d.room_id), False)
 
     async def _asking(self, e: "Ask", said: str) -> dict:
@@ -576,7 +585,7 @@ class Commands:
         said = str(answering.get("said") or "")
         offered = [self.hub.home.devices[i] for i in answering.get("options") or [] if i in self.hub.home.devices]
         if not said or not offered: return None
-        t = _tidy(reply)
+        t = self._spell(_tidy(reply))
         if re.fullmatch(YES, t):
             if len(offered) == 1: return await self.say(said, room_id, spoken, meant=offered[0].id)
             return self._again(wording("commands.whichOne"), offered)
@@ -595,6 +604,25 @@ class Commands:
         if no and not rest: return self._again(wording("commands.whatDidYouMean"))
         if no: return await self.say(rest, room_id, spoken)
         return None
+
+    def _spell(self, t: str) -> str:
+        """The sentence with words run together or split the way the house's own names have them. Speech-to-text
+        writes "night light" for the Nightlight and "doorbell" for the Door Bell, and neither is a mishearing."""
+        names = [norm(d.name) for d in self.hub.home.devices.values() if d.room_id != "unassigned"]
+        names += [norm(r.name) for r in self.hub.home.rooms.values() if r.id != "unassigned"]
+        whole = {w for n in names for w in n.split() if len(w) >= 6}
+        apart = {a + b: f"{a} {b}" for n in names for a, b in zip(n.split(), n.split()[1:]) if len(a) >= 3 and len(b) >= 3}
+        words, out, i = t.split(), [], 0
+        while i < len(words):
+            pair = "".join(words[i:i + 2]) if i + 1 < len(words) else ""
+            if pair and (pair in whole or _plain(pair) in whole):
+                out.append(pair); i += 2; continue
+            w = words[i]
+            if w not in whole and _plain(w) in apart and _plain(w) not in whole:
+                out.append(apart[_plain(w)] + w[len(_plain(w)):])
+            else: out.append(w)
+            i += 1
+        return " ".join(out)
 
     def _again(self, text: str, offered=()) -> dict:
         out = {"kind": "again", "text": text, "options": [{"id": d.id, "name": d.name, "label": d.name} for d in offered]}
@@ -623,7 +651,7 @@ class Commands:
 
     # ---- the grammar ----
     async def _grammar(self, said: str, here):
-        t = _tidy(said)
+        t = self._spell(_tidy(said))
         if not t: raise NotUnderstood(wording("commands.sayWhat"))
         # A time in the sentence makes it a routine, read back on a card and kept only when told: never done now
         # (design/routines/). It is read before anything else can act on the words around it.
@@ -875,6 +903,10 @@ class Commands:
     def _target(self, t: str, devices: list, room, about: str = ""):
         """A device by name, else a kind of thing by its word. (devices, the rest of the sentence, kind, flavor)."""
         d, n = self._by_name(t, devices, about)
+        # A longer name said in full is that thing wherever it is: "is the left door open?" asked in a room with a
+        # speaker called Left is about the door.
+        far, said_far = self._by_name(t, [x for x in self.hub.home.devices.values() if x.room_id != "unassigned"], about)
+        if far and len(said_far) > len(n): d, n = far, said_far
         if d: return [d], _cut(re.escape(n), t), kind_of(d).split(".")[0], None
         d = self._by_words(t, devices)
         if d: return [d], t, kind_of(d).split(".")[0], None
@@ -939,9 +971,9 @@ class Commands:
                 return await self._do(targets, "on", {}, said, wording("commands.sounding", who=who))
             raise NotUnderstood(wording("commands.alarmHow"))
         if kind in ("light", "switch", "fan", "media", "climate", "appliance"):
-            pct = re.search(r"(\d+)\s*(%|percent)", rest)
+            pct = _pct(rest)
             if kind == "light":
-                if pct: return await self._do(targets, "on", {"brightness_pct": max(1, min(100, int(pct.group(1))))}, said, wording("commands.toPercent", who=who, pct=max(1, min(100, int(pct.group(1))))))
+                if pct is not None: return await self._do(targets, "on", {"brightness_pct": max(1, min(100, pct))}, said, wording("commands.toPercent", who=who, pct=max(1, min(100, pct))))
                 if _has("dim|dimmer|lower|low|soft|softer|down", rest): return await self._do(targets, "on", {"brightness_pct": 30}, said, wording("commands.dimmed", who=who))
                 if _has("bright|brighter|brighten|full|up|max|all the way", rest): return await self._do(targets, "on", {"brightness_pct": 100}, said, wording("commands.upBright", who=who))
             if kind == "media":
@@ -950,8 +982,8 @@ class Commands:
                 if _has("next|skip", rest): return await self._do(targets, "next", {}, said, wording("commands.nextTrack"))
                 if _has("previous|back|last track|again", rest): return await self._do(targets, "previous", {}, said, wording("commands.previousTrack"))
                 if _has("mute|silence|silent", rest): return await self._do(targets, "volume", {"volume_level": 0.0}, said, wording("commands.muted", who=who))
-                if pct or _has("volume|louder|quieter|softer|turn (it )?up|turn (it )?down|up|down", rest):
-                    if pct: level = int(pct.group(1)) / 100
+                if pct is not None or _has("volume|louder|quieter|softer|turn (it )?up|turn (it )?down|up|down", rest):
+                    if pct is not None: level = pct / 100
                     else:
                         now = float(first.attrs.get("volume_level") or 0.3)
                         level = now + (0.1 if _has("up|louder|more", rest) else -0.1)

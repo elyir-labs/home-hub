@@ -9,15 +9,17 @@ draws words on a screen: what the house acts on is still Whisper's reading of th
 an N150: the first word shows about 0.9 s after speech starts, every word 0.5 s after it ends, and it
 costs under a tenth of one core (docs/voice.md).
 
-It speaks Wyoming to the brain on loopback, as the other voice parts do: audio-start, audio-chunk...,
-audio-stop in; transcript-chunk out each time the words change, and transcript at the end. Nothing is
+It speaks Wyoming to the brain on loopback, as the other voice parts do: transcribe with the house's names, audio-start,
+audio-chunk..., audio-stop in; transcript-chunk out each time the words change, and transcript at the end. The names
+are listened for (sherpa-onnx's hotwords), which needs the model's word pieces with their scores: `live-bpe.vocab`,
+written once from the archive's bpe.model and kept beside this file, since a hub keeps only the four files below. Nothing is
 kept: the audio lives for the length of one connection and the words are never logged.
 
 The model is fetched on the first start into the service's own folder and checked against the hashes
 below, because a model is code the hub runs. Without the internet that first time, the service says
 so and tries again later; the house still hears, it just shows the words at the end.
 """
-import array, asyncio, hashlib, logging, os, shutil, tarfile, time, urllib.request
+import array, asyncio, hashlib, logging, os, re, shutil, tarfile, time, urllib.request
 from pathlib import Path
 
 from .voice import _read_event, _write_event
@@ -30,6 +32,8 @@ DATA = Path(os.environ.get("HUB_DATA") or "/data")
 RATE = 16000
 MAX_SECONDS = 20
 RETRY = 600
+VOCAB = Path(__file__).with_name("live-bpe.vocab")
+HOTWORDS_SCORE = 2.5     # measured on the NUC: 1.5 got 8 more of 364 sentences right, 2.5 got 14
 
 NAME = "sherpa-onnx-streaming-zipformer-en-2023-06-26-mobile"
 URL = f"https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/{NAME}.tar.bz2"
@@ -94,7 +98,17 @@ def recognizer(d: Path):
     f = {k.split("-")[0].split(".")[0]: str(d / k) for k in FILES}
     return sherpa_onnx.OnlineRecognizer.from_transducer(
         tokens=f["tokens"], encoder=f["encoder"], decoder=f["decoder"], joiner=f["joiner"],
-        num_threads=1, sample_rate=RATE, feature_dim=80, decoding_method="greedy_search")
+        num_threads=1, sample_rate=RATE, feature_dim=80, decoding_method="modified_beam_search", max_active_paths=4,
+        hotwords_score=HOTWORDS_SCORE, modeling_unit="bpe", bpe_vocab=str(VOCAB))
+
+
+def hotwords(names) -> str:
+    """The house's names as the model's hotwords: its capitals, letters and apostrophes only, one phrase per slash."""
+    out = []
+    for n in names or ():
+        w = " ".join(re.sub(r"[^A-Z' ]", " ", str(n).replace("’", "'").upper()).split())
+        if w and w not in out: out.append(w)
+    return "/".join(out[:200])
 
 
 def samples(pcm: bytes) -> list[float]:
@@ -110,16 +124,19 @@ def words(rec, stream) -> str:
 
 async def serve_one(rec, reader, writer):
     """One sentence: words back each time they change, and once more at the end."""
-    stream, said, fed = None, "", 0
+    stream, said, fed, names = None, "", 0, []
     try:
         while True:
             ev = await _read_event(reader)
             if ev is None: return
             kind, d, payload = ev
-            if kind == "audio-start":
+            if kind == "transcribe":
+                names = d.get("transcript_names") or []
+            elif kind == "audio-start":
                 if int(d.get("rate") or 0) != RATE or int(d.get("width") or 0) != 2 or int(d.get("channels") or 0) != 1:
                     return await _write_event(writer, "error", {"text": "live words need 16 kHz, 16-bit, mono"})
-                stream = rec.create_stream()
+                hot = hotwords(names)
+                stream = rec.create_stream(hot) if hot else rec.create_stream()
             elif kind == "audio-chunk" and stream is not None and payload:
                 fed += len(payload)
                 if fed > RATE * 2 * MAX_SECONDS: break
