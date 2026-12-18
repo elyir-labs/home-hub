@@ -12,8 +12,8 @@
 import SignIn from './SignIn.vue'
 import { t } from './words'
 
-const emit = defineEmits<{ add: []; pretend: [] }>()
-defineProps<{ error?: string }>()
+const emit = defineEmits<{ add: []; pretend: []; setUp: [] }>()
+defineProps<{ error?: string; canSetUp?: boolean }>()
 </script>
 
 <template>
@@ -25,6 +25,11 @@ defineProps<{ error?: string }>()
       <p class="hs-lede">{{ t('account.doorsLede') }}</p>
       <p class="hs-error" v-if="error">{{ error }}</p>
     </div>
+    <button class="hs-near hs-near-row hs-setup-row" v-if="canSetUp" @click="emit('setUp')">
+      <span class="hs-icon lit"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 11l8-6 8 6v8a1 1 0 01-1 1H5a1 1 0 01-1-1z" /><circle cx="12" cy="14" r="1.4" fill="currentColor" stroke="none" /></svg></span>
+      <span class="hs-near-words"><span class="hs-near-t">{{ t('setup.startRow') }}</span><span class="hs-near-s">{{ t('setup.startRowSub') }}</span></span>
+      <span class="hs-chev">›</span>
+    </button>
     <SignIn />
     <p class="hs-small hs-signin-else">{{ t('account.noAccount') }} <button class="hs-under" @click="emit('add')">{{ t('account.addWithCode') }}</button> · <button class="hs-under" @click="emit('pretend')">{{ t('houses.doorsPretend') }}</button></p>
   </main>
