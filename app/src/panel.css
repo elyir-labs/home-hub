@@ -2907,6 +2907,17 @@ input:focus-visible {
   opacity: 0.7;
   font-size: 0.95em;
 }
+/* The two ways out when the hub could not let itself back in (design/reconnecting/, A): stacked, the safe one first. */
+.offline-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 340px);
+  margin-top: 8px;
+}
+.offline-actions .button {
+  justify-content: center;
+}
 .offline-icon {
   width: 60px;
   height: 60px;

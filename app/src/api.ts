@@ -12,7 +12,7 @@ export type Device = { id: string; name: string; room_id: string; capability: st
 export type Room = { id: string; name: string; devices: Device[]; intent: string; set_by?: string | null; hold_until?: number | null; motion_at?: number | null; colors?: number[][] }   // colors: kept per room, [[hue, amount], …]
 export type Intent = { room: string; intent: string; set_by: string | null; hold_until: number | null }
 export type Home = { name?: string | null; temp_unit?: string; entry?: string[]; hears?: boolean; hears_live?: boolean; rooms: Room[] }   // entry: the rooms people come in through
-export type Driver = 'down' | 'fresh' | 'needs-login' | 'connecting' | 'ready'
+export type Driver = 'down' | 'fresh' | 'needs-login' | 'connecting' | 'ready' | 'stuck'
 export type Part = { id: string; name: string; state: 'unknown' | 'off' | 'adding' | 'ready' | 'failed' | 'sign-in' | 'waiting'; text: string; port: number }
 /* channel: which code this hub follows — 'release' (version tags, what a house runs), or 'main' or
    'development' (that branch, for a hub being worked on), or any other branch an image was built from, until it lands

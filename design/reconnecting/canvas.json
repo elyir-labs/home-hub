@@ -7,6 +7,10 @@
     {
       "id": "page-1",
       "name": "Getting back in when its key stops working"
+    },
+    {
+      "id": "page-2",
+      "name": "Getting back in when its key stops working: not chosen"
     }
   ],
   "artboards": [
@@ -40,20 +44,20 @@
     {
       "file": "SaysB.dc.html",
       "x": 0,
-      "y": 2200,
+      "y": 0,
       "w": 1440,
       "h": 900,
       "title": "B — it says what it is doing",
-      "page": "page-1"
+      "page": "page-2"
     },
     {
       "file": "AsksC.dc.html",
       "x": 0,
-      "y": 3300,
+      "y": 1100,
       "w": 1440,
       "h": 900,
       "title": "C — it asks first",
-      "page": "page-1"
+      "page": "page-2"
     }
   ],
   "annotations": [
@@ -79,23 +83,27 @@
       "y": 1100,
       "w": 500,
       "page": "page-1",
-      "text": "RECOMMENDED: A\n\nThe hub mends itself and the screens say only what they already say when it starts: The hub is starting, a minute or two, nothing needs doing. Signing in again takes a second and nobody sees it. Making a new key restarts the engine, which looks exactly like any other start.\n\nAfterwards, What happened keeps one line saying it let itself back in and why, so whoever looks later can tell it happened.\n\nOnly if both fail does a screen ask anything of a person: Restart first, Start over (behind the passcode, as today) as the last way out. This is the only case where the house truly needs a person, and the only one with buttons.\n\nWhy A: nobody in the house can make a better decision than the hub here, so a screen that explains it or asks permission is a choice that isn't one."
+      "text": "DECIDED 17 DECEMBER 2026: A\n\nThe hub mends itself and the screens say only what they already say when it starts: The hub is starting, a minute or two, nothing needs doing. Signing in again takes a second and nobody sees it. Making a new key restarts the engine, which looks exactly like any other start.\n\nAfterwards, What happened keeps one line saying it let itself back in and why, so whoever looks later can tell it happened.\n\nOnly if both fail does a screen ask anything of a person: Restart first, Start over (behind the passcode, as today) as the last way out. This is the only case where the house truly needs a person, and the only one with buttons.\n\nWhy A: nobody in the house can make a better decision than the hub here, so a screen that explains it or asks permission is a choice that isn't one."
     },
     {
       "id": "b",
       "x": -620,
-      "y": 2200,
+      "y": 0,
       "w": 500,
-      "page": "page-1",
+      "page": "page-2",
       "text": "B: the same mending, said step by step. Honest and reassuring for someone who is watching, but it names a key and records to a household that never knew there was one, on the wall for everyone, for something that is over in two minutes. It also turns an ordinary start into an incident.\n\nThe ticked list could come back on the last screen alone, which is where somebody would want to know what was tried."
     },
     {
       "id": "c",
       "x": -620,
-      "y": 3300,
+      "y": 1100,
       "w": 500,
-      "page": "page-1",
+      "page": "page-2",
       "text": "C: signing in again stays silent, but the restart waits for a tap, behind the passcode, the way Restart does.\n\nIt respects that a restart interrupts the house. But the house is already not working, so the wait costs exactly as long as nobody is looking, which at 3 AM is hours. And the question has one sensible answer."
     }
-  ]
+  ],
+  "decided": {
+    "on": "2026-12-17",
+    "chose": "A"
+  }
 }

@@ -165,9 +165,8 @@ to clean it up.
   screen says what happened in the house's words. The one exception is a service the person signed in to, whose
   reason is given as its own after "It said:", as on Needs a look. `test_an_error_is_shown_only_in_the_house_words`
   holds this, and the starting screen no longer shows the engine's raw error under The hub is starting.
-- **Found while reading, not fixed here:** a hub already set up whose engine refuses its saved key shows Reconnecting
-  for good, because the sign-in page is only part of setup. The sentence under it now says honestly that it won't
-  clear by itself; a way back needs designing.
+- **Found while reading:** a hub already set up whose engine refused its saved key showed Reconnecting for good.
+  Designed and built afterward (`design/reconnecting/`, A): the hub lets itself back in.
 
 ## The pass is done -- what is left
 

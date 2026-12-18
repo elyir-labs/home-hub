@@ -332,6 +332,14 @@ Do not reopen these, and do not propose around them.
   touched says Still on rather than flipping back. A request that never arrived names the hub; only one the hub
   answered with a failure names the light. The band replaces the Reconnecting banner. Pinned by
   `app/tests/reach.test.ts` and `app/e2e/reach.spec.ts`; the rules and words are `app/src/reach.ts`.
+- **A hub whose engine refuses it lets itself back in, and asks for a person only when it can't** (17 December 2026,
+  `design/reconnecting/`, A). It signs in again with the password it made at setup and kept; if that is refused too,
+  the host sets a new one with the engine's own command and starts the engine again (`host/rekey.sh`, whose request
+  carries nothing), at most once an hour. Meanwhile every screen says only The hub is starting, and What happened keeps
+  one line after. Only when both fail does a screen say The hub can't get back into its records, with Restart the hub
+  (a full restart) and Start over. The corner never says Connected while the house behind the hub isn't working.
+  `brain/hub/rekey.py`; pinned by `brain/tests/test_rekey.py`, `app/e2e/reconnecting.spec.ts`, `app/tests/reach.test.ts`
+  and the `rekeying` group in `driver-layer/host/tests.sh`.
 - **A hub with no cable makes a Wi-Fi of its own, and the code on its label joins it** (19 October,
   `design/setup-network/`, A now, B once there is an app). Only while it is on nothing, never without the password
   printed under it, and gone once it is online. The phone's sign-in sheet opens on the panel's own Wi-Fi step, where
