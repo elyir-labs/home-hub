@@ -11105,16 +11105,17 @@ select.input {
 }
 /* The bar's own glass is a backdrop root, so a sheet inside it blurs only the bar and not the tiles it
    reaches up over: a short answer sits over empty sky, but a look or a draft lies across the bento and
-   its words were read through the tiles. Those two get a backing under the glass. */
-[data-face='glass'] .bottombar :is(.say-look, .drafts) {
+   its words were read through the tiles. Those get a backing under the glass, and so does the card after a
+   spoken sentence, which reaches up over the tiles on a wall. */
+[data-face='glass'] .bottombar :is(.say-look, .drafts, .say-heard, .say-note:has(.say-heard-meant)) {
   background-color: rgba(var(--surface-rgb), 0.94);
 }
-:root[data-shade='light'] .bottombar :is(.say-look, .drafts) {
+:root[data-shade='light'] .bottombar :is(.say-look, .drafts, .say-heard, .say-note:has(.say-heard-meant)) {
   background-color: rgba(var(--surface-rgb), 0.985);
 }
 /* And while one is open the bar sets its own blur down: under it, the parts of the card that hang
    out of the bar still showed the rows behind them, whatever the card's own backing. */
-[data-face='glass'] .dock-body:has(.say-look, .drafts) {
+[data-face='glass'] .dock-body:has(.say-look, .drafts, .say-heard, .say-heard-meant) {
   backdrop-filter: none;
 }
 
@@ -14871,6 +14872,21 @@ button.reading[data-held] {
   display: flex;
   gap: 8px;
   margin-top: 6px;
+}
+/* "Did you mean ...?": each thing it might be, as what saying yes would do */
+.say-heard-meant {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.say-note .say-heard-meant {
+  margin-top: 8px;
+}
+/* while the house listens for the answer, under the question */
+.say-heard-listen {
+  font-size: 15px;
+  color: var(--ink-2);
 }
 /* A sibling of the box, not a child: the pill is `overflow: hidden` under glass
    and would clip the ring at 56px, and the orb is clipped tighter still to keep

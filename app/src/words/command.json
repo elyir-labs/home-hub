@@ -11,6 +11,8 @@
     "typeInstead": { "text": "Type instead", "where": "Read aloud for the keyboard button beside the wave while the microphone is on; also the second button on the Houses app card (talkInApp), which opens the box to type in" },
     "stopListening": { "text": "Stop listening", "where": "Read aloud for the close button beside the wave while the microphone is on" },
     "listening": { "text": "Listening…", "where": "Under the command box while the microphone is on" },
+    "sayYesOrNo": { "text": "Say yes or no", "where": "On the Did you mean card while the house listens for the answer, before any words are heard" },
+    "sayWhichOne": { "text": "Say which one, or no", "where": "As sayYesOrNo when the card offers two or three things" },
     "try1": { "text": "Try “{a}”", "where": "Under the command box, on Home or in a room, before anything is typed, when the house offers one example; {a} is a sentence this house runs, like “is anything on?”", "note": "The sentences come from the hub (/say/examples), so every one runs in this house." },
     "try2": { "text": "Try “{a}” or “{b}”", "where": "As try1, with two sentences this house runs" },
     "try3": { "text": "Try “{a}”, “{b}” or “{c}”", "where": "As try1, with three: a different kind of thing each, the room on screen first, “is anything on?” last" },
