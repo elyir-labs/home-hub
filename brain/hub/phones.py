@@ -200,7 +200,7 @@ class Phones:
         self._changed()
         return p, token
 
-    def follow_accounts(self, members: dict[str, dict], live: list[str] | None):
+    def follow_accounts(self, members: dict[str, dict], live: "list[str] | None"):
         """Keep the phones people signed in on in step with the account: a person taken off the house, or a sign-in
         that ended (signed out everywhere, the account deleted), takes its phones with it; what a person may do and
         where follows what the owners set."""
