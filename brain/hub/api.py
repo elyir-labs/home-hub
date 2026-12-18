@@ -4007,6 +4007,47 @@ def enable_rule(rule_id: str, body: dict):
     return {"ok": True, "enabled": row["enabled"]}
 
 
+@app.post("/rules/new")
+def new_rule(body: dict):
+    """{"routine": {...}, "bedtime": "22:30"?}: keep one routine, as the card read it back (design/routines/). The
+    bedtime comes with it when the card was the first to ask for one, so a routine is never kept for a bedtime
+    the house does not have yet."""
+    rule = body.get("routine")
+    if not isinstance(rule, dict): raise HTTPException(422, wording("api.unknownRule"))
+    try:
+        if body.get("bedtime"): hub.engine.set_bedtime(str(body["bedtime"]))
+        from .commands import _slug
+        return hub.engine.add({**rule, "id": _slug(str(rule.get("name") or ""))})
+    except ValueError as e: raise HTTPException(422, str(e))
+
+
+@app.post("/rules/bedtime")
+def set_bedtime(body: dict):
+    """{"at": "22:30"}: the house's bedtime, which every routine "at bedtime" and the TV's night face follow."""
+    try: hub.engine.set_bedtime(str(body.get("at") or ""))
+    except ValueError as e: raise HTTPException(422, str(e))
+    return hub.engine.bedtime_info()
+
+
+@app.put("/rules/{rule_id}")
+def change_rule(rule_id: str, body: dict):
+    """{"routine": {...}}: the routine as the card now has it, in place of what it was."""
+    rule = body.get("routine")
+    if not isinstance(rule, dict): raise HTTPException(422, wording("api.unknownRule"))
+    try:
+        if body.get("bedtime"): hub.engine.set_bedtime(str(body["bedtime"]))
+        return hub.engine.replace(rule_id, rule)
+    except KeyError: raise HTTPException(404, wording("api.unknownRule"))
+    except ValueError as e: raise HTTPException(422, str(e))
+
+
+@app.delete("/rules/{rule_id}")
+def remove_rule(rule_id: str):
+    """Take one routine away. The panel keeps its row, drained, as the way to put it back until the screen rests."""
+    try: return {"removed": hub.engine.remove(rule_id)}
+    except KeyError: raise HTTPException(404, wording("api.unknownRule"))
+
+
 @app.get("/rules/{rule_id}/dry-run")
 def dry_run(rule_id: str):
     out = hub.engine.dry_run(rule_id)

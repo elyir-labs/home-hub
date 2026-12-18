@@ -7,11 +7,15 @@
   "pages": [
     {
       "id": "together",
-      "name": "All three together"
+      "name": "All three together",
+      "decided": {
+        "on": "2026-12-18",
+        "chose": "All three together, with Tonight on Routines"
+      }
     },
     {
       "id": "directions",
-      "name": "The three directions"
+      "name": "The three directions: folded into All three together"
     }
   ],
   "artboards": [
