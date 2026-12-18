@@ -76,12 +76,12 @@
     },
     {
       "file": "MatchC.dc.html",
-      "x": 940,
-      "y": 2100,
+      "x": 0,
+      "y": 0,
       "w": 390,
       "h": 844,
       "title": "C: nothing to show; the app asks whether the four on the label match",
-      "page": "setup"
+      "page": "held"
     },
     {
       "file": "WifiList.dc.html",
@@ -166,7 +166,7 @@
     },
     {
       "id": "c",
-      "page": "setup",
+      "page": "held",
       "text": "C: JUST SAY IT MATCHES\n\nThe app shows the four letters it found and asks whether the hub's label says the same.\n\nFOR: the shortest, one tap. Nothing to point at or press.\n\nAGAINST: it proves nothing. Anybody in Bluetooth range of a hub waiting to be set up could answer yes and give it their own Wi-Fi, and then reach Welcome home first and become the house. The four letters were never a secret. Drawn because it is the obvious shortcut, and so its case is on the page."
     },
     {
@@ -187,13 +187,22 @@
     {
       "id": "rec",
       "page": "setup",
-      "text": "RECOMMENDED: A, WITH B'S PRESS FOR A HUB WITHOUT A LABEL\n\nA keeps the one thing every shipped hub already has, its label, and gives the setup a real secret, so the phone can seal the Wi-Fi password and a neighbor can't claim a hub. It costs one look at the hub, which the person is standing next to anyway.\n\nB's press is the answer for the one hub A can't serve, a hub flashed at home with no label, and only on boxes where we have tested the power button. C is not safe to build.\n\nThe start, the Wi-Fi question, the cable and the fallback are the same whichever is picked."
+      "text": "DECIDED 18 DECEMBER 2026 -- A, WITH B'S PRESS FOR A HUB WITHOUT A LABEL\n\nTemi picked A: after Set it up, the app reads the code on the hub's label, and that code's password is what the phone and hub prove to each other over Bluetooth and what seals the Wi-Fi password. A hub that has no label (flashed at home) shows PressB instead: one short press of its power button, only on boxes where the button has been tested; anywhere else it is set up by cable or the hub's own Wi-Fi.\n\nThe start, the Wi-Fi question, the cable and the fallback are as drawn. C keeps its case on the page beside this one."
     }
   ],
   "pages": [
     {
       "id": "setup",
-      "name": "Setting up a hub from the app"
+      "name": "Setting up a hub from the app",
+      "decided": {
+        "on": "2026-12-18",
+        "chose": "A, with B's press for a hub without a label",
+        "board": "LabelA.dc.html"
+      }
+    },
+    {
+      "id": "held",
+      "name": "Setting up a hub from the app: not chosen"
     }
   ]
 }
