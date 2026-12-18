@@ -1268,17 +1268,20 @@ async def device_day(device_id: str):
     hub.ready()
     parts = hub.home.meters.get(device_id)
     if not parts: raise HTTPException(404, wording("api.unknownDevice"))
-    eid = next((parts[r] for r in ("total", "today", "month") if r in parts), None)
     midnight = datetime.now(hub.tz).replace(hour=0, minute=0, second=0, microsecond=0)
     hours: list = [None] * 24
-    if eid and hub.ha:
+    # The lifetime total first, then today's and the month's: a plug may leave any of them unanswered
+    # (the SONOFF plug's lifetime total stayed unknown after it rejoined), and one with no hours says nothing.
+    for eid in [parts[r] for r in ("total", "today", "month") if r in parts]:
+        if not hub.ha: break
         try:
             rows = (await hub.ha.send("recorder/statistics_during_period", start_time=midnight.isoformat(), statistic_ids=[eid],
                                       period="hour", types=["change"], units={"energy": "kWh"}) or {}).get(eid, [])
-            for r in rows:
-                at = datetime.fromtimestamp(r["start"] / 1000, hub.tz)
-                if at.date() == midnight.date() and r.get("change") is not None: hours[at.hour] = round(max(0.0, r["change"]), 3)
-        except Exception: pass
+        except Exception: continue
+        for r in rows:
+            at = datetime.fromtimestamp(r["start"] / 1000, hub.tz)
+            if at.date() == midnight.date() and r.get("change") is not None: hours[at.hour] = round(max(0.0, r["change"]), 3)
+        if any(h is not None for h in hours): break
     return {"since": midnight.timestamp(), "hours": hours}
 
 
@@ -1756,8 +1759,8 @@ def _printer_stream(pid: str, what: str, query: str = ""):
     """A printer's camera or thumbnail, passed through: the panel never holds a printer's token."""
     try: status, headers, resp = hub.printers.fetch(pid, what, query)
     except KeyError as e: raise HTTPException(404, str(e.args[0]) if e.args else str(e))
-    except OSError: raise HTTPException(503, "The printer isn't answering.")
-    if status != 200: resp.close(); raise HTTPException(502 if status >= 500 else 404, "The printer said no.")
+    except OSError: raise HTTPException(503, wording("api.printerNotAnswering"))
+    if status != 200: resp.close(); raise HTTPException(502 if status >= 500 else 404, wording("api.printerSaidNo"))
     def chunks():
         try:
             while (b := resp.read(64 * 1024)): yield b
@@ -3279,7 +3282,7 @@ def glow_still():
     """What the hub's camera sees, for marking where the TV is on a phone (design/tv-glow/, B). Only the house's own
     phones get this far, and nothing is kept: it is taken when asked and handed straight over."""
     try: data, ctype = glow_mod.helper("/still")
-    except Exception: raise HTTPException(503, "The hub's camera isn't answering.")
+    except Exception: raise HTTPException(503, wording("api.hubCameraNotAnswering"))
     return Response(content=data, media_type=ctype or "image/png", headers={"Cache-Control": "no-store"})
 
 
@@ -3998,7 +4001,7 @@ def screens_report(body: dict, request: Request):
     """A screen's own unit, once a minute (startup/screen-report.sh): what it runs. The answer says whether to update now."""
     if request.state.away: raise HTTPException(403)
     try: return hub.developer.report(body or {}, request.client.host if request.client else "")
-    except PermissionError: raise HTTPException(403, "That isn't the key this screen gave before.")
+    except PermissionError: raise HTTPException(403, wording("api.screenKeyChanged"))
     except ValueError: raise HTTPException(400)
 
 

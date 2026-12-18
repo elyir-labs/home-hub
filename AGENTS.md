@@ -742,7 +742,11 @@ doesn't need, no lines shaped to sound wise. **Every word on screen lives in a c
 `app/src/words/<area>.json` for the panel, `app/houses/src/words/` for the Houses app and
 `brain/hub/words/<module>.json` for the hub, each entry with a `where`. Read them with `t('area.key')`
 in the panel and `wording('module.key')` in the hub. After changing one, run `npm run words-sheet` in `app/`, which
-rewrites `design/words/Words.dc.html`, the sheet copy is reviewed on.
+rewrites `design/words/Words.dc.html`, the sheet copy is reviewed on. CI holds both halves: a sentence typed into a template or
+an `HTTPException`/`Said` instead of a catalog fails (`app/tests/words.test.ts`, `brain/tests/test_wording.py`), and
+so does a new line that matches a pattern in docs/copy.md (`npm run lint:words -- --check`). A flagged line that is
+right anyway is kept with `npm run lint:words -- --accept`, which writes `app/mock/words-flagged.json`, and the pull
+request says why. A branch cut before the catalog is brought into it before it merges, not after.
 
 **American spelling everywhere** — code, comments, tests, docs, design notes, commit messages,
 replies: color, behavior, center, recognize, gray, license, canceled, catalog, artifact, neighbor.
