@@ -1,0 +1,141 @@
+/* Turning recording on (design/recording-on/). The room behind, the top bar, the dock, The hub's page and Home's band
+   are pictures of the built panel on the mock house at 1 PM, from the camera-recording branch with recording off
+   (app/mock/recording-on-shots.mjs); the camera frames and everything this collection proposes are drawn here in the
+   values the shipped ones report. The camera pictures are drawn too (pictures/), so no real house is on a board. */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #0d1626; }
+body { font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: #f1eee8; }
+.wall { position: relative; width: 1440px; height: 900px; overflow: hidden; }
+.phone { position: relative; width: 390px; height: 844px; overflow: hidden; }
+.wall > img.bg, .phone > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+h1.display { position: absolute; margin: 0; font-size: 56px; font-weight: 400; letter-spacing: -1.4px; line-height: 57px; color: #f1eee8; }
+.phone h1.display { font-size: 40px; letter-spacing: -1px; line-height: 44px; color: #1d1f24; }
+
+/* A camera's frame on the tab: the shipped .tile.camera. */
+.cam { position: absolute; border-radius: 28px; overflow: hidden; background: #111318; border: 1px solid rgba(255,255,255,.1);
+  box-shadow: inset 0 -46px 56px -48px rgba(18,39,65,.9), 0 23px 52px -26px rgba(13,31,57,.58), 0 2px 10px rgba(13,31,57,.37); }
+.cam img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cam .veil { position: absolute; inset: 0; background: linear-gradient(rgba(12,13,16,.35), transparent 35%, transparent 55%, rgba(12,13,16,.8)); }
+.cam .chip { position: absolute; right: 14px; top: 15px; }
+.chip { display: inline-block; font-size: 11.5px; letter-spacing: .92px; text-transform: uppercase; padding: 5px 9px; border-radius: 999px;
+  background: rgba(12,13,16,.55); color: #b9b5ad; white-space: nowrap; }
+.chip.live { background: #74c69d; color: #0b2216; }
+.cam .foot { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; align-items: center; gap: 10px; }
+.cam .ic { width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,.12); display: grid; place-items: center; flex: none; }
+.cam .ic svg { width: 18px; height: 18px; }
+.cam .nm { font-size: 17px; font-weight: 500; color: #fff; }
+.cam .seen { margin-left: auto; font-size: 13.5px; color: rgba(255,255,255,.82); white-space: nowrap; }
+.cam.small { border-radius: 22px; }
+.cam.small .nm { font-size: 15.5px; }
+
+/* A moment: what a camera saw, kept on the hub. */
+.mo { position: absolute; width: 256px; }
+.mo .pic { position: relative; height: 144px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,.1); background: #111318; }
+.mo .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mo .pic .len { position: absolute; right: 9px; bottom: 8px; font-size: 12px; padding: 3px 7px; border-radius: 999px; background: rgba(12,13,16,.62); color: #f1eee8; }
+.mo .what { margin-top: 11px; font-size: 15.5px; font-weight: 500; line-height: 1.3; color: #f1eee8; }
+.mo .when { margin-top: 3px; font-size: 13.5px; color: #b9b5ad; }
+.mo.new .pic { border-color: rgba(233,184,114,.75); }
+.mo.new .when b { color: #e9b872; font-weight: 500; }
+.mo.rest .pic { display: grid; align-content: center; gap: 6px; padding: 0 20px; background: rgba(255,255,255,.06); }
+.mo.rest .pic .n { font-size: 26px; font-weight: 500; }
+.mo.rest .pic .l { font-size: 13.5px; color: #b9b5ad; line-height: 1.4; }
+
+.section { position: absolute; display: flex; align-items: baseline; gap: 14px; }
+.section .h { font-size: 13px; letter-spacing: 1.6px; text-transform: uppercase; color: #b9b5ad; }
+.section .s { font-size: 14.5px; color: #7f7d77; }
+.seg { position: absolute; display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.08); }
+.seg span { font-size: 14px; padding: 7px 14px; border-radius: 999px; color: #b9b5ad; }
+.seg span.on { background: rgba(255,255,255,.16); color: #f1eee8; }
+
+/* The full-screen viewer: the shipped .viewer and .viewer-frame. */
+.shade { position: absolute; inset: 0; background: rgba(6,7,9,.86); backdrop-filter: blur(14px); }
+.frame { position: absolute; left: 80px; top: 90px; width: 1280px; height: 720px; border-radius: 24px; overflow: hidden; background: #111318;
+  border: 1px solid rgba(255,255,255,.18); box-shadow: 0 30px 80px -30px rgba(0,0,0,.9); }
+.frame > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.frame .fveil { position: absolute; inset: 0; background: linear-gradient(rgba(6,7,9,.55), transparent 30%, transparent 62%, rgba(6,7,9,.78)); }
+.frame .head { position: absolute; left: 24px; top: 22px; right: 24px; display: flex; justify-content: space-between; }
+.frame .name { font-size: 26px; font-weight: 500; letter-spacing: -.39px; }
+.frame .sub { margin-top: 6px; font-size: 14px; color: rgba(255,255,255,.75); }
+.frame .acts { display: flex; gap: 10px; }
+.round { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.14); display: grid; place-items: center; color: #fff; }
+.round svg { width: 22px; height: 22px; }
+.pill { display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 18px; border-radius: 999px; background: rgba(255,255,255,.14);
+  font-size: 15px; color: #fff; white-space: nowrap; }
+.pill.lamp { background: #e9b872; color: #2a1d08; font-weight: 500; }
+.pill svg { width: 18px; height: 18px; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #74c69d; }
+
+/* The notes drawn onto Today's pictures: what is wrong with it, in place. */
+.why-tag { position: absolute; padding: 12px 14px; border-radius: 14px; background: rgba(255,250,240,.95); color: #2b2620; font-size: 14px;
+  line-height: 1.45; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.why-tag b { font-weight: 600; }
+.why-tag.left::before { content: ""; position: absolute; left: -7px; top: 18px; width: 14px; height: 14px; background: inherit; transform: rotate(45deg); }
+
+/* What this collection adds. */
+.h2 { position: absolute; margin: 0; font-size: 26px; font-weight: 500; letter-spacing: -.39px; color: #f1eee8; }
+.lede { position: absolute; margin: 0; font-size: 16px; line-height: 1.5; color: #d8d4cc; }
+.muted { color: #b9b5ad; }
+.quiet { color: #7f7d77; }
+.k { font-size: 11.5px; letter-spacing: 1.4px; text-transform: uppercase; color: #b9b5ad; }
+
+/* The empty half of the tab, holding the offer: glass like the shipped cards, no new surface. */
+.well { position: absolute; border-radius: 28px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1);
+  backdrop-filter: blur(18px); }
+.ghost { position: absolute; width: 200px; }
+.ghost .pic { height: 112px; border-radius: 16px; border: 1px dashed rgba(255,255,255,.22); background: rgba(255,255,255,.03); }
+.ghost .l1 { margin-top: 10px; height: 10px; width: 150px; border-radius: 5px; background: rgba(255,255,255,.12); }
+.ghost .l2 { margin-top: 7px; height: 8px; width: 90px; border-radius: 4px; background: rgba(255,255,255,.08); }
+
+.drive { position: absolute; display: flex; gap: 14px; align-items: center; }
+.drive .di { width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,.1); display: grid; place-items: center; flex: none; color: #f1eee8; }
+.drive .di svg { width: 22px; height: 22px; }
+.drive .dn { font-size: 16px; font-weight: 500; color: #f1eee8; }
+.drive .ds { margin-top: 3px; font-size: 13.5px; color: #b9b5ad; line-height: 1.4; }
+.looking { display: inline-flex; align-items: center; gap: 8px; }
+.looking i { width: 8px; height: 8px; border-radius: 50%; background: #e9b872; box-shadow: 0 0 0 5px rgba(233,184,114,.18); }
+
+.col { position: absolute; }
+.col .k { display: block; margin-bottom: 12px; }
+.col .say { font-size: 13.5px; line-height: 1.45; color: #b9b5ad; }
+.seg.inline { position: static; display: inline-flex; }
+
+.cams-list { display: flex; flex-direction: column; }
+.cams-list .row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.cams-list .row:last-child { border-bottom: 0; }
+.cams-list .thumb { width: 54px; height: 30px; border-radius: 7px; overflow: hidden; flex: none; background: #111318; }
+.cams-list .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cams-list .nm { font-size: 15px; color: #f1eee8; }
+.cams-list .why { font-size: 12.5px; color: #b9b5ad; line-height: 1.35; margin-top: 2px; }
+.cams-list .row > div { flex: 1; }
+.toggle { width: 50px; height: 30px; border-radius: 999px; background: rgba(255,255,255,.16); position: relative; flex: none; }
+.toggle::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #b9b5ad; }
+.toggle.on { background: #e9b872; }
+.toggle.on::after { left: 23px; background: #2a1d08; }
+
+.textlink { font-size: 15px; color: #b9b5ad; }
+
+/* A pane over the page: the shipped pane's glass and radius. */
+.pane { position: absolute; border-radius: 28px; background: rgba(22,30,46,.92); border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 40px 90px -30px rgba(0,0,0,.8); backdrop-filter: blur(24px); }
+.answer { display: flex; gap: 16px; align-items: center; padding: 18px 20px; border-radius: 20px; background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.1); }
+.answer.lead { background: rgba(233,184,114,.14); border-color: rgba(233,184,114,.5); }
+.answer .t { font-size: 17px; font-weight: 500; color: #f1eee8; }
+.answer .s { margin-top: 3px; font-size: 13.5px; color: #b9b5ad; line-height: 1.4; }
+.steps { display: flex; gap: 6px; }
+.steps i { width: 22px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.16); }
+.steps i.on { background: #e9b872; }
+
+/* The hub's own rows, drawn where a page of this collection is new: the shipped .hub-rows values. */
+.hubrows { position: absolute; list-style: none; margin: 0; padding: 0; }
+.hubrows li { display: grid; grid-template-columns: 90px 1fr auto; gap: 14px; align-items: center; padding: 14px 0;
+  border-bottom: 1px solid rgba(255,255,255,.1); }
+.hubrows li:last-child { border-bottom: 0; }
+.hubrows .hk { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: #b9b5ad; }
+.hubrows .hv { font-size: 14.5px; line-height: 1.4; color: #f1eee8; }
+.hubrows .hs { display: block; margin-top: 3px; font-size: 13px; color: #b9b5ad; }
+.btn { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; background: #f1eee8; color: #1d1f24;
+  font-size: 14.5px; font-weight: 500; white-space: nowrap; }
+.page-title { position: absolute; margin: 0; font-size: 44px; font-weight: 400; letter-spacing: -1px; color: #f1eee8; }
