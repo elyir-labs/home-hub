@@ -1264,17 +1264,20 @@ async def device_day(device_id: str):
     hub.ready()
     parts = hub.home.meters.get(device_id)
     if not parts: raise HTTPException(404, wording("api.unknownDevice"))
-    eid = next((parts[r] for r in ("total", "today", "month") if r in parts), None)
     midnight = datetime.now(hub.tz).replace(hour=0, minute=0, second=0, microsecond=0)
     hours: list = [None] * 24
-    if eid and hub.ha:
+    # The lifetime total first, then today's and the month's: a plug may leave any of them unanswered
+    # (the SONOFF plug's lifetime total stayed unknown after it rejoined), and one with no hours says nothing.
+    for eid in [parts[r] for r in ("total", "today", "month") if r in parts]:
+        if not hub.ha: break
         try:
             rows = (await hub.ha.send("recorder/statistics_during_period", start_time=midnight.isoformat(), statistic_ids=[eid],
                                       period="hour", types=["change"], units={"energy": "kWh"}) or {}).get(eid, [])
-            for r in rows:
-                at = datetime.fromtimestamp(r["start"] / 1000, hub.tz)
-                if at.date() == midnight.date() and r.get("change") is not None: hours[at.hour] = round(max(0.0, r["change"]), 3)
-        except Exception: pass
+        except Exception: continue
+        for r in rows:
+            at = datetime.fromtimestamp(r["start"] / 1000, hub.tz)
+            if at.date() == midnight.date() and r.get("change") is not None: hours[at.hour] = round(max(0.0, r["change"]), 3)
+        if any(h is not None for h in hours): break
     return {"since": midnight.timestamp(), "hours": hours}
 
 
