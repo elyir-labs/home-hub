@@ -11,6 +11,14 @@
     {
       "id": "limit",
       "name": "Its overload limit"
+    },
+    {
+      "id": "power-lost",
+      "name": "What a plug draws: not chosen"
+    },
+    {
+      "id": "limit-lost",
+      "name": "Its overload limit: not chosen"
     }
   ],
   "artboards": [
@@ -34,7 +42,7 @@
     },
     {
       "file": "CardA.dc.html",
-      "page": "power",
+      "page": "power-lost",
       "x": 0,
       "y": 1100,
       "w": 1440,
@@ -43,7 +51,7 @@
     },
     {
       "file": "PaneA.dc.html",
-      "page": "power",
+      "page": "power-lost",
       "x": 1560,
       "y": 1100,
       "w": 1440,
@@ -52,7 +60,7 @@
     },
     {
       "file": "PaneB.dc.html",
-      "page": "power",
+      "page": "power-lost",
       "x": 1560,
       "y": 2200,
       "w": 1440,
@@ -106,7 +114,7 @@
     },
     {
       "file": "EditB.dc.html",
-      "page": "limit",
+      "page": "limit-lost",
       "x": 0,
       "y": 1100,
       "w": 1440,
@@ -151,7 +159,7 @@
     },
     {
       "id": "a",
-      "page": "power",
+      "page": "power-lost",
       "x": 3120,
       "y": 1100,
       "w": 520,
@@ -159,7 +167,7 @@
     },
     {
       "id": "b",
-      "page": "power",
+      "page": "power-lost",
       "x": 3120,
       "y": 2200,
       "w": 520,
@@ -199,7 +207,7 @@
     },
     {
       "id": "b-limit",
-      "page": "limit",
+      "page": "limit-lost",
       "x": 1560,
       "y": 1100,
       "w": 520,
@@ -220,6 +228,27 @@
       "y": 1100,
       "w": 500,
       "text": "RECOMMENDED\n\nA.\n\nA plug that can switch itself off for good is something a person should be able to learn by looking, not by being surprised. A says it in plain words on the pane and is changed where it is said; B hides it where nobody looks for it."
+    },
+    {
+      "id": "pick",
+      "page": "power",
+      "x": -620,
+      "y": 2800,
+      "w": 500,
+      "text": "DECIDED 18 DECEMBER 2026\n\nC. A plug's card says what it draws only while it is working (\"Using 1.2 kW\"), and On otherwise. Its pane says what it draws now and since when, today hour by hour, and the totals for today and this month."
+    },
+    {
+      "id": "pick-limit",
+      "page": "limit",
+      "x": -620,
+      "y": 1700,
+      "w": 500,
+      "text": "DECIDED 18 DECEMBER 2026\n\nA. The limit is a third quiet line under the plug's name, \"Cuts out above 1,800 W\" or \"Never cuts out\", and opens in place into Never, 1,200 W and 1,800 W.\n\nThe cut-out state is drawn for every direction and waits on the open question beside it: whether the hub can tell."
     }
-  ]
+  ],
+  "decided": {
+    "on": "2026-12-18",
+    "chose": "C for what a plug draws; A for its limit",
+    "board": "CardC.dc.html"
+  }
 }
