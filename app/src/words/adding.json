@@ -185,7 +185,7 @@
     "matterPlaceholder": { "text": "e.g. 3497-011-2332 or MT:…", "where": "Placeholder in the code field on the typed-code screen" },
     "sharedRow": { "text": "Already in Google Home?", "where": "Row above the brand search on Something with its own app, when the hub can take a code from Google Home" },
     "sharedRowSub": { "text": "Share it here with a code from Google Home", "where": "Second line of the Already in Google Home? row" },
-    "searchLedeOr": { "text": "Or search the brand on the box. Most of them sign in on their own page; some are already on your Wi‑Fi and just need saying yes to.", "where": "Lede of the brand search on Something with its own app, under the Already in Google Home? row" },
+    "searchLedeOr": { "text": "Or search the brand on the box.", "where": "Lede of the brand search on Something with its own app, under the Already in Google Home? row" },
     "sharedHead": { "text": "Share it from the Google Home app", "where": "Heading of the code screen reached by searching Nest or from the Already in Google Home? row" },
     "sharedStaysNest": { "text": "It stays in Google Home too. Its schedule keeps running there.", "where": "Lede of Share it from the Google Home app, reached by searching Nest" },
     "sharedStays": { "text": "It stays in Google Home too.", "where": "Lede of Share it from the Google Home app, reached from the Already in Google Home? row" },
