@@ -38,11 +38,11 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4749 entries</span><span>288 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 115</span></div>
+  <div class="sum"><span>4753 entries</span><span>288 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 115</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
-    <a href="#panel-devices">devices <span>372</span></a>
+    <a href="#panel-devices">devices <span>376</span></a>
     <a href="#panel-why">why <span>114</span></a>
     <a href="#panel-weather">weather <span>18</span></a>
     <a href="#panel-tiles">tiles <span>59</span></a>
@@ -553,6 +553,26 @@
         <td class="key">limitFailed</td>
         <td><div class="text">Couldn't change when it cuts out</div></td>
         <td class="where">Error toast when a plug's Cuts out choice did not reach it</td>
+      </tr>
+      <tr>
+        <td class="key">plugCutOut</td>
+        <td><div class="text">Cut out</div></td>
+        <td class="where">A plug's card, in amber, and the large reading on its pane, after it turned itself off because what was plugged in drew more than its limit<div class="note">design/plug-cutout/, A in amber</div></td>
+      </tr>
+      <tr>
+        <td class="key">plugCutStep</td>
+        <td><div class="text">Press the button on the plug</div></td>
+        <td class="where">Under Cut out on a plug's card, and the bold first line of the one step on its pane</td>
+      </tr>
+      <tr>
+        <td class="key">plugCutWhat</td>
+        <td><div class="text">It turned off at <span class="hole">{time}</span> while drawing <span class="hole">{watts}</span>. Its limit is <span class="hole">{limit}</span>.</div></td>
+        <td class="where">A plug's pane, under the large Cut out; {time} is like 12:52 PM, {watts} like 1,950 W, {limit} like 1,800 W</td>
+      </tr>
+      <tr>
+        <td class="key">plugCutAgain</td>
+        <td><div class="text">That turns it back on. If it cuts out again, unplug one of the devices on it.</div></td>
+        <td class="where">Second line of the step on a cut-out plug's pane, under Press the button on the plug</td>
       </tr>
       <tr>
         <td class="key">plugWatts</td>

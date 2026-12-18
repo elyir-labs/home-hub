@@ -3,7 +3,7 @@
 /* What a plug draws, and the most it may draw before it cuts out (design/plug-power/: C for what it draws, A
    for its limit). The card says Using only while the plug is working, so a heater left running finds somebody
    and a lamp or a sleeping charger still just says On. Whether it is working is the brain's (hub/meter.py). */
-import type { Device } from './api'
+import type { Device, Held } from './api'
 import { locale } from './lang'
 import { t } from './words'
 
@@ -65,4 +65,17 @@ export function dayBars(hours: (number | null)[], nowHour: number): Bar[] {
     when: hour < nowHour ? 'past' : hour === nowHour ? 'now' : 'later',
     height: hour > nowHour || !top || !h ? 0 : h / top,
   }))
+}
+
+/* design/plug-cutout/, A in amber: a plug that cut out is held, as a strip the controller keeps dark is, until
+   somebody presses its button. Whether it did is the brain's (hub/meter.py, Cuts). */
+export const cutOut = (d?: Device | null) => !!d && d.state !== 'on' && d.attrs.cut_at != null
+const together = (s: string) => s.replace(' ', '\u00a0')
+export function cutHeld(d?: Device | null): Held | null {
+  if (!d || !cutOut(d)) return null
+  const time = new Date(d.attrs.cut_at * 1000).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })
+  const text = d.attrs.cut_watts != null && d.attrs.cuts_out
+    ? t('devices.plugCutWhat', { time, watts: together(watts(d.attrs.cut_watts)), limit: together(watts(d.attrs.cuts_out)) })
+    : ''
+  return { held: 'cut', state: t('devices.plugCutOut'), text, next: t('devices.plugCutStep'), after: t('devices.plugCutAgain') }
 }

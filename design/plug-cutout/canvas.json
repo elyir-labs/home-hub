@@ -34,27 +34,27 @@
   },
   {
    "file": "CardLamp.dc.html",
-   "page": "cutout",
+   "page": "cutout-lost",
    "x": 0,
-   "y": 1100,
+   "y": 3300,
    "w": 1440,
    "h": 900,
    "title": "Lamp: the card"
   },
   {
    "file": "PaneLamp.dc.html",
-   "page": "cutout",
+   "page": "cutout-lost",
    "x": 1560,
-   "y": 1100,
+   "y": 3300,
    "w": 1440,
    "h": 900,
    "title": "Lamp: the pane"
   },
   {
    "file": "PhoneLamp.dc.html",
-   "page": "cutout",
+   "page": "cutout-lost",
    "x": 3120,
-   "y": 1100,
+   "y": 3300,
    "w": 390,
    "h": 844,
    "title": "Lamp: on a phone"
@@ -63,7 +63,7 @@
    "file": "CardAmber.dc.html",
    "page": "cutout",
    "x": 0,
-   "y": 2200,
+   "y": 1100,
    "w": 1440,
    "h": 900,
    "title": "Amber: the card"
@@ -72,7 +72,7 @@
    "file": "PaneAmber.dc.html",
    "page": "cutout",
    "x": 1560,
-   "y": 2200,
+   "y": 1100,
    "w": 1440,
    "h": 900,
    "title": "Amber: the pane"
@@ -81,34 +81,34 @@
    "file": "PhoneAmber.dc.html",
    "page": "cutout",
    "x": 3120,
-   "y": 2200,
+   "y": 1100,
    "w": 390,
    "h": 844,
    "title": "Amber: on a phone"
   },
   {
    "file": "CardRose.dc.html",
-   "page": "cutout",
+   "page": "cutout-lost",
    "x": 0,
-   "y": 3300,
+   "y": 4400,
    "w": 1440,
    "h": 900,
    "title": "Rose: the card"
   },
   {
    "file": "PaneRose.dc.html",
-   "page": "cutout",
+   "page": "cutout-lost",
    "x": 1560,
-   "y": 3300,
+   "y": 4400,
    "w": 1440,
    "h": 900,
    "title": "Rose: the pane"
   },
   {
    "file": "PhoneRose.dc.html",
-   "page": "cutout",
+   "page": "cutout-lost",
    "x": 3120,
-   "y": 3300,
+   "y": 4400,
    "w": 390,
    "h": 844,
    "title": "Rose: on a phone"
@@ -183,31 +183,31 @@
    "x": -620,
    "y": 1100,
    "w": 500,
-   "text": "DECIDED 18 DECEMBER 2026\n\nA: the card and the pane are held, as a strip the controller keeps dark is. Its words are rewritten to docs/copy.md, and the pane wears a warning color.\n\nTHE WORDS\nCard: Cut out, then Press the button on the plug.\nPane: Cut out. It turned off at 12:52 PM while drawing 1,950 W. Its limit is 1,800 W.\nStep: Press the button on the plug. That turns it back on. If it cuts out again, move something to another outlet.\n\nWhat changed from the first A: the house no longer \"can't\" (copy.md: don't personify it), no semicolon, no twist at the end, and the advice says what to do rather than what the heater \"wants\". The disabled Switch it on already says the hub can't switch it, so no sentence repeats it."
+   "text": "DECIDED 18 DECEMBER 2026\n\nA: the card and the pane are held, as a strip the controller keeps dark is. Its words are rewritten to docs/copy.md, in amber: a warning color of its own (--warn), so it never reads as the lamp's On nor as the danger rose. Lamp and Rose are on the not-chosen page.\n\nTHE WORDS\nCard: Cut out, then Press the button on the plug.\nPane: Cut out. It turned off at 12:52 PM while drawing 1,950 W. Its limit is 1,800 W.\nStep: Press the button on the plug. That turns it back on. If it cuts out again, unplug one of the devices on it.\n\nWhat changed from the first A: the house no longer \"can't\" (copy.md: don't personify it), no semicolon, no twist at the end, and the advice says what to do rather than what the heater \"wants\" (\"move something\" failed lint:words as vague). The disabled Switch it on already says the hub can't switch it, so no sentence repeats it.\n\nBUILT 18 December 2026: brain/hub/meter.py (Cuts), plugs.ts (cutHeld), PlainTile, Opened and SimplePane; pinned by brain/tests/test_meter.py (ItCutOut), app/tests/plugs.test.ts and app/e2e/plug-cutout.spec.ts. The Amber row is the built panel."
   },
   {
    "id": "know",
    "page": "cutout",
    "x": -620,
-   "y": 4400,
+   "y": 2200,
    "w": 500,
    "text": "HOW THE HOUSE KNOWS, IN EVERY DIRECTION\n\nThe plug does not say \"I cut out\" in anything Zigbee2MQTT passes on. What the house can see for certain: the plug went off without the house asking, and the last thing it was drawing was at or near its limit. That is the rule, and it is only ever said of a plug whose limit is on.\n\nThe plug also keeps a fault code the house can read on demand. On a healthy plug it reads 0x06020000 (the Facial LED plug, 18 December). What a cut-out changes in it is learned from one real trip, and then it confirms the rule rather than replacing it.\n\nIt stops being Cut out the moment the plug is on again: somebody pressed its button."
   },
   {
    "id": "color",
-   "page": "cutout",
+   "page": "cutout-lost",
    "x": 3560,
-   "y": 1100,
+   "y": 3300,
    "w": 500,
    "text": "WHICH WARNING COLOR\n\nEach row is the same A in one color, on the reading, the step, the card's edge and a wash behind the words.\n\nLAMP: the panel's accent, the held strip's color. FOR: one way to say \"held\". AGAINST: the lamp means On everywhere else, and in the Office it is the desk lamp's On, 71% one card over.\n\nAMBER: an orange of its own, not yet in the palette. FOR: reads as a warning and never as On. AGAINST: a new color token, drawn in all six styles before it ships (AGENTS.md section 4).\n\nROSE: the danger color. FOR: nobody misses it. AGAINST: nothing broke. The plug did its job, and red says otherwise."
   },
   {
    "id": "rec-color",
-   "page": "cutout",
+   "page": "cutout-lost",
    "x": 3560,
-   "y": 2200,
+   "y": 4400,
    "w": 500,
-   "text": "RECOMMENDED: AMBER\n\nThe lamp in this panel means a thing is on, so a cut-out plug in the lamp reads as a plug that is on. Rose says broken. Amber is the one that says \"look at this\" without either. If it is picked, the held strip should move to it too, so both held things keep one color."
+   "text": "RECOMMENDED THEN: AMBER (picked)\n\nThe lamp in this panel means a thing is on, so a cut-out plug in the lamp reads as a plug that is on. Rose says broken. Amber is the one that says \"look at this\" without either. If it is picked, the held strip should move to it too, so both held things keep one color."
   },
   {
    "id": "rec",
@@ -244,7 +244,7 @@
  ],
  "decided": {
   "on": "2026-12-18",
-  "chose": "A, with its words rewritten to docs/copy.md and a warning color on the pane; which color is still open",
+  "chose": "A, with its words rewritten to docs/copy.md, in amber",
   "board": "PaneAmber.dc.html"
  }
 }

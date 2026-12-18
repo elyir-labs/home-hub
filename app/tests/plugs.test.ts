@@ -4,7 +4,7 @@
    draws (CardC, PaneC), A for its limit (LineA, LineOpenA). */
 import { describe, expect, it } from 'vitest'
 import type { Device } from '../src/api'
-import { dayBars, limitChoices, limitSay, limitWord, paneUsing, tileUsing, totals } from '../src/plugs'
+import { cutHeld, cutOut, dayBars, limitChoices, limitSay, limitWord, paneUsing, tileUsing, totals } from '../src/plugs'
 
 const plug = (attrs: Record<string, any> = {}, state = 'on'): Device =>
   ({ id: 'o3', name: 'Office plug', room_id: 'office', capability: 'switch', state,
@@ -49,5 +49,27 @@ describe('its limit (LineA, LineOpenA)', () => {
   it('opens into Never, 1,200 W and 1,800 W, and keeps a limit set elsewhere beside them', () => {
     expect(limitChoices(plug()).map(limitWord)).toEqual(['Never', '1,200 W', '1,800 W'])
     expect(limitChoices(plug({ cuts_out: 2500 })).map(limitWord)).toEqual(['Never', '1,200 W', '1,800 W', '2,500 W'])
+  })
+})
+
+/* design/plug-cutout/, A in amber, decided 18 December 2026: held, in the words copy.md asks for. */
+describe('a plug that cut out', () => {
+  const at = new Date(2026, 11, 18, 12, 52).getTime() / 1000
+  const cut = (more: Record<string, any> = {}, state = 'off') => plug({ watts: 0, working: false, cut_at: at, cut_watts: 1950, ...more }, state)
+
+  it('is held, with what happened and the one step', () => {
+    expect(cutHeld(cut())).toEqual({
+      held: 'cut', state: 'Cut out', text: 'It turned off at 12:52 PM while drawing 1,950\u00a0W. Its limit is 1,800\u00a0W.',
+      next: 'Press the button on the plug', after: 'That turns it back on. If it cuts out again, unplug one of the devices on it.',
+    })
+  })
+
+  it('ends the moment the plug is on again', () => {
+    expect(cutOut(cut({}, 'on'))).toBe(false)
+    expect(cutHeld(cut({}, 'on'))).toBeNull()
+  })
+
+  it('is never said of a plug the brain did not say it of', () => {
+    expect(cutOut(plug({ working: false, watts: 0 }, 'off'))).toBe(false)
   })
 })

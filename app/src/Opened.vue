@@ -41,7 +41,7 @@ import { failed } from './code'
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { forgetDevice, getDeviceEvents, getDeviceKinds, moveDevice, renameDevice, setDeviceHome, setDeviceKind, setDeviceLead, setDeviceLimit, setDeviceShared, type Device, type Event, type Kinds } from './api'
-import { limitChoices, limitSay, limitWord, metered, working } from './plugs'
+import { limitChoices, limitSay, limitWord, metered, working, cutHeld } from './plugs'
 import PlugDay from './panes/PlugDay.vue'
 import { TOLD, waitForTaps } from './told'
 import { partnerOf, partsOf, renameParts, renamesUnit } from './units'
@@ -248,7 +248,7 @@ watch(() => dev.value?.id, () => disarm())
    says the next step, which is done at the controller, not here. The power button stays, disabled
    rather than gone, and the instrument stays at half strength: a color chosen now is what the strip
    comes back as, so nothing in it vanishes and nothing in it pretends to work. */
-const held = computed(() => heldOf(dev.value))
+const held = computed(() => heldOf(dev.value) ?? cutHeld(dev.value))   // a plug that cut out is held the same way (plugs.ts)
 const quiet = computed(() => quietOf(dev.value))
 const big = computed(() => held.value ? (held.value.state ?? t('devices.stayingOff')) : armed.value || (dev.value ? reading(dev.value, store.tempUnit) : ''))
 const facts = computed(() => dev.value ? factsOf(dev.value, room.value, store.tempUnit, events.value) : [])
@@ -456,7 +456,7 @@ onUnmounted(() => {
 <template>
   <div class="opened" :class="{ shown, closing }" v-if="dev" role="dialog" :aria-label="dev.name">
     <div class="opened-veil" @click="close"></div>
-    <div class="opened-panel" :data-cap="kind" :style="lampTint">
+    <div class="opened-panel" :class="{ cut: held?.held === 'cut' }" :data-cap="kind" :style="lampTint">
       <button class="back opened-close" @click="close" :aria-label="t('common.close')"><Icon name="close" :size="18" /></button>
 
       <div class="opened-body pane-body" :class="{ 'pane-roof': !!roof }">
