@@ -275,6 +275,12 @@ test.describe('the Roofline’s own pane: the roof, drawn (pane: C)', () => {
     expect(n.y + n.height).toBeLessThanOrEqual(900)
     await expect(page.locator('.roof-plate .roof-box-state')).toHaveText(['Fine', 'Fine', 'Dark'])
     await expect(page.locator('.pane-why')).toHaveText('On, but the garage end is dark.')
+    // in the warning amber, never the danger red (design/roofline/, amber since 18 December)
+    const amber = 'rgb(242, 150, 58)'
+    expect(await next.evaluate(e => getComputedStyle(e).color)).toBe(amber)
+    expect(await page.locator('.pane-why').evaluate(e => getComputedStyle(e).color)).toBe(amber)
+    expect(await page.locator('.roof-plate .roof-box-state').nth(2).evaluate(e => getComputedStyle(e).color)).toBe(amber)
+    expect(await page.locator('.roof-plate .roof-ring').evaluate(e => getComputedStyle(e).borderTopColor)).toBe('rgba(242, 150, 58, 0.9)')
     expect(await scrollers(page)).toEqual([])
   })
 

@@ -13009,7 +13009,7 @@ select.input {
   flex: none;
 }
 .pane-why.roof-wrong {
-  color: var(--danger-text);
+  color: var(--warn-text);
 }
 /* TWO SWITCHES FOR ONE LIGHT (design/switch-pair/SwitchesB-light.dc.html, chosen 30 November 2026): the
    light's own screen lists them, each with what its sensor last saw, above the line about the wall. */
