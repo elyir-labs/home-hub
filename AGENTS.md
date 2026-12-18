@@ -608,6 +608,10 @@ Do not reopen these, and do not propose around them.
   ... Left as you set it for ... more.", while the hold that kept it out still runs. `keptOut()` in `app/src/why.ts`,
   `readings.ts`, `/rooms/{id}/why`; pinned by `app/e2e/room-head.spec.ts`, `app/tests/why.test.ts` and
   `brain/tests/test_api_rest.py`.
+  **On a phone a card that needs the width takes it** (same day, Fit): a speaker offering Play something and an
+  appliance span both columns, and a card that would sit alone beside a gap takes the row. `across()` in
+  `RoomView.vue`; pinned by `app/e2e/room-head.spec.ts` and `app/e2e/cut.spec.ts`, which now opens the Kitchen and
+  the garage on a phone and fails on anything past its card's padding.
 - **A hub being worked on has a page for it, and a hub in a house does not show one** (22 October, `design/developer/`,
   B with C's rule). For working on the hub is a page on This house's list, there from the start on a hub following
   development, main or a branch, and on a release hub only after seven taps on the version and the passcode; Take this
