@@ -26,6 +26,7 @@ import { canStart, follows, leadOf, toAsk, unanswered } from '../music'
 import PairAsk from '../PairAsk.vue'
 import { shortName, done, markDone, perform } from '../store'
 import { closeAllLine, isGarage, openDoors, watched } from '../garage'
+import { t } from '../words'
 
 const props = defineProps<{ room: Room }>()
 /* Close every door (garage.ts). The line that was tapped stays, drained, saying what it did: it goes
@@ -33,10 +34,10 @@ const props = defineProps<{ room: Room }>()
 const doorsLine = computed(() => closeAllLine(props.room))
 const doorsKey = computed(() => `doors:${props.room.id}`)
 const doorsClosing = computed(() => !done[doorsKey.value] ? null
-  : props.room.devices.some(d => isGarage(d) && !watched(d) && d.state !== 'closed') ? 'Closing every door' : 'Every door is closed')
+  : props.room.devices.some(d => isGarage(d) && !watched(d) && d.state !== 'closed') ? t('rooms.doorsClosing') : t('rooms.doorsClosed'))
 function closeDoors() {
   const doors = openDoors(props.room)
-  markDone(doorsKey.value, 'Closing every door')
+  markDone(doorsKey.value, t('rooms.doorsClosing'))
   for (const d of doors) perform(d, 'close', undefined, { state: 'closing' })
 }
 defineEmits<{ back: []; open: [id: string] }>()
@@ -207,7 +208,8 @@ async function fitColumns() {
   await nextTick()
   if (el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth - END + 1) return
   const lefts = new Set([...el.children].map(k => (k as HTMLElement).offsetLeft))
-  const avail = Math.min(el.clientWidth, innerWidth - END - el.getBoundingClientRect().left)
+  const pad = parseFloat(getComputedStyle(el).paddingLeft) || 0   // a style's room for the shadow, not for cards
+  const avail = Math.min(el.clientWidth - pad, innerWidth - END - el.getBoundingClientRect().left - pad)
   const col = Math.floor((avail - GAP * (lefts.size - 1)) / lefts.size)
   if (col >= NARROWEST) el.style.setProperty('--room-col', `${col}px`)
 }
@@ -222,7 +224,7 @@ onUnmounted(() => resized?.disconnect())
   <SortView v-else-if="editing" :room="room" editing @back="editing = false" />
   <section class="room" v-else>
     <header class="stage-head room-head">
-      <button class="back" @click="$emit('back')" aria-label="Back"><Icon name="back" :size="22" /></button>
+      <button class="back" @click="$emit('back')" :aria-label="t('common.back')"><Icon name="back" :size="22" /></button>
       <div>
         <h1 class="display">{{ room.name }}</h1>
         <p class="lede">{{ activity(room) }}</p>
@@ -232,41 +234,41 @@ onUnmounted(() => resized?.disconnect())
              stacked bands with a scene bar above them: three rows where one
              does, and between them they spent 400 of the stage's 618px before
              the first device. -->
-        <div class="room-line" v-if="heldHere || setBy || readings.length || printers.length || doorsLine || doorsClosing" aria-label="Readings">
+        <div class="room-line" v-if="heldHere || setBy || readings.length || printers.length || doorsLine || doorsClosing" :aria-label="t('rooms.readingsLabel')">
           <!-- more than one garage door open: one tap closes them all, and the line stays to say it did
                (design/garage-door/). There is no opening them together. -->
-          <button class="why-line doors-line" v-if="doorsLine" @click="closeDoors" :title="'Close every garage door in this room'">
-            <Icon name="garage" :size="15" /><span>{{ doorsLine }}</span><span class="why-ask">Close every door</span>
+          <button class="why-line doors-line" v-if="doorsLine" @click="closeDoors" :title="t('rooms.closeDoorsTitle')">
+            <Icon name="garage" :size="15" /><span>{{ doorsLine }}</span><span class="why-ask">{{ t('rooms.closeDoors') }}</span>
           </button>
           <span class="why-line doors-line" v-else-if="doorsClosing"><Icon name="garage" :size="15" /><span>{{ doorsClosing }}</span></span>
           <!-- each printer in the room as a chip on its line: what it is doing, and a tap is its pane -->
           <button v-for="p in printers" :key="p.id" class="reading printer-chip" :class="{ on: p.state === 'printing', fault: p.state === 'problem' }"
-                  @click="store.printer = p.id" :title="`Open ${p.name}`">
+                  @click="store.printer = p.id" :title="t('rooms.openPrinter', { name: p.name })">
             <Icon name="printer" :size="15" /><span class="reading-name">{{ p.name }}</span><span class="reading-value">{{ printerChip(p).slice(p.name.length).trim() }}</span>
           </button>
-          <button class="why-line held-line" v-if="heldHere" @click="store.opened = heldHere" :title="`Why is ${heldHere.name} off?`">
-            <Icon name="shield" :size="15" /><span>{{ heldOf(heldHere)?.chip }}</span><span class="why-ask">Why?</span>
+          <button class="why-line held-line" v-if="heldHere" @click="store.opened = heldHere" :title="t('rooms.heldWhyTitle', { name: heldHere.name })">
+            <Icon name="shield" :size="15" /><span>{{ heldOf(heldHere)?.chip }}</span><span class="why-ask">{{ t('rooms.why') }}</span>
           </button>
-          <button class="why-line" v-if="setBy" @click="openWhy(room.id)" title="Why is this room like this?">
-            <Icon :name="setBy.icon" :size="15" /><span>{{ setBy.text }}</span><span class="why-ask">Why?</span>
+          <button class="why-line" v-if="setBy" @click="openWhy(room.id)" :title="t('rooms.whyTitle')">
+            <Icon :name="setBy.icon" :size="15" /><span>{{ setBy.text }}</span><span class="why-ask">{{ t('rooms.why') }}</span>
           </button>
           <!-- A reading can be held open like anything else. It is the only way in for the three
                kinds that have no tile -- motion, a thermometer, a door contact -- and it costs the
                room nothing, because the strip is already here. -->
           <button v-for="d in readings" :key="d.id" class="reading" :class="{ on: readingOn(d), dead: isDead(d) }"
-                  v-hold="() => (store.opened = d)" :title="`Hold to open ${d.name}`">
+                  v-hold="() => (store.opened = d)" :title="t('rooms.holdToOpen', { name: d.name })">
             <Icon :name="cap(d)" :size="15" /><span class="reading-name" v-if="readingName(d, room)">{{ sensorName(d, room) }}</span><span class="reading-value">{{ readingLabel(d) }}</span>
           </button>
         </div>
       </div>
-      <button class="back room-edit" @click="editing = true" aria-label="Edit this room" title="Rename, move or remove things"><Icon name="edit" :size="20" /></button>
+      <button class="back room-edit" @click="editing = true" :aria-label="t('rooms.editLabel')" :title="t('rooms.editTitle')"><Icon name="edit" :size="20" /></button>
       <SceneBar v-if="pills" :room="room" class="scenes-pills" />
     </header>
 
     <div class="tiles" ref="tiles" v-if="devices.length || machines.length || printers.length">
       <template v-for="c in plan" :key="c.key">
         <div v-if="c.key === 'scenes'" class="tile room-scenes" :data-size="c.size">
-          <span class="room-scenes-head">In the {{ /'s\b|’s\b/.test(room.name) ? room.name : room.name.toLowerCase() }}</span>
+          <span class="room-scenes-head">{{ t('rooms.scenesHead', { room: /'s\b|’s\b/.test(room.name) ? room.name : room.name.toLowerCase() }) }}</span>
           <SceneBar :room="room" stacked />
         </div>
         <PrinterTile v-else-if="printerByKey.get(c.key)" :printer="printerByKey.get(c.key)!" :data-size="c.size" />
@@ -274,18 +276,18 @@ onUnmounted(() => resized?.disconnect())
         <button v-else-if="c.key.startsWith('with:') && byId.get(c.key.slice(5))" class="tile with-tile" :data-size="c.size" @click="store.opened = byId.get(c.key.slice(5))!">
           <span class="with-tile-ic"><Icon name="media" :size="18" /></span>
           <span class="with-tile-text"><span class="with-tile-name">{{ shortName(byId.get(c.key.slice(5))!, room) }}</span>
-            <span class="with-tile-sub">Playing with the {{ shortName(leadOf(byId.get(c.key.slice(5))!, room), room) }}</span></span>
+            <span class="with-tile-sub">{{ t('rooms.playingWith', { name: shortName(leadOf(byId.get(c.key.slice(5))!, room), room) }) }}</span></span>
         </button>
         <component v-else-if="byId.get(c.key)" :is="tile(cap(byId.get(c.key)!))" :data-size="c.size" :data-quiet="c.quiet ? '' : null" :device="byId.get(c.key)!" v-hold="() => (store.opened = byId.get(c.key)!)" />
       </template>
     </div>
     <div v-else-if="!readings.length" class="empty-room">
-      <p class="empty">Nothing in this room yet.</p>
-      <p class="empty-sub" v-if="waiting">{{ waiting === 1 ? 'One new device is waiting to be placed. It may belong here.' : `${waiting} new devices are waiting to be placed. One of them may belong here.` }}</p>
-      <p class="empty-sub" v-else>Add something and say it lives in the {{ room.name }}; it shows up here on its own.</p>
+      <p class="empty">{{ t('rooms.empty') }}</p>
+      <p class="empty-sub" v-if="waiting">{{ t('rooms.emptyWaiting', { n: waiting }) }}</p>
+      <p class="empty-sub" v-else>{{ t('rooms.emptyAdd', { room: room.name }) }}</p>
       <div class="empty-actions">
-        <button class="button" v-if="waiting" @click="$emit('open', 'unassigned')"><Icon name="sparkle" :size="16" /> Place new devices</button>
-        <button class="button" :class="{ ghost: waiting }" @click="store.sheet = 'add'"><Icon name="plus" :size="16" /> Add something</button>
+        <button class="button" v-if="waiting" @click="$emit('open', 'unassigned')"><Icon name="sparkle" :size="16" /> {{ t('rooms.placeNew') }}</button>
+        <button class="button" :class="{ ghost: waiting }" @click="store.sheet = 'add'"><Icon name="plus" :size="16" /> {{ t('rooms.addSomething') }}</button>
       </div>
     </div>
     <PairAsk v-if="ask" :lead="ask.lead" :other="ask.other" :room="room" @done="asked_(ask!)" />

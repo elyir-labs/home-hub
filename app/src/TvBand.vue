@@ -15,6 +15,7 @@ import type { Device, Room } from './api'
 import { activity, cap, perform, runScene, scenesFor, shortName, store } from './store'
 import { levelOf, step } from './levels'
 import { coloredScenes, COLOR_OF, hintFor, hintParts, light, lit, louder, okOf, playPause, speakersOf, stateOf, thingsIn } from './tv'
+import { t } from './words'
 
 const props = defineProps<{ room: Room; music?: Device | null; start?: 'pause' | 'volume' }>()
 const emit = defineEmits<{ rooms: []; open: [d: Device]; room: [id: string]; music: [] }>()
@@ -25,7 +26,7 @@ const fit = () => (scale.value = Math.min(innerWidth / 1920, innerHeight / 1080)
 const things = computed(() => thingsIn(props.room).slice(0, 6))
 const scenes = computed(() => coloredScenes(scenesFor(props.room)))
 const others = computed(() => store.rooms.filter(r => r.id !== props.room.id && r.id !== 'unassigned' && r.devices.length))
-const othersLine = computed(() => { const n = others.value.map(r => r.name); return n.length <= 2 ? n.join(' and ') : `${n.slice(0, 2).join(', ')} and ${n.length - 2} more` })
+const othersLine = computed(() => { const n = others.value.map(r => r.name); return n.length <= 2 ? (n.length === 2 ? t('tv.listAnd', { list: n[0], last: n[1] }) : n.join('')) : t('tv.othersMore', { names: n.slice(0, 2).join(', '), n: n.length - 2 }) })
 const hint = computed(() => hintParts(lit.value?.dataset.hint ?? ''))
 
 /* The sheet's rows are one line each, the TV's width and never scrolled: the room's things (less the speakers the music
@@ -34,7 +35,7 @@ const hint = computed(() => hintParts(lit.value?.dataset.hint ?? ''))
 const here = computed(() => { const sp = props.music ? speakersOf(props.music, props.room) : []; return thingsIn(props.room).filter(d => !sp.includes(d)) })
 const sheetThings = computed(() => { const n = scenes.value.length ? 4 : 6; return here.value.length > n ? here.value.slice(0, n - 1) : here.value })
 const sheetRooms = computed(() => others.value.slice(0, 6))
-const lightsOn = (r: Room) => { const n = r.devices.filter(d => cap(d) === 'light' && d.state === 'on').length; return n ? `${n} ${n === 1 ? 'light' : 'lights'} on` : '' }
+const lightsOn = (r: Room) => { const n = r.devices.filter(d => cap(d) === 'light' && d.state === 'on').length; return n ? t('tv.roomLightsOn', { n }) : '' }
 
 function ok(d: Device) {
   const o = okOf(d)
@@ -62,42 +63,42 @@ onUnmounted(() => window.removeEventListener('resize', fit))
       <div class="tvb-band" :class="{ 'tvb-sheet': music }" ref="band" data-tv-own-scroll>
         <template v-if="music">
         <section class="tvb-srow">
-          <h2 class="tvb-here">Playing here</h2>
+          <h2 class="tvb-here">{{ t('tv.playingHere') }}</h2>
           <div class="tvb-line">
-            <button class="tvb-key" data-tv :data-tv-start="start !== 'volume' ? '' : null" :data-hint="`OK|${playing ? 'Pause' : 'Play'};Back|Put it away`"
-                    :data-thing="music.id" @click="playPause(music, room)">{{ playing ? 'Pause' : 'Play' }}</button>
-            <button class="tvb-key" data-tv data-hint="OK|Skip this one;Back|Put it away" @click="perform(music, 'next')">Next</button>
-            <button class="tvb-key" data-tv data-hint="OK|Choose something else to play;Back|Put it away" @click="emit('music')">Something else</button>
-            <button class="tvb-key" data-tv data-hint="OK|Play it in other rooms too;Back|Put it away" @click="emit('music')">Other rooms too</button>
+            <button class="tvb-key" data-tv :data-tv-start="start !== 'volume' ? '' : null" :data-hint="`OK|${playing ? t('tv.pause') : t('tv.play')};Back|${t('tv.putAway')}`"
+                    :data-thing="music.id" @click="playPause(music, room)">{{ playing ? t('tv.pause') : t('tv.play') }}</button>
+            <button class="tvb-key" data-tv :data-hint="`OK|${t('tv.skip')};Back|${t('tv.putAway')}`" @click="perform(music, 'next')">{{ t('tv.next') }}</button>
+            <button class="tvb-key" data-tv :data-hint="`OK|${t('tv.chooseElse')};Back|${t('tv.putAway')}`" @click="emit('music')">{{ t('tv.somethingElse') }}</button>
+            <button class="tvb-key" data-tv :data-hint="`OK|${t('tv.playInOthers')};Back|${t('tv.putAway')}`" @click="emit('music')">{{ t('tv.otherRoomsToo') }}</button>
             <button class="tvb-key tvb-vol" v-if="vol != null" data-tv :data-tv-start="start === 'volume' ? '' : null"
-                    data-hint="▲ ▼|Louder or quieter;Back|Put it away" @tv-level="pair($event)">Volume<span class="tvb-vol-bar"><i :style="{ width: `${vol}%` }"></i></span>{{ vol }}%</button>
+                    :data-hint="`▲ ▼|${t('tv.louderQuieter')};Back|${t('tv.putAway')}`" @tv-level="pair($event)">{{ t('tv.volume') }}<span class="tvb-vol-bar"><i :style="{ width: `${vol}%` }"></i></span>{{ vol }}%</button>
           </div>
         </section>
         <section class="tvb-srow" v-if="sheetThings.length || scenes.length">
-          <h2>In the {{ room.name.toLowerCase() }}</h2>
+          <h2>{{ t('tv.inThe', { room: room.name.toLowerCase() }) }}</h2>
           <div class="tvb-line">
             <button v-for="d in sheetThings" :key="d.id" class="tvb-small" :class="{ on: d.state === 'on' || d.state === 'playing' }"
-                    data-tv :data-hint="`OK|${okOf(d).label};Back|Put it away`" :data-thing="d.id"
+                    data-tv :data-hint="`OK|${okOf(d).label};Back|${t('tv.putAway')}`" :data-thing="d.id"
                     :style="{ '--v': `${Math.round((levelOf(d) ?? 0) * 100)}%` }" @click="ok(d)">
               <span class="tvb-nm">{{ shortName(d, room) }}</span>
               <span class="tvb-st">{{ stateOf(d) }}</span>
               <span class="tvb-bar" v-if="levelOf(d) != null && d.state === 'on'"><i></i></span>
             </button>
-            <button class="tvb-small tvb-all" v-if="here.length > sheetThings.length" data-tv :data-hint="`OK|Everything in the ${room.name.toLowerCase()};Back|Put it away`" @click="emit('rooms')">
-              <span class="tvb-nm">Everything here</span><span class="tvb-st">{{ here.length - sheetThings.length }} more</span>
+            <button class="tvb-small tvb-all" v-if="here.length > sheetThings.length" data-tv :data-hint="`OK|${t('tv.everythingIn', { room: room.name.toLowerCase() })};Back|${t('tv.putAway')}`" @click="emit('rooms')">
+              <span class="tvb-nm">{{ t('tv.everythingHere') }}</span><span class="tvb-st">{{ t('tv.nMore', { n: here.length - sheetThings.length }) }}</span>
             </button>
             <button v-for="sc in scenes" :key="sc.id" class="tvb-chip" :class="{ now: room.intent === sc.id }" data-tv
-                    :data-hint="`OK|${sc.label};Back|Put it away`" @click="runScene(room, sc)"><i :class="COLOR_OF[sc.id]"></i>{{ sc.label }}</button>
+                    :data-hint="`OK|${sc.label};Back|${t('tv.putAway')}`" @click="runScene(room, sc)"><i :class="COLOR_OF[sc.id]"></i>{{ sc.label }}</button>
           </div>
         </section>
         <section class="tvb-srow" v-if="others.length">
-          <h2>Other rooms</h2>
+          <h2>{{ t('tv.otherRooms') }}</h2>
           <div class="tvb-line">
-            <button v-for="r in sheetRooms" :key="r.id" class="tvb-chip" data-tv :data-hint="`OK|Go to the ${r.name.toLowerCase()};Back|Put it away`" @click="emit('room', r.id)">
+            <button v-for="r in sheetRooms" :key="r.id" class="tvb-chip" data-tv :data-hint="`OK|${t('tv.goTo', { room: r.name.toLowerCase() })};Back|${t('tv.putAway')}`" @click="emit('room', r.id)">
               {{ r.name }}<small v-if="lightsOn(r)">{{ lightsOn(r) }}</small>
             </button>
-            <button class="tvb-chip" v-if="others.length > sheetRooms.length" data-tv data-hint="OK|Every room;Back|Put it away" @click="emit('rooms')">
-              All rooms<small>{{ others.length - sheetRooms.length }} more</small>
+            <button class="tvb-chip" v-if="others.length > sheetRooms.length" data-tv :data-hint="`OK|${t('tv.everyRoom')};Back|${t('tv.putAway')}`" @click="emit('rooms')">
+              {{ t('tv.allRooms') }}<small>{{ t('tv.nMore', { n: others.length - sheetRooms.length }) }}</small>
             </button>
           </div>
         </section>
@@ -111,15 +112,15 @@ onUnmounted(() => window.removeEventListener('resize', fit))
         </div>
         <div class="tvb-row">
           <button v-for="(d, i) in things" :key="d.id" class="tvb-thing" :class="{ on: d.state === 'on' || d.state === 'playing' }"
-                  data-tv :data-tv-start="i === 0 ? '' : null" :data-hint="hintFor(d, true) + ';Back|Close'" :data-thing="d.id"
+                  data-tv :data-tv-start="i === 0 ? '' : null" :data-hint="hintFor(d, true) + `;Back|${t('common.close')}`" :data-thing="d.id"
                   :style="{ '--v': `${Math.round((levelOf(d) ?? 0) * 100)}%` }"
                   @click="ok(d)" @tv-level="level($event, d)">
             <span class="tvb-nm">{{ shortName(d, room) }}</span>
             <span class="tvb-val">{{ stateOf(d) }}</span>
             <span class="tvb-meter" v-if="levelOf(d) != null"><i></i></span>
           </button>
-          <button class="tvb-thing tvb-more" data-tv data-hint="OK|The whole house;Back|Close" @click="emit('rooms')">
-            <span class="tvb-nm">Other rooms</span><span class="tvb-st">{{ othersLine }}</span>
+          <button class="tvb-thing tvb-more" data-tv :data-hint="`OK|${t('tv.wholeHouse')};Back|${t('common.close')}`" @click="emit('rooms')">
+            <span class="tvb-nm">{{ t('tv.otherRooms') }}</span><span class="tvb-st">{{ othersLine }}</span>
           </button>
         </div>
         </template>

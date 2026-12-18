@@ -35,8 +35,8 @@ describe('the ask, said plainly', () => {
 
 describe('the row on The hub', () => {
   it('says how it turns on, with no button, before anybody wanted it', () => {
-    expect(awayRow(state())).toEqual({ value: 'Off', sub: 'It turns on the first time somebody is set to Anywhere on People, and is paid on their phone.', action: null })
-    expect(awayRow(state({ offer: byHand }))!.sub).toBe('It turns on the first time somebody is set to Anywhere on People.')
+    expect(awayRow(state())).toEqual({ value: 'Off', sub: 'It turns on the first time a phone is set to Anywhere on People, and is paid for on a phone.', action: null })
+    expect(awayRow(state({ offer: byHand }))!.sub).toBe('It turns on the first time a phone is set to Anywhere on People.')
   })
 
   it('is not there when nothing can be offered', () => {
@@ -50,7 +50,7 @@ describe('the row on The hub', () => {
     expect(carried.value).toBe('On')
     expect(carried.sub).toBe('Paid up until October 1, 2027. If it ever stops, everything at home carries on as it is.')
     expect(carried.action).toBe('Turn off')
-    expect(awayRow(on({ waiting: true }))!.sub).toBe('Getting it ready — about a minute.')
+    expect(awayRow(on({ waiting: true }))!.sub).toBe('Getting it ready. This takes about a minute.')
     expect(awayRow(on({ carried: false }))!.sub).toBe('Waiting for the payment to go through.')
     expect(awayRow(on({ offer: byHand, carried: false }))!.sub).toBe('We are turning it on.')
     const account = { payer: 't•••i@example.com', price: '$3 a month', paid_until: Date.UTC(2026, 10, 1) / 1000, cancels: false }

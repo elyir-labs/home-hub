@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { readSource } from './source'
 import { countWord, foundLine, nameFor, next, progress, said, steps, switchLine, switchName, switchSaw, type SwitchRow } from '../src/switchSetup'
 
 /* Setting a wall switch up on its light, pinned to the board that was picked (design/switch-setup/, C).
@@ -63,7 +64,7 @@ describe('the board it was built from', () => {
 
   it('asks about the bulbs by what was seen on the way down, with the four answers the board draws', () => {
     const board = readFileSync('../design/switch-setup/DimDownA.dc.html', 'utf8')
-    const vue = readFileSync('src/SwitchSetup.vue', 'utf8')
+    const vue = readSource('src/SwitchSetup.vue')
     for (const answer of ['It got dimmer, smoothly, all the way down', 'It stayed bright, then went off near the end',
                           'It flickered or buzzed', 'I can&rsquo;t see it from here']) {
       expect(board).toContain(answer)
@@ -74,14 +75,14 @@ describe('the board it was built from', () => {
   it('names the row for the choice it is, and the light points back to it', () => {
     const choose = canvas.pages.find((p: { id: string }) => p.id === 'choose')
     expect(choose.decided.chose).toMatch(/^A/)
-    expect(readFileSync('src/SwitchSetup.vue', 'utf8')).toContain('From the switch')
+    expect(readSource('src/SwitchSetup.vue')).toContain('From the switch')
     expect(readFileSync('src/Opened.vue', 'utf8')).toContain('pane-switch')
   })
 
   it('never sends anybody to the tab in the middle of the dim test (dim test A, picked 22 November)', () => {
     const dimTest = canvas.pages.find((p: { id: string }) => p.id === 'dim-test')
     expect(dimTest.decided.chose).toMatch(/^A/)
-    const vue = readFileSync('src/SwitchSetup.vue', 'utf8')
+    const vue = readSource('src/SwitchSetup.vue')
     expect(vue).not.toContain('Watch again')
     expect(vue).not.toContain('It didn’t change')
   })

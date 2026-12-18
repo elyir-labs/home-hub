@@ -20,6 +20,8 @@
 import { ref } from 'vue'
 import { store } from './store'
 import { PHONE } from './look'
+import { t } from './words'
+import type { Note } from './api'
 
 export type BandItem =
   | 'ask' | 'notes' | 'knock' | 'controller' | 'updating' | 'signal'
@@ -60,9 +62,9 @@ export type SetupStep = { id: Extract<BandItem, 'passcode' | 'location' | 'home-
    setup is done, as the band always did. */
 export function setupSteps(s: { setupDone: boolean; locked: boolean; located: boolean; phone: boolean; onHomeScreen: boolean }): SetupStep[] {
   const steps: SetupStep[] = []
-  if (s.setupDone) steps.push({ id: 'passcode', title: 'Set a passcode', done: s.locked })
-  steps.push({ id: 'location', title: 'Where home is', done: s.located })
-  if (s.phone) steps.push({ id: 'home-screen', title: 'Add to your Home Screen', done: s.onHomeScreen })
+  if (s.setupDone) steps.push({ id: 'passcode', title: t('band.stepPasscode'), done: s.locked })
+  steps.push({ id: 'location', title: t('band.stepLocation'), done: s.located })
+  if (s.phone) steps.push({ id: 'home-screen', title: t('band.stepHomeScreen'), done: s.onHomeScreen })
   return steps
 }
 
@@ -96,4 +98,11 @@ export function foldBand<T>(needs: number, rest: T[], open: boolean): { shown: T
   if (open || !rest.length) return { shown: rest, more: 0 }
   if (needs > 0) return { shown: [], more: rest.length }
   return { shown: rest.slice(0, 1), more: rest.length - 1 }
+}
+
+/** A note in the band's one row: its thing and state ("Google Nest: needs you to sign in"), or its own words. */
+export function bandLine(n: Note): string {
+  if (n.band) return n.band
+  if (n.head && n.state) return t('band.thingState', { head: n.head, state: n.state[0].toLowerCase() + n.state.slice(1) })
+  return n.text
 }

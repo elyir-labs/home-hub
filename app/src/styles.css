@@ -25,6 +25,33 @@
   padding-block: 28px;
   margin-block: -20px;
 }
+/* Warm's lift (0 18px 34px) reaches 16px up, 34px to the side and 52px down, past the room above, so it
+   gets its own. A row that bleeds off the screen's right edge already has room there, and the page reaches
+   under the dock, which is drawn over it, so a room's bottom row keeps its shadow too. */
+:root[data-style='warm'] .shell[data-nav='top'][data-layout='wall'] .stage {
+  padding-bottom: 52px;
+  margin-bottom: -32px;
+}
+:root[data-style='warm'] .shell .bento {
+  padding-block: 16px 52px;
+  margin-block: -8px -44px;
+}
+:root[data-style='warm'] .shell .tiles {
+  padding-block: 16px 52px;
+  padding-left: 34px;
+  margin-block: -16px -52px;
+  margin-left: -34px;
+}
+:root[data-style='warm'] .shell[data-nav='top'][data-layout='wall'] .wall-home > .nudges {
+  padding: 16px 34px 52px;
+  margin: -16px -34px -52px;
+}
+@media (max-width: 639px), (max-width: 860px) and (orientation: landscape) {
+  :root[data-style='warm'] .shell[data-nav='top'][data-layout='wall'] .wall-home > .nudges {
+    padding: 0;
+    margin: 0 0 16px;
+  }
+}
 
 /* The film and the door are pictures: a style frames them -- its corners, its shadow -- and never paints
    over them. */

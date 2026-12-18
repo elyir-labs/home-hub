@@ -10,6 +10,8 @@
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { setLook } from './api'
 import { store } from './store'
+import { t } from './words'
+import Words from './words/Words.vue'
 import { holdTrying, keepHere, stopTrying, tryStyle, styleFrom, styleOf, trying } from './style'
 
 const now = ref(Date.now())
@@ -30,7 +32,7 @@ async function keep() {
   holdTrying()
   const id = trying.value.id
   try { store.ambient.look = await setLook({ style: id } as any); keepHere(null); stopTrying() }
-  catch (e: any) { tryStyle(id); error.value = `Couldn’t keep this look. ${e.message}` }
+  catch (e: any) { tryStyle(id); error.value = t('look.keepFailed', { reason: e.message }) }
   busy.value = false
 }
 
@@ -43,17 +45,17 @@ function keepJustHere() {
 
 <template>
   <div v-if="trying" class="try-style" :class="{ asks: !houses }" role="status">
-    <span class="try-style-what">Trying <b>{{ styleOf(trying.id).label }}</b><span v-if="!houses" class="try-style-for narrow">. Keep it for</span></span>
-    <span class="try-style-left">{{ busy ? 'Saving…' : left }}</span>
+    <span class="try-style-what"><Words k="look.trying"><template #style><b>{{ styleOf(trying.id).label }}</b></template></Words><span v-if="!houses" class="try-style-for narrow">. {{ t('look.keepFor') }}</span></span>
+    <span class="try-style-left">{{ busy ? t('look.saving') : left }}</span>
     <span class="try-style-answers">
-      <span v-if="!houses" class="try-style-for wide">Keep it for</span>
-      <button v-if="houses" class="try-style-keep" :disabled="busy" @click="keepJustHere">Keep it</button>
+      <span v-if="!houses" class="try-style-for wide">{{ t('look.keepFor') }}</span>
+      <button v-if="houses" class="try-style-keep" :disabled="busy" @click="keepJustHere">{{ t('common.keepIt') }}</button>
       <template v-else>
-        <button class="try-style-keep" :disabled="busy" @click="keep">Every screen</button>
-        <button class="try-style-keep" :disabled="busy" @click="keepJustHere">Just this screen</button>
+        <button class="try-style-keep" :disabled="busy" @click="keep">{{ t('look.everyScreen') }}</button>
+        <button class="try-style-keep" :disabled="busy" @click="keepJustHere">{{ t('look.justThisScreen') }}</button>
       </template>
-      <button class="try-style-back" :disabled="busy" @click="stopTrying">Go back</button>
+      <button class="try-style-back" :disabled="busy" @click="stopTrying">{{ t('common.goBack') }}</button>
     </span>
-    <span v-if="error" class="try-style-error" role="alert">{{ error }} Try Every screen again, or go back.</span>
+    <span v-if="error" class="try-style-error" role="alert">{{ error }} {{ t('look.keepFailedHint') }}</span>
   </div>
 </template>

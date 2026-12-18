@@ -21,6 +21,8 @@ import { cap, store } from './store'
 import { chargerWords, kw } from './chargers'
 import { dayPaths, flowWords, flows, powerSentence } from './power'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 const p = computed(() => store.power)
 const shown = ref(false)
@@ -40,8 +42,8 @@ onUnmounted(() => { window.removeEventListener('keydown', onKey); clearInterval(
 const sunUp = computed(() => (p.value?.solar ?? 0) >= 0.05)
 const big = computed(() => {
   const v = p.value; if (!v) return { n: '', unit: '' }
-  if (sunUp.value || v.charge == null) return { n: kw(v.solar ?? 0), unit: 'from the sun' }
-  return { n: `${Math.round(v.charge)}%`, unit: 'in the battery' }
+  if (sunUp.value || v.charge == null) return { n: kw(v.solar ?? 0), unit: t('power.bigSun') }
+  return { n: `${Math.round(v.charge)}%`, unit: t('power.bigBattery') }
 })
 const sentence = computed(() => p.value ? powerSentence(p.value) : '')
 const words = computed(() => p.value ? flowWords(p.value) : null)
@@ -52,28 +54,28 @@ const facts = computed(() => {
   const v = p.value, day = store.powerDay
   if (!v) return []
   const out: { k: string; v: string }[] = []
-  if (day?.made != null) out.push({ k: 'Made today', v: `${day.made.toFixed(1)} kWh` })
-  if (day?.used != null) out.push({ k: 'Used today', v: `${day.used.toFixed(1)} kWh` })
-  if (v.charge != null) out.push({ k: 'Battery', v: `${Math.round(v.charge)}%` })
-  if (v.grid_up != null) out.push({ k: 'The grid', v: v.grid_up ? 'Up' : 'Out' })
+  if (day?.made != null) out.push({ k: t('power.madeToday'), v: `${day.made.toFixed(1)} kWh` })
+  if (day?.used != null) out.push({ k: t('power.usedToday'), v: `${day.used.toFixed(1)} kWh` })
+  if (v.charge != null) out.push({ k: t('power.battery'), v: `${Math.round(v.charge)}%` })
+  if (v.grid_up != null) out.push({ k: t('power.grid'), v: v.grid_up ? t('power.gridUp') : t('power.gridOut') })
   return out
 })
 
 const DAY_W = 1000, DAY_H = 44
 const day = computed(() => dayPaths(store.powerDay, DAY_W, DAY_H))
-const TICKS = [['6 AM', 0], ['9', 0.2], ['Noon', 0.4], ['3', 0.6], ['6', 0.8], ['9 PM', 1]] as const
+const TICKS = [[t('power.tickMorning'), 0], ['9', 0.2], [t('power.tickNoon'), 0.4], ['3', 0.6], ['6', 0.8], [t('power.tickEvening'), 1]] as const
 </script>
 
 <template>
-  <div class="opened power-pane-shell" :class="{ shown, closing }" v-if="p" role="dialog" aria-label="Power">
+  <div class="opened power-pane-shell" :class="{ shown, closing }" v-if="p" role="dialog" :aria-label="t('power.title')">
     <div class="opened-veil" @click="close"></div>
     <div class="opened-panel" data-cap="power">
-      <button class="back opened-close" @click="close" aria-label="Close"><Icon name="close" :size="18" /></button>
+      <button class="back opened-close" @click="close" :aria-label="t('common.close')"><Icon name="close" :size="18" /></button>
       <div class="opened-body pane-body">
         <div class="pane-said">
           <div class="opened-step s0">
-            <div class="opened-room">Your house</div>
-            <h2 class="display opened-name">Power</h2>
+            <div class="opened-room">{{ t('power.yourHouse') }}</div>
+            <h2 class="display opened-name">{{ t('power.title') }}</h2>
           </div>
           <div class="opened-step s2">
             <div class="opened-big display power-big">{{ big.n }}<span class="power-big-unit">{{ big.unit }}</span></div>
@@ -96,24 +98,24 @@ const TICKS = [['6 AM', 0], ['9', 0.2], ['Noon', 0.4], ['3', 0.6], ['6', 0.8], [
             <span class="power-amount at-house" v-if="flow.toHouse">{{ kw(flow.toHouse) }}</span>
             <span class="power-amount at-battery" v-if="flow.toBattery && p.has_battery">{{ kw(flow.toBattery) }}</span>
             <span class="power-amount at-grid" v-if="flow.toGrid">{{ kw(flow.toGrid) }}</span>
-            <div class="power-node power-sun" :class="{ up: sunUp }"><span class="power-orb"><Icon name="sun" :size="30" /></span><b class="power-narrow">The sun</b><small class="power-narrow">{{ words?.sun }}</small></div>
-            <div class="power-node power-house"><span class="power-orb"><Icon name="home" :size="26" /></span><b>The house</b><small>{{ words?.house }}</small></div>
-            <div class="power-node power-battery" v-if="p.has_battery"><span class="power-orb" :style="{ '--charge': `${p.charge ?? 0}%` }"><Icon name="battery" :size="26" /></span><b>Battery</b><small>{{ words?.battery }}</small></div>
-            <div class="power-node power-grid" :class="{ out: p.grid_up === false }"><span class="power-orb"><Icon name="grid" :size="26" /></span><b>The grid</b><small>{{ words?.grid }}</small></div>
-            <div class="power-node power-car" v-if="car"><span class="power-orb"><Icon name="charger" :size="22" /></span><b>The car</b><small>{{ chargerWords(car) }}</small></div>
+            <div class="power-node power-sun" :class="{ up: sunUp }"><span class="power-orb"><Icon name="sun" :size="30" /></span><b class="power-narrow">{{ t('power.sun') }}</b><small class="power-narrow">{{ words?.sun }}</small></div>
+            <div class="power-node power-house"><span class="power-orb"><Icon name="home" :size="26" /></span><b>{{ t('power.house') }}</b><small>{{ words?.house }}</small></div>
+            <div class="power-node power-battery" v-if="p.has_battery"><span class="power-orb" :style="{ '--charge': `${p.charge ?? 0}%` }"><Icon name="battery" :size="26" /></span><b>{{ t('power.battery') }}</b><small>{{ words?.battery }}</small></div>
+            <div class="power-node power-grid" :class="{ out: p.grid_up === false }"><span class="power-orb"><Icon name="grid" :size="26" /></span><b>{{ t('power.grid') }}</b><small>{{ words?.grid }}</small></div>
+            <div class="power-node power-car" v-if="car"><span class="power-orb"><Icon name="charger" :size="22" /></span><b>{{ t('power.car') }}</b><small>{{ chargerWords(car) }}</small></div>
           </div>
-          <p class="power-reserve" v-if="p.reserve != null"><span class="opened-fact-k">Kept for an outage</span><span><b>{{ Math.round(p.reserve) }}%</b> · changed in the Tesla app</span></p>
+          <p class="power-reserve" v-if="p.reserve != null"><span class="opened-fact-k">{{ t('power.reserve') }}</span><span><Words k="power.reserveWhere"><template #pct><b>{{ Math.round(p.reserve) }}%</b></template></Words></span></p>
         </div>
       </div>
       <div class="opened-step s3 pane-day power-day" v-if="day.sun || day.house">
-        <span class="opened-fact-k pane-day-head">Today</span>
+        <span class="opened-fact-k pane-day-head">{{ t('power.today') }}</span>
         <div class="power-day-chart">
           <svg :viewBox="`0 0 ${DAY_W} ${DAY_H}`" preserveAspectRatio="none" aria-hidden="true">
             <path class="power-day-sun" :d="day.sun" />
             <path class="power-day-house" :d="day.house" />
             <line v-if="day.now != null" class="power-day-now" :x1="day.now" :x2="day.now" y1="0" :y2="DAY_H" />
           </svg>
-          <div class="power-day-ticks"><span v-for="[t, at] in TICKS" :key="t" :style="{ left: `${at * 100}%` }">{{ t }}</span></div>
+          <div class="power-day-ticks"><span v-for="[tick, at] in TICKS" :key="tick" :style="{ left: `${at * 100}%` }">{{ tick }}</span></div>
         </div>
       </div>
     </div>

@@ -11,6 +11,8 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { store, notify, loadSignals, loadRoutines } from './store'
 import { trySignal, stopTrying, setSignalOn, enableRoutine, showEnd, setHouseEnd } from './api'
 import { rowsOf, preview, emitter, triedLine, triedOk, tryOf, endsToAsk, headline, mark, stepTime, type Row } from './signals'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 const rows = computed(() => rowsOf(store.signals))
 const open = ref('')              // the row whose Try is open
@@ -23,12 +25,12 @@ onUnmounted(() => clock && clearInterval(clock))
 
 const trying = (r: Row) => tryOf(store.signals, r.key)
 /* A try that is running or just finished shows its report; otherwise the open row offers the two ways. */
-const report = (r: Row) => { const t = trying(r); return t && open.value === r.key ? t : null }
+const report = (r: Row) => { const tr = trying(r); return tr && open.value === r.key ? tr : null }
 
 function toggleOpen(r: Row) {
-  const t = trying(r)
+  const tr = trying(r)
   if (open.value === r.key) {
-    if (t?.state === 'watching') stopTrying().then(loadSignals)
+    if (tr?.state === 'watching') stopTrying().then(loadSignals)
     open.value = ''
   } else open.value = r.key
 }
@@ -57,29 +59,29 @@ async function answer(strip: string, house: 'plug' | 'far') {
 const stripName = (id: string) => {
   const s = store.signals?.strips.find(x => x.id === id)
   const d = s?.device ? store.rooms.flatMap(r => r.devices).find(x => x.hw === s.device && x.capability === 'light') : null
-  return d?.name ?? 'the light strip'
+  return d?.name ?? t('signals.stripFallback')
 }
 </script>
 
 <template>
   <div class="page">
-    <p class="page-lede">A few things worth knowing without looking at a screen. Each shows on the lights near where it happens, then they go back to how they were.</p>
+    <p class="page-lede">{{ t('signals.lede') }}</p>
 
     <template v-for="group in (['house', 'own'] as const)" :key="group">
-      <h3 class="label routines-head" v-if="group === 'own' && rows.own.length">Your own · from Routines</h3>
+      <h3 class="label routines-head" v-if="group === 'own' && rows.own.length">{{ t('signals.ownHead') }}</h3>
       <ul class="sig-list" v-if="rows[group].length">
         <li v-for="r in rows[group]" :key="r.key" class="sig-row" :class="{ 'sig-off': !r.on, 'sig-na': !r.available, 'sig-opened': open === r.key }">
           <span class="routine-text">
             <span class="routine-name">{{ r.name }}</span>
             <span class="routine-sub sig-tried" v-if="triedLine(r.key)" :class="{ 'sig-bad': !triedOk(r.key) }">{{ triedLine(r.key) }}</span>
-            <span class="routine-sub" v-else>{{ r.own ? 'A routine you asked for' : r.hint }}</span>
+            <span class="routine-sub" v-else>{{ r.own ? t('signals.ownSub') : r.hint }}</span>
           </span>
           <span class="sig-run" :class="'pv-' + preview(r.kind, r.toward)" :style="{ '--c': emitter(r.rgb) }" aria-hidden="true"><span></span></span>
           <button v-if="r.available" class="button small sig-try" :class="{ ghost: open !== r.key }" @click="toggleOpen(r)">
-            {{ open === r.key ? (trying(r)?.state === 'watching' ? 'Stop' : 'Close') : triedLine(r.key) ? 'Try again' : 'Try' }}
+            {{ open === r.key ? (trying(r)?.state === 'watching' ? t('signals.stop') : t('common.close')) : triedLine(r.key) ? t('common.tryAgain') : t('signals.try') }}
           </button>
           <span v-else></span>
-          <button class="toggle" role="switch" :aria-checked="r.on" :aria-label="`${r.name}: ${r.on ? 'on' : 'off'}`" :disabled="!r.available"
+          <button class="toggle" role="switch" :aria-checked="r.on" :aria-label="t(r.on ? 'signals.switchOn' : 'signals.switchOff', { name: r.name })" :disabled="!r.available"
                   :class="{ on: r.on, busy: busy === 'flip' + r.key }" @click="flip(r)"><span class="knob"></span></button>
 
           <div class="sig-open" v-if="open === r.key">
@@ -97,8 +99,8 @@ const stripName = (id: string) => {
                 </li>
               </ol>
               <div class="sig-again" v-if="report(r)!.state !== 'watching' && report(r)!.state !== 'running'">
-                <button class="button small ghost" @click="go(r, 'now')" :class="{ busy: busy === r.key + 'now' }">Show me now</button>
-                <button class="button small ghost" @click="go(r, 'watch')" :class="{ busy: busy === r.key + 'watch' }">Watch again</button>
+                <button class="button small ghost" @click="go(r, 'now')" :class="{ busy: busy === r.key + 'now' }">{{ t('signals.showNow') }}</button>
+                <button class="button small ghost" @click="go(r, 'watch')" :class="{ busy: busy === r.key + 'watch' }">{{ t('signals.watchAgain') }}</button>
               </div>
             </template>
 
@@ -106,32 +108,32 @@ const stripName = (id: string) => {
             <template v-else>
               <div class="sig-ends" v-for="sid in endsToAsk(store.signals, r.kind)" :key="sid">
                 <span class="routine-text">
-                  <span class="sig-step">Which end of {{ stripName(sid) }} is nearer the door?</span>
-                  <span class="routine-sub">{{ asking === sid ? 'One end is lit on the strip now.' : 'It lights one end so you can tell.' }}</span>
+                  <span class="sig-step">{{ t('signals.whichEnd', { strip: stripName(sid) }) }}</span>
+                  <span class="routine-sub">{{ asking === sid ? t('signals.endLit') : t('signals.endWillLight') }}</span>
                 </span>
                 <span class="sig-again" v-if="asking === sid">
-                  <button class="button small" @click="answer(sid, 'plug')">The lit end</button>
-                  <button class="button small ghost" @click="answer(sid, 'far')">The other end</button>
+                  <button class="button small" @click="answer(sid, 'plug')">{{ t('signals.litEnd') }}</button>
+                  <button class="button small ghost" @click="answer(sid, 'far')">{{ t('signals.otherEnd') }}</button>
                 </span>
-                <button v-else class="button small ghost" @click="light(sid)">Light one end</button>
+                <button v-else class="button small ghost" @click="light(sid)">{{ t('signals.lightEnd') }}</button>
               </div>
               <div class="sig-ways">
                 <button class="sig-way" @click="go(r, 'now')" :class="{ busy: busy === r.key + 'now' }">
                   <span class="sig-way-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7z" /></svg></span>
-                  <span class="routine-text"><span class="sig-step">Show me now</span><span class="routine-sub">Plays it once on its lights, even in daylight, then puts them back. Checks the lights.</span></span>
+                  <span class="routine-text"><span class="sig-step">{{ t('signals.showNow') }}</span><span class="routine-sub">{{ t('signals.showNowLine') }}</span></span>
                 </button>
                 <button class="sig-way" @click="go(r, 'watch')" :class="{ busy: busy === r.key + 'watch' }">
                   <span class="sig-way-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg></span>
-                  <span class="routine-text"><span class="sig-step">Wait for the real thing</span><span class="routine-sub">For 10 minutes the house watches for it happening, and tells you each step it saw. Checks everything.</span></span>
+                  <span class="routine-text"><span class="sig-step">{{ t('signals.waitReal') }}</span><span class="routine-sub">{{ t('signals.waitRealLine') }}</span></span>
                 </button>
               </div>
-              <p class="routine-sub sig-aside">“After dark” is set aside while you try, so a test at noon does not fail for being at noon.</p>
+              <p class="routine-sub sig-aside">{{ t('signals.afterDark') }}</p>
             </template>
           </div>
         </li>
       </ul>
     </template>
 
-    <p class="page-foot">Want the lights to say something else? Ask for it in <button class="linkish" @click="store.sheet = 'routines'">Routines</button>, in your own words. It lands here once you approve it, with the same Try.</p>
+    <p class="page-foot"><Words k="signals.foot"><template #link><button class="linkish" @click="store.sheet = 'routines'">{{ t('signals.footLink') }}</button></template></Words></p>
   </div>
 </template>

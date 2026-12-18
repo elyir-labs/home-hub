@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it, beforeEach } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readSource } from './source'
 import { rowsOf, preview, endsToAsk, headline, doorHint, triedLine, mark } from '../src/signals'
 import { done, keepDone } from '../src/store'
 import type { SignalsPage, Trying } from '../src/api'
@@ -31,7 +31,7 @@ describe('the arrangement', () => {
   })
 
   it('opens a try in place, under its row, rather than as a sheet beside the list', () => {
-    const vue = readFileSync('src/SignalsPage.vue', 'utf8')
+    const vue = readSource('src/SignalsPage.vue')
     const row = vue.indexOf('class="sig-row"'), opened = vue.indexOf('class="sig-open"'), rowEnd = vue.indexOf('</li>', opened)
     expect(row).toBeGreaterThan(-1)
     expect(opened).toBeGreaterThan(row)
@@ -39,14 +39,14 @@ describe('the arrangement', () => {
   })
 
   it('gives every row a Try, ours and theirs alike', () => {
-    const vue = readFileSync('src/SignalsPage.vue', 'utf8')
+    const vue = readSource('src/SignalsPage.vue')
     expect(vue).toContain('Show me now')
     expect(vue).toContain('Wait for the real thing')
     expect(vue.match(/class="sig-row"/g)).toHaveLength(1)   // one row template serves both groups
   })
 
   it('sits beside Routines in This house', () => {
-    const panel = readFileSync('src/HousePanel.vue', 'utf8')
+    const panel = readSource('src/HousePanel.vue')
     expect(panel.indexOf("id: 'signals'")).toBeGreaterThan(panel.indexOf("id: 'routines'"))
     expect(panel.indexOf("id: 'signals'")).toBeLessThan(panel.indexOf("id: 'people'"))
   })

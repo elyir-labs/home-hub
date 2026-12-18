@@ -1,0 +1,151 @@
+{
+  "name": "Watching a camera away from home",
+  "areas": [
+    "Cameras",
+    "Phones and away"
+  ],
+  "reading": [
+    "why",
+    "Today.dc.html",
+    "today",
+    "QuickA.dc.html",
+    "QuickA-stills.dc.html",
+    "a",
+    "SmallerB.dc.html",
+    "SmallerB-sharp.dc.html",
+    "b",
+    "PausesC.dc.html",
+    "c",
+    "behind",
+    "decided"
+  ],
+  "pages": [
+    {
+      "id": "video",
+      "name": "Watching a camera away from home",
+      "decided": {
+        "on": "2026-12-15",
+        "chose": "B, with A's line for when nothing gets through",
+        "board": "SmallerB.dc.html"
+      }
+    },
+    {
+      "id": "video-rejected",
+      "name": "Watching a camera away from home: not chosen"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "page": "video",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today · on mobile data, the picture is still trying at 20 seconds"
+    },
+    {
+      "file": "QuickA.dc.html",
+      "page": "video-rejected",
+      "x": 530,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "A · nothing new on screen: the picture just arrives"
+    },
+    {
+      "file": "QuickA-stills.dc.html",
+      "page": "video",
+      "x": 1060,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "A · the rare case: live video can't get through at all"
+    },
+    {
+      "file": "SmallerB.dc.html",
+      "page": "video",
+      "x": 1590,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "B · a smaller picture while away, Sharper on a tap"
+    },
+    {
+      "file": "SmallerB-sharp.dc.html",
+      "page": "video",
+      "x": 2120,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "B · after Sharper"
+    },
+    {
+      "file": "PausesC.dc.html",
+      "page": "video-rejected",
+      "x": 2650,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "C · the picture sizes itself, and pauses when nobody touches it"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "video",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "text": "WHY THIS EXISTS (13 DECEMBER 2026)\n\nCamera video is the one heavy thing a house sends, and today a phone away from home gets it in the worst way available.\n\nThe viewer tries WebRTC first. Its handshake goes through the relay, but the video itself only comes if the phone and the house can reach each other directly, found with Home Assistant's public STUN server. There is no TURN server, so when they can't (a phone on mobile data behind a carrier's shared address, an office or hotel network), WebRTC gives up after 12 seconds. The viewer then falls back to motion JPEG through the relay: a JPEG per frame over TCP, three to five times the bytes of H.264 for a worse picture, crossing an EU relay twice for a US house. If that fails as well, after 24 seconds, the phone gets a still every few seconds.\n\nSo away from home, either the picture is poor or the relay carries the most expensive kind of video there is. It gets worse once Hub Plus records locally and people want to watch the recordings from away.\n\nThe fix underneath is the same for every direction here (BEHIND EVERY DIRECTION, below). These boards are about what the person sees once it is in place."
+    },
+    {
+      "id": "today",
+      "page": "video",
+      "x": 0,
+      "y": 884,
+      "w": 390,
+      "text": "TODAY\n\nThe Front door camera, opened on a phone on 5G, at second 20. A still is up at once. The chip reads Connecting and then, once motion JPEG starts, Still trying, with the green bar sweeping along the top (Viewer.vue, live.ts).\n\nOn mobile data this is the usual case, not the rare one: no TURN server means WebRTC rarely gets through from a carrier network. When motion JPEG does start, it plays as a choppy picture through the relay, and nothing says why or offers anything better.\n\nDrawn at the viewer's shipped values: a 16:9 frame 24px in from each side, centered over the dimmed room."
+    },
+    {
+      "id": "a",
+      "page": "video-rejected",
+      "x": 530,
+      "y": 884,
+      "w": 920,
+      "text": "A · NOTHING NEW ON SCREEN\n\nThe fix is all underneath. The hub's WebRTC gets our own STUN and TURN, so the video goes straight to the phone when it can and through our TURN server when it can't, still encrypted end to end. The picture is live in two or three seconds, wherever the phone is. Away, the camera's smaller stream is used. Nobody is asked, and there is no new control.\n\nMotion JPEG is no longer tried away from home. In the rare case where nothing moving gets through (a network that blocks everything but web pages, or our server down), the phone gets a new still every few seconds and one line under the picture saying so: \"Live video can't get through from where you are. A new picture comes every few seconds instead.\"\n\nFOR: the least to build and the least to explain. The only words are for the one case where something is actually wrong, and they say what is happening instead of \"Still trying\".\n\nAGAINST: the smaller stream is a guess made for the person. Somebody checking a face or a license plate from away gets a softer picture and no way to ask for more. And the person never learns why the picture is sometimes softer than at home."
+    },
+    {
+      "id": "b",
+      "page": "video",
+      "x": 1590,
+      "y": 884,
+      "w": 920,
+      "text": "B · SMALLER WHILE AWAY, SHARPER ON A TAP\n\nA's plumbing and A's line for when nothing gets through, and one more thing: under the picture, one sentence and one button. \"Smaller picture while you're away, to spare your data\" and Sharper. Tapping Sharper switches to the camera's full stream until the viewer closes. Next time it starts smaller again, so one look at a license plate doesn't turn into every look at full size. At home there is no row: the picture is always full size there.\n\nFOR: honest about the one trade-off the person might notice, and it puts the choice in the hands of somebody who needs detail right now. The space under a 16:9 picture on an upright phone is empty today, so nothing is pushed aside. It saves data on the phone's plan as well as on our server: about 0.9 GB an hour smaller against several GB an hour full size.\n\nAGAINST: one more control in the viewer. Sharper not being remembered will annoy somebody who always wants it. And a camera with only one stream has no smaller picture, so the row must not show for it (the hub knows which cameras have two)."
+    },
+    {
+      "id": "c",
+      "page": "video-rejected",
+      "x": 2650,
+      "y": 884,
+      "w": 390,
+      "text": "C · SIZES ITSELF, AND PAUSES\n\nA's plumbing, and the phone picks the stream from how the connection is doing (WebRTC's own statistics), moving between smaller and full size by itself. Nothing to tap while it plays. After three minutes with nobody touching the screen, the picture pauses on its last frame and says why, with Keep watching.\n\nFOR: the pause is a real guard. A viewer left open in a pocket or on a desk is the one way a single phone runs up hours of video on its plan and on our server.\n\nAGAINST: switching streams mid-picture flickers and changes the framing on some cameras, and it is the most to build. Pausing a security camera is wrong exactly when somebody is watching something happen without touching the screen. A pause timer is the kind of thing that reads as the product protecting itself."
+    },
+    {
+      "id": "behind",
+      "page": "video",
+      "x": -620,
+      "y": 1200,
+      "w": 500,
+      "text": "BEHIND EVERY DIRECTION\n\nThe plan is docs/away-video.md. In short:\n\nWEBRTC FIRST, TURN AS THE FALLBACK. coturn on a maker-run server, made by Terraform like the relay. A hub asks the registration service for short-lived TURN credentials (the standard time-limited username and HMAC scheme, so no per-house account), and the brain hands them to go2rtc and to the phone with the ICE configuration. Our STUN replaces Home Assistant's public one, so no third party is asked for addresses.\n\nTHE RELAY STILL CAN'T SEE ANYTHING. WebRTC video is encrypted between go2rtc and the phone (DTLS-SRTP). A TURN server forwards packets it cannot decrypt, the same promise the relay makes about TLS.\n\nWHAT IT COSTS. Most sessions connect directly and cost us nothing. Only the ones that can't use TURN, at about 0.9 GB an hour for a smaller picture. The relay's EU box includes 20 TB a month. A US TURN server is for latency: a US house watched from a US phone through Germany adds about 150 ms, which is fine for watching and poor for talking back through a doorbell.\n\nRECORDINGS FROM AWAY (HUB PLUS). Played back as short H.264 segments through the relay, the way it already carries the panel. They are fetched only while somebody watches, and nothing is re-encoded."
+    },
+    {
+      "id": "decided",
+      "page": "video",
+      "x": 3180,
+      "y": 0,
+      "w": 500,
+      "text": "DECIDED 15 DECEMBER 2026\n\nB, with A's line for when nothing gets through. Away from home the picture starts smaller, with Sharper under it until the viewer closes; at home it is always full size. When no moving picture gets through, a new still comes every few seconds under the line \"Live video can't get through from where you are.\" Motion JPEG is never tried away.\n\nA's quiet face and C's pause are kept on the page below with their cases. C's pause could still come back as a long backstop if viewers turn out to be left open for hours."
+    }
+  ]
+}

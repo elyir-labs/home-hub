@@ -30,6 +30,7 @@ import { bringBack } from '../roomEdit'
 import { arrangeRooms, tracks, type Cell } from '../rooms'
 import { useArrive } from '../arrive'
 import RoomCard from '../RoomCard.vue'
+import { t } from '../words'
 
 /* woke: how many times the panel has come back from rest, so the house arrives
    again rather than only when the tab is first opened -- the same prop the two
@@ -94,7 +95,7 @@ watch(
           <div class="room-cell-foot">
             <div class="room-cell-name">{{ removedRoom(c.id)!.name }}</div>
             <div class="room-cell-line">{{ removedRoom(c.id)!.line }}</div>
-            <button class="room-gone-back" @click="bringBack(c.id)">Bring it back</button>
+            <button class="room-gone-back" @click="bringBack(c.id)">{{ t('rooms.bringItBack') }}</button>
           </div>
         </div>
       </template>

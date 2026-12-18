@@ -73,7 +73,7 @@ class Healed(ApiTest):
             self.knock(minutes_ago=days * 1440 + 30)
         self.hub.healed.take()
         [n] = self.notes()
-        self.assertEqual(n["text"], "The hub has lost power 3 times this week, and each time Device messages did not start again by itself.")
+        self.assertEqual(n["text"], "The hub: lost power 3 times this week. Each time, Device messages didn’t start again by itself.")
         self.assertIn("memory card", n["more"])
         self.assertEqual(n["acts"], [{"do": "Back up", "act": "backup", "to": None}])
 

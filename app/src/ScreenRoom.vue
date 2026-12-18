@@ -9,6 +9,7 @@ import { keepScreenRoom, openOn, roomLine } from './screen'
 import Icon from './Icon.vue'
 import TurnPill from './TurnPill.vue'
 import { hintParts, light, lit, onTV } from './tv'
+import { t } from './words'
 
 /* Which room this screen is in (design/companion/, C). Asked once, after it has joined, never before:
    a device on the Wi-Fi without the passcode never sees the house's rooms. */
@@ -58,9 +59,9 @@ async function done() {
     <div class="tvr" :style="{ zoom: scale }" data-tv-own-scroll>
       <div class="tvr-ask">
         <span class="tvr-mark"><Icon name="home" :size="40" /></span>
-        <h1>Which room is this TV in?</h1>
-        <p class="tvr-lede">{{ plugged ? `It's plugged into the hub, so it's already part of ${home}. ` : '' }}It opens on the room you choose.</p>
-        <p class="tvr-error">{{ busy ? 'Opening…' : error }}</p>
+        <h1>{{ t('screen.tvAsk') }}</h1>
+        <p class="tvr-lede">{{ plugged ? t('screen.tvPlugged', { home }) : '' }}{{ t('screen.tvOpensOn') }}</p>
+        <p class="tvr-error">{{ busy ? t('screen.tvOpening') : error }}</p>
       </div>
       <div class="tvr-strip">
       <div class="tvr-rooms" ref="roomsEl" :style="{ transform: `translateX(${-slide}px)` }">
@@ -70,7 +71,7 @@ async function done() {
         </button>
       </div>
       </div>
-      <p class="tvr-count" v-if="choices.length > 5">{{ at + 1 }} of {{ choices.length }} rooms</p>
+      <p class="tvr-count" v-if="choices.length > 5">{{ t('screen.tvCount', { at: at + 1, n: choices.length }) }}</p>
       <div class="tvr-hint" aria-live="polite"><span v-for="(h, i) in hint" :key="i">{{ h.before }}<kbd v-for="k in h.keys" :key="k">{{ k }}</kbd>{{ h.words }}</span></div>
     </div>
   </main>
@@ -78,28 +79,28 @@ async function done() {
     <section class="setup-page">
       <p class="screen-trail">
         <span class="screen-trail-ok"><Icon name="check" :size="13" /></span><b>{{ home }}</b>
-        <template v-if="locked"><span>·</span><span class="screen-trail-ok"><Icon name="check" :size="13" /></span><b>Passcode</b></template>
-        <span>·</span><span class="screen-trail-now">Room</span>
+        <template v-if="locked"><span>·</span><span class="screen-trail-ok"><Icon name="check" :size="13" /></span><b>{{ t('screen.trailPasscode') }}</b></template>
+        <span>·</span><span class="screen-trail-now">{{ t('screen.trailRoom') }}</span>
       </p>
-      <h1 class="display">Which room is this screen in?</h1>
-      <p class="setup-lede">It opens on that room, and goes back to it after resting.</p>
+      <h1 class="display">{{ t('screen.screenAsk') }}</h1>
+      <p class="setup-lede">{{ t('screen.screenAskLede') }}</p>
       <div class="screen-rooms">
         <button v-for="r in choices" :key="r.id" class="screen-room-tile" :class="{ on: picked === r.id }" @click="picked = r.id">
           <span class="screen-room-name">{{ r.name }}</span><span class="screen-room-line">{{ roomLine(r, screens) }}</span>
         </button>
         <button v-if="!naming" class="screen-room-tile new" @click="naming = true">
-          <span class="screen-room-name">Somewhere new</span><span class="screen-room-line">name a room</span>
+          <span class="screen-room-name">{{ t('screen.somewhereNew') }}</span><span class="screen-room-line">{{ t('screen.nameARoom') }}</span>
         </button>
         <label v-else class="screen-room-tile new naming">
-          <input class="screen-room-input" v-model="fresh" placeholder="Hallway" autocapitalize="words" aria-label="The room's name" @keydown.enter="name" />
-          <button class="linkish" :disabled="!fresh.trim()" @click="name">Add</button>
+          <input class="screen-room-input" v-model="fresh" :placeholder="t('screen.newRoomPlaceholder')" autocapitalize="words" :aria-label="t('screen.newRoomLabel')" @keydown.enter="name" />
+          <button class="linkish" :disabled="!fresh.trim()" @click="name">{{ t('common.add') }}</button>
         </label>
       </div>
       <p class="error" v-if="error">{{ error }}</p>
       <div class="setup-actions">
-        <button class="button big" :class="{ busy }" :disabled="!chosen" @click="done">{{ chosen ? openOn(chosen.name) : 'Pick a room' }}</button>
+        <button class="button big" :class="{ busy }" :disabled="!chosen" @click="done">{{ chosen ? openOn(chosen.name) : t('screen.pickRoom') }}</button>
       </div>
-      <p class="setup-foot">You can change it later, under This screen.</p>
+      <p class="setup-foot">{{ t('screen.changeLater') }}</p>
     </section>
     <TurnPill />
   </main>

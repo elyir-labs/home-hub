@@ -12,6 +12,7 @@ logged; what the house made of it is logged by /say, as text, like any other sen
 import asyncio, io, logging, os, re, wave
 
 from .voice import _read_event, _write_event
+from .words import wording
 
 log = logging.getLogger("hub.ear")
 
@@ -21,8 +22,14 @@ ENGINE = (os.environ.get("VOICE_STT") or "").strip().lower()
 MODEL = (os.environ.get("VOICE_STT_MODEL") or "").strip()
 
 TIMEOUT = float(os.environ.get("VOICE_STT_TIMEOUT") or 12.0)
+# The words as they are said (hub/live.py): on wherever the house hears, unless VOICE_STT_LIVE=off.
+LIVE = (os.environ.get("VOICE_STT_LIVE") or "").strip().lower() != "off"
+LIVE_PORT = int(os.environ.get("VOICE_STT_LIVE_PORT") or 10301)
+
 MAX_SECONDS = 20
 MAX_BYTES = 16000 * 2 * MAX_SECONDS * 3 + 4096    # room for a 48 kHz recording; the panel sends 16 kHz
+LIVE_AUDIO = {"rate": 16000, "width": 2, "channels": 1}
+LIVE_MAX = 16000 * 2 * MAX_SECONDS
 CHUNK = 8192
 
 # Whisper writes what it thinks it heard in a quiet room: [BLANK_AUDIO], (wind blowing), ♪.
@@ -41,11 +48,11 @@ def unwrap(wav: bytes) -> tuple[bytes, int, int, int]:
             rate, width, channels = w.getframerate(), w.getsampwidth(), w.getnchannels()
             pcm = w.readframes(w.getnframes())
     except (wave.Error, EOFError) as e:
-        raise EarError("That was not a recording the hub can read.", 400) from e
+        raise EarError(wording("ear.notReadable"), 400) from e
     if width != 2 or channels not in (1, 2) or not 8000 <= rate <= 48000:
-        raise EarError("That was not a recording the hub can read.", 400)
+        raise EarError(wording("ear.notReadable"), 400)
     if len(pcm) > rate * width * channels * MAX_SECONDS:
-        raise EarError("That was too long to be one sentence.", 413)
+        raise EarError(wording("ear.tooLong"), 413)
     return pcm, rate, width, channels
 
 
@@ -94,6 +101,50 @@ class Ear:
         english = (getattr(self.hub, "language", "") or "en").lower().split("-")[0] == "en"
         return english or not MODEL.endswith(".en")
 
+    @property
+    def live(self) -> bool:
+        """Whether a screen can show the words while they are said, as well as hear the sentence."""
+        return self.enabled and LIVE
+
+    async def live_words(self, receive, send, host: str | None = None, port: int | None = None) -> bool:
+        """Pass a screen's audio to the live model as it arrives, and its words back each time they change.
+
+        `receive()` gives the next 16 kHz 16-bit mono chunk, or None when the sentence is over; `send(words)`
+        shows them. What the house acts on still comes from `hear()`: these words are only ever drawn.
+        False where the live model is not there, which a screen takes quietly."""
+        try:
+            reader, writer = await asyncio.open_connection(host or HOST, port or LIVE_PORT)
+        except OSError as e:
+            log.info("no live words: %s", e)
+            return False
+
+        async def up():
+            fed = 0
+            try:
+                await _write_event(writer, "audio-start", LIVE_AUDIO)
+                while (chunk := await receive()) is not None:
+                    fed += len(chunk)
+                    if fed > LIVE_MAX: break
+                    await _write_event(writer, "audio-chunk", LIVE_AUDIO, chunk)
+                await _write_event(writer, "audio-stop", {})
+            except (OSError, ConnectionError):
+                pass
+
+        feeding = asyncio.create_task(up())
+        try:
+            while (ev := await _read_event(reader)) is not None:
+                kind, d, _ = ev
+                if kind == "transcript-chunk": await send(tidy(str(d.get("text") or "")))
+                elif kind in ("transcript", "error"): break
+        except Exception as e:
+            log.info("live words ended: %s", e)
+        finally:
+            feeding.cancel()
+            writer.close()
+            try: await writer.wait_closed()
+            except Exception: pass
+        return True
+
     def status(self) -> dict:
         return {"enabled": self.enabled, "engine": ENGINE or None, "model": MODEL or None,
                 "where": f"{HOST}:{PORT}" if ENGINE else None}
@@ -108,7 +159,7 @@ class Ear:
                 return await asyncio.wait_for(recognize(pcm, rate, width, channels, language), TIMEOUT)
         except TimeoutError as e:
             log.warning("the speech model took longer than %ss", TIMEOUT)
-            raise EarError("The hub took too long to work out what was said. Try again, or type it.", 504) from e
+            raise EarError(wording("ear.tooSlow"), 504) from e
         except EarError as e:
             log.warning("could not hear: %s", e)
-            raise EarError("The hub couldn't listen just then. Try again, or type it.", 502) from e
+            raise EarError(wording("ear.couldntListen"), 502) from e

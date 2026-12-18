@@ -13,6 +13,7 @@ instead, which stays with the rooms when the people move out.
 import json
 from .photos import Photos
 from .settings import DATA
+from .words import wording
 
 # The pictures the panel ships in app/public/rooms/; app/tests/roomPictures.test.ts holds the two lists together.
 KINDS = ("living", "kitchen", "dining", "bedroom", "kids", "bathroom", "office", "hallway", "laundry",
@@ -60,7 +61,7 @@ class RoomPictures:
     def choose(self, scope, picture):
         if picture is None: self.chosen.pop(scope, None)
         elif picture in KINDS or picture == PLAIN: self.chosen[scope] = picture
-        else: raise ValueError("There is no such picture.")
+        else: raise ValueError(wording("backgrounds.noSuchPicture"))
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix('.tmp')
         tmp.write_text(json.dumps(self.chosen, indent=1))

@@ -26,6 +26,7 @@ from zoneinfo import ZoneInfo
 
 from . import address
 from .phones import holds_keys
+from .words import wording
 
 log = logging.getLogger("hub.pusher")
 
@@ -38,7 +39,7 @@ GONE = (404, 410)
 APNS_TOKEN = re.compile(r"^[0-9a-fA-F]{64,200}$")
 B64URL = re.compile(r"^[A-Za-z0-9_-]+=*$")
 ENVS = ("sandbox", "production")
-NEEDS_ADDRESS = "This house tells this phone things once it works away from home."
+NEEDS_ADDRESS = wording("pusher.needsAddress")
 
 
 def b64(raw: bytes) -> str:
@@ -76,7 +77,7 @@ def checked_apns(apns: dict) -> dict:
         ok = len(point) == 65 and point[0] == 4 and len(auth) == 16
     except Exception:
         ok = False
-    if not ok or not APNS_TOKEN.match(token) or env not in ENVS: raise ValueError("That isn't a way to reach this phone.")
+    if not ok or not APNS_TOKEN.match(token) or env not in ENVS: raise ValueError(wording("pusher.cannotReach"))
     return {"token": token.lower(), "env": env, "p256dh": b64(point), "auth": b64(auth)}
 
 
@@ -88,11 +89,11 @@ def checked(body: dict, now: float) -> dict:
     keys = sub.get("keys") if isinstance(sub.get("keys"), dict) else {}
     endpoint = str(sub.get("endpoint") or "")
     if not endpoint.startswith("https://") or not keys.get("p256dh") or not keys.get("auth"):
-        raise ValueError("That isn't a way to reach this phone.")
+        raise ValueError(wording("pusher.cannotReach"))
     vapid = body.get("vapid") if isinstance(body.get("vapid"), dict) else {}
     try: ok = public_of(str(vapid["privateKey"])) == str(vapid["publicKey"]).rstrip("=")
     except Exception: ok = False
-    if not ok: raise ValueError("This phone's key doesn't match itself.")
+    if not ok: raise ValueError(wording("pusher.keyMismatch"))
     return {"subscription": {"endpoint": endpoint, "keys": {"p256dh": str(keys["p256dh"]), "auth": str(keys["auth"])}},
             "vapid": {"publicKey": str(vapid["publicKey"]), "privateKey": str(vapid["privateKey"])},
             "tz": zone(body.get("tz")), "since": now}
@@ -166,7 +167,7 @@ class Pusher:
         return hour >= QUIET[0] or hour < QUIET[1]
 
     def house(self) -> str:
-        return self.hub.settings.get("home_name") or "Home"
+        return self.hub.settings.get("home_name") or wording("pusher.home")
 
     def label(self) -> str | None:
         """The house's label in the zone (`jordan` of jordan.elyir.app): how the phone finds its own name for the house."""

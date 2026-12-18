@@ -10,25 +10,26 @@ import { computed, onUnmounted, ref } from 'vue'
 import { getHandover, getStatus, handOver, type HandoverAsk } from './api'
 import HoldButton from './HoldButton.vue'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 const emit = defineEmits<{ close: [] }>()
 const ask = ref<HandoverAsk | null>(null), going = ref(false), error = ref('')
 let poll = 0
 getHandover().then(a => (ask.value = a)).catch(() => {})
 
-const list = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`
-const count = (n: number, one: string, many: string) => n === 1 ? `1 ${one}` : `${n} ${many}`
+const list = (xs: string[]) => xs.length < 2 ? xs.join('') : t('leaving.listAnd', { rest: xs.slice(0, -1).join(', '), last: xs[xs.length - 1] })
 const erased = computed(() => {
   const a = ask.value
-  const parts = [a ? `the ${count(a.phones, 'phone', 'phones')} that can use the house` : 'the phones that can use the house', 'the passcode']
+  const parts = [a ? t('leaving.erasedPhones', { n: a.phones }) : t('leaving.erasedPhonesUnknown'), t('leaving.erasedPasscode')]
   if (a?.people.length) parts.push(list(a.people))
-  parts.push(a?.accounts.length ? `the services the house signed into (${list(a.accounts)})` : 'the services the house signed into')
-  parts.push('what happened here')
+  parts.push(a?.accounts.length ? t('leaving.erasedServicesNamed', { names: list(a.accounts) }) : t('leaving.erasedServices'))
+  parts.push(t('leaving.erasedHistory'))
   return list(parts)
 })
 const stays = computed(() => {
   const a = ask.value
-  return a ? `${count(a.rooms, 'room', 'rooms')}, the lights and switches in them, ${count(a.routines, 'routine', 'routines')}, and the screens on the wall`
-           : 'the rooms, the lights and switches in them, the routines, and the screens on the wall'
+  return a ? t('leaving.stays', { rooms: t('leaving.rooms', { n: a.rooms }), routines: t('leaving.routines', { n: a.routines }) })
+           : t('leaving.staysUnknown')
 })
 
 async function go() {
@@ -45,29 +46,29 @@ onUnmounted(() => clearInterval(poll))
 
 <template>
   <div class="sheet-back" @click.self="going || emit('close')">
-    <div class="sheet" role="dialog" aria-label="Hand the house over">
+    <div class="sheet" role="dialog" :aria-label="t('leaving.handOver')">
       <template v-if="!going">
         <div class="sheet-head">
-          <h2 class="display">Hand the house over</h2>
-          <button class="round sheet-close" @click="emit('close')" aria-label="Close"><Icon name="close" :size="20" /></button>
+          <h2 class="display">{{ t('leaving.handOver') }}</h2>
+          <button class="round sheet-close" @click="emit('close')" :aria-label="t('common.close')"><Icon name="close" :size="20" /></button>
         </div>
         <div class="sheet-body">
-          <p class="sheet-lede">For the next people who live here. The house keeps working the whole time.</p>
+          <p class="sheet-lede">{{ t('leaving.handLede') }}</p>
           <ul class="hov-means">
-            <li class="hard"><b>Erased:</b> {{ erased }}.</li>
-            <li class="hard">The Wi‑Fi password goes too. On a cable the hub stays online; on Wi‑Fi it comes back on a Wi‑Fi of its own, which the code on its label joins.</li>
-            <li class="keep"><b>Stays:</b> {{ stays }}. Things a service brought go back to their rooms when the next people sign in to it.</li>
-            <li>If the house works away from home, that stops and its payments stop.</li>
-            <li>Then this screen asks the new people who they are and for a passcode of their own.</li>
+            <li class="hard"><Words k="leaving.handErased" :vars="{ erased }"><template #label><b>{{ t('leaving.erasedLabel') }}</b></template></Words></li>
+            <li class="hard">{{ t('leaving.wifiGoes') }}</li>
+            <li class="keep"><Words k="leaving.handStays" :vars="{ stays }"><template #label><b>{{ t('leaving.staysLabel') }}</b></template></Words></li>
+            <li>{{ t('leaving.addressGoes') }}</li>
+            <li>{{ t('leaving.handAfter') }}</li>
           </ul>
           <p class="error" v-if="error">{{ error }}</p>
-          <HoldButton label="Hold to hand the house over" :busy="going" @done="go" />
-          <p class="hov-foot">Needs the passcode</p>
+          <HoldButton :label="t('leaving.holdToHand')" :busy="going" @done="go" />
+          <p class="hov-foot">{{ t('leaving.needsPasscode') }}</p>
         </div>
       </template>
       <div class="sheet-body hov-going" v-else>
-        <h2 class="display">The house is being handed over.</h2>
-        <p class="sheet-lede">A few minutes. Switches on the wall keep working, and this screen opens for the next people by itself.</p>
+        <h2 class="display">{{ t('leaving.handing') }}</h2>
+        <p class="sheet-lede">{{ t('leaving.handingLede') }}</p>
         <div class="hov-bar"><i></i></div>
       </div>
     </div>

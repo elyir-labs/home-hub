@@ -8,8 +8,13 @@ The lines are plain files in words/, written for this and read by a person befor
 come with every hub update. Nothing is fetched and nothing is written by a model. A day's line is the same on every
 screen in the house and the same all day; the order is shuffled once, the same way on every hub, so a hundred lines
 come round about every hundred days rather than in the order they were written.
+
+`wording()` is the other half: every sentence the hub writes for a screen, kept in words/<area>.json in the same
+format as the panel's catalog (app/src/words/), each with a note on where it shows. docs/copy.md says how to write them.
 """
+import json
 import random
+import re
 from datetime import date
 from functools import cache
 from pathlib import Path
@@ -44,3 +49,21 @@ def cards_of_the_day(day: date) -> dict[str, list[list[str]]]:
         at = (day.toordinal() * k) % len(pool) if pool else 0
         out[name] = [[part.strip() for part in pool[(at + i) % len(pool)].split("|", 1)] for i in range(min(k, len(pool)))]
     return out
+
+
+@cache
+def catalog() -> dict[str, dict]:
+    """Every area's entries, by area: the JSON files in words/, one per area."""
+    return {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted(HERE.glob("*.json"))}
+
+
+def wording(key: str, /, **holes) -> str:
+    """The words for `area.key` with each `{hole}` filled; a hole with no value is left showing, so it is seen and
+    fixed. A counted entry picks its form from `n`, as the panel does: `zero` when given and n is 0, `one` for 1."""
+    area, _, name = key.partition(".")
+    entry = catalog()[area]["words"][name]
+    if "text" in entry: text = entry["text"]
+    else:
+        n = holes.get("n", 0)
+        text = entry["zero"] if n == 0 and "zero" in entry else entry["one"] if n == 1 else entry["other"]
+    return re.sub(r"\{(\w+)\}", lambda m: str(holes[m[1]]) if m[1] in holes else m[0], text)

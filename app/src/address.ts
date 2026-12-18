@@ -9,6 +9,7 @@
  */
 import type { AddressState, Offer } from './api'
 import type { Shell } from './inapp'
+import { t } from './words'
 
 /** Whether away from home can be asked for at all: the service is offering it and the house isn't set up for it yet --
     and, inside the store app, only on the US storefront, the one place a store lets the app point at paying elsewhere
@@ -17,7 +18,7 @@ export const offersOutside = (a: AddressState | null | undefined, where: Shell |
   !!a && a.offer.open && !a.house && (!where || where.store === 'US')
 
 /** Where the store app sends somebody to pay. Android has no one browser to name. */
-export const browserFor = (where: Shell) => (where.os === 'ios' ? 'Safari' : 'your browser')
+export const browserFor = (where: Shell) => (where.os === 'ios' ? 'Safari' : t('address.yourBrowser'))
 
 /** The price, split the way the boards draw it: the amount large, the rest small. null when there is nothing to pay. */
 export function price(offer: Offer): { amount: string; rest: string } | null {
@@ -34,25 +35,26 @@ export const finishBy = (offer: Offer, where: Shell | null = null): 'hand' | 'br
 // In UTC: an entitlement ends at midnight UTC on the day it was granted to, and reading it locally moved it a day early west of London.
 const day = (ts: number) => new Date(ts * 1000).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 
-const STAYS = 'If it ever stops, everything at home carries on as it is.'
-
 /** The row on The hub: on or off, what that means, and the one thing to do, if there is one. Before anybody has
     wanted it, it says how it turns on rather than offering a button nobody in the room asked for. Who pays is the
     Elyir account's, by its masked email: the wall is shared. */
-export function awayRow(a: AddressState | null | undefined): { value: string; sub: string; action: 'Turn off' | 'Turn on' | null } | null {
+export function awayRow(a: AddressState | null | undefined): { value: string; sub: string; action: string | null } | null {
   if (!a) return null
   if (!a.house) {
     if (!a.offer.open) return null
-    return { value: 'Off', sub: a.offer.by_hand ? 'It turns on the first time somebody is set to Anywhere on People.'
-      : 'It turns on the first time somebody is set to Anywhere on People, and is paid on their phone.', action: null }
+    return { value: t('address.awayOff'), sub: a.offer.by_hand ? t('address.offHowByHand') : t('address.offHowPaid'), action: null }
   }
   const off = a.want === 'off'
   let sub: string
-  if (a.lost) sub = 'Our service no longer recognizes this house. Get in touch and we will put it back.'
-  else if (off) sub = 'Phones set to Anywhere work at home only until it is on again.'
-  else if (a.waiting || (!a.on && a.carried)) sub = 'Getting it ready — about a minute.'
-  else if (!a.carried) sub = a.offer.by_hand ? 'We are turning it on.' : 'Waiting for the payment to go through.'
-  else if (a.paid?.payer && a.paid.paid_until) sub = `${a.paid.price ? `${a.paid.price} ` : ''}from the Elyir account ${a.paid.payer} · ${a.paid.cancels ? 'ends' : 'next'} on ${day(a.paid.paid_until)}. ${STAYS}`
-  else sub = a.entitled_until ? `${a.offer.by_hand ? 'Free' : 'Paid up'} until ${day(a.entitled_until)}. ${STAYS}` : 'On.'
-  return { value: off ? 'Off' : 'On', sub, action: off ? 'Turn on' : 'Turn off' }
+  if (a.lost) sub = t('address.lost')
+  else if (off) sub = t('address.offSub')
+  else if (a.waiting || (!a.on && a.carried)) sub = t('address.gettingReady')
+  else if (!a.carried) sub = a.offer.by_hand ? t('address.turningOnSub') : t('address.waitingPaymentSub')
+  else if (a.paid?.payer && a.paid.paid_until) {
+    const vars = { price: a.paid.price ?? '', payer: a.paid.payer, date: day(a.paid.paid_until) }
+    sub = a.paid.price ? t(a.paid.cancels ? 'address.paidPriceEnds' : 'address.paidPriceNext', vars) : t(a.paid.cancels ? 'address.paidEnds' : 'address.paidNext', vars)
+  }
+  else if (a.entitled_until) sub = t(a.offer.by_hand ? 'address.freeUntil' : 'address.paidUntil', { date: day(a.entitled_until) })
+  else sub = t('address.onSub')
+  return { value: off ? t('address.awayOff') : t('address.awayOn'), sub, action: off ? t('address.turnOn') : t('address.turnOff') }
 }

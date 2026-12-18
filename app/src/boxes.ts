@@ -4,6 +4,7 @@
    (design/tv-box/, A) and its card and pane on the wall and the phone (design/box-card/, B). The brain says which players
    are boxes and hands over their apps; the panel only ever sees a player with apps, and never asks which kind it is. */
 import type { Device } from './api'
+import { t } from './words'
 
 export const isBox = (d: Device) => !!d.attrs?.box && ((d.attrs.apps as string[] | undefined)?.length ?? 0) > 0
 
@@ -29,7 +30,7 @@ export function appTint(app: string): string {
 export function lastOn(d: Device): { label: string; title: string; where: string; app: string | null } | null {
   const l = d.attrs.last_on as { title: string | null; app: string | null } | null | undefined
   if (!l || (!l.title && !l.app)) return null
-  return { label: d.state === 'playing' ? 'On now' : 'Last on', title: l.title || l.app!, where: l.title && l.app ? `In ${l.app}` : '', app: l.app }
+  return { label: d.state === 'playing' ? t('music.boxOnNow') : t('music.boxLastOn'), title: l.title || l.app!, where: l.title && l.app ? t('music.boxInApp', { app: l.app }) : '', app: l.app }
 }
 
 /* The box gone to sleep: time for the TV to show the house again. Sleeping is the one thing every box reports; an
@@ -41,5 +42,5 @@ export const boxAsleep = (d: Device) => ['off', 'standby', 'unavailable'].includ
    watch from rather than a thing to switch on, and what was last on when the house knows it. */
 export function asleepLines(d: Device): { title: string; sub: string } {
   const l = lastOn(d)
-  return { title: 'Asleep', sub: l ? `Last on ${l.title}` : '' }
+  return { title: t('music.boxAsleep'), sub: l ? t('music.boxLastOnTitle', { title: l.title }) : '' }
 }

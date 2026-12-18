@@ -15,6 +15,7 @@
  */
 import { reactive } from 'vue'
 import { apiUrl, withToken } from './door'
+import { t } from './words'
 
 export const PROBE_EVERY = 30_000
 export const MISSES = 2
@@ -72,31 +73,33 @@ export type Band = { title: string; body: string; hushed: boolean }
  */
 export function bandFor(o: { out: boolean; lost: boolean; since: number | null; heard: number | null; phone: boolean; anywhere: boolean; at: (t: number) => string }): Band | null {
   if (!o.out && !o.lost) return null
-  const t = o.at((o.lost ? o.heard : o.since) ?? Date.now())
+  const time = o.at((o.lost ? o.heard : o.since) ?? Date.now())
   if (o.phone) return {
-    title: 'This phone can’t reach the hub',
-    body: o.anywhere ? `Since ${t}. It keeps trying on its own.`
-      : `Since ${t}. It uses the house on your home Wi‑Fi, so check that it’s connected. It keeps trying on its own.`,
+    title: t('reach.phoneTitle'),
+    body: o.anywhere ? t('reach.phoneBodyAnywhere', { time }) : t('reach.phoneBodyHome', { time }),
     hushed: o.lost,
   }
   if (o.lost) return {
-    title: 'This screen can’t reach the hub',
-    body: `Last heard from it at ${t}, so what you see may have changed since. It keeps trying. The switches on the wall still work.`,
+    title: t('reach.screenTitle'),
+    body: t('reach.screenLostBody', { time }),
     hushed: true,
   }
   return {
-    title: 'Changes made here aren’t reaching the hub',
-    body: `Since ${t}. What you see is up to date, and this screen keeps trying. The switches on the wall still work.`,
+    title: t('reach.changesTitle'),
+    body: t('reach.changesBody', { time }),
     hushed: false,
   }
 }
 
-/** The corner's word: Connected only while both the live connection and fresh requests are getting through. */
-export function linkWord(up: boolean, lost: boolean, out: boolean): { word: string; cls: string } {
-  if (up && !out) return { word: 'Connected', cls: 'up' }
-  if (out || lost) return { word: 'Can’t reach the hub', cls: 'out' }
-  return { word: 'Reconnecting', cls: '' }
+/** The corner's word: Connected only while both the live connection and fresh requests are getting through,
+    and the house behind the hub is working (design/reconnecting/: never Connected while nothing works). */
+export function linkWord(up: boolean, lost: boolean, out: boolean, driver = 'ready'): { word: string; cls: string } {
+  if (up && !out && driver === 'stuck') return { word: t('reach.notWorking'), cls: 'out' }
+  if (up && !out && driver !== 'ready') return { word: t('reach.starting'), cls: '' }
+  if (up && !out) return { word: t('reach.connected'), cls: 'up' }
+  if (out || lost) return { word: t('reach.cantReach'), cls: 'out' }
+  return { word: t('reach.reconnecting'), cls: '' }
 }
 
 /** The line a card says while its change has not got through. */
-export const stillLine = (on: boolean) => ({ said: on ? 'Still on' : 'Still off', why: 'Changes can’t get through. Use the switch.' })
+export const stillLine = (on: boolean) => ({ said: on ? t('reach.stillOn') : t('reach.stillOff'), why: t('reach.stillWhy') })

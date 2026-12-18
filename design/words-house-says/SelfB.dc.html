@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Plus Jakarta Sans", -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+      /* the panel's own tokens, from app/src/panel.css */
+      --ink: #f1eee8; --ink-2: #b9b5ad; --muted: #7f7d77; --lamp: #e9b872; --bg: #0c0d10; --edge: rgba(255,255,255,.1); --edge-hi: rgba(255,255,255,.18); }
+    .stage { position: relative; width: 1440px; height: 900px; overflow: hidden; color: var(--ink); background: linear-gradient(#1d2b40 0%, #24344b 50%, #1b2534 100%); padding: 40px 48px; }
+    .top { display: flex; align-items: baseline; gap: 18px; margin-bottom: 26px; }
+    .top h1 { margin: 0; font-size: 36px; font-weight: 400; letter-spacing: -.025em; }
+    .top span { font-size: 15px; color: var(--ink-2); }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 22px; }
+    .cell { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px 16px; border-radius: 22px; background: rgba(18,19,26,.72); border: 1px solid var(--edge); min-height: 168px; }
+    .cap { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .said { font-size: 13.5px; color: var(--ink-2); } .said b { color: var(--ink); font-weight: 500; }
+    .box { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-radius: 20px; background: rgba(255,255,255,.06); border: 1px solid var(--edge-hi); font-size: 14px; color: var(--ink); }
+    .box i { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #9b8cff, #2a2350 70%); flex: none; }
+    .note { font-size: 14.5px; line-height: 1.45; padding: 2px 4px; }
+    .aloud { font-size: 13.5px; color: var(--lamp); display: flex; gap: 8px; align-items: baseline; padding: 0 4px; }
+    .aloud::before { content: "\266A"; font-size: 12px; opacity: .8; }
+    u.w { text-decoration: underline wavy rgba(233,184,114,.85); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+    .name { position: absolute; right: 40px; bottom: 16px; font-size: 13px; color: var(--muted); }
+  </style>
+</helmet>
+
+<!-- B — I, whenever it is spoken to: what the house says under the command box, and out loud (the line with the note mark). -->
+<div class="stage"><div class="top"><h1>B — I, whenever it is spoken to</h1><span>the command box answers as itself; the rest of the panel stays the house</span></div><div class="grid"><div class="cell"><span class="cap">Not understood, and no assistant</span><span class="said">typed or said: <b>make the kitchen cozy</b></span><div class="box"><i></i>Tell the house…</div><div class="note">I didn’t catch that. Try “kitchen lights off”, “movie in the den” or “is anything on?”. Connect the assistant under Routines to ask in your own words.</div><div class="aloud"><span>I didn’t catch that.</span></div></div><div class="cell"><span class="cap">Something to confirm</span><span class="said">said: <b>lock up and turn the porch light on</b></span><div class="box"><i></i>Tell the house…</div><div class="note">(what it will do, with Do it and Not now)</div><div class="aloud"><span>I need you to confirm that on the screen.</span></div></div><div class="cell"><span class="cap">An idea, written up as a routine</span><span class="said">said: <b>turn the porch on when it gets dark</b></span><div class="box"><i></i>Tell the house…</div><div class="note">(the routine, drafted, under the box)</div><div class="aloud"><span>I’ve written that up as a routine. It’s waiting under Routines.</span></div></div><div class="cell"><span class="cap">A question, answered on the screen</span><span class="said">said: <b>why did the hall light come on?</b></span><div class="box"><i></i>Tell the house…</div><div class="note">(the answer, on the screen)</div><div class="aloud"><span>The answer’s on the screen.</span></div></div><div class="cell"><span class="cap">Music the house can't find</span><span class="said">said: <b>play jazz in the kitchen</b></span><div class="box"><i></i>Tell the house…</div><div class="note">I couldn’t find “jazz” to play.</div><div class="aloud"><span>I couldn’t find jazz to play.</span></div></div><div class="cell"><span class="cap">A name the house doesn't know</span><span class="said">said: <b>porch light off</b></span><div class="box"><i></i>Tell the house…</div><div class="note">I don’t know anything called “porch light”.</div><div class="aloud"><span>I don’t know anything called porch light.</span></div></div><div class="cell"><span class="cap">Who is home, before any phone says</span><span class="said">said: <b>who's home?</b></span><div class="box"><i></i>Tell the house…</div><div class="note">I can’t tell who is home yet.</div><div class="aloud"><span>I can’t tell who is home yet.</span></div></div><div class="cell"><span class="cap">Something done (the same in every direction)</span><span class="said">said: <b>kitchen lights on</b></span><div class="box"><i></i>Tell the house…</div><div class="note">Kitchen lights on.</div><div class="aloud"><span>Kitchen lights on.</span></div></div></div><div class="name">B — I, whenever it is spoken to</div></div>
+</x-dc>
+</body>
+</html>

@@ -19,6 +19,7 @@ import { setFan, setSense } from '../api'
 import { isDead, notify, perform, store, fanFor } from '../store'
 import { keepRows } from '../pane'
 import Icon from '../Icon.vue'
+import { t } from '../words'
 
 const props = defineProps<{ device: Device }>()
 const a = computed(() => props.device.attrs)
@@ -27,32 +28,32 @@ const unit = computed(() => (store.tempUnit || '°').replace(/[^°CF]/g, '') || 
 const step = computed(() => unit.value.includes('F') ? 1 : 0.5)
 const mode = computed(() => props.device.state)
 const off = computed(() => mode.value === 'off')
-const fmt = (t: number | null | undefined) => t == null ? '–' : String(step.value === 1 ? Math.round(t) : Math.round(t * 2) / 2)
+const fmt = (v: number | null | undefined) => v == null ? '–' : String(step.value === 1 ? Math.round(v) : Math.round(v * 2) / 2)
 
-const MODES: Record<string, string> = { heat: 'Heat', cool: 'Cool', heat_cool: 'Auto', auto: 'Auto', off: 'Off', fan_only: 'Fan', dry: 'Dry' }   // the thermostat's own words (design/words-rooms/, C)
-const ACTION: Record<string, string> = { heating: 'Heating', cooling: 'Cooling', idle: 'Nothing to do', fan: 'Fan running', drying: 'Drying', preheating: 'Warming up', defrosting: 'Defrosting' }
+const MODES: Record<string, string> = { heat: t('tiles.climateModeHeat'), cool: t('tiles.climateModeCool'), heat_cool: t('tiles.climateModeAuto'), auto: t('tiles.climateModeAuto'), off: t('common.off'), fan_only: t('tiles.climateModeFan'), dry: t('tiles.climateModeDry') }   // the thermostat's own words (design/words-rooms/, C)
+const ACTION: Record<string, string> = { heating: t('tiles.climateHeating'), cooling: t('tiles.climateCooling'), idle: t('tiles.climateIdle'), fan: t('tiles.climateFanRunning'), drying: t('tiles.climateDrying'), preheating: t('tiles.climatePreheating'), defrosting: t('tiles.climateDefrosting') }
 const modes = computed(() => ((a.value.hvac_modes ?? []) as string[]).filter(m => m in MODES))
 const sensing = computed(() => !!a.value.sense_from)
 const target = computed(() => sensing.value ? a.value.wanted ?? a.value.temperature : a.value.temperature)
 const current = computed(() => sensing.value ? a.value.sense_temp ?? a.value.current_temperature : a.value.current_temperature)
-const doing = computed(() => dead.value ? 'Not answering' : off.value ? 'Off' : `${ACTION[a.value.hvac_action] ?? MODES[mode.value] ?? mode.value} · ${fmt(current.value)}${unit.value} in here now`)
+const doing = computed(() => dead.value ? t('devices.notAnswering') : off.value ? t('devices.dialOff') : t('devices.doingNow', { doing: ACTION[a.value.hvac_action] ?? MODES[mode.value] ?? mode.value, temp: `${fmt(current.value)}${unit.value}` }))
 
 /* The ring: 270 degrees from the bottom left, over the span a house thermostat is actually set
    across. Where the dial cannot say (no target yet) nothing is drawn rather than a guess. */
 const LOW = computed(() => a.value.min_temp ?? (unit.value.includes('F') ? 50 : 10))
 const HIGH = computed(() => a.value.max_temp ?? (unit.value.includes('F') ? 90 : 32))
 const R = 132, SWEEP = 0.75, C = 2 * Math.PI * R
-const along = (t: number | null | undefined) => t == null ? null
-  : Math.min(1, Math.max(0, (t - LOW.value) / (HIGH.value - LOW.value))) * SWEEP * C
+const along = (v: number | null | undefined) => v == null ? null
+  : Math.min(1, Math.max(0, (v - LOW.value) / (HIGH.value - LOW.value))) * SWEEP * C
 const arc = computed(() => {
-  const t = along(showing.value), c = along(current.value)
-  if (t == null || c == null) return null
-  return { from: Math.min(t, c), len: Math.max(2, Math.abs(t - c)), warm: (target.value ?? 0) > (current.value ?? 0) }
+  const v = along(showing.value), c = along(current.value)
+  if (v == null || c == null) return null
+  return { from: Math.min(v, c), len: Math.max(2, Math.abs(v - c)), warm: (target.value ?? 0) > (current.value ?? 0) }
 })
 const handle = computed(() => along(showing.value))
 
-const clamp = (t: number) => Math.min(HIGH.value, Math.max(LOW.value, t))
-const round = (t: number) => step.value === 1 ? Math.round(t) : Math.round(t * 2) / 2
+const clamp = (v: number) => Math.min(HIGH.value, Math.max(LOW.value, v))
+const round = (v: number) => step.value === 1 ? Math.round(v) : Math.round(v * 2) / 2
 
 /* Dragging the ring.
  *
@@ -87,10 +88,10 @@ function grab(e: PointerEvent) {
 }
 function turn(e: PointerEvent) { if (held.value != null) held.value = tempAt(e) }
 function letGo() {
-  const t = held.value
+  const v = held.value
   held.value = null
-  if (t == null || t === target.value) return
-  perform(props.device, 'set', { temperature: t }, { attrs: sensing.value ? { wanted: t } : { temperature: t } })
+  if (v == null || v === target.value) return
+  perform(props.device, 'set', { temperature: v }, { attrs: sensing.value ? { wanted: v } : { temperature: v } })
 }
 function key(e: KeyboardEvent) {
   const d = e.key === 'ArrowUp' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowDown' || e.key === 'ArrowLeft' ? -1 : 0
@@ -101,8 +102,8 @@ function key(e: KeyboardEvent) {
 
 function nudge(dir: 1 | -1) {
   if (dead.value || off.value) return
-  const t = clamp(round((target.value ?? current.value ?? 20) + step.value * dir))
-  perform(props.device, 'set', { temperature: t }, { attrs: sensing.value ? { wanted: t } : { temperature: t } })
+  const v = clamp(round((target.value ?? current.value ?? 20) + step.value * dir))
+  perform(props.device, 'set', { temperature: v }, { attrs: sensing.value ? { wanted: v } : { temperature: v } })
 }
 const setMode = (m: string) => { if (!dead.value && m !== mode.value) perform(props.device, 'mode', { hvac_mode: m }, { state: m }) }
 
@@ -121,8 +122,8 @@ const busy = ref(false)
 async function fan(minutes: number) {
   if (dead.value || busy.value) return
   busy.value = true
-  try { await setFan(props.device.id, minutes); notify(minutes ? `Fan on for ${fanFor(minutes)}.` : 'Fan off.') }
-  catch (e: any) { notify(failed('The fan didn’t answer', e), 'error') }
+  try { await setFan(props.device.id, minutes); notify(minutes ? t('devices.fanOnFor', { time: fanFor(minutes) }) : t('devices.fanOffToast')) }
+  catch (e: any) { notify(failed(t('devices.fanFailed'), e), 'error') }
   busy.value = false
 }
 
@@ -132,8 +133,8 @@ const keep = computed(() => keepRows(props.device, store.rooms, unit.value))
 async function sense(id: string | null) {
   if (busy.value || (id ?? null) === (a.value.sense_from ?? null)) return
   busy.value = true
-  try { await setSense(props.device.id, id); notify(id ? `Keeping ${keep.value.find(s => s.id === id)?.label ?? 'that room'} right.` : a.value.own_sensors ? 'Back to its own sensors.' : 'Back to its own sensor.') }
-  catch (e: any) { notify(failed('Couldn’t change the sensor', e), 'error') }
+  try { await setSense(props.device.id, id); notify(id ? t('devices.keeping', { room: keep.value.find(s => s.id === id)?.label ?? t('devices.thatRoom') }) : a.value.own_sensors ? t('devices.backToOwnSensors') : t('devices.backToOwnSensor')) }
+  catch (e: any) { notify(failed(t('devices.senseFailed'), e), 'error') }
   busy.value = false
 }
 </script>
@@ -141,7 +142,7 @@ async function sense(id: string | null) {
 <template>
   <div class="rig rig-climate">
     <div class="rig-dial" ref="dial" :class="{ turning: held != null, still: off || dead }"
-         role="slider" tabindex="0" :aria-label="`${device.name}, what to set it to`"
+         role="slider" tabindex="0" :aria-label="t('devices.dialLabel', { name: device.name })"
          :aria-valuemin="LOW" :aria-valuemax="HIGH" :aria-valuenow="showing ?? current"
          @pointerdown="grab" @pointermove="turn" @pointerup="letGo" @pointercancel="letGo" @keydown="key">
       <svg viewBox="0 0 330 330" class="rig-ring" aria-hidden="true">
@@ -154,25 +155,25 @@ async function sense(id: string | null) {
       </svg>
       <div class="rig-dial-face">
         <span class="display rig-dial-n">{{ off ? fmt(current) : fmt(showing) }}<i>{{ unit }}</i></span>
-        <span class="rig-lbl">{{ off ? 'In here now' : 'Set to' }}</span>
-        <span class="rig-dial-doing">{{ held != null ? 'Let go to set it' : doing }}</span>
+        <span class="rig-lbl">{{ off ? t('devices.inHereNow') : t('devices.dialSetTo') }}</span>
+        <span class="rig-dial-doing">{{ held != null ? t('devices.letGo') : doing }}</span>
       </div>
-      <button class="ctl rig-dial-btn low" :disabled="off || dead" @click="nudge(-1)" aria-label="Lower it"><Icon name="minus" :size="26" /></button>
-      <button class="ctl rig-dial-btn high" :disabled="off || dead" @click="nudge(1)" aria-label="Raise it"><Icon name="plus" :size="26" /></button>
+      <button class="ctl rig-dial-btn low" :disabled="off || dead" @click="nudge(-1)" :aria-label="t('devices.lower')"><Icon name="minus" :size="26" /></button>
+      <button class="ctl rig-dial-btn high" :disabled="off || dead" @click="nudge(1)" :aria-label="t('devices.raise')"><Icon name="plus" :size="26" /></button>
     </div>
 
     <div class="rig-side">
       <div v-if="modes.length > 1">
-        <span class="rig-lbl">What it should do</span>
+        <span class="rig-lbl">{{ t('devices.whatItShouldDo') }}</span>
         <div class="rig-modes">
           <button v-for="m in modes" :key="m" class="rig-mode" :class="{ on: m === mode }" :disabled="dead" @click="setMode(m)">{{ MODES[m] }}</button>
         </div>
       </div>
 
       <div class="clim-keep" v-if="keep.length > 1">
-        <span class="clim-keep-head"><Icon name="sensor" :size="19" />Keep it right in</span>
+        <span class="clim-keep-head"><Icon name="sensor" :size="19" />{{ t('devices.keepRightIn') }}</span>
         <button v-for="r in keep" :key="r.id ?? 'own'" class="clim-keep-row" :class="{ on: (a.sense_from ?? null) === r.id }" :disabled="busy" @click="sense(r.id)"
-                :aria-label="`${r.label}${r.temp != null ? `, ${r.temp}°` : ''}${r.here ? ', somebody is in' : ''}`" :aria-pressed="(a.sense_from ?? null) === r.id">
+                :aria-label="`${r.label}${r.temp != null ? `, ${r.temp}°` : ''}${r.here ? `, ${t('devices.somebodyIn')}` : ''}`" :aria-pressed="(a.sense_from ?? null) === r.id">
           <i class="clim-keep-here" :class="{ in: r.here }"></i>
           <span class="clim-keep-name">{{ r.label }}</span>
           <span class="clim-keep-t" v-if="r.temp != null">{{ r.temp }}°</span>
@@ -181,10 +182,10 @@ async function sense(id: string | null) {
 
       <div class="rig-row" v-if="hasFan">
         <span class="rig-row-head"><Icon name="fan" :size="20" :class="{ spin: fanOn }" />
-          {{ fanOn ? (fanLeft ? `Fan · ${fanLeft} min` : 'Fan running') : 'Fan for' }}</span>
+          {{ fanOn ? (fanLeft ? t('devices.fanLeft', { n: fanLeft }) : t('tiles.climateFanRunning')) : t('devices.fanFor') }}</span>
         <div class="rig-row-acts">
-          <button v-if="fanOn" class="clim-chip stop" :disabled="busy" @click="fan(0)">Stop</button>
-          <button v-else v-for="m in FAN" :key="m" class="clim-chip" :disabled="busy" @click="fan(m)">{{ m < 60 ? `${m}m` : `${m / 60}h` }}</button>
+          <button v-if="fanOn" class="clim-chip stop" :disabled="busy" @click="fan(0)">{{ t('devices.stop') }}</button>
+          <button v-else v-for="m in FAN" :key="m" class="clim-chip" :disabled="busy" @click="fan(m)">{{ m < 60 ? t('devices.fanChipMin', { n: m }) : t('devices.fanChipHour', { n: m / 60 }) }}</button>
         </div>
       </div>
 

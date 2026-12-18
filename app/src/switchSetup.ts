@@ -4,6 +4,7 @@
 */
 
 import { whenText } from './why'
+import { t } from './words'
 
 /*
  * SETTING A WALL SWITCH UP, ON THE LIGHT ITSELF (design/switch-setup/, C, picked 22 November).
@@ -48,9 +49,9 @@ export function progress(at: Step, a: Answers): { n: number; of: number } {
 }
 
 export const WALKIN_WORDS: Record<WalkIn, string> = {
-  on_off: 'On, then off after they leave',
-  on: 'Turn it on',
-  nothing: 'Nothing',
+  on_off: t('switches.walkinOnOff'),
+  on: t('switches.walkinTurnOn'),
+  nothing: t('switches.walkinNothing'),
 }
 
 /** The answers so far, as sentences above the question, each with Change beside it. */
@@ -58,31 +59,31 @@ export function said(at: Step, a: Answers): { step: Step; lead: string; answer: 
   const out: { step: Step; lead: string; answer: string }[] = []
   const before = steps(a).slice(0, steps(a).indexOf(at))
   if (before.includes('light') && a.otherFirst) {
-    out.push({ step: 'light', lead: 'Started at the other end:', answer: 'the switch just added has the light' })
+    out.push({ step: 'light', lead: t('switches.saidOtherEnd'), answer: t('switches.saidOtherEndAnswer') })
   } else if (before.includes('light') && a.light != null)
-    out.push({ step: 'light', lead: a.light ? 'A light came on when the house tried it:' : 'Nothing came on when the house tried it:',
-               answer: a.light ? 'it controls a light' : 'it’s the other switch for a light' })
+    out.push({ step: 'light', lead: a.light ? t('switches.saidLightCame') : t('switches.saidNothingCame'),
+               answer: a.light ? t('switches.saidControls') : t('switches.saidOtherFor') })
   if (before.includes('dim') && a.dims != null)
-    out.push({ step: 'dim', lead: 'When the house dimmed it,', answer: a.dims ? 'it dimmed' : 'it stays on and off' })
+    out.push({ step: 'dim', lead: t('switches.saidDim'), answer: a.dims ? t('switches.saidDimmed') : t('switches.saidOnOff') })
   if (before.includes('other'))
-    out.push({ step: 'other', lead: 'Other switches for this light:', answer: a.partner ? a.partner : 'just this one' })
+    out.push({ step: 'other', lead: t('switches.saidOther'), answer: a.partner ? a.partner : t('switches.saidJustThis') })
   if (before.includes('walkin') && a.walkin)
-    out.push({ step: 'walkin', lead: 'When someone walks in:', answer: WALKIN_WORDS[a.walkin].toLowerCase() })
+    out.push({ step: 'walkin', lead: t('switches.saidWalkin'), answer: WALKIN_WORDS[a.walkin].toLowerCase() })
   return out
 }
 
 /** Under "From the switch" on the settings page: what the house found, so the choice above it reads as one. */
 export function foundLine(a: Answers): string {
-  if (a.canDim === true) return 'Its bulbs can dim · you saw it'
-  if (a.canDim === false) return 'Its bulbs can’t dim · you saw it'
+  if (a.canDim === true) return t('switches.foundCanDim')
+  if (a.canDim === false) return t('switches.foundCantDim')
   return ''
 }
 
 /** The one line on a light's own screen about the switch on the wall behind it. */
 export function switchLine(a: Answers, listed = false): string {
-  const parts = ['Wall switch', a.dims ? 'dims' : 'on and off only']
-  if (a.light !== false && a.walkin === 'on_off') parts.push('comes on when someone walks in')
-  else if (a.light !== false && a.walkin === 'on') parts.push('turns on when someone walks in')
+  const parts = [t('switches.lineWallSwitch'), a.dims ? t('switches.lineDims') : t('switches.lineOnOff')]
+  if (a.light !== false && a.walkin === 'on_off') parts.push(t('switches.lineComesOn'))
+  else if (a.light !== false && a.walkin === 'on') parts.push(t('switches.lineTurnsOn'))
   if (!listed) return parts.join(' · ')
   const rest = parts.slice(1).join(' · ')
   return rest[0].toUpperCase() + rest.slice(1)
@@ -92,19 +93,19 @@ export function switchLine(a: Answers, listed = false): string {
    both switches, the one with the light first, each saying what its sensor last saw. Until somebody
    names one, they are told apart by the one thing the house knows: which has the light. */
 /** How many switches, in a word, as the screen says it (design/switch-more/, B's counting words). */
-export const countWord = (n: number) => ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][n] ?? String(n)
+export const countWord = (n: number) => t('switches.numbers').split(' ')[n] ?? String(n)
 
 export type SwitchRow = { switch: string; light: boolean; name: string | null; sees: 'now' | 'before' | 'silent' | 'none'; since: number | null }
-export const switchName = (s: SwitchRow) => s.name || (s.light ? 'Switch with the light' : 'Other switch')
+export const switchName = (s: SwitchRow) => s.name || (s.light ? t('switches.switchWithLight') : t('switches.otherSwitch'))
 export function switchSaw(s: SwitchRow, now = Date.now()): string {
-  if (s.sees === 'now') return 'Sees someone now'
-  if (s.sees === 'silent') return 'Not answering'
+  if (s.sees === 'now') return t('switches.seesNow')
+  if (s.sees === 'silent') return t('switches.notAnswering')
   if (s.sees !== 'before' || !s.since) return ''
   const when = whenText(s.since, now)
-  return `Last saw someone ${/^\d/.test(when) ? 'at ' + when : when[0].toLowerCase() + when.slice(1)}`
+  return /^\d/.test(when) ? t('switches.lastSawAt', { when }) : t('switches.lastSaw', { when: when[0].toLowerCase() + when.slice(1) })
 }
 
 /** A room's light, named after the room, unless somebody already typed a name of their own. */
 export function nameFor(room: string, typed: string, suggested: string): string {
-  return !typed.trim() || typed === suggested ? `${room} light` : typed
+  return !typed.trim() || typed === suggested ? t('switches.roomLight', { room }) : typed
 }

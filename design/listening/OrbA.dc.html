@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<title>A: the orb follows your voice, and the box shows the words</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="listen.css">
+<style>
+  .dockfill { position: absolute; left: 340px; top: 808px; width: 760px; height: 74px; border-radius: 37px;
+    background: #262823; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); opacity: 0;
+    transition: opacity 200ms, left 460ms var(--ease), width 460ms var(--ease); }
+  .open .dockfill { opacity: 1; }
+  .orbAt { position: absolute; left: 352px; top: 820px; width: 50px; height: 50px; transition: left 460ms var(--ease); }
+  .orbAt .orb { width: 50px; height: 50px; }
+  /* the halo is the voice: it grows and brightens with how loud you are, frame by frame */
+  .halo { position: absolute; inset: -6px; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(139,123,255,.55), rgba(87,224,208,.18) 60%, transparent); }
+  .field { position: absolute; left: 420px; top: 822px; width: 560px; height: 46px; display: flex; align-items: center;
+    font-size: 21px; opacity: 0; transition: opacity 200ms 180ms; white-space: nowrap; overflow: hidden; }
+  .open .field { opacity: 1; }
+  .field .ph { color: var(--ink-2); }
+  .side { position: absolute; right: 352px; top: 825px; height: 40px; display: flex; align-items: center; gap: 8px; opacity: 0; transition: opacity 200ms; }
+  .open .side { opacity: 1; }
+  .side .work { font-size: 14.5px; color: var(--ink-2); }
+  .side .stop { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.1); color: var(--ink-2); }
+  .ring { position: absolute; left: 352px; top: 820px; width: 50px; height: 50px; border-radius: 50%; opacity: 0; pointer-events: none;
+    box-shadow: 0 0 0 2.4px rgba(167,150,255,.95), 0 0 24px 4px rgba(139,123,255,.45); }
+  .ring.b { box-shadow: 0 0 0 1.6px rgba(87,224,208,.8); }
+  .ring.go1 { animation: ring 640ms var(--ease) forwards; }
+  .ring.b.go1 { animation-delay: 110ms; }
+  @keyframes ring { from { transform: scale(.9); opacity: 0; } 30% { opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+  .answer { left: 340px; bottom: 96px; min-width: 360px; }
+</style>
+</head>
+<body>
+<div class="screen wall" id="s">
+  <div class="dockfill"></div>
+  <div class="ring" id="r1"></div><div class="ring b" id="r2"></div>
+  <div class="orbAt" id="orbAt"><div class="halo" id="halo"></div><div class="orb" id="orb"><i class="cool" id="cool"></i><i class="warm" id="warm"></i></div></div>
+  <div class="field said" id="field"></div>
+  <div class="side"><span class="work" id="work"></span><span class="stop"><svg class="i" width="16" height="16" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></div>
+  <div class="answer off" id="answer">
+    <div class="heard"><svg class="i" width="15" height="15" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span id="heard"></span></div>
+    <div class="did"><span class="tick" id="tick"><svg class="i" width="13" height="13" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="did"></span></div>
+    <div class="again" id="again"><span>Try again</span><span>Type it</span></div>
+  </div>
+</div>
+<script src="listen.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const s = $('s')
+  let was = '', a1 = 0, a2 = 0, last = 0, lv = 0
+  Turn.start((f) => {
+    const dt = last ? f.anim - last : 16; last = f.anim
+    const open = f.state === 'listening' || f.state === 'thinking'
+    s.classList.toggle('open', open)
+    /* Smoothed a little, so the orb breathes with the voice rather than twitching with it. */
+    lv += (f.level - lv) * Math.min(1, dt / 70)
+    const listening = f.state === 'listening', thinking = f.state === 'thinking'
+    /* the blooms turn at rest as they always have (14 s and 19 s), faster with the voice, and in one steady
+       quick swirl while the hub works it out */
+    const speed = f.reduced ? 0 : thinking ? 0.5 : listening ? 0.03 + lv * 0.5 : 0.025
+    a1 += dt * speed; a2 -= dt * speed * 0.74
+    $('cool').style.transform = `rotate(${a1}deg)`; $('warm').style.transform = `rotate(${a2}deg)`
+    const scale = f.reduced ? 1 : listening ? 1.06 + lv * 0.16 : thinking ? 1.04 + 0.03 * Math.sin(f.anim / 260) : 1
+    $('orb').style.transform = `scale(${scale})`
+    const glow = listening ? 0.35 + lv * 0.9 : thinking ? 0.45 + 0.2 * Math.sin(f.anim / 260) : 0
+    $('halo').style.opacity = glow
+    $('halo').style.transform = `scale(${f.reduced ? 1.2 : 1.1 + (listening ? lv * 0.7 : 0.25)})`
+    $('orb').style.filter = f.reduced && listening ? `brightness(${0.85 + lv * 0.6})` : ''
+
+    const w = f.words
+    if (listening && !w.final && !w.tail) $('field').innerHTML = '<span class="ph">Listening…</span>'
+    else if (listening) $('field').innerHTML = `<span>${w.final}<span class="tail">${w.tail}</span><span class="caret"></span></span>`
+    else if (thinking) $('field').innerHTML = `<span>${w.final}</span>`
+    $('work').textContent = thinking ? 'Working it out…' : ''
+
+    if (f.state === 'done' && was !== 'done') for (const r of [$('r1'), $('r2')]) { r.classList.remove('go1'); void r.offsetWidth; r.classList.add('go1') }
+    /* the answer stays, with what was heard above it, until the wall rests: nothing vanishes under the
+       person who asked */
+    const show = f.state === 'done' || (f.state === 'rest' && f.rested)
+    $('answer').classList.toggle('off', !show)
+    $('heard').textContent = `“${f.heard}”`
+    $('did').textContent = f.answer.did
+    $('tick').style.display = f.answer.ok ? '' : 'none'
+    $('again').style.display = f.answer.ok ? 'none' : ''
+    was = f.state
+  })
+</script>
+</body>
+</html>

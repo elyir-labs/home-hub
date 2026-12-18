@@ -34,6 +34,8 @@ import { clockNow, notify, printerById, store } from './store'
 import { actionLabel, asksTwice, doneAt, finishedLine, jobLine, layerLine, percent, swatch, timeLeft, wallActions } from './printers'
 import { locale } from './lang'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 const p = computed<Printer | null>(() => printerById(store.printer))
 const shown = ref(false)
@@ -53,13 +55,13 @@ const going = computed(() => !!p.value?.job && ['preparing', 'printing', 'needs_
 /* What it is doing, in one line: "Printing Phone stand", or the printer's own headline. */
 const doing = computed(() => {
   const v = p.value; if (!v) return ''
-  if (v.state === 'printing' && v.job?.name) return `Printing ${v.job.name}`
-  return v.headline || (v.connected ? '' : 'Not answering')
+  if (v.state === 'printing' && v.job?.name) return t('printers.printingJob', { name: v.job.name })
+  return v.headline || (v.connected ? '' : t('printers.notAnswering'))
 })
 const tone = computed(() => ({ printing: 'live', preparing: 'live', needs_you: 'lamp', problem: 'danger', finished: 'live' } as Record<string, string>)[p.value?.state ?? ''] ?? '')
 const temps = computed(() => {
-  const t = p.value?.temps ?? {}
-  return ([['Nozzle', t.nozzle], ['Bed', t.bed], ['Chamber', t.chamber]] as const).filter(([, v]) => v != null).map(([k, v]) => ({ k, v: Math.round(v as number) }))
+  const at = p.value?.temps ?? {}
+  return ([[t('printers.nozzle'), at.nozzle], [t('printers.bed'), at.bed], [t('printers.chamber'), at.chamber]] as const).filter(([, v]) => v != null).map(([k, v]) => ({ k, v: Math.round(v as number) }))
 })
 
 /* ---------- the printer's own actions ---------- */
@@ -101,7 +103,7 @@ async function saveEdit() {
     if (room !== (v.room?.id ?? null)) {
       const next = await setPrinterRoom(v.id, room)
       v.room = next.room ?? null
-      notify(v.room ? `${v.name} is in the ${v.room.name} now.` : `${v.name} has no room now.`)
+      notify(v.room ? t('printers.movedToRoom', { name: v.name, room: v.room.name }) : t('printers.movedNoRoom', { name: v.name }))
     }
     editing.value = false
   } catch (e: any) { notify(e.message, 'error') }
@@ -116,31 +118,31 @@ const thumbOk = ref(true)
   <div class="opened print-pane-shell" :class="{ shown, closing }" v-if="p" role="dialog" :aria-label="p.name">
     <div class="opened-veil" @click="close"></div>
     <div class="opened-panel" data-cap="printer">
-      <button class="back opened-close" @click="close" aria-label="Close"><Icon name="close" :size="18" /></button>
+      <button class="back opened-close" @click="close" :aria-label="t('common.close')"><Icon name="close" :size="18" /></button>
 
       <div class="opened-body pane-body print-pane">
         <div class="pane-said">
           <div class="opened-step s0">
             <template v-if="!editing">
               <div class="opened-room print-room">
-                <template v-if="p.room"><button class="print-choose" @click="startEdit" :aria-label="`${p.room.name}. Change the room`">{{ p.room.name }}</button></template>
-                <template v-else>No room · <button class="print-choose" @click="startEdit">Choose</button></template>
+                <template v-if="p.room"><button class="print-choose" @click="startEdit" :aria-label="t('printers.changeRoomLabel', { room: p.room.name })">{{ p.room.name }}</button></template>
+                <template v-else><Words k="printers.noRoomChoose"><template #choose><button class="print-choose" @click="startEdit">{{ t('printers.choose') }}</button></template></Words></template>
               </div>
               <h2 class="display opened-name">{{ p.name }}</h2>
             </template>
             <!-- the pane's own edit head (Opened.vue): the room, as a picker, with No room at the top -->
             <form class="opened-edit" v-else @submit.prevent="saveEdit">
-              <select class="sort-room opened-edit-room" v-model="newRoom" aria-label="Room">
-                <option value="">No room</option>
+              <select class="sort-room opened-edit-room" v-model="newRoom" :aria-label="t('printers.roomLabel')">
+                <option value="">{{ t('printers.noRoom') }}</option>
                 <option v-for="r in rooms" :key="r.id" :value="r.id">{{ r.name }}</option>
-                <option value="__new">A new room…</option>
+                <option value="__new">{{ t('printers.newRoom') }}</option>
               </select>
-              <input class="opened-edit-name" v-if="newRoom === '__new'" v-model="roomName" placeholder="Name the room" spellcheck="false" aria-label="The new room's name" autofocus />
+              <input class="opened-edit-name" v-if="newRoom === '__new'" v-model="roomName" :placeholder="t('printers.newRoomPlaceholder')" spellcheck="false" :aria-label="t('printers.newRoomLabel')" autofocus />
               <h2 class="display opened-name" v-else>{{ p.name }}</h2>
-              <p class="opened-edit-note">Its name is {{ p.name }}’s own, and is changed at the printer.</p>
+              <p class="opened-edit-note">{{ t('printers.nameIsOwn', { name: p.name }) }}</p>
               <div class="opened-edit-acts">
-                <button type="submit" class="button small" :disabled="saving || (newRoom === '__new' && !roomName.trim())">Done</button>
-                <button type="button" class="button small ghost" :disabled="saving" @click="editing = false">Cancel</button>
+                <button type="submit" class="button small" :disabled="saving || (newRoom === '__new' && !roomName.trim())">{{ t('common.done') }}</button>
+                <button type="button" class="button small ghost" :disabled="saving" @click="editing = false">{{ t('common.cancel') }}</button>
               </div>
             </form>
             <p class="print-doing" :class="tone"><i v-if="tone"></i>{{ doing }}</p>
@@ -150,7 +152,7 @@ const thumbOk = ref(true)
           <div class="opened-step s1" v-if="going">
             <div class="print-pane-how">
               <span class="print-pane-pct display">{{ pct ?? 0 }}%</span>
-              <span class="print-when" v-if="p.job?.remaining_s != null || p.job?.eta_clock">Done at<b>{{ doneAt(p, clockNow(), locale()) }}</b></span>
+              <span class="print-when" v-if="p.job?.remaining_s != null || p.job?.eta_clock">{{ t('printers.doneAtLabel') }}<b>{{ doneAt(p, clockNow(), locale()) }}</b></span>
             </div>
             <div class="print-bar"><i :style="{ width: `${pct ?? 0}%` }"></i></div>
             <div class="print-foot"><span>{{ layerLine(p) }}</span><span>{{ timeLeft(p) }}</span></div>
@@ -158,14 +160,14 @@ const thumbOk = ref(true)
           <p class="opened-step s1 print-finished" v-else-if="p.state === 'finished' && finishedLine(p, locale())"><Icon name="check" :size="16" />{{ finishedLine(p, locale()) }}</p>
 
           <div class="opened-step s2 print-temps" v-if="temps.length">
-            <div class="print-temp" v-for="t in temps" :key="t.k"><small>{{ t.k }}</small><b>{{ t.v }}°<em>C</em></b></div>
+            <div class="print-temp" v-for="temp in temps" :key="temp.k"><small>{{ temp.k }}</small><b>{{ temp.v }}°<em>C</em></b></div>
           </div>
 
           <div class="opened-step s3 print-acts" v-if="wallActions(p).length">
             <template v-if="arming">
-              <p class="print-ask">Stop {{ p.job?.name || 'the print' }}? A stopped print can’t be picked up again.</p>
-              <button class="button small danger" :class="{ busy: !!busy }" @click="act(wallActions(p).find(a => a.id === arming)!)">Yes, stop it</button>
-              <button class="button small ghost" @click="arming = ''">Keep printing</button>
+              <p class="print-ask">{{ t('printers.stopAsk', { job: p.job?.name || t('printers.thePrint') }) }}</p>
+              <button class="button small danger" :class="{ busy: !!busy }" @click="act(wallActions(p).find(a => a.id === arming)!)">{{ t('printers.stopYes') }}</button>
+              <button class="button small ghost" @click="arming = ''">{{ t('printers.keepPrinting') }}</button>
             </template>
             <template v-else>
               <button v-for="a in wallActions(p)" :key="a.id" class="print-act" :class="[a.id, { primary: a.primary, busy: busy === a.id }]"
@@ -181,15 +183,15 @@ const thumbOk = ref(true)
           <div class="print-pane-cam">
             <img v-if="camOk" :src="apiUrl(p.camera)" alt="" @error="camOk = false" />
             <img v-else-if="p.job?.thumbnail && thumbOk" class="print-cam-part" :src="apiUrl(p.job.thumbnail)" alt="" @error="thumbOk = false" />
-            <span class="print-pane-nocam" v-else><Icon name="camera" :size="22" />No picture from {{ p.name }}’s camera</span>
-            <span class="print-chip" v-if="camOk"><i></i>Live</span>
+            <span class="print-pane-nocam" v-else><Icon name="camera" :size="22" />{{ t('printers.noPicture', { name: p.name }) }}</span>
+            <span class="print-chip" v-if="camOk"><i></i>{{ t('printers.chipLive') }}</span>
           </div>
           <div class="print-job" v-if="p.job">
             <span class="print-thumb"><img v-if="p.job.thumbnail && thumbOk" :src="apiUrl(p.job.thumbnail)" alt="" @error="thumbOk = false" /><Icon v-else name="printer" :size="20" /></span>
             <span class="print-names"><span class="print-part">{{ p.job.name }}</span><span class="print-sub">{{ jobLine(p, clockNow(), locale()) }}</span></span>
             <span class="print-swatch" v-if="swatch(p)" :style="{ background: swatch(p)! }" :aria-label="p.job.filament ?? ''"></span>
           </div>
-          <p class="print-limit"><span class="print-limit-wide">Starting a print, and saying the bed is clear, happen at {{ p.name }}.</span><span class="print-limit-narrow">Starting a print happens at {{ p.name }}.</span></p>
+          <p class="print-limit"><span class="print-limit-wide">{{ t('printers.limitWide', { name: p.name }) }}</span><span class="print-limit-narrow">{{ t('printers.limitNarrow', { name: p.name }) }}</span></p>
         </div>
       </div>
     </div>

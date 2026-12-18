@@ -29,6 +29,7 @@ from datetime import datetime
 
 from .health import when
 from .model import kind_of
+from .words import wording
 
 DAY = 86400
 # How long a thing has to have been that way before it is worth a line. A light somebody turned on
@@ -41,7 +42,7 @@ LEFT = {"light": ("on", "on"), "switch": ("on", "on"), "fan": ("on", "on"),
         "cover": ("open", "open"), "lock": ("unlocked", "unlocked"), "contact": ("on", "open")}
 # The heading each sort of thing wants when it is still that way. Several sorts in one group are
 # joined ("Still on, and still unlocked"), which is why these are fragments rather than sentences.
-HEADING = {"on": "still on", "open": "still open", "unlocked": "still unlocked"}
+HEADING = {"on": wording("happened.stillOn"), "open": wording("happened.stillOpen"), "unlocked": wording("happened.stillUnlocked")}
 NIGHT = (23, 6)          # a span touching this is "overnight", which is the whole point of the lock line
 PHONE_DAYS = 14          # how far back People and phones reaches
 
@@ -49,11 +50,10 @@ PHONE_DAYS = 14          # how far back People and phones reaches
 def lasted(seconds: float) -> str:
     """'7 hours', '25 minutes'. Never '7.3 hours', and never a number somebody has to convert."""
     m = int(round(seconds / 60))
-    if m < 60: return f"{m} minutes" if m != 1 else "a minute"
+    if m < 60: return wording("happened.minutes", n=m)
     h = int(round(seconds / 3600))
-    if h < 24: return f"{h} hours" if h != 1 else "an hour"
-    d = int(round(seconds / DAY))
-    return f"{d} days" if d != 1 else "a day"
+    if h < 24: return wording("happened.hours", n=h)
+    return wording("happened.days", n=int(round(seconds / DAY)))
 
 
 def spans(rows_desc: list, state_now, since: float, until: float, values) -> list:
@@ -76,7 +76,7 @@ def plainly(subject: str) -> str:
     """`light.frontyard_light` -> `Frontyard light`. For a thing the house no longer has, where the id
     is all that is left of it and an id is the one thing the panel may never show."""
     tail = (subject or "").split(".", 1)[-1].replace("_", " ").strip()
-    return (tail[:1].upper() + tail[1:]) if tail else (subject or "something")
+    return (tail[:1].upper() + tail[1:]) if tail else (subject or wording("happened.something"))
 
 
 def overnight(a: float, b: float, tz) -> bool:
@@ -114,12 +114,12 @@ class Happened:
         now = now or time.time()
         tz, a = self.hub.tz, self.away(now)
         if a and a.get("to"):
-            return a["from"], (f"You were out from {when(a['from'], tz, now)} until {when(a['to'], tz, now)}.")
+            return a["from"], wording("happened.ledeOut", **{"from": when(a["from"], tz, now), "to": when(a["to"], tz, now)})
         if a:
-            return a["from"], f"Nobody has been home since {when(a['from'], tz, now)}."
+            return a["from"], wording("happened.ledeAway", **{"from": when(a["from"], tz, now)})
         # No people set up, or nobody has gone out in a week. Yesterday morning is not a guess about
         # the household -- it is this page saying exactly how far back it looked.
-        return now - 36 * 3600, "Here is what the house has been doing since yesterday."
+        return now - 36 * 3600, wording("happened.ledeYesterday")
 
     # ---- the findings ----
     def _watched(self) -> list:
@@ -163,17 +163,16 @@ class Happened:
 
     def _still(self, d, kind, word, a, now) -> dict:
         return {"kind": "still", "subject": d.id, "seconds": now - a, "ts": a,
-                "text": f"{d.name} has been {word} for {lasted(now - a)}, since {when(a, self.hub.tz, now)}.",
+                "text": wording("happened.still", name=d.name, state=word, lasted=lasted(now - a), since=when(a, self.hub.tz, now)),
                 "where": self.hub.health.where(d), "word": word, "when": "now",
                 "acts": self._acts(d, kind)}
 
     def _over(self, d, kind, word, a, b, tz, now) -> dict:
-        night = " overnight" if overnight(a, b, tz) else ""
-        back = {"light": "off", "switch": "off", "fan": "off", "cover": "closed",
-                "lock": "locked", "contact": "closed"}[kind]
+        off, closed = wording("happened.nowOff"), wording("happened.nowClosed")
+        back = {"light": off, "switch": off, "fan": off, "cover": closed, "lock": wording("happened.nowLocked"), "contact": closed}[kind]
+        holes = {"name": d.name, "state": word, "lasted": lasted(b - a), "from": when(a, tz, now), "to": when(b, tz, now), "now": back}
         return {"kind": "over", "subject": d.id, "seconds": b - a, "ts": b,
-                "text": (f"{d.name} was {word} for {lasted(b - a)}{night}, "
-                         f"{when(a, tz, now)} to {when(b, tz, now)}. It is {back} now."),
+                "text": wording("happened.overNight", **holes) if overnight(a, b, tz) else wording("happened.over", **holes),
                 "where": self.hub.health.where(d), "word": word, "when": when(b, tz, now), "acts": []}
 
     def _acts(self, d, kind) -> list:
@@ -183,18 +182,18 @@ class Happened:
         show somebody the room and let them go and shut it. Offering "Close" on a thing that cannot
         close is worse than offering nothing.
         """
-        if kind in ("light", "switch", "fan"): return [{"do": "Turn off", "act": "device", "to": d.id, "arg": "off"}]
-        if kind == "lock":  return [{"do": "Lock it", "act": "device", "to": d.id, "arg": "lock"}]
-        if kind == "cover": return [{"do": "Close it", "act": "device", "to": d.id, "arg": "close"}]
+        if kind in ("light", "switch", "fan"): return [{"do": wording("happened.turnOff"), "act": "device", "to": d.id, "arg": "off"}]
+        if kind == "lock":  return [{"do": wording("happened.lockIt"), "act": "device", "to": d.id, "arg": "lock"}]
+        if kind == "cover": return [{"do": wording("happened.closeIt"), "act": "device", "to": d.id, "arg": "close"}]
         room = self.hub.home.rooms.get(d.room_id)
-        return [{"do": "Show me", "act": "room", "to": room.id}] if room else []
+        return [{"do": wording("happened.showMe"), "act": "room", "to": room.id}] if room else []
 
     def heading(self, still: list) -> str:
         """The group's name, from what is in it. 'Still on' over an unlocked door would be a lie the
         panel could not know it was telling, which is why this is here and not there."""
         seen = []
         for i in still:
-            h = HEADING.get(i["word"], "still on")
+            h = HEADING.get(i["word"], HEADING["on"])
             if h not in seen: seen.append(h)
         if not seen: return ""
         line = seen[0] if len(seen) == 1 else ", and ".join((", ".join(seen[:-1]), seen[-1]))
@@ -206,12 +205,12 @@ class Happened:
         now = now or time.time()
         out = []
         for r in self.hub.log.recent(50, kinds=("phone",), since=now - PHONE_DAYS * DAY):
-            name = "A phone"
+            name = wording("happened.aPhone")
             if r.get("detail"):
                 try: name = json.loads(r["detail"]).get("name") or name
                 except Exception: pass
-            text = {"joined": f"{name} was added.", "removed": f"{name} was removed.",
-                    "left": f"{name}'s visit ended, as planned.", "asked": f"{name} asked to be added."}.get(r["new"])
+            text = {"joined": wording("happened.phoneJoined", name=name), "removed": wording("happened.phoneRemoved", name=name),
+                    "left": wording("happened.phoneLeft", name=name), "asked": wording("happened.phoneAsked", name=name)}.get(r["new"])
             if not text: continue
             out.append({"kind": "phone", "subject": r["subject"], "text": text,
                         "when": when(r["ts"], self.hub.tz, now), "ts": r["ts"], "acts": []})
@@ -224,19 +223,18 @@ class Happened:
         still, over = self.findings(now)
         groups = []
         if still: groups.append({"id": "still", "label": self.heading(still), "items": still})
-        if over:  groups.append({"id": "over", "label": "While you were out" if self.away(now) else "Since yesterday", "items": over})
+        if over:  groups.append({"id": "over", "label": wording("happened.groupOut") if self.away(now) else wording("happened.groupYesterday"), "items": over})
         people = self.people(now)
-        if people: groups.append({"id": "people", "label": "People and phones", "items": people})
+        if people: groups.append({"id": "people", "label": wording("happened.groupPeople"), "items": people})
         return {"lede": lede, "since": since, "away": self.away(now), "groups": groups,
                 "empty": not groups, "hint": self.hint(still, over)}
 
     def hint(self, still, over) -> str:
         """The one line under the door, which is what makes somebody open it. Written here for the
         reason the heading is: it has to say what is actually inside."""
-        def n(items, thing): return f"1 {thing}" if len(items) == 1 else f"{len(items)} {thing}s"
-        if still: return f"{n(still, 'thing')} still {still[0]['word']}"
-        if over: return f"{n(over, 'thing')} while you were out" if self.away() else f"{n(over, 'thing')} since yesterday"
-        return "Nothing to catch up on"
+        if still: return wording("happened.hintStill", n=len(still), state=still[0]["word"])
+        if over: return wording("happened.hintOut", n=len(over)) if self.away() else wording("happened.hintYesterday", n=len(over))
+        return wording("happened.hintNothing")
 
 
 # ---- who changed what ----
@@ -245,9 +243,11 @@ class Happened:
 # here. Turning a light on is not on this list, which is also what keeps the page short enough to read.
 AUDIT = ("home", "phone", "share", "bridge", "strip", "draft")
 # What a device is treated as, in the words the panel uses for it rather than the engine's.
-KIND_AS = {"light": "a light", "switch": "a plug", "fan": "a fan", "media": "a speaker", "cover": "a blind",
-           "climate": "a thermostat", "lock": "a lock", "camera": "a camera", "vacuum": "a vacuum",
-           "alarm": "an alarm", "appliance": "an appliance", "motion": "a motion sensor", "contact": "a door sensor"}
+KIND_AS = {"light": wording("happened.asLight"), "switch": wording("happened.asSwitch"), "fan": wording("happened.asFan"),
+           "media": wording("happened.asMedia"), "cover": wording("happened.asCover"), "climate": wording("happened.asClimate"),
+           "lock": wording("happened.asLock"), "camera": wording("happened.asCamera"), "vacuum": wording("happened.asVacuum"),
+           "alarm": wording("happened.asAlarm"), "appliance": wording("happened.asAppliance"),
+           "motion": wording("happened.asMotion"), "contact": wording("happened.asContact")}
 
 
 # Rows that are the house doing housekeeping to itself rather than anybody changing anything:
@@ -282,7 +282,7 @@ class Changes:
         name = self.name_of(r["subject"], detail)
         new = (r["new"] or "").strip()
         # the row's value only when it is words: "changed Kitchen: 30,80." told nobody anything
-        return f"changed {name}: {new}." if re.fullmatch(r"[A-Za-z][A-Za-z ,'’-]*", new) else f"changed {name}."
+        return wording("happened.changedTo", name=name, value=new) if re.fullmatch(r"[A-Za-z][A-Za-z ,'’-]*", new) else wording("happened.changed", name=name)
 
     def name_of(self, subject: str, detail: dict) -> str:
         """What a subject is called, preferring what it is called NOW and falling back to what it was
@@ -305,108 +305,112 @@ class Changes:
         try: detail = json.loads(r["detail"]) if r["detail"] else {}
         except Exception: detail = {}
         if kind == "phone":
-            name = detail.get("name") or "a phone"
-            span = {"day": " for the day", "weekend": " for the weekend"}.get(detail.get("span"), "")
-            return {"joined": f"added {name}{span or ', for good'}.",
-                    "removed": f"removed {name} from the house.",
-                    "asked": "asked to be added to the house.",
-                    "left": f"ended {name}'s visit, as planned.",
-                    "home only": f"set {name} to Home only.",
-                    "not now": f"turned down {name}'s request to be added.",
-                    "moved": f"switched {name} to the Houses app.",
-                    "can reach the house from outside": f"set {name} to Anywhere.",
+            name = detail.get("name") or wording("happened.aPhoneLower")
+            joined = {"day": wording("happened.phoneAddedDay", name=name),
+                      "weekend": wording("happened.phoneAddedWeekend", name=name)}.get(detail.get("span")) or wording("happened.phoneAdded", name=name)
+            return {"joined": joined,
+                    "removed": wording("happened.phoneRemovedFrom", name=name),
+                    "asked": wording("happened.phoneAskedToJoin"),
+                    "left": wording("happened.phoneVisitEnded", name=name),
+                    "home only": wording("happened.phoneHomeOnly", name=name),
+                    "not now": wording("happened.phoneTurnedDown", name=name),
+                    "moved": wording("happened.phoneMoved", name=name),
+                    "can reach the house from outside": wording("happened.phoneAnywhere", name=name),
                     }.get(new) or self.fallback(r, detail)
         if kind == "draft":
-            return {"approved": "approved a suggested routine.",
-                    "discarded": "turned down a suggested routine."}.get(new) or self.fallback(r, detail)
+            return {"approved": wording("happened.draftApproved"),
+                    "discarded": wording("happened.draftDiscarded")}.get(new) or self.fallback(r, detail)
         if kind == "bridge":
             # Named by the room it serves, as everywhere else; the subject is a chip id nobody has a word for.
-            if new == "switch forgotten": return "removed a wall switch from its bridge."
+            if new == "switch forgotten": return wording("happened.switchForgotten")
             room = None
             try: room = self.hub.bridge.room_of(subject)
             except Exception: pass
-            it = f"the {room} bridge" if room else "a bridge"
-            return {"set up": f"set up {it}.", "forgotten": f"removed {it}.",
-                    "nightlight on": f"turned {it}'s nightlight on.",
-                    "nightlight off": f"turned {it}'s nightlight off.",
-                    "light changed": f"changed {it}'s light.",
-                    "recognised": f"recognized {it}.", "recognized": f"recognized {it}.",
-                    "updated": f"updated {it}.",
-                    "sent a test build": f"sent {it} a trial update.",
-                    "went back": f"saw {it} undo an update that did not work.",
-                    "refused an update": f"saw {it} refuse an update it could not check.",
+            it = wording("happened.theBridge", room=room) if room else wording("happened.aBridge")
+            return {"set up": wording("happened.bridgeSetUp", it=it), "forgotten": wording("happened.bridgeRemoved", it=it),
+                    "nightlight on": wording("happened.nightlightOn", it=it),
+                    "nightlight off": wording("happened.nightlightOff", it=it),
+                    "light changed": wording("happened.bridgeLight", it=it),
+                    "recognised": wording("happened.bridgeRecognized", it=it), "recognized": wording("happened.bridgeRecognized", it=it),
+                    "updated": wording("happened.updated", it=it),
+                    "sent a test build": wording("happened.trialUpdate", it=it),
+                    "went back": wording("happened.wentBack", it=it),
+                    "refused an update": wording("happened.refusedUpdate", it=it),
                     }.get(new) or self.fallback(r, detail)
         if kind == "strip":
             # Named by where it is, because a strip has no other name a household would know it by.
-            it = f"the light strip in the {detail['room']}" if detail.get("room") else "a light strip"
-            return {"updated": f"updated {it}.",
-                    "went back": f"saw {it} undo an update that did not work.",
-                    "refused an update": f"saw {it} refuse an update it could not check.",
-                    "sent a test build": f"sent {it} a trial update.",
-                    "forgotten": f"removed {detail.get('name') or it}.",
-                    "own": f"made {it} a light of its own.", "part": f"made {it} part of another light.",
+            it = wording("happened.theStrip", room=detail["room"]) if detail.get("room") else wording("happened.aStrip")
+            return {"updated": wording("happened.updated", it=it),
+                    "went back": wording("happened.wentBack", it=it),
+                    "refused an update": wording("happened.refusedUpdate", it=it),
+                    "sent a test build": wording("happened.trialUpdate", it=it),
+                    "forgotten": wording("happened.stripRemoved", name=detail.get("name") or it),
+                    "own": wording("happened.stripOwn", it=it), "part": wording("happened.stripPart", it=it),
                     }.get(new) or self.fallback(r, detail)
         if kind == "share":
-            if subject == "settings": return f"turned sharing with other apps {new}."
+            if subject == "settings": return wording("happened.sharing", state=new)
             # The row is ("share", "device", <the device id>, "shared"|"left out"): the id is in `old`,
             # and reading it off `subject` gave every one of these the sentence "shared device."
             if subject == "device":
                 what = self.name_of(old or "", detail)
-                return f"shared {what} with other apps." if new == "shared" else f"stopped sharing {what}."
-            return "showed the code that adds the house to another app."
+                return wording("happened.shared", name=what) if new == "shared" else wording("happened.unshared", name=what)
+            return wording("happened.shareCode")
         # kind == "home": the subject says which sort of change it was
-        if subject == "room": return f"added the room {new}."
-        if subject == "room-renamed": return f"renamed the {old} to {new}."
-        if subject == "room-removed": return f"removed the {old}, and moved what was in it to the {new}." if new else f"removed the {old}."
-        if subject == "room-back": return f"brought the {new} back."
-        if subject == "location": return f"set where home is to {new}."
-        if subject == "entry": return "changed which rooms are the entrance."
-        if subject == "backup": return "took a backup of the house."
-        if subject == "restore": return "asked to restore the house from a backup."
+        if subject == "room": return wording("happened.roomAdded", room=new)
+        if subject == "room-renamed": return wording("happened.roomRenamed", old=old, new=new)
+        if subject == "room-removed": return wording("happened.roomRemovedMoved", room=old, to=new) if new else wording("happened.roomRemoved", room=old)
+        if subject == "room-back": return wording("happened.roomBack", room=new)
+        if subject == "location": return wording("happened.location", place=new)
+        if subject == "entry": return wording("happened.entry")
+        if subject == "backup": return wording("happened.backup")
+        if subject == "restore": return wording("happened.restore")
+        if subject == "engine":
+            return {"signed in": wording("happened.engineSignedIn"), "new password": wording("happened.engineNewPassword")}.get(new) or self.fallback(r, detail)
         if subject == "restart":
-            rung = {"hub": "a quick restart", "everything": "a full restart", "machine": "a power off and on"}.get(old or "", "a restart")
-            if new == "asked": return f"asked for {rung}."
-            if new == "back": return f"came back from {rung}."
+            rung = {"hub": wording("happened.quickRestart"), "everything": wording("happened.fullRestart"),
+                    "machine": wording("happened.powerRestart")}.get(old or "") or wording("happened.aRestart")
+            if new == "asked": return wording("happened.restartAsked", rung=rung)
+            if new == "back": return wording("happened.restartBack", rung=rung)
             return self.fallback(r, detail)
         if subject == "address":
-            return {"claimed": "set the house up to work away from home.", "on": "turned away from home on.",
-                    "off": "turned away from home off.", "released": "stopped away from home for good."}.get(new) or self.fallback(r, detail)
+            return {"claimed": wording("happened.addressClaimed"), "on": wording("happened.addressOn"),
+                    "off": wording("happened.addressOff"), "released": wording("happened.addressReleased")}.get(new) or self.fallback(r, detail)
         if subject == "network":
-            if new.startswith("joining "): return f"moved the hub to the Wi‑Fi {new[len('joining '):]}."
-            if new.startswith("bridges moving to "): return f"moved the bridges to the Wi‑Fi {new[len('bridges moving to '):]}."
+            if new.startswith("joining "): return wording("happened.hubWifi", network=new[len("joining "):])
+            if new.startswith("bridges moving to "): return wording("happened.bridgesWifi", network=new[len("bridges moving to "):])
             return self.fallback(r, detail)
-        if subject == "assistant": return "connected the assistant."
-        if subject == "credentials": return f"added sign-in details for {plainly(new)}."
-        if subject == "device": return f"added {new} to the house."
+        if subject == "assistant": return wording("happened.assistant")
+        if subject == "credentials": return wording("happened.credentials", service=plainly(new))
+        if subject == "device": return wording("happened.deviceAdded", name=new)
         if subject == "driver":
             # The row's `new` is already a phrase ("Messages signed in"), which read as "The hub
             # Messages signed in." once a who was put in front of it.
-            if new.endswith(" signed in"): return f"signed in to {new[:-len(' signed in')]}."
-            if new.endswith(" connected"): return f"connected {new[:-len(' connected')]}."
+            if new.endswith(" signed in"): return wording("happened.signedIn", service=new[:-len(" signed in")])
+            if new.endswith(" connected"): return wording("happened.connected", service=new[:-len(" connected")])
             return self.fallback(r, detail)
         if subject == "setup":
-            return {"code set": "set the passcode.", "code removed": "removed the passcode.",
-                    "owner created": "set the house up.", "finished": "finished setting the house up."
+            return {"code set": wording("happened.codeSet"), "code removed": wording("happened.codeRemoved"),
+                    "owner created": wording("happened.ownerCreated"), "finished": wording("happened.setupFinished")
                     }.get(new) or self.fallback(r, detail)
         if subject == "update":
-            if new == "installed": return f"installed version {old}." if old else "installed an update."
-            if new and new.startswith("automatic"): return f"turned {new.split()[-1]} automatic updates."
-            return f"asked the hub to update to version {new}."
+            if new == "installed": return wording("happened.installedVersion", version=old) if old else wording("happened.installed")
+            if new and new.startswith("automatic"): return wording("happened.autoUpdates", state=new.split()[-1])
+            return wording("happened.updateAsked", version=new)
         if new == "account removed":
-            return f"removed {detail.get('name') or plainly(detail.get('integration') or '') or 'an account'}, with everything that came with it."
+            return wording("happened.accountRemoved", name=detail.get("name") or plainly(detail.get("integration") or "") or wording("happened.anAccount"))
         # a device id, with the detail saying which sort of change
         name = self.name_of(subject, detail)
-        if detail.get("kept_color"): return f"kept a color for the {name}."
+        if detail.get("kept_color"): return wording("happened.keptColor", name=name)
         if detail.get("moved"):
             room = self.hub.home.rooms.get(new)
-            return f"moved {name} to the {room.name}." if room else f"moved {name} to New devices."
+            return wording("happened.moved", name=name, room=room.name) if room else wording("happened.movedToNew", name=name)
         if detail.get("renamed_unit") is not None or (old and new and not detail):
-            return f"renamed {old} to {new}." if old else f"gave {new} its name."
-        if new == "forgotten": return f"removed {name} from the house."
-        if detail.get("shown_as"): return f"set {name} to show as {KIND_AS.get(new) or plainly(new).lower()}."
-        if detail.get("leads"): return f"set {name} to show first on its card."
-        if "off_home" in detail: return f"took {name} off Home." if detail["off_home"] else f"put {name} back on Home."
-        if detail.get("paired"): return f"paired {new} over {detail['paired']}."
+            return wording("happened.renamed", old=old, new=new) if old else wording("happened.named", new=new)
+        if new == "forgotten": return wording("happened.forgotten", name=name)
+        if detail.get("shown_as"): return wording("happened.shownAs", name=name, kind=KIND_AS.get(new) or plainly(new).lower())
+        if detail.get("leads"): return wording("happened.leads", name=name)
+        if "off_home" in detail: return wording("happened.offHome", name=name) if detail["off_home"] else wording("happened.onHome", name=name)
+        if detail.get("paired"): return wording("happened.paired", name=new, how=detail["paired"])
         return self.fallback(r, detail)
 
     def who_of(self, r: dict) -> str:
@@ -420,9 +424,9 @@ class Changes:
             try: name = json.loads(r["detail"])["name"] if r["detail"] else None
             except Exception: name = None
             if name: return name
-        if r["source"] in ("hub", "system", "watchdog"): return "The hub"
-        if r["source"] == "assistant": return "The assistant"
-        return "Someone"   # before a passcode, or from a screen that carries no phone: the house cannot say who
+        if r["source"] in ("hub", "system", "watchdog"): return wording("happened.theHub")
+        if r["source"] == "assistant": return wording("happened.theAssistant")
+        return wording("happened.someone")   # before a passcode, or from a screen that carries no phone: the house cannot say who
 
     def coded_since(self) -> float | None:
         """When the code was set. Before it there were no phones to tell apart, so nothing before it

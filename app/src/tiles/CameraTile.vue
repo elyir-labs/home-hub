@@ -10,6 +10,7 @@ import Icon from '../Icon.vue'
 import DeviceArt from '../DeviceArt.vue'
 import { kindFor } from '../art'
 import { ageLabel, useStill } from '../still'
+import { t } from '../words'
 
 const props = defineProps<{ device: Device; compact?: boolean }>()
 const dead = computed(() => props.device.state === 'unavailable')
@@ -27,12 +28,12 @@ const shape = computed(() => kindFor('camera', props.device.name) ?? 'camera')
 </script>
 
 <template>
-  <button class="tile camera wide" :class="{ dead, live, compact }" @click="store.viewer = device" :aria-label="`Open ${device.name} camera`">
+  <button class="tile camera wide" :class="{ dead, live, compact }" @click="store.viewer = device" :aria-label="t('tiles.cameraOpen', { name: device.name })">
     <img v-if="src" :src="src" alt="" />
     <DeviceArt v-if="!src" :kind="shape" :state="{ live }" />
     <div class="camera-veil"></div>
     <div class="camera-top">
-      <span class="chip" :class="{ live }">{{ dead ? 'Not answering' : live ? 'Recording' : age || 'Loading' }}</span>
+      <span class="chip" :class="{ live }">{{ dead ? t('tiles.notAnswering') : live ? t('tiles.cameraRecording') : age || t('tiles.cameraLoading') }}</span>
     </div>
     <div class="camera-bottom">
       <span class="tile-icon"><Icon name="camera" :size="18" /></span>

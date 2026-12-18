@@ -1,0 +1,25 @@
+{
+  "about": "Away from home: the box under a phone on People that asks for it the first time Anywhere is picked, with the price and how it is paid, and the Away from home row on The hub.",
+  "words": {
+    "yourBrowser": { "text": "your browser", "where": "Fills {browser} in the box asking for away from home, inside the Android app, where there is no one browser to name" },
+
+    "awayOn": { "text": "On", "where": "Value of the Away from home row on The hub, while it is on" },
+    "awayOff": { "text": "Off", "where": "Value of the Away from home row on The hub, while it is off or not set up yet" },
+    "offHowByHand": { "text": "It turns on the first time a phone is set to Anywhere on People.", "where": "Small line under the Away from home row on The hub, before the house has been set up for it, on a hub the maker turns on by hand", "note": "No button: it is asked for on People (design/one-address/, B)" },
+    "offHowPaid": { "text": "It turns on the first time a phone is set to Anywhere on People, and is paid for on a phone.", "where": "Small line under the Away from home row on The hub, before the house has been set up for it" },
+    "lost": { "text": "Our service no longer recognizes this house. Get in touch and we will put it back.", "where": "Small line under the Away from home row on The hub, when the service no longer knows the house" },
+    "offSub": { "text": "Phones set to Anywhere work at home only until it is on again.", "where": "Small line under the Away from home row on The hub, while it is turned off" },
+    "gettingReady": { "text": "Getting it ready. This takes about a minute.", "where": "Small line under the Away from home row on The hub, while it is being set up" },
+    "turningOnSub": { "text": "We are turning it on.", "where": "Small line under the Away from home row on The hub, on a hub the maker turns on by hand, before it is on" },
+    "waitingPaymentSub": { "text": "Waiting for the payment to go through.", "where": "Small line under the Away from home row on The hub, before the payment arrives" },
+    "paidPriceNext": { "text": "{price} from the Elyir account {payer} · next on {date}. If it ever stops, everything at home carries on as it is.", "where": "Small line under the Away from home row on The hub, when an Elyir account pays; {price} is like $3 a month, {payer} the account's email with most of it hidden, {date} like November 1, 2026" },
+    "paidPriceEnds": { "text": "{price} from the Elyir account {payer} · ends on {date}. If it ever stops, everything at home carries on as it is.", "where": "Small line under the Away from home row on The hub, when an Elyir account paid and has canceled; {price} is like $3 a month, {payer} the masked email, {date} the last day" },
+    "paidNext": { "text": "from the Elyir account {payer} · next on {date}. If it ever stops, everything at home carries on as it is.", "where": "Small line under the Away from home row on The hub, when an Elyir account pays and the price is not known; {payer} is the masked email, {date} like November 1, 2026", "note": "Starts lowercase because it was written as the end of the line with the price" },
+    "paidEnds": { "text": "from the Elyir account {payer} · ends on {date}. If it ever stops, everything at home carries on as it is.", "where": "Small line under the Away from home row on The hub, when an Elyir account paid and has canceled and the price is not known; {payer} is the masked email, {date} the last day", "note": "Starts lowercase because it was written as the end of the line with the price" },
+    "freeUntil": { "text": "Free until {date}. If it ever stops, everything at home carries on as it is.", "where": "Small line under the Away from home row on The hub, on a hub the maker turned on by hand; {date} like October 1, 2027", "note": "The date is the day in UTC" },
+    "paidUntil": { "text": "Paid up until {date}. If it ever stops, everything at home carries on as it is.", "where": "Small line under the Away from home row on The hub, when it is paid up; {date} like October 1, 2027", "note": "The date is the day in UTC" },
+    "onSub": { "text": "On.", "where": "Small line under the Away from home row on The hub, when it is on and nothing more is known" },
+    "turnOff": { "text": "Turn off", "where": "Button on the Away from home row on The hub, while it is on" },
+    "turnOn": { "text": "Turn on", "where": "Button on the Away from home row on The hub, while it is turned off" }
+  }
+}

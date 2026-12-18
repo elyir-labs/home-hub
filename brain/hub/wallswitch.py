@@ -25,6 +25,7 @@ heard. It only ever acts on the same switch's own word, its uuid: an address the
 newer one is a person's to remove.
 """
 import asyncio, json, logging, os, time
+from .words import wording
 
 log = logging.getLogger("hub.wallswitch")
 
@@ -173,7 +174,7 @@ class WallSwitches:
 
     async def name(self, addr: str, name: str) -> dict:
         """What a switch is called on its light's screen ("Top of the stairs"). Empty takes the name away."""
-        if addr.lower() not in self.all(): raise ValueError("The house doesn't know that switch.")
+        if addr.lower() not in self.all(): raise ValueError(wording("wallswitch.notKnown"))
         self.remember(addr, name=" ".join(name.split())[:40] or None)
         return {"state": "done", "switches": await self.switches(addr)}
 
@@ -196,10 +197,10 @@ class WallSwitches:
                                               match=lambda b: isinstance(b, dict) and b.get("op") == op
                                               and str(b.get("addr", "")).lower() == addr)
                 if body is None:
-                    return {"ok": False, "why": "The bridge stopped answering. It may be out of range of the switch."}
+                    return {"ok": False, "why": wording("wallswitch.bridgeSilent")}
                 if body.get("step") != "busy": return body
                 await asyncio.sleep(BUSY_WAIT)
-        return {"ok": False, "why": "The bridge is still busy with another switch. Try again in a minute."}
+        return {"ok": False, "why": wording("wallswitch.bridgeBusy")}
 
     # ---- joining, finished ----
     def _at(self, part: str | None, addr: str | None = None) -> None:
@@ -214,7 +215,7 @@ class WallSwitches:
             addr = str(r.get("unicast") or "").lower()
             if not addr:
                 return {"state": "failed", "stopped": "join",
-                        "text": "The bridge didn't say where the switch joined. Try adding it again."}
+                        "text": wording("wallswitch.noJoinAddress")}
             return await self.finish(addr)
         finally:
             self._at(None)
@@ -227,14 +228,12 @@ class WallSwitches:
         row = self.get(addr)
         if not row.get("devkey"):
             return {"state": "failed", "switch": addr, "stopped": "setup",
-                    "text": "The house doesn't have this switch's key, so it can't finish it. Start the switch over "
-                            "(pull its tab out and back in, then hold a finger on it until it blinks) and add it again."}
+                    "text": wording("wallswitch.noKey")}
         if not self.can_setup():
             # A bridge from before setup could be finished cannot do it, and saying "added" over a switch
             # nobody can use is the thing this file exists to stop.
             return {"state": "failed", "switch": addr, "retry": True, "stopped": "setup",
-                    "text": "The switch joined, but the bridge needs an update before it can finish setting it up. "
-                            "It updates on its own; try again once it has."}
+                    "text": wording("wallswitch.bridgeNeedsUpdate")}
         self._at("setup", addr)
         try:
             for left in range(LINK_TRIES, 0, -1):
@@ -245,7 +244,7 @@ class WallSwitches:
             if not r.get("ok"):
                 log.warning("wallswitch: %s joined and was not finished (%s): %s", addr, r.get("step") or "no answer", r.get("why"))
                 return {"state": "failed", "switch": addr, "retry": True, "stopped": "setup",
-                        "text": said(r, "The switch didn't finish setting up")}
+                        "text": said(r, wording("wallswitch.setupDidNotFinish"))}
             # 1 is passing messages on for the other switches, 0 is not, 2 is a switch that can't, -1 is no answer.
             relays = {k: r[k] for k in ("relay", "relay_was", "absent") if k in r}
             log.info("wallswitch: %s finished %s", addr, relays or "")
@@ -285,8 +284,8 @@ class WallSwitches:
 
         The dim goes all the way down because half proves nothing: many bulbs that can't dim ignore half and
         only give themselves away near the bottom, where they cut out (design/switch-setup/, dim test A)."""
-        if what not in ("light", "dim"): raise ValueError("Nothing to show.")
-        if not self.net(): raise ValueError("No bridge of this house is on.")
+        if what not in ("light", "dim"): raise ValueError(wording("wallswitch.nothingToShow"))
+        if not self.net(): raise ValueError(wording("wallswitch.noBridgeOn"))
         old = self._shows.pop(addr, None)
         if old: old.cancel()
         if what == "light":
@@ -315,20 +314,20 @@ class WallSwitches:
         `alone` is the moment before the dim test, when only the switch with the light has to be ready."""
         if found is not None:
             self.remember(addr, can_dim=bool(found))
-            if not found and yes: return {"state": "failed", "text": "Its bulbs can't dim, so it stays on and off."}
+            if not found and yes: return {"state": "failed", "text": wording("wallswitch.cannotDim")}
         elif yes and self.get(addr).get("can_dim") is False:
-            return {"state": "failed", "text": "Its bulbs can't dim, so it stays on and off."}
+            return {"state": "failed", "text": wording("wallswitch.cannotDim")}
         restart = False
         if found is None or self.get(addr).get("dims") != bool(yes):
             r = await self._config(f"dims {addr} {'yes' if yes else 'no'}")
             if not r.get("ok"):
-                return {"state": "failed", "text": said(r, "The switch didn't take that")}
+                return {"state": "failed", "text": said(r, wording("wallswitch.didNotTake"))}
             self.remember(addr, dims=bool(yes))
             restart = bool(r.get("restart", True))
         if not alone:
             other = await self._same_on_partner(addr, bool(yes))
             if other is None:
-                return {"state": "failed", "text": "This switch took it, but another switch for this light didn't. Try again."}
+                return {"state": "failed", "text": wording("wallswitch.partnerRefused")}
             restart = restart or other
         return {"state": "done", "restart": restart}
 
@@ -365,15 +364,15 @@ class WallSwitches:
         return {"heard": {"switch": other, "device_id": dev.id if dev else None, "name": self.called(dev, other)}}
 
     def called(self, dev, addr: str) -> str:
-        if not dev: return "another switch"
+        if not dev: return wording("wallswitch.anotherSwitch")
         room = getattr(self.hub.home.rooms.get(dev.room_id), "name", None) if getattr(self.hub, "home", None) else None
-        return f"the switch in the {room.lower()}" if room and dev.room_id != "unassigned" else dev.name
+        return wording("wallswitch.switchInRoom", room=room.lower()) if room and dev.room_id != "unassigned" else dev.name
 
     async def pair(self, addr: str, other: str) -> dict:
         """The switch with no light of its own is the one told who its partner is. The light keeps working
         with the hub switched off: the two switches talk to each other."""
         a, b = addr.lower(), other.lower()
-        if a == b: raise ValueError("A switch can't be paired with itself.")
+        if a == b: raise ValueError(wording("wallswitch.pairSelf"))
         companion, main = (a, b) if self.get(a).get("light") is False else (b, a)
         # A third switch for the same light is added by pressing "the other one", and the one pressed may
         # be a switch that has no light either. It is told the switch that does, like the one before it.
@@ -381,16 +380,16 @@ class WallSwitches:
             main = self.get(main)["partner"]
         elif self.get(companion).get("partner") and self.get(main).get("light") is False:
             companion, main = main, self.get(companion)["partner"]
-        if companion == main: raise ValueError("Those two already work the same light.")
+        if companion == main: raise ValueError(wording("wallswitch.alreadyPaired"))
         r = await self._config(f"pair {companion} {main}")
         if not r.get("ok"):
-            return {"state": "failed", "text": said(r, "The switch wasn't joined to this light")}
+            return {"state": "failed", "text": said(r, wording("wallswitch.notJoined"))}
         self.remember(companion, partner=main, light=False)
         self.remember(main, partner=companion)
         restart = await self._same_on_partner(main, bool(self.get(main).get("dims")))
         self.fold()
         if restart is None:
-            return {"state": "failed", "text": "The switches work together, but one of them couldn't be set to dim. Try again."}
+            return {"state": "failed", "text": wording("wallswitch.pairedNoDim")}
         return {"state": "done", "companion": companion, "main": main, "restart": restart, "count": 1 + len(self.ends(main))}
 
     async def unpair(self, addr: str) -> dict:
@@ -404,7 +403,7 @@ class WallSwitches:
             r = await self._config(f"unpair {companion}")
             if not r.get("ok"):
                 self.fold()
-                return {"state": "failed", "text": said(r, "The switches weren't separated")}
+                return {"state": "failed", "text": said(r, wording("wallswitch.notSeparated"))}
             self.remember(companion, partner=None)
         left = self.ends(main)
         self.remember(main, partner=left[-1] if left else None)
@@ -415,11 +414,11 @@ class WallSwitches:
     async def walkin(self, addr: str, mode: str, room: str | None = None, name: str | None = None) -> dict:
         """`room` and `name` are what the screen has just put the light in and called it. The house's own
         picture of the light catches up a moment after a move, and until it does it still says no room."""
-        if mode not in WALKIN: raise ValueError("Walking in is nothing, on, or on then off.")
+        if mode not in WALKIN: raise ValueError(wording("wallswitch.walkinModes"))
         dev = await self.device_of(addr)
-        if not dev: raise ValueError("The house can't see that light yet.")
+        if not dev: raise ValueError(wording("wallswitch.lightNotSeen"))
         rules = getattr(self.hub, "engine", None)
-        if not rules: raise ValueError("Routines aren't running.")
+        if not rules: raise ValueError(wording("wallswitch.noRoutines"))
         mine = (f"switch-{addr}-walkin", f"switch-{addr}-leave")
         raw = dict(rules.as_data()); raw.pop("valid", None); raw.pop("errors", None)
         kept = [r for r in raw.get("rules") or [] if r.get("id") not in mine]
@@ -427,12 +426,12 @@ class WallSwitches:
             where = room if room and room != "unassigned" and room in self.hub.home.rooms else dev.room_id
             called = " ".join((name or "").split()) or dev.name
             if not where or where == "unassigned":
-                raise ValueError("Say which room it's in first, so the house knows where somebody walking in is.")
-            kept.append({"id": mine[0], "name": f"{called} comes on when someone walks in", "room": where,
+                raise ValueError(wording("wallswitch.roomFirst"))
+            kept.append({"id": mine[0], "name": wording("wallswitch.walkinRule", name=called), "room": where,
                          "when": {"motion": "on"}, "then": {"device": dev.id, "action": "on"},
                          "enabled": True, "by": "user"})
             if mode == "on_off":
-                kept.append({"id": mine[1], "name": f"{called} goes off ten minutes after the room empties",
+                kept.append({"id": mine[1], "name": wording("wallswitch.leaveRule", name=called),
                              "room": where, "when": {"idle": LEAVE_AFTER},
                              "then": {"device": dev.id, "action": "off"}, "enabled": True, "by": "user"})
         rules.save({**raw, "rules": kept})

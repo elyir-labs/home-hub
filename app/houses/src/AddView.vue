@@ -18,6 +18,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { add, addLink, askingAt, askState, askToJoin, claim, codeOf, deviceOf, iphoneSafari, nearby, originOf, phoneName,
   standalone, state, stopAsking, type Asked } from './houses'
 import { tellNew } from './push'
+import { t } from './words'
 
 defineProps<{ back?: boolean }>()
 const emit = defineEmits<{ added: [id: string]; cancel: [] }>()
@@ -42,7 +43,7 @@ async function take(house: string, code: string): Promise<boolean> {
     const r = await claim(origin, code)
     got.value = { id: house, origin, token: r.token, lan: r.lan }
     const first = !state.houses.length
-    name.value = first ? 'Home' : (r.home && r.home !== 'Home' ? r.home : '')
+    name.value = first ? t('adding.defaultName') : (r.home && r.home !== 'Home' ? r.home : '')
     mode.value = 'name'
     return true
   } catch (e: any) { error.value = e.message; return false }
@@ -55,7 +56,7 @@ async function submit() {
   if (code.length !== 8 || busy.value) return
   busy.value = true; error.value = ''
   if (!near.value.length) near.value = (await nearby(location)).filter(n => !state.houses.some(h => h.id === n))
-  if (!near.value.length) { error.value = 'Connect this phone to the house’s Wi‑Fi, then add it again.'; busy.value = false; return }
+  if (!near.value.length) { error.value = t('adding.noWifi'); busy.value = false; return }
   for (const h of near.value) if (await take(h, code)) break
   busy.value = false
 }
@@ -63,7 +64,7 @@ async function submit() {
 async function finish() {
   if (!got.value) return
   const g = got.value
-  await add({ id: g.id, name: name.value.trim() || 'Home', origin: g.origin, lan: g.lan ?? '', token: g.token, added: Date.now(), opened: Date.now() })
+  await add({ id: g.id, name: name.value.trim() || t('adding.defaultName'), origin: g.origin, lan: g.lan ?? '', token: g.token, added: Date.now(), opened: Date.now() })
   tellNew(g.id)
   emit('added', g.id)
 }
@@ -79,7 +80,7 @@ function landed(house: string, origin: string, r: Asked): boolean {
   if (r.state !== 'allowed' || !r.token) return false
   clearInterval(poll); poll = undefined; asked.value = null
   got.value = { id: house, origin, token: r.token, lan: r.lan ?? null }
-  name.value = state.houses.length ? '' : 'Home'
+  name.value = state.houses.length ? '' : t('adding.defaultName')
   mode.value = 'name'
   return true
 }
@@ -90,7 +91,7 @@ async function ask(house: string) {
   try {
     const origin = originOf(house, location, import.meta.env.VITE_HOUSE || undefined)
     const base = await askingAt(origin, location)
-    if (!base) { error.value = 'This house can\u2019t be asked from here yet. Use a code instead.'; return }
+    if (!base) { error.value = t('adding.cantAsk'); return }
     const r = await askToJoin(base, myName.value)
     if (landed(house, origin, r) || !r.id) return
     asked.value = { house, origin, base, id: r.id }
@@ -158,82 +159,82 @@ onMounted(async () => {
   <!-- AppSafari: nothing is added in Safari on an iPhone; the code goes with you -->
   <main class="hs-page" v-if="mode === 'carry' && link">
     <span class="hs-mark"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 11l8-6 8 6v8a1 1 0 01-1 1H5a1 1 0 01-1-1z"/></svg></span>
-    <h1 class="hs-title">Add Houses to your Home Screen.</h1>
-    <p class="hs-lede">On iPhone the Home Screen app keeps its own things, so the house goes in there, with this code.</p>
+    <h1 class="hs-title">{{ t('adding.carryTitle') }}</h1>
+    <p class="hs-lede">{{ t('adding.carryLede') }}</p>
     <div class="hs-carry">
-      <span class="hs-carry-say">Your code · works for 10 minutes</span>
-      <div class="hs-code" aria-label="The code">
+      <span class="hs-carry-say">{{ t('adding.carryCode') }}</span>
+      <div class="hs-code" :aria-label="t('adding.codeLabel')">
         <template v-for="(c, i) in link.code" :key="i"><i>{{ c }}</i><i class="gap" v-if="i === 3"></i></template>
       </div>
     </div>
     <ol class="hs-steps">
-      <li><span class="n">1</span><span><b>Share, then Add to Home Screen</b></span></li>
-      <li><span class="n">2</span><span><b>Open Houses</b><span class="s">It asks for the code.</span></span></li>
+      <li><span class="n">1</span><span><b>{{ t('adding.stepShare') }}</b></span></li>
+      <li><span class="n">2</span><span><b>{{ t('adding.stepOpen') }}</b><span class="s">{{ t('adding.stepOpenSub') }}</span></span></li>
     </ol>
     <p class="hs-error" v-if="error">{{ error }}</p>
-    <button class="hs-link" :disabled="busy" @click="justSafari">Just use Safari</button>
+    <button class="hs-link" :disabled="busy" @click="justSafari">{{ t('adding.justSafari') }}</button>
   </main>
 
   <!-- AppFirst: the code the house showed, and the houses on this Wi-Fi -->
   <main class="hs-page" v-else-if="mode === 'code'">
-    <h1 class="hs-title">Add a house</h1>
-    <p class="hs-lede">Type the code the house showed you.</p>
+    <h1 class="hs-title">{{ t('adding.codeTitle') }}</h1>
+    <p class="hs-lede">{{ t('adding.codeLede') }}</p>
     <label class="hs-code">
       <template v-for="(c, i) in cells" :key="i"><i :class="{ next: i === codeOf(typed).length }">{{ c }}</i><i class="gap" v-if="i === 3"></i></template>
-      <input v-model="typed" maxlength="11" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" aria-label="The code" @keyup.enter="submit" @input="codeOf(typed).length === 8 && submit()" />
+      <input v-model="typed" maxlength="11" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" :aria-label="t('adding.codeLabel')" @keyup.enter="submit" @input="codeOf(typed).length === 8 && submit()" />
     </label>
     <template v-if="near.length">
-      <p class="hs-small">No code? Ask the house you’re in. Somebody says yes on its screen.</p>
-      <p class="hs-cap">On this Wi‑Fi</p>
+      <p class="hs-small">{{ t('adding.askHint') }}</p>
+      <p class="hs-cap">{{ t('adding.nearCap') }}</p>
       <div class="hs-near" v-for="n in near" :key="n">
         <span class="hs-icon"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 11l8-6 8 6v8a1 1 0 01-1 1H5a1 1 0 01-1-1z"/></svg></span>
-        <span class="hs-near-words"><span class="hs-near-t">{{ near.length === 1 ? 'The house on this Wi‑Fi' : 'A house on this Wi‑Fi' }}</span><span class="hs-near-s">Somebody says yes on its screen</span></span>
-        <button class="hs-pill lit" :disabled="busy" @click="ask(n)">Ask to join</button>
+        <span class="hs-near-words"><span class="hs-near-t">{{ near.length === 1 ? t('adding.nearOne') : t('adding.nearMany') }}</span><span class="hs-near-s">{{ t('adding.nearSub') }}</span></span>
+        <button class="hs-pill lit" :disabled="busy" @click="ask(n)">{{ t('adding.askToJoin') }}</button>
       </div>
     </template>
-    <p class="hs-small" v-else>No code? In Safari on this phone, open hub.local, then This house, then Add this phone to Houses.</p>
+    <p class="hs-small" v-else>{{ t('adding.safariHint') }}</p>
     <p class="hs-error" v-if="error">{{ error }}</p>
     <div class="hs-actions">
-      <button class="hs-btn wide" :disabled="busy || codeOf(typed).length !== 8" @click="submit">Add it</button>
-      <button class="hs-btn ghost" v-if="state.houses.length || back" @click="emit('cancel')">Not now</button>
+      <button class="hs-btn wide" :disabled="busy || codeOf(typed).length !== 8" @click="submit">{{ t('adding.addIt') }}</button>
+      <button class="hs-btn ghost" v-if="state.houses.length || back" @click="emit('cancel')">{{ t('adding.notNow') }}</button>
     </div>
   </main>
 
   <!-- AskB-2: waiting for somebody to say yes on a screen in the house -->
   <main class="hs-page" v-else-if="mode === 'asking'">
-    <h1 class="hs-title">{{ gone ? 'The house didn’t add this phone.' : 'Say yes on the house’s screen.' }}</h1>
-    <p class="hs-lede" v-if="!gone">The house is asking whether to add this phone. It goes away by itself if nobody answers.</p>
-    <p class="hs-lede" v-else>Somebody said not now, or nobody answered in time. You can ask again.</p>
+    <h1 class="hs-title">{{ gone ? t('adding.refusedTitle') : t('adding.askingTitle') }}</h1>
+    <p class="hs-lede" v-if="!gone">{{ t('adding.askingLede') }}</p>
+    <p class="hs-lede" v-else>{{ t('adding.refusedLede') }}</p>
     <div class="hs-who">
       <template v-if="!naming">
-        <span><span class="hs-who-k">This phone is called</span><span class="hs-who-v">{{ myName }}</span></span>
-        <button class="hs-pill" @click="naming = true">Change</button>
+        <span><span class="hs-who-k">{{ t('adding.calledLabel') }}</span><span class="hs-who-v">{{ myName }}</span></span>
+        <button class="hs-pill" @click="naming = true">{{ t('adding.change') }}</button>
       </template>
       <template v-else>
-        <input class="hs-field-input" v-model="who" maxlength="30" placeholder="Your first name" aria-label="Your first name" autocapitalize="words" @keyup.enter="rename" />
-        <button class="hs-pill lit" @click="rename">Ask</button>
+        <input class="hs-field-input" v-model="who" maxlength="30" :placeholder="t('adding.firstName')" :aria-label="t('adding.firstName')" autocapitalize="words" @keyup.enter="rename" />
+        <button class="hs-pill lit" @click="rename">{{ t('adding.ask') }}</button>
       </template>
     </div>
-    <p class="hs-asking" v-if="!gone"><i></i>Waiting for a yes</p>
-    <p class="hs-small">Any screen in the house can say yes. Nobody there? In Safari on this phone, open hub.local, then This house, then Add this phone to Houses.</p>
+    <p class="hs-asking" v-if="!gone"><i></i>{{ t('adding.waiting') }}</p>
+    <p class="hs-small">{{ t('adding.askingHint') }}</p>
     <p class="hs-error" v-if="error">{{ error }}</p>
     <div class="hs-actions">
-      <button class="hs-btn wide" v-if="gone" :disabled="busy" @click="again">Ask again</button>
-      <button class="hs-btn wide ghost" @click="stop">{{ gone ? 'Back' : 'Stop asking' }}</button>
+      <button class="hs-btn wide" v-if="gone" :disabled="busy" @click="again">{{ t('adding.askAgain') }}</button>
+      <button class="hs-btn wide ghost" @click="stop">{{ gone ? t('adding.back') : t('adding.stopAsking') }}</button>
     </div>
   </main>
 
   <!-- AppName: the phone's name for it -->
   <main class="hs-page" v-else-if="mode === 'name'">
     <span class="hs-mark done"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-    <h1 class="hs-title">Added.</h1>
-    <p class="hs-lede">What do you call this house? Only this phone sees the name.</p>
-    <input class="hs-field-input" style="margin-top: 22px" v-model="name" maxlength="40" aria-label="What you call this house" @keyup.enter="finish" />
+    <h1 class="hs-title">{{ t('adding.addedTitle') }}</h1>
+    <p class="hs-lede">{{ t('adding.nameLede') }}</p>
+    <input class="hs-field-input" style="margin-top: 22px" v-model="name" maxlength="40" :aria-label="t('adding.nameLabel')" @keyup.enter="finish" />
     <div class="hs-chips">
-      <button class="hs-chip" v-for="n in ['Home', 'Lake house', 'Cabin', 'Mom’s']" :key="n" @click="name = n">{{ n }}</button>
+      <button class="hs-chip" v-for="n in [t('adding.chipHome'), t('adding.chipLake'), t('adding.chipCabin'), t('adding.chipMoms')]" :key="n" @click="name = n">{{ n }}</button>
     </div>
     <div class="hs-actions">
-      <button class="hs-btn wide" @click="finish">Open {{ name.trim() || 'Home' }}</button>
+      <button class="hs-btn wide" @click="finish">{{ t('adding.open', { name: name.trim() || t('adding.defaultName') }) }}</button>
     </div>
   </main>
 </template>

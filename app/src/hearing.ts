@@ -16,6 +16,8 @@ export const OPENING = 6000
 export const LONGEST = 15000
 const LEAD = 300, TAIL = 200, BLOCK = 20
 const LOUDER = 3.5, FLOOR = 0.008, ONSET = 3
+/* About as loud as somebody speaking up at a wall from across a kitchen, after the browser's own gain control. */
+const LEVEL_TOP = 0.1
 
 export type Verdict = 'waiting' | 'speaking' | 'nobody' | 'done'
 
@@ -23,10 +25,11 @@ export function endpointer(rate: number) {
   const per = Math.round((rate * BLOCK) / 1000)
   const blocks: Float32Array[] = []
   let block = new Float32Array(per), filled = 0
-  let floor = 0, loud = 0, started = false, elapsed = 0, quiet = 0, verdict: Verdict = 'waiting'
+  let floor = 0, loud = 0, started = false, elapsed = 0, quiet = 0, verdict: Verdict = 'waiting', last = 0
 
   const close = () => {
     const rms = Math.sqrt(block.reduce((s, v) => s + v * v, 0) / per)
+    last = rms
     const isLoud = rms > Math.max(FLOOR, floor * LOUDER)
     blocks.push(block); block = new Float32Array(per); filled = 0
     elapsed += BLOCK
@@ -52,6 +55,11 @@ export function endpointer(rate: number) {
       }
       return verdict
     },
+    /** How loud the voice is now, 0 to 1 above the room's own hum: what the bar's wave rises and falls with. */
+    level(): number {
+      const over = last - Math.max(FLOOR, floor * 1.2)
+      return over <= 0 ? 0 : Math.min(1, Math.sqrt(over / LEVEL_TOP))
+    },
     /** What was said, with the silence that ended it cut back to a breath. */
     take(): Float32Array {
       const keep = blocks.slice(0, Math.max(0, blocks.length - Math.max(0, quiet - TAIL) / BLOCK))
@@ -73,6 +81,16 @@ export function resample(samples: Float32Array, from: number, to = RATE): Float3
     out[i] = sum / (b - a)
   }
   return out
+}
+
+/** 16-bit little-endian PCM, the sound alone: what goes to the hub a tenth of a second at a time for the live words. */
+export function pcm16(samples: Float32Array): ArrayBuffer {
+  const buf = new ArrayBuffer(samples.length * 2), v = new DataView(buf)
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]))
+    v.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true)
+  }
+  return buf
 }
 
 export function wav(samples: Float32Array, rate = RATE): ArrayBuffer {

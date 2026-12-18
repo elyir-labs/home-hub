@@ -87,7 +87,7 @@ test('The hub says how it turns on, with no button, between Network and Language
   expect(order.indexOf('Language')).toBe(order.indexOf('Away from home') + 1)
   const row = page.locator('.hub-rows > li').filter({ has: page.locator('.hub-k', { hasText: 'Away from home' }) })
   await expect(row.locator('.hub-v')).toContainText('Off')
-  await expect(row).toContainText('It turns on the first time somebody is set to Anywhere on People, and is paid on their phone.')
+  await expect(row).toContainText('It turns on the first time a phone is set to Anywhere on People, and is paid for on a phone.')
   await expect(row.getByRole('button')).toHaveCount(0)
 })
 

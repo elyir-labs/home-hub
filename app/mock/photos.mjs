@@ -91,7 +91,7 @@ export function photosRoute(req, res, p, env) {
   }
   if (p.startsWith('/photos/screens/') && req.method === 'POST') {
     const s = SCREENS.find(x => x.id === p.slice('/photos/screens/'.length))
-    body(req).then(b => { if (s && typeof b.on === 'boolean') s.photos = b.on; if (s && (b.play === 'each' || b.play === 'days')) s.play = b.play; if (s && ['photos', 'board', 'art'].includes(b.shows)) s.shows = b.shows; if (s && typeof b.notes === 'boolean') s.notes = b.notes; if (s && typeof b.lines === 'boolean') s.lines = b.lines; for (const k of ['today', 'facts', 'jokes', 'quotes', 'art']) if (s && typeof b[k] === 'boolean') s[k] = b[k]; res.writeHead(s ? 200 : 404, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(s ?? { detail: 'No such screen.' })) })
+    body(req).then(b => { if (s && typeof b.on === 'boolean') s.photos = b.on; if (s && (b.play === 'each' || b.play === 'days')) s.play = b.play; if (s && ['photos', 'board', 'art'].includes(b.shows)) s.shows = b.shows; if (s && typeof b.notes === 'boolean') s.notes = b.notes; if (s && typeof b.lines === 'boolean') s.lines = b.lines; for (const k of ['today', 'facts', 'jokes', 'quotes', 'art']) if (s && typeof b[k] === 'boolean') s[k] = b[k]; res.writeHead(s ? 200 : 404, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(s ?? { detail: 'That screen is no longer here.' })) })
     return true
   }
   if (p !== '/photos' && !p.startsWith('/photos/')) return false

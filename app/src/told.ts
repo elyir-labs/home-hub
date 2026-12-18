@@ -9,15 +9,16 @@
  * on What this house has, which is why they are in one place.
  */
 import { getPair, stopPair } from './api'
+import { t } from './words'
 
 export const TOLD = {
-  ask: 'Tap the switch three times',
-  why: 'So it lets go of this house and can be set up again, here or anywhere.',
-  waiting: 'Waiting for the taps…',
-  gone: 'It is broken, or already off the wall',
-  goneWhy: 'Remove it without telling it',
-  left: 'It is gone from the house and free to be set up again.',
-  untold: 'It is gone from the house. It was not told, so it will need freeing before any hub can add it.',
+  ask: t('things.toldAsk'),
+  why: t('things.toldWhy'),
+  waiting: t('things.toldWaiting'),
+  gone: t('things.toldGone'),
+  goneWhy: t('things.toldGoneWhy'),
+  left: t('things.toldLeft'),
+  untold: t('things.toldUntold'),
 } as const
 
 /** Wait for the taps. Calls `left` when the thing has gone, `stopped` with why when it has not, and
@@ -29,7 +30,7 @@ export function waitForTaps(on: { left: () => void; stopped: (why: string) => vo
     let p; try { p = await getPair() } catch { timer = window.setTimeout(look, 1500); return }
     if (over) return
     if (p.state === 'left') { over = true; return on.left() }
-    if (p.state !== 'leaving' && p.state !== 'working') { over = true; return on.stopped(p.text ?? 'The house did not hear the taps.') }
+    if (p.state !== 'leaving' && p.state !== 'working') { over = true; return on.stopped(p.text ?? t('things.toldNotHeard')) }
     timer = window.setTimeout(look, 1500)
   }
   timer = window.setTimeout(look, 1500)

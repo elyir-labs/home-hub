@@ -13,6 +13,7 @@ import type { Device } from '../api'
 import { iconFor, isDead, perform, roomOf, store } from '../store'
 import { featureName, partsOfMachine } from '../machines'
 import Icon from '../Icon.vue'
+import { t } from '../words'
 
 const props = defineProps<{ device: Device }>()
 const parts = computed(() => partsOfMachine(props.device))
@@ -31,7 +32,7 @@ function tap(d: Device) {
               :disabled="isDead(d)" :aria-pressed="on(d)" @click="tap(d)">
         <Icon :name="iconFor(d)" :size="18" />
         <span class="machine-row-name">{{ featureName(d, device.name, room) }}</span>
-        <span class="machine-row-state">{{ isDead(d) ? 'Not answering' : on(d) ? 'On' : 'Off' }}</span>
+        <span class="machine-row-state">{{ isDead(d) ? t('devices.notAnswering') : on(d) ? t('common.on') : t('common.off') }}</span>
       </button>
     </div>
   </div>

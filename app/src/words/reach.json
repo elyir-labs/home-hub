@@ -1,0 +1,21 @@
+{
+  "about": "When this screen can't reach the hub: the band along the foot of the screen, the word in the corner that says Connected, and what a card says when a tap didn't get through.",
+  "words": {
+    "phoneTitle": { "text": "This phone can’t reach the hub", "where": "Bold title of the band along the foot of a phone that can't reach the hub", "note": "The screen checks every 30 seconds; two misses in a row bring the band up, and a failed tap counts as a miss." },
+    "phoneBodyAnywhere": { "text": "Since {time}. It keeps trying on its own.", "where": "Under the title on a phone set to work away from home; {time} is when the first check failed, like 5:10 PM" },
+    "phoneBodyHome": { "text": "Since {time}. It uses the house on your home Wi‑Fi, so check that it’s connected. It keeps trying on its own.", "where": "Under the title on a phone that uses the house only at home; {time} is when the first check failed" },
+    "screenTitle": { "text": "This screen can’t reach the hub", "where": "Bold title of the band along the foot of a wall or tablet when the live connection is gone too" },
+    "screenLostBody": { "text": "Last heard from it at {time}, so what you see may have changed since. It keeps trying. The switches on the wall still work.", "where": "Under This screen can’t reach the hub; {time} is when the live connection dropped", "note": "The rooms behind it are dimmed, since what they show may be old." },
+    "changesTitle": { "text": "Changes made here aren’t reaching the hub", "where": "Bold title of the band along the foot of a wall or tablet when taps fail but the live connection is still up" },
+    "changesBody": { "text": "Since {time}. What you see is up to date, and this screen keeps trying. The switches on the wall still work.", "where": "Under Changes made here aren’t reaching the hub; {time} is when the first check failed" },
+    "tryNow": { "text": "Try now", "where": "Button at the right of the band along the foot; checks again at once" },
+    "connected": { "text": "Connected", "where": "Word in the corner of the top bar and the foot of the side list, while the hub is answering", "note": "Said only while both the live connection and fresh requests get through." },
+    "cantReach": { "text": "Can’t reach the hub", "where": "Word in the corner of the top bar and the foot of the side list, once the band is up or the live connection has gone" },
+    "starting": { "text": "Starting", "where": "Word in the corner of the top bar and the foot of the side list, while the hub answers but the house behind it is still starting" },
+    "notWorking": { "text": "Not working", "where": "Word in the corner of the top bar and the foot of the side list, when the hub couldn't get back into its own records (design/reconnecting/, A)" },
+    "reconnecting": { "text": "Reconnecting", "where": "Word in the corner of the top bar and the foot of the side list, while the live connection comes back" },
+    "stillOn": { "text": "Still on", "where": "What a device's card says when a tap to turn it off didn't reach the hub" },
+    "stillOff": { "text": "Still off", "where": "What a device's card says when a tap to turn it on didn't reach the hub" },
+    "stillWhy": { "text": "Changes can’t get through. Use the switch.", "where": "Under Still on or Still off on the card" }
+  }
+}

@@ -79,7 +79,7 @@ test('a hub out of its box, from the drive and the Wi-Fi to Home, each screen se
 
   await expect(page.getByRole('heading', { name: 'Use it anywhere?' }), 'away from home is asked on People, not in setup').toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Maple Court is ready, Robin.' })).toBeVisible()
-  await expect(page.getByText('Try typing “Kitchen lights off” in the command box.')).toBeVisible()
+  await expect(page.getByText('Try typing “is anything on?” in the command box.')).toBeVisible()
   await page.getByRole('button', { name: 'Start using the house' }).click()
   await expect(page.locator('.setup')).toHaveCount(0)
   await expect(page.locator('.stage').getByText('Kitchen').first(), 'Home, with the rooms just chosen').toBeVisible()
