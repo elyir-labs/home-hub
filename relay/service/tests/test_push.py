@@ -123,7 +123,7 @@ class Sender(unittest.TestCase):
         self.assertEqual((h["apns-topic"], h["apns-push-type"], h["apns-priority"], h["apns-collapse-id"]), ("app.elyir.houses", "alert", "10", "a" * 32))
         self.assertEqual(h["apns-expiration"], str(int(self.t) + 600))
         self.assertTrue(h["authorization"].startswith("bearer "))
-        self.assertEqual(json.loads(req.content), {"aps": {"alert": {"title": "Houses", "body": "One of your houses needs a look."}, "mutable-content": 1,
+        self.assertEqual(json.loads(req.content), {"aps": {"alert": {"title": "Elyir Home", "body": "One of your houses needs a look."}, "mutable-content": 1,
                                                            "thread-id": "jordan"}, "h": "jordan", "s": sent["sealed"]})
 
     def test_normal_is_quiet_and_production_is_apples_own(self):
