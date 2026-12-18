@@ -15,7 +15,7 @@ test('a phone leaves a note and a countdown, and one taken down keeps its row wi
 
   await page.getByRole('button', { name: 'Leave a note' }).click()
   await page.getByLabel('What it says').fill('Back by 6')
-  await page.getByRole('button', { name: 'Tomorrow' }).click()
+  await page.getByRole('button', { name: 'Tomorrow', exact: true }).click()
   await page.getByRole('button', { name: 'Put it on the screens' }).click()
   await expect(page.locator('.photos-screens li', { hasText: 'Back by 6' })).toBeVisible()
   expect(sent[0].text).toBe('Back by 6')

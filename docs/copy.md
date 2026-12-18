@@ -117,6 +117,7 @@ marks them beside each entry.
 3. Is every vague word one the code could make exact? Look for the number.
 4. Does it say anything the label or button beside it already says?
 5. Would it make sense to someone who joined the household yesterday?
+6. Run `npm run lint:words -- --check` in `app/`. CI runs it too, and fails on a new line that matches a pattern above.
 
 ## Where the words live
 

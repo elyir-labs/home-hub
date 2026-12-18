@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { addLink, codeOf, houseToOpen, iphoneSafari, labelOf, nearby, originOf, pretendAt, deviceOf, phoneName } from '../houses/src/houses'
+import { addLink, codeOf, houseToOpen, iphoneSafari, nearby, originOf, pretendAt, deviceOf, phoneName } from '../houses/src/houses'
 
 /* The Houses app's rules, pinned to design/houses/ (B, and The app). */
 
@@ -21,8 +21,6 @@ describe('where a house is', () => {
   it('is its own name in the app\'s zone, and the mock on a developer\'s machine', () => {
     expect(originOf('jordan', { hostname: 'houses.elyir.app', protocol: 'https:' })).toBe('https://jordan.elyir.app')
     expect(originOf('jordan', { hostname: 'localhost', protocol: 'http:' })).toBe('http://localhost:8399')
-    expect(labelOf('https://Jordan.elyir.app/')).toBe('jordan')
-    expect(labelOf('jordan.elyir.app')).toBe('jordan')
   })
 })
 

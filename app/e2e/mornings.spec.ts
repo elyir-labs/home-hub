@@ -8,8 +8,7 @@ import { expect, test } from '@playwright/test'
 test.use({ viewport: { width: 1920, height: 1080 } })
 
 test('the first rest after first light is the morning card, and a key sends it back to the photos', async ({ page }) => {
-  // 8:40 and not earlier: the mock house's first light (sun above -6 degrees) comes after 7:02 from mid-December
-  await page.goto('/?tv=1&room=living&rest=1&at=08:40', { waitUntil: 'networkidle' })
+  await page.goto('/?tv=1&room=living&rest=1&at=08:15', { waitUntil: 'networkidle' })
   await expect(page.locator('.tvrest')).toHaveAttribute('data-face', 'morning')
   await expect(page.locator('.tvrest-morning')).toContainText('Good morning')
   await expect(page.locator('.tvrest-morning-line')).not.toBeEmpty()

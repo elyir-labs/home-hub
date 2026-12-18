@@ -10,14 +10,15 @@ confirms, or a routine a person approves. So the model is never in the control l
 this file, and this file is deterministic. Every sentence is logged, understood or not, so the grammar can grow
 from what people actually say. The plan for the microphone is docs/voice.md.
 """
-import json, re, time
+import difflib, json, re, time
 from datetime import datetime, timedelta
-from .intents import RoomState
+from .intents import RoomState, SERVICE
 # What a thing is SHOWN as. The grammar reads the owner's word throughout, and that is the whole reason
 # kinds exist: a lamp on a plug shown as a light has to go off at "kitchen lights off", or only the picture
 # was ever fixed. What is then CALLED on it is picked from its capability, over in api.act(). docs/kinds.md.
-from .model import kind_of
+from .model import CONTROLS, kind_of
 from .words import wording
+from . import when as when_words
 
 # The numbers people SAY, as against the ones they type. A typed sentence has "72" in it; a spoken one
 # never does, and speech-to-text hands over "seventy two". Reading the longest single word out of that
@@ -54,6 +55,22 @@ KINDS = (   # words for a kind of thing, in the order they are tried; the garage
     (r"doors?|locks?|deadbolt", "lock", None),
     (r"thermostat|heat(ing|er)?|ac|a/c|air ?con(ditioning|ditioner)?|temperature|temp|furnace", "climate", None),
 )
+# The words a sentence is built from rather than the words that say WHICH thing: what the grammar reads to decide
+# what to do, and the small words around them. A word left over once these, the kind and the room are taken out
+# is a name, and the house either knows whose (a word of one thing's name: "Christmas lights" is the Christmas
+# Tree) or must ask rather than act on whatever else of that kind is in the room.
+SENTENCE_WORDS = set("""
+a an the my our your this that these those it its them they all every each both some any just only also too and or but so
+i me we you us please thanks thank now here there in on off out up down to of for at from by with into onto over around about
+turn switch shut put set make let get go do have give keep can could would will should want need like be is are was
+kill start wake stop hold pause play resume continue unpause next skip previous back last track again mute silence silent
+dim dimmer lower low soft softer bright brighter brighten full max way bit little lot more less half
+volume louder quieter loud quiet warmer cooler hotter colder higher hot cold warm chilly cool heat auto mode degrees degree
+percent open opened close closed raise lift drop lock locked unlock unlocked secure sound trigger panic cancel enough
+on running playing paused one
+""".split()) | set(WORD_NUM)
+YES = r"(yes|yeah|yep|yup|ya|sure|correct|right|that'?s right|that'?s it|that one|do it|go ahead|ok|okay)( please| thanks| thank you)*"
+NO = r"(no|nope|nah|not that( one)?|wrong|neither|never ?mind)\b[, ]*(i meant |i said |it'?s |the )?"
 TV = re.compile(r"\b(tv|television|telly|roku|apple tv|fire tv|chromecast|shield|screen|projector|theatre|theater)\b", re.I)
 STATE_WORDS = {"on": "on", "off": "off", "open": "open", "opened": "open", "closed": "closed", "shut": "closed", "locked": "locked", "unlocked": "unlocked",
                "playing": "playing", "paused": "paused", "running": "on", "home": "home", "in": "home", "here": "home", "out": "away", "away": "away"}
@@ -73,6 +90,45 @@ class NotUnderstood(Exception):
         sentence and are read as they are. The one that lists phrases to TYPE is not a thing to say
         to somebody whose hands are full, so past a breath's worth it falls back to the short form."""
         return refusal_aloud(str(self))
+
+
+class Ask(NotUnderstood):
+    """The sentence named something the house cannot be sure of. It asks rather than acts, with the things it might be."""
+
+    def __init__(self, things):
+        self.things = list(things)[:3]
+        names = [d.name for d in self.things]
+        super().__init__(wording("commands.didYouMean", name=names[0]) if len(names) == 1 else
+                         wording("commands.didYouMeanOr", names=", ".join(names[:-1]), last=names[-1]))
+
+
+def _plain(w: str) -> str:
+    return w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
+
+
+def _kind_word(w: str) -> bool:
+    return any(re.fullmatch(pat, w) for pat, _, _ in KINDS)
+
+
+def _unplaced(t: str) -> set:
+    """The words of a sentence that are neither grammar nor a kind: what is left to say which thing."""
+    return {_plain(w) for w in re.findall(r"[a-z][a-z']*", t) if w not in SENTENCE_WORDS and not _kind_word(w)}
+
+
+def _name_words(d) -> set:
+    return {_plain(w) for w in re.findall(r"[a-z][a-z']*", norm(d.name))}
+
+
+def _can(d) -> bool:
+    """A thing that can be worked, as against one that only reads."""
+    return kind_of(d).split(".")[0] in CONTROLS
+
+
+def _fits(d, t: str) -> int:
+    kind = kind_of(d).split(".")[0]
+    if _has("lock|locked|unlock|unlocked", t): return 2 if kind == "lock" else 0
+    if re.match(r"^(is|are)\b", t) and _has("open|opened|closed|shut", t): return 2 if kind in ("contact", "cover") else 0
+    return 1 if _can(d) else 0
 
 
 def norm(s: str) -> str:
@@ -368,12 +424,24 @@ def heard_rows(rows: list[dict], rooms: dict) -> list[dict]:
     return out
 
 
+# What a routine's end does to what its start did: "on at 6 until bedtime" goes off at bedtime.
+UNDO = {"on": "off", "off": "on", "open": "close", "close": "open"}
+END_WORD = {"off": "off", "out": "off", "on": "on", "open": "open", "close": "close", "closed": "close", "shut": "close"}
+
+
+def _slug(name: str) -> str:
+    return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", name.lower())).strip("-")[:40] or "routine"
+
+
 class Commands:
     def __init__(self, hub):
         self.hub = hub
+        self._capture = None      # while a sentence with a time in it is read: what it would do, instead of doing it
+        self._dry = False
 
     # ---- what the panel calls ----
-    async def say(self, text: str, room_id: str | None = None, spoken: bool = False) -> dict:
+    async def say(self, text: str, room_id: str | None = None, spoken: bool = False, meant: str | None = None,
+                  answering: dict | None = None) -> dict:
         """One sentence in, one answer out: {"kind": "done" | "answer" | "explain" | "action" | "rule", ...}.
         done and answer come from the grammar and have already happened; action and rule are the assistant's
         proposals and have not. Raises NotUnderstood with words for the person.
@@ -382,17 +450,29 @@ class Commands:
         false when somebody typed it. It changes nothing here beyond the log -- every reply carries its
         `spoken` line either way, and whether anything reads that line out is `voice.py`'s decision and
         docs/voice.md's rule. Keeping it in the log is what lets the grammar grow from speech separately
-        from typing, which it will have to: people do not type the sentences they say."""
+        from typing, which it will have to: people do not type the sentences they say.
+
+        `meant` runs the sentence on one thing the house asked about ("Did you mean ...?"), and `answering` is a
+        spoken reply to that question: {"said": the sentence, "options": the ids of the things offered}."""
         said = " ".join((text or "").split())
         if len(said) < 2: raise NotUnderstood(wording("commands.sayWhat"))
         here = self.hub.home.rooms.get(room_id) if room_id and room_id != "unassigned" else None
+        if answering:
+            out = await self._answer(said, answering, room_id, spoken)
+            if out is not None: return out
         try:
-            out = await self._grammar(said, here)
-            if out is None: out = await self._assistant(said, here)
+            if meant: out = await self._meant(said, meant)
+            else:
+                out = await self._grammar(said, here)
+                if out is None: out = await self._assistant(said, here)
+        except Ask as e:
+            out = await self._asking(e, said)
+            self._log(said, here, {"understood": False, "reason": out["text"], "spoken": spoken})
+            return {**out, "said": said, "spoken": spoken_line(out)}
         except Exception as e:
             self._log(said, here, {"understood": False, "reason": str(e), "spoken": spoken})
             raise
-        self._log(said, here, {"understood": out["kind"] in ("done", "answer", "explain", "look"), "kind": out["kind"],
+        self._log(said, here, {"understood": out["kind"] in ("done", "answer", "explain", "look", "routine"), "kind": out["kind"],
                                "text": out.get("text") or out.get("name") or out.get("answer"), "spoken": spoken})
         return {**out, "said": said, "spoken": spoken_line(out)}
 
@@ -419,8 +499,16 @@ class Commands:
         """A few sentences to show as examples: different kinds of thing, the room on screen first, and the question
         anybody can ask last. All of them run in this house now, so no example names a room or thing it lacks."""
         here = self.hub.home.rooms.get(room_id) if room_id and room_id != "unassigned" else None
-        mine = _pick(_room_sentences(here), n - 1) if here else []
-        return _pick(self._sentences(here), n - 1, mine) + [ANYTHING_ON]
+        timed = self._timed_sentences(here)[:1] if n >= 3 else []   # one routine said, so the time words are seen
+        mine = _pick(_room_sentences(here), n - 1 - len(timed)) if here else []
+        return _pick(self._sentences(here), n - 1 - len(timed), mine) + timed + [ANYTHING_ON]
+
+    def _timed_sentences(self, here) -> list[str]:
+        """A routine to say for each room with lights, the room on screen first (design/routines/): a sentence with a
+        time in it is read back as a routine, never done now."""
+        rooms = [r for r in self.hub.home.rooms.values() if r.id != "unassigned" and any(kind_of(d) == "light" for d in r.devices)]
+        rooms.sort(key=lambda r: r is not here)
+        return [f"{r.name.lower()} lights on at sunset" for r in rooms]
 
     def _try(self, sentences: list[str]) -> str:
         key = ("commands.try1", "commands.try2", "commands.try3")[len(sentences) - 1]
@@ -433,7 +521,7 @@ class Commands:
         rooms.sort(key=lambda r: r is not here)
         out = self._roof_sentences()
         for r in rooms: out += _room_sentences(r)
-        return out + self._music_sentences(here) + [ANYTHING_ON]
+        return out + self._music_sentences(here) + self._timed_sentences(here) + [ANYTHING_ON]
 
     def _music_sentences(self, here) -> list[str]:
         """Music by the house's own names: what it has played, here, everywhere, and in each room with a speaker. Only
@@ -462,6 +550,56 @@ class Commands:
         if rl.off_dates(): out.append("back to the dates")
         return out
 
+    async def _meant(self, said: str, meant: str) -> dict:
+        d = self.hub.home.devices.get(meant)
+        if d is None or d.room_id == "unassigned": raise NotUnderstood(wording("commands.sayWhat"))
+        _, t = find_room(_tidy(said), self.hub.home.rooms)
+        return await self._device([d], t, kind_of(d).split(".")[0], None, said, self.hub.home.rooms.get(d.room_id), False)
+
+    async def _asking(self, e: "Ask", said: str) -> dict:
+        """The question, with each thing offered as what saying yes to it would do ("Living Room Nightlight on")."""
+        options = []
+        self._dry = True
+        try:
+            for d in e.things:
+                try: label = (await self._meant(said, d.id))["text"].rstrip(".")
+                except NotUnderstood: label = d.name
+                options.append({"id": d.id, "name": d.name, "label": label})
+        finally:
+            self._dry = False
+        return {"kind": "ask", "text": str(e), "options": options}
+
+    async def _answer(self, reply: str, answering: dict, room_id, spoken: bool) -> dict | None:
+        """A spoken answer to "Did you mean ...?". Yes runs the sentence on the one thing offered, a name runs it on
+        that thing, and a bare no asks once what was meant -- nothing is done on a guess. Anything else is a new
+        sentence, which is None here."""
+        said = str(answering.get("said") or "")
+        offered = [self.hub.home.devices[i] for i in answering.get("options") or [] if i in self.hub.home.devices]
+        if not said or not offered: return None
+        t = _tidy(reply)
+        if re.fullmatch(YES, t):
+            if len(offered) == 1: return await self.say(said, room_id, spoken, meant=offered[0].id)
+            return self._again(wording("commands.whichOne"), offered)
+        no = re.match(NO, t)
+        rest = t[no.end():].strip() if no else t
+        words = _unplaced(rest)
+        picked = [d for d in offered if words and words <= _name_words(d)]
+        if len(picked) != 1 and rest:
+            placed = [d for d in self.hub.home.devices.values() if d.room_id != "unassigned" and _can(d)]
+            d, _ = self._by_name(rest, placed)
+            if d is None:
+                try: d = self._by_words(rest, placed)
+                except Ask: d = None
+            picked = [d] if d else []
+        if len(picked) == 1: return await self.say(said, room_id, spoken, meant=picked[0].id)
+        if no and not rest: return self._again(wording("commands.whatDidYouMean"))
+        if no: return await self.say(rest, room_id, spoken)
+        return None
+
+    def _again(self, text: str, offered=()) -> dict:
+        out = {"kind": "again", "text": text, "options": [{"id": d.id, "name": d.name, "label": d.name} for d in offered]}
+        return {**out, "spoken": spoken_line(out)}
+
     def _log(self, said, here, detail):
         self.hub.log.add("said", here.id if here else "home", None, said, source="user", detail=detail)
 
@@ -487,6 +625,13 @@ class Commands:
     async def _grammar(self, said: str, here):
         t = _tidy(said)
         if not t: raise NotUnderstood(wording("commands.sayWhat"))
+        # A time in the sentence makes it a routine, read back on a card and kept only when told: never done now
+        # (design/routines/). It is read before anything else can act on the words around it.
+        if self._capture is None and when_words.timed(t):
+            try: w = when_words.read(t, self.hub.engine.now())
+            except when_words.NotWhen as e: raise NotUnderstood(wording(str(e)))
+            return await self._routine(w, said, here)
+        reading = self._capture is not None
         home = self.hub.home
         # whole-house phrases first
         if re.fullmatch(r"(good ?night|bed ?time|night night|everyone to bed|time for bed|(i'?m |we'?re )?(going|off) to bed)", t):
@@ -498,17 +643,17 @@ class Commands:
         if re.fullmatch(r"unlock (the |all the |all )?(doors?|locks?|house)", t):
             return await self._all_locks("unlock", said)
         # starting, ending or un-starting an occasion on the roofline (design/roofline-early/)
-        verb = read_occasion_verb(t)
+        verb = None if reading else read_occasion_verb(t)
         if verb: return await self._occasion(*verb)
         # a look for the roofline, said rather than chosen (design/roofline/SaidC.dc.html)
-        look = read_look(t)
+        look = None if reading else read_look(t)
         if look: return await self._look(*look)
         # where: a named room, "everywhere", or the room the panel is showing
         everywhere = re.search(EVERYWHERE, t) is not None
         if everywhere: t = re.sub(r"\s+", " ", re.sub(EVERYWHERE, " ", t)).strip()
         placed = [d for r in home.rooms.values() if r.id != "unassigned" for d in r.devices]
-        question = re.match(r"^(is|are|what|who|how|why|when|which|does|do|did)\b", t) is not None
-        named, phrase = (None, "") if question or self._sound_in(t) else self._by_name(t, placed)
+        question = not reading and re.match(r"^(is|are|what|who|how|why|when|which|does|do|did)\b", t) is not None
+        named, phrase = (None, "") if question or (not reading and self._sound_in(t)) else self._by_name(t, placed)
         room, cut = find_room(t, home.rooms)
         # a thing named in full beats a room hiding inside its name: "garage door" is the door, not the Garage
         if named and (room is None or len(phrase) >= len(t) - len(cut) - 4):
@@ -520,12 +665,13 @@ class Commands:
         devices = [d for r in scope for d in r.devices]
         # questions
         if question: return await self._question(t, said, room, scope, devices, everywhere)
-        # a sound on a speaker
-        out = await self._sound(t, said, room, scope, devices)
-        if out: return out
-        # music: "play Dinner in the kitchen", "music everywhere" (design/music/, A with C's sentences)
-        out = await self._music(t, said, room, everywhere)
-        if out: return out
+        # a sound on a speaker, and music: things that happen now, which a routine does not do yet
+        if not reading:
+            out = await self._sound(t, said, room, scope, devices)
+            if out: return out
+            # music: "play Dinner in the kitchen", "music everywhere" (design/music/, A with C's sentences)
+            out = await self._music(t, said, room, everywhere)
+            if out: return out
         # a scene for a room, or the house
         for pat, state in SCENES:
             if re.fullmatch(rf"(set |put |make |start |go |it'?s |time for )?(the |a |to )?({pat})( mode| time| in here| here| now)?( please)?", t):
@@ -559,8 +705,80 @@ class Commands:
             raise NotUnderstood(wording("commands.whatShouldRoomDo", room=room.name, examples=self._try(mine)))
         return None
 
+    # ---- routines, said ----
+    async def _routine(self, w, said, here) -> dict:
+        """A sentence with a time in it, as a routine for a person to keep: the what read by the same grammar as a
+        command, with nothing done. {"kind": "routine", "routine": the rule, "bedtime": the house's}."""
+        home, engine = self.hub.home, self.hub.engine
+        rest = w.rest
+        then, rooms, names = [], [], []
+        if re.fullmatch(r"(tell|let|warn|remind) (me|us)( know)?|(send|give) (me|us) a (note|message)|let me know|tell me", rest or ""):
+            then = [{"notify": ""}]
+        elif rest:
+            self._capture = []
+            try: await self._grammar(rest, here)
+            except Ask as e: raise NotUnderstood(wording("commands.routineMeant", name=e.things[0].name))
+            except NotUnderstood as e: raise NotUnderstood(wording("commands.routineWhat", why=str(e)))
+            finally: captured, self._capture = self._capture, None
+            for kind, a, b, data in captured:
+                if kind == "device":
+                    key = (a.capability.split(".")[0], b)
+                    if key not in SERVICE: raise NotUnderstood(wording("commands.routineCant", name=a.name))
+                    then.append({"device": a.id, "action": b, **({"data": data} if data else {})})
+                    rooms.append(a.room_id); names.append(a.name)
+                else:
+                    then.append({"intent": b}); rooms.append(a)
+                    names.append(wording("commands.routineSceneName", scene=LABEL[b], room=home.rooms[a].name) if a != "home" else LABEL[b])
+        if not then: raise NotUnderstood(wording("commands.routineWhat", why=wording("commands.sayWhat")))
+
+        trigger = dict(w.start)
+        if "opens" in trigger:
+            watched = [d for d in home.devices.values() if kind_of(d).split(".")[0] in ("contact", "cover", "garage", "lock") and d.room_id != "unassigned"]
+            door, _ = self._by_name(norm(w.opens or ""), watched)
+            if not door: raise NotUnderstood(wording("commands.noThing", thing=w.opens))
+            trigger = {"device": door.id, "state": "on" if door.capability == "contact" else "open", **({"for": w.opens_for} if w.opens_for else {})}
+            rooms.append(door.room_id)
+            if then[0].get("notify") == "":
+                then = [{"notify": wording("commands.routineDoorNote", door=door.name, n=w.opens_for // 60) if w.opens_for else wording("commands.routineDoorOpened", door=door.name)}]
+                names = [wording("commands.routineDoorName", door=door.name)]
+        elif then and then[0].get("notify") == "":
+            raise NotUnderstood(wording("commands.routineNoteWhen"))
+        where = None
+        if "motion" in trigger:
+            room, _ = find_room(norm(w.walks_in or ""), home.rooms) if w.walks_in else (here, "")
+            room = room or (home.rooms.get(rooms[0]) if rooms else None)
+            if not room: raise NotUnderstood(wording("commands.routineWhichRoom"))
+            where = room.id
+
+        after = []
+        if w.end:
+            for t in then:
+                if "device" in t:
+                    want = END_WORD.get(w.end_word or "") or UNDO.get(t["action"])
+                    if not want: raise NotUnderstood(wording("commands.routineCantUndo"))
+                    after.append({"device": t["device"], "action": want})
+                elif "intent" in t and (w.end_word in ("off", "out")):
+                    after.append({"intent": "empty"})
+                else: raise NotUnderstood(wording("commands.routineCantUndo"))
+
+        rooms = list(dict.fromkeys(r for r in rooms if r and r != "unassigned"))
+        room = where or (rooms[0] if len(rooms) == 1 else rooms if rooms else "home")
+        name = names[0] if len(names) == 1 else wording("commands.routineNames", first=", ".join(names[:-1]), last=names[-1]) if names else wording("commands.routineName")
+        rule = {"id": _slug(name), "name": name, "room": room, "when": trigger,
+                "if": w.conditions + when_words.weekday_condition(w.days), "then": then if len(then) > 1 else then[0],
+                **({"until": w.end, "after": after if len(after) > 1 else after[0]} if after else {}),
+                **({"once": w.once} if w.once else {}), "enabled": True, "by": "said", "said": said}
+        if not rule["if"]: del rule["if"]
+        from .rules import validate
+        _, errors = validate({"rules": [rule]}, set(home.rooms))
+        if errors: raise NotUnderstood(wording("commands.routineCantKeep"))
+        return {"kind": "routine", "routine": rule, "bedtime": engine.bedtime_info(),
+                "text": wording("commands.routineReady"), "spoken": wording("commands.routineReadySpoken")}
+
     # ---- scenes ----
     async def _room(self, room, state, said):
+        if self._capture is not None:
+            self._capture.append(("intent", room.id, state.value, None)); return {"kind": "done"}
         await self.hub.set_intent(room, state, source="user", detail={"said": said})
         return {"kind": "done", "text": wording("commands.sceneSet", room=room.name, scene=LABEL[state.value]),
                 "spoken": wording("commands.sceneSetSpoken", room=room.name, scene=LABEL[state.value].lower()),
@@ -608,6 +826,8 @@ class Commands:
         return {"kind": "done", "text": text, "spoken": text}
 
     async def _home(self, state, said):
+        if self._capture is not None:
+            self._capture.append(("intent", "home", state.value, None)); return {"kind": "done"}
         await self.hub.set_home_intent(state, source="user", detail={"said": said})
         text = wording("commands.goodNight") if state is RoomState.asleep else wording("commands.everythingOff")
         return {"kind": "done", "text": text, "room": "home", "intent": state.value}
@@ -619,9 +839,12 @@ class Commands:
         return await self._do(locks, action, {}, said, text)
 
     # ---- devices ----
-    def _by_name(self, t: str, devices: list):
-        """The device whose name (or its name without its room's) is in the sentence, longest first. (device, the words matched)."""
-        best = None
+    def _by_name(self, t: str, devices: list, about: str = ""):
+        """The device whose name (or its name without its room's) is in the sentence, longest first. (device, the words matched).
+        Two things can share a name -- a lock and the sensor on the same door are both "Front door" -- and then the one
+        the sentence is about wins: the lock for locking, the sensor for whether it is open, anything that can be worked
+        over a reading otherwise."""
+        best, rank = None, None
         for d in devices:
             if d.room_id == "unassigned": continue
             names = [norm(d.name)]
@@ -644,24 +867,63 @@ class Commands:
                 short = names[0][len(unit) + 1:]
                 if not any(re.fullmatch(pat, short) for pat, _, _ in KINDS): names.append(short)
             for n in names:
-                if n and len(n) > 1 and _has(re.escape(n), t) and (best is None or len(n) > len(best[1])): best = (d, n)
+                if not (n and len(n) > 1 and _has(re.escape(n), t)): continue
+                r = (len(n), _fits(d, about or t))
+                if rank is None or r > rank: best, rank = (d, n), r
         return best if best else (None, "")
 
-    def _target(self, t: str, devices: list, room):
+    def _target(self, t: str, devices: list, room, about: str = ""):
         """A device by name, else a kind of thing by its word. (devices, the rest of the sentence, kind, flavor)."""
-        d, n = self._by_name(t, devices)
+        d, n = self._by_name(t, devices, about)
         if d: return [d], _cut(re.escape(n), t), kind_of(d).split(".")[0], None
+        d = self._by_words(t, devices)
+        if d: return [d], t, kind_of(d).split(".")[0], None
         for pat, kind, flavor in KINDS:
             m = re.search(rf"(?<![\w'])(?:{pat})(?![\w'])", t)
             if not m: continue
             found = [d for d in devices if kind_of(d).split(".")[0] == kind and d.room_id != "unassigned"]
             if flavor == "tv": found = [d for d in found if TV.search(d.name)] or found
             elif flavor == "speaker": found = [d for d in found if not TV.search(d.name)] or found
+            rest = _cut(re.escape(m.group(0)), t)
+            if _unplaced(rest):
+                # "Turn on the disco light" is not a sentence about every light in the room. Acting on them is worse
+                # than asking: the person is left undoing what they never said.
+                maybe = self._near(_unplaced(rest), devices) or found
+                if maybe: raise Ask(maybe)
             if not found:
                 thing = m.group(0).rstrip("s") if kind != "media" else wording("commands.thingScreenOrSpeaker")
                 raise NotUnderstood(wording("commands.noThingInRoom", thing=thing, room=room.name) if room else wording("commands.noThing", thing=thing))
-            return found, _cut(re.escape(m.group(0)), t), kind, flavor
+            return found, rest, kind, flavor
         return None, t, None, None
+
+    def _by_words(self, t: str, devices: list):
+        """The one thing whose name holds every word of the sentence that is not grammar, kind or room: "Christmas
+        lights" is the Christmas Tree, and "the tree" is too. The room's things first, then the house's. A word of
+        more than one name with nothing to choose between them is asked, never guessed."""
+        words = _unplaced(t)
+        if not words: return None
+        mine = [d for d in devices if d.room_id != "unassigned" and _can(d)]
+        house = [d for d in self.hub.home.devices.values() if d.room_id != "unassigned" and _can(d)]
+        named = words & {w for d in house for w in _name_words(d)}
+        if not named: return None
+        for pool in (mine, house):
+            found = [d for d in pool if named <= _name_words(d)]
+            # A word nobody's name has beside one that does ("done of Christmas light") is a mishearing, and the
+            # thing is only a guess until the person says so.
+            if len(found) == 1 and named == words: return found[0]
+            if found: raise Ask(found)
+        return None
+
+    def _near(self, words: set, devices: list) -> list:
+        """Things whose names are a near miss for the words: "chrismas" for Christmas."""
+        house = [d for d in self.hub.home.devices.values() if d.room_id != "unassigned" and _can(d)]
+        out = []
+        for pool in ([d for d in devices if _can(d)], house):
+            for d in pool:
+                names = _name_words(d)
+                if d not in out and all(difflib.get_close_matches(w, names, 1, 0.75) for w in words): out.append(d)
+            if out: return out
+        return out
 
     async def _device(self, targets, rest, kind, flavor, said, room, spread):
         """What to do with the thing named. `rest` is the sentence with the thing taken out."""
@@ -721,7 +983,7 @@ class Commands:
                 targets = [d for d in targets if not d.attrs.get("watches")]
             if _has("open|raise|up|lift", rest): return await self._do(targets, "open", {}, said, wording("commands.opening", who=who))
             if _has("close|shut|lower|down|drop", rest): return await self._do(targets, "close", {}, said, wording("commands.closing", who=who))
-        raise NotUnderstood(wording("commands.whatShouldThingDo", who=who[0].lower() + who[1:], name=first.name))
+        raise NotUnderstood(wording("commands.whatShouldThingDo", who=who if len(targets) == 1 else who[0].lower() + who[1:], name=first.name))
 
     def _who(self, targets, kind, room, spread) -> str:
         if len(targets) == 1:
@@ -733,6 +995,10 @@ class Commands:
         return wording("commands.whoAll", n=len(targets), things=_plural(len(targets), noun))
 
     async def _do(self, targets, action, data, said, text):
+        if self._capture is not None:
+            for d in targets: self._capture.append(("device", d, action, data))
+            return {"kind": "done"}
+        if self._dry: return {"kind": "done", "text": text}
         failed = []
         for d in targets:
             try: await self.hub.act(d, action, data, source="user", said=said)
@@ -869,12 +1135,12 @@ class Commands:
             return self._state_reply(found, kind_of(found[0]), room)
         m = re.fullmatch(r"(is|are) (the |my |our )?(.+?) (on|off|open|opened|closed|shut|locked|unlocked|playing|paused|running|still on|still open)\??", t)
         if m:
-            target, _, kind, _ = self._target(m.group(3), devices, room)
+            target, _, kind, _ = self._target(m.group(3), devices, room, t)
             if target is None: raise NotUnderstood(wording("commands.nothingCalledInRoom", name=m.group(3), room=room.name) if room else wording("commands.nothingCalled", name=m.group(3)))
             return self._state_reply(target, kind, room)
         m = re.fullmatch(r"(is|are) (the |my |our )?(.+?)\??", t)
         if m and not t.startswith(("is it", "is there", "is anything")):
-            target, _, kind, _ = self._target(m.group(3), devices, room)
+            target, _, kind, _ = self._target(m.group(3), devices, room, t)
             if target is not None: return self._state_reply(target, kind, room)
         if t.startswith("why"): return None       # the assistant explains from the log
         return None

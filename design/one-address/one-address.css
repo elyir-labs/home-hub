@@ -1,0 +1,129 @@
+/* One address for every house (design/one-address/). The values are design/account-signin/signin.css's: the Houses
+   app in its own dark field, the wall traced from the mock at 1440x900 with anything new drawn over it. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0c0d10; font-family: "Plus Jakarta Sans", -apple-system, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+.app { position: relative; width: 390px; height: 844px; overflow: hidden; color: #f1eee8; font-size: 17px; line-height: 1.4;
+  --ink: #f1eee8; --ink-2: #b9b5ad; --ink-3: #7f7d77; --lamp: #e9b872; --live: #74c69d; --muted: oklch(0.594 0.01 269);
+  --surface: rgba(26,28,34,.68); --surface-hi: rgba(255,255,255,.08); --edge: rgba(255,255,255,.1); --edge-hi: rgba(255,255,255,.18);
+  background: linear-gradient(#171a2a 0%, #13151f 55%, #0f1016 100%); }
+.status { position: absolute; left: 0; top: 0; width: 390px; height: 47px; z-index: 20; }
+.status .notch { position: absolute; left: 114px; top: 0; width: 162px; height: 32px; border-radius: 0 0 20px 20px; background: #000; }
+.status .time { position: absolute; left: 42px; top: 15px; font-size: 16px; font-weight: 600; color: #fff; }
+.homebar { position: absolute; left: 128px; top: 831px; width: 134px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.85); }
+.title { position: absolute; left: 20px; width: 350px; font-size: 34px; line-height: 40px; font-weight: 400; letter-spacing: -.025em; }
+.lede { position: absolute; left: 20px; width: 350px; margin: 0; color: var(--ink-2); font-size: 17px; line-height: 1.4; }
+.small { position: absolute; left: 20px; width: 350px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.small b { color: var(--ink-2); font-weight: 500; }
+.small u { color: var(--ink-2); text-underline-offset: 3px; }
+.cap { position: absolute; left: 20px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.mark { position: absolute; left: 20px; color: var(--ink-2); }
+.code { position: absolute; left: 20px; display: flex; gap: 6px; }
+.code i { font-style: normal; width: 36px; height: 48px; border-radius: 12px; display: grid; place-items: center; font-size: 24px; font-weight: 500;
+  background: var(--surface); border: 1px solid var(--edge-hi); }
+.code .gap { width: 8px; background: none; border: 0; }
+
+.btn { position: absolute; left: 20px; width: 350px; height: 52px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: 17px; font-weight: 500; background: var(--ink); color: #0c0d10; }
+.btn.ghost { background: rgba(255,255,255,.08); color: var(--ink); border: 1px solid var(--edge); }
+.btn.off { opacity: .4; }
+.btn svg { flex: 0 0 auto; }
+
+/* a house, as a row in the list */
+.hrow { position: absolute; left: 16px; width: 358px; min-height: 76px; border-radius: 20px; background: var(--surface); border: 1px solid var(--edge);
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; }
+.hrow .ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-hi); color: var(--ink-2); }
+.hrow .ic.lit { background: rgba(233,184,114,.16); color: var(--lamp); }
+.hrow .t { display: block; font-size: 17px; line-height: 23px; }
+.hrow .s { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
+.hrow .s .here { color: var(--live); }
+.hrow .s .new { color: var(--lamp); }
+.chipx { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--edge); font-size: 15px; color: var(--ink); white-space: nowrap; }
+.chipx.lit { background: var(--ink); color: #0c0d10; border-color: transparent; font-weight: 500; }
+.chev { color: var(--ink-3); }
+
+/* a form field and a two-way choice */
+.field { position: absolute; left: 20px; width: 350px; height: 52px; border-radius: 16px; background: var(--surface); border: 1px solid var(--edge-hi);
+  display: flex; align-items: center; padding: 0 16px; font-size: 17px; color: var(--ink); }
+.field .ph { color: var(--ink-3); }
+.choice { position: absolute; left: 16px; width: 358px; border-radius: 20px; background: var(--surface); border: 1px solid var(--edge); overflow: hidden; }
+.choice > div { display: grid; grid-template-columns: 24px 1fr; gap: 12px; padding: 13px 16px; align-items: start; }
+.choice > div + div { border-top: 1px solid rgba(255,255,255,.07); }
+.choice .t { display: block; font-size: 16px; line-height: 22px; }
+.choice .s { display: block; font-size: 13px; line-height: 18px; color: var(--muted); margin-top: 1px; }
+.radio { width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; border: 1.5px solid var(--edge-hi); }
+.radio.on { border: 6px solid var(--ink); }
+
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; background: #1b1d26; border-top: 1px solid var(--edge-hi);
+  box-shadow: 0 -30px 80px -20px rgba(0,0,0,.7); }
+.grab { position: absolute; left: 175px; top: 8px; width: 40px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.22); }
+.dim { position: absolute; inset: 0; background: rgba(6,7,10,.55); }
+
+/* where something is new: a numbered pin, read against the note beside the board */
+.pin { position: absolute; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgb(233,184,114); color: #2a1c07;
+  font: 600 13px/1 "Plus Jakarta Sans", system-ui, sans-serif; box-shadow: 0 0 0 4px rgba(233,184,114,.28); z-index: 30; }
+
+/* the wall */
+.wall { position: relative; width: 1440px; height: 900px; overflow: hidden; background: #000; color: #f1eee8;
+  --ink: #f1eee8; --ink-2: #b9b5ad; --ink-3: #7f7d77; --lamp: #e9b872; --live: #74c69d; --muted: oklch(0.594 0.01 269);
+  --edge: rgba(255,255,255,.1); --edge-hi: rgba(255,255,255,.18); }
+.wall .shot { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; display: block; }
+/* the right-hand pane of This house, emptied so a page can be drawn into it */
+.wall .pane { position: absolute; left: 346px; top: 101px; width: 1067px; height: 699px; border-radius: 0 28px 28px 0;
+  background: linear-gradient(160deg, #191b27 0%, #12141c 60%, #10121a 100%); }
+.wall .pane h1 { position: absolute; left: 47px; top: 26px; margin: 0; font-size: 44px; line-height: 52px; font-weight: 400; letter-spacing: -.025em; }
+.wall .close { position: absolute; left: 995px; top: 25px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(255,255,255,.08); border: 1px solid var(--edge-hi); color: var(--ink-2); }
+.wall .rule { position: absolute; left: 0; right: 0; top: 85px; height: 1px; background: rgba(255,255,255,.08); }
+.wall .p { position: absolute; left: 47px; width: 760px; margin: 0; font-size: 17px; line-height: 1.5; color: var(--ink-2); }
+.wrow { position: absolute; left: 47px; width: 760px; min-height: 66px; border-top: 1px solid rgba(255,255,255,.08);
+  display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 14px; font-size: 16px; padding: 10px 0; }
+.wrow .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 600; color: rgba(255,255,255,.9); }
+.wrow .t { display: block; font-size: 17px; line-height: 23px; }
+.wrow .s { display: block; font-size: 14px; line-height: 20px; color: var(--muted); }
+.wrow .s .new { color: var(--lamp); }
+.wrow .b { height: 38px; padding: 0 16px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid var(--edge-hi); display: inline-flex; align-items: center; font-size: 15px; }
+.wcap { position: absolute; left: 47px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: rgba(241,238,232,.5); }
+.wbox { position: absolute; left: 47px; width: 760px; border-radius: 20px; padding: 16px 20px; background: rgba(233,184,114,.08); border: 1px solid rgba(233,184,114,.3);
+  display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+.wbox .t { display: block; font-size: 17px; line-height: 24px; }
+.wbox .s { display: block; font-size: 14px; line-height: 20px; color: var(--ink-2); margin-top: 2px; }
+
+/* setup, on the wall: the step drawn over the setup sky with its own words hidden (setup-bg.jpg) */
+.setup { position: absolute; inset: 0; }
+.setup .step { position: absolute; left: 420px; top: 207px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: rgba(241,238,232,.55); }
+.setup h1 { position: absolute; left: 418px; top: 228px; margin: 0; font-size: 60px; line-height: 68px; font-weight: 400; letter-spacing: -.03em; }
+.setup .lede { position: absolute; left: 420px; top: 304px; width: 600px; margin: 0; font-size: 19px; line-height: 1.38; color: rgba(241,238,232,.78); }
+.setup .card { position: absolute; left: 420px; width: 600px; border-radius: 28px; padding: 24px 22px 22px; background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(18px); }
+.setup .amount { font-size: 34px; font-weight: 400; letter-spacing: -.02em; }
+.setup .rest { font-size: 16px; color: rgba(241,238,232,.8); }
+.setup .fine { margin: 10px 0 0; font-size: 15px; line-height: 1.45; color: rgba(241,238,232,.55); }
+.setup .acts { display: flex; gap: 12px; margin-top: 22px; }
+.setup .big { height: 54px; padding: 0 28px; border-radius: 999px; background: #f1eee8; color: #14161c; display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 500; }
+.setup .ghost { height: 50px; margin-top: 2px; padding: 0 22px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); display: inline-flex; align-items: center; font-size: 18px; }
+.setup .foot { position: absolute; left: 420px; font-size: 14px; color: rgba(241,238,232,.5); }
+
+/* This house, The hub: a label, what it is, and its button */
+.krow { position: absolute; left: 47px; width: 760px; min-height: 66px; border-top: 1px solid rgba(255,255,255,.08);
+  display: grid; grid-template-columns: 104px 1fr auto; align-items: center; gap: 14px; padding: 12px 0; }
+.krow .k { font-size: 12px; line-height: 17px; letter-spacing: .12em; text-transform: uppercase; color: rgba(241,238,232,.5); }
+.krow .v { font-size: 17px; line-height: 23px; }
+.krow .v small { display: block; font-size: 14px; line-height: 20px; color: var(--muted); margin-top: 2px; }
+.krow .b { height: 38px; padding: 0 16px; border-radius: 999px; background: #f1eee8; color: #14161c; display: inline-flex; align-items: center; font-size: 15px; font-weight: 500; }
+.krow .b.ghost { background: rgba(255,255,255,.1); color: var(--ink); border: 1px solid var(--edge-hi); font-weight: 400; }
+.krow.new { background: linear-gradient(90deg, rgba(233,184,114,.07), rgba(233,184,114,0) 80%); }
+.krow.gone .v { color: var(--ink-3); text-decoration: line-through; text-decoration-color: rgba(224,138,138,.7); }
+
+/* where Home only | Anywhere is picked */
+.where { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid var(--edge); }
+.where span { height: 32px; padding: 0 14px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 14px; color: var(--ink-2); }
+.where span.on { background: #f1eee8; color: #14161c; font-weight: 500; }
+
+/* a code to open on a phone */
+.qr { width: 132px; height: 132px; border-radius: 14px; background: #f1eee8; padding: 12px; display: grid; grid-template-columns: repeat(11, 1fr); gap: 2px; }
+.qr i { background: #14161c; border-radius: 1px; }
+.qr i.o { background: transparent; }
+
+/* a note drawn on the board itself, saying what moved */
+.said { position: absolute; font-size: 13.5px; line-height: 1.45; color: var(--lamp); }

@@ -5,7 +5,7 @@ import { carried, tell } from './inapp'
 import { moveCode, withoutCode } from './move'
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { reactive, watch } from 'vue'
-import { getMe, claimMove, kickStream, type Me, doRestart, type Rung, getBridge, type Bridge, getStrip, stripLooking, type Strip, getHome, getEvents, getAmbient, getScenes, getStatus, getDiscovered, getRoutines, getAssistant, getPresence, getHealth, getSounds, getMusic, connect, act, setIntent, setHomeIntent, type Room, type Device, type Home, type Event, type Ambient, type Rules, type Status, type Found, type Intent, type Routine, type Assistant, type Presence, type Note, type Sound, requestUpdate, getPhones, type Phone, type Ask, getAccounts, type Account, getShare, type Share, getHappened, type Happened, getChanges, type Changes, getSignals, type SignalsPage, type TryBrief, getRoofline, type Roofline, getPrinters, type Printers, type Printer, getPower, getPowerDay, type Power, type PowerDay, getDeveloper, type Developer, type Ring } from './api'
+import { getMe, claimMove, kickStream, type Me, doRestart, type Rung, getBridge, type Bridge, getStrip, stripLooking, type Strip, getHome, getEvents, getAmbient, getScenes, getStatus, getDiscovered, getRoutines, getAssistant, getPresence, getHealth, getSounds, getMusic, connect, act, setIntent, setHomeIntent, type Room, type Device, type Home, type Event, type Ambient, type Rules, type Status, type Found, type Intent, type Routine, type Bedtime, type Assistant, type Presence, type Note, type Sound, requestUpdate, getPhones, type Phone, type Ask, getAccounts, type Account, getShare, type Share, getHappened, type Happened, getChanges, type Changes, getSignals, type SignalsPage, type TryBrief, getRoofline, type Roofline, getPrinters, type Printers, type Printer, getPower, getPowerDay, type Power, type PowerDay, getDeveloper, type Developer, type Ring } from './api'
 import type { MusicItem } from './music'
 import { previewHeld, previewHeldNote, previewRoofDevice, previewRoofline, previewStripBeat } from './controller'
 import { lock, CANCELED, failed } from './code'
@@ -58,6 +58,8 @@ export const store = reactive({
   signalTry: null as TryBrief | null,        // a try somebody is running, heard by every panel so its band can say so
   routineErrors: [] as string[],             // rules the brain could not read, in its own words
   drafts: [] as Routine[],                   // routines the assistant wrote that wait for a person's OK
+  bedtime: { at: '22:30', set: false } as Bedtime,
+  routineFor: null as string | null,           // a thing whose pane asked for a fuller routine: Routines opens a card for it   // the house's own, which "at bedtime" and the TV's night face follow
   entry: [] as string[],                     // the rooms people come in through; routines for "entry" run there
   assistant: null as Assistant | null,       // whether the hub can talk to the model at all
   presence: null as Presence | null,         // who is home, from the brain; null until it has said
@@ -144,6 +146,13 @@ export const store = reactive({
   /* A room the panel has been asked to open from somewhere else -- New devices, after an account
      brought in six things at once. App.vue takes it and clears it; nothing else reads it. */
   goRoom: null as string | null,
+  /* What the cameras saw (design/camera-recording/): the day the Cameras tab shows, a sheet asking for the tab on a
+     day (What happened's line), and the moment playing in front of the house with the ones around it. */
+  cameraDay: 'today' as import('./api').MomentDay,
+  goCameras: null as import('./api').MomentDay | null,
+  moment: null as { list: import('./api').Moment[]; i: number } | null,
+  /* The hub's Set up for recording (design/recording-on/, A): opens the Cameras tab with the offer up, even after Not now. */
+  recordAsk: false,
   justAdded: null as { from?: string; ids: string[]; at: number } | null,   // what an add just brought, for New devices to put first (design/arrived/)
   sky: { elevation: -20, azimuth: 0, phase: 0, hour: 0, month: 6, condition: 'clear-night', guessed: true },   // what the sky draws; month is seasonal (0 midwinter → 6 midsummer, either hemisphere)
 })
@@ -650,7 +659,7 @@ export async function loadChanges() {
   try { store.changes = await getChanges() } catch { store.changes = null }
 }
 export async function loadRoutines() {
-  try { const f = await getRoutines(); store.routines = f.rules ?? []; store.routineErrors = f.errors ?? []; store.drafts = f.drafts ?? [] } catch {}
+  try { const f = await getRoutines(); store.routines = f.rules ?? []; store.routineErrors = f.errors ?? []; store.drafts = f.drafts ?? []; if (f.bedtime) store.bedtime = f.bedtime } catch {}
 }
 /* What the lights tell you. A try that has just finished leaves its line on its row -- "Tried 8:14 pm ·
    everything answered" -- through the same `done` map a card somebody just quieted stays in, so it goes
@@ -844,6 +853,7 @@ export function clearForAway() {
   store.opened = null
   store.outside = false
   store.viewer = null
+  store.moment = null
   store.bridge = null
   store.strip = null
   store.stripAsked = false

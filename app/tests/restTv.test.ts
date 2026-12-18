@@ -36,7 +36,8 @@ describe('which face a resting TV shows', () => {
     expect(faceFor({ ...base, stillOn: 2, now: at(4, 0) })).toBe('photos')
     expect(faceFor({ ...base, stillOn: 0, now: at(23, 0) })).toBe('photos')
     expect(faceFor({ ...base, stillOn: 2, now: at(23, 0), notYet: true })).toBe('photos')
-    expect([at(22, 30), at(0, 0), at(12, 0)].map(atBedtime)).toEqual([true, true, false])
+    expect([at(22, 30), at(0, 0), at(12, 0)].map(d => atBedtime(d))).toEqual([true, true, false])
+    expect([at(22, 30), at(23, 0)].map(d => atBedtime(d, '23:00'))).toEqual([false, true])
   })
 })
 
