@@ -340,6 +340,9 @@ export function createHouse({ env = {}, qr = null } = {}) {
   const why = [
     { ts: now - 900, kind: 'intent', subject: 'living', old: 'occupied', new: 'movie', source: 'rule:evening-lights', detail: JSON.stringify({ rule: 'evening-lights', when: { sun: 'set', offset: -1200 }, if: [] }) },
     { ts: now - 7200, kind: 'intent', subject: 'living', old: 'empty', new: 'occupied', source: 'panel', detail: null },
+    /* the kitchen's hand-hold kept a routine out, which is the one time the room says so (design/room-head/, C).
+       KEPT=0 is a hold that has not stopped anything yet. */
+    ...(env.KEPT === '0' ? [] : [{ ts: now - 1200, kind: 'held', subject: 'k1', old: null, new: 'off', source: 'rule', detail: JSON.stringify({ rule: 'kitchen-idle', until: now + 4700, set_by: null }) }]),
   ]
   /* The one pairing session a hub can have. It is a clock, not a machine: a few seconds after the door
      opens something joins, and a second later it is a device in the house with no room. */
@@ -1191,7 +1194,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
       setTimeout(() => { outOfTheBox(); engine('fresh') }, 1500)
       return json(res, { ok: true })
     }
-    if (/^\/rooms\/[^/]+\/why/.test(p)) return json(res, why)
+    const whyOf = p.match(/^\/rooms\/([^/]+)\/why/)
+    if (whyOf) { const ids = new Set(['home', whyOf[1], ...(rooms.find(r => r.id === whyOf[1])?.devices ?? []).map(d => d.id)]); return json(res, why.filter(e => ids.has(e.subject))) }
     if (p === '/suggestions') return json(res, { items: [
       { id: 'u3', name: 'Garage Left Light', room: 'backyard', why: 'the same unit as Walkway Pathlight Light', source: 'house' },
       { id: 'u1', name: 'Color lamp', room: 'living', why: 'the same unit as the floor lamp', source: 'assistant' },

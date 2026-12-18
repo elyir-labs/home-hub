@@ -6,7 +6,15 @@
   "pages": [
     {
       "id": "page-1",
-      "name": "The top of a room on a phone"
+      "name": "The top of a room on a phone",
+      "decided": {
+        "on": "2026-12-18",
+        "chose": "C, with the hand-held line only when it mattered"
+      }
+    },
+    {
+      "id": "page-3",
+      "name": "The top of a room on a phone: not chosen"
     },
     {
       "id": "page-2",
@@ -25,25 +33,25 @@
     },
     {
       "file": "LineA.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "A — what the air is like, said under the name (not chosen, 18 December)",
+      "page": "page-3"
+    },
+    {
+      "file": "CardB.dc.html",
       "x": 470,
       "y": 0,
       "w": 390,
       "h": 844,
-      "title": "A — what the air is like, said under the name",
-      "page": "page-1"
-    },
-    {
-      "file": "CardB.dc.html",
-      "x": 940,
-      "y": 0,
-      "w": 390,
-      "h": 844,
-      "title": "B — the sensors are a card among the room's things",
-      "page": "page-1"
+      "title": "B — the sensors are a card among the room's things (not chosen, 18 December)",
+      "page": "page-3"
     },
     {
       "file": "RowC.dc.html",
-      "x": 1410,
+      "x": 470,
       "y": 0,
       "w": 390,
       "h": 844,
@@ -52,7 +60,7 @@
     },
     {
       "file": "RowC-Held.dc.html",
-      "x": 1880,
+      "x": 940,
       "y": 0,
       "w": 390,
       "h": 844,
@@ -97,43 +105,43 @@
     },
     {
       "id": "a",
+      "x": 0,
+      "y": 900,
+      "w": 390,
+      "page": "page-3",
+      "text": "NOT CHOSEN, 18 December 2026. C was built: the readings side by side across the width. Kept for the case it made.\n\nA -- ONE LINE OF WORDS\n\nThe line under the name stops saying what is on and says what the air is like: 47°, 45% humid, dew point 27°. No chips. Each number is still a target that opens its sensor when held.\n\nFOR: the shortest head of the three, and it reads as a sentence. Nothing new to learn.\n\nAGAINST: a room with a door contact and motion as well (the Kitchen's Back door Closed) has more to say than one line holds, and then it wraps to a paragraph. Words are a poor target for a hold. The empty half beside the plug stays empty."
+    },
+    {
+      "id": "b",
+      "x": 470,
+      "y": 900,
+      "w": 390,
+      "page": "page-3",
+      "text": "NOT CHOSEN, 18 December 2026. C was built: the readings side by side across the width. Kept for the case it made.\n\nB -- THE SENSORS ARE A CARD\n\nThe head is the name and nothing else. What the sensors say becomes one card among the things: the temperature large, the rest as lines under it. It takes the half beside the plug.\n\nFOR: the head is as short as it can be, and in this room the card fills the gap exactly.\n\nAGAINST: the gap is luck. With an even number of things the card starts a row of its own. On a wall it costs a card's place in the columns, where today the readings sit free on the head's line. Two kinds of thing (a door contact is a fact, a temperature a reading) share one card."
+    },
+    {
+      "id": "c",
       "x": 470,
       "y": 900,
       "w": 390,
       "page": "page-1",
-      "text": "A -- ONE LINE OF WORDS\n\nThe line under the name stops saying what is on and says what the air is like: 47°, 45% humid, dew point 27°. No chips. Each number is still a target that opens its sensor when held.\n\nFOR: the shortest head of the three, and it reads as a sentence. Nothing new to learn.\n\nAGAINST: a room with a door contact and motion as well (the Kitchen's Back door Closed) has more to say than one line holds, and then it wraps to a paragraph. Words are a poor target for a hold. The empty half beside the plug stays empty."
+      "text": "C -- ONE ROW, THE FULL WIDTH\n\nOn a phone the room's line starts at the screen's edge rather than under the name, so it has 358px, not 256px. A reading whose icon says what it is drops its name (a thermometer and 47°, a drop and 45%); one that needs its name keeps it (Dew point, Back door). Three readings sit on one row; more wrap to a second, never cut. On a phone the line that said what is on is gone inside a room (the cards right under it say it); a wall keeps it, and Home and Rooms still say it.\n\nThe hand-held line is said only when it did something. See the board beside this one.\n\nFOR: the smallest change that answers both notes. The wall keeps its line as it is. Every reading stays a chip you can hold.\n\nAGAINST: the half beside the plug is still empty (page 2 answers that)."
     },
     {
-      "id": "b",
+      "id": "held",
       "x": 940,
       "y": 900,
       "w": 390,
       "page": "page-1",
-      "text": "B -- THE SENSORS ARE A CARD\n\nThe head is the name and nothing else. What the sensors say becomes one card among the things: the temperature large, the rest as lines under it. It takes the half beside the plug.\n\nFOR: the head is as short as it can be, and in this room the card fills the gap exactly.\n\nAGAINST: the gap is luck. With an even number of things the card starts a row of its own. On a wall it costs a card's place in the columns, where today the readings sit free on the head's line. Two kinds of thing (a door contact is a fact, a temperature a reading) share one card."
-    },
-    {
-      "id": "c",
-      "x": 1410,
-      "y": 900,
-      "w": 390,
-      "page": "page-1",
-      "text": "C -- ONE ROW, THE FULL WIDTH\n\nOn a phone the room's line starts at the screen's edge rather than under the name, so it has 358px, not 256px. A reading whose icon says what it is drops its name (a thermometer and 47°, a drop and 45%); one that needs its name keeps it (Dew point, Back door). Three readings sit on one row; more wrap to a second, never cut. The line that said what is on is gone inside a room; Home and Rooms still say it.\n\nThe hand-held line is said only when it did something. See the board beside this one.\n\nFOR: the smallest change that answers both notes. The wall keeps its line as it is. Every reading stays a chip you can hold.\n\nAGAINST: the half beside the plug is still empty (page 2 answers that)."
-    },
-    {
-      "id": "held",
-      "x": 1880,
-      "y": 900,
-      "w": 390,
-      "page": "page-1",
-      "text": "THE HAND-HELD LINE, ONLY WHEN IT MATTERED (goes with any of A, B or C)\n\nToday the line shows for two hours after any tap, so it is nearly always there and nearly never news. Drawn here, it shows only once a routine actually wanted to change the room during those hours and was kept out: \"A routine wanted this off at 10:00 PM. Left as you set it for 2 h more. Why?\" That is the one moment someone wonders why the house did not do what it usually does.\n\nThe brain already writes that moment to the log as a held event, which the Why sheet reads today. Without the line, the room's Why? is still one hold away: every thing's pane already has Why? among its buttons."
+      "text": "THE HAND-HELD LINE, ONLY WHEN IT MATTERED, ON EVERY SCREEN\n\nToday the line shows for two hours after any tap, so it is nearly always there and nearly never news. Drawn here, it shows only once a routine actually wanted to change the room during those hours and was kept out: \"A routine wanted this off at 10:00 PM. Left as you set it for 2 h more. Why?\" That is the one moment someone wonders why the house did not do what it usually does.\n\nThe brain already writes that moment to the log as a held event, which the Why sheet reads today. Without the line, the room's Why? is still one hold away: every thing's pane already has Why? among its buttons.\n\nThis takes the place of all three lines a room used to carry under its name: \"Used by hand, routines stay out\", \"Movie, by hand, 2 h left\" and \"Movie, by a routine\". Each was there nearly all the time, which is why the note called them unnecessary."
     },
     {
       "id": "recommended",
-      "x": 2390,
+      "x": 1410,
       "y": 0,
       "w": 480,
       "page": "page-1",
-      "text": "RECOMMENDED: C, with the hand-held line only when it mattered\n\nIt answers both notes without moving anything to a new place: the readings use the width, the two lines go, and the wall keeps its head. A's sentence wraps as soon as a room has a door in it, and B's card fills the gap only when the count is odd.\n\nAs ever: something else -- describe it."
+      "text": "DECIDED 18 DECEMBER 2026: C, with the hand-held line only when it mattered\n\nThe readings use the width and the two lines go. A's sentence wraps as soon as a room has a door in it, and B's card fills the gap only when the count is odd.\n\nBuilt: RoomView.vue, readings.ts (a temperature or humidity named only for its kind shows its icon, a drop for humidity), keptOut() in why.ts, and /rooms/{id}/why now carrying a routine kept off one of the room's things. Pinned by app/e2e/room-head.spec.ts, app/tests/why.test.ts, app/tests/readings.test.ts and brain/tests/test_api_rest.py."
     },
     {
       "id": "cut-why",

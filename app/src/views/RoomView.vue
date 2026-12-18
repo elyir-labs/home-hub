@@ -7,9 +7,9 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { store, activity, cap, openWhy, isDead, scenesFor, printersIn } from '../store'
 import { hasCard, printerChip } from '../printers'
 import PrinterTile from '../tiles/PrinterTile.vue'
-import { setByLine } from '../why'
-import { readingLabel, readingName, isReading, readingOn } from '../readings'
-import type { Device, Room } from '../api'
+import { keptOut } from '../why'
+import { readingIcon, readingLabel, readingName, isReading, readingOn } from '../readings'
+import { getWhy, type Device, type Event, type Room } from '../api'
 import Icon from '../Icon.vue'
 import SceneBar from '../SceneBar.vue'
 import LightTile from '../tiles/LightTile.vue'
@@ -187,9 +187,17 @@ watch(
 )
 const tile = (c: string) => c === 'light' ? LightTile : c === 'media' ? MediaTile : c === 'camera' ? CameraTile : c === 'climate' ? ClimateTile : PlainTile
 
-/* Who set this room, and how long a hand keeps routines away. Ticks so "1 h 20 min left" stays true. */
+/* Ticks so "1 h 20 min more" stays true. */
 const now = ref(Date.now())
-const setBy = computed(() => setByLine(props.room, now.value))
+/* The room's line says a hand is holding it only once that hold has kept a routine out (design/room-head/, C).
+   The brain pushes nothing when a routine is held, so the room's story is read again on the tick while a hold runs. */
+const story = ref<Event[]>([])
+async function readStory() {
+  if (!props.room.hold_until || props.room.hold_until * 1000 <= Date.now()) { story.value = []; return }
+  try { story.value = await getWhy(props.room.id, 12) } catch { /* the line waits for the next tick */ }
+}
+watch(() => [props.room.id, props.room.hold_until, store.events, now.value], readStory, { immediate: true })
+const kept = computed(() => keptOut(props.room, story.value, now.value))
 /* A strip held dark gets the room's line too, first, with a Why? that opens its pane: the fault is in
    the room and so is the fix (design/controller-panel/InRoomA.dc.html). */
 const heldHere = computed(() => heldIn(props.room))
@@ -227,14 +235,14 @@ onUnmounted(() => resized?.disconnect())
       <button class="back" @click="$emit('back')" :aria-label="t('common.back')"><Icon name="back" :size="22" /></button>
       <div>
         <h1 class="display">{{ room.name }}</h1>
-        <p class="lede">{{ activity(room) }}</p>
+        <p class="lede" v-if="!pills">{{ activity(room) }}</p>
         <!-- Why the room is like this, and what it can tell you, on ONE line --
              and inside the head rather than under it, so it lines up with the
              room's name instead of with the edge of the screen. These were two
              stacked bands with a scene bar above them: three rows where one
              does, and between them they spent 400 of the stage's 618px before
              the first device. -->
-        <div class="room-line" v-if="heldHere || setBy || readings.length || printers.length || doorsLine || doorsClosing" :aria-label="t('rooms.readingsLabel')">
+        <div class="room-line" v-if="heldHere || kept || readings.length || printers.length || doorsLine || doorsClosing" :aria-label="t('rooms.readingsLabel')">
           <!-- more than one garage door open: one tap closes them all, and the line stays to say it did
                (design/garage-door/). There is no opening them together. -->
           <button class="why-line doors-line" v-if="doorsLine" @click="closeDoors" :title="t('rooms.closeDoorsTitle')">
@@ -249,15 +257,15 @@ onUnmounted(() => resized?.disconnect())
           <button class="why-line held-line" v-if="heldHere" @click="store.opened = heldHere" :title="t('rooms.heldWhyTitle', { name: heldHere.name })">
             <Icon name="shield" :size="15" /><span>{{ heldOf(heldHere)?.chip }}</span><span class="why-ask">{{ t('rooms.why') }}</span>
           </button>
-          <button class="why-line" v-if="setBy" @click="openWhy(room.id)" :title="t('rooms.whyTitle')">
-            <Icon :name="setBy.icon" :size="15" /><span>{{ setBy.text }}</span><span class="why-ask">{{ t('rooms.why') }}</span>
+          <button class="why-line kept-line" v-if="kept" @click="openWhy(room.id)" :title="t('rooms.whyTitle')">
+            <Icon name="lock" :size="15" /><span>{{ kept.text }} <span class="why-ask">{{ t('rooms.why') }}</span></span>
           </button>
           <!-- A reading can be held open like anything else. It is the only way in for the three
                kinds that have no tile -- motion, a thermometer, a door contact -- and it costs the
                room nothing, because the strip is already here. -->
           <button v-for="d in readings" :key="d.id" class="reading" :class="{ on: readingOn(d), dead: isDead(d) }"
                   v-hold="() => (store.opened = d)" :title="t('rooms.holdToOpen', { name: d.name })">
-            <Icon :name="cap(d)" :size="15" /><span class="reading-name" v-if="readingName(d, room)">{{ sensorName(d, room) }}</span><span class="reading-value">{{ readingLabel(d) }}</span>
+            <Icon :name="readingIcon(d)" :size="15" /><span class="reading-name" v-if="readingName(d, room)">{{ sensorName(d, room) }}</span><span class="reading-value">{{ readingLabel(d) }}</span>
           </button>
         </div>
       </div>
