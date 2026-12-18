@@ -12,6 +12,7 @@ import { parseKeyFile, keyFileWarning } from '../keyfile'
 import { t } from '../words'
 import { atHome } from '../door'
 import Words from '../words/Words.vue'
+import { askHelper, nestAddress, onComputer, type HelperLink } from '../nest'
 
 /*
  * SIGN IN TO IT. Beat two for anything that came with its own app: Hue, Sonos, a doorbell, a
@@ -47,7 +48,7 @@ function show(s: Step) {
   step.value = s; error.value = ''; warn.value = ''; fileName.value = ''
   for (const k of Object.keys(values)) delete values[k]
   for (const f of s.fields ?? []) values[f.name] = f.kind === 'section' ? Object.fromEntries((f.fields ?? []).map(g => [g.name, blank(g)])) : blank(f)
-  if (s.title) emit('head', s.title)
+  if (s.title) emit('head', s.type === 'credentials' && s.handler === 'nest' ? t('nest.needsComputerHead') : s.title)
   if (s.type === 'progress') { emit('working', { text: s.progress || t('adding.askingDevices') }); pollSoon() }
   if (s.type === 'create_entry') arrived(s.entry_title || s.kind)
   if (s.type === 'abort') { emit('head', t('adding.notAdded')); emit('wrong', `${s.reason}${s.hint ? ' ' + s.hint : ''}`, !!s.retry) }
@@ -107,6 +108,24 @@ function pollSoon() { clearTimeout(poll); poll = window.setTimeout(async () => {
 
 const away = computed(() => step.value?.type === 'external' && !atHome())
 
+/* NEST'S KEY IS A COMPUTER'S JOB (design/nest/, A with B's button). Google's developer pages can't be done on a wall,
+   so the key step says so, gives the address to type on a computer at home, and offers to ask somebody else. */
+const nestKey = computed(() => step.value?.type === 'credentials' && step.value.handler === 'nest')
+const computer = onComputer(window)
+const here = nestAddress(location.host)
+const helper = ref<HelperLink | null>(null)
+async function ask() {
+  busy.value = true; error.value = ''
+  try { helper.value = await askHelper(); emit('head', t('nest.sendHead')) } catch (e: any) { error.value = e.message }
+  busy.value = false
+}
+async function shareLink() {
+  const url = helper.value?.url
+  if (!url) return
+  try { if (navigator.share) return await navigator.share({ url }) } catch { return }
+  copy(url)
+}
+
 /* The key file a maker's console hands out: choose it, drop it, or paste its text into either box. Read here,
    never sent anywhere; only the two fields go to the hub, plus the project ID for a later step. */
 function absorb(text: string, name = ''): boolean {
@@ -128,8 +147,12 @@ function pasted(e: ClipboardEvent) { const t = e.clipboardData?.getData('text') 
 async function copy(text: string) { try { await navigator.clipboard.writeText(text); notify(t('adding.copied')) } catch { notify(text) } }
 
 /* What this piece needs offering. The shell says them in the house's order, with the way out last. */
-watch(step, s => {
+watch([step, helper], ([s]) => {
   if (!s) return emit('acts', [])
+  if (nestKey.value && helper.value) return emit('acts', [{ label: t('nest.share'), primary: true, run: shareLink }, { label: t('nest.copy'), run: () => copy(helper.value!.url) }])
+  if (nestKey.value) return emit('acts', [
+    ...(computer ? [{ label: t('nest.openSteps'), primary: true, run: () => { window.location.href = '/nest' } }] : []),
+    { label: t('nest.askSomeone'), primary: !computer, run: ask }])
   if (s.type === 'credentials' || s.type === 'form') emit('acts', [{ label: s.type === 'form' && !s.fields?.length ? t('adding.addIt') : t('common.continue'), primary: true, run: () => submit() }])
   else if (s.type === 'external' && away.value) emit('acts', [])
   else if (s.type === 'external') emit('acts', [
@@ -168,6 +191,19 @@ onUnmounted(() => {
       <li v-for="c in matches" :key="c.domain"><button :disabled="busy" @click="begin(c)"><span class="r-name">{{ c.name }}</span><span class="r-sub">{{ c.local ? t('adding.worksOffline') : t('adding.needsAccount') }}</span></button></li>
     </ul>
     <p class="sheet-status" v-else-if="q.trim().length > 1 && catalog">{{ t('adding.noMatch') }}</p>
+  </template>
+
+  <template v-else-if="step && nestKey && helper">
+    <p class="flow-desc">{{ t('nest.sendLede') }}</p>
+    <label class="field"><span class="field-label">{{ t('nest.linkLabel') }}</span><input class="input" readonly :value="helper.url" @focus="($event.target as HTMLInputElement).select()" /></label>
+    <p class="field-hint" v-if="!helper.anywhere">{{ t('nest.atHomeOnly') }}</p>
+  </template>
+
+  <template v-else-if="step && nestKey">
+    <p class="flow-desc">{{ t('nest.needsComputer') }}</p>
+    <label class="field"><span class="field-label">{{ t('nest.onComputerLabel') }}</span><input class="input nest-address" readonly :value="here" /></label>
+    <p class="field-hint">{{ t('nest.anyScreen') }}</p>
+    <p class="error" v-if="error">{{ error }}</p>
   </template>
 
   <template v-else-if="step">

@@ -16,7 +16,7 @@
  * Removing one is the end of everything it brought, so the row says how much
  * that is before it asks, and asks twice.
  */
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { store, notify } from './store'
 import { loadAccounts } from './store'
 import { removeAccount, type Account } from './api'
@@ -24,6 +24,7 @@ import Icon from './Icon.vue'
 import { CANCELED } from './code'
 import { t } from './words'
 import Words from './words/Words.vue'
+import { nestProgress, stopHelper, underWay, type NestSetup } from './nest'
 
 const accounts = computed(() => store.accounts)
 const WORD: Record<Account['state'], string> = { on: t('accounts.signedIn'), signin: t('accounts.needsSignIn'), stopped: t('accounts.notAnswering') }
@@ -47,6 +48,14 @@ function line(a: Account) {
    as being about that one job (docs/settings.md, What landed) */
 function signIn(a: Account) { store.resume = a.flow; store.resumeName = a.name; store.sheet = 'add' }
 
+/* Nest being added on a computer, or by somebody asked to help (design/nest/): a row until it is done, with Stop
+   while a helper can still get in. An older hub has no such job and simply leaves the row off. */
+const nest = ref<NestSetup | null>(null)
+onMounted(async () => { try { nest.value = await nestProgress() } catch {} })
+async function stop() {
+  try { notify((await stopHelper()).text); nest.value = await nestProgress() } catch (e: any) { if (e.message !== CANCELED) notify(e.message, 'error') }
+}
+
 const sure = ref(''), busy = ref('')
 async function remove(a: Account) {
   if (sure.value !== a.id) { sure.value = a.id; return }     // one tap asks with what goes, the second does
@@ -62,8 +71,16 @@ async function remove(a: Account) {
     <p class="page-lede">{{ t('accounts.lede') }}</p>
 
     <ul class="hub-rows">
-      <li class="hub-wide" v-if="accounts.length">
+      <li class="hub-wide" v-if="accounts.length || underWay(nest)">
         <ul class="phones">
+          <li v-if="underWay(nest)">
+            <span class="phones-icon"><Icon name="clock" :size="16" /></span>
+            <span class="phones-text">
+              <span class="phones-name">{{ t('nest.title') }}</span>
+              <span class="phones-sub">{{ nest!.helping ? t('nest.byHelper') : t('nest.settingUp') }} · {{ t('nest.doneOf', { done: nest!.done, of: nest!.of }) }}</span>
+            </span>
+            <span class="phones-do"><button class="button small ghost" v-if="nest!.helping" @click="stop">{{ t('nest.stop') }}</button></span>
+          </li>
           <li v-for="a in accounts" :key="a.id">
             <span class="phones-icon"><Icon :name="ICON[a.state]" :size="16" /></span>
             <span class="phones-text">

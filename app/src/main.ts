@@ -20,5 +20,7 @@ import './styles.css'
 import App from './App.vue'
 import SetupWifi from './SetupWifi.vue'
 import { onSetupWifi } from './wifi'
+import NestPage from './NestPage.vue'
 /* On the hub's own Wi-Fi only the one question is asked, and none of the house is loaded behind it. */
-createApp(onSetupWifi(location) ? SetupWifi : App).directive('hold', vHold).mount('#app')
+/* Nest's steps on a computer are a job of their own, for somebody who may not be one of the house's phones (design/nest/). */
+createApp(onSetupWifi(location) ? SetupWifi : location.pathname === '/nest' ? NestPage : App).directive('hold', vHold).mount('#app')

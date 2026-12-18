@@ -19002,3 +19002,119 @@ html[data-wall] [data-moving] *::after {
   font-size: 13px;
   color: var(--ink-2);
 }
+
+/* The Nest steps on a computer, at /nest (design/nest/ComputerA): the list of six beside the one open step. */
+.nest-setup {
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+}
+.nest-card {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 36px;
+  width: min(1040px, 100%);
+  padding: 32px 36px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+}
+.nest-title {
+  margin: 0 0 16px;
+  font-size: 24px;
+  font-weight: 500;
+}
+.nest-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nest-tick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.nest-tick i {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--edge-hi);
+}
+.nest-tick.now {
+  color: var(--ink);
+  font-weight: 500;
+}
+.nest-tick.later {
+  color: var(--muted);
+}
+.nest-tick.seen i {
+  background: var(--live);
+  border-color: transparent;
+  color: #0b2216;
+}
+.nest-tick.said i {
+  background: var(--ink);
+  border-color: transparent;
+  color: var(--bg);
+}
+.nest-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.nest-of {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.nest-step h2 {
+  margin: 0 0 12px;
+  font-size: 24px;
+  font-weight: 500;
+}
+.nest-step a:not(.button) {
+  color: var(--lamp);
+  text-decoration: none;
+}
+.nest-step .sheet-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nest-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.nest-copy code {
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  background: var(--surface-hi);
+}
+.nest-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.nest-said {
+  font-size: 13px;
+  color: var(--muted);
+}
+.nest-address {
+  font-size: 19px;
+}
+@media (max-width: 760px) {
+  .nest-card {
+    grid-template-columns: 1fr;
+  }
+}
