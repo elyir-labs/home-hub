@@ -54,7 +54,7 @@ const gallery = computed(() => rest.view === 'art' ? paintingAt(rest.paintings, 
    pressed or MORNING_FOR has gone by, then not again that day. */
 const greeting = computed(() => morningLine(props.now))
 const morning = computed(() => rest.lines && !!greeting.value && isMorning(props.now, store.sky.elevation) && rest.morningSeen !== localDay(props.now))
-const face = computed(() => props.wall ? (morning.value ? 'morning' : board.value ? 'board' : gallery.value ? 'art' : 'photos') : faceFor({ playing: !!music.value, stillOn: left.value.length,
+const face = computed(() => props.wall ? (morning.value ? 'morning' : board.value ? 'board' : gallery.value ? 'art' : 'photos') : faceFor({ bedtime: store.bedtime.at, playing: !!music.value, stillOn: left.value.length,
   photos: rest.shows ? photos.value.length : 0, now: props.now, notYet: rest.notYet === nightOf(props.now), board: board.value, art: !!gallery.value,
   morning: morning.value, night: !!rest.goodnight }))
 watch(face, f => { if (!props.wall) rest.face = f }, { immediate: true })

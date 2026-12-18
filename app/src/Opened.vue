@@ -41,7 +41,7 @@ import { failed } from './code'
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { forgetDevice, getDeviceEvents, getDeviceKinds, moveDevice, renameDevice, setDeviceHome, setDeviceKind, setDeviceLead, setDeviceLimit, setDeviceShared, type Device, type Event, type Kinds } from './api'
-import { limitChoices, limitSay, limitWord, metered, working } from './plugs'
+import { limitChoices, limitSay, limitWord, metered, working, cutHeld } from './plugs'
 import PlugDay from './panes/PlugDay.vue'
 import { TOLD, waitForTaps } from './told'
 import { partnerOf, partsOf, renameParts, renamesUnit } from './units'
@@ -70,6 +70,8 @@ import { roofSentence } from './roof'
 import { nameSwitch, switchOfDevice, type SwitchSetup } from './api'
 import { switchLine, switchName, switchSaw, type SwitchRow } from './switchSetup'
 import { ON_HOME_SAY, alwaysIds, keepAlways, offersOnHome, onHomeOf, onHomeWhy, type OnHome } from './onhome'
+import OnItsOwn from './OnItsOwn.vue'
+import { ownLine, simpleFor } from './routine'
 
 const dev = computed(() => store.opened)
 const kind = computed(() => dev.value ? cap(dev.value) : '')
@@ -248,16 +250,27 @@ watch(() => dev.value?.id, () => disarm())
    says the next step, which is done at the controller, not here. The power button stays, disabled
    rather than gone, and the instrument stays at half strength: a color chosen now is what the strip
    comes back as, so nothing in it vanishes and nothing in it pretends to work. */
-const held = computed(() => heldOf(dev.value))
+const held = computed(() => heldOf(dev.value) ?? cutHeld(dev.value))   // a plug that cut out is held the same way (plugs.ts)
 const quiet = computed(() => quietOf(dev.value))
 const big = computed(() => held.value ? (held.value.state ?? t('devices.stayingOff')) : armed.value || (dev.value ? reading(dev.value, store.tempUnit) : ''))
 const facts = computed(() => dev.value ? factsOf(dev.value, room.value, store.tempUnit, events.value) : [])
-const verbs = computed(() => dev.value ? verbsOf(dev.value) : [])
+const verbs = computed(() => {
+  if (!dev.value) return []
+  const out = verbsOf(dev.value)
+  /* ThingC's clock: On its own, between the switch and the rest, lit while something switches it by the clock */
+  if (ownable.value) out.splice(1, 0, { id: 'own', icon: 'clock', label: ownLine(dev.value.id, store.routines), on: owning.value || !!Object.values(simpleFor(dev.value.id, store.routines)).some(Boolean) })
+  return out
+})
 const moments = computed(() => dev.value ? momentsOf(events.value, dev.value, 4, Date.now(), store.tempUnit) : [])
 const why = computed(() => dev.value ? whyLine(dev.value, events.value, room.value, Date.now(), store.tempUnit) : '')
+/* a lamp or a plug can be told when to come on and go off right here (design/routines/ThingC) */
+const ownable = computed(() => !!dev.value && !roof.value && ['light', 'switch'].includes(kind.value) && dev.value.room_id !== 'unassigned')
+const owning = ref(false)
+watch(() => dev.value?.id, () => { owning.value = false })
 
 async function verb(id: string) {
   const d = dev.value; if (!d) return
+  if (id === 'own') { owning.value = !owning.value; return }
   if (id === 'why') { store.whyRoom = d.room_id; store.sheet = 'why'; return }
   if (id === 'edit') { startEdit(); return }
   if (id === 'watch') { store.viewer = d; close(); return }
@@ -456,7 +469,7 @@ onUnmounted(() => {
 <template>
   <div class="opened" :class="{ shown, closing }" v-if="dev" role="dialog" :aria-label="dev.name">
     <div class="opened-veil" @click="close"></div>
-    <div class="opened-panel" :data-cap="kind" :style="lampTint">
+    <div class="opened-panel" :class="{ warn: !!held }" :data-cap="kind" :style="lampTint">
       <button class="back opened-close" @click="close" :aria-label="t('common.close')"><Icon name="close" :size="18" /></button>
 
       <div class="opened-body pane-body" :class="{ 'pane-roof': !!roof }">
@@ -619,6 +632,8 @@ onUnmounted(() => {
             <p class="pane-why" v-else-if="why && !(dev && working(dev))">{{ why }}<template v-if="quiet"> {{ quiet }}</template></p>
             <p class="pane-why" v-else-if="quiet">{{ quiet }}</p>
             <PlugDay v-if="dev && metered(dev) && !held" :device="dev" :key="dev.id" />
+            <!-- a lamp's pane, or a plug's with its day of use, has no height to spare for the line; the clock says the same -->
+            <OnItsOwn v-if="ownable && !held && kind !== 'light' && !metered(dev)" :device="dev" summary @open="owning = !owning" />
             <div class="pane-pair" v-if="switchRows.length">
               <span class="pane-pair-head"><span>{{ t('devices.itsSwitches') }}</span>
                 <button class="pane-pair-add" @click="openSwitch(true)"><Icon name="plus" :size="17" />{{ t('devices.addSwitch') }}</button></span>
@@ -652,7 +667,8 @@ onUnmounted(() => {
 
         <!-- the instrument: the control a tile is too small for -->
         <div class="pane-rig" :class="{ held: !!held }" v-if="instrument">
-          <component :is="instrument" :device="dev" :events="events" :moments="moments" @close="close" />
+          <OnItsOwn v-if="ownable && owning" :device="dev" @done="owning = false" />
+          <component v-else :is="instrument" :device="dev" :events="events" :moments="moments" @close="close" />
         </div>
 
         <!-- the roof, across the floor of the pane, where a lamp's facts and its day would be -->

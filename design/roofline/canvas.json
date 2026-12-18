@@ -1,5 +1,7 @@
 {
-  "areas": ["Light strips"],
+  "areas": [
+    "Light strips"
+  ],
   "artboards": [
     {
       "file": "TodayMoves.dc.html",
@@ -503,6 +505,14 @@
       "y": -760,
       "w": 560,
       "text": "DECIDED 1 OCTOBER 2026\n\nB. Sharing with other apps folds to a chip on the room line (“Backyard · Shared with other apps”), and a tap opens the same Shared / Kept home choice and its sentence as a small card; the pane stays DrawnC to the pixel in every house, the roof always full width. Still open and NOT decided here: the same left-column crowding while the pane is being edited (“Take it out of the house”); until it is drawn, the build keeps its present behavior for that case only."
+    },
+    {
+      "id": "dark-amber",
+      "page": "pane",
+      "x": 4680,
+      "y": -560,
+      "w": 700,
+      "text": "AMBER, 18 DECEMBER 2026\n\nA dark run's ring, its box's Dark and the line that says what to do are drawn in the warning amber, not the danger red: the same amber design/plug-cutout/ chose for a plug that cut out and design/controller-panel/ now uses for a strip held dark. A dark run is the controller looking after the strip until a person puts it right, never something broken. DrawnC is redrawn in amber; the words are unchanged."
     }
   ],
   "pages": [

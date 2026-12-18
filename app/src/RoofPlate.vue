@@ -299,18 +299,18 @@ async function whichWay() {
 }
 .roof-box.dark .roof-box-state,
 .roof-box-label.dark .roof-box-state {
-  color: var(--danger);
+  color: var(--warn-text);
 }
 .roof-box.dark .roof-box-state i,
 .roof-box-label.dark .roof-box-state i {
-  background: var(--danger);
+  background: var(--warn);
 }
 .roof-ring {
   top: 0;
   height: 36px;
   border-radius: 18px;
-  border: 2px dashed rgba(var(--danger-rgb), 0.9);
-  box-shadow: 0 0 0 4px rgba(var(--danger-rgb), 0.1);
+  border: 2px dashed rgba(var(--warn-rgb), 0.9);
+  box-shadow: 0 0 0 4px rgba(var(--warn-rgb), 0.1);
   pointer-events: none;
 }
 .roof-group {
@@ -330,7 +330,7 @@ async function whichWay() {
   color: var(--muted);
 }
 .roof-said.wrong {
-  color: var(--danger);
+  color: var(--warn-text);
 }
 
 /* A shorter wall: the line moves up under the head, and the plate asks for less of the floor. */

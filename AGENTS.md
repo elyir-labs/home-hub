@@ -155,6 +155,14 @@ More than one session works in this tree at a time, and the git index is shared 
 
 Branch off `development`; pull requests target `development`, not `main`.
 
+**A session finishes its own pull request** (18 December 2026). Once its checks are green, the session that
+opened it merges it, deletes the branch on the remote and locally, and removes the worktree it made
+(`git worktree remove <path>`, then `git worktree prune`). A merged branch or a forgotten worktree left behind is
+clutter that `tools/dev.sh` then has to report on every session. On red, fix it or say why it can't be fixed
+there. The one wait is a pull request that is waiting on a person: boards with no pick yet, or a question still
+open. Say that is why it is open. Push to a branch only while its pull request is still open
+(`gh pr view <n> --json state`): once it is merged, a follow-up is a new branch and a new pull request.
+
 ---
 
 ## 4. Panel rules that nothing catches for you
@@ -235,16 +243,17 @@ Do not reopen these, and do not propose around them.
   from its line; how many wires a strip has is the controller's to find out, and a person is asked only
   when it says it could not tell. Pinned by `app/e2e/controller.spec.ts`; the words are
   `brain/hub/controller.py`'s.
-- **A house gets its own web address once, at the end of setup, and the offer is said plainly** (1 October,
-  `design/address/`, C worded Plain; `design/away/`, C; the words are `design/words-people/` and
-  `design/words-setup/`'s). "Use it anywhere?" is the optional last step: the house is complete without
-  it, using it away from home is a service we run, separate from the house, with the price in the open,
-  stop any time, and what stopping does -- and paying happens on a phone, never on the shared wall screen.
-  It is offered only when the service says it can be paid for (`/offer`); a house that said Not now is
-  asked on People the first time a phone is set to Anywhere, and the web address then lives on The hub.
-  Every phone switches to the web address once rather than being handed over each time it is set to Anywhere.
-  The household chooses the name. Pinned by `app/tests/address.test.ts` and `app/e2e/address.spec.ts`; the
-  brain's half is `brain/hub/address.py`, the host's `driver-layer/host/away.sh`, the maker's `relay/service`.
+- **Away from home is asked for when somebody wants it, and a house's name is never on a screen** (13 December 2026,
+  `design/one-address/`, B; it replaces 1 October's address step, `design/address/` and `design/away/`). Setup has no
+  step for it. The first time somebody sets a phone to Anywhere on People, the house says away from home isn't on
+  yet, with the price in the open and stop any time, and a code to pay on a phone, never on the shared wall screen;
+  until then that phone works at home. It is offered only when the service says it can be paid for (`/offer`).
+  The hub's row is Away from home: On, or Off and how it turns on, with no button to turn it on. Underneath, each
+  house still has a name of its own on `elyir.app`, made up by the hub (`hidden_name()`), never chosen and never
+  shown: the relay carries by it without reading anything. Every phone switches to the Houses app once, and the
+  app adds a house from its code alone. Pinned by `app/tests/address.test.ts`, `app/e2e/address.spec.ts` and
+  `brain/tests/test_address.py`; the brain's half is `brain/hub/address.py`, the host's `driver-layer/host/away.sh`,
+  the maker's `relay/service`.
 - **A second screen joins the house's hub; it never builds a second house** (7 October, `design/companion/`, C).
   One home engine per house. A wall screen in a house that has a hub says whose house it found, asks for the
   passcode (or a yes from another screen), then asks which room it is in. It opens on that room and wakes to it.
@@ -286,6 +295,16 @@ Do not reopen these, and do not propose around them.
   storefront its button opens the payment page in the browser, on every other storefront setup has no such step.
   Pinned by `app/tests/storefront.test.ts` and `app/e2e/houses.spec.ts`.
 
+- **A phone uses one app, Elyir Home, and the browser is only for a guest** (18 December 2026, `design/one-app/`, A).
+  Every phone opens its houses in the store app, signed in with the Elyir account, and nowhere else: no Add to Home
+  Screen, no hub.local icon, no move, no eight letters. hub.local on a phone offers the app, or Just use it now for a
+  guest who installs nothing. A new phone at home asks to join the house on its Wi-Fi and a phone already in says yes
+  (or the wall, with its passcode); somebody beside you scans a square on your phone; an invite is for somebody who is
+  not there. Every house is in the app whether or not it pays for away; Anywhere is the paid switch, not the way in. The
+  app finds a new hub on the first evening and sets it up (`design/setup-network/`'s B). Houses is renamed **Elyir
+  Home**, beside Elyir Home Hub, at `home.elyir.com` (never on `elyir.app`; `home.elyir.app` holds the at-home names),
+  with `houses.elyir.app` forwarding; inside it a house is still a house. This takes back "nobody signs in to use the
+  house" and "every phone switches to the web address once". Not built yet.
 - **We watch our own services from the outside, and never the visitor or the house** (25 October 2026). Uptime, the
   relay's health and the site's traffic are read from what Cloudflare, Hetzner and GitHub already see, with no new
   vendor: `watch/`, a Worker that checks each service every minute and mails the operator, and reads the relay's numbers
@@ -550,6 +569,12 @@ Do not reopen these, and do not propose around them.
   the house asks which door rather than a name, and the last screen is the door itself, live, on a phone at the door.
   Finish later keeps it in its room saying Not on a door yet. The page ends by pointing at What the lights tell you
   and switches nothing on. Not built yet: there is no sensor to add.
+- **Talking from a phone happens in the Houses app** (5 December, `design/orb-at-home/`, C). A browser never gives
+  `http://hub.local` a microphone, so on such a page, in a house whose hub can hear, the orb says talking works in the
+  Houses app and opens the switch already built; Type instead types. Only where the move is offered (never a wall, the
+  app, or a house with no address). Do not propose moving phones to the long at-home address by themselves. Pinned by
+  `app/tests/talkInApp.test.ts` and `app/e2e/orb-at-home.spec.ts`; the rule is `talkInApp()` in `app/src/move.ts`,
+  the words `command.talkInApp` and its neighbors in `app/src/words/command.json`.
 - **A house picks one of six styles, and a style restyles the house without rearranging it** (3 December 2026,
   `design/polish/`: Sky, Glass, Clay and Midnight from Styles to choose from; Neon and Ember from Styles with depth,
   Lime held). The Look page offers them in place of Calm, Daylight and Nightfall; a tap tries one on that screen for
@@ -588,6 +613,18 @@ Do not reopen these, and do not propose around them.
   loading, only instead of one. The kinds are `KINDS` in `brain/hub/backgrounds.py` and `app/src/roomPictures.ts`, held
   together by `app/tests/roomPictures.test.ts`. Pinned by that test, `app/e2e/room-pictures.spec.ts` and `brain/tests/test_backgrounds.py`.
 
+- **A routine is said, built or set on its thing, and every way ends on one card** (18 December 2026, `design/routines/`,
+  all three together, Tonight on Routines). A sentence with a time in it is never done now: the fixed grammar reads the
+  time, the end, the days and any condition (`brain/hub/when.py`) and answers with a routine, read back on a card whose
+  every changeable word is a tap, with the evening drawn under it; nothing is kept until Keep it, and the reply is the
+  undo. Routines has the same box at the top, New routine (a common shape, then the thing), Tonight, on its own (the
+  evening by the clock), and rows that open the same card in place; one removed keeps its row as Bring it back. A lamp's
+  or a plug's pane says On its own (comes on, goes off, which days) and writes the same routine. A routine's end undoes
+  only what its own start did. The house has one bedtime (10:30 PM until somebody sets another), which routines and the
+  TV's night face follow. Only what says bedtime follows it: a time somebody set stays that time, near bedtime or not,
+  and nothing is moved onto bedtime for them (the roofline's own 11 PM stays its own). The words are "At a specific time", never "At a time". `RoutineCard.vue`, `routine.ts`,
+  `OnItsOwn.vue`, `brain/hub/rules.py`; pinned by `app/tests/routine.test.ts`, `app/e2e/routines.spec.ts` and
+  `brain/tests/test_routines_said.py`.
 - **Home says one reminder, in one place** (4 December 2026, `design/polish/`, One reminder, MoreC). On every screen what
   needs a person now keeps its own line in the band (a phone asking, the power out, the hub updating, a knock in its
   first hour, the strip controller, a signal being tried, Needs a look). Everything else -- news, things found nearby,
@@ -610,6 +647,17 @@ Do not reopen these, and do not propose around them.
   Houses stays on This house for any phone opened outside the app, however often it has switched (`toAppDoor()` in
   `app/src/move.ts`). The wall never shows a code. Pinned by `brain/tests/test_ask_from_app.py`, `app/tests/move.test.ts`
   and `app/e2e/houses.spec.ts`.
+- **A room's line says a hand is holding it only when that kept a routine out** (18 December 2026, `design/room-head/`, C).
+  On a phone the readings run side by side across the screen's width, and the line saying what is on is gone inside a
+  room (the cards under it say it; a wall keeps it). A temperature or humidity named only for its kind is its icon and
+  its number. Under the name, "Used by hand", "by hand" and "by a routine" are gone on every screen: the one line is "A routine wanted
+  ... Left as you set it for ... more.", while the hold that kept it out still runs. `keptOut()` in `app/src/why.ts`,
+  `readings.ts`, `/rooms/{id}/why`; pinned by `app/e2e/room-head.spec.ts`, `app/tests/why.test.ts` and
+  `brain/tests/test_api_rest.py`.
+  **On a phone a card that needs the width takes it** (same day, Fit): a speaker offering Play something and an
+  appliance span both columns, and a card that would sit alone beside a gap takes the row. `across()` in
+  `RoomView.vue`; pinned by `app/e2e/room-head.spec.ts` and `app/e2e/cut.spec.ts`, which now opens the Kitchen and
+  the garage on a phone and fails on anything past its card's padding.
 - **A hub being worked on has a page for it, and a hub in a house does not show one** (22 October, `design/developer/`,
   B with C's rule). For working on the hub is a page on This house's list, there from the start on a hub following
   development, main or a branch, and on a release hub only after seven taps on the version and the passcode; Take this
@@ -699,9 +747,20 @@ Do not reopen these, and do not propose around them.
   charger still says On and a heater says Using 1.2 kW. The pane says now in watts and since when, today hour by
   hour, then today's and this month's kWh; no money. A plug that can cut out has "Cuts out above 1,800 W" under
   its name, opening into Never, 1,200 W and 1,800 W; the house sets the plug's lock and power limit together.
-  A strip measures its outlets together and gets none of it. What a plug that cut out says waits on knowing the
-  hub can tell. `brain/hub/meter.py`, `app/src/plugs.ts`; pinned by `brain/tests/test_meter.py`,
-  `app/tests/plugs.test.ts` and `app/e2e/plug-power.spec.ts`.
+  A strip measures its outlets together and gets none of it. `brain/hub/meter.py`, `app/src/plugs.ts`; pinned by
+  `brain/tests/test_meter.py`, `app/tests/plugs.test.ts` and `app/e2e/plug-power.spec.ts`.
+  **A plug that cut out is held, in amber, until its own button is pressed** (18 December 2026, `design/plug-cutout/`,
+  A in amber). Its card says Cut out over Press the button on the plug and a tap opens the pane, never a switch that
+  cannot work. The pane says when and at what, against its limit, gives that one step, and leaves Switch it on in
+  place, disabled. Amber is `--warn`, its own color, so it never reads as the lamp's On or the danger rose. The plug
+  never says it tripped: a cut-out is a plug that went off with nobody in Home Assistant's context while it last
+  drew at least three quarters of its limit, kept across a restart and ended by the plug being on. `Cuts` in
+  `brain/hub/meter.py`, `cutHeld` in `app/src/plugs.ts`; pinned by `ItCutOut` in `brain/tests/test_meter.py`,
+  `app/tests/plugs.test.ts` and `app/e2e/plug-cutout.spec.ts`.
+  A strip the controller holds dark wears the same amber, and so does a dark run on the roofline's pane (18 December
+  2026, the amber notes in `design/controller-panel/` and `design/roofline/`): the amber means something a person has
+  to put right, the lamp stays the color of light that is on, and the danger red is not for a strip being looked
+  after. Pinned in `app/e2e/controller.spec.ts`.
 - **A switch that is gone is taken out by a person, on the Light switches sheet** (1 December 2026, `design/switch-remove/`, B with
   A's button). An address a switch had before it was added again is forgotten by the hub itself, because it knows it is the
   same switch (`WallSwitches.tidy()`). Anything else the hub cannot tell from a switch that is out of reach or has lost
@@ -717,6 +776,29 @@ Do not reopen these, and do not propose around them.
   there is no row. When nothing moving gets through, the still refreshes under "Live video can't get through from
   where you are." Pinned by `app/e2e/away-video.spec.ts`, `relay/service/tests/test_app.py`, `brain/tests/test_address.py`,
   `test_camera.py` and `CameraStreams` in `test_model.py`. Not yet watched on a phone on mobile data.
+- **What the cameras saw is under the cameras, and What happened points at it** (17 December 2026,
+  `design/camera-recording/`, B with C's line). On a hub that keeps recordings the Cameras tab is the live frames as
+  one row along the top and the day's moments under them, as many whole cards as fit and then one for the rest, with
+  Today, Yesterday and This week beside the heading; on a phone the frames go two across and the moments are a list.
+  A moment says what was seen and where, never who, and plays in the viewer with Earlier, Keep it and Watch live. What
+  happened's first line counts what the cameras saw while you were out and opens the tab on that day. A tile says how
+  old its picture is and never "Recording". A hub that keeps nothing draws the tab as before. Recording is Hub Plus's
+  (`cameras` in `HOST_CAN` plus a drive in `HUB_RECORDINGS`); Frigate is rented and never on screen. Turning it on is the
+  next entry. `brain/hub/recording.py`,
+  `app/src/moments.ts`, `views/CamerasView.vue`, `MomentViewer.vue`; pinned by `app/tests/moments.test.ts`,
+  `app/e2e/camera-recording.spec.ts`, `brain/tests/test_recording.py` and the `tiers` group in
+  `driver-layer/host/tests.sh`.
+- **Recording is offered where the clips will be, already answered, and only ever onto a USB drive** (18 December 2026,
+  `design/recording-on/`, A). On a Hub Plus that isn't recording, the Cameras tab's frames go to one row and the offer
+  takes the clips' place: with no drive it says what it does and waits, with one in it asks the drive, 1 week, 2 weeks
+  (chosen) or 1 month, and every camera that can be recorded (switched on), and Start recording asks for the passcode.
+  A camera whose video goes to its maker's cloud says so by name and has no switch. Not now puts it away; The hub's
+  Cameras row, after Updates, says what it records and is where it is changed, stopped, or set up again. Recordings go
+  in a folder of their own on the drive, never on the hub's own disk: the host mounts the drive by its id, the empty
+  mount point is immutable, and a drive the hub can't write to is erased only once erase is typed. No line in the band
+  for a drive. `driver-layer/host/recordings.sh`, `brain/hub/recording.py`, `app/src/RecordOffer.vue`, `recordOn.ts`;
+  pinned by `app/e2e/recording-on.spec.ts`, `app/tests/recordOn.test.ts`, `brain/tests/test_recording.py` and the
+  `recording` group in `driver-layer/host/tests.sh`.
 
 ---
 

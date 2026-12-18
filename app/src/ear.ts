@@ -58,6 +58,8 @@ let hub = false, hubLive = false
 export const hubCanHear = ref(false)
 /** `live`: the hub can also show the words while they are said (`hears_live`). */
 export function hubHears(yes: boolean, live = false) { hub = yes; hubLive = yes && live; hubCanHear.value = yes }
+/** The hub can hear, and this page could hand it a microphone: the two halves of `hubMode` the orb's reply reads. */
+export const hearingHere = () => ({ hub, capture: canCapture() })
 
 /* A microphone needs a secure page: the wall's own (localhost), or the house's name with its certificate.
    A phone on plain http://hub.local has none, and its tap opens the box to type in. */

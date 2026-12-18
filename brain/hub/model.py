@@ -281,6 +281,7 @@ class Home:
         self.metered_by: dict[str, str] = {}     # one of those readings -> its plug
         self._readings: dict[str, dict] = {}
         self.idle = meter.Idle()                 # what each plug draws doing nothing; the hub gives it settings
+        self.cuts = meter.Cuts()                 # plugs that cut out; the hub gives it settings too
         self._working: dict[str, float] = {}     # plug -> since when it has been working
         self._known: set[str] = set()
         self.fixtures: dict[str, dict] = {}   # device id -> what a fan-with-a-light's parts know about each other ({"light": id} on the fan, {"fan": id} on the light, "leads" on both): docs/units.md
@@ -591,6 +592,7 @@ class Home:
         r = lambda role: self._readings.get(parts[role]) if role in parts else None
         on, w = d.state == "on", meter.watts(r("power"))
         self.idle.see(d.id, on, w, now)
+        self.cuts.drew(d.id, on, w, now)
         working = self.idle.working(d.id, on, w, now)
         if not working: self._working.pop(d.id, None)
         elif d.id not in self._working: self._working[d.id] = now if d.id in self._known else d.since   # met already working: since it came on
@@ -600,6 +602,8 @@ class Home:
                        today_kwh=kwh("today"), month_kwh=kwh("month"), metered=True)
         lim = meter.limit(parts, self._readings)
         if lim is not None: d.attrs["cuts_out"] = lim
+        cut = self.cuts.of(d.id, on)
+        if cut: d.attrs.update(cut_at=cut["at"], cut_watts=cut["watts"])
 
     def _speaker(self, d: Device):
         """A speaker the engine can play on: its own state, or the engine's while the engine is the one playing it."""
@@ -710,12 +714,15 @@ class Home:
             return d
         d = self.devices.get(entity_id)
         if not d or not new_state: return None
+        was = d.state
         d.state = new_state["state"]
         d.attrs = self.attrs_for(entity_id, d.capability, new_state["attributes"])
         d.name = new_state["attributes"].get("friendly_name", d.name)   # a rename shows up here first
         d.seen = seen_at(new_state)
         d.since = changed_at(new_state)
         if d.id in self.players: self._speaker(d)
+        if d.id in self.meters:
+            self.cuts.went(d.id, was, d.state, new_state.get("context"), meter.limit(self.meters[d.id], self._readings), d.since, time.time())
         self._meter(d)
         return d
 

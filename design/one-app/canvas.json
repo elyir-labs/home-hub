@@ -1,0 +1,217 @@
+{
+  "name": "One app for the house",
+  "areas": [
+    "Phones and away",
+    "First run",
+    "Adding things"
+  ],
+  "reading": [
+    "why",
+    "today",
+    "Today-map.dc.html",
+    "Today-join.dc.html",
+    "Today-first.dc.html",
+    "Today-add.dc.html",
+    "shared",
+    "a",
+    "AppA-map.dc.html",
+    "AppA-1.dc.html",
+    "AppA-2.dc.html",
+    "AppA-3.dc.html",
+    "AppA-4.dc.html",
+    "b",
+    "WebB-map.dc.html",
+    "WebB-1.dc.html",
+    "WebB-2.dc.html",
+    "c",
+    "HomeC-map.dc.html",
+    "HomeC-1.dc.html",
+    "rec",
+    "next"
+  ],
+  "artboards": [
+    {
+      "file": "Today-map.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: every place one house can be opened",
+      "page": "one"
+    },
+    {
+      "file": "Today-join.dc.html",
+      "x": 1540,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: Sam's iPhone joins the house, in ten screens",
+      "page": "one"
+    },
+    {
+      "file": "Today-first.dc.html",
+      "x": 3080,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: the first evening, from the box to a house on a phone",
+      "page": "one"
+    },
+    {
+      "file": "Today-add.dc.html",
+      "x": 4620,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: putting a new thing in the house, fourteen doors and twenty words",
+      "page": "one"
+    },
+    {
+      "file": "AppA-map.dc.html",
+      "x": 0,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "A, what's left: one app on every phone, and the browser only for a guest",
+      "page": "one"
+    },
+    {
+      "file": "AppA-1.dc.html",
+      "x": 1540,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A, hub.local opened on a phone: get the app, or use it now as a guest",
+      "page": "one"
+    },
+    {
+      "file": "AppA-2.dc.html",
+      "x": 2010,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A, Elyir Home on a new phone at home: the house on this Wi-Fi is one tap away",
+      "page": "one"
+    },
+    {
+      "file": "AppA-3.dc.html",
+      "x": 2480,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A, on a phone already in: Add a person shows a square for someone here, or sends an invite",
+      "page": "one"
+    },
+    {
+      "file": "AppA-4.dc.html",
+      "x": 2950,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A, the first evening: Elyir Home finds the new hub by itself",
+      "page": "one"
+    },
+    {
+      "file": "WebB-map.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "B, what's left: Houses on the web is the one place, and hub.local hands every phone to it",
+      "page": "held"
+    },
+    {
+      "file": "WebB-1.dc.html",
+      "x": 1540,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "B, a new iPhone after the wall's square: sign in, then put Houses on the Home Screen",
+      "page": "held"
+    },
+    {
+      "file": "WebB-2.dc.html",
+      "x": 2010,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "B, the end of the first evening: Ready hands the house to Houses",
+      "page": "held"
+    },
+    {
+      "file": "HomeC-map.dc.html",
+      "x": 0,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "C, what's left: the house's own page at home, and Houses only for away or a second house",
+      "page": "held"
+    },
+    {
+      "file": "HomeC-1.dc.html",
+      "x": 1540,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "C, a new phone at hub.local: ask, and the yes comes from a phone already in",
+      "page": "held"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "one",
+      "text": "WHY THIS EXISTS (18 DECEMBER 2026)\n\nTemi asked where to find the code to give somebody so they can add a house to Houses, and the honest answer was: nowhere. The code is made on the joining phone itself, after it is already in.\n\nThat opened the bigger problem. A household meets the same house in six places on a phone, at four addresses, and every new person and every new thing comes in by a ritual instead of a question. The promise was: plug it in, open it, answer a few questions.\n\nThis collection decides what a phone uses, and with it how a person joins and how the first evening starts. Adding things follows in its own collection, because where Add lives depends on the answer here."
+    },
+    {
+      "id": "today",
+      "page": "one",
+      "text": "TODAY\n\nThe map (first sheet): six things a phone can open for one house, four addresses, two icons by design, three ways in for a person. The shared screens are fine: one each, and nobody has to choose them.\n\nSam joins (second): ten screens on an iPhone, three things to carry, two people, one of them at the wall. #150 adds signing in and invites, and every older step stays.\n\nThe first evening (third): three web pages and two typed addresses before any app, ending on the icon the next step deletes.\n\nAdding a thing (fourth): one good conversation behind fourteen doors and twenty words."
+    },
+    {
+      "id": "shared",
+      "page": "one",
+      "text": "IN EVERY DIRECTION\n\n- Built on #150 (B, 12 December): the Elyir account opens the house, and an invite needs only an email. What changes here is what is taken away, so the account becomes the way in rather than the third way.\n- One Add a person, on People, on any phone that can change things. No joining square on the wall, no move, no eight letters, and no \"the code the house showed you\".\n- Every house is in Houses whether or not it pays for away. The hidden name #154 makes up is free; Anywhere is the paid switch, not the way into the app.\n- The wall keeps its passcode, because anybody can touch it. A phone never needs it.\n- The label stays: it is the one way to a hub with no network.\n- Takes back from AGENTS.md §5: \"nobody signs in to use the house\" (already reopened by #150) and \"every phone switches to the web address once\"."
+    },
+    {
+      "id": "a",
+      "page": "one",
+      "text": "A: ONE APP, AND THE BROWSER IS FOR GUESTS (CHOSEN)\n\nEvery phone uses Elyir Home (Houses until 18 December) from the App Store or Google Play, signed in. The store apps are built (home-hub-apps) but not in a store yet.\n\nhub.local on a phone becomes one screen: Get Elyir Home, or Just use it now for a guest, who installs nothing (first phone, 1 and 2).\n\nOn a new phone at home, the house on this Wi-Fi has Ask to join. Whoever is already in says yes from a notification, or the wall says yes with its passcode (second phone, 1 and 2). Somebody standing next to you scans a square on your phone, which opens Elyir Home or the store (third phone, 1). What they can do is chosen there (2), and the email invite is for somebody who isn't there (3).\n\nThe first evening starts in the app too. It finds a new hub on the network or over Bluetooth and sets it up there, handing it your Wi-Fi while the phone stays on it (fourth phone). That is design/setup-network's B, which was waiting for an app because Safari has no Bluetooth. Nobody types hub.local or 10.42.0.1.\n\nFOR: the only direction where a phone never meets a browser, so Add to Home Screen, Safari's separate storage and the hub.local icon all go at once. The only one that can find the hub by itself. \"Get the app\" is what a buyer already expects from a box like this.\n\nAGAINST: two store listings and their reviews, for the shell only (the panel inside still comes from the hub). An account for everyone but guests. Notifying an ask needs the store app's sealed sender, which waits on the APNs key."
+    },
+    {
+      "id": "b",
+      "page": "held",
+      "text": "B: ONE WEB APP, NO STORE NEEDED\n\nhouses.elyir.app is the app on every phone. hub.local on a phone opens it with the house already in, instead of offering its own icon. Signing in is what carries a house from Safari into the Home Screen copy, so the eight letters go (first phone, 1 and 2). Ready, at the end of setup, hands the house to Houses with a sign-in instead of offering a hub.local icon (second phone). The store app stays optional: the same site in a frame.\n\nFOR: nothing waits on Apple or Google; it ships on the hub's own schedule. The closest to what is built: #150, then taking things away.\n\nAGAINST: Safari's rituals stay: Share, Add to Home Screen, perhaps a second sign-in. The first evening keeps the label, the hub's Wi-Fi page and typing hub.local, because a web page can't find a hub by itself."
+    },
+    {
+      "id": "c",
+      "page": "held",
+      "text": "C: THE HOUSE'S OWN PAGE, AND HOUSES WHEN YOU NEED IT\n\nA one-house household keeps the hub.local icon that setup and People already hand out, and never meets Houses, an account or a code. A phone moves to Houses only when it is set to work away from home or joins a second house, and then by signing in. Joining asks the phones already in, and their yes needs no passcode (the phone, 1 and 2).\n\nFOR: the least change. Works with the internet down, and needs no account for a house that never leaves its Wi-Fi.\n\nAGAINST: two places to learn, and the move comes back for anybody who goes away. hub.local is not https, so it can't notify anybody that a phone is asking: the yes waits until somebody opens the house. The first evening stays as it is today."
+    },
+    {
+      "id": "rec",
+      "page": "one",
+      "text": "DECIDED 18 DECEMBER 2026 -- A, AND THE APP IS CALLED ELYIR HOME\n\nTemi picked A: one store app on every phone, signed in, and the browser only for a guest. Houses is renamed Elyir Home, to sit beside Elyir Home Hub the way an app sits beside its box. It lives at home.elyir.com (never on elyir.app, whose names are houses', and home.elyir.app already holds the at-home names nobody sees); houses.elyir.app forwards there so nothing already installed breaks. Inside the app a house is still a house: \"This house\" and \"Moving out\" keep their words.\n\nThe order: rename; take away what goes (the move, the eight letters, the hub.local icon on a phone); put every house in Elyir Home without paying; the store listings; then setting up from the app.\n\nB and C keep their cases on the page beside this one."
+    },
+    {
+      "id": "next",
+      "page": "one",
+      "text": "NEXT: ADDING THINGS\n\nThe fourth Today sheet starts a collection of its own: one door instead of fourteen, one word instead of twenty, and something on screen during every ritual. With A picked, Add lives in Elyir Home on a phone and on the wall, and the new collection decides its door and its words."
+    }
+  ],
+  "pages": [
+    {
+      "id": "one",
+      "name": "One app for the house",
+      "decided": {
+        "on": "2026-12-18",
+        "chose": "A, and the app is called Elyir Home",
+        "board": "AppA-map.dc.html"
+      }
+    },
+    {
+      "id": "held",
+      "name": "One app for the house: not chosen"
+    }
+  ]
+}

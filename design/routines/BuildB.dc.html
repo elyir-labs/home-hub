@@ -1,0 +1,95 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Plus Jakarta Sans", -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+      --ink: #f3f1ec; --ink-2: #c3c6cf; --muted: #8b90a0; --lamp: #e9b872; --lamp-ink: #2a1c07; --live: #74c69d;
+      --edge: rgba(255,255,255,.12); --surface: rgba(255,255,255,.07); }
+    .board { position: relative; overflow: hidden; color: var(--ink); background: #18243a; font-size: 17px; line-height: 1.4; }
+    .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .veil { position: absolute; inset: 0; background: rgba(9,13,24,.5); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+    .sheet { position: absolute; border-radius: 28px; border: 1px solid rgba(255,255,255,.14);
+      background: linear-gradient(rgba(38,45,62,.94), rgba(22,27,40,.96)); box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+    .lbl { font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .ttl { font-size: 32px; font-weight: 400; letter-spacing: -.02em; line-height: 1.1; }
+    .sub { font-size: 15px; color: var(--ink-2); }
+    .say { font-size: 24px; line-height: 1.55; letter-spacing: -.01em; color: var(--ink); }
+    .w { color: var(--ink); border-bottom: 2px dotted rgba(233,184,114,.75); padding-bottom: 1px; }
+    .w.on { color: var(--lamp); }
+    .btn { height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 20px; border-radius: 999px; font-size: 16px; font-weight: 500;
+      background: var(--surface); border: 1px solid var(--edge); color: var(--ink); white-space: nowrap; }
+    .btn.lamp { background: var(--lamp); border-color: var(--lamp); color: var(--lamp-ink); }
+    .btn.ghost { background: transparent; color: var(--ink-2); font-weight: 400; }
+    .chip { height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 999px; font-size: 15px;
+      background: var(--surface); border: 1px solid var(--edge); color: var(--ink-2); white-space: nowrap; }
+    .chip.picked { background: rgba(233,184,114,.16); border-color: var(--lamp); color: var(--ink); }
+    .chip.dash { background: transparent; border-style: dashed; }
+    .row { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid var(--edge); }
+    .ic { flex: none; width: 40px; height: 40px; border-radius: 13px; background: rgba(255,255,255,.08); display: grid; place-items: center; color: var(--ink-2); }
+    .ic.lamp { color: var(--lamp); }
+    .toggle { flex: none; width: 52px; height: 30px; border-radius: 999px; background: var(--lamp); position: relative; }
+    .toggle::after { content: ""; position: absolute; right: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #2a1c07; }
+    .toggle.off { background: rgba(255,255,255,.18); } .toggle.off::after { right: auto; left: 4px; background: #c9ccd3; }
+    /* the command bar, as Say.vue draws it on a wall */
+    .bar { position: absolute; left: 432px; top: 810px; width: 576px; height: 70px; border-radius: 35px; display: flex; align-items: center; gap: 14px; padding: 0 14px 0 14px;
+      background: linear-gradient(rgba(44,52,70,.92), rgba(28,34,48,.95)); border: 1px solid rgba(255,255,255,.22); box-shadow: 0 14px 40px rgba(0,0,0,.4); }
+    .orb { flex: none; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #8f7fd6, #2a2152 60%, #120f24); box-shadow: 0 0 0 3px rgba(255,255,255,.08); }
+    .bar .typed { flex: 1; font-size: 17px; color: var(--ink); white-space: nowrap; overflow: hidden; }
+    .bar .go { height: 36px; padding: 0 16px; border-radius: 999px; background: #f3f1ec; color: #1b1e27; display: grid; place-items: center; font-size: 15px; font-weight: 500; }
+    .reply { height: 46px; display: inline-flex; align-items: center; gap: 10px; padding: 0 20px; border-radius: 999px; background: #f3f1ec; color: #1b1e27; font-size: 15.5px; font-weight: 500; white-space: nowrap; }
+    .reply .u { color: #6b5320; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+    .tl { position: relative; height: 64px; }
+    .tl .axis { position: absolute; left: 0; right: 0; top: 30px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.09); }
+    .tl .dusk { position: absolute; top: 30px; height: 6px; background: linear-gradient(90deg, rgba(143,127,214,0), rgba(143,127,214,.35)); }
+    .tl .on { position: absolute; top: 26px; height: 14px; border-radius: 7px; background: var(--lamp); box-shadow: 0 0 18px rgba(233,184,114,.45); }
+    .tl .tick { position: absolute; top: 48px; font-size: 12.5px; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
+    .tl .flag { position: absolute; top: 0; font-size: 13.5px; color: var(--ink); transform: translateX(-50%); white-space: nowrap; }
+    .tl .flag b { color: var(--lamp); font-weight: 500; }
+    .tl .now { position: absolute; top: 22px; width: 2px; height: 22px; background: var(--ink-2); border-radius: 1px; }
+    .sec { font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  </style>
+</helmet>
+
+<!-- B: Routines gets New routine, a sentence made of choices. Every rule the house can run can be built and changed here, with no typing. -->
+<div class="board" style="width:1440px;height:900px">
+
+  <img class="shot" src="shots/house-empty.jpg" alt="">
+  <div class="ttl" style="position:absolute;left:393px;top:124px;font-size:40px;line-height:1.2">New routine</div>
+  <div style="position:absolute;left:393px;top:212px;width:560px">
+    <div class="sec">Start from</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+      <span class="chip picked"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 7v2M5.5 11.5l1.4 1M18.5 11.5l-1.4 1"/></svg>A light for the evenings</span><span class="chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Wake up slowly</span>
+      <span class="chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6 8 6v8H4z"/></svg>Someone comes home</span><span class="chip"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="1.5"/><circle cx="14.5" cy="12" r=".8"/></svg>A door left open</span><span class="chip">From nothing</span></div>
+  </div>
+  <div style="position:absolute;left:393px;top:358px;width:560px;padding:24px 26px;border-radius:24px;background:rgba(255,255,255,.05);border:1px solid var(--edge)">
+    <div class="say" style="font-size:24px;line-height:2.1">When it’s <span class="chip picked" style="height:42px;font-size:19px">6:00 PM <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></span> <span class="chip" style="height:42px;font-size:19px">every day <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></span><br>
+      turn <span class="chip" style="height:42px;font-size:19px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l5 7h-3l4 6H6l4-6H7z"/><path d="M12 16v5"/></svg>Christmas tree <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></span> <span class="chip" style="height:42px;font-size:19px">on <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></span><br>
+      and at <span class="chip" style="height:42px;font-size:19px">bedtime <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5 5 5-5"/></svg></span> turn it off.</div>
+    <div style="display:flex;gap:8px;margin-top:14px"><span class="chip dash"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Only if…</span><span class="chip dash"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>And also…</span></div>
+  </div>
+  <div style="position:absolute;left:393px;top:690px;width:560px;display:flex;gap:10px;align-items:center">
+    <span class="btn lamp">Keep it</span><span class="btn ghost">Cancel</span>
+    <span class="sub" style="margin-left:auto;font-size:14px">Tonight: on 6:00, off 10:30 PM</span></div>
+  <div class="sheet" style="left:990px;top:212px;width:390px;height:520px;padding:20px">
+    <div class="sec" style="margin:2px 0 12px 4px">When</div>
+    <div style="display:grid;gap:8px">
+      <div class="row" style="padding:10px 14px;border-color:var(--lamp);background:rgba(233,184,114,.12)"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span><div><div style="font-size:16px">At a specific time</div><div class="sub" style="font-size:13.5px">6:00 PM</div></div></div>
+      <div class="row" style="padding:10px 14px;"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 18h16M7 18a5 5 0 0 1 10 0M12 7v2M5.5 11.5l1.4 1M18.5 11.5l-1.4 1"/></svg></span><div><div style="font-size:16px">At sunset or sunrise</div><div class="sub" style="font-size:13.5px">Moves with the year</div></div></div>
+      <div class="row" style="padding:10px 14px;"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><div><div style="font-size:16px">At bedtime</div><div class="sub" style="font-size:13.5px">10:30 PM here</div></div></div>
+      <div class="row" style="padding:10px 14px;"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6 8 6v8H4z"/></svg></span><div><div style="font-size:16px">Someone comes home</div><div class="sub" style="font-size:13.5px">Or everyone leaves</div></div></div>
+      <div class="row" style="padding:10px 14px;"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="1.5"/><circle cx="14.5" cy="12" r=".8"/></svg></span><div><div style="font-size:16px">A door opens</div><div class="sub" style="font-size:13.5px">Or is left open</div></div></div>
+      <div class="row" style="padding:10px 14px;"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.5" r="1.5"/><path d="M10 21l2-6 3 3v3M9 11l3-3 3 3 2 1M12 8l-1 5"/></svg></span><div><div style="font-size:16px">Someone walks in</div><div class="sub" style="font-size:13.5px">Where there’s a sensor</div></div></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

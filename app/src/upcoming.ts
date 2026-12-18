@@ -10,6 +10,7 @@ import { t } from './words'
 
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 function allowedDay(r: Routine, d: Date): boolean {
+  if (r.once) return r.once === `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
   for (const c of r.if ?? []) {
     if (!Array.isArray(c) || c[0] !== 'weekday') continue
     const key = DAYS[d.getDay()], [, op, val] = c
@@ -36,8 +37,8 @@ export function nextSun(from: Date, rise: boolean): Date | null {
 export function nextRun(r: Routine, now: Date): Date | null {
   if (r.enabled === false) return null
   const w = r.when ?? {}
-  if ('time' in w) {
-    const [h, m] = String(w.time).split(':').map(Number)
+  if ('time' in w || 'bedtime' in w) {
+    const [h, m] = String('time' in w ? w.time : store.bedtime.at).split(':').map(Number)
     for (let day = 0; day < 8; day++) {
       const d = new Date(now); d.setDate(d.getDate() + day); d.setHours(h || 0, m || 0, 0, 0)
       if (d > now && allowedDay(r, d)) return d

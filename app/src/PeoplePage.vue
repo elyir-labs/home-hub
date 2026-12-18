@@ -16,10 +16,13 @@ import { CANCELED } from './code'
  * The phones used to live on the hub page. They are about who, not about the
  * little computer, so they moved here with the people they belong to.
  */
-import { computed, ref } from 'vue'
-import { store, notify, holdsKeys, loadPhones } from './store'
-import { letOut, removePhone, type Phone } from './api'
+import { computed, onMounted, ref } from 'vue'
+import { store, notify, holdsKeys, loadMe, loadPhones } from './store'
+import { getAddress, letOut, removePhone, type AddressState, type Phone } from './api'
 import { switchFor } from './move'
+import { offersOutside } from './address'
+import { shell } from './inapp'
+import AwayAsk from './AwayAsk.vue'
 import { seen } from './seen'
 import { initials, personTone } from './people'
 import Icon from './Icon.vue'
@@ -30,7 +33,6 @@ import { arrivals, arrivalLine, belongsTo, initialOf, memberLine, removeMember, 
 import { inApp, linkCode } from './inapp'
 import { locale } from './lang'
 import { t } from './words'
-import Words from './words/Words.vue'
 
 const people = computed(() => store.presence?.people ?? [])
 const state = (home: boolean | null) => home === true ? t('people.stateHome') : home === false ? t('people.stateAway') : t('people.stateNotSure')
@@ -60,20 +62,30 @@ async function remove(p: Phone) {
 const adding = ref(new URLSearchParams(location.search).get('add') === '1')
 
 /* Home only, or Anywhere (design/words-people/, C; the switch itself is design/away/, C): per phone, Home only
-   for all of them until somebody who keeps the house picks Anywhere for one. Only once the house has an
-   address -- before that there is nowhere else to reach it from -- and never for the wall, which stays home.
-   The choice used to be a switch labeled From outside, which nobody new could read (docs/wording.md). */
-const outside = (p: Phone) => switchFor(p, !!store.me?.address, keys.value)
-const address = computed(() => (store.me?.address ?? '').replace(/^https:\/\//, ''))
+   for all of them until somebody who keeps the house picks Anywhere for one, and never for the wall, which stays
+   home. The first Anywhere in a house that isn't set up for away from home yet asks for it under that phone
+   (AwayAsk.vue; design/one-address/, B) and sets the phone once it is on. */
+const away = ref<AddressState | null>(null)
+onMounted(async () => { try { away.value = await getAddress() } catch { /* an older hub, or no service: Anywhere waits */ } })
+const awayOn = computed(() => !!store.me?.address || !!away.value?.carried)
+const outside = (p: Phone) => switchFor(p, awayOn.value || offersOutside(away.value, shell), keys.value)
+const asking = ref('')
 const letting = ref('')
 const handing = ref(false)
 async function pick(p: Phone, anywhere: boolean) {
   if (anywhere === p.remote || letting.value) return
+  if (anywhere && !awayOn.value) { asking.value = p.id; return }
   letting.value = p.id
   try { await letOut(p.id, anywhere); await loadPhones(true); notify(anywhere ? t('people.worksAnywhere', { name: phoneName(p) }) : t('people.worksHomeOnly', { name: phoneName(p) })) }
   catch (e: any) { notify(e.message, 'error') }
   letting.value = ''
 }   // ?sheet=people&add=1 previews the steps
+async function awayIsOn(p: Phone) {
+  asking.value = ''
+  try { away.value = await getAddress() } catch { /* the next look says */ }
+  loadMe()
+  if (awayOn.value) await pick(p, true)
+}
 
 /* A phone that was let in at a wall is shown itself and nobody else -- the hub answers /phones with what
    this phone may see, not with the household. So the count below would be reading its own row back as
@@ -170,7 +182,7 @@ async function putOnAccount() {
       <li class="hub-wide" v-if="adding"><PhoneSteps /></li>
       <li v-if="store.status?.locked && keys">
         <span class="hub-k">{{ t('people.phonesHead') }}</span>
-        <span class="hub-v">{{ t('people.phonesCount', { n: store.phones.length }) }}<span class="hub-sub line"><Words v-if="address" k="people.phonesSubAddress"><template #address><b>{{ address }}</b></template></Words><template v-else>{{ t('people.phonesSub') }}</template></span></span>
+        <span class="hub-v">{{ t('people.phonesCount', { n: store.phones.length }) }}<span class="hub-sub line">{{ awayOn || offersOutside(away, shell) ? t('people.phonesSubAnywhere') : t('people.phonesSub') }}</span></span>
         <span></span>
       </li>
       <li v-else-if="store.status?.locked">
@@ -183,9 +195,10 @@ async function putOnAccount() {
           <li v-for="p in store.phones" :key="p.id">
             <span class="phones-icon"><Icon :name="p.kind === 'wall' ? 'home' : 'phone'" :size="16" /></span>
             <span class="phones-text"><span class="phones-name">{{ phoneName(p) }}<span class="phones-me" v-if="p.me"> · {{ t('people.thisOne') }}</span></span><span class="phones-sub">{{ phoneLine(p) }}</span></span>
-            <span class="phones-where" v-if="address && keys && p.kind === 'wall'"><span class="where-fixed">{{ t('people.homeOnly') }}</span></span>
+            <span class="phones-where" v-if="awayOn && keys && p.kind === 'wall'"><span class="where-fixed">{{ t('people.homeOnly') }}</span></span>
             <span class="phones-where" v-else-if="outside(p)"><span class="where-pick" :class="{ busy: letting === p.id }" role="radiogroup" :aria-label="t('people.whereWorks', { name: phoneName(p) })"><button role="radio" :aria-checked="!p.remote" @click="pick(p, false)">{{ t('people.homeOnly') }}</button><button role="radio" :aria-checked="p.remote" @click="pick(p, true)">{{ t('people.anywhere') }}</button></span></span>
             <button class="button small ghost" :class="{ busy: removing === p.id, warn: sure === p.id }" @click="remove(p)">{{ sure === p.id ? (p.me ? t('people.removeMeSure') : t('people.removeSure')) : t('common.remove') }}</button>
+            <AwayAsk class="phones-ask" v-if="asking === p.id && away" :state="away" :name="phoneName(p)" @on="awayIsOn(p)" @cancel="asking = ''" />
           </li>
         </ul>
       </li>
@@ -213,4 +226,5 @@ async function putOnAccount() {
 .arrival-s { display: block; font-size: 13.5px; line-height: 19px; color: var(--ink-2); margin-top: 2px; }
 .belongs-k { display: block; margin-bottom: 4px; }
 .invite-plus { background: transparent; border: 1px dashed var(--edge-hi); color: var(--ink-2); display: grid; place-items: center; }
+.phones-ask { grid-column: 1 / -1; }
 </style>

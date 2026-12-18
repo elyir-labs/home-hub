@@ -23,7 +23,10 @@ export function readingLabel(d: Device): string {
 /** A sensor called "Motion" or "Sensor" has nothing to add to its reading; a named one ("Hallway", "Under the stairs") does. */
 export function readingName(d: Device, room?: Room | null): string {
   const n = shortName(d, room)
-  return /^((motion|sensor|detector|temperature)\s*)+$/i.test(n) && (cap(d) === 'motion' || d.capability === 'sensor.temperature') ? '' : n
+  const kind = room ? n.slice(n.toLowerCase().startsWith(room.name.toLowerCase() + ' ') ? room.name.length + 1 : 0) : n   // "Garage temperature" in the Garage
+  return /^((motion|sensor|detector|temperature|humidity)\s*)+$/i.test(kind) && (cap(d) === 'motion' || d.capability === 'sensor.temperature' || d.capability === 'sensor.humidity') ? '' : n
 }
+/** The icon that says what a reading is, so a reading named only for its kind can go without the name. */
+export const readingIcon = (d: Device) => d.capability === 'sensor.humidity' ? 'drop' : d.capability === 'sensor.temperature' ? 'thermometer' : cap(d)
 /** Motion seen or a door open: the reading lights up. */
 export const readingOn = (d: Device) => (cap(d) === 'motion' || cap(d) === 'contact') && d.state === 'on'

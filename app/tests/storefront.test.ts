@@ -5,7 +5,7 @@
    all. A phone or wall outside the store app is untouched. */
 import { describe, expect, it } from 'vitest'
 import type { AddressState, Offer } from '../src/api'
-import { browserFor, offersOutside, takeWords } from '../src/address'
+import { browserFor, finishBy, offersOutside } from '../src/address'
 import { readShell } from '../src/inapp'
 import { shellQuery } from '../houses/src/shell'
 
@@ -31,7 +31,7 @@ describe('readShell', () => {
   })
 })
 
-describe('the setup step, by storefront', () => {
+describe('asking for away from home, by storefront', () => {
   it('is offered in a browser and on the wall, as before', () => {
     expect(offersOutside(fresh)).toBe(true)
     expect(offersOutside(fresh, null)).toBe(true)
@@ -46,15 +46,15 @@ describe('the setup step, by storefront', () => {
   })
 })
 
-describe('the button', () => {
-  it('names the browser that opens in the store app', () => {
-    expect(takeWords(offer, ios('US'))).toBe('Continue in Safari')
-    expect(takeWords(offer, { os: 'android', store: 'US' })).toBe('Continue in your browser')
+describe('finishing', () => {
+  it('opens the browser from the store app, and names it', () => {
+    expect(finishBy(offer, ios('US'))).toBe('browser')
     expect(browserFor(ios('US'))).toBe('Safari')
+    expect(browserFor({ os: 'android', store: 'US' })).toBe('your browser')
   })
-  it('is unchanged outside it', () => {
-    expect(takeWords(offer)).toBe('Continue on your phone')
-    expect(takeWords({ ...offer, pay: null } as Offer, ios('US'))).toBe('Give it this address')
+  it('is a code for a phone everywhere else, and nothing to pay by hand', () => {
+    expect(finishBy(offer)).toBe('code')
+    expect(finishBy({ ...offer, pay: null } as Offer, ios('US'))).toBe('hand')
   })
 })
 

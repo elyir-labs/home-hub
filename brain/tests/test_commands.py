@@ -244,6 +244,111 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class Names(unittest.IsolatedAsyncioTestCase):
+    """A word of a thing's name says which thing, and a word nobody's name has is asked about, never guessed past."""
+    def setUp(self):
+        self.hub = Hub()
+        self.hub.home.rooms["living"] = Room("living", "Living Room")
+        add = lambda r, d: (self.hub.home.rooms[r].devices.append(d), self.hub.home.devices.__setitem__(d.id, d))
+        add("living", Device("light.nightlight", "Living Room Nightlight", "living", "light", "off"))
+        add("living", Device("switch.tree", "Christmas Tree", "living", "switch", "off"))
+        add("living", Device("binary_sensor.patio", "Patio door", "living", "contact", "off"))
+        add("living", Device("lock.patio", "Patio door", "living", "lock", "locked"))
+
+    async def say(self, text, room="living"): return await self.hub.commands.say(text, room)
+
+    async def test_a_word_of_a_name_beats_the_kind(self):
+        for said in ("turn on Christmas light", "Christmas lights on", "turn on the tree lights", "turn on the tree"):
+            self.hub.acts.clear()
+            await self.say(said)
+            self.assertEqual(self.hub.acts, [("switch.tree", "on", {})], said)
+        self.hub.acts.clear()
+        await self.say("turn off christmas light", "kitchen")
+        self.assertEqual(self.hub.acts, [("switch.tree", "off", {})])
+
+    async def test_a_word_no_name_has_asks_instead_of_acting(self):
+        out = await self.say("turn on the disco light")
+        self.assertEqual((out["kind"], out["text"]), ("ask", "Did you mean Living Room Nightlight?"))
+        self.assertEqual(out["options"], [{"id": "light.nightlight", "name": "Living Room Nightlight", "label": "Living Room Nightlight on"}])
+        self.assertEqual(out["spoken"], "Did you mean Living Room Nightlight?")
+        out = await self.say("turn on the chrismas light")
+        self.assertEqual(out["text"], "Did you mean Christmas Tree?")
+        out = await self.say("Done of Christmas light.")
+        self.assertEqual((out["text"], out["options"][0]["label"]), ("Did you mean Christmas Tree?", "Christmas Tree"))
+        self.assertEqual(self.hub.acts, [])
+        self.assertFalse(self.hub.log.of("said")[-1]["detail"]["understood"])
+
+    async def test_a_time_in_the_sentence_never_asks_and_never_acts(self):
+        with self.assertRaises(NotUnderstood) as said:
+            await self.say("turn on the disco light at 6 pm")
+        self.assertEqual(str(said.exception), "Did you mean Living Room Nightlight? Say it again with that name and the time.")
+        self.assertEqual(self.hub.acts, [])
+        out = await self.say("christmas tree on at 6 pm")
+        self.assertEqual(out["kind"], "routine")
+        self.assertEqual(self.hub.acts, [])
+
+    async def test_the_kind_alone_still_means_the_room(self):
+        await self.say("turn on the lights")
+        self.assertEqual(self.hub.acts, [("light.nightlight", "on", {})])
+        self.hub.acts.clear()
+        await self.say("make the light brighter")
+        self.assertEqual(self.hub.acts, [("light.nightlight", "on", {"brightness_pct": 100})])
+
+    async def test_a_word_of_two_names_is_asked(self):
+        add = lambda r, d: (self.hub.home.rooms[r].devices.append(d), self.hub.home.devices.__setitem__(d.id, d))
+        add("living", Device("switch.garland", "Christmas Garland", "living", "switch", "off"))
+        out = await self.say("turn on the christmas lights")
+        self.assertEqual(out["text"], "Did you mean Christmas Tree or Christmas Garland?")
+        self.assertEqual([o["label"] for o in out["options"]], ["Christmas Tree on", "Christmas Garland on"])
+        await self.say("turn on the christmas garland")
+        self.assertEqual(self.hub.acts, [("switch.garland", "on", {})])
+
+    async def test_a_lock_and_a_sensor_sharing_a_name(self):
+        await self.say("Lock patio door.")
+        self.assertEqual(self.hub.acts, [("lock.patio", "lock", {})])
+        out = await self.say("is the patio door open?")
+        self.assertIn("closed", out["text"].lower())
+        out = await self.say("is the patio door locked?")
+        self.assertIn("locked", out["text"].lower())
+
+    async def answer(self, reply, said="turn on the disco light", options=("light.nightlight",)):
+        return await self.hub.commands.say(reply, "living", True, answering={"said": said, "options": list(options)})
+
+    async def test_a_tap_on_what_it_offered(self):
+        out = await self.hub.commands.say("turn on the disco light", "living", meant="light.nightlight")
+        self.assertEqual(out["text"], "Living Room Nightlight on.")
+        self.assertEqual(self.hub.acts, [("light.nightlight", "on", {})])
+
+    async def test_yes_does_it(self):
+        for reply in ("yes", "Yeah.", "yes please", "do it"):
+            self.hub.acts.clear()
+            out = await self.answer(reply)
+            self.assertEqual((out["kind"], self.hub.acts), ("done", [("light.nightlight", "on", {})]), reply)
+
+    async def test_no_asks_once_what_was_meant_and_does_nothing(self):
+        for reply in ("no", "Nope.", "no thanks"):
+            out = await self.answer(reply)
+            self.assertEqual((out["kind"], out["text"], out["spoken"]), ("again", "OK, what did you mean?", "OK, what did you mean?"), reply)
+        self.assertEqual(self.hub.acts, [])
+
+    async def test_no_with_a_name_runs_the_sentence_on_it(self):
+        out = await self.answer("no, the Christmas tree")
+        self.assertEqual((out["kind"], self.hub.acts), ("done", [("switch.tree", "on", {})]))
+
+    async def test_a_name_picks_one_of_several(self):
+        add = lambda r, d: (self.hub.home.rooms[r].devices.append(d), self.hub.home.devices.__setitem__(d.id, d))
+        add("living", Device("switch.garland", "Christmas Garland", "living", "switch", "off"))
+        both = ("switch.tree", "switch.garland")
+        out = await self.answer("yes", "turn on the christmas lights", both)
+        self.assertEqual((out["kind"], out["text"], len(out["options"])), ("again", "Which one?", 2))
+        await self.answer("the garland", "turn on the christmas lights", both)
+        self.assertEqual(self.hub.acts, [("switch.garland", "on", {})])
+
+    async def test_anything_else_is_a_new_sentence(self):
+        out = await self.answer("turn off the kitchen lights")
+        self.assertEqual(out["text"], "Kitchen lights off.")
+        self.assertNotIn(("light.nightlight", "on", {}), self.hub.acts)
+
 class Complete(unittest.IsolatedAsyncioTestCase):
     """The wall keyboard's completions (design/keyboard/, C): read-only, and never a sentence the grammar refuses."""
 
@@ -257,15 +362,16 @@ class Complete(unittest.IsolatedAsyncioTestCase):
 
     def test_what_is_typed_is_finished_from_the_house(self):
         c = Hub().commands
-        self.assertEqual(c.complete("kitchen li")[:3], ["kitchen lights off", "kitchen lights on", "dim the kitchen lights"])
+        self.assertEqual(c.complete("kitchen li")[:4], ["kitchen lights off", "kitchen lights on", "kitchen lights on at sunset", "dim the kitchen lights"])
         self.assertIn("movie in the den", c.complete("movie"))
         self.assertIn("lock the front door", c.complete("front"))
         self.assertEqual(c.complete("zzz"), [])
 
     def test_examples_are_this_houses_own_sentences(self):
         c = Hub().commands
-        self.assertEqual(c.examples(), ["hallway lights off", "movie in the den", "is anything on?"])
-        self.assertEqual(c.examples("garage"), ["is the side door locked?", "close the garage door", "is anything on?"])
+        # one of them is a routine said with a time, so the time words are seen (design/routines/SayA-Kept)
+        self.assertEqual(c.examples(), ["hallway lights off", "hallway lights on at sunset", "is anything on?"])
+        self.assertEqual(c.examples("garage"), ["is the side door locked?", "hallway lights on at sunset", "is anything on?"])
         self.assertTrue(set(c.examples("garage")) <= set(c._sentences(None)))
         bare = Hub(); bare.home.rooms = {"attic": Room("attic", "Attic")}
         self.assertEqual(bare.commands.examples(), ["is anything on?"])
@@ -273,7 +379,7 @@ class Complete(unittest.IsolatedAsyncioTestCase):
     async def test_refusals_offer_only_what_this_house_has(self):
         hub = Hub()
         with self.assertRaises(NotUnderstood) as c: await hub.commands.say("make me a sandwich", None)
-        self.assertEqual(str(c.exception), 'The house didn\'t catch that. Try "hallway lights off", "movie in the den" or '
+        self.assertEqual(str(c.exception), 'The house didn\'t catch that. Try "hallway lights off", "hallway lights on at sunset" or '
                                            '"is anything on?". Connect the assistant under Routines to ask in your own words.')
         with self.assertRaises(NotUnderstood) as c: await hub.commands.say("garage", None)
         self.assertEqual(str(c.exception), 'What should the Garage do? Try "is the side door locked?" or "close the garage door".')

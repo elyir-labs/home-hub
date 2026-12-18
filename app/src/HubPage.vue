@@ -16,10 +16,13 @@ import { hubCanHear } from './ear'
 import { getDrive, type DriveState } from './api'
 import { rowLine } from './drive'
 import { getAddress, turnAddress, type AddressState } from './api'
-import { outsideRow } from './address'
+import { awayRow } from './address'
 import type { Reach } from './switchReach'
 import BridgeCard from './BridgeCard.vue'
 import SwitchReach from './SwitchReach.vue'
+import RecordingSheet from './RecordingSheet.vue'
+import { getRecording, type RecordOffer } from './api'
+import { hubRow } from './recordOn'
 import Icon from './Icon.vue'
 import { locale, languageName, LANGUAGES } from './lang'
 import { showDeveloper } from './api'
@@ -34,6 +37,16 @@ const drive = ref<DriveState | null>(null)
 const driveOpen = ref(false)
 const startOverOpen = ref(false)
 getDrive().then(s => (drive.value = s)).catch(() => {})
+/* Camera recordings (design/recording-on/, A, HubOn): on a hub that can record, what it is doing and Change; off, Set up
+   opens the Cameras tab, where the offer is. */
+const recording = ref<RecordOffer | null>(null)
+const recordingOpen = ref(false)
+getRecording().then(o => (recording.value = o)).catch(() => {})
+const recordingRow = computed(() => recording.value?.can ? hubRow(recording.value) : null)
+function recordingButton() {
+  if (recording.value?.on) recordingOpen.value = true
+  else { store.recordAsk = true; store.goCameras = 'today' }
+}
 const busy = ref(false)
 async function backup() {
   if (busy.value) return
@@ -226,10 +239,10 @@ const netSub = computed(() => {
   if (!b.checked) return t(n.how === 'cable' ? 'hub.netGivenCable' : 'hub.netGivenUnchecked', { n: count, ssid: b.ssid ?? '' })
   return t('hub.netGiven', { n: count, ssid: b.ssid ?? '' })
 })
-/* The house's own address, once it has one (design/address/, All three after). A house without one
-   shows nothing here: it is asked once in setup, and where else it is offered is not this page. */
+/* Away from home (design/one-address/, B): on or off once the house has it, and before then how it turns on, with no
+   button -- it is asked for on People, the first time somebody picks Anywhere. */
 const address = ref<AddressState | null>(null)
-const outside = computed(() => outsideRow(address.value))
+const outside = computed(() => awayRow(address.value))
 const turning = ref(false)
 async function loadAddress() { try { address.value = await getAddress() } catch { /* an older hub, or no service: the row stays away */ } }
 async function turnOutside() {
@@ -341,7 +354,8 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
       <li v-if="outside">
         <span class="hub-k">{{ t('hub.addressRow') }}</span>
         <span class="hub-v">{{ outside.value }}<span class="hub-sub line">{{ outside.sub }}</span></span>
-        <button class="button small ghost" :class="{ busy: turning }" @click="turnOutside">{{ outside.action }}</button>
+        <button class="button small ghost" v-if="outside.action" :class="{ busy: turning }" @click="turnOutside">{{ outside.action }}</button>
+        <span v-else></span>
       </li>
       <li :class="{ asking: langOpen }">
         <span class="hub-k">{{ t('hub.languageRow') }}</span>
@@ -360,6 +374,11 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
         <span class="hub-k">{{ t('hub.updatesRow') }}</span>
         <span class="hub-v">{{ update?.auto ? t('hub.autoOn') : t('hub.autoOff') }}<span class="hub-sub line">{{ update?.verified ? t('hub.verified') : t('hub.unverified') }}</span></span>
         <button class="toggle" role="switch" :aria-checked="!!update?.auto" :aria-label="t('hub.autoLabel')" :class="{ on: update?.auto, busy: autoBusy }" @click="flipAuto"><span class="knob"></span></button>
+      </li>
+      <li v-if="recordingRow" class="hub-recording">
+        <span class="hub-k">{{ t('recordOn.hubRow') }}</span>
+        <span class="hub-v">{{ recordingRow.value }}<span class="hub-sub line">{{ recordingRow.sub }}</span></span>
+        <button class="button small" @click="recordingButton">{{ recordingRow.button }}</button>
       </li>
       <li v-if="reach?.switches.length" class="hub-switches">
         <span class="hub-k">{{ t('hub.switchesRow') }}</span>
@@ -452,6 +471,7 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
     <NetworkSheet v-if="netOpen" @close="closeNet" />
     <DriveSheet v-if="driveOpen && drive" :state="drive" @close="driveOpen = false" />
     <StartOverSheet v-if="startOverOpen" @close="startOverOpen = false" />
+    <RecordingSheet v-if="recordingOpen && recording" :offer="recording" @close="recordingOpen = false" @changed="o => (recording = o)" />
     <SwitchReach v-if="reachOpen" @close="reachOpen = false; loadReach()" />
     <BridgeCard v-if="opened" :bridge="opened" @close="open = null; loadBridges()" @changed="changed" />
   </div>

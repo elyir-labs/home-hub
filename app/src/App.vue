@@ -40,6 +40,7 @@ import ArtDefs from './ArtDefs.vue'
 import HomeView from './views/HomeView.vue'
 import RoomView from './views/RoomView.vue'
 import Viewer from './Viewer.vue'
+import MomentViewer from './MomentViewer.vue'
 import WhySheet from './WhySheet.vue'
 import SwitchSheet from './SwitchSheet.vue'
 import BridgeSheet from './BridgeSheet.vue'
@@ -257,6 +258,8 @@ const tab = ref<'home' | 'rooms' | 'cameras'>('home')
 /* The dock along the foot of every screen (design/every-screen/, B) */
 const docked = computed(() => nav.value === 'top')
 function go(t: 'home' | 'rooms' | 'cameras') { tab.value = t; open(null) }
+/* What happened's camera line: the Cameras tab, on the day the line counted. Taken once, then cleared. */
+watch(() => store.goCameras, d => { if (d) { store.cameraDay = d; go('cameras'); store.goCameras = null } })
 /* A room just taken away (design/room-edit/, A): its card stays on the Rooms tab, drained, as the undo. Where
    there is no Rooms tab, the line saying it went carries the same undo. Watched rather than told: the house's
    push that the room is gone can arrive before the answer, and takes the room screen down with it. */
@@ -555,6 +558,7 @@ onUnmounted(() => {
     <Household :inert="previewingSetup || undefined" v-if="showingHome && !shut && !tv && nav === 'top'" :room="room?.id ?? null" :docked="docked" :tab="tab" :in-room="!!room" :now="shown" @go="go" />
 
     <Viewer />
+    <MomentViewer />
     <Opened v-if="store.opened" :class="{ docked }" />
     <MusicPane v-if="store.musicPane" />
     <PrinterPane v-if="store.printer" />

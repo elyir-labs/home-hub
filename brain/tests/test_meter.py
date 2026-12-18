@@ -105,6 +105,59 @@ class WorkingIsLearned(unittest.TestCase):
         self.assertEqual(meter.watts({"state": "1.2", "attributes": {"unit_of_measurement": "kW"}}), 1200.0)
 
 
+
+def switched(home, state, user=None, parent=None):
+    return home.apply_state("switch.plug", {"entity_id": "switch.plug", "state": state, "attributes": {"friendly_name": "Plug"},
+                                           "last_changed": "2026-12-18T12:52:00+00:00",
+                                           "context": {"id": "c", "user_id": user, "parent_id": parent}})
+
+
+def reads(home, w):
+    return home.apply_state("sensor.plug_power", {"entity_id": "sensor.plug_power", "state": w, "attributes": {"device_class": "power"}})
+
+
+class ItCutOut(unittest.TestCase):
+    """design/plug-cutout/, A in amber: off by itself near its limit is a cut-out, until it is on again."""
+    def test_off_by_itself_near_its_limit(self):
+        home = Home().build(*plug_house(watts="1950"))
+        d = switched(home, "off")
+        self.assertEqual((d.attrs["cut_watts"], d.attrs["cut_at"]), (1950, datetime.fromisoformat("2026-12-18T12:52:00+00:00").timestamp()))
+        self.assertTrue(home.cuts.changed)
+
+    def test_its_zero_reading_first_still_counts_what_it_drew(self):
+        home = Home().build(*plug_house(watts="1700"))
+        reads(home, "0")
+        self.assertEqual(switched(home, "off").attrs["cut_watts"], 1700)
+
+    def test_switched_off_by_a_person_or_the_house_is_not(self):
+        for who in ({"user": "someone"}, {"parent": "an-automation"}):
+            home = Home().build(*plug_house(watts="1950"))
+            self.assertNotIn("cut_at", switched(home, "off", **who).attrs)
+
+    def test_off_by_itself_far_under_its_limit_is_a_button(self):
+        home = Home().build(*plug_house(watts="400"))
+        self.assertNotIn("cut_at", switched(home, "off").attrs)
+
+    def test_a_plug_that_never_cuts_out_never_did(self):
+        home = Home().build(*plug_house(watts="1950", limit_on="off"))
+        self.assertNotIn("cut_at", switched(home, "off").attrs)
+
+    def test_going_away_is_not_cutting_out(self):
+        home = Home().build(*plug_house(watts="1950"))
+        self.assertNotIn("cut_at", switched(home, "unavailable").attrs)
+
+    def test_on_again_ends_it(self):
+        home = Home().build(*plug_house(watts="1950"))
+        switched(home, "off"); home.cuts.changed = False
+        self.assertNotIn("cut_at", switched(home, "on").attrs)
+        self.assertEqual((home.cuts.seen, home.cuts.changed), ({}, True))
+
+    def test_a_restarted_hub_still_says_it(self):
+        home = Home(); home.cuts = meter.Cuts({"switch.plug": {"at": 1.0, "watts": 1950}})
+        self.assertEqual(home.build(*plug_house(on="off", watts="0")).devices["switch.plug"].attrs["cut_watts"], 1950)
+        home = Home(); home.cuts = meter.Cuts({"switch.plug": {"at": 1.0, "watts": 1950}})
+        self.assertNotIn("cut_at", home.build(*plug_house()).devices["switch.plug"].attrs)
+
 class ItsDay(ApiTest):
     """Today hour by hour, from whichever of its energy readings Home Assistant has hours for."""
     def asked(self, have: dict):
