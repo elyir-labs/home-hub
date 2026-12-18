@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4743 entries</span><span>288 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 115</span></div>
+  <div class="sum"><span>4749 entries</span><span>288 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 115</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
@@ -82,7 +82,7 @@
     <a href="#panel-app">app <span>197</span></a>
     <a href="#panel-band">band <span>23</span></a>
     <a href="#panel-reach">reach <span>16</span></a>
-    <a href="#panel-command">command <span>42</span></a>
+    <a href="#panel-command">command <span>44</span></a>
     <a href="#panel-keyboard">keyboard <span>13</span></a>
     <a href="#panel-tv">tv <span>109</span></a>
     <a href="#panel-rest">rest <span>87</span></a>
@@ -99,7 +99,7 @@
     <a href="#hub-board">Hub · board <span>14</span></a>
     <a href="#hub-bridge">Hub · bridge <span>30</span></a>
     <a href="#hub-comfort">Hub · comfort <span>2</span></a>
-    <a href="#hub-commands">Hub · commands <span>129</span></a>
+    <a href="#hub-commands">Hub · commands <span>133</span></a>
     <a href="#hub-controller">Hub · controller <span>36</span></a>
     <a href="#hub-developer">Hub · developer <span>20</span></a>
     <a href="#hub-door-sensor">Hub · door_sensor <span>13</span></a>
@@ -16030,6 +16030,16 @@
         <td class="where">Under the command box while the microphone is on</td>
       </tr>
       <tr>
+        <td class="key">sayYesOrNo</td>
+        <td><div class="text">Say yes or no</div></td>
+        <td class="where">On the Did you mean card while the house listens for the answer, before any words are heard</td>
+      </tr>
+      <tr>
+        <td class="key">sayWhichOne</td>
+        <td><div class="text">Say which one, or no</div></td>
+        <td class="where">As sayYesOrNo when the card offers two or three things</td>
+      </tr>
+      <tr>
         <td class="key">try1</td>
         <td><div class="text">Try “<span class="hole">{a}</span>”</div></td>
         <td class="where">Under the command box, on Home or in a room, before anything is typed, when the house offers one example; {a} is a sentence this house runs, like “is anything on?”<div class="note">The sentences come from the hub (/say/examples), so every one runs in this house.</div></td>
@@ -19412,6 +19422,26 @@
         <td class="key">whatShouldThingDo</td>
         <td><div class="text">What should <span class="hole">{who}</span> do? Try &quot;<span class="hole">{name}</span> off&quot;.</div></td>
         <td class="where">Line under the command box when a thing was named with no word the house understands for it; {who} is the thing or group with its first letter lowercased (&quot;kitchen lights&quot;, &quot;all 3 fans&quot;, or a name), {name} the first thing's own name</td>
+      </tr>
+      <tr>
+        <td class="key">didYouMean</td>
+        <td><div class="text">Did you mean <span class="hole">{name}</span>?</div></td>
+        <td class="where">Line under the command box, and on the card after a spoken sentence, when the sentence named something the house could not be sure of; {name} is the thing it most likely meant</td>
+      </tr>
+      <tr>
+        <td class="key">didYouMeanOr</td>
+        <td><div class="text">Did you mean <span class="hole">{names}</span> or <span class="hole">{last}</span>?</div></td>
+        <td class="where">As didYouMean when two or three things fit; {names} is the first ones joined by commas, {last} the last</td>
+      </tr>
+      <tr>
+        <td class="key">whatDidYouMean</td>
+        <td><div class="text">OK, what did you mean?</div></td>
+        <td class="where">On the card after somebody answered no to didYouMean; the house then listens once more</td>
+      </tr>
+      <tr>
+        <td class="key">whichOne</td>
+        <td><div class="text">Which one?</div></td>
+        <td class="where">On the card after somebody answered yes to a didYouMeanOr question, which offered several things</td>
       </tr>
       <tr>
         <td class="key">notAnswering</td>

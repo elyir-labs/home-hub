@@ -57,7 +57,7 @@ export function tone(kind: Tone, soft = false) {
 
 /** Play a clip from the hub through the context the tap woke. False where there is none, so the caller can
  *  fall back to a plain audio element (a typed sentence never gets here: only a spoken one is answered aloud). */
-export function playClip(url: string): boolean {
+export function playClip(url: string, done?: () => void): boolean {
   if (!ctx || ctx.state !== 'running') return false
   const c = ctx
   hushClip()
@@ -70,10 +70,10 @@ export function playClip(url: string): boolean {
       const src = c.createBufferSource()
       src.buffer = buf
       src.connect(c.destination)
-      src.onended = () => { if (playing === src) playing = null }
+      src.onended = () => { if (playing === src) { playing = null; done?.() } }
       playing = src
       src.start()
-    } catch (e) { console.warn('[chime] could not play the answer', e) }
+    } catch (e) { console.warn('[chime] could not play the answer', e); if (mine === asked) done?.() }
   })()
   return true
 }

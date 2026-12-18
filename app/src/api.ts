@@ -1071,7 +1071,11 @@ export type Said = ({ kind: 'done'; text: string; said: string; count?: number }
   | { kind: 'explain'; question: string; answer: string; said: string } | (Proposal & { said: string })
   /* A look for the roofline, said rather than chosen, and playing on the roof now as a draft: kept only
      when told (design/roofline/SaidC.dc.html). */
-  | { kind: 'look'; occasion: string | null; occasion_name: string | null; colors: string[]; motion: string; pace: string; words: string; text: string; said: string } | (Routine & { kind: 'rule'; said: string })) & Answered
+  | { kind: 'look'; occasion: string | null; occasion_name: string | null; colors: string[]; motion: string; pace: string; words: string; text: string; said: string } | (Routine & { kind: 'rule'; said: string })
+  /* The house was not sure which thing was meant and asks rather than acting ("Did you mean ...?"), or asks once more
+     after a no ("OK, what did you mean?") or a yes to several ("Which one?"). Each option is what saying yes would do. */
+  | { kind: 'ask' | 'again'; text: string; options: Meant[]; said: string }) & Answered
+export type Meant = { id: string; name: string; label: string }
 /* What the house would say out loud, and the clip on the hub that says it. Present only when the sentence
    ARRIVED by microphone and the room is awake — the route decides, not the kind (docs/voice.md). `spoken`
    is the sentence either way, which is what makes it something a test can read without an engine running. */
@@ -1089,8 +1093,10 @@ export async function getHeard(): Promise<HeardRow[]> {
   const r = await request('/say/heard'); if (!r.ok) await fail(r)
   return (await r.json()).heard ?? []
 }
-export const say = (text: string, room?: string | null, spoken = false) =>
-  post<Said>('/say', { text, room: room ?? undefined, ...(spoken ? { spoken: true } : {}) })
+/** After "Did you mean ...?": `meant` runs the sentence on the thing tapped; `answering` sends a spoken yes, no or name. */
+export type SayAfter = { meant: string } | { answering: { said: string; options: string[] } }
+export const say = (text: string, room?: string | null, spoken = false, after?: SayAfter) =>
+  post<Said>('/say', { text, room: room ?? undefined, ...(spoken ? { spoken: true } : {}), ...after })
 /* What the sentence being typed could finish as, in the house's words: the wall keyboard's row above its letters
    (design/keyboard/, C). Read-only; every sentence is one the grammar runs. */
 export async function complete(text: string, room?: string | null): Promise<string[]> {
