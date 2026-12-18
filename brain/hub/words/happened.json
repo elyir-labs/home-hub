@@ -86,6 +86,8 @@
     "fullRestart": { "text": "a full restart", "where": "{rung} in the restart rows: everything the hub runs", "note": "Should match the name of the full restart on The hub" },
     "powerRestart": { "text": "a power off and on", "where": "{rung} in the restart rows: the whole machine" },
     "aRestart": { "text": "a restart", "where": "{rung} in the restart rows when the depth wasn't kept" },
+    "engineSignedIn": { "text": "let itself back in after its key to its own records stopped working.", "where": "Who changed what row, after The hub: it signed in to its own engine again by itself (design/reconnecting/, A)" },
+    "engineNewPassword": { "text": "let itself back in after its key to its own records stopped working, and restarted to do it.", "where": "Who changed what row, after The hub: it needed a new password for its own engine, and restarted it (design/reconnecting/, A)" },
     "restartAsked": { "text": "asked for {rung}.", "where": "Who changed what row: somebody restarted the hub; {rung} is quickRestart, fullRestart, powerRestart or aRestart" },
     "restartBack": { "text": "came back from {rung}.", "where": "Who changed what row, usually after The hub: the hub finished restarting; {rung} as in restartAsked" },
     "addressClaimed": { "text": "took a web address for the house.", "where": "Who changed what row: the house took its own web address for use away from home" },

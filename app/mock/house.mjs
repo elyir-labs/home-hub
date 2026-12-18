@@ -173,7 +173,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
      and right in a house. */
   const out = (t, act, tail) => ({ do: 'Remove', act, to: t.id,
     ask: `Remove ${t.name} from the house? ${tail}`, yes: `Yes, remove ${t.name}`, no: 'Keep it' })
-  const status = { driver: env.ENGINE === 'down' ? 'down' : 'ready', reason: env.ENGINE === 'down' ? "The hub's engine is not answering yet." : '',
+  const status = { driver: env.ENGINE === 'down' ? 'down' : 'ready', reason: env.ENGINE === 'down' ? 'This takes a minute or two. Nothing needs doing.' : '',
     version: 'v0.3.0',   // the build this mock is: the panel reloads itself when a status answers with another (store.ts, newBuild)
     screens: 2, setup_done: env.FRESH !== '1', owner: 'Jordan', home: "Jordan's house", location: true, rooms: 8, devices: 30, locked: env.LOCKED === '1',
     drivers: [
@@ -287,7 +287,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
   if (env.FRESH === '1') {
     outOfTheBox()
     const offline = /^(setup|screen)/.test(env.NET ?? '')
-    Object.assign(status, offline ? { driver: 'down', reason: "The hub's engine is not answering yet." } : { driver: 'fresh', reason: '' })
+    Object.assign(status, offline ? { driver: 'down', reason: 'This takes a minute or two. Nothing needs doing.' } : { driver: 'fresh', reason: '' })
   }
   const scenes = { movie: [['light', 'off', {}], ['media', 'on', {}]], guests: [['light', 'on', {}]], asleep: [['light', 'off', {}], ['media', 'off', {}], ['lock', 'lock', {}]], empty: [['light', 'off', {}], ['media', 'pause', {}]], away: [['light', 'off', {}], ['media', 'off', {}], ['switch', 'off', {}], ['lock', 'lock', {}]] }
   const events = [

@@ -13,6 +13,7 @@ from fastapi import Request
 from . import ha_setup
 from . import boxes, doorbell
 from .ha_adapter import HAAdapter, AuthError
+from .rekey import Rekey
 from . import forecast as forecast_of
 from .model import CONTROLS, Home, kinds_for, kind_of, default_kind
 from .events import EventLog, asked_by
@@ -125,7 +126,8 @@ class Hub:
     """Keeps the house model alive whatever the driver layer is doing.
 
     driver: "down" (HA not answering) → "fresh" (HA has no owner yet) → "needs-login" (HA is set up
-    but we hold no token) → "connecting" → "ready". Setup endpoints move it along; the loop keeps
+    but we hold no token) → "connecting" → "ready", or "stuck" when HA refuses the hub and it could not let
+    itself back in (hub/rekey.py). Setup endpoints move it along; the loop keeps
     retrying on its own, and the panel is told every time it changes.
     """
     def __init__(self):
@@ -200,6 +202,7 @@ class Hub:
         self.backup = Backup(self)                     # the house as one file, and back
         self.handover = Handover(self)                 # moving out: the house to the next people, kept as it is (design/leaving/)
         self.restart = Restart(self)                   # turning it off and on again, at the smallest rung that could help
+        self.rekey = Rekey(self)                       # back into its own engine when its key is refused
         self.address = Address(self)                   # the house's own name outside, and the switch for it: hub/address.py
         self.developer = Developer(self)               # for working on the hub: what it follows, SSH, the screens (design/developer/)
         self.sounds = Sounds(self)                     # noise and rain on a speaker, looped here, with a sleep timer
@@ -287,11 +290,16 @@ class Hub:
                     self._set("fresh"); await self._nap(10); continue
                 if not self.ha_token:
                     self._set("needs-login", wording("api.driverSetUpSeparately")); await self._nap(10); continue
-                self._set("connecting")
+                if self.driver != "stuck": self._set("connecting")
                 ha = HAAdapter(self.ha_url, self.ha_token)
                 try: await ha.connect()
                 except AuthError:
-                    self._set("needs-login", wording("api.driverKeyStopped")); await self._nap(10); continue
+                    # design/reconnecting/, A: the hub lets itself back in, and a person is asked only when it can't.
+                    if self.driver != "stuck": self._set("down", wording("api.driverStarting"))
+                    how = await self.rekey.let_in()
+                    if how:
+                        self.log.add("home", "engine", None, how, source="hub"); continue
+                    self._set("stuck", wording("api.driverStuck")); await self._nap(30); continue
                 except Exception as e:
                     log.warning("the home engine did not answer: %s", e)
                     self._set("down", wording("api.driverStarting")); await self._nap(3); continue

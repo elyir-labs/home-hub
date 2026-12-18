@@ -364,6 +364,8 @@ class Changes:
         if subject == "entry": return wording("happened.entry")
         if subject == "backup": return wording("happened.backup")
         if subject == "restore": return wording("happened.restore")
+        if subject == "engine":
+            return {"signed in": wording("happened.engineSignedIn"), "new password": wording("happened.engineNewPassword")}.get(new) or self.fallback(r, detail)
         if subject == "restart":
             rung = {"hub": wording("happened.quickRestart"), "everything": wording("happened.fullRestart"),
                     "machine": wording("happened.powerRestart")}.get(old or "") or wording("happened.aRestart")

@@ -11,6 +11,8 @@
     "tryNow": { "text": "Try now", "where": "Button at the right of the band along the foot; checks again at once" },
     "connected": { "text": "Connected", "where": "Word in the corner of the top bar and the foot of the side list, while the hub is answering", "note": "Said only while both the live connection and fresh requests get through." },
     "cantReach": { "text": "Can’t reach the hub", "where": "Word in the corner of the top bar and the foot of the side list, once the band is up or the live connection has gone" },
+    "starting": { "text": "Starting", "where": "Word in the corner of the top bar and the foot of the side list, while the hub answers but the house behind it is still starting" },
+    "notWorking": { "text": "Not working", "where": "Word in the corner of the top bar and the foot of the side list, when the hub couldn't get back into its own records (design/reconnecting/, A)" },
     "reconnecting": { "text": "Reconnecting", "where": "Word in the corner of the top bar and the foot of the side list, while the live connection comes back" },
     "stillOn": { "text": "Still on", "where": "What a device's card says when a tap to turn it off didn't reach the hub" },
     "stillOff": { "text": "Still off", "where": "What a device's card says when a tap to turn it on didn't reach the hub" },

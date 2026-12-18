@@ -7,7 +7,7 @@ import { inApp } from './inapp'
 import { t } from './words'
 import { narrow } from './band'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { store, start, halt, deviceById, load, foundCount, visibleRooms, activity, roomActive, houseLine, weatherLine, needsSetup, dismissToast, updateReady, forgetDone, cap, linkNow, clockNow, runScene, scenesFor, notify, removedRooms, removedRoom } from './store'
+import { store, start, halt, deviceById, load, foundCount, visibleRooms, activity, roomActive, houseLine, weatherLine, needsSetup, dismissToast, updateReady, forgetDone, cap, linkNow, clockNow, runScene, scenesFor, notify, removedRooms, removedRoom, restartHub } from './store'
 import { bringBack } from './roomEdit'
 import { bandFor, probe, reach } from './reach'
 import { door } from './door'
@@ -69,9 +69,11 @@ import RoomsView from './views/RoomsView.vue'
 import CamerasView from './views/CamerasView.vue'
 import TopBar from './TopBar.vue'
 import Household from './Household.vue'
+import StartOverSheet from './StartOverSheet.vue'
 import { locale } from './lang'
 
 const now = ref(new Date())
+const stuckStartOver = ref(false)
 const screen = isScreen()   // a wall screen for a hub elsewhere, or for this one: it has a room of its own (design/companion/, C)
 const selected = ref<string | null>(new URLSearchParams(location.search).get('room') ?? (screen ? screenRoom() : null) ?? safeGet('room'))   // ?room=kitchen deep-links a kiosk
 function safeGet(k: string) { try { return localStorage.getItem(k) } catch { return null } }
@@ -507,6 +509,18 @@ onUnmounted(() => {
           <p>{{ store.updating.left > 0 ? t('app.backInAbout', { n: store.updating.left }) : t('app.updateTakingLonger') }}</p>
           <p class="keeps">{{ t('app.lightsKeepWorking') }}</p>
         </template>
+        <!-- design/reconnecting/, A: the hub tried to let itself back into its own records and couldn't. The
+             only screen in that story with buttons, because it is the only moment a person can help. -->
+        <template v-else-if="store.loaded && store.status?.driver === 'stuck' && !store.restoring">
+          <span class="offline-icon"><Icon name="home" :size="28" /></span>
+          <h1 class="display">{{ t('app.hubStuck') }}</h1>
+          <p>{{ store.status.reason }}</p>
+          <div class="offline-actions">
+            <button class="button" @click="restartHub('everything')">{{ t('app.stuckRestart') }}</button>
+            <button class="button ghost" @click="stuckStartOver = true">{{ t('app.stuckStartOver') }}</button>
+          </div>
+          <p class="keeps">{{ t('app.stuckSmall') }}</p>
+        </template>
         <template v-else-if="store.loaded && store.status && store.status.driver !== 'ready'">
           <span class="offline-icon pulse"><Icon name="home" :size="28" /></span>
           <h1 class="display">{{ store.restoring ? t('app.restoring') : store.status.driver === 'down' ? t('app.hubStarting') : t('app.reconnecting') }}</h1>
@@ -535,6 +549,7 @@ onUnmounted(() => {
         <HomeView v-else key="home-stack" :rooms="rooms" :now="shown" :top-nav="nav === 'top'" @open="open" />
       </Transition>
     </main>
+    <StartOverSheet v-if="stuckStartOver" @close="stuckStartOver = false" />
     <TvView v-if="tv && !setup && !shut && !offline && !idle" :rooms="rooms" :here="tvRoom" :home="tvHome" :now="shown" @open="open" />
 
     <Household :inert="previewingSetup || undefined" v-if="showingHome && !shut && !tv && nav === 'top'" :room="room?.id ?? null" :docked="docked" :tab="tab" :in-room="!!room" :now="shown" @go="go" />

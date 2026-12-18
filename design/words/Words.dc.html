@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4679 entries</span><span>293 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 72</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 119</span></div>
+  <div class="sum"><span>4687 entries</span><span>293 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 72</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 119</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
@@ -79,9 +79,9 @@
     <a href="#panel-join">join <span>52</span></a>
     <a href="#panel-asks">asks <span>21</span></a>
     <a href="#panel-away">away <span>4</span></a>
-    <a href="#panel-app">app <span>193</span></a>
+    <a href="#panel-app">app <span>197</span></a>
     <a href="#panel-band">band <span>23</span></a>
-    <a href="#panel-reach">reach <span>14</span></a>
+    <a href="#panel-reach">reach <span>16</span></a>
     <a href="#panel-command">command <span>39</span></a>
     <a href="#panel-keyboard">keyboard <span>13</span></a>
     <a href="#panel-tv">tv <span>109</span></a>
@@ -108,7 +108,7 @@
     <a href="#hub-glow">Hub · glow <span>4</span></a>
     <a href="#hub-ha-setup">Hub · ha_setup <span>1</span></a>
     <a href="#hub-handover">Hub · handover <span>1</span></a>
-    <a href="#hub-happened">Hub · happened <span>132</span></a>
+    <a href="#hub-happened">Hub · happened <span>134</span></a>
     <a href="#hub-healed">Hub · healed <span>25</span></a>
     <a href="#hub-health">Hub · health <span>15</span></a>
     <a href="#hub-lock">Hub · lock <span>1</span></a>
@@ -14937,6 +14937,26 @@
         <td class="where">Heading of the full-screen wait while the hub restores from a backup</td>
       </tr>
       <tr>
+        <td class="key">hubStuck</td>
+        <td><div class="text">The hub can’t get back into its records</div></td>
+        <td class="where">Heading of the full-screen page when the hub tried to let itself back into its own records and couldn't (design/reconnecting/, A)</td>
+      </tr>
+      <tr>
+        <td class="key">stuckRestart</td>
+        <td><div class="text">Restart the hub</div></td>
+        <td class="where">First button on The hub can’t get back into its records; a full restart</td>
+      </tr>
+      <tr>
+        <td class="key">stuckStartOver</td>
+        <td><div class="text">Start over…</div></td>
+        <td class="where">Second button on The hub can’t get back into its records; opens Start over, behind the passcode</td>
+      </tr>
+      <tr>
+        <td class="key">stuckSmall</td>
+        <td><div class="text">Start over erases the house on the hub, and the house’s things are added again. Restarting is safe to try first.</div></td>
+        <td class="where">Small line under the two buttons on The hub can’t get back into its records</td>
+      </tr>
+      <tr>
         <td class="key">hubStarting</td>
         <td><div class="text">The hub is starting</div></td>
         <td class="where">Heading of the full-screen wait while the home engine inside the hub is starting</td>
@@ -15934,6 +15954,16 @@
         <td class="key">cantReach</td>
         <td><div class="text">Can’t reach the hub</div></td>
         <td class="where">Word in the corner of the top bar and the foot of the side list, once the band is up or the live connection has gone</td>
+      </tr>
+      <tr>
+        <td class="key">starting</td>
+        <td><div class="text">Starting</div></td>
+        <td class="where">Word in the corner of the top bar and the foot of the side list, while the hub answers but the house behind it is still starting</td>
+      </tr>
+      <tr>
+        <td class="key">notWorking</td>
+        <td><div class="text">Not working</div></td>
+        <td class="where">Word in the corner of the top bar and the foot of the side list, when the hub couldn't get back into its own records (design/reconnecting/, A)</td>
       </tr>
       <tr>
         <td class="key">reconnecting</td>
@@ -17861,9 +17891,9 @@
         <td class="where">Line on the starting screen when the home engine was set up by hand and the hub has no key to it<div class="note">The hub's home engine (Home Assistant) was set up by somebody else and the hub has no key to it; docs/wording.md keeps the engine's name off the screen</div></td>
       </tr>
       <tr>
-        <td class="key">driverKeyStopped</td>
-        <td><div class="text">The hub can no longer get into its own records, so this won't clear by itself. The switches on the wall still work.</div></td>
-        <td class="where">Under Reconnecting on every screen, when the home engine inside the hub refuses the hub's saved key<div class="note">There is no way back from this on screen yet once the house is set up; docs/wording.md says so.</div></td>
+        <td class="key">driverStuck</td>
+        <td><div class="text">It tried by itself and couldn’t. The switches on the wall still work, but nothing on the screens does until this is fixed.</div></td>
+        <td class="where">Under The hub can’t get back into its records, on every screen, when the home engine inside the hub refused the hub and it could not let itself back in (design/reconnecting/, A)</td>
       </tr>
       <tr>
         <td class="key">ownerNameNeeded</td>
@@ -20528,6 +20558,16 @@
         <td class="key">aRestart</td>
         <td><div class="text">a restart</div></td>
         <td class="where">{rung} in the restart rows when the depth wasn't kept</td>
+      </tr>
+      <tr>
+        <td class="key">engineSignedIn</td>
+        <td><div class="text">let itself back in after its key to its own records stopped working.</div></td>
+        <td class="where">Who changed what row, after The hub: it signed in to its own engine again by itself (design/reconnecting/, A)</td>
+      </tr>
+      <tr>
+        <td class="key">engineNewPassword</td>
+        <td><div class="text">let itself back in after its key to its own records stopped working, and restarted to do it.</div></td>
+        <td class="where">Who changed what row, after The hub: it needed a new password for its own engine, and restarted it (design/reconnecting/, A)</td>
       </tr>
       <tr>
         <td class="key">restartAsked</td>

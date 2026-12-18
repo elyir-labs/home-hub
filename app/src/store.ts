@@ -837,7 +837,7 @@ export function restartLink(up: boolean): boolean {
    read back from the hub when it returns and reopens where it was, a phone asking to join asks again,
    and a restart still puts the person back on the page they asked from (`restarting.from`). */
 /** The corner's word and its dot, from the live connection and from whether fresh requests get through. */
-export const linkNow = () => linkWord(store.linkUp, store.linkLost, reach.out)
+export const linkNow = () => linkWord(store.linkUp, store.linkLost, reach.out, store.status?.driver)
 export const hubAway = () => !!(store.restarting?.lost || store.updating?.lost || (store.restoring && store.linkLost))
 export function clearForAway() {
   store.sheet = null

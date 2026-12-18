@@ -91,8 +91,11 @@ export function bandFor(o: { out: boolean; lost: boolean; since: number | null; 
   }
 }
 
-/** The corner's word: Connected only while both the live connection and fresh requests are getting through. */
-export function linkWord(up: boolean, lost: boolean, out: boolean): { word: string; cls: string } {
+/** The corner's word: Connected only while both the live connection and fresh requests are getting through,
+    and the house behind the hub is working (design/reconnecting/: never Connected while nothing works). */
+export function linkWord(up: boolean, lost: boolean, out: boolean, driver = 'ready'): { word: string; cls: string } {
+  if (up && !out && driver === 'stuck') return { word: t('reach.notWorking'), cls: 'out' }
+  if (up && !out && driver !== 'ready') return { word: t('reach.starting'), cls: '' }
   if (up && !out) return { word: t('reach.connected'), cls: 'up' }
   if (out || lost) return { word: t('reach.cantReach'), cls: 'out' }
   return { word: t('reach.reconnecting'), cls: '' }
