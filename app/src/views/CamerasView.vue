@@ -24,12 +24,14 @@
  * put up to watch, which is a strange way to fill a screen.
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { getMoments, momentPicture, type Moment, type Moments, type Room } from '../api'
+import { getMoments, getRecording, momentPicture, type Moment, type Moments, type RecordOffer as Offer, type Room } from '../api'
 import { cap, deviceById, store } from '../store'
 import { useArrive } from '../arrive'
 import { narrow } from '../band'
 import { DAYS, fit, heading, headingCount, length, phoneFit, restCard, restRow, summary, whenLine } from '../moments'
 import CameraTile from '../tiles/CameraTile.vue'
+import RecordOffer from '../RecordOffer.vue'
+import { offering } from '../recordOn'
 import { t } from '../words'
 
 const props = defineProps<{ rooms: Room[]; woke?: number }>()
@@ -56,6 +58,30 @@ async function load() {
 let timer: ReturnType<typeof setInterval> | undefined
 onMounted(() => { load(); timer = setInterval(load, 60_000) })
 onUnmounted(() => clearInterval(timer))
+
+/* Turning recording on (design/recording-on/, A): the offer takes the place the clips will have, and the frames go to
+   one row as they will be. While it waits for a drive it looks every few seconds, so plugging one in changes it. */
+const offer = ref<Offer | null>(null)
+const asking = computed(() => !recorded.value && offering(offer.value, cameras.value.length, store.recordAsk))
+async function loadOffer() {
+  try { offer.value = await getRecording() } catch { offer.value = null }
+  window.clearTimeout(offerTimer)
+  // Started, the recorder takes a little while to answer: the clips' place is looked for until it does.
+  const coming = !!offer.value?.on && !recorded.value
+  if (coming) load()
+  const waiting = coming || (asking.value && (!offer.value?.drives.length || offer.value?.busy))
+  if (asking.value || offer.value?.busy || coming) offerTimer = window.setTimeout(loadOffer, waiting ? 3000 : 30_000)
+}
+let offerTimer = 0
+onMounted(loadOffer)
+onUnmounted(() => window.clearTimeout(offerTimer))
+function started(o: Offer) { offer.value = o; store.recordAsk = false; loadOffer() }
+watch(() => offer.value?.on, (on, was) => { if (on && !was) load() })
+function later() { if (offer.value) offer.value = { ...offer.value, declined: true } }
+const unplugged = computed(() => !recorded.value && !!seen.value?.unplugged)
+/* Four across whatever the count, so the frames stay the size the board drew and the offer fits under them on a wall;
+   three frames end short rather than growing into the offer's room. */
+const across = 4
 watch(() => store.cameraDay, load)
 watch(() => store.moment, (m, was) => { if (was && !m) load() })
 
@@ -84,7 +110,7 @@ function measure() {
   const first = el?.firstElementChild as HTMLElement | undefined
   if (!el || !first || !cameras.value.length) return
   const cell = first.getBoundingClientRect().width || 340       // the column width CSS chose for this screen
-  if (recorded.value) {                                          // one row along the top, each frame 16:9
+  if (recorded.value || asking.value) {                          // one row along the top, each frame 16:9
     rows.value = 1
     rowHeight.value = phone.value ? 0 : Math.round(cell * 9 / 16)
     return
@@ -107,18 +133,22 @@ onMounted(() => {
 onUnmounted(() => watching?.disconnect())
 watch(() => cameras.value.length, () => nextTick(measure))
 watch(recorded, () => nextTick(() => { measure(); if (row.value) { watching?.observe(row.value); measureRow() } }))
+watch(asking, () => nextTick(measure))
 </script>
 
 <template>
-  <section class="cameras" :class="{ recorded, 'on-phone': phone }">
+  <section class="cameras" :class="{ recorded, offering: asking, 'on-phone': phone }" :style="{ '--cam-across': across }">
     <header class="stage-head"><h1 class="display">{{ t('home.cameras') }}</h1></header>
     <div
       class="cameras-all" ref="grid" :class="flow" v-if="cameras.length"
-      :style="{ '--cam-rows': rows, '--cam-row': rowHeight ? `${rowHeight}px` : recorded ? 'auto' : '1fr' }"
+      :style="{ '--cam-rows': rows, '--cam-row': rowHeight ? `${rowHeight}px` : recorded || asking ? 'auto' : '1fr' }"
     >
-      <CameraTile v-for="(c, i) in cameras" :key="c.id" :device="c" :quiet="recorded && phone" :style="{ '--flow-i': i }" v-hold="() => (store.opened = c)" />
+      <CameraTile v-for="(c, i) in cameras" :key="c.id" :device="c" :quiet="(recorded || asking) && phone" :style="{ '--flow-i': i }" v-hold="() => (store.opened = c)" />
     </div>
     <p class="empty" v-else>{{ t('home.camerasNone') }}</p>
+
+    <RecordOffer v-if="asking && offer" :offer="offer" :phone="phone" @changed="started" @later="later" />
+    <p class="moments-none" v-if="unplugged">{{ t('recordOn.unplugged', { model: offer?.drive?.model || t('recordOn.noModel') }) }}</p>
 
     <section class="moments" v-if="recorded && cameras.length" :aria-label="t('cameras.section')">
       <header class="moments-head">

@@ -2764,6 +2764,54 @@ async def camera_moments(day: str = "today"):
     return await asyncio.to_thread(hub.recording.listing, day)
 
 
+# ---------- turning recording on (design/recording-on/, A) ----------
+
+@app.get("/cameras/recording")
+async def camera_recording():
+    """Whether this hub can record, the USB drives plugged in, how long clips are kept and which cameras are recorded."""
+    hub.ready()
+    return await hub.recording.offer()
+
+
+@app.post("/cameras/recording")
+async def camera_recording_start(body: dict):
+    """Start recording on a USB drive, named by its serial. The host checks the drive again before it mounts it."""
+    hub.ready()
+    if not hub.recording.can(): raise HTTPException(409, wording("recording.refusedHub"))
+    try:
+        return await hub.recording.start(str(body.get("serial") or ""), int(body.get("days") or 14),
+                                         list(body.get("off") or []), body.get("erase") is True)
+    except ValueError as e: raise HTTPException(409, str(e))
+
+
+@app.post("/cameras/recording/settings")
+async def camera_recording_settings(body: dict):
+    """How long clips are kept, and which cameras are recorded: {"days": 7|14|30, "cameras": {id: bool}}."""
+    hub.ready()
+    days = body.get("days")
+    try: return await hub.recording.change(int(days) if days is not None else None, body.get("cameras") if isinstance(body.get("cameras"), dict) else None)
+    except ValueError as e: raise HTTPException(400, str(e))
+
+
+@app.delete("/cameras/recording")
+async def camera_recording_stop():
+    hub.ready()
+    return await hub.recording.stop()
+
+
+@app.post("/cameras/recording/clear")
+async def camera_recording_clear():
+    hub.ready()
+    return await hub.recording.clear()
+
+
+@app.post("/cameras/recording/later")
+async def camera_recording_later():
+    """Not now: the Cameras tab stops offering; The hub's Cameras row still can."""
+    hub.ready()
+    return hub.recording.decline()
+
+
 def _moment(mid: str) -> str:
     if not hub.recording.on(): raise HTTPException(404, "nothing is kept on this hub")
     if not re.fullmatch(r"\d+\.\d+-[a-z0-9]+", mid): raise HTTPException(404, "no such moment")

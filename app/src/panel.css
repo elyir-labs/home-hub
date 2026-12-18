@@ -14708,13 +14708,24 @@ button.reading[data-held] {
   flex: 0 0 auto;
   grid-auto-columns: calc((100% - 2 * 20px) / 3);
 }
+/* Offering to keep recordings (design/recording-on/, A): the frames are one row, four across as the board drew them, and
+   the offer takes the place the clips will have. */
+.cameras.offering .cameras-all {
+  flex: 0 0 auto;
+  grid-auto-columns: calc((100% - (var(--cam-across, 3) - 1) * 20px) / var(--cam-across, 3));
+}
+.cameras.offering .cameras-all > .tile.camera {
+  border-radius: var(--r-lg);
+}
 .cameras.recorded .cameras-all > .tile.camera {
   border-radius: var(--r-lg);
 }
-.stage:has(> .cameras.recorded.on-phone) {
+.stage:has(> .cameras.recorded.on-phone),
+.stage:has(> .cameras.offering.on-phone) {
   overflow-y: auto;
 }
-.cameras.recorded.on-phone .cameras-all {
+.cameras.recorded.on-phone .cameras-all,
+.cameras.offering.on-phone .cameras-all {
   width: 100%;
   grid-auto-flow: row;
   grid-template-columns: 1fr 1fr;
@@ -14723,25 +14734,31 @@ button.reading[data-held] {
   gap: 12px;
   overflow: visible;
 }
-.cameras.recorded.on-phone .cameras-all > .tile.camera {
+.cameras.recorded.on-phone .cameras-all > .tile.camera,
+.cameras.offering.on-phone .cameras-all > .tile.camera {
   aspect-ratio: 16 / 9;
   border-radius: var(--r-md);
 }
-.cameras.recorded.on-phone .tile.camera .tile-icon {
+.cameras.recorded.on-phone .tile.camera .tile-icon,
+.cameras.offering.on-phone .tile.camera .tile-icon {
   display: none;
 }
-.cameras.recorded.on-phone .tile.camera .tile-name {
+.cameras.recorded.on-phone .tile.camera .tile-name,
+.cameras.offering.on-phone .tile.camera .tile-name {
   font-size: 14px;
 }
-.cameras.recorded.on-phone .tile.camera .camera-bottom {
+.cameras.recorded.on-phone .tile.camera .camera-bottom,
+.cameras.offering.on-phone .tile.camera .camera-bottom {
   left: 11px;
   bottom: 9px;
 }
-.cameras.recorded.on-phone .tile.camera .camera-top {
+.cameras.recorded.on-phone .tile.camera .camera-top,
+.cameras.offering.on-phone .tile.camera .camera-top {
   top: 8px;
   right: 8px;
 }
-.cameras.recorded.on-phone .tile.camera .chip {
+.cameras.recorded.on-phone .tile.camera .chip,
+.cameras.offering.on-phone .tile.camera .chip {
   font-size: 10px;
   padding: 3px 7px;
 }

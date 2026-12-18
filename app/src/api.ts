@@ -928,10 +928,27 @@ export type MomentDay = 'today' | 'yesterday' | 'week'
 export type Moment = {
   id: string; events: string[]; camera: string; labels: string[]; what: string
   at: number; seconds: number; when: string; kept: boolean; new: boolean; rang: boolean; going: boolean }
-export type Moments = { on: boolean; day: MomentDay; moments: Moment[]; cameras: string[]; trouble?: boolean }
 export async function getMoments(day: MomentDay): Promise<Moments> {
   const r = await request(`/cameras/moments?day=${day}`); if (!r.ok) await fail(r); return r.json()
 }
+/* Turning recording on (hub/recording.py, design/recording-on/, A). Every change asks for the passcode on the way. */
+export type RecordDrive = { serial: string; model: string; bytes: number; free: number; writable: boolean; recording: boolean }
+export type RecordCamera = { id: string; name: string; room: string; can: boolean; maker: string | null; on: boolean }
+export type RecordOffer = {
+  can: boolean; on: boolean; plugged: boolean; drive: RecordDrive | null; drives: RecordDrive[]
+  days: number; offered: number[]; cameras: RecordCamera[]; declined: boolean; busy: boolean; refused: string | null }
+export async function getRecording(): Promise<RecordOffer> {
+  const r = await request('/cameras/recording'); if (!r.ok) await fail(r); return r.json()
+}
+export const startRecording = (serial: string, days: number, off: string[], erase: boolean) =>
+  post<RecordOffer>('/cameras/recording', { serial, days, off, erase })
+export const changeRecording = (set: { days?: number; cameras?: Record<string, boolean> }) => post<RecordOffer>('/cameras/recording/settings', set)
+export async function stopRecording(): Promise<RecordOffer> {
+  const r = await request('/cameras/recording', { method: 'DELETE' }); if (!r.ok) await fail(r); return r.json()
+}
+export const clearRecordings = () => post<RecordOffer>('/cameras/recording/clear')
+export const recordLater = () => post<{ declined: boolean }>('/cameras/recording/later')
+export type Moments = { on: boolean; day: MomentDay; moments: Moment[]; cameras: string[]; trouble?: boolean; unplugged?: boolean }
 export const momentPicture = (id: string) => apiUrl(`/cameras/moments/${encodeURIComponent(id)}/picture`)
 export const momentClip = (id: string) => apiUrl(`/cameras/moments/${encodeURIComponent(id)}/clip`)
 export const keepMoment = (m: Moment, keep: boolean) => post<{ kept: boolean }>(`/cameras/moments/${encodeURIComponent(m.id)}/keep`, { events: m.events, keep })

@@ -7,7 +7,16 @@
   "pages": [
     {
       "id": "on",
-      "name": "Turning recording on"
+      "name": "Turning recording on",
+      "decided": {
+        "on": "2026-12-18",
+        "chose": "A",
+        "board": "ReadyA.dc.html"
+      }
+    },
+    {
+      "id": "lost",
+      "name": "Turning recording on: not chosen"
     }
   ],
   "artboards": [
@@ -58,36 +67,36 @@
     },
     {
       "file": "BandB.dc.html",
-      "page": "on",
+      "page": "lost",
       "x": 0,
-      "y": 2200,
+      "y": 0,
       "w": 1440,
       "h": 900,
       "title": "B: a drive plugged into the hub says so in the band, and asks what it is for"
     },
     {
       "file": "AskB.dc.html",
-      "page": "on",
+      "page": "lost",
       "x": 1560,
-      "y": 2200,
+      "y": 0,
       "w": 1440,
       "h": 900,
       "title": "B: then one question at a time, starting with what the drive is for"
     },
     {
       "file": "HubC.dc.html",
-      "page": "on",
+      "page": "lost",
       "x": 0,
-      "y": 3300,
+      "y": 1100,
       "w": 1440,
       "h": 900,
       "title": "C: The hub has a row for the cameras, and that is the only place it is offered"
     },
     {
       "file": "SetupC.dc.html",
-      "page": "on",
+      "page": "lost",
       "x": 1560,
-      "y": 3300,
+      "y": 1100,
       "w": 1440,
       "h": 900,
       "title": "C: Set up opens a page of The hub's own rows"
@@ -96,7 +105,7 @@
       "file": "HubOn.dc.html",
       "page": "on",
       "x": 0,
-      "y": 4400,
+      "y": 2200,
       "w": 1440,
       "h": 900,
       "title": "In every direction: once on, The hub says how long, where, and which cameras"
@@ -115,7 +124,7 @@
       "id": "same",
       "page": "on",
       "x": -620,
-      "y": 4400,
+      "y": 2200,
       "w": 500,
       "text": "IN EVERY DIRECTION (proposed, say if any is wrong)\n\nWhere. Clips go on a USB drive plugged into the hub, never the hub's own disk, which stays the house's (docs/host-tiers.md). The hub uses a folder of its own, and files already on the drive aren't changed. A drive the hub can't write to (one formatted only for a Mac) is erased only after the word erase is typed, as the move-to-drive question does it.\n\nHow long. 2 weeks to start. 1 week and 1 month are the other choices. A clip somebody keeps (Keep it in the viewer) stays until it is deleted. If the drive fills first, the oldest clips go first, and The hub says how long it is really keeping them.\n\nWhich cameras. Every camera the hub can record starts on, each with its own switch, for a camera indoors. A camera added later is recorded too, and its setup shows the switch. A camera whose video goes through its maker's cloud (Ring, Nest) says \"Can't be recorded. Its video goes to Ring, not the hub.\" and has no switch.\n\nThe passcode. Start recording, Stop recording and the camera switches need the passcode where the house has one. Watching clips does not, as the live picture does not.\n\nAfterward. The hub has a Cameras row (the board beside this): Recording 3 cameras, how long, the drive and its free space, and Change. Stop recording is on that page. Clips already saved stay until their 2 weeks are up, and Delete all clips is a hold.\n\nThe drive unplugged. The Cameras tab says so where the clips were, nothing is recorded until it is back, and What happened says it once. Not drawn yet.\n\nA Hub, not a Hub Plus. Nothing is offered. The hub says in one sentence that recording needs a Hub Plus. Not drawn yet."
     },
@@ -129,17 +138,17 @@
     },
     {
       "id": "b",
-      "page": "on",
+      "page": "lost",
       "x": 3120,
-      "y": 2200,
+      "y": 0,
       "w": 540,
       "text": "B: THE DRIVE ASKS\n\nNothing is offered until there is a drive. Plugging one into a Hub Plus puts one line in the band on every screen, the way something new on the network does: \"SanDisk Extreme · Plugged in. Use it to save camera recordings.\" It opens one question at a time: use this drive for camera recordings, then which cameras, then how long.\n\nFOR: the drive is the real decision, and it is asked about the moment it happens, by the thing that just happened. It grows naturally into films later (what is this drive for: the cameras, films of your own, or both).\n\nAGAINST: nothing tells a household it needs a drive, so the people who never plug one in never learn the hub can do this. A line on every screen in the house is a lot for one person's errand, and a drive plugged in for some other reason (charging, copying photos) gets asked about anyway. Three screens of questions where A answers them in one."
     },
     {
       "id": "c",
-      "page": "on",
+      "page": "lost",
       "x": 3120,
-      "y": 3300,
+      "y": 1100,
       "w": 540,
       "text": "C: ON THE HUB, AND NOWHERE ELSE\n\nThe hub gains a Cameras row: Not recording, a sentence saying to plug in a USB drive, and Set up. Set up opens Camera recordings, a page of The hub's own rows: the drive, how long, the cameras, and Start recording. Nothing on the Cameras tab or in the band offers it.\n\nFOR: the quietest. Recording a home is a decision for the person who runs the house, and the page where that person looks after the hub is where it belongs. No offer for a guest or a child to tap.\n\nAGAINST: nobody finds it. The hub is four taps from the wall and is read when something is wrong, not to discover what the hub can do. The Cameras tab stays half empty with no hint."
     },
@@ -149,29 +158,21 @@
       "x": -620,
       "y": 1100,
       "w": 500,
-      "text": "RECOMMENDED\n\nA.\n\nIt is asked on the tab where the answer will appear, by the space the answer will fill, and it needs no drive to be understood: the offer explains itself, then waits for one. Every question comes already answered, so a household that agrees with two weeks and every camera taps once.\n\nThe Cameras row on The hub (in every direction) is where everything is changed later, and where a house that said Not now finds it again, so C's quiet page exists anyway as the way back, not the way in.\n\nB's line in the band is the one thing I would not borrow: a drive is often plugged in for something else, and every screen in the house would ask about it."
-    },
-    {
-      "id": "pick",
-      "page": "on",
-      "x": -620,
-      "y": 2200,
-      "w": 500,
-      "text": "PICK ONE\n\nA, B, C, a mix (say which parts), or something else that you describe.\n\nAnd say if anything in In every direction is wrong. A drive and never the hub's own disk, two weeks to start, and every camera starting on are the ones that shape what gets built."
+      "text": "DECIDED 18 DECEMBER 2026\n\nA.\n\nThe offer is asked on the Cameras tab, in the place the clips will have, and every question comes already answered. The hub's Cameras row (HubOn) is where everything is changed later, and where a house that said Not now finds it again.\n\nB and C are on their own page, Turning recording on: not chosen, with their cases."
     },
     {
       "id": "next",
       "page": "on",
       "x": -620,
-      "y": 2800,
+      "y": 3300,
       "w": 500,
-      "text": "STILL TO DRAW, ONCE THIS IS PICKED\n\nThe drive unplugged, on the Cameras tab and in What happened.\n\nA Hub that can't keep recordings: The hub's one sentence.\n\nPausing: whether a house can stop keeping moments while people are home, and how a screen says it.\n\nThe doorbell: does a ring lead the band on the wall for a few minutes?\n\nThe TV: the Cameras row on a TV, and moments with the remote."
+      "text": "BUILT, AND WHAT WASN'T DRAWN\n\nBuilt 18 December 2026: the host finds the USB drives and mounts the chosen one (driver-layer/host/recordings.sh), the brain offers and changes it (brain/hub/recording.py), and the panel draws OfferA, ReadyA, PhoneA and HubOn (app/src/RecordOffer.vue, recordOn.ts, HubPage.vue). Pinned by app/e2e/recording-on.spec.ts, app/tests/recordOn.test.ts, brain/tests/test_recording.py and the recording group in driver-layer/host/tests.sh.\n\nBuilt without a board, from In every direction: the page Change opens (the offer's three answers as rows, Stop recording, Delete all clips as a hold); a drive the hub can't write to, which says so and waits for erase to be typed; Another drive when more than one is plugged in; and one line on the Cameras tab while the drive is unplugged. Each wants a board if it is to change.\n\nWith three cameras the frames stay four across while the offer is up, so the offer fits under them on a wall.\n\nSTILL TO DRAW\n\nA Hub that can't keep recordings: The hub's one sentence.\n\nPausing while people are home.\n\nThe doorbell leading the band on the wall.\n\nThe TV: the Cameras row on a TV, and clips with the remote."
     },
     {
       "id": "words",
       "page": "on",
       "x": -620,
-      "y": 3600,
+      "y": 4600,
       "w": 500,
       "text": "THE WORDS\n\nWritten to docs/copy.md and docs/wording.md (17 December 2026).\n\nThe conventional words: recording, clip, Start recording, Not now, Change. Never \"keep what the cameras see\", \"moments\" or \"watch back\" on screen.\n\nThe fact, not a gesture at it: \"a person, car or animal\" (what the hub records), digits for durations (2 weeks), the drive's real name and free space, Ring named.\n\nOne sentence where a sentence is needed, nothing where the controls already say it. No semicolons or dashes. The one privacy point, said once: clips stay on that drive and nowhere else.\n\nThe 20 GB for 2 weeks from 3 cameras is an estimate until it is measured on the NUC."
     }
@@ -185,16 +186,15 @@
     "OfferA.dc.html",
     "ReadyA.dc.html",
     "PhoneA.dc.html",
+    "same",
+    "HubOn.dc.html",
+    "words",
+    "next",
     "b",
     "BandB.dc.html",
     "AskB.dc.html",
     "c",
     "HubC.dc.html",
-    "SetupC.dc.html",
-    "same",
-    "HubOn.dc.html",
-    "words",
-    "pick",
-    "next"
+    "SetupC.dc.html"
   ]
 }
