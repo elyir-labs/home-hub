@@ -158,25 +158,29 @@ class Pairing:
         await self._finish_zigbee(what, supported, ieee)
 
     async def _finish_zigbee(self, what, supported, ieee):
-        await self._bring_back(ieee)
+        hw = await self._bring_back(ieee)
         self._set("done" if supported else "failed",
                   wording("pairing.joinedNamed", name=what) if supported
                   else wording("pairing.joinedUnsupported", name=what),
-                  device={"id": ieee, "name": what})
+                  device={"id": ieee, "name": what, "hw": hw})
         self.hub.log.add("home", "device", None, what, source="user", detail={"paired": "zigbee", "id": ieee})
         await self.stop()
 
-    async def _bring_back(self, ieee):
+    async def _bring_back(self, ieee) -> str | None:
+        """Which device in the house this is, so the panel can ask its room even when the house had it
+        already (reset and paired again) and nothing new arrives to be seen."""
         # A device the house once took out by switching it off comes back switched off, in its old room
         # under its old name, and New devices never shows it. Joining again is asking for it back.
-        if not ieee: return
+        if not ieee: return None
         try:
             rows = await self.hub.ha.send("config/device_registry/list") or []
             row = next((d for d in rows if things.zigbee(d) == ieee), None)
             if row and row.get("disabled_by") == "user":
                 await self.hub.ha.send("config/device_registry/update", device_id=row["id"], disabled_by=None, area_id=None, name_by_user=None)
+            return row["id"] if row else None
         except Exception as e:
             log.warning("could not switch %s back on: %s", ieee, e)
+            return None
 
     # ---- Z-Wave, through Z-Wave JS ----
     async def _zwave_entry(self) -> str:

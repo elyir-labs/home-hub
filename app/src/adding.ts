@@ -172,6 +172,19 @@ export async function whatArrived(before: Set<string>, tries = 6, from?: string)
   const now = arrivals(before)
   return now.length ? caughtFrom(now, from) : { many: true, from }
 }
+/** A thing reset and paired again while the house still had it brings nothing new to see arrive, and
+    was sent to look for itself under New devices. The radio says which it was, so it is asked its room
+    like anything else that joins. */
+export function rejoinedFrom(devices: Device[], hw: string | null | undefined, before: Set<string>, from?: string): Caught | null {
+  if (!hw) return null
+  const parts = devices.filter(d => d.hw === hw)
+  return parts.some(d => before.has(d.id)) ? caughtFrom(parts, from) : null
+}
+export async function rejoined(hw: string | null | undefined, before: Set<string>): Promise<Caught | null> {
+  if (!hw) return null
+  await reloadHome()
+  return rejoinedFrom(store.rooms.flatMap(r => r.devices), hw, before)
+}
 const arrivals = (before: Set<string>) => store.rooms.flatMap(r => r.devices).filter(d => !before.has(d.id))
 
 /** What arrived, as beat four needs it: counted in things, not entities, so a thermostat with its humidity
