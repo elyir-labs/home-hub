@@ -1,0 +1,9 @@
+{
+  "about": "The microphone in the command box: what the hub says when it couldn't make out a recording. What it heard goes on to the command box like typed words.",
+  "words": {
+    "notReadable": { "text": "That was not a recording the hub can read.", "where": "Line under the command box after speaking, when the recording that arrived was not 16-bit sound at 8 to 48 kHz" },
+    "tooLong": { "text": "That was too long to be one sentence.", "where": "Line under the command box after speaking for more than 20 seconds", "note": "The hub's own API says the same words when the upload itself is too big (brain/hub/api.py)." },
+    "tooSlow": { "text": "The hub took too long to work out what was said. Try again, or type it.", "where": "Line under the command box when speech recognition took longer than its limit", "note": "The limit is 12 seconds unless the hub is set otherwise (VOICE_STT_TIMEOUT)." },
+    "couldntListen": { "text": "The hub couldn't listen just then. Try again, or type it.", "where": "Line under the command box when the speech recognizer could not be reached or failed" }
+  }
+}

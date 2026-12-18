@@ -1,0 +1,7 @@
+{
+  "about": "Putting the hub on a Wi‑Fi, from the Wi‑Fi sheet and setup's Wi‑Fi step: why it is refused.",
+  "words": {
+    "nameNeeded": { "text": "Which Wi‑Fi? The name is needed.", "where": "Error line on the Wi‑Fi sheet (and setup's Wi‑Fi step) when Join is sent without a network name" },
+    "notOurs": { "text": "This hub's network is looked after by the machine it runs on, so it can't be changed from here.", "where": "Error line on the Wi‑Fi sheet when the hub runs on a machine whose network the hub doesn't manage, like a computer someone installed it on", "note": "The panel normally hides the Join button in this case, so an out-of-date page is what reaches it." }
+  }
+}

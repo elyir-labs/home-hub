@@ -32,6 +32,8 @@ are counted per net. This subscribes through the engine's own MQTT link, the way
 import asyncio, contextlib, json, logging, os, re, secrets, signal, socket, sys, time
 from pathlib import Path
 
+from .words import wording
+
 log = logging.getLogger("hub.bridge")
 
 RELEASES = Path(os.environ.get("HUB_NOTES") or Path(__file__).resolve().parent.parent.parent / "releases")
@@ -273,17 +275,16 @@ class Cable:
         """
         s = (out or "").lower()
         if rc == -1:
-            return "Writing its software took too long and stopped. Unplug it, plug it back in, and try again."
+            return wording("bridge.cableTooLong")
         if "no more data to read" in s or "serial data stream stopped" in s:
             # Both speeds have already been tried by the time this is raised, so the line itself is
             # the suspect rather than how fast it was being driven.
-            return ("Writing its software kept stopping part way. A different cable usually fixes it, "
-                    "or plugging it straight into the hub rather than through anything in between.")
+            return wording("bridge.cableStopping")
         if "failed to connect" in s or "wrong boot mode" in s or "no serial data received" in s:
-            return "It stopped answering while the hub was writing to it. Unplug it, plug it back in, and try again."
+            return wording("bridge.cableStoppedAnswering")
         if "permission denied" in s or "could not open" in s:
-            return "The hub could not reach it over the cable."
-        return "Its software could not be written. Unplug it, plug it back in, and try again."
+            return wording("bridge.cableCannotReach")
+        return wording("bridge.cableNotWritten")
 
     async def flash(self, port: str, chip: str = "esp32s3"):
         """Write the image, dropping to a slower line if a fast one does not hold.
@@ -298,7 +299,7 @@ class Cable:
         image = self.image_for(chip)
         if not image:
             log.warning("bridge: no image for %s", chip)
-            raise BridgeError("This is a kind of board the hub has no software for.")
+            raise BridgeError(wording("bridge.noSoftware"))
         last = ""
         for baud in FLASH_BAUDS:
             log.info("bridge: writing %s to %s at %s baud", image.name, port, baud)
@@ -362,8 +363,7 @@ class Cable:
                 except Exception as e:
                     last = e; time.sleep(1)
             log.warning("bridge: it did not come back on the cable (%s)", last)
-            raise BridgeError("It did not come back on the cable after it was written to. Unplug it, "
-                              "plug it back into the hub, and it will pick up where it left off.")
+            raise BridgeError(wording("bridge.notBack"))
         return await self._in_thread(go)
 
 
@@ -458,7 +458,7 @@ class Bridges:
         if self.job and self.job.get("port") in gone and self.job["state"] in ("knocking", "working"):
             # unplugged under us. Knocking: the offer is withdrawn. Working: that is a failure worth a sentence.
             if self.job["state"] == "knocking": self.job = None; self.hub._broadcast(json.dumps({"type": "bridge", "bridge": self.status()}))
-            else: self._set("failed", text="The bridge was unplugged before the hub had finished. Plug it back into the hub and it starts again from the beginning.")
+            else: self._set("failed", text=wording("bridge.unpluggedEarly"))
         if self._first:
             # What was there at boot did not "just arrive", and treating it as an arrival
             # would have the hub offering to set up things it has offered before. But it has
@@ -530,8 +530,7 @@ class Bridges:
                 # The job exists only to carry the sentence: _set is a no-op without one.
                 self._dismiss_port(port)
                 self.job = {"state": "failed", "port": port, "bare": True, "chip": None, "silicon": silicon}
-                self._set("failed", text=f"That board is an {self._chip_words(silicon)}, and this house only has "
-                                         f"software for the bridge it ships. Nothing was written to it.")
+                self._set("failed", text=wording("bridge.wrongBoard", chip=self._chip_words(silicon)))
                 return
             self.job = {"state": "knocking", "port": port, "bare": True, "chip": None, "silicon": silicon}
         else:
@@ -591,7 +590,7 @@ class Bridges:
 
     # ---- the person's two answers ----
     async def adopt(self) -> dict:
-        if not self.job or self.job["state"] != "knocking": raise ValueError("Nothing is knocking.")
+        if not self.job or self.job["state"] != "knocking": raise ValueError(wording("bridge.nothingKnocking"))
         self._task = asyncio.create_task(self._setup())
         return self.status()
 
@@ -616,7 +615,7 @@ class Bridges:
         if not ssid:
             mine = self.wifi_for_pucks()
             ssid = mine["ssid"] if mine["checked"] else ""
-        if not ssid: raise ValueError("Which Wi‑Fi? The name is needed.")
+        if not ssid: raise ValueError(wording("bridge.wifiName"))
         self.hub.settings.set(wifi={"ssid": ssid, "pass": password})
         j = self.job
         if j and j["state"] == "failed" and j.get("needs") == "wifi" and j.get("port") in self._seen:
@@ -678,9 +677,9 @@ class Bridges:
         A puck that is offline right now therefore keeps its green and loses only the nightlight,
         which is the right way round: the instrument survives, the decoration does not.
         """
-        if not self.job or self.job["state"] != "placing": raise ValueError("Nothing is being placed.")
+        if not self.job or self.job["state"] != "placing": raise ValueError(wording("bridge.nothingPlacing"))
         if level is not None and not 0 <= int(level) <= 255:
-            raise ValueError("A brightness is 0 to 255.")
+            raise ValueError(wording("bridge.brightness"))
         chip = self.job.get("chip")
         self._stop_quiet_watch()
         self._set("ready", unplaced=self._unplaced(self.job.get("net")))
@@ -705,7 +704,7 @@ class Bridges:
             if j["bare"]:
                 await self.cable.flash(j["port"], j.get("silicon") or "esp32s3")
                 who = await self.cable.hello(j["port"])
-                if not who: raise BridgeError("It took the software but did not answer afterwards.")
+                if not who: raise BridgeError(wording("bridge.noAnswerAfter"))
                 j["chip"], j["fw"] = who["chip"], who["fw"]
             cfg = self.config()
             if not cfg.get("ssid"):
@@ -718,16 +717,13 @@ class Bridges:
                 wifi = self.wifi_for_pucks()
                 mine = wifi["ssid"] if wifi["checked"] else ""
                 self._set("failed", needs="wifi", ssid=mine or None,
-                          text=(f"The hub is on {mine}. It needs the password for it once — then this bridge, "
-                                "and every one after it, just works.") if mine else
-                               "The hub does not know the house's Wi‑Fi yet — it is on a cable itself. Tell it once, "
-                               "under This hub, and every bridge after this one just works.")
+                          text=wording("bridge.wifiPassword", ssid=mine) if mine else wording("bridge.wifiUnknown"))
                 return
             self._set("working", step="wifi")
             await asyncio.sleep(0)            # the step is drawn before the write starts
             self._set("working", step="keys")
             who = await self.cable.write(j["port"], cfg)
-            if who["state"] != "set": raise BridgeError("It restarted without keeping what it was told.")
+            if who["state"] != "set": raise BridgeError(wording("bridge.notKept"))
             j["chip"] = who["chip"]; j["net"] = None
             self.hub.settings.set(bridges={**(self.hub.settings.get("bridges") or {}), who["chip"]: {"since": time.time(), "fw": who["fw"]}})
             self.hub.log.add("bridge", who["chip"], None, "set up", source="user")
@@ -739,8 +735,7 @@ class Bridges:
             told = isinstance(e, BridgeError)
             log.warning("bridge setup failed: %s", e, exc_info=not told)
             self._set("failed", text=str(e) if told else
-                      "The hub could not finish setting it up. Unplug it, plug it back into the hub, "
-                      "and it will pick up where it left off.")
+                      wording("bridge.setupFailed"))
 
     # ---- moving every bridge onto another Wi-Fi ----
     #
@@ -923,7 +918,7 @@ class Bridges:
         forgotten on Monday and back in the list on Tuesday, with nothing a household could do
         about it."""
         mine = dict(self.hub.settings.get("bridges") or {})
-        if chip not in mine: raise ValueError("The hub does not know that bridge.")
+        if chip not in mine: raise ValueError(wording("bridge.unknownBridge"))
         where = self.room_of(chip)
         mine.pop(chip)
         self.hub.settings.set(bridges=mine)
@@ -938,7 +933,7 @@ class Bridges:
                 await self.hub.ha.call("mqtt", "publish", None,
                                        topic=f"{BASE}/bridge/{chip}/{leaf}", payload="", retain=True)
         self.hub.log.add("bridge", chip, None, "forgotten", source="user")
-        return {"forgotten": where or "The bridge"}
+        return {"forgotten": where or "The bridge"}     # matched by the panel (BridgeCard.vue, NotesPage.vue), never shown
 
     # The entities a puck publishes for one switch, and the topics it keeps their state on. Both lists
     # are the other half of announce()/publishState() in puck/src/main.cpp, and
@@ -978,7 +973,7 @@ class Bridges:
         claimed to be one. It is the house forgetting the switch, said in a way that holds.
         """
         if not net or not addr:
-            raise ValueError("The hub does not know that switch.")
+            raise ValueError(wording("bridge.unknownSwitch"))
         for leaf in self.SWITCH_LEAVES:
             with contextlib.suppress(Exception):
                 await self.hub.ha.call("mqtt", "publish", None,
@@ -996,13 +991,20 @@ class Bridges:
         self.hub.log.add("bridge", f"{net}/{addr}", None, "switch forgotten", source=source)
         return {"forgotten": addr}
 
+    async def restore_switch(self, net: str, addr: str) -> dict:
+        """Take the standing instruction back, so the bridge says the switch again if it is there."""
+        if not net or not addr: raise ValueError(wording("bridge.unknownSwitch"))
+        await self.hub.ha.call("mqtt", "publish", None, topic=f"{BASE}/{net}/{addr}/forget", payload="", retain=True)
+        self.hub.log.add("bridge", f"{net}/{addr}", None, "switch put back", source="user")
+        return {"back": addr}
+
     def where(self, chip: str) -> str:
         """A bridge in the words a household has for it: the room it serves.
 
         A chip id tells nobody anything, and this is the one list where a panel would be forgiven for
         thinking otherwise. `A bridge` is what honesty looks like when the room cannot be worked out;
         room_of() is the same question where the caller would rather have the None."""
-        return self.room_of(chip) or "A bridge"
+        return self.room_of(chip) or wording("bridge.aBridge")
 
     def carrying(self, net: str) -> str | None:
         """Which puck's chip carries this mesh, where exactly one does.
@@ -1056,9 +1058,9 @@ class Bridges:
         puck holds them in NVS and says so back on its own topics. `lift` is the brain's and is
         written to settings instead; see hub/nightlight.py."""
         if chip not in (self.hub.settings.get("bridges") or {}):
-            raise ValueError("The hub does not know that bridge.")
+            raise ValueError(wording("bridge.unknownBridge"))
         if level is not None and not 0 <= int(level) <= 255:
-            raise ValueError("A brightness is 0 to 255.")
+            raise ValueError(wording("bridge.brightness"))
         if night or (night is None and level is not None):
             # Asking for its nightlight is saying where it lives. The firmware only glows once the
             # puck is settled -- until then its light is the placing instrument, steady green -- and
@@ -1110,7 +1112,7 @@ class Bridges:
     async def move(self, ssid: str, password: str) -> dict:
         """Hand every bridge that is listening a new Wi-Fi, and watch them come back on it."""
         ssid = (ssid or "").strip()
-        if not ssid: raise ValueError("Which Wi‑Fi? The name is needed.")
+        if not ssid: raise ValueError(wording("bridge.wifiName"))
         # Written down first. A move that is interrupted halfway must leave the hub agreeing with
         # the pucks it already told, not with the network it is leaving.
         self.hub.settings.set(wifi={"ssid": ssid, "pass": password})
@@ -1381,7 +1383,7 @@ class Bridges:
     async def _ask(self, cmd: str, leaf: str, timeout: float, topic: str = "claim", match=None) -> dict | None:
         chip = self._our_puck()
         if not chip:
-            raise ValueError("No bridge of this house is on. Plug one in, or give it a moment.")
+            raise ValueError(wording("bridge.noBridgeOn"))
         # Two questions can be in flight at once: the panel's blink is still waiting when somebody taps
         # That's the one. Both answers arrive on `claimed`, so each question keeps its own wake-up and
         # takes only a reply that came after it asked and that `match` says is its own. With one shared
@@ -1410,7 +1412,7 @@ class Bridges:
         """What the puck can hear, and whose side each one is on. Read-only."""
         body = await self._ask("survey", "nearby", SURVEY_WAIT)
         if body is None:
-            return {"state": "failed", "text": "The bridge did not answer. It may be out of range of the hub."}
+            return {"state": "failed", "text": wording("bridge.nearbyNoAnswer")}
         free = [s for s in body if s.get("state") == "unclaimed"]
         spoken = [s for s in body if s.get("state") == "other"]
         return {"state": "done", "waiting": free, "claimed_elsewhere": spoken,
@@ -1418,10 +1420,9 @@ class Bridges:
 
     @staticmethod
     def _nearby_words(free: int, spoken: int) -> str:
-        if free == 1: return "One switch is waiting to be added."
-        if free > 1: return f"{free} switches are waiting to be added."
-        if spoken: return "Nothing is waiting to be added, but there is a switch nearby that is on another network. That one has to be started over first."
-        return "Nothing nearby is waiting to be added."
+        if free: return wording("bridge.waitingToAdd", n=free)
+        if spoken: return wording("bridge.nothingWaitingElsewhere")
+        return wording("bridge.nothingNearby")
 
     async def blink(self, uuid: str, seconds: int = 5) -> dict:
         """Make one of them announce itself, so a person can say which is which.
@@ -1433,7 +1434,7 @@ class Bridges:
                                match=lambda b: isinstance(b, dict) and (b.get("what") == "blink"
                                                                         or b.get("why") == "not in the last survey"))
         if not body or not body.get("ok"):
-            return {"state": "failed", "text": (body or {}).get("why") or "The bridge could not reach that switch."}
+            return {"state": "failed", "text": (body or {}).get("why") or wording("bridge.blinkFailed")}
         return {"state": "done"}
 
     async def let_in(self, uuid: str, oob: str | None = None) -> dict:
@@ -1455,16 +1456,16 @@ class Bridges:
         body = await self._ask(cmd, "claimed", CLAIM_WAIT,
                                match=lambda b: isinstance(b, dict) and b.get("what") != "blink")
         if body is None:
-            return {"state": "failed", "text": "The bridge stopped answering while it was letting the switch in."}
+            return {"state": "failed", "text": wording("bridge.letInStopped")}
         if not body.get("ok"):
-            return {"state": "failed", "text": body.get("why") or "That switch wasn\u2019t added."}
+            return {"state": "failed", "text": body.get("why") or wording("bridge.notAdded")}
         # Its own key comes back this once, and without it the switch can never be set up again short of
         # starting it over at the wall -- so it is written down before anything else can go wrong.
         if (ws := getattr(self.hub, "wallswitch", None)) and body.get("devkey") and body.get("unicast"):
             ws.remember(str(body["unicast"]), devkey=body["devkey"], uuid=uuid, since=time.time())
         return {"state": "done", "unicast": body.get("unicast"), "devkey": body.get("devkey"),
                 "elements": body.get("elements", 1),
-                "text": "It is on the house now."}
+                "text": wording("bridge.onTheHouse")}
 
     def _count(self, net: str | None) -> int:
         return sum(1 for (n, _a) in self.switches if net is None or n == net)

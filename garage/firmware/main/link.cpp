@@ -51,6 +51,11 @@
 #ifndef MOVES
 #define MOVES 1
 #endif
+// How many doors this board works: two for the shop's pair of roller doors (garage-board.md).
+#ifndef DOORS
+#define DOORS 1
+#endif
+static_assert(DOORS >= 1 && DOORS <= said::DOORS_MAX, "a board works one door or two");
 #ifdef WIFI_NAME
 #ifndef WIFI_PASSWORD
 #define WIFI_PASSWORD ""
@@ -73,7 +78,9 @@ namespace hub {
 
 static const char *TAG = "link";
 static char chip[13];
-static char will_topic[64], set_topic[64], setup_topic[64], offer_topic[64], find_topic[64];
+static char will_topic[64], set_topic[DOORS][64], setup_topic[DOORS][64], offer_topic[64], find_topic[64];
+struct Asked { int door; contact::Ask what; };
+struct Told { int door; said::Setup what; };
 static std::atomic<int> found{-1};   // the house's word for the light to find it by, until the loop takes it
 static std::string uri;
 static bool started = false;
@@ -129,18 +136,23 @@ static void on_broker(void *, esp_event_base_t, int32_t id, void *data) {
         case MQTT_EVENT_CONNECTED: {
             // A board that only watches listens for no asks at all, so none can ever reach it.
             if (MOVES) {
-                esp_mqtt_client_subscribe(mqtt, set_topic, 0);
-                esp_mqtt_client_subscribe(mqtt, setup_topic, 0);
+                for (int d = 0; d < DOORS; d++) {
+                    esp_mqtt_client_subscribe(mqtt, set_topic[d], 0);
+                    esp_mqtt_client_subscribe(mqtt, setup_topic[d], 0);
+                }
             }
             // A fix is offered here, retained, and what this board runs is said back (fwupdate.h).
             esp_mqtt_client_subscribe(mqtt, offer_topic, 1);
             esp_mqtt_client_subscribe(mqtt, find_topic, 1);
             update_say("fw", STRIP_FW, 1);
             update_say("board", PROGRAM, 1);   // which program this is: the hub offers a board only its own
+            update_say("doors", DOORS == 2 ? "2" : "1", 1);   // how many doors it works: the shop's board works two
             char topic[96], body[768];
-            said::config_topic(topic, sizeof(topic), chip);
-            if (said::announce(body, sizeof(body), chip, GARAGE_FW, MOVES) < (int)sizeof(body))
-                esp_mqtt_client_publish(mqtt, topic, body, 0, 1, 1);
+            for (int d = 0; d < DOORS; d++) {
+                said::config_topic(topic, sizeof(topic), chip, d);
+                if (said::announce(body, sizeof(body), chip, GARAGE_FW, MOVES, d) < (int)sizeof(body))
+                    esp_mqtt_client_publish(mqtt, topic, body, 0, 1, 1);
+            }
             esp_mqtt_client_publish(mqtt, will_topic, "online", 0, 1, 1);
             up = true;
             fresh = true;
@@ -163,16 +175,22 @@ static void on_broker(void *, esp_event_base_t, int32_t id, void *data) {
                 break;
             }
             if (e->retain) { ESP_LOGW(TAG, "a retained ask was dropped"); break; }
-            const size_t at = strlen(setup_topic);
-            if ((size_t)e->topic_len == at && !memcmp(e->topic, setup_topic, at)) {
-                said::Setup word;
-                if (said::setup(e->data, (size_t)e->data_len, word)) xQueueSend(tolds, &word, 0);
-                else ESP_LOGW(TAG, "not a setup word: %.*s", e->data_len, e->data);
-                break;
+            for (int d = 0; d < DOORS; d++) {
+                const size_t at = strlen(setup_topic[d]);
+                if ((size_t)e->topic_len == at && !memcmp(e->topic, setup_topic[d], at)) {
+                    Told t = {d, said::CLOSES};
+                    if (said::setup(e->data, (size_t)e->data_len, t.what)) xQueueSend(tolds, &t, 0);
+                    else ESP_LOGW(TAG, "not a setup word: %.*s", e->data_len, e->data);
+                    return;
+                }
+                const size_t set = strlen(set_topic[d]);
+                if ((size_t)e->topic_len == set && !memcmp(e->topic, set_topic[d], set)) {
+                    Asked a = {d, contact::ASK_STOP};
+                    if (!said::ask(e->data, (size_t)e->data_len, a.what)) { ESP_LOGW(TAG, "not an ask: %.*s", e->data_len, e->data); return; }
+                    if (xQueueSend(asks, &a, 0) != pdTRUE) ESP_LOGW(TAG, "an ask was dropped: three are waiting");
+                    return;
+                }
             }
-            contact::Ask what;
-            if (!said::ask(e->data, (size_t)e->data_len, what)) { ESP_LOGW(TAG, "not an ask: %.*s", e->data_len, e->data); break; }
-            if (xQueueSend(asks, &what, 0) != pdTRUE) ESP_LOGW(TAG, "an ask was dropped: three are waiting");
             break;
         }
         default: break;
@@ -246,12 +264,17 @@ void start(bool button) {
     esp_efuse_mac_get_default(mac);
     snprintf(chip, sizeof(chip), "%02x%02x%02x%02x%02x%02x", mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
     said::topic(will_topic, sizeof(will_topic), chip, "status");
-    said::topic(set_topic, sizeof(set_topic), chip, "door/set");
-    said::topic(setup_topic, sizeof(setup_topic), chip, "setup/set");
+    for (int d = 0; d < DOORS; d++) {
+        char leaf[24];
+        said::leaf(leaf, sizeof(leaf), "door", d, "set");
+        said::topic(set_topic[d], sizeof(set_topic[d]), chip, leaf);
+        said::leaf(leaf, sizeof(leaf), "setup", d, "set");
+        said::topic(setup_topic[d], sizeof(setup_topic[d]), chip, leaf);
+    }
     said::topic(offer_topic, sizeof(offer_topic), chip, "offer");
     said::topic(find_topic, sizeof(find_topic), chip, "find/set");
-    asks = xQueueCreate(3, sizeof(contact::Ask));
-    tolds = xQueueCreate(2, sizeof(said::Setup));
+    asks = xQueueCreate(3, sizeof(Asked));
+    tolds = xQueueCreate(2, sizeof(Told));
 
     esp_err_t err = nvs_flash_init();
     if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
@@ -304,8 +327,18 @@ void say(const char *leaf, const char *payload) {
     esp_mqtt_client_publish(mqtt, topic, payload, 0, 1, 1);
 }
 
-bool asked(contact::Ask &what) { return asks && xQueueReceive(asks, &what, 0) == pdTRUE; }
-bool told(said::Setup &what) { return tolds && xQueueReceive(tolds, &what, 0) == pdTRUE; }
+bool asked(int &door, contact::Ask &what) {
+    Asked a;
+    if (!asks || xQueueReceive(asks, &a, 0) != pdTRUE) return false;
+    door = a.door; what = a.what;
+    return true;
+}
+bool told(int &door, said::Setup &what) {
+    Told t;
+    if (!tolds || xQueueReceive(tolds, &t, 0) != pdTRUE) return false;
+    door = t.door; what = t.what;
+    return true;
+}
 
 const char *chip_id() { return chip; }
 bool at_hub() { return up; }

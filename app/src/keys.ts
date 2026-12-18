@@ -6,6 +6,7 @@
    above them, anything else gets letters. Keys.vue draws it; these are the parts a test can hold. */
 
 import { isScreen } from './screen'
+import { t } from './words'
 
 export type Shape = 'pad' | 'letters' | 'command'
 
@@ -32,7 +33,7 @@ export function shapeOf(el: HTMLInputElement | HTMLTextAreaElement): Shape {
 
 // The return key says what it will do, from the field's own enterkeyhint.
 export function goLabel(el: HTMLInputElement | HTMLTextAreaElement): string {
-  return { go: 'Go', send: 'Go', search: 'Search', next: 'Continue', previous: 'Back', done: 'Done', enter: 'Return' }[el.getAttribute('enterkeyhint') ?? ''] ?? 'Done'
+  return { go: t('keyboard.go'), send: t('keyboard.go'), search: t('keyboard.search'), next: t('keyboard.continue'), previous: t('keyboard.back'), done: t('keyboard.done'), enter: t('keyboard.return') }[el.getAttribute('enterkeyhint') ?? ''] ?? t('keyboard.done')
 }
 
 // Whether the next letter starts a word that the field wants capitalized.

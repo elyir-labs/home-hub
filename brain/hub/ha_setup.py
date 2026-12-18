@@ -9,6 +9,8 @@ then on. If HA was set up by hand, `login` signs in with that account instead.
 import asyncio, json, re, secrets, urllib.error, urllib.parse, urllib.request
 import websockets
 
+from .words import wording
+
 
 class SetupError(RuntimeError):
     pass
@@ -69,7 +71,7 @@ def login(url: str, username: str, password: str) -> dict:
     if code != 200: raise SetupError(f"sign-in unavailable: {r}")
     code, r = _req(f"{url}/auth/login_flow/{r['flow_id']}", {"username": username, "password": password, "client_id": client_id})
     if code != 200 or r.get("type") != "create_entry":
-        raise SetupError("That name and password did not work." if code == 200 or code == 400 else f"sign-in failed: {r}")
+        raise SetupError(wording("ha_setup.wrongLogin") if code == 200 or code == 400 else f"sign-in failed: {r}")
     tok = _exchange(url, client_id, r["result"])
     return {"access": tok["access_token"], "refresh": tok.get("refresh_token")}
 

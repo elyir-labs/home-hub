@@ -27,6 +27,10 @@ static void its_own_number() {
     CHECK(na == speak::own_number(a), "not the same twice");
     CHECK(na != nb, "two chips, one number");
     CHECK((na & speak::WHAT_BITS) == 0 && (na & ~secplus2::FIXED_MAX) == 0 && na != 0, "%010llx", (unsigned long long)na);
+    const uint64_t second = speak::own_number(a, 1);
+    CHECK(speak::own_number(a, 0) == na, "the first door's number is the bench board's");
+    CHECK(second != na && second == speak::own_number(a, 1), "the second door has a number of its own, every time");
+    CHECK((second & speak::WHAT_BITS) == 0 && (second & ~secplus2::FIXED_MAX) == 0 && second != 0, "%010llx", (unsigned long long)second);
 }
 
 static void what_it_says() {

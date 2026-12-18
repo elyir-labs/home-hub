@@ -59,6 +59,12 @@ static void an_unknown_digit_is_not_a_state() {
     for (uint32_t digit : {0u, 3u, 6u, 7u, 8u, 9u, 0xau, 0xfu}) CHECK(nothing(0x60428180u | digit), "digit %x was read", digit);
 }
 
+static void any_word_of_the_openers_answers_a_press() {
+    printf("an opener's word about its door answers a press, even one the four do not cover; the wall button's never does\n");
+    for (uint32_t d : {0x604281b2u, 0x604281d4u, 0x60428183u, 0x20468187u}) CHECK(heard::opener({1, 2, d}), "%08x", d);
+    for (uint32_t d : {0x00008192u, 0x01018082u, 0x00018092u, 0x000084e0u}) CHECK(!heard::opener({1, 2, d}), "%08x", d);
+}
+
 static void it_reaches_the_house_in_the_houses_words() {
     printf("what was heard is said to the house as a door's state, and a silent wire as not known\n");
     State s = contact::STARTING;
@@ -75,6 +81,7 @@ int main() {
     the_four_words();
     the_wall_button_is_not_the_door();
     an_unknown_digit_is_not_a_state();
+    any_word_of_the_openers_answers_a_press();
     it_reaches_the_house_in_the_houses_words();
     printf(failures ? "\n%d FAILED\n" : "\nall passed\n", failures);
     return failures ? 1 : 0;

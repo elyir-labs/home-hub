@@ -1,0 +1,16 @@
+/* SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+SPDX-License-Identifier: AGPL-3.0-or-later
+Glass's shipped veil (design/glass-background/, D) over a built-in picture; each board names its picture in --pic. */
+:root[data-study='light'] .shell { background: #d6d1c3 url('assets/light.svg') center / cover no-repeat; }
+:root[data-study='picture'] .shell,
+:root[data-study='picture-night'] .shell {
+ background: linear-gradient(180deg,rgba(250,248,242,.78) 0%,rgba(250,248,242,.38) 30%,rgba(250,248,242,.24) 70%,rgba(250,248,242,.68) 100%), var(--pic) center / cover no-repeat;
+}
+:root[data-study='picture-night'] body::after {
+ content:'';position:fixed;inset:0;background:rgba(20,17,29,.30);pointer-events:none;z-index:9999;
+}
+@media(max-width:620px){
+ :root[data-study='light'] .shell { background-position: 40% center; }
+ :root[data-study='picture'] .shell,
+ :root[data-study='picture-night'] .shell {background-image:linear-gradient(180deg,rgba(250,248,242,.88) 0px,rgba(250,248,242,.82) 260px,rgba(250,248,242,.50) 460px,rgba(250,248,242,.40) 844px),var(--pic);background-position:var(--pic-x,64%) center;}
+}

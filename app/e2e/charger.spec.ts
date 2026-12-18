@@ -4,6 +4,7 @@
    charges, and a line in Home's band. The mock's charger is plugged in and not charging, so the house is
    stubbed to charge it rather than started with a knob. */
 import { expect, test, type Page } from '@playwright/test'
+import { openBand } from './band'
 
 async function charging(page: Page) {
   await page.route('**/home', async (route) => {
@@ -36,6 +37,7 @@ test('plugged in and not charging, it is a third and says so', async ({ page }) 
 test("Home's band says the car is charging, with the power and the room", async ({ page }) => {
   await charging(page)
   await page.goto('/?layout=wall&nav=top&at=19:40', { waitUntil: 'networkidle' })
+  await openBand(page, 'The car is charging')
   const chip = page.locator('.nudge.charging')
   await expect(chip).toHaveCount(1)
   await expect(chip.locator('.nudge-title')).toHaveText('The car is charging')

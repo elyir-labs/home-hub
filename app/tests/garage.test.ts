@@ -9,7 +9,7 @@
    opened together. */
 import { describe, expect, it } from 'vitest'
 import type { Device, Room } from '../src/api'
-import { closeAllLine, hasFind, howLong, isGarage, nextFor, notKnown, openDoors, raised, tileWords, watched, WATCHED } from '../src/garage'
+import { closeAllLine, closes, hasFind, howLong, insteadOf, isGarage, nextFor, notKnown, openDoors, partWay, raised, SAYS, tileWords, watched, WATCHED } from '../src/garage'
 import { asksTwice } from '../src/twice'
 import { paneKind, reading, whyLine } from '../src/pane'
 import { activity, iconFor, isDead, restingParts } from '../src/store'
@@ -134,5 +134,48 @@ describe('the light its box is found by', () => {
     expect(hasFind(door('a', 'closed', {}, { watches: true }))).toBe(false)
     expect(hasFind({ ...blind(), attrs: { device_class: 'blind', find: true } })).toBe(false)
     expect([WATCHED.find, WATCHED.findWhy]).toEqual(['Light on its box', 'So it can be found in the dark'])
+  })
+})
+
+/* A door that can't do what was asked says so where you reach for it (design/garage-door-says/, A, chosen
+   2 December 2026). Pinned: never a button that cannot work, a stopped door offers only the way it can
+   go, a door found part way offers nothing and says what to use, and Close every door counts only doors
+   the house can close. */
+describe('a door that can\'t do what was asked', () => {
+  const ours = (id: string, state: string, attrs: Record<string, unknown>, more: Partial<Device> = {}) => door(id, state, more, { beam: true, ...attrs })
+  it('stopped part way offers only the way it can go next, and says so', () => {
+    const up = ours('l', 'open', { door: 'stopped', next: 'open' }, { since: NOW / 1000 - 3 * 60 })
+    expect([nextFor(up), tileWords(up, NOW), raised(up), partWay(up)]).toEqual([{ action: 'open', state: 'opening', word: 'Open' }, 'Stopped part way · 3 min', 0.5, true])
+    expect(reading(up)).toBe('Stopped part way')
+    expect(whyLine(up, [], room(up), NOW)).toBe('For 3 minutes. From here it can only go back up.')
+    const down = ours('l', 'open', { door: 'stopped', next: 'close' })
+    expect(nextFor(down)?.action).toBe('close')
+    expect(nextFor({ ...down, attrs: { ...down.attrs, beam: false } })).toBeNull()     // down, but it may not close: no button
+  })
+  it('found part way offers nothing, and says what to use instead', () => {
+    const d = ours('m', 'open', { door: 'lost' })
+    expect([nextFor(d), tileWords(d, NOW), reading(d)]).toEqual([null, 'Part way open · Use its remote', 'Part way open'])
+    expect(insteadOf(d)).toEqual({ use: SAYS.lostUse, why: SAYS.lostThen })
+    expect(whyLine(d, [], room(d), NOW)).toBe(SAYS.lostWhy)
+  })
+  it('without safety sensors opens and stops and is never offered Close', () => {
+    const open = ours('r', 'open', { door: 'open', beam: false }), shut = ours('r', 'closed', { door: 'closed', beam: false })
+    expect([closes(open), nextFor(open), tileWords(open, NOW)]).toEqual([false, null, 'Open'])
+    expect(insteadOf(open)).toEqual({ use: SAYS.noClose, why: SAYS.noCloseWhy })
+    expect(nextFor(shut)?.action).toBe('open')
+    expect(nextFor(ours('r', 'closing', { door: 'closing', beam: false }))?.action).toBe('stop')
+  })
+  it('Close every door counts only doors the house can close', () => {
+    const r = room(ours('l', 'open', { door: 'stopped', next: 'open' }), ours('m', 'open', { door: 'lost' }), ours('r', 'open', { door: 'open', beam: false }))
+    expect([openDoors(r), closeAllLine(r)]).toEqual([[], null])
+    expect(activity(r)).toBe('3 doors open')                                          // part way is open everywhere it is counted
+    const mixed = room(ours('a', 'open', { door: 'open' }), ours('b', 'open', { door: 'stopped', next: 'close' }), ours('c', 'open', { door: 'lost' }))
+    expect(openDoors(mixed).map(d => d.id)).toEqual(['a', 'b'])
+  })
+  it('a door from anybody else\'s driver is as it was', () => {
+    expect([nextFor(door('x', 'open'))?.action, insteadOf(door('x', 'open')), closes(door('x', 'open'))]).toEqual(['close', null, true])
+  })
+  it('says it in a household\'s words', () => {
+    for (const w of Object.values(SAYS)) expect(w).not.toMatch(/beam|contact|lost|broker|state/i)
   })
 })

@@ -265,6 +265,35 @@ Try these in order, and stop at the first surprise:
 | Restart the board, then `c` | It still closes: the permission was kept |
 | Restart the board with the door half way | `door lost`, and every ask is refused until the door is at an end |
 
+
+### Two doors on one board
+
+The shop's two roller openers are the same model and stand side by side, so one board works both
+(`garage-board.md`): build with `-DDOORS=2`. Each door is its own `contact.h` and its own `proof.h`,
+with its own contact and switches (the second's on pins 39, 12 and 11 unless told
+`-DCONTACT2_PIN=` and so on), and it is a device of its own to the house, `garage_<chip>_2`, on
+`door2`, `door2/set`, `door2/said` and `setup2/set`. They share the warning. On the keyboard the
+second door's keys are the first's in capitals. The board says `doors` = `2` so the hub knows.
+
+**Built, not run.** In the shop the door sensors are to be wireless (`garage-board.md`), which waits on
+the house's door sensor; until then the two pairs of switches are wired.
+
+**The A3144 Hall switches in stock stand in for them on the bench**, with nothing to change in the
+firmware: each is a switch that pulls its pin low while a magnet is at it, which is exactly what a
+door switch is to `door.cpp`.
+
+| A3144 pin (flat face toward you, legs down) | Goes to |
+|---|---|
+| 1, left | 5 V. It needs 4.5 V or more, so not the 3.3 V pin |
+| 2, middle | Ground |
+| 3, right | The door's closed or open pin. The board's own pull-up holds it at 3.3 V, so 5 V never reaches the pin |
+
+Four of them for two doors: door 1's closed and open on pins 10 and 9, door 2's on 12 and 11. Only one
+pole of a magnet makes an A3144 switch, so if a magnet does nothing, turn it over. A magnet on the end
+of a stick, slid from the closed switch to the open one, is a door moving, and pulling it back half
+way is a door that stopped. The contact outputs (pins 47 and 39) can drive an LED through a resistor
+to stand in for the opener until a real one is on the end.
+
 ## The third bench: the same door, in the house
 
 Built with a Wi-Fi and a hub, the door program is also a garage door on the panel. It reaches the
@@ -295,6 +324,54 @@ What the house hears is less than the board knows. A door stopped half way, one 
 switches, and one the board refused to move all read as Open on the panel, and only the monitor
 says why. Those words are the panel's next boards.
 
+## The wall unit: a key per door
+
+The product moved to the wall on 9 December 2026 (hardware `garage/unit/`, A quiet, with a light to
+find each key by): a unit of ours on the wall surface, like the maker's wall button, for one, two
+or three doors. `-DAPP=unit` is its firmware, for one or two LiftMaster doors on one devkit.
+
+Each door is a wall button of ours to its opener, on that opener's own pair of wires: tapped at the
+maker's wall button's screws where one is already on the wall, or run to the red and white terminals
+on the opener, as a maker's button is wired. The maker's button can stay on the same pair.
+
+    idf.py -B build-unit -DAPP=unit build flash monitor            # two doors
+    idf.py -B build-unit -DAPP=unit -DDOORS=1 build flash monitor  # one
+
+| What | Door 1 | Door 2 |
+|---|---|---|
+| Hearing (100 kΩ / 33 kΩ divider from red, as Bench 1) | GPIO 4 | GPIO 6 |
+| Speaking (2N7000 gate through 1 kΩ, 100 kΩ to white, as Bench 2) | GPIO 5 | GPIO 7 |
+| Door key, to ground | GPIO 8 | GPIO 11 |
+| Light key, to ground | GPIO 9 | GPIO 12 |
+| Lock key, to ground | GPIO 10 | GPIO 13 |
+
+Both doors' white wires go to the board's ground, so **measure between the two white wires first**,
+DC and AC, with both openers on: it must read 0 V. If it does not, the doors cannot share a board
+without an isolator, and the unit is built for one door.
+
+The key lights are one chain of five WS2812s on GPIO 14: door 1's key, door 1's lock, door 2's key,
+door 2's lock, the warning light. The shop's round WS2812B boards will do. Power them from 5 V through
+one 1N4148 (about 4.3 V), so the devkit's 3.3 V data is high enough for them without a level shifter.
+The devkit's own light shows what door 1's key shows, and BOOT is the press that lets the unit into
+the house, as on every board.
+
+What the keys do now:
+
+- **A door key** says the door button on its wire as it goes down. Its light is bright for a moment,
+  then low and warm again once the opener says anything about its door. If the opener says nothing
+  within three seconds, or the press could not be said, it is red for five: press again only then.
+- **A light key** says the light button. It is never judged: the opener's answer to it is not known.
+- **A lock key** does nothing yet. What locks an opener's remotes has not been heard on the wire:
+  listen while pressing the maker's lock button to find it.
+- **The house** sees each door as a watched door, and cannot move one from here. Closing a door
+  nobody is watching waits for the unit's beeper and warning light.
+
+**Power.** The unit runs from a USB charger for now. The wall-button wire rests at 12.4 V, and a
+unit fed from it would need no outlet, but that wire is also how the opener and its buttons talk:
+whatever the unit draws comes through the opener's pull-up and lowers the same voltage the messages
+ride on. Whether it can supply a Wi-Fi radio's bursts without garbling them is unmeasured. The test
+is a known load across red and white while the door is worked and the messages are read.
+
 ## The tests
 
     cd garage/firmware
@@ -306,3 +383,4 @@ says why. Those words are the panel's next boards.
     c++ -std=c++17 -O1 -o /tmp/light test_light_native.cpp && /tmp/light
     c++ -std=c++17 -O1 -o /tmp/speak test_speak_native.cpp && /tmp/speak
     c++ -std=c++17 -O1 -o /tmp/way_in test_way_in_native.cpp && /tmp/way_in
+    c++ -std=c++17 -O1 -o /tmp/keys test_keys_native.cpp && /tmp/keys

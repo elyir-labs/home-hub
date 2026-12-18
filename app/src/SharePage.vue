@@ -24,6 +24,8 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { openShareWindow, setShare, shareQrUrl } from './api'
 import { loadShare, notify, store } from './store'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 const share = computed(() => store.share)
 const busy = ref('')
@@ -35,16 +37,16 @@ let poll: number | undefined
    (`offer`); this only knows how to say them, and anything it has no word for is shown as the hub's
    own word rather than hidden -- a kind this panel has never heard of is still the household's. */
 const WORDS: Record<string, { name: string; hint: string }> = {
-  light: { name: 'Lights', hint: 'Every lamp and ceiling light, dimmable where it can dim.' },
-  switch: { name: 'Plugs and switches', hint: 'Anything that is only on or off.' },
-  appliance: { name: 'Appliance features', hint: 'An ice maker, a delay start: part of a machine rather than a plug.' },
-  fan: { name: 'Fans', hint: 'Fans, with their speed.' },
-  cover: { name: 'Blinds and curtains', hint: 'Blinds, curtains and shades. A garage door is not one of these — it has its own switch below.' },
-  climate: { name: 'Thermostats', hint: 'The temperature it is set to, and whether it is heating or cooling.' },
-  motion: { name: 'Motion sensors', hint: 'Whether there is somebody in the room.' },
-  contact: { name: 'Door and window sensors', hint: 'Whether a door or a window is open.' },
-  'sensor.temperature': { name: 'Temperature', hint: 'What each room is reading.' },
-  'sensor.humidity': { name: 'Humidity', hint: 'How damp each room is.' },
+  light: { name: t('people.shareLight'), hint: t('people.shareLightHint') },
+  switch: { name: t('people.shareSwitchKind'), hint: t('people.shareSwitchHint') },
+  appliance: { name: t('people.shareAppliance'), hint: t('people.shareApplianceHint') },
+  fan: { name: t('people.shareFan'), hint: t('people.shareFanHint') },
+  cover: { name: t('people.shareCover'), hint: t('people.shareCoverHint') },
+  climate: { name: t('people.shareClimate'), hint: t('people.shareClimateHint') },
+  motion: { name: t('people.shareMotion'), hint: t('people.shareMotionHint') },
+  contact: { name: t('people.shareContact'), hint: t('people.shareContactHint') },
+  'sensor.temperature': { name: t('people.shareTemperature'), hint: t('people.shareTemperatureHint') },
+  'sensor.humidity': { name: t('people.shareHumidity'), hint: t('people.shareHumidityHint') },
 }
 const word = (k: string) => WORDS[k] ?? { name: k.charAt(0).toUpperCase() + k.slice(1), hint: '' }
 
@@ -68,16 +70,16 @@ const heldLine = computed(() => {
   const names = held.value.map(h => h.name)
   if (!names.length) return ''
   if (names.length === 1) return names[0]
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+  return t('people.shareHeldList', { names: names.slice(0, -1).join(', '), last: names[names.length - 1] })
 })
 /* The value line answers the question the row exists for: is anything leaving this house, and to whom. */
 const summary = computed(() => {
   const s = share.value
   if (!s) return ''
-  if (!s.on) return 'Off. Nothing about this house leaves it.'
-  const things = s.shared === 1 ? '1 thing' : `${s.shared} things`
-  const out = s.left_out_now ? ` ${s.left_out_now} kept home.` : ''
-  return (held.value.length ? `${things}, shared with ${heldLine.value}.` : `${things} ready. None added yet.`) + out
+  if (!s.on) return t('people.shareOff')
+  const things = t('people.shareThings', { n: s.shared })
+  const out = s.left_out_now ? ` ${t('people.shareKeptHome', { n: s.left_out_now })}` : ''
+  return (held.value.length ? t('people.shareSharedWith', { things, who: heldLine.value }) : t('people.shareReady', { things })) + out
 })
 /* The countdown runs on this screen rather than being asked for every second: the hub said how long
    was left when the door opened, and a clock is the one thing a panel can be trusted to do on its own. */
@@ -110,13 +112,13 @@ const kindsHint = computed(() => {
   const s = share.value
   if (!s) return ''
   const on = s.offer.filter(k => s.kinds.includes(k))
-  return on.length ? on.map(k => word(k).hint).filter(Boolean).join(' ') : 'Nothing is going out.'
+  return on.length ? on.map(k => word(k).hint).filter(Boolean).join(' ') : t('people.shareNothingOut')
 })
 async function addApp() {
   if (busy.value) return
   busy.value = 'window'
   qrBroken.value = false
-  try { store.share = await openShareWindow(); seconds.value = store.share.seconds_left; notify('The code works for five minutes. Add the house in the other app now.') }
+  try { store.share = await openShareWindow(); seconds.value = store.share.seconds_left; notify(t('people.shareCodeOpen')) }
   catch (e: any) { notify(e.message, 'error') }
   busy.value = ''
 }
@@ -138,19 +140,19 @@ onUnmounted(() => clearInterval(poll))
 
 <template>
   <div class="page">
-    <p class="page-lede">Your lights and plugs can appear in other apps as <b>Matter devices</b> &mdash; the standard Apple Home, Google Home and Alexa all speak. Turn this on and they show up there like any other accessory, ready for Siri, the Assistant or Alexa. Nothing goes out until you say so, and the house keeps working with all of them removed.</p>
+    <p class="page-lede"><Words k="people.shareLede"><template #matter><b>{{ t('people.shareMatterDevices') }}</b></template></Words></p>
 
     <!-- What the feature IS, drawn with this house's own things. The badge is OURS, not the Alliance's:
          the CSA's Matter mark may only go on a product they have certified, and this bridge is on a
          test vendor id. docs/matter.md, *Certification*. Swapping in the certified mark is this block. -->
     <div class="share-map" v-if="share?.ready">
       <div class="share-side">
-        <span class="share-cap">{{ count }} {{ count === 1 ? 'thing' : 'things' }} {{ share.on ? 'shared' : 'here' }}</span>
-        <span class="share-thing" v-for="t in preview" :key="t.name">
-          <Icon :name="ICON[t.kind] ?? 'switch'" :size="15" />{{ t.name }}
+        <span class="share-cap">{{ share.on ? t('people.shareCountShared', { n: count }) : t('people.shareCountHere', { n: count }) }}</span>
+        <span class="share-thing" v-for="thing in preview" :key="thing.name">
+          <Icon :name="ICON[thing.kind] ?? 'switch'" :size="15" />{{ thing.name }}
         </span>
-        <span class="share-note" v-if="more">…and {{ more }} more</span>
-        <span class="share-note" v-else-if="!count">Nothing can be shared yet</span>
+        <span class="share-note" v-if="more">{{ t('people.shareMore', { n: more }) }}</span>
+        <span class="share-note" v-else-if="!count">{{ t('people.shareNothingYet') }}</span>
       </div>
 
       <div class="share-mid">
@@ -164,17 +166,17 @@ onUnmounted(() => clearInterval(poll))
             <circle cx="16.9" cy="17.2" r="1.9" fill="currentColor" stroke="none" />
           </svg>
         </span>
-        <span class="share-word">Matter</span>
-        <span class="share-note">your hub, shared through Matter</span>
+        <span class="share-word">{{ t('people.shareMatter') }}</span>
+        <span class="share-note">{{ t('people.shareThroughMatter') }}</span>
         <span class="share-wire out"></span>
       </div>
 
       <div class="share-side">
-        <span class="share-cap">seen in</span>
+        <span class="share-cap">{{ t('people.shareSeenIn') }}</span>
         <span class="share-app" v-for="a in APPS" :key="a" :class="{ holding: holding(a) }">
-          {{ a }}<span class="share-live" v-if="holding(a)" :title="`${a} has this house`"></span>
+          {{ a }}<span class="share-live" v-if="holding(a)" :title="t('people.shareHasHouse', { app: a })"></span>
         </span>
-        <span class="share-note">…and anything else that speaks Matter</span>
+        <span class="share-note">{{ t('people.shareAnythingElse') }}</span>
       </div>
     </div>
 
@@ -182,57 +184,57 @@ onUnmounted(() => clearInterval(poll))
       <!-- A hub whose installer predates sharing has no key for the bridge, and a switch that cannot
            work is worse than none: it says what to do instead. -->
       <li v-if="!share.ready">
-        <span class="hub-k">Sharing</span>
-        <span class="hub-v">This hub was set up before sharing existed, so it has no key for it yet.<span class="hub-sub line">Running the installer again adds one and changes nothing else.</span></span>
+        <span class="hub-k">{{ t('people.shareNoKeyHead') }}</span>
+        <span class="hub-v">{{ t('people.shareNoKey') }}<span class="hub-sub line">{{ t('people.shareNoKeySub') }}</span></span>
         <span></span>
       </li>
 
       <template v-else>
         <li>
-          <span class="hub-k">Share</span>
-          <span class="hub-v">{{ summary }}<span class="hub-sub line">Apple Home, Google Home and Alexa can see what you share, and ask their assistants for it. The house keeps working with all of them removed.</span></span>
-          <button class="toggle" role="switch" :aria-checked="share.on" aria-label="Share this house" :class="{ on: share.on, busy: busy === 'on' }" @click="flip"><span class="knob"></span></button>
+          <span class="hub-k">{{ t('people.shareHead') }}</span>
+          <span class="hub-v">{{ summary }}<span class="hub-sub line">{{ t('people.shareSub') }}</span></span>
+          <button class="toggle" role="switch" :aria-checked="share.on" :aria-label="t('people.shareSwitch')" :class="{ on: share.on, busy: busy === 'on' }" @click="flip"><span class="knob"></span></button>
         </li>
 
         <template v-if="share.on">
           <li>
-            <span class="hub-k">Apps</span>
+            <span class="hub-k">{{ t('people.shareAppsHead') }}</span>
             <span class="hub-v">
-              <template v-if="held.length">{{ heldLine }}<span class="hub-sub line">Several apps can have the house at once. To remove it from one, do it in that app.</span></template>
-              <template v-else-if="running">None yet.<span class="hub-sub line">Add the house in Apple Home, Google Home or Alexa, then scan the code.</span></template>
-              <template v-else>None yet.<span class="hub-sub line">Nothing can be added while sharing has stopped.</span></template>
+              <template v-if="held.length">{{ heldLine }}<span class="hub-sub line">{{ t('people.shareAppsSub') }}</span></template>
+              <template v-else-if="running">{{ t('people.shareNoneYet') }}<span class="hub-sub line">{{ t('people.shareNoneYetSub') }}</span></template>
+              <template v-else>{{ t('people.shareNoneYet') }}<span class="hub-sub line">{{ t('people.shareNoneStopped') }}</span></template>
             </span>
-            <button class="button small" :class="{ busy: busy === 'window' }" @click="addApp" v-if="!share.open && running">Add an app</button>
+            <button class="button small" :class="{ busy: busy === 'window' }" @click="addApp" v-if="!share.open && running">{{ t('people.shareAddApp') }}</button>
             <!-- The door is open. Where a window is running out there is a clock worth showing; where
                  nothing holds the house yet it is simply waiting to be scanned, and the row under this
                  one says the whole of that -- so this stays empty rather than saying "Open" twice. -->
-            <span class="hub-sub" v-else-if="left">{{ left }} left</span>
+            <span class="hub-sub" v-else-if="left">{{ t('people.shareLeft', { time: left }) }}</span>
             <span v-else></span>
           </li>
 
           <!-- The code, only while the door is open, and never a stale one: the hub stops answering
                for the picture the moment the window shuts. -->
           <li v-if="share.open" class="share-open">
-            <span class="hub-k">Scan this</span>
+            <span class="hub-k">{{ t('people.shareScanHead') }}</span>
             <span class="hub-v share-scan">
-              <span class="phone-qr" v-if="!qrBroken"><img :src="shareQrUrl(tick >> 4)" alt="The code that adds this house to another app" width="132" height="132" @error="qrBroken = true" /></span>
+              <span class="phone-qr" v-if="!qrBroken"><img :src="shareQrUrl(tick >> 4)" :alt="t('people.shareCodeAlt')" width="132" height="132" @error="qrBroken = true" /></span>
               <span class="share-words">
-                In the other app, choose to add a device or an accessory, then point it at this code.
+                {{ t('people.shareScan') }}
                 <b class="share-code" v-if="share.code">{{ share.code }}</b>
-                <span class="hub-sub line">Type that number if the camera will not read the code. It works for five minutes, then stops working on its own.</span>
+                <span class="hub-sub line">{{ t('people.shareScanSub') }}</span>
               </span>
             </span>
             <span></span>
           </li>
 
           <li>
-            <span class="hub-k">What is shared</span>
+            <span class="hub-k">{{ t('people.shareWhatHead') }}</span>
             <span class="hub-v">
               <span class="share-kinds">
                 <button v-for="k in share.offer" :key="k" class="chip-btn" :class="{ on: share.kinds.includes(k) }"
                         role="switch" :aria-checked="share.kinds.includes(k)" @click="flipKind(k)">{{ word(k).name }}</button>
               </span>
-              <span class="hub-sub line">{{ kindsHint }}<template v-if="share.left_out_now"> {{ share.left_out_now }} {{ share.left_out_now === 1 ? 'thing is' : 'things are' }} kept home, set on {{ share.left_out_now === 1 ? 'its' : 'their' }} own page.</template></span>
+              <span class="hub-sub line">{{ kindsHint }}<template v-if="share.left_out_now"> {{ t('people.shareKeptOwnPage', { n: share.left_out_now }) }}</template></span>
             </span>
             <span></span>
           </li>
@@ -240,23 +242,23 @@ onUnmounted(() => clearInterval(poll))
           <!-- Its own switch, and the sentence is the whole of the decision. Matter's door lock carries
                the unlock with the lock: there is no half to share, so this says what it means. -->
           <li>
-            <span class="hub-k">Locks and garage doors</span>
-            <span class="hub-v">{{ share.locks ? 'Shared.' : 'Not shared.' }}<span class="hub-sub line">If you share these, anything that can ask Siri, the Assistant or Alexa can unlock this door — including a voice outside it. Closing and locking cannot be shared on their own.</span></span>
-            <button class="toggle" role="switch" :aria-checked="share.locks" aria-label="Share locks and garage doors" :class="{ on: share.locks, busy: busy === 'locks' }" @click="flipLocks"><span class="knob"></span></button>
+            <span class="hub-k">{{ t('people.shareLocksHead') }}</span>
+            <span class="hub-v">{{ share.locks ? t('people.shareLocksOn') : t('people.shareLocksOff') }}<span class="hub-sub line">{{ t('people.shareLocksSub') }}</span></span>
+            <button class="toggle" role="switch" :aria-checked="share.locks" :aria-label="t('people.shareLocksSwitch')" :class="{ on: share.locks, busy: busy === 'locks' }" @click="flipLocks"><span class="knob"></span></button>
           </li>
 
           <!-- Nothing is behind the page. Said plainly and where the button would have been, because the
                alternative -- which is what shipped -- is a button that answers "the door is open" and
                opens nothing. The house itself is unaffected, and that is the other half worth saying. -->
           <li v-if="stopped">
-            <span class="hub-k">Not running</span>
-            <span class="hub-v">The part of the hub that talks to other apps has stopped.<span class="hub-sub line">{{ held.length ? `${heldLine} still has this house, and nothing there will answer until it is back.` : 'Nothing can be added until it is back.' }} Your own lights and switches are unaffected.</span></span>
+            <span class="hub-k">{{ t('people.shareStoppedHead') }}</span>
+            <span class="hub-v">{{ t('people.shareStopped') }}<span class="hub-sub line">{{ held.length ? t('people.shareStoppedHeld', { who: heldLine }) : t('people.shareStoppedNone') }} {{ t('people.shareStoppedOwn') }}</span></span>
             <span></span>
           </li>
 
           <li v-if="share.bridge?.error">
-            <span class="hub-k">Trouble</span>
-            <span class="hub-v">{{ share.bridge.error }}<span class="hub-sub line">The house is unaffected; this is only what the other apps can see.</span></span>
+            <span class="hub-k">{{ t('people.shareTroubleHead') }}</span>
+            <span class="hub-v">{{ share.bridge.error }}<span class="hub-sub line">{{ t('people.shareTroubleSub') }}</span></span>
             <span></span>
           </li>
         </template>

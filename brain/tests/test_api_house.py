@@ -189,14 +189,40 @@ class ForgettingTests(ApiTest):
         self.registry({"id": "hw-ceiling", "config_entries": ["entry-hw-ceiling"]})
         r = self.client.delete("/devices/light.ceiling")
         self.assertEqual(r.status_code, 200)
-        self.assertIn(("config/device_registry/remove_config_entry_from_device",
-                       {"device_id": "hw-ceiling", "config_entry_id": "entry-hw-ceiling"}), self.ha.sent)
+        self.assertIn(("config/device_registry/remove", {"device_id": "hw-ceiling"}), self.ha.sent)
 
-    def test_a_thing_more_than_one_account_brought_is_taken_off_each(self):
-        self.registry({"id": "hw-ceiling", "config_entries": ["entry-a", "entry-b"]})
+    def test_a_z_wave_switch_is_told_it_is_leaving_rather_than_dropped(self):
+        """design/other-switch/: the registry cannot drop one, and one dropped untold can be added nowhere."""
+        self.registry({"id": "hw-ceiling", "config_entries": ["zw1"], "identifiers": [["zwave_js", "3999-7"]]})
+        self.hub.provision.domains = {"zw1": "zwave_js"}
+        self.ha.answers["config_entries/get"] = [{"domain": "zwave_js", "state": "loaded", "entry_id": "zw1"}]
+        self.assertEqual(self.client.delete("/devices/light.ceiling").status_code, 502)     # a radio that cannot listen says so
+        async def subscribe(type_, cb, **kw): self.ha.sent.append((type_, kw)); return 1
+        self.ha.subscribe = subscribe
+        r = self.client.delete("/devices/light.ceiling")
+        self.assertEqual((r.status_code, r.json()), (200, {"ok": True, "tell": True}))
+        self.assertIn(("zwave_js/remove_node", {"entry_id": "zw1"}), self.ha.sent)
+        self.assertEqual(self.client.get("/pair").json()["state"], "leaving")
+        self.assertFalse([ty for ty, kw in self.ha.sent if ty.startswith("config/device_registry/remove") or ty == "config/device_registry/update"])
+        # one that is broken or off the wall goes without being told, if the radio agrees it is not answering
+        r = self.client.delete("/devices/light.ceiling?gone=true")
+        self.assertEqual((r.status_code, r.json()), (200, {"ok": True, "untold": True}))
+        self.assertIn(("zwave_js/remove_failed_node", {"device_id": "hw-ceiling"}), self.ha.sent)
+
+    def test_a_zigbee_device_is_told_to_leave_the_radio_too(self):
+        """Reported 17 December: a plug removed from the panel was only switched off, because the
+        command asked of the registry did not exist, and when it joined again it stayed switched off
+        and never showed under New devices."""
+        self.registry({"id": "hw-ceiling", "config_entries": ["entry-mqtt"],
+                       "identifiers": [["mqtt", "zigbee2mqtt_0xa4c1382c6dd0ffff"]]})
         self.assertEqual(self.client.delete("/devices/light.ceiling").status_code, 200)
-        off = [kw["config_entry_id"] for ty, kw in self.ha.sent if ty == "config/device_registry/remove_config_entry_from_device"]
-        self.assertEqual(off, ["entry-a", "entry-b"])
+        self.assertIn(("config/device_registry/remove", {"device_id": "hw-ceiling"}), self.ha.sent)
+        self.assertNotIn("config/device_registry/update", [ty for ty, _ in self.ha.sent])
+        said = {d.get("topic"): d.get("payload") for _dom, _svc, _e, d in self.ha.calls}
+        self.assertEqual(json.loads(said["zigbee2mqtt/bridge/request/device/remove"]), {"id": "0xa4c1382c6dd0ffff", "force": False})
+        self.client.delete("/devices/light.ceiling?gone=true")
+        said = {d.get("topic"): d.get("payload") for _dom, _svc, _e, d in self.ha.calls}
+        self.assertTrue(json.loads(said["zigbee2mqtt/bridge/request/device/remove"])["force"])
 
     def test_a_thing_that_is_only_an_entry_goes_from_the_entity_registry(self):
         self.hub.home.devices["light.ceiling"].hw = None          # no hardware behind it: nothing to take it off
@@ -207,7 +233,7 @@ class ForgettingTests(ApiTest):
         """HA lets an integration refuse, and when switching it off fails too the person is told what to
         do about it, not what HA said."""
         self.registry({"id": "hw-ceiling", "config_entries": ["entry-hw-ceiling"]})
-        self.ha.fail["config/device_registry/remove_config_entry_from_device"] = RuntimeError("Integration does not support device removal")
+        self.ha.fail["config/device_registry/remove"] = RuntimeError("Integration does not support device removal")
         self.ha.fail["config/device_registry/update"] = RuntimeError("Integration does not support device removal")
         r = self.client.delete("/devices/light.ceiling")
         self.assertEqual(r.status_code, 502)
@@ -228,7 +254,7 @@ class ForgettingTests(ApiTest):
         self.assertEqual(self.client.delete("/devices/light.ceiling").status_code, 200)
         # not through the registry, which cannot make it stick
         self.assertEqual([ty for ty, _ in self.ha.sent
-                          if ty == "config/device_registry/remove_config_entry_from_device"], [])
+                          if ty == "config/device_registry/remove"], [])
         said = {d.get("topic"): d.get("payload") for _dom, _svc, _e, d in self.ha.calls}
         self.assertEqual(said.get("mesh/0123456789abcdef/0021/forget"), "1")
         self.assertEqual(said.get("homeassistant/light/mesh_0123456789abcdef_0021/config"), "")
@@ -244,7 +270,7 @@ class ForgettingTests(ApiTest):
         r = self.client.delete("/devices/light.ceiling")
         self.assertEqual(r.status_code, 200, r.text)
         self.assertEqual([ty for ty, _ in self.ha.sent
-                          if ty == "config/device_registry/remove_config_entry_from_device"], [])
+                          if ty == "config/device_registry/remove"], [])
         said = {d.get("topic"): d.get("payload") for _dom, _svc, _e, d in self.ha.calls}
         self.assertEqual(said.get("strip/2e4258/forget"), "1")
         self.assertEqual(said.get("homeassistant/light/strip_2e4258/config"), "")
@@ -261,8 +287,7 @@ class ForgettingTests(ApiTest):
         self.registry({"id": "hw-ceiling", "config_entries": ["entry-hw-ceiling"],
                        "identifiers": [["zha", "00:17:88:01:0b:2c:4d:6e"]]})
         self.assertEqual(self.client.delete("/devices/light.ceiling").status_code, 200)
-        self.assertIn(("config/device_registry/remove_config_entry_from_device",
-                       {"device_id": "hw-ceiling", "config_entry_id": "entry-hw-ceiling"}), self.ha.sent)
+        self.assertIn(("config/device_registry/remove", {"device_id": "hw-ceiling"}), self.ha.sent)
 
     def test_what_its_account_will_not_let_go_still_leaves_the_house_and_says_where_it_stays(self):
         """Reported 7 October: a Nest thermostat taken off the wall could not be removed, because Nest
@@ -272,7 +297,7 @@ class ForgettingTests(ApiTest):
         self.registry({"id": "hw-ceiling", "config_entries": ["entry-hw-ceiling"]})
         self.ha.answers["config_entries/get"] = [{"entry_id": "entry-hw-ceiling", "domain": "nest",
                                                   "title": "Google Nest"}]
-        self.ha.fail["config/device_registry/remove_config_entry_from_device"] = RuntimeError("nope")
+        self.ha.fail["config/device_registry/remove"] = RuntimeError("nope")
         r = self.client.delete("/devices/light.ceiling")
         self.assertEqual(r.status_code, 200, r.text)
         self.assertEqual(r.json()["kept_by"], "Google Nest")
@@ -281,14 +306,14 @@ class ForgettingTests(ApiTest):
 
     def test_and_says_the_account_plainly_when_the_engine_will_not_say_which(self):
         self.registry({"id": "hw-ceiling", "config_entries": ["entry-a", "entry-b"]})
-        self.ha.fail["config/device_registry/remove_config_entry_from_device"] = RuntimeError("nope")
+        self.ha.fail["config/device_registry/remove"] = RuntimeError("nope")
         self.assertEqual(self.client.delete("/devices/light.ceiling").json()["kept_by"], "the account that brought it")
 
     def test_what_cannot_even_be_switched_off_names_the_account_it_goes_with(self):
         self.registry({"id": "hw-ceiling", "config_entries": ["entry-hw-ceiling"]})
         self.ha.answers["config_entries/get"] = [{"entry_id": "entry-hw-ceiling", "domain": "ring",
                                                   "title": "Ring"}]
-        self.ha.fail["config/device_registry/remove_config_entry_from_device"] = RuntimeError("nope")
+        self.ha.fail["config/device_registry/remove"] = RuntimeError("nope")
         self.ha.fail["config/device_registry/update"] = RuntimeError("nope")
         detail = self.client.delete("/devices/light.ceiling").json()["detail"]
         self.assertIn("It goes when Ring is removed", detail)
@@ -321,6 +346,19 @@ class LookTests(ApiTest):
         self.assertEqual(r.status_code, 200)
         self.assertEqual(self.hub.look.get("tone"), "warm")
         self.assertNotIn("wallpaper", self.hub.look)
+
+    def test_the_style_is_kept_and_a_new_house_starts_warm(self):
+        self.assertEqual(self.hub.look.get("style"), "warm")
+        r = self.client.post("/look", json={"style": "clay"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["style"], "clay")
+
+    def test_a_house_dims_at_night_until_it_says_to_stay_as_is(self):
+        self.assertEqual(self.hub.look.get("night"), "dim")
+        r = self.client.post("/look", json={"night": "as-is"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["night"], "as-is")
+        self.assertEqual(r.json()["style"], "warm")
 
 
 if __name__ == "__main__":

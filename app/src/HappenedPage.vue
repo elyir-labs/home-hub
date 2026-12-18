@@ -40,6 +40,7 @@ import { ago, deviceById, describe, done, doneLine, loadHappened, notify, perfor
 import { act, getEvents, type HappenedAct, type HappenedItem } from './api'
 import { guessFor, iconFor } from './happened'
 import Icon from './Icon.vue'
+import { t } from './words'
 
 const page = computed(() => store.happened)
 const busy = ref('')                                   // the act that is running; one at a time
@@ -129,15 +130,14 @@ onMounted(loadHappened)
       </section>
 
       <p class="page-lede happened-quiet" v-if="page.empty">
-        Nothing worth catching up on. Nothing has been left on, no door has been left open, and
-        nobody new has been added.
+        {{ t('history.nothingNew') }}
       </p>
 
       <!-- the two folds: the full log for the curious, and the audit behind the passcode -->
       <button class="happened-more" :class="{ busy: opening }" @click="openLog">
         <span>
-          Everything that happened
-          <small>What the house wrote down, newest first. Kept for 30 days.</small>
+          {{ t('history.logTitle') }}
+          <small>{{ t('history.logSub') }}</small>
         </span>
         <Icon name="back" :size="16" class="flip" :class="{ 'happened-open': !!all }" />
       </button>
@@ -147,14 +147,14 @@ onMounted(loadHappened)
           <span class="recent-text">{{ e.text }}</span>
           <span class="recent-when">{{ e.when }}</span>
         </li>
-        <li v-if="!all.length"><span class="recent-text">Nothing written down yet.</span></li>
+        <li v-if="!all.length"><span class="recent-text">{{ t('history.logEmpty') }}</span></li>
       </ul>
 
       <button class="happened-more" @click="store.sheet = 'changes'">
         <span>
-          Who changed what
-          <span class="happened-gated"><Icon name="lock" :size="12" />needs the passcode</span>
-          <small>Renames, rooms, accounts, routines and phones — and which phone asked.</small>
+          {{ t('history.changesTitle') }}
+          <span class="happened-gated"><Icon name="lock" :size="12" />{{ t('history.changesGated') }}</span>
+          <small>{{ t('history.changesSub') }}</small>
         </span>
         <Icon name="back" :size="16" class="flip" />
       </button>

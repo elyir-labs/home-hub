@@ -8,21 +8,22 @@
    the brain draws the code and refuses it to anything else. `side` is C's card beside the question, and without it
    this is the whole answer, on a screen nobody can touch. */
 import { setupWifiQrUrl } from './api'
+import { t } from './words'
 
 defineProps<{ ssid: string; password: string; side?: boolean }>()
 </script>
 
 <template>
   <div class="wifi-code" :class="{ side }">
-    <span class="wifi-code-or" v-if="side">Or from your phone</span>
+    <span class="wifi-code-or" v-if="side">{{ t('network.codeOr') }}</span>
     <img class="wifi-code-qr" :src="setupWifiQrUrl" alt="" />
     <div>
-      <p class="wifi-code-say">Point your phone’s camera at this code.</p>
-      <p class="wifi-code-more" v-if="side">Easier for a long password. Your phone joins the hub, then asks the same question.</p>
-      <p class="wifi-code-more" v-else>Your phone joins the hub, then asks which Wi&#8209;Fi is yours.</p>
+      <p class="wifi-code-say">{{ t('network.codeSay') }}</p>
+      <p class="wifi-code-more" v-if="side">{{ t('network.codeSide') }}</p>
+      <p class="wifi-code-more" v-else>{{ t('network.codeAlone') }}</p>
       <div class="wifi-code-pair">
-        <span>Network<b>{{ ssid }}</b></span>
-        <span>Password<b>{{ password }}</b></span>
+        <span>{{ t('network.codeNetwork') }}<b>{{ ssid }}</b></span>
+        <span>{{ t('network.codePassword') }}<b>{{ password }}</b></span>
       </div>
     </div>
   </div>

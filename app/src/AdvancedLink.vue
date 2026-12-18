@@ -6,9 +6,11 @@
 import { ref } from 'vue'
 import { getAdvanced } from './api'
 import { notify } from './store'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 /* The Advanced door: Home Assistant's own UI, and its sign-in, which the hub made up and keeps behind the code. */
-const props = defineProps<{ path?: string; text?: string }>()
+const props = defineProps<{ path?: string }>()
 const url = `${location.protocol}//${location.hostname}:8123${props.path ?? '/'}`
 const login = ref<{ username: string | null; password: string | null } | null>(null), busy = ref(false)
 async function reveal() {
@@ -20,8 +22,8 @@ async function reveal() {
 
 <template>
   <p class="sheet-foot">
-    Advanced: <a :href="url" target="_blank" rel="noopener">open Home Assistant</a> {{ text ?? 'for the raw system behind this panel.' }}
-    <template v-if="!login"> <button class="linkish" :disabled="busy" @click="reveal">Show its sign-in</button></template>
-    <span class="advanced-login" v-else>Name <b>{{ login.username ?? '—' }}</b> · password <b>{{ login.password ?? '—' }}</b></span>
+    <Words k="house.advanced"><template #link><a :href="url" target="_blank" rel="noopener">{{ t('house.advancedLink') }}</a></template></Words>
+    <template v-if="!login"> <button class="linkish" :disabled="busy" @click="reveal">{{ t('house.showSignIn') }}</button></template>
+    <template v-else> <span class="advanced-login"><Words k="house.signIn"><template #name><b>{{ login.username ?? '—' }}</b></template><template #password><b>{{ login.password ?? '—' }}</b></template></Words></span></template>
   </p>
 </template>

@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { describe, expect, it, beforeEach } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
+import { readSource } from './source'
 import type { Device } from '../src/api'
-import { DOOR, MOVES, knockWords } from '../src/knock'
-import { SHOUTS_FOR, SLOW_LINE, SWITCH_AT, SWITCH_STAGES, asThing, caughtFrom, doors, kindOf, stagesOf, stripSheetOpen, stripWaiting, waitingBand } from '../src/adding'
+import { DOOR, MOVES, TWO, knockWords } from '../src/knock'
+import { SHOUTS_FOR, SLOW_LINE, SWITCH_AT, SWITCH_STAGES, asThing, caughtFrom, doors, kindOf, stagesOf, rejoinedFrom, stripSheetOpen, stripWaiting, waitingBand, tapTurns, FIRST_TRY, TAP, TAP_SAID, codeKind, BY_CODE } from '../src/adding'
+import { TOLD } from '../src/told'
 import { store } from '../src/store'
 
 /* The vocabulary of adding, pinned. Five screens used to say the same thing five ways -- six words
@@ -19,9 +21,15 @@ describe('the doors of beat one', () => {
     expect(doors().map(d => d.title)).toEqual(['Something with its own app', 'Another screen, or a bridge'])
   })
 
-  it('opens the wall door only when a bridge can reach the walls', () => {
+  it('opens the wall door when the house can reach a switch at all: a bridge, or a radio of the hub’s own', () => {
     store.bridge = { state: 'none', bridges: 1 } as any
     expect(doors().map(d => d.id)).toContain('wall')
+    store.bridge = null
+    expect(doors().map(d => d.id)).not.toContain('wall')
+    store.status = { drivers: [{ id: 'zwave', state: 'ready' }] } as any
+    expect(doors()[0]).toMatchObject({ id: 'wall', title: 'A switch on the wall', proof: 'tap' })
+    store.status = { drivers: [{ id: 'matter', state: 'ready' }] } as any      // a code is not a tap
+    expect(doors().map(d => d.id)).not.toContain('wall')
   })
 
   it('opens the loose-things door for any radio, and never names one', () => {
@@ -55,7 +63,7 @@ describe('what it turned out to be', () => {
 })
 
 describe('the word list', () => {
-  const src = (p: string) => readFileSync(`src/${p}`, 'utf8')
+  const src = (p: string) => readSource(`src/${p}`)
   const pieces = readdirSync('src/prove').filter(f => f.endsWith('.vue'))
   /* The sheet a bridge knocks on is part of this vocabulary too. It is a different SURFACE -- an
      arrival opens itself, rather than being navigated to -- but an arrival that spoke its own
@@ -68,7 +76,7 @@ describe('the word list', () => {
     'Add', 'Set up', 'That’s the one', 'Try again', 'Done', 'Add another', 'Not now',
     // questions only one beat can ask, in the same voice
     'Try the next one', 'No, none of them', 'Look again', 'I can reach the code',
-    'It came with a QR code', 'No code on the back?', 'Continue', 'Add it',
+    'It came with a QR code', 'No code on it?', 'Continue', 'Add it',
     'Open their page', 'I’ve done that', 'Put them in rooms',
     // the undo on a row the house placed by its name, at the end of an add that brought several things (design/arrived/, C)
     'Change',
@@ -143,7 +151,7 @@ describe('a light strip waiting its turn', () => {
    And the rhythm below it, which shipped for a few hours as what everybody got and is now reached
    one way only. design/strip/ReachRhythm.dc.html. */
 describe('the press, and the rung below it', () => {
-  const sheet = readFileSync('src/StripSheet.vue', 'utf8')
+  const sheet = readSource('src/StripSheet.vue')
   const beat = (name: string) => {
     const at = sheet.indexOf(`b.state === '${name}'`)
     expect(at, `no ${name} beat in StripSheet.vue`).toBeGreaterThan(-1)
@@ -182,6 +190,13 @@ describe('the press, and the rung below it', () => {
     for (const w of Object.values(MOVES)) if (typeof w === 'string') expect(w).not.toMatch(/beam|contact|broker|state|lost/i)
   })
 
+  it('sets up a box with two doors one door after the other, and says which', () => {
+    expect(beat('door')).toContain('TWO.firstLede')
+    expect([TWO.firstTitle, TWO.secondTitle, MOVES.bothDone(['Shop door', 'Shop right door'])])
+      .toEqual(['Which door is Door 1?', 'And Door 2?', 'Shop door and Shop right door are working.'])
+    for (const w of Object.values(TWO)) expect(w).not.toMatch(/contact|output|relay|OSC|terminal/i)
+  })
+
   it('offers one button, and it is the way down a rung rather than the way on', () => {
     const press = beat('press')
     const buttons = press.match(/<button/g) ?? []
@@ -215,7 +230,7 @@ describe('the press, and the rung below it', () => {
    What these hold is that it stays TWO rows and nothing more. The board's loudest argument is the one
    about what is absent: no effects, no segments, no zones. */
 describe('asking a strip again, afterwards', () => {
-  const pane = readFileSync('src/panes/LightPane.vue', 'utf8')
+  const pane = readSource('src/panes/LightPane.vue')
   /* The strip-shaped part of the pane: the one row, and the sheet behind it. It runs to the end of
      the template now rather than as far as the three levels -- the three come FIRST since 22
      September, and the strip's row sits under them (design/strip/OneDoor.dc.html). A boundary drawn
@@ -425,6 +440,16 @@ describe('what arrived', () => {
   it('is nothing to place when nothing has turned up yet', () => {
     expect(caughtFrom([], 'Kitchen lights')).toEqual({ many: true, from: 'Kitchen lights' })
   })
+
+  /* Reported 18 December 2026: a plug reset and paired again while the house still had it skipped the
+     room question and was left to be found in the list of everything. */
+  it('is the thing the radio named when it joined again while the house still had it', () => {
+    const house = [d('switch.plug', 'switch', 'hw-plug', 'Plug'), d('sensor.plug_w', 'sensor.power', 'hw-plug', 'Plug'), d('light.lamp', 'light', 'hw-lamp', 'Lamp')]
+    expect(rejoinedFrom(house, 'hw-plug', new Set(['switch.plug', 'sensor.plug_w', 'light.lamp'])))
+      .toMatchObject({ device_id: 'switch.plug', name: 'Plug', unit: true })
+    expect(rejoinedFrom(house, 'hw-plug', new Set(['light.lamp'])), 'new to the house: it arrives the ordinary way').toBeNull()
+    expect(rejoinedFrom(house, null, new Set(['switch.plug']))).toBeNull()
+  })
 })
 
 /* The waiting screen, as design/adding-wait/StepsB.dc.html draws it (B, picked 30 November 2026). Reported
@@ -446,5 +471,63 @@ describe('waiting while a switch is added', () => {
     const s = stagesOf(SWITCH_STAGES, 2, { stopped: 'The switch stopped answering.' })
     expect(s.map(x => x.state)).toEqual(['done', 'done', 'stopped', 'waiting'])
     expect(s[2].sub).toBe('The switch stopped answering.')
+  })
+})
+
+
+/* design/other-switch/, A on both pages. The boards are the spec: OneDoorA.dc.html for the first screen,
+   ClearsA.dc.html for the two after it. */
+describe('a switch on the wall, tapped', () => {
+  const board = (f: string) => readFileSync(`../design/other-switch/${f}`, 'utf8').replace(/&rsquo;/g, '’').replace(/&hellip;/g, '…')
+
+  it('listens on each radio in turn, and frees a switch only where a radio has something to free', () => {
+    expect(tapTurns(['zwave'])).toEqual([{ radio: 'zwave' }, { free: true }])
+    expect(tapTurns(['zigbee', 'zwave'])).toEqual([{ radio: 'zwave' }, { radio: 'zigbee' }, { free: true }])
+    expect(tapTurns(['zigbee'])).toEqual([{ radio: 'zigbee' }])
+    expect(tapTurns([])).toEqual([])        // a bridge alone: nothing to tap for, the blinking piece takes it
+  })
+
+  it('gives the first try half a minute', () => { expect(FIRST_TRY).toBe(30_000) })
+
+  it('says what the boards say, word for word', () => {
+    const one = board('OneDoorA.dc.html'), two = board('ClearsA.dc.html')
+    for (const w of [TAP.first.head, TAP.first.desc, TAP.first.note, TAP_SAID, 'One switch is waiting', 'It blinks, so you can see which one']) expect(one).toContain(w)
+    for (const w of [TAP.again.head, TAP.again.desc, TAP.freed.head, TAP.freed.desc]) expect(two).toContain(w)
+    const piece = readSource('src/prove/Tap.vue')
+    for (const w of ['One switch is waiting', 'It blinks, so you can see which one']) expect(piece).toContain(w)
+  })
+
+  it('never names a radio or the radio’s own words for any of it', () => {
+    const said = JSON.stringify(TAP) + JSON.stringify(TOLD)
+    for (const w of ['Z-Wave', 'Zigbee', 'exclu', 'inclu', 'pair', 'reset', 'node', 'network']) expect(said.toLowerCase()).not.toContain(w.toLowerCase())
+  })
+
+  it('removing one asks for the same taps, in the last board’s words', () => {
+    const last = board('Leaving.dc.html')
+    for (const w of [TOLD.ask, TOLD.why, TOLD.waiting, TOLD.gone, TOLD.goneWhy, TOLD.left, TOLD.untold]) expect(last).toContain(w)
+  })
+})
+
+
+/* design/other-switch/CodeOnA.dc.html: the code on a switch, read by a camera, whatever kind it is. */
+describe('the code on a switch', () => {
+  const board = readFileSync('../design/other-switch/CodeOnA.dc.html', 'utf8').replace(/&rsquo;/g, '’').replace(/&hellip;/g, '…').replace(/&mdash;/g, '—')
+
+  it('is sent where its kind goes, and nobody is asked which kind', () => {
+    expect(codeKind('90' + '0123456789'.repeat(6))).toBe('itself')
+    expect(codeKind('MT:Y.K9042C00KA0648G00')).toBe('wifi')
+    expect(codeKind('0123456789abcdef0123456789abcdef')).toBe('bridge')
+    expect(codeKind('anything else')).toBe('bridge')        // where a switch's code has always gone, which says if it cannot use it
+    expect(codeKind('9012345')).toBe('bridge')              // too short to be the long run of digits
+  })
+
+  it('says what the board says', () => {
+    for (const w of [BY_CODE.point, BY_CODE.wait, BY_CODE.later, 'I can reach the code', 'No code on it?']) expect(board).toContain(w)
+    const piece = readSource('src/prove/Code.vue'), tap = readSource('src/prove/Tap.vue')
+    expect(piece).toContain("'No code on it?'"); expect(tap).toContain("'I can reach the code'")
+  })
+
+  it('never names a radio', () => {
+    for (const w of ['z-wave', 'zigbee', 'matter', 'smartstart', 'dsk', 'long range']) expect(JSON.stringify(BY_CODE).toLowerCase()).not.toContain(w)
   })
 })

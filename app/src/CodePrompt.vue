@@ -6,6 +6,7 @@
 import { nextTick, onMounted, ref, watch } from 'vue'
 import { lock, remember } from './code'
 import Icon from './Icon.vue'
+import { t } from './words'
 
 /* "What's the passcode?" Shown the moment something needs it; the request that asked carries on. */
 const code = ref(''), input = ref<HTMLInputElement | null>(null)
@@ -21,17 +22,17 @@ watch(() => lock.prompt, p => { if (p) { code.value = ''; nextTick(() => input.v
 
 <template>
   <div class="sheet-back code-back" @click.self="done(false)">
-    <div class="sheet code" role="dialog" aria-label="The passcode">
+    <div class="sheet code" role="dialog" :aria-label="t('passcode.promptLabel')">
       <div class="sheet-head">
-        <h2 class="display">What's the passcode?</h2>
-        <button class="round sheet-close" @click="done(false)" aria-label="Cancel"><Icon name="close" :size="20" /></button>
+        <h2 class="display">{{ t('passcode.promptTitle') }}</h2>
+        <button class="round sheet-close" @click="done(false)" :aria-label="t('common.cancel')"><Icon name="close" :size="20" /></button>
       </div>
       <div class="sheet-body">
-      <p class="sheet-lede">{{ lock.prompt?.wrong ? "That wasn't it. Try again." : 'Changing the house needs the passcode that was set for it.' }}</p>
+      <p class="sheet-lede">{{ lock.prompt?.wrong ? t('passcode.promptWrong') : t('passcode.promptLede') }}</p>
       <input ref="input" class="input code-input secret" v-model="code" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="8" placeholder="••••" @keydown.enter="submit" />
       <div class="flow-actions">
-        <button class="button" :disabled="code.trim().length < 4" @click="submit">Continue</button>
-        <button class="button ghost" @click="done(false)">Cancel</button>
+        <button class="button" :disabled="code.trim().length < 4" @click="submit">{{ t('common.continue') }}</button>
+        <button class="button ghost" @click="done(false)">{{ t('common.cancel') }}</button>
       </div>
       </div>
     </div>

@@ -17,6 +17,8 @@ import { forgetPrinter } from './api'
 import { applyPrinters, notify, store } from './store'
 import { printerChip } from './printers'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 const printers = computed(() => store.printers?.printers ?? [])
 const asking = ref('')
@@ -26,7 +28,7 @@ const gone = ref<Record<string, string>>({})     // forgotten while this page wa
 const line = (id: string) => {
   const p = printers.value.find(x => x.id === id); if (!p) return ''
   const doing = printerChip(p).slice(p.name.length).trim()
-  return [doing ? doing[0].toUpperCase() + doing.slice(1) : '', p.room ? `in the ${p.room.name}` : 'no room'].filter(Boolean).join(', ')
+  return [doing ? doing[0].toUpperCase() + doing.slice(1) : '', p.room ? t('printers.rowInRoom', { room: p.room.name }) : t('printers.rowNoRoom')].filter(Boolean).join(', ')
 }
 const shown = computed(() => [...printers.value.map(p => ({ id: p.id, name: p.name })),
   ...Object.entries(gone.value).filter(([id]) => !printers.value.some(p => p.id === id)).map(([id, name]) => ({ id, name }))])
@@ -43,31 +45,31 @@ function open(id: string) { store.sheet = null; store.printer = id }
 
 <template>
   <div class="page">
-    <p class="page-lede">The house’s 3D printers. A print shows on the first screen for as long as it lasts; this is where each printer is the rest of the time.</p>
+    <p class="page-lede">{{ t('printers.lede') }}</p>
     <ul class="printer-rows" v-if="shown.length">
       <li v-for="r in shown" :key="r.id" class="printer-row" :class="{ forgotten: !!gone[r.id] }">
         <span class="printer-icon" :class="{ plain: !!gone[r.id] }"><Icon name="printer" :size="19" /></span>
         <span class="printer-text">
           <span class="printer-title">{{ r.name }}</span>
-          <span class="printer-sub">{{ gone[r.id] ? 'Forgotten. The hub is off its list too.' : line(r.id) }}</span>
+          <span class="printer-sub">{{ gone[r.id] ? t('printers.forgotten') : line(r.id) }}</span>
         </span>
         <template v-if="!gone[r.id]">
           <span class="printer-ask" v-if="asking === r.id">
-            Forget {{ r.name }}? The hub comes off its list of devices too.
-            <button class="button small warn" :class="{ busy: busy === r.id }" @click="forget(r.id, r.name)">Yes, forget {{ r.name }}</button>
-            <button class="button small ghost" @click="asking = ''">Keep it</button>
+            {{ t('printers.forgetAsk', { name: r.name }) }}
+            <button class="button small warn" :class="{ busy: busy === r.id }" @click="forget(r.id, r.name)">{{ t('printers.forgetYes', { name: r.name }) }}</button>
+            <button class="button small ghost" @click="asking = ''">{{ t('common.keepIt') }}</button>
           </span>
           <template v-else>
-            <button class="button small ghost" @click="asking = r.id">Forget</button>
-            <button class="button small" @click="open(r.id)">Open</button>
+            <button class="button small ghost" @click="asking = r.id">{{ t('printers.forget') }}</button>
+            <button class="button small" @click="open(r.id)">{{ t('printers.open') }}</button>
           </template>
         </template>
       </li>
     </ul>
-    <p class="empty" v-else>No printers in the house yet.</p>
+    <p class="empty" v-else>{{ t('printers.none') }}</p>
     <p class="add-elsewhere" v-if="store.printers?.found.length">
       <Icon name="printer" :size="17" />
-      <span>{{ store.printers?.found.length === 1 ? 'Another printer is' : `${store.printers?.found.length} more printers are` }} on the Wi‑Fi. <button class="linky" @click="store.sheet = 'add'">Add to the house</button></span>
+      <span><Words k="printers.moreOnWifi" :vars="{ n: store.printers?.found.length ?? 0 }"><template #add><button class="linky" @click="store.sheet = 'add'">{{ t('printers.addToHouse') }}</button></template></Words></span>
     </p>
   </div>
 </template>

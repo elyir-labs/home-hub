@@ -933,7 +933,7 @@ class ADoorTheHouseCanMoveIsSeenFurther(AGarageDoorIsToldWhichDoorAndSeenToMove)
         await turn()
 
     def asks(self):
-        return [(t, p, r) for t, p, r in self.hub.ha.published if t and ("setup/set" in t or "door/set" in t)]
+        return [(t, p, r) for t, p, r in self.hub.ha.published if t and t.split("/")[-1] == "set" and t.split("/")[2] in ("setup", "setup2", "door", "door2")]
 
     def test_it_follows_the_boards_own_ticks_to_the_safety_sensors(self):
         async def go():
@@ -996,6 +996,69 @@ class ADoorTheHouseCanMoveIsSeenFurther(AGarageDoorIsToldWhichDoorAndSeenToMove)
             st = self.strips.status()
             self.assertEqual((st["state"], st.get("moves")), ("ready", None))
             self.assertEqual(self.asks(), [])
+        run(go())
+
+
+class ABoardThatWorksTwoDoors(unittest.TestCase):
+    """The shop's pair (garage-board.md): one board, two doors, each set up in turn, each a device of
+    its own, each told it closes on what that door was seen to do and nothing of the other's."""
+    tearDown = AGarageDoorIsToldWhichDoorAndSeenToMove.tearDown
+    says = AGarageDoorIsToldWhichDoorAndSeenToMove.says
+    arrived = AGarageDoorIsToldWhichDoorAndSeenToMove.arrived
+    said = ADoorTheHouseCanMoveIsSeenFurther.said
+    asks = ADoorTheHouseCanMoveIsSeenFurther.asks
+
+    def setUp(self):
+        AGarageDoorIsToldWhichDoorAndSeenToMove.setUp(self)
+        self.hub.ha.devices.append({"id": "dev-2", "identifiers": [["mqtt", "garage_94a9902e4258_2"]]})
+
+    def said2(self, **seen):
+        full = {k: seen.get(k, False) for k in ("shut", "open", "again", "stopped")}
+        self.garage._on_mqtt({"topic": "garage/94a9902e4258/door2/said", "payload": json.dumps({"door": "closed", "seen": full})})
+
+    async def named(self):
+        self.garage._on_mqtt({"topic": "garage/94a9902e4258/doors", "payload": "2"})
+        await ADoorTheHouseCanMoveIsSeenFurther.named(self)
+
+    def test_the_first_door_then_the_second_each_named_and_seen_on_its_own(self):
+        async def go():
+            await self.named()
+            self.assertEqual(self.strips.status()["of"], [1, 2])
+            self.said2(shut=True, open=True, again=True, stopped=True)        # the other door: not this one's ticks
+            self.assertEqual(self.strips.status()["state"], "seen")
+            self.said(shut=True, open=True, again=True, stopped=True)
+            await turn()
+            await self.strips.open_here(); await turn()
+            self.says("door", "opening")
+            st = self.strips.status()
+            self.assertEqual((st["state"], st["of"]), ("door", [2, 2]))       # and now the second
+            self.assertNotIn("Shop door", st["names"])
+            room = st["rooms"][1]["id"]
+            await self.strips.door("Shop right door", room)
+            self.assertEqual(self.hub.ha.named[-1], ("dev-2", "Shop right door"))
+            self.said2(shut=True, open=True, again=True, stopped=True)
+            await turn()
+            await self.strips.open_here(); await turn()
+            self.says("door2", "opening")
+            st = self.strips.status()
+            self.assertEqual((st["state"], st["doors_done"]), ("ready", ["Shop door", "Shop right door"]))
+            self.assertEqual(self.asks(), [("garage/94a9902e4258/setup/set", "CLOSES", False), ("garage/94a9902e4258/door/set", "OPEN", False),
+                                           ("garage/94a9902e4258/setup2/set", "CLOSES", False), ("garage/94a9902e4258/door2/set", "OPEN", False)])
+        run(go())
+
+    def test_a_first_door_without_safety_sensors_does_not_spoil_the_second(self):
+        async def go():
+            await self.named()
+            self.said(shut=True, open=True, again=True)
+            await self.strips.no_beam()
+            await self.strips.open_here(); await turn()
+            self.says("door", "open")
+            await self.strips.door("Shop right door", self.strips.status()["rooms"][0]["id"])
+            self.said2(shut=True, open=True, again=True, stopped=True)
+            await turn()
+            self.assertNotIn(("garage/94a9902e4258/setup/set", "CLOSES", False), self.asks())
+            self.assertIn(("garage/94a9902e4258/setup2/set", "CLOSES", False), self.asks())
+            self.assertFalse(self.strips.job.get("nobeam"))
         run(go())
 
 

@@ -8,6 +8,7 @@ import { store, notify, refreshBridge } from './store'
 import { adoptBridge, dismissBridge, placedBridge, bridgeWifi, readOnce, BRIDGE_STEPS } from './api'
 import Icon from './Icon.vue'
 import BridgeArt from './BridgeArt.vue'
+import { t } from './words'
 
 /*
  * Setting up a bridge, on the wall.
@@ -40,20 +41,20 @@ const busy = ref(false)
 const asking = ref(false)
 
 const TITLE: Record<string, string> = {
-  knocking: 'A bridge is here.',
-  working: 'Setting up the bridge.',
-  placing: 'Now find it a home.',
-  ready: 'Added.',
-  failed: 'That did not work.',
-  wifi: 'One thing it needs.',
+  knocking: t('bridge.titleKnocking'),
+  working: t('bridge.titleWorking'),
+  placing: t('bridge.titlePlacing'),
+  ready: t('bridge.titleReady'),
+  failed: t('bridge.titleFailed'),
+  wifi: t('bridge.titleWifi'),
 }
 const title = computed(() =>
-  asking.value && b.value?.state === 'placing' ? 'Leave its light on?'
-  : b.value?.needs === 'wifi' ? TITLE.wifi : TITLE[b.value?.state ?? ''] ?? 'A bridge')
+  asking.value && b.value?.state === 'placing' ? t('bridge.titleLight')
+  : b.value?.needs === 'wifi' ? TITLE.wifi : TITLE[b.value?.state ?? ''] ?? t('bridge.titleFallback'))
 
 /* the three things that go on it, in the order they go on. The brain names the one that is live and
    everything before it is done -- so the panel never has to keep its own idea of progress. */
-const STEPS = { software: 'Giving it its software', wifi: 'Putting it on your Wi‑Fi', keys: 'Handing it the keys to your switches' }
+const STEPS = { software: t('bridge.stepSoftware'), wifi: t('bridge.stepWifi'), keys: t('bridge.stepKeys') }
 const at = computed(() => BRIDGE_STEPS.indexOf((b.value?.step ?? 'software') as any))
 const steps = computed(() => BRIDGE_STEPS.map((id, i) => ({ id, text: STEPS[id], done: i < at.value, live: i === at.value })))
 const far = computed(() => `${Math.round(((at.value + 0.5) / BRIDGE_STEPS.length) * 100)}%`)
@@ -61,14 +62,14 @@ const far = computed(() => `${Math.round(((at.value + 0.5) / BRIDGE_STEPS.length
 /* what the light on it is saying, which is the same three words the firmware has. Amber while it is
    looking, green once it can hear switches, red when it is too far to hear any. */
 const LIGHTS = [
-  { light: 'amber' as const, name: 'Blinking amber', sub: 'Looking for your switches' },
-  { light: 'green' as const, name: 'Steady green', sub: 'It can hear them. Leave it there.' },
-  { light: 'red' as const, name: 'Breathing red', sub: 'Too far. Try a socket nearer a switch.' },
+  { light: 'amber' as const, name: t('bridge.lightAmber'), sub: t('bridge.lightAmberSub') },
+  { light: 'green' as const, name: t('bridge.lightGreen'), sub: t('bridge.lightGreenSub') },
+  { light: 'red' as const, name: t('bridge.lightRed'), sub: t('bridge.lightRedSub') },
 ]
 const heard = computed(() => {
   const n = b.value?.switches ?? 0
-  if (!n) return 'Nothing yet'
-  return n === 1 ? 'Hears 1 switch' : `Hears ${n} switches`
+  if (!n) return t('bridge.heardNothing')
+  return t('bridge.hears', { n })
 })
 
 async function run(fn: () => Promise<any>, after?: string) {
@@ -90,7 +91,7 @@ const ssid = ref(''), password = ref('')
 const tell = () => {
   const mine = !!b.value?.ssid
   const name = mine ? '' : ssid.value.trim()
-  if (!mine && !name) return notify('Which Wi\u2011Fi? The name is needed.', 'error')
+  if (!mine && !name) return notify(t('bridge.needWifiName'), 'error')
   run(() => bridgeWifi(name, password.value))
 }
 const adopt = () => run(adoptBridge)
@@ -137,35 +138,35 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
     <div class="sheet bridge" role="dialog" :aria-label="title">
       <div class="sheet-head">
         <h2 class="display">{{ title }}</h2>
-        <button class="round sheet-close" v-if="b.state !== 'working'" @click="close" aria-label="Close"><Icon name="close" :size="20" /></button>
+        <button class="round sheet-close" v-if="b.state !== 'working'" @click="close" :aria-label="t('common.close')"><Icon name="close" :size="20" /></button>
       </div>
       <div class="sheet-body">
 
         <!-- it arrived on its own and is blinking. Nothing of the house's has gone anywhere yet. -->
         <template v-if="b.state === 'knocking'">
-          <p class="sheet-lede">Something was plugged in nearby a moment ago. A bridge brings in the wall switches that have no Wi‑Fi of their own — the ones already in your walls.</p>
+          <p class="sheet-lede">{{ t('bridge.knockLede') }}</p>
           <div class="bridge-stage">
             <BridgeArt light="amber" />
-            <span class="bridge-caption"><span class="pulse-dot"></span>It is blinking amber right now</span>
+            <span class="bridge-caption"><span class="pulse-dot"></span>{{ t('bridge.blinkingNow') }}</span>
           </div>
           <div class="bridge-row">
             <span class="bridge-icon"><Icon name="lock" :size="18" /></span>
-            <span class="bridge-text"><span class="bridge-name">Nothing is added yet</span><span class="bridge-sub">Until you say yes, nothing of yours is on it.</span></span>
+            <span class="bridge-text"><span class="bridge-name">{{ t('bridge.nothingAdded') }}</span><span class="bridge-sub">{{ t('bridge.nothingAddedSub') }}</span></span>
           </div>
           <div class="flow-actions">
-            <button class="button" :class="{ busy }" @click="adopt">That’s the one</button>
-            <button class="button ghost" @click="dismiss">Not mine</button>
+            <button class="button" :class="{ busy }" @click="adopt">{{ t('bridge.thatsTheOne') }}</button>
+            <button class="button ghost" @click="dismiss">{{ t('bridge.notMine') }}</button>
           </div>
         </template>
 
         <!-- the hub is writing to it. There is nothing to do, so there is nothing to press. -->
         <template v-else-if="b.state === 'working'">
-          <p class="sheet-lede" v-if="b.how === 'cable'">It is on the hub’s cable, so everything it needs is going on it now. About a minute. You can walk away; the wall will say when it is done.</p>
-          <p class="sheet-lede" v-else>Everything it needs is going on it now. About a minute. You can walk away; the wall will say when it is done.</p>
+          <p class="sheet-lede" v-if="b.how === 'cable'">{{ t('bridge.workingCable') }}</p>
+          <p class="sheet-lede" v-else>{{ t('bridge.working') }}</p>
           <div class="bridge-stage wide" v-if="b.how === 'cable'">
             <BridgeArt scene="cable" />
-            <span class="bridge-label left">the bridge</span>
-            <span class="bridge-label right">the hub</span>
+            <span class="bridge-label left">{{ t('bridge.labelBridge') }}</span>
+            <span class="bridge-label right">{{ t('bridge.labelHub') }}</span>
           </div>
           <div class="bridge-stage" v-else><BridgeArt light="amber" /></div>
           <div class="bridge-bar"><i :style="{ width: far }"></i></div>
@@ -177,37 +178,37 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
           </ul>
           <div class="bridge-row">
             <span class="bridge-icon"><Icon name="clock" :size="18" /></span>
-            <span class="bridge-text"><span class="bridge-name">Nothing to type</span><span class="bridge-sub">No app, no password screen, no code on the box. The hub already knows all of it.</span></span>
+            <span class="bridge-text"><span class="bridge-name">{{ t('bridge.nothingToType') }}</span><span class="bridge-sub">{{ t('bridge.nothingToTypeSub') }}</span></span>
           </div>
         </template>
 
         <!-- the one question, asked in the place it is going to live and nowhere else.
              design/puck/Nightlight.dc.html -->
         <template v-else-if="b.state === 'placing' && asking">
-          <p class="sheet-lede">It will glow warm through the night — enough to find a doorway by — and go straight back to telling you if something goes wrong.</p>
+          <p class="sheet-lede">{{ t('bridge.lightLede') }}</p>
           <ul class="bridge-lights one">
             <li class="warm">
               <BridgeArt light="warm" />
-              <span class="bridge-name">Warm, and still</span>
-              <span class="bridge-sub">Dim, steady, and none of the three it has been showing you.</span>
+              <span class="bridge-name">{{ t('bridge.warmName') }}</span>
+              <span class="bridge-sub">{{ t('bridge.warmSub') }}</span>
             </li>
           </ul>
           <div class="bridge-row">
             <span class="bridge-icon"><Icon name="sparkle" :size="18" /></span>
             <span class="bridge-text">
-              <span class="bridge-name">It joins your lights</span>
-              <span class="bridge-sub">Turn it off, dim it or put it on a schedule afterwards, the same as anything else in the house.</span>
+              <span class="bridge-name">{{ t('bridge.joinsLights') }}</span>
+              <span class="bridge-sub">{{ t('bridge.joinsLightsSub') }}</span>
             </span>
           </div>
           <div class="flow-actions">
-            <button class="button" :class="{ busy }" @click="place(true)">Leave it on</button>
-            <button class="button ghost" :class="{ busy }" @click="place(false)">No, dark</button>
+            <button class="button" :class="{ busy }" @click="place(true)">{{ t('bridge.leaveOn') }}</button>
+            <button class="button ghost" :class="{ busy }" @click="place(false)">{{ t('bridge.noDark') }}</button>
           </div>
         </template>
 
         <!-- the walk. The wall cannot follow, so what it hands over is how to read the thing itself. -->
         <template v-else-if="b.state === 'placing'">
-          <p class="sheet-lede">Unplug it and put it on any charger near one of your switches. It says where it is up to on its own light, so you do not have to come back here to find out.</p>
+          <p class="sheet-lede">{{ t('bridge.placingLede') }}</p>
           <ul class="bridge-lights">
             <li v-for="l in LIGHTS" :key="l.light" :class="{ good: l.light === 'green' }">
               <BridgeArt :light="l.light" />
@@ -219,29 +220,29 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
             <span class="bridge-icon" :class="{ good: b.signal === 'strong' }"><Icon :name="b.signal === 'strong' ? 'check' : 'sparkle'" :size="18" /></span>
             <span class="bridge-text">
               <span class="bridge-name">{{ heard }}</span>
-              <span class="bridge-sub" v-if="b.signal === 'strong'">Strong. Where it is now is good.</span>
-              <span class="bridge-sub" v-else-if="b.signal === 'weak'">Faint. It will work, but a socket nearer a switch would be better.</span>
+              <span class="bridge-sub" v-if="b.signal === 'strong'">{{ t('bridge.signalStrong') }}</span>
+              <span class="bridge-sub" v-else-if="b.signal === 'weak'">{{ t('bridge.signalWeak') }}</span>
               <!-- Not "updates as you walk": unplugged, it has no Wi-Fi and cannot say anything at
                    all, so this only moves once it is on a charger somewhere. The light is what
                    answers while it is in your hand (design/puck/Placing.dc.html). -->
-              <span class="bridge-sub" v-else-if="b.quiet">It has not come back. That socket may be out of Wi‑Fi reach — try one nearer the hub, or bring it back here.</span>
-              <span class="bridge-sub" v-else>Plug it in and this will say what it hears.</span>
+              <span class="bridge-sub" v-else-if="b.quiet">{{ t('bridge.quiet') }}</span>
+              <span class="bridge-sub" v-else>{{ t('bridge.plugIn') }}</span>
             </span>
           </div>
-          <div class="flow-actions"><button class="button" :class="{ busy }" @click="leaveItHere">Leave it here</button></div>
+          <div class="flow-actions"><button class="button" :class="{ busy }" @click="leaveItHere">{{ t('bridge.leaveItHere') }}</button></div>
         </template>
 
         <!-- it is somewhere, and a pile of switches came in with it -->
         <template v-else-if="b.state === 'ready'">
           <p class="flow-done">
             <span class="done-icon"><Icon name="check" :size="20" /></span>
-            <span v-if="b.switches">{{ b.switches === 1 ? 'One switch came in with it' : `${b.switches} switches came in with it` }}. They work from the wall and the phone already.</span>
-            <span v-else>It is on the house. Switches appear here as it hears them.</span>
+            <span v-if="b.switches">{{ t('bridge.readySwitches', { n: b.switches }) }}</span>
+            <span v-else>{{ t('bridge.readyNone') }}</span>
           </p>
-          <p class="sheet-lede" v-if="b.unplaced">What nobody knows yet is which is which. That is one walk around the house, pressing them.</p>
+          <p class="sheet-lede" v-if="b.unplaced">{{ t('bridge.unplacedLede') }}</p>
           <div class="flow-actions">
-            <button class="button" v-if="b.unplaced" @click="close(); store.goRoom = 'unassigned'; store.sheet = null">Put them in rooms</button>
-            <button class="button" :class="{ ghost: !!b.unplaced }" @click="close">Done</button>
+            <button class="button" v-if="b.unplaced" @click="close(); store.goRoom = 'unassigned'; store.sheet = null">{{ t('bridge.putInRooms') }}</button>
+            <button class="button" :class="{ ghost: !!b.unplaced }" @click="close">{{ t('common.done') }}</button>
           </div>
         </template>
 
@@ -250,23 +251,23 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
           <!-- The brain's sentence, not one written here: which of the two questions this is depends
                on what the hub is standing on, and the panel does not know that. It used to say "the
                hub is on a cable" to every household, including the ones whose hub is on the Wi‑Fi. -->
-          <p class="sheet-lede">{{ b.text || 'The bridge needs the house\u2019s Wi‑Fi. Tell it once; nothing after this asks again.' }}</p>
+          <p class="sheet-lede">{{ b.text || t('bridge.wifiLede') }}</p>
           <!-- A name the hub is standing on is a fact, so it is shown rather than asked. Typing it
                again is only a chance to get it wrong, and a puck on a network that does not exist
                looks exactly like a puck that does not work. -->
-          <div class="field" v-if="b.ssid"><span class="field-label">Wi‑Fi</span><span class="field-fixed">{{ b.ssid }}</span></div>
-          <label class="field" v-else><span class="field-label">Wi‑Fi name</span><input class="input" v-model="ssid" autocomplete="off" autocapitalize="off" spellcheck="false" @keydown.enter="tell" /></label>
-          <label class="field"><span class="field-label">Password</span><input class="input" type="password" v-model="password" autocomplete="off" @keydown.enter="tell" /></label>
+          <div class="field" v-if="b.ssid"><span class="field-label">{{ t('bridge.wifiLabel') }}</span><span class="field-fixed">{{ b.ssid }}</span></div>
+          <label class="field" v-else><span class="field-label">{{ t('bridge.wifiName') }}</span><input class="input" v-model="ssid" autocomplete="off" autocapitalize="off" spellcheck="false" @keydown.enter="tell" /></label>
+          <label class="field"><span class="field-label">{{ t('bridge.password') }}</span><input class="input" type="password" v-model="password" autocomplete="off" @keydown.enter="tell" /></label>
           <div class="flow-actions">
-            <button class="button" :class="{ busy }" @click="tell">Continue</button>
-            <button class="button ghost" @click="close">Not now</button>
+            <button class="button" :class="{ busy }" @click="tell">{{ t('common.continue') }}</button>
+            <button class="button ghost" @click="close">{{ t('common.notNow') }}</button>
           </div>
         </template>
 
         <!-- it did not work, in the brain's words -->
         <template v-else>
-          <p class="sheet-lede">{{ b.text || 'The hub could not finish setting it up.' }}</p>
-          <div class="flow-actions"><button class="button ghost" @click="close">Not now</button></div>
+          <p class="sheet-lede">{{ b.text || t('bridge.failedLede') }}</p>
+          <div class="flow-actions"><button class="button ghost" @click="close">{{ t('common.notNow') }}</button></div>
         </template>
       </div>
     </div>

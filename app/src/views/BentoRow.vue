@@ -19,27 +19,32 @@
  * their own; then whatever is left. A row of equal boxes is a spreadsheet, and
  * the difference between that and a room is the one small column.
  */
-import { TALL_AT } from '../look'
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
-import { ago, cap, deviceById, done, justDone, keptPrints, roomOf, scenesFor, store, whatsOn } from '../store'
+import { TALL_AT, TALL_ROW } from '../look'
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { ago, cap, deviceById, done, doneLine, iconFor, justDone, keptPrints, perform, roomOf, scenesFor, shortName, store, whatsOn } from '../store'
+import { chipAct, chipFit, chipLevel, chipLook, chipPlaces, restHead } from '../restcard'
 import { follows } from '../music'
 import { printCards } from '../printers'
 import PrintCard from '../tiles/PrintCard.vue'
 import { leave } from '../leaving'
 import { alwaysIds, fitRow, homeRow, leftLine, type RowCard } from '../onhome'
 import type { Device, Printer, Room } from '../api'
+import Icon from '../Icon.vue'
 import SceneBar from '../SceneBar.vue'
 import CameraTile from '../tiles/CameraTile.vue'
 import ClimateTile from '../tiles/ClimateTile.vue'
 import LightTile from '../tiles/LightTile.vue'
 import MediaTile from '../tiles/MediaTile.vue'
 import PlainTile from '../tiles/PlainTile.vue'
+import { t } from '../words'
 
 /* woke: counts the times the panel has come back from rest, so the row can
    arrive again rather than only on the first load. `when` names the part of the
    day the scenes card serves, and comes from the arrangement above because that
    is where the clock already is. */
-const props = defineProps<{ rooms: Room[]; when: string; woke?: number; fit?: boolean }>()   // fit: the row fills the screen above the dock, so a tall one can be fitted to it
+/* fit: the row fills the screen above the dock, so a tall one can be fitted to it. edge: the row stops at the
+   screen's edge and its last place holds the rest (design/polish/, Cut-MoreC); the scenes are then the band's. */
+const props = defineProps<{ rooms: Room[]; when: string; woke?: number; fit?: boolean; edge?: boolean }>()
 const emit = defineEmits<{ rooms: [] }>()
 
 /* The row's cards, in the order drawn. A device is a card; the scenes are one
@@ -119,15 +124,14 @@ const cards = computed<Card[]>(() => {
      thermostat, as drawn, and the rest follow in their own columns at the end */
   const [cam0, ...cams] = cameras.value, [clim0, ...clims] = climates.value
   const glance = [cam0, clim0, ...cams, ...clims].filter((d): d is Device => !!d)
-  return homeRow({ prints: prints.value, on: on.value, lead: lead.value, glance, always: always.value, scenes: scenes.value })
+  return homeRow({ prints: prints.value, on: on.value, lead: lead.value, glance, always: always.value, scenes: scenes.value && !props.edge })
 })
 const empty = computed(() => !cards.value.length)
 
 /* A tall screen (design/every-screen/, Tall10): the row becomes a grid three across that fits the screen,
    and the last place says what is left and opens Rooms. How many rows fit is measured, because what is
    above the row (a nudge, a longer sentence) changes it; each row is about as tall as a card is wide. */
-const TALL = '(min-width: 480px) and (orientation: portrait)'
-const tallMq = window.matchMedia(TALL)
+const tallMq = window.matchMedia(TALL_ROW)
 const tall = ref(tallMq.matches)
 const onTall = () => (tall.value = tallMq.matches)
 const GAP = 18, CELL = 200
@@ -140,11 +144,60 @@ function measure() {
   rows.value = Math.max(1, Math.floor((h + GAP) / (CELL + GAP)))
   bento.value?.style.setProperty('--cell', `${Math.floor((h - GAP * (rows.value - 1)) / rows.value)}px`)
 }
-const fitted = computed(() => props.fit && tall.value && rows.value ? fitRow(cards.value, rows.value * across.value) : { shown: cards.value, left: [] })
+/* On a wall the row ends at the screen's edge: as many cards as fit whole, then a card listing the rest, in the
+   room left before the edge or, when that is too narrow, under the last card, which gives it its lower half.
+   Measured, because the cards' widths follow the screen's height. */
+const upTo = ref(Infinity)
+const beside = ref(0)
+const END = 40, BESIDE = 230
+async function edgeFit() {
+  if (!props.edge) return
+  upTo.value = Infinity
+  beside.value = 0
+  await nextTick()
+  const el = bento.value
+  if (!el) return
+  el.scrollLeft = 0
+  const kids = [...el.children].filter(k => !k.classList.contains('bento-left')) as HTMLElement[]
+  const leftOf = (k: HTMLElement) => k.offsetParent === el ? k.offsetLeft : k.offsetLeft - el.offsetLeft
+  const right = (k: HTMLElement) => leftOf(k) + k.offsetWidth
+  const end = el.clientWidth - END
+  if (!kids.length || right(kids[kids.length - 1]) <= end) return
+  let n = 0
+  while (n < kids.length && right(kids[n]) <= end) n++
+  const room = n ? end - leftOf(kids[n]) : 0
+  if (room >= BESIDE) { beside.value = room; upTo.value = n; return }
+  while (n > 0 && getComputedStyle(kids[n - 1]).gridRowStart !== 'span 2') n--
+  if (n > 0) upTo.value = n
+}
+const fitted = computed(() => {
+  if (props.fit && tall.value && rows.value) return fitRow(cards.value, rows.value * across.value)
+  if (props.edge && upTo.value < cards.value.length) return { shown: cards.value.slice(0, upTo.value), left: cards.value.slice(upTo.value).flatMap(c => c.kind === 'device' ? [c.device!] : []) }
+  return { shown: cards.value, left: [] as Device[] }
+})
 const left = computed(() => leftLine(fitted.value.left))
+/* The rest card's places come from its own size: two across under the last card, more beside it. */
+const restGrid = ref<HTMLElement | null>(null)
+const places = ref({ across: 2, rows: 3 })
+let placed: ResizeObserver | undefined
+watch(restGrid, el => {
+  placed?.disconnect()
+  if (!el) return
+  placed = new ResizeObserver(() => (places.value = chipPlaces(el.clientWidth, el.clientHeight)))
+  placed.observe(el)
+})
+onUnmounted(() => placed?.disconnect())
+const chips = computed(() => chipFit(fitted.value.left, places.value.across * places.value.rows))
+const chipLine = (d: Device) => keptLine(d) ? doneLine(d.id, tick.value) : roomOf(d)?.name ?? ''
+function chipTap(d: Device) {
+  const act = chipAct(d)
+  if (!act) { store.opened = d; return }
+  perform(d, act[0], undefined, { state: act[1] })
+}
+watch(() => cards.value.map(c => c.key).join(), edgeFit, { flush: 'post' })
 onMounted(() => {
   tallMq.addEventListener('change', onTall)
-  sized = new ResizeObserver(measure)
+  sized = new ResizeObserver(() => { measure(); edgeFit() })
   if (bento.value?.parentElement) sized.observe(bento.value.parentElement)
 })
 onUnmounted(() => { tallMq.removeEventListener('change', onTall); sized?.disconnect() })
@@ -206,18 +259,32 @@ onUnmounted(() => clearTimeout(settle))
 
 <template>
   <!-- --flow-i is the card's place in the row: the entrance leans on it for the stagger -->
-  <div class="bento" ref="bento" v-if="!empty" :class="flow" role="group" aria-label="On right now">
+  <div class="bento" ref="bento" v-if="!empty" :class="flow" role="group" :aria-label="t('home.onNow')">
     <template v-for="(c, i) in fitted.shown" :key="c.key">
       <PrintCard v-if="c.kind === 'print'" class="bento-card" :style="{ '--flow-i': i }" :printer="c.printer!" />
-      <component v-else-if="c.kind === 'device'" :is="tile(c.device!)" class="bento-card" :class="{ going: !!going[c.device!.id], gone: !!gone[c.device!.id], kept: !!keptLine(c.device!) }" :data-kept="keptLine(c.device!) || null" :style="{ '--flow-i': i }" :device="c.device!" :always="c.always || undefined" v-hold="() => (store.opened = c.device!)" />
+      <component v-else-if="c.kind === 'device'" :is="tile(c.device!)" class="bento-card" :class="{ going: !!going[c.device!.id], gone: !!gone[c.device!.id], kept: !!keptLine(c.device!), halved: edge && !beside && fitted.left.length > 0 && i === fitted.shown.length - 1 }" :data-kept="keptLine(c.device!) || null" :style="{ '--flow-i': i }" :device="c.device!" :always="c.always || undefined" v-hold="() => (store.opened = c.device!)" />
       <div v-else class="bento-card tile scene-card" :style="{ '--flow-i': i }">
         <span class="scene-card-when">{{ when }}</span>
         <SceneBar :room="null" />
       </div>
     </template>
-    <button v-if="fitted.left.length" class="bento-card tile bento-left" type="button" @click="emit('rooms')">
+    <div v-if="fitted.left.length && edge" class="bento-card tile bento-left bento-rest" role="group" :aria-label="restHead(fitted.left)" :class="{ beside: !!beside }" :style="{ '--flow-i': fitted.shown.length, '--beside': beside ? `${beside}px` : undefined, '--across': places.across }">
+      <span class="bento-rest-head">{{ restHead(fitted.left) }}<button type="button" class="bento-rest-rooms" :aria-label="t('home.restRoomsLabel')" @click="emit('rooms')">{{ t('home.restRooms') }}<Icon name="chevron" :size="16" /></button></span>
+      <span class="bento-rest-grid" ref="restGrid">
+        <button v-for="d in chips.shown" :key="d.id" type="button" class="rest-chip" :class="{ kept: !!keptLine(d) }" @click="chipTap(d)" v-hold="() => (store.opened = d)">
+          <span class="rest-dot" :class="chipLook(d)" :style="{ '--l': chipLevel(d) ?? 1 }"><Icon :name="iconFor(d)" :size="16" /></span>
+          <span class="rest-chip-words"><span>{{ shortName(d, roomOf(d)) }}</span><span>{{ chipLine(d) }}</span></span>
+          <span class="rest-bar" v-if="chipLevel(d) != null"><i :style="{ width: `${Math.round(chipLevel(d)! * 100)}%` }" /></span>
+        </button>
+        <button v-if="chips.more.length" type="button" class="rest-chip rest-more" @click="emit('rooms')">
+          <span class="rest-stack"><span v-for="d in chips.more.slice(0, 3)" :key="d.id" class="rest-dot" :class="chipLook(d)" :style="{ '--l': chipLevel(d) ?? 1 }"><Icon :name="iconFor(d)" :size="12" /></span></span>
+          {{ t('home.restChipsMore', { n: chips.more.length }) }}
+        </button>
+      </span>
+    </div>
+    <button v-else-if="fitted.left.length" class="bento-card tile bento-left" type="button" @click="emit('rooms')">
       <span class="bento-left-count">{{ left.count }}</span>
-      <span class="bento-left-go">In Rooms</span>
+      <span class="bento-left-go">{{ t('home.leftGo') }}</span>
       <span class="bento-left-names">{{ left.names }}</span>
     </button>
   </div>

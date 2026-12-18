@@ -163,7 +163,7 @@ test('letting one in asks for how long, and says so', async ({ page }) => {
   // scoped to the pane: "Back" also lives inside "Open Backyard cam camera" out on the row
   const pane = page.locator('.ask-pane')
   await pane.getByRole('button', { name: 'Allow it' }).click()
-  for (const span of ['For today', 'For the weekend', 'Keep'])
+  for (const span of ['For a day', 'For 3 days', 'Keep'])
     await expect(pane.getByRole('button', { name: span })).toBeVisible()
   // and there is a way back out of the question that is not an answer to it
   await pane.getByRole('button', { name: 'Back' }).click()

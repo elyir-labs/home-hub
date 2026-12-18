@@ -11,6 +11,8 @@ import { computed, onUnmounted, ref } from 'vue'
 import { driveSeen, getDrive, keepDrive, moveToDrive, type DriveState } from './api'
 import { confirmed, lost, title } from './drive'
 import DriveCard from './DriveCard.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 const props = defineProps<{ page: 'drive' | 'erase' | 'moving' | 'moved'; state: DriveState }>()
 const emit = defineEmits<{ go: [page: 'drive' | 'erase' | 'moving' | 'moved' | 'welcome'] }>()
@@ -48,45 +50,45 @@ async function moved() { try { await driveSeen() } catch {} emit('go', 'welcome'
 <template>
   <template v-if="page === 'drive' && drive">
     <span class="setup-mark"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="9" width="8" height="12" rx="1.5" /><path d="M9.5 9V3.5h5V9M11 5.5h.01M13 5.5h.01" /></svg></span>
-    <h1 class="display">This computer’s drive isn’t empty.</h1>
-    <p class="setup-lede">The hub is running from the USB stick for now, and hasn’t touched the drive.</p>
+    <h1 class="display">{{ t('drive.firstTitle') }}</h1>
+    <p class="setup-lede">{{ t('drive.firstLede') }}</p>
     <p class="setup-note" v-if="error || state.failed">{{ error || state.failed }}</p>
     <DriveCard :drive="drive" />
     <div class="ds-opts" role="radiogroup">
       <button class="ds-opt" role="radio" :aria-checked="choice === 'erase'" :class="{ on: choice === 'erase' }" @click="choice = 'erase'">
-        <b>Erase the drive and put the hub on it</b><small>Faster, and the stick can come out afterwards.</small></button>
+        <b>{{ t('drive.eraseChoice') }}</b><small>{{ t('drive.eraseChoiceSub') }}</small></button>
       <button class="ds-opt" role="radio" :aria-checked="choice === 'keep'" :class="{ on: choice === 'keep' }" @click="choice = 'keep'">
-        <b>Keep what’s on the drive</b><small>The hub runs from the stick, which has to stay plugged in.</small></button>
+        <b>{{ t('drive.keepChoice') }}</b><small>{{ t('drive.keepChoiceSub') }}</small></button>
     </div>
-    <div class="setup-actions"><button class="button big ds-wide" :class="{ busy }" @click="onward">Continue</button></div>
+    <div class="setup-actions"><button class="button big ds-wide" :class="{ busy }" @click="onward">{{ t('common.continue') }}</button></div>
   </template>
 
   <template v-else-if="page === 'erase' && drive">
-    <button class="ds-back" @click="emit('go', 'drive')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>Back</button>
-    <h1 class="display">Erase {{ title(drive).split(' · ')[0] }}?</h1>
+    <button class="ds-back" @click="emit('go', 'drive')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7" /></svg>{{ t('common.back') }}</button>
+    <h1 class="display">{{ t('drive.eraseTitle', { name: title(drive).split(' · ')[0] }) }}</h1>
     <ul class="ds-means">
-      <li class="hard"><span>Everything on it is deleted for good: <b>{{ lost(drive) }}</b>. This can’t be undone.</span></li>
-      <li><span>It takes about three minutes. The hub restarts on the drive and comes back to this page.</span></li>
-      <li><span>Afterwards the stick can come out, and set up another hub.</span></li>
+      <li class="hard"><span><Words k="drive.eraseLost"><template #lost><b>{{ lost(drive) }}</b></template></Words></span></li>
+      <li><span>{{ t('drive.eraseTime') }}</span></li>
+      <li><span>{{ t('drive.eraseStick') }}</span></li>
     </ul>
-    <label class="field"><span class="field-label">To erase it, type <b>erase</b></span>
+    <label class="field"><span class="field-label"><Words k="drive.typeErase"><template #word><b>erase</b></template></Words></span>
       <input class="input" v-model="typed" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" @keydown.enter="erase" /></label>
     <p class="error" v-if="error">{{ error }}</p>
-    <div class="setup-actions"><button class="button big ds-wide ds-danger" :disabled="!confirmed(typed) || busy" :class="{ busy }" @click="erase">Erase the drive</button></div>
+    <div class="setup-actions"><button class="button big ds-wide ds-danger" :disabled="!confirmed(typed) || busy" :class="{ busy }" @click="erase">{{ t('drive.eraseButton') }}</button></div>
   </template>
 
   <template v-else-if="page === 'moving'">
     <span class="setup-mark pulse"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2" /><path d="M7 12h.01M11 12h6" /></svg></span>
-    <h1 class="display">Moving the hub onto the drive…</h1>
-    <p class="setup-lede">About three minutes. Leave it plugged in. This page comes back by itself.</p>
+    <h1 class="display">{{ t('drive.movingTitle') }}</h1>
+    <p class="setup-lede">{{ t('drive.movingLede') }}</p>
     <div class="ds-bar"><i></i></div>
   </template>
 
   <template v-else-if="page === 'moved'">
     <span class="setup-mark done"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-    <h1 class="display">The hub is on its own drive.</h1>
-    <p class="setup-lede">Take the USB stick out whenever you like. It can set up another hub.</p>
-    <div class="setup-actions"><button class="button big" @click="moved">Continue</button></div>
+    <h1 class="display">{{ t('drive.movedTitle') }}</h1>
+    <p class="setup-lede">{{ t('drive.movedLede') }}</p>
+    <div class="setup-actions"><button class="button big" @click="moved">{{ t('common.continue') }}</button></div>
   </template>
 </template>
 

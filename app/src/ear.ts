@@ -16,10 +16,12 @@
 
 /** What the panel wants back. `heard` is a whole sentence; `ended` is listening stopping without one;
  *  `failed` is the house having to say why it cannot listen, in words a person can act on. */
+import { ref } from 'vue'
 import { locale } from './lang'
-import { door, looks } from './door'
+import { atHome, wsProtocols, wsUrl } from './door'
 import { hear } from './api'
-import { endpointer, resample, wav } from './hearing'
+import { endpointer, pcm16, resample, wav } from './hearing'
+import { t } from './words'
 
 export type Listener = {
   heard(said: string): void
@@ -27,6 +29,10 @@ export type Listener = {
   failed(why: string): void
   /** the sentence so far, while it is still being said. Optional: the stub has nothing to offer. */
   hearing?(sofar: string): void
+  /** how loud the voice is, 0 to 1, many times a second: what the wave follows. Only the hub's ear knows. */
+  level?(v: number): void
+  /** the sentence is over and on its way to the hub, which takes a moment to give its words back */
+  sent?(): void
 }
 
 /** A turn of listening, from the tap that started it. */
@@ -47,10 +53,13 @@ const browserMode = () => mode() === 'browser' || mode() === 'browser-local'
 
 /* The hub says whether it has a speech model (`hears` on /home). The store tells this file, so this file
    never has to import the store. */
-let hub = false
-export function hubHears(yes: boolean) { hub = yes }
+let hub = false, hubLive = false
+/** The same, for a page that shows something only where the hub can hear (What the house heard, on The hub). */
+export const hubCanHear = ref(false)
+/** `live`: the hub can also show the words while they are said (`hears_live`). */
+export function hubHears(yes: boolean, live = false) { hub = yes; hubLive = yes && live; hubCanHear.value = yes }
 /** The hub can hear, and this page could hand it a microphone: the two halves of `hubMode` the orb's reply reads. */
-export const hearing = () => ({ hub, capture: canCapture() })
+export const hearingHere = () => ({ hub, capture: canCapture() })
 
 /* A microphone needs a secure page: the wall's own (localhost), or the house's name with its certificate.
    A phone on plain http://hub.local has none, and its tap opens the box to type in. */
@@ -59,7 +68,6 @@ const canCapture = () =>
   !!navigator.mediaDevices?.getUserMedia && typeof AudioContext !== 'undefined' && typeof AudioWorkletNode !== 'undefined'
 /* Voice works on the house's own Wi-Fi (docs/voice.md). A phone on the house's web address is at home
    only while the hub answers there directly; the hub refuses the rest, and this spares it the asking. */
-const atHome = () => !looks() || !!door.base
 const hubMode = () => hub && canCapture() && atHome()
 
 /** Whether anything in this panel can listen at all. */
@@ -78,10 +86,17 @@ export function listen(to: Listener): Ear | null {
     live = false
     delete w.__hear
     delete w.__ended
+    delete w.__level
+    delete w.__sent
+    delete w.__words
     return true
   }
   w.__hear = (said: unknown) => { if (shut()) to.heard(String(said)) }
   w.__ended = () => { if (shut()) to.ended() }
+  /* the two halves of a turn the hub's ear has and the preview otherwise could not show: a voice, and the wait after it */
+  w.__level = (v: unknown) => { if (live) to.level?.(Number(v)) }
+  w.__sent = () => { if (live) to.sent?.() }
+  w.__words = (s: unknown) => { if (live) to.hearing?.(String(s)) }
   /* The person tapped again. `ended` is not called for that: they know they stopped, and the orb
      has already been told to come down by the hand that did it. */
   return { stop() { shut() } }
@@ -98,20 +113,68 @@ const TAP = `registerProcessor('ear-tap', class extends AudioWorkletProcessor {
 })`
 
 const MIC: Record<string, string> = {
-  NotAllowedError: 'This screen is not allowed to use its microphone. Allow it and try again, or type instead.',
-  NotFoundError: 'This screen has no microphone. Type instead.',
-  NotReadableError: 'Something else is using the microphone. Try again in a moment, or type instead.',
+  NotAllowedError: t('command.micNotAllowed'),
+  NotFoundError: t('command.micNotFound'),
+  NotReadableError: t('command.micBusy'),
 }
-const NO_MIC = "The microphone didn't start. Type instead."
+const NO_MIC = t('command.micDidntStart')
+
+/* The words as they are said (design/listening/, C, step 3; hub/live.py). The same sound goes to the hub a tenth of
+   a second at a time, to a small model that only draws: when the sentence ends it still goes whole to the hub's
+   own model, and that is what runs. If this cannot connect, nothing else changes. */
+function liveWords(rate: number, show: (sofar: string) => void) {
+  if (!hubLive) return null
+  let ws: WebSocket
+  try { ws = new WebSocket(wsUrl('/say/live'), wsProtocols()) } catch { return null }
+  ws.binaryType = 'arraybuffer'
+  const per = Math.round(rate / 10)
+  let held: Float32Array[] = [], n = 0, ending = false
+  const flush = () => {
+    if (ws.readyState !== WebSocket.OPEN || !n) return
+    const all = new Float32Array(n)
+    let at = 0
+    for (const f of held) { all.set(f, at); at += f.length }
+    held = []; n = 0
+    ws.send(pcm16(resample(all, rate)))
+  }
+  ws.onopen = () => { flush(); if (ending) ws.send('end') }
+  ws.onmessage = (e) => {
+    try {
+      const m = JSON.parse(String(e.data))
+      if (typeof m.sofar === 'string') show(m.sofar)
+    } catch { /* not ours to read */ }
+  }
+  return {
+    feed(frame: Float32Array) {
+      if (ending || ws.readyState > WebSocket.OPEN) return
+      held.push(frame); n += frame.length
+      if (n >= per) flush()
+    },
+    /* the sentence is over: what is left goes, and the words keep coming until the hub's own model answers */
+    end() {
+      if (ending) return
+      ending = true
+      flush()
+      if (ws.readyState === WebSocket.OPEN) ws.send('end')
+    },
+    close() {
+      ws.onmessage = null
+      ws.onopen = null
+      if (ws.readyState < WebSocket.CLOSING) ws.close()
+    },
+  }
+}
 
 function hubEar(to: Listener): Ear {
   let live = true
   let release = () => {}
+  let words: ReturnType<typeof liveWords> = null
   const sending = new AbortController()
   const shut = () => {
     if (!live) return false
     live = false
     release()
+    words?.close()
     return true
   }
 
@@ -140,11 +203,15 @@ function hubEar(to: Listener): Ear {
       if (!live) return release()
       const tap = new AudioWorkletNode(ctx, 'ear-tap')
       const end = endpointer(ctx.sampleRate)
+      words = liveWords(ctx.sampleRate, (sofar) => { if (live) to.hearing?.(sofar) })
       tap.port.onmessage = (e) => {
         if (!live) return
-        const verdict = end.feed(e.data as Float32Array)
+        const frame = e.data as Float32Array
+        const verdict = end.feed(frame)
+        words?.feed(frame)
         if (verdict === 'nobody') { if (shut()) to.ended() }
-        else if (verdict === 'done') { tap.port.onmessage = null; release(); void send(resample(end.take(), ctx.sampleRate)) }
+        else if (verdict === 'done') { tap.port.onmessage = null; release(); words?.end(); to.level?.(0); to.sent?.(); void send(resample(end.take(), ctx.sampleRate)) }
+        else to.level?.(end.level())
       }
       ctx.createMediaStreamSource(stream).connect(tap)
       // Some browsers only run a node that leads somewhere. The tap writes no output, so this is silence.
@@ -161,9 +228,9 @@ function hubEar(to: Listener): Ear {
     try {
       const said = (await hear(wav(samples), sending.signal)).trim()
       if (!shut()) return
-      said ? to.heard(said) : to.failed("Didn't catch that.")
+      said ? to.heard(said) : to.failed(t('command.didntCatch'))
     } catch (e) {
-      if (shut()) to.failed((e as Error).message || "The hub couldn't listen just then. Try again, or type it.")
+      if (shut()) to.failed((e as Error).message || t('command.hubCouldntListen'))
     }
   }
 
@@ -229,14 +296,13 @@ const OPENING = 6000
    happened, and what the person can do about it. `network` is the one worth reading twice -- it
    means the recognizer went looking for a cloud, which is the thing this plan will not ship. */
 const WHY: Record<string, string> = {
-  'not-allowed': 'This browser is not letting the panel hear. Allow the microphone and try again.',
-  'service-not-allowed': 'This browser is not letting the panel hear. Allow the microphone and try again.',
-  'audio-capture': 'No microphone on this machine.',
-  'no-speech': "Didn't catch that.",
-  network: 'That browser sends speech away to be recognized, and it could not reach the service.',
+  'not-allowed': t('command.browserNotAllowed'),
+  'service-not-allowed': t('command.browserNotAllowed'),
+  'audio-capture': t('command.noMicHere'),
+  'no-speech': t('command.didntCatch'),
+  network: t('command.speechNetwork'),
   aborted: '',
-  'language-not-supported':
-    'This browser has no on-device model for this language, and was told not to use a cloud.',
+  'language-not-supported': t('command.noLocalModel'),
 }
 
 /* The one error worth a second go. Chrome answers it when `processLocally` was asked for and the
@@ -318,7 +384,7 @@ function browserEar(to: Listener): Ear | null {
       if (e.error === 'no-speech' && patience) return
       rest()
       if (!shut()) return
-      const why = WHY[e.error] ?? `The microphone stopped: ${e.error}.`
+      const why = WHY[e.error] ?? t('command.micStopped', { error: e.error })
       console.warn(`[ear] ${e.error}`)
       why ? to.failed(why) : to.ended()
     }
@@ -335,7 +401,7 @@ function browserEar(to: Listener): Ear | null {
       /* start() throws where the API is there but the browser will not use it -- an insecure origin
          is the usual one, which is a phone pointed at this machine over the LAN rather than at
          localhost */
-      if (shut()) to.failed(`This browser would not start listening: ${(err as Error).message}`)
+      if (shut()) to.failed(t('command.wouldNotStart', { why: (err as Error).message }))
       return false
     }
     /* warn and not info: a browser that does not offer on-device recognition is very likely sending

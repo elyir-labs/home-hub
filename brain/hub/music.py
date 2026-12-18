@@ -21,6 +21,8 @@ path that could.
 import asyncio, json, logging, secrets, time, urllib.error, urllib.parse, urllib.request
 import websockets
 
+from .words import wording
+
 log = logging.getLogger("hub.music")
 
 DOMAIN = "music_assistant"
@@ -209,13 +211,13 @@ class Music:
 
     # ------------------------------------------------------------------ playing
     async def _call(self, domain, service, entity_id, **data):
-        if self.state != "ready" and not self.entry: raise MusicError("Music isn't ready on this hub yet.")
+        if self.state != "ready" and not self.entry: raise MusicError(wording("music.notReady"))
         await self.hub.ha.call(domain, service, entity_id, **data)
 
     async def play(self, item: dict, room_ids: list[str], source="user", said: str | None = None) -> dict:
         """Play one thing in these rooms, in step. The first room's speaker leads and the others join it."""
         speakers = [s for r in dict.fromkeys(room_ids) for s in self.in_room(r)[:1]]
-        if not speakers: raise MusicError("There's no speaker there that can play music.")
+        if not speakers: raise MusicError(wording("music.noSpeaker"))
         lead, rest = speakers[0], speakers[1:]
         await self._call(DOMAIN, "play_media", self._engine_id(lead), media_id=item["uri"], media_type=item["kind"], enqueue="replace")
         if rest:
@@ -234,7 +236,7 @@ class Music:
     async def join(self, room_id: str, into_room: str, source="user"):
         """Add a room to the music playing in another, as one more speaker in step."""
         here, there = self.in_room(into_room)[:1], self.in_room(room_id)[:1]
-        if not here or not there: raise MusicError("There's no speaker there that can play music.")
+        if not here or not there: raise MusicError(wording("music.noSpeaker"))
         lead = self._leader(here[0])
         await self._call("media_player", "join", self._engine_id(lead), group_members=[self._engine_id(there[0])])
         self.hub.log.add("action", there[0].id, None, "music_join", source=source, detail={"room": into_room})
@@ -286,7 +288,7 @@ class Music:
         return self.again(None, n=64)
 
     async def _service(self, service: str, **data) -> dict:
-        if not self.entry: raise MusicError("Music isn't ready on this hub yet.")
+        if not self.entry: raise MusicError(wording("music.notReady"))
         r = await self.hub.ha.send("call_service", domain=DOMAIN, service=service, service_data={"config_entry_id": self.entry, **data}, return_response=True)
         return (r or {}).get("response") or {}
 

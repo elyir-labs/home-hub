@@ -22,6 +22,7 @@ saying the bed is clear needs.
 import asyncio, http.client, ipaddress, json, logging, os, re, socket, ssl, time
 
 from .messages import said, way
+from .words import wording
 from .settings import DATA
 
 log = logging.getLogger("hub.printers")
@@ -40,12 +41,13 @@ PRIVATE = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192
 # What each of the printer's six states is called in a line about a room or a chip: "Atlas printing",
 # "Vega ready". The printer's own headline is a sentence ("White PLA ran out.") and does not fit after
 # a name, so the house keeps this one short word per state, here, where the panel can carry it.
-WORDS = {"ready": "ready", "preparing": "getting ready", "printing": "printing", "needs_you": "needs you",
-         "finished": "done", "problem": "stopped"}
+WORDS = {"ready": wording("printers.ready"), "preparing": wording("printers.preparing"), "printing": wording("printers.printing"),
+         "needs_you": wording("printers.needsYou"), "finished": wording("printers.finished"), "problem": wording("printers.problem")}
 # Colors as a household says them, for "White PLA". The printer names a spool's color the same way on its
 # own screen; the hub only ever has the file's hex, so it says it again rather than reaching into the printer.
-HUES = ((15, "Red"), (40, "Orange"), (70, "Yellow"), (165, "Green"), (195, "Teal"), (255, "Blue"), (315, "Purple"),
-        (345, "Pink"), (360, "Red"))
+HUES = ((15, wording("printers.colorRed")), (40, wording("printers.colorOrange")), (70, wording("printers.colorYellow")),
+        (165, wording("printers.colorGreen")), (195, wording("printers.colorTeal")), (255, wording("printers.colorBlue")),
+        (315, wording("printers.colorPurple")), (345, wording("printers.colorPink")), (360, wording("printers.colorRed")))
 
 
 def color_name(hex_color: str | None) -> str | None:
@@ -56,9 +58,9 @@ def color_name(hex_color: str | None) -> str | None:
     r, g, b = (int(m.group(1)[i:i + 2], 16) / 255 for i in (0, 2, 4))
     mx, mn = max(r, g, b), min(r, g, b)
     if mx < 0.24:
-        return "Black"
+        return wording("printers.colorBlack")
     if mx == 0 or (mx - mn) / mx < 0.15:
-        return "White" if mx > 0.86 else "Gray"
+        return wording("printers.colorWhite") if mx > 0.86 else wording("printers.colorGray")
     if mx == r:
         hue = (60 * (g - b) / (mx - mn)) % 360
     elif mx == g:
@@ -66,8 +68,8 @@ def color_name(hex_color: str | None) -> str | None:
     else:
         hue = 60 * (r - g) / (mx - mn) + 240
     if 15 <= hue < 40 and mx < 0.6:
-        return "Brown"
-    return next((name for limit, name in HUES if hue < limit), "Red")
+        return wording("printers.colorBrown")
+    return next((name for limit, name in HUES if hue < limit), wording("printers.colorRed"))
 
 
 def filament(job: dict) -> str | None:
@@ -171,7 +173,7 @@ class Printers:
         out = {"id": pid, "name": p["name"], "connected": bool(live.get("connected")), "via": live.get("via"),
                "state": state, "headline": it.get("headline"), "detail": it.get("detail"),
                # the state as a word that fits after the name, for a room's line and its chips
-               "word": WORDS.get(state, "not answering" if not live.get("connected") else ""),
+               "word": WORDS.get(state, wording("printers.notAnswering") if not live.get("connected") else ""),
                # when it came to be in this state: "Finished 4:18 PM", "since 1:12 PM"
                "since": live.get("since"),
                "room": self.room_of(pid),
@@ -187,7 +189,7 @@ class Printers:
 
     def status(self) -> dict:
         return {"printers": [self.view(pid) for pid in sorted(self.known)],
-                "found": [{**f, "kind": "3D printer"} for f in self.found if f["id"] not in self.known],
+                "found": [{**f, "kind": wording("printers.kind")} for f in self.found if f["id"] not in self.known],
                 "asking": dict(self.asking),
                 "asks": [self.ask_words(pid) for pid in self.asking]}
 
@@ -198,20 +200,20 @@ class Printers:
         f = next((f for f in self.found if f["id"] == pid), None)
         name = (self.known.get(pid) or f or {}).get("name") or pid.upper()
         title, detail = {
-            "waiting": (f"Tap Allow on {name}’s screen", f"Or on a phone that already has {name}, if it’s at home."),
-            "allowed": (f"{name} is in the house", ""),
-            "refused": (f"{name} said no", f"Somebody tapped Not now on {name}’s screen."),
-            "expired": (f"Nobody answered on {name}", f"An ask lasts two minutes. Ask again, then tap Allow on {name}’s screen."),
-            "failed": (f"Couldn’t reach {name}", "It’s on the Wi‑Fi but didn’t answer. Check it’s switched on, then ask again."),
+            "waiting": (wording("printers.askWaiting", name=name), wording("printers.askWaitingSub", name=name)),
+            "allowed": (wording("printers.askAllowed", name=name), ""),
+            "refused": (wording("printers.askRefused", name=name), wording("printers.askRefusedSub", name=name)),
+            "expired": (wording("printers.askExpired", name=name), wording("printers.askExpiredSub", name=name)),
+            "failed": (wording("printers.askFailed", name=name), wording("printers.askFailedSub")),
         }.get(state, (name, ""))
         if state == "allowed" and pid in self.known:
             v = self.view(pid)
             job = v["job"] or {}
             if v["state"] == "printing" and job.get("name"):
                 pct = round((job.get("progress") or 0) * 100)
-                detail = f"Printing {job['name']}, {pct}%."
+                detail = wording("printers.askPrinting", job=job["name"], percent=pct)
             elif v["word"]:
-                detail = f"{v['word'][:1].upper()}{v['word'][1:]}."
+                detail = wording("printers.askWord", word=f"{v['word'][:1].upper()}{v['word'][1:]}")
         return {"id": pid, "name": name, "state": state, "title": title, "detail": detail,
                 "until": self.until.get(pid) if state == "waiting" else None}
 
@@ -221,7 +223,7 @@ class Printers:
         for pid in sorted(self.known):
             v = self.view(pid)
             if v["state"] in ("needs_you", "problem"):
-                where = " · ".join(x for x in ((v["room"] or {}).get("name"), "a 3D printer") if x)
+                where = " · ".join(x for x in ((v["room"] or {}).get("name"), wording("printers.aPrinter")) if x)
                 out.append({"kind": "printer", "subject": pid, "since": self.live[pid].get("since"),
                             "where": where, "name": v["name"], **said("printer.needs_you", headline=v["headline"] or ""), "more": v["detail"],
                             "acts": [way("printer.needs_you", "open", pid, name=v["name"])]})
@@ -233,10 +235,10 @@ class Printers:
         never a question when it is added: a printer with no room lives under This house, Printers, and its
         print leads Your afternoon either way (design/printers/RoomChoiceB)."""
         if pid not in self.known:
-            raise KeyError("No printer by that name.")
+            raise KeyError(wording("printers.noPrinter"))
         home = getattr(self.hub, "home", None)
         if room is not None and (home is None or room == "unassigned" or room not in home.rooms):
-            raise ValueError("There's no room by that name.")
+            raise ValueError(wording("printers.noRoom"))
         self.known[pid]["room"] = room
         self._save()
         self._changed()
@@ -274,7 +276,7 @@ class Printers:
         """Start asking, and keep hold of the asking so it can be stopped. Returns at once: the answer
         happens at the printer, and arrives on the stream."""
         if not any(f["id"] == pid for f in self.found):
-            raise KeyError("That printer isn't on the Wi-Fi.")
+            raise KeyError(wording("printers.notOnWifi"))
         t = self.tasks.get(pid)
         if t and not t.done():
             return t
@@ -307,8 +309,8 @@ class Printers:
         paired with it; until then the panel shows it waiting."""
         f = next((f for f in self.found if f["id"] == pid), None)
         if not f:
-            raise KeyError("No printer by that name on the Wi-Fi.")
-        hub_name = f"{self.hub.settings.get('home_name') or 'Home'} hub"
+            raise KeyError(wording("printers.noPrinterOnWifi"))
+        hub_name = wording("printers.hubName", home=self.hub.settings.get("home_name") or wording("printers.home"))
         self.asking[pid] = "waiting"
         self.until[pid] = self.now() + ASK_AT_PRINTER
         self._changed()
@@ -351,7 +353,7 @@ class Printers:
         """Take a printer off the wall, and the hub off the printer's list of devices."""
         p = self.known.get(pid)
         if not p:
-            raise KeyError("No printer by that name.")
+            raise KeyError(wording("printers.noPrinter"))
         if p.get("phone"):
             try:
                 await asyncio.to_thread(self.request, "DELETE", f"{p['home']}/door/phones/{p['phone']}", None,
@@ -448,7 +450,7 @@ class Printers:
     async def call(self, pid: str, method: str, params: dict | None = None, timeout: float = 15):
         ws = self.sockets.get(pid)
         if ws is None:
-            raise ConnectionError("The printer isn't connected.")
+            raise ConnectionError(wording("printers.notConnected"))
         rid = next(self._ids)
         fut = asyncio.get_running_loop().create_future()
         self._calls[rid] = fut
@@ -493,21 +495,21 @@ class Printers:
     # ---- acting ----
     async def act(self, pid: str, action: str, args: dict | None = None):
         if pid not in self.known:
-            raise KeyError("No printer by that name.")
+            raise KeyError(wording("printers.noPrinter"))
         if action not in ACTIONS:
-            raise PermissionError("That has to be done at the printer.")
+            raise PermissionError(wording("printers.atThePrinter"))
         return await self.call(pid, "printer.intent.action", {"action": action, "args": args or {}})
 
     def fetch(self, pid: str, what: str, query: str = ""):
         """The camera or the current thumbnail, for the panel, which never holds a printer's token. Streams."""
         p, live = self.known.get(pid), self.live.get(pid) or {}
         if not p:
-            raise KeyError("No printer by that name.")
+            raise KeyError(wording("printers.noPrinter"))
         base = p["home"] if live.get("via") != "away" else p["away"]
         if what == "thumbnail":
             thumb = ((live.get("intent") or {}).get("job") or {}).get("thumbnail")
             if not thumb:
-                raise KeyError("Nothing printing.")
+                raise KeyError(wording("printers.nothingPrinting"))
             path = "/server/files/gcodes/" + "/".join(s for s in thumb.split("/") if s not in ("", "..", "."))
         else:
             path = "/webcam/" + ("?" + query if query else "?action=stream")

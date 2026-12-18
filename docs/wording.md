@@ -6,6 +6,9 @@ and a riddle to anyone who had not. Outside of what? The yard? The roofline is a
 was not about that one label: the panel's headings and descriptions have been written by the people
 building it, in the words the building used, and a whole pass is owed.*
 
+*How the words should sound, as opposed to which word to use, is [`copy.md`](copy.md). Every word on screen
+is in a catalog (`app/src/words/`), laid out for review in `design/words/Words.dc.html`.*
+
 ## The rule, from now on
 
 **Every label, heading and description is read as a new household member would read it: someone who
@@ -41,8 +44,8 @@ to clean it up.
 | The band and toasts | **Done, 2 October 2026.** A chosen: the hub's sentence, or a plain one | `design/words-band/` |
 | Light strips and the roofline | **Done, 2 October 2026.** A chosen: *controller*, everywhere | `design/words-strip/` |
 | Settings (The hub, Accounts, Share, the passcode, What this house has, Look, Routines, Signals) | **Done, 2 October 2026.** One name each; the restart says how deep, connections keep their standard names | `design/words-settings/` |
-| The band and its messages | Not started | |
-| The brain's sentences outside the areas above | Not started | |
+| The band and its messages | **Done, 17 December 2026.** B chosen: the thing, its state, then what to do | `design/words-band-messages/` |
+| The brain's sentences outside the areas above | **Done, 17 December 2026.** What the house says back (A, the house, always), the hub's error replies, and a read of the sheets written after 1 October | `design/words-house-says/` |
 
 ### The words People and phones settled, for every area after it
 
@@ -66,9 +69,9 @@ to clean it up.
   ("Running", "Stick on USB").
 - **Name a place only by what it says on screen.** The command box is *Tell the house…*; there is no page
   called *Home*. A tip that names a place has to be checked against the panel when the panel changes.
-- **Never *the engine*, never *Home Assistant*.** The way to its own settings is *Advanced*. One exception: when a maker's own sign-in page will ask for "your Home Assistant
-  address", the panel may say so in brackets, because the person has to *match* the word on somebody
-  else's page (AGENTS.md §6's exception for words the house matches rather than writes).
+- **Never *the engine*, never *Home Assistant*.** The way to its own settings is *Advanced*. One exception: when a sign-in's way back to the hub asks for a "Home Assistant
+  URL" (a page that is not ours, once per browser), the panel may say so in brackets, because the person
+  has to *match* the word on somebody else's page (AGENTS.md §6's exception for words the house matches rather than writes).
 
 ### What adding a thing settled
 
@@ -134,6 +137,48 @@ to clean it up.
 - **A time of day always has its AM or PM**: "off at 11 PM".
 - **"Only for occasions"**, one phrasing, wherever evenings are chosen.
 - **Volts stay** ("12 V"): it is what is printed on the supply in the person's hand.
+
+### What the band and its messages settled
+
+- **A problem is the thing, its state, then what to do.** "Bedroom TV · Not answering since Sep 6", and under it
+  what still works and what to do. The state is in the words its tile uses: *Not answering*, *Needs you to sign in*,
+  *Stopped*, *Couldn't connect*. The band's one row is the same pair: "Google Nest: needs you to sign in".
+- **Every message is written that way in one place**, `brain/hub/messages.py`: `head`, `state` and the sentence
+  under them. Somebody else's words (a printer's, the strip controller's, a routine's note) stay whole.
+- **A connection's own error comes after a whole sentence**: "It said: no route to host."
+- **Where one line is all there is** (the log, a toast, a push), it reads "Bedroom TV: not answering since Sep 6."
+
+### What the house saying back settled
+
+- **The house speaks of itself as the house**, on screen and out loud: "The house didn't catch that.", "The house
+  wrote that up as a routine." Out loud it says the screen's words with the punctuation read away, never different ones.
+- **"I" is the person's**, on the buttons they press ("I've done that", "I know the passcode"). **"We" is Elyir**,
+  on the pages about the web address. `brain/tests/test_wording.py` keeps "I" out of the brain's sentences.
+
+### What the hub's error replies settled
+
+- **A reply is a guard or a sentence, and its first letter says which.** A guard is for a request the panel never
+  sends ("a brightness is 0 to 255"): lowercase, no full stop, and a person who somehow meets one sees
+  `plainError()`'s general line. Everything else is a sentence a person can act on.
+- **Something gone in the meantime says it is gone**: "That phone is no longer here.", never "No such phone."
+- **Another program's words stay in the log.** The engine's, the speaker's and the radio's errors are logged and the
+  screen says what happened in the house's words. The one exception is a service the person signed in to, whose
+  reason is given as its own after "It said:", as on Needs a look. `test_an_error_is_shown_only_in_the_house_words`
+  holds this, and the starting screen no longer shows the engine's raw error under The hub is starting.
+- **Found while reading:** a hub already set up whose engine refused its saved key showed Reconnecting for good.
+  Designed and built afterward (`design/reconnecting/`, A): the hub lets itself back in.
+
+### What the read of the later sheets settled
+
+The sheets written after 1 October (switch reach, wall switches, the bridge, the family board, printers, the door
+sensor, the glance) were written under the rule and mostly kept it. What changed:
+
+- **No em dash or semicolon in a sentence**, across the whole brain catalog, as `docs/copy.md` already said: two
+  sentences, or a comma. `test_no_dash_or_semicolon_in_a_sentence` holds it.
+- **The bridge's software is put on, not written.** "Writing its software" read as programming to somebody who
+  plugged a bridge in. Every failure while it goes on now ends with what to do.
+- **Gone in the meantime, said the same way everywhere**: "That switch is no longer here.", as the error replies do.
+- **"Wi‑Fi" is spelled with the catalog's non-breaking hyphen** wherever the brain writes it.
 
 ## The pass is done -- what is left
 

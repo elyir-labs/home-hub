@@ -37,10 +37,12 @@ constexpr uint64_t WHAT_BITS = 3ull << 22;
 enum Say : uint8_t { DOOR, LIGHT, LEARN };
 
 // A number of its own from the chip's six bytes, never zero, with the two bits that say what is said
-// left clear.
-static inline uint64_t own_number(const uint8_t mac[6]) {
+// left clear. A wall unit for two doors is a wall button to each opener, with a number for each:
+// the first door's is the one a bench board had, so an opener that learned it keeps it.
+static inline uint64_t own_number(const uint8_t mac[6], int door = 0) {
     uint64_t h = 1469598103934665603ull;   // FNV-1a: the same chip always makes the same number
     for (int i = 0; i < 6; i++) h = (h ^ mac[i]) * 1099511628211ull;
+    if (door) h = (h ^ (uint8_t)door) * 1099511628211ull;
     uint64_t n = (h ^ (h >> 40)) & secplus2::FIXED_MAX & ~WHAT_BITS;
     return n ? n : 1;
 }

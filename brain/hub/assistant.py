@@ -14,8 +14,10 @@ from datetime import datetime
 from . import rules as rules_mod
 from .model import kind_of
 from .presence import word as presence_word
+from .words import wording
 
-LABEL = {"occupied": "Here", "empty": "All off", "asleep": "Sleep", "away": "Everything off", "movie": "Movie", "guests": "Guests"}
+LABEL = {"occupied": wording("commands.sceneHere"), "empty": wording("commands.sceneAllOff"), "asleep": wording("commands.sceneSleep"),
+         "away": wording("commands.sceneAway"), "movie": wording("commands.sceneMovie"), "guests": wording("commands.sceneGuests")}
 LOOKBACK_DAYS, MIN_DAYS, BIN_MINUTES = 14, 4, 30   # a habit: the same tap in the same half hour on four of the last fourteen days
 
 try:
@@ -126,9 +128,9 @@ class Assistant:
 
     def client(self):
         if self._client: return self._client
-        if anthropic is None: raise AssistantError("The assistant is not installed on this hub.", 501)
+        if anthropic is None: raise AssistantError(wording("assistant.notInstalled"), 501)
         key, _ = self.key()
-        if not key: raise AssistantError("The assistant isn't connected yet.", 409)
+        if not key: raise AssistantError(wording("assistant.notConnected"), 409)
         if self._made is None or self._key_used != key:
             self._made, self._key_used = anthropic.AsyncAnthropic(api_key=key, timeout=90.0, max_retries=1), key
         return self._made
@@ -138,11 +140,11 @@ class Assistant:
         key = (key or "").strip()
         if not key:
             self.hub.settings.set(assistant={}); self._made = None; return self.status()
-        if anthropic is None: raise ValueError("The assistant is not installed on this hub.")
+        if anthropic is None: raise ValueError(wording("assistant.notInstalled"))
         try: await anthropic.AsyncAnthropic(api_key=key, timeout=20.0, max_retries=0).models.retrieve(MODEL)
-        except anthropic.AuthenticationError: raise ValueError("That key didn't work. Check it was copied whole.")
-        except anthropic.APIConnectionError: raise ValueError("Couldn't reach the assistant. Is the hub online?")
-        except anthropic.APIStatusError as e: raise ValueError(f"The assistant said no ({e.status_code}).")
+        except anthropic.AuthenticationError: raise ValueError(wording("assistant.keyDidntWork"))
+        except anthropic.APIConnectionError: raise ValueError(wording("assistant.cantReach"))
+        except anthropic.APIStatusError as e: raise ValueError(wording("assistant.saidNo", status=e.status_code))
         self.hub.settings.set(assistant={"key": key}); self._made = None
         self.hub.log.add("home", "assistant", None, "connected", source="user")
         return self.status()
@@ -160,19 +162,19 @@ class Assistant:
         except AssistantError: raise
         except Exception as e:
             raise AssistantError(self._plain(e))
-        if r.stop_reason == "refusal": raise AssistantError("The assistant wouldn't answer that.", 422)
+        if r.stop_reason == "refusal": raise AssistantError(wording("assistant.refused"), 422)
         return "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
 
     @staticmethod
     def _plain(e) -> str:
         if anthropic is not None:
-            if isinstance(e, anthropic.AuthenticationError): return "The assistant's key no longer works."
-            if isinstance(e, anthropic.RateLimitError): return "The assistant is busy. Try again in a minute."
-            if isinstance(e, anthropic.APITimeoutError): return "The assistant took too long. Try again."
-            if isinstance(e, anthropic.APIConnectionError): return "Couldn't reach the assistant. Is the hub online?"
-            if isinstance(e, anthropic.APIStatusError): return f"The assistant had a problem ({e.status_code})."
+            if isinstance(e, anthropic.AuthenticationError): return wording("assistant.keyNoLongerWorks")
+            if isinstance(e, anthropic.RateLimitError): return wording("assistant.busy")
+            if isinstance(e, anthropic.APITimeoutError): return wording("assistant.tooSlow")
+            if isinstance(e, anthropic.APIConnectionError): return wording("assistant.cantReach")
+            if isinstance(e, anthropic.APIStatusError): return wording("assistant.problemStatus", status=e.status_code)
         log.warning("assistant: %s", e)
-        return "The assistant had a problem."
+        return wording("assistant.problem")
 
     # ---- what the model is told about the house ----
     def house(self) -> str:
@@ -191,33 +193,33 @@ class Assistant:
     # ---- authoring ----
     async def draft(self, said: str) -> dict:
         said = " ".join((said or "").split())
-        if len(said) < 3: raise AssistantError("Say what you'd like the house to do.", 422)
+        if len(said) < 3: raise AssistantError(wording("assistant.sayWhat"), 422)
         user = f"{self.house()}\n\nThe person said: “{said}”\nWrite the rule, or say why you can't."
         errors = []
         for _ in range(2):                       # one chance to fix a rule the house refuses
             ask = user if not errors else f"{user}\n\nThe house refused your previous rule: {'; '.join(errors)}. Fix it."
             try: out = json.loads(await self._ask(DRAFT_SYSTEM, ask, DRAFT_SCHEMA, max_tokens=2000))
             except ValueError: errors = ["the answer was not JSON"]; continue
-            if not out.get("ok"): raise AssistantError(out.get("reason") or "That can't be one routine yet.", 422)
+            if not out.get("ok"): raise AssistantError(out.get("reason") or wording("assistant.cantBeOneRoutine"), 422)
             if out.get("kind") == "action": return self.proposal(out.get("action_json"), said)
             try: rule = json.loads(out.get("rule_json") or "")
             except ValueError: errors = ["rule_json was not valid JSON"]; continue
             rule = self.adopt(rule, said)
             _, errors = rules_mod.validate({"rules": [rule]}, set(self.hub.home.rooms))
             if not errors: return self.keep(rule)
-        raise AssistantError("The assistant couldn't write that as a routine the house can run: " + "; ".join(errors), 422)
+        raise AssistantError(wording("assistant.couldntWrite", errors="; ".join(errors)), 422)
 
     def proposal(self, action_json, said: str) -> dict:
         """A one-off action the model proposes. Checked against the house and handed back for a person to confirm; not run, not saved."""
         try: a = json.loads(action_json or "")
-        except ValueError: raise AssistantError("The assistant's answer was not an action.", 422)
-        if not isinstance(a, dict): raise AssistantError("The assistant's answer was not an action.", 422)
+        except ValueError: raise AssistantError(wording("assistant.notAnAction"), 422)
+        if not isinstance(a, dict): raise AssistantError(wording("assistant.notAnAction"), 422)
         dev = self.hub.home.devices.get(str(a.get("device") or ""))
-        if not dev: raise AssistantError("The assistant named something the house does not have.", 422)
+        if not dev: raise AssistantError(wording("assistant.namedMissing"), 422)
         action = str(a.get("action") or "")
-        if action not in ACTIONS: raise AssistantError(f"The house cannot {action or 'do that'}.", 422)
+        if action not in ACTIONS: raise AssistantError(wording("assistant.cannotDo", action=action) if action else wording("assistant.cannotDoThat"), 422)
         data = a.get("data") if isinstance(a.get("data"), dict) else {}
-        if action == "sound" and not self.hub.sounds.path(str(data.get("sound", ""))): raise AssistantError("There is no such sound on the hub.", 422)
+        if action == "sound" and not self.hub.sounds.path(str(data.get("sound", ""))): raise AssistantError(wording("assistant.noSuchSound"), 422)
         name = re.sub(r"\s+", " ", str(a.get("name") or f"{action} {dev.name}")).strip().rstrip(".")
         out = {"kind": "action", "device": dev.id, "device_name": dev.name, "action": action, "data": data, "name": name, "said": said}
         self.hub.log.add("proposal", dev.id, None, action, source="assistant", detail=out)
@@ -225,7 +227,7 @@ class Assistant:
 
     def adopt(self, rule, said: str) -> dict:
         """Make the model's rule ours: only the fields that matter, our provenance, an id nothing else has."""
-        if not isinstance(rule, dict): raise AssistantError("The assistant's answer was not a rule.", 422)
+        if not isinstance(rule, dict): raise AssistantError(wording("assistant.notARule"), 422)
         keep = {k: rule[k] for k in ("room", "when", "if", "then") if k in rule}
         name = re.sub(r"\s+", " ", str(rule.get("name") or said)).strip().rstrip(".")
         taken = {r.get("id") for r in self.hub.engine.raw.get("rules", []) if isinstance(r, dict)} | {d.get("id") for d in self.drafts()}
@@ -254,7 +256,7 @@ class Assistant:
     def approve(self, rid: str) -> dict:
         raw = self._raw()
         d = next((d for d in raw["drafts"] if d.get("id") == rid), None)
-        if not d: raise AssistantError("That suggestion is gone.", 404)
+        if not d: raise AssistantError(wording("assistant.suggestionGone"), 404)
         rule = {**d, "approved": time.time()}
         raw["drafts"] = [x for x in raw["drafts"] if x is not d]
         raw["rules"].append(rule)
@@ -265,7 +267,7 @@ class Assistant:
     def discard(self, rid: str) -> None:
         raw = self._raw()
         d = next((d for d in raw["drafts"] if d.get("id") == rid), None)
-        if not d: raise AssistantError("That suggestion is gone.", 404)
+        if not d: raise AssistantError(wording("assistant.suggestionGone"), 404)
         raw["drafts"] = [x for x in raw["drafts"] if x is not d]
         self.hub.engine.save(raw)
         if d.get("noticed"):                          # a habit they turned down stays turned down
@@ -310,13 +312,15 @@ class Assistant:
             key = f"{room}:{state}:{hhmm[:2]}"
             if key in dismissed or self._covered(room, state, hhmm): continue
             if room != "home" and room not in self.hub.home.rooms: continue
-            place = "the whole house" if room == "home" else f"the {self.hub.home.rooms[room].name}"
-            word = "Bedtime" if (room == "home" and state == "asleep") else LABEL.get(state, state)
+            place = wording("assistant.placeHouse") if room == "home" else wording("assistant.placeRoom", room=self.hub.home.rooms[room].name)
+            word = wording("assistant.bedtime") if (room == "home" and state == "asleep") else LABEL.get(state, state)
             clock = datetime.strptime(hhmm, "%H:%M").strftime("%-I:%M %p").lower()
-            rule = self.adopt({"id": f"{room}-{hhmm.replace(':', '')}-{state}", "name": f"{word} for {place} at {clock}, like most evenings" if int(hhmm[:2]) >= 17 else f"{word} for {place} at {clock} every day",
+            name = (wording("assistant.habitEvening", scene=word, place=place, time=clock) if int(hhmm[:2]) >= 17
+                    else wording("assistant.habitDaily", scene=word, place=place, time=clock))
+            rule = self.adopt({"id": f"{room}-{hhmm.replace(':', '')}-{state}", "name": name,
                                "room": room, "when": {"time": hhmm}, "then": {"intent": state}}, "")
             rule["noticed"] = key
-            rule["why"] = f"You chose {word} for {place} around {clock} on {days} of the last {LOOKBACK_DAYS} days."
+            rule["why"] = wording("assistant.habitWhy", scene=word, place=place, time=clock, days=days, lookback=LOOKBACK_DAYS)
             rule.pop("said", None)
             _, errors = rules_mod.validate({"rules": [rule]}, set(self.hub.home.rooms))
             if errors: continue
@@ -361,7 +365,7 @@ class Assistant:
 
     async def explain(self, room_id: str, question: str | None) -> dict:
         room = self.hub.home.rooms.get(room_id)
-        if room_id != "home" and not room: raise AssistantError("Unknown room.", 404)
+        if room_id != "home" and not room: raise AssistantError(wording("assistant.unknownRoom"), 404)
         question = " ".join((question or "").split()) or "Why is this room the way it is?"
         name = room.name if room else "the whole house"
         state = (f"It is set to {room.intent}, by {room.set_by or 'nobody yet'}" + (f", held until {datetime.fromtimestamp(room.hold_until, self.hub.tz).strftime('%H:%M')}" if room and room.hold_until else "")) if room else f"The house is set to {self.hub.home.intent}"

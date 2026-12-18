@@ -6,17 +6,24 @@
    nothing, and no line is drawn between switches because they repeat what they hear to everybody. The words and each
    switch's state are the brain's (brain/hub/switch_reach.py); this only places them. */
 
+import { t } from './words'
+
 export type ReachState = 'ok' | 'slow' | 'none' | 'unset' | 'waiting' | 'unknown'
-export type ReachCard = { title: string; text: string[]; rows: [string, string][]; after?: string; bad?: boolean }
+/* Taking out a switch that is gone (design/switch-remove/, B with A's button): the words for removing one from its
+   card, what the card says once it is, and every switch that isn't answering as one list. */
+export type ReachCard = { title: string; text: string[]; rows: [string, string][]; after?: string; bad?: boolean
+  remove?: { button: string; text: string }; removed?: { title: string; text: string[]; button: string } }
+export type ReachGone = { title: string; text: string; rows: { switch: string; label: string; since: string }[]
+  remove: string; removed: string; back: string; all: { button: string; switches: string[] } | null }
 export type ReachSwitch = { switch: string; room: string | null; name: string; state: ReachState; step: number | null; card: ReachCard; hears?: string[]; way?: string[] }
 /* Finding which switches hear each other (design/switch-links-ask/, B): offered once, counted while it runs, then one line. */
 export type ReachLinks = { offer?: { title: string; text: string[]; button: string }; running?: { title: string; text: string; part: number }; found?: string }
-export type Reach = { can: boolean; checking: boolean; tone: 'ok' | 'look' | 'busy'; say: string; checked: string | null; switches: ReachSwitch[]; links?: ReachLinks | null }
+export type Reach = { can: boolean; checking: boolean; tone: 'ok' | 'look' | 'busy'; say: string; checked: string | null; switches: ReachSwitch[]; links?: ReachLinks | null; gone?: ReachGone | null }
 
 export const MAP = { w: 700, h: 560, cx: 350, cy: 270, radii: [86, 158, 230] }
 export const HUB = { x: 62, y: 492 }
-export const RINGS = ['The bridge talks to it directly', 'One switch passes it on', 'Two switches pass it on']
-const MORE = 'Two or more switches pass it on'
+export const RINGS = [t('switches.ringDirect'), t('switches.ringOne'), t('switches.ringTwo')]
+const MORE = t('switches.ringMore')
 const STARTS = [-150, -95, -35]      // where each ring's first switch sits, so the labels of neighboring rings miss each other
 const OUTSIDE = { x: 640, y: 520, gap: 46, most: 4 }
 
@@ -105,9 +112,9 @@ export const anyLinks = (switches: ReachSwitch[]) => switches.some((s) => s.hear
 /** Outside the rings for two different reasons, and never under one heading: set up and silent, or never set up. */
 export function outsiders(switches: ReachSwitch[]): { title: string; switches: ReachSwitch[] }[] {
   const out = switches.filter((s) => s.step === null)
-  return [{ title: 'Not reaching the hub', switches: out.filter((s) => s.state !== 'unset') },
-    { title: 'Not set up yet', switches: out.filter((s) => s.state === 'unset') }].filter((g) => g.switches.length)
+  return [{ title: t('switches.notReaching'), switches: out.filter((s) => s.state !== 'unset') },
+    { title: t('switches.notSetUp'), switches: out.filter((s) => s.state === 'unset') }].filter((g) => g.switches.length)
 }
 
 export const word = (s: ReachSwitch) =>
-  ({ ok: 'Answering', slow: 'Not every time', none: 'No answer', unset: 'Not set up yet', waiting: 'Asking', unknown: 'Not heard yet' })[s.state]
+  ({ ok: t('switches.answering'), slow: t('switches.notEveryTime'), none: t('switches.noAnswer'), unset: t('switches.notSetUp'), waiting: t('switches.asking'), unknown: t('switches.notHeardYet') })[s.state]

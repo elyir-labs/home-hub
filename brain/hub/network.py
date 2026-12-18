@@ -25,6 +25,7 @@ import json, logging, os, re, socket, time
 from pathlib import Path
 
 from .settings import DATA
+from .words import wording
 
 log = logging.getLogger("hub.network")
 
@@ -229,9 +230,9 @@ class Network:
         could tell it so."""
         ssid = (ssid or "").strip()
         if not ssid:
-            raise ValueError("Which Wi‑Fi? The name is needed.")
+            raise ValueError(wording("network.nameNeeded"))
         if not self.managed():
-            raise ValueError("This hub's network is looked after by the machine it runs on, so it can't be changed from here.")
+            raise ValueError(wording("network.notOurs"))
         self._ask("join", ssid=ssid, password=password or "")
         self.hub.log.add("home", "network", None, f"joining {ssid}", source="user")
         return {**self.state(), "moving": {"ssid": ssid, "since": time.time()}}

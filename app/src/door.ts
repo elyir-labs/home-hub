@@ -48,6 +48,9 @@ export function learnLan(lan: string | null | undefined) {
 /** Only a moved phone on the house's own name looks for the hub at home; hub.local is already there. */
 export const looks = () => !!door.token && !!door.lan && location.protocol === 'https:' && location.hostname !== door.lan
 
+/** On the house's own network: hub.local, or the house's name while the hub answers there directly. */
+export const atHome = () => !looks() || !!door.base
+
 let looking: Promise<void> | null = null
 /** Is the hub's name at home answering? A second and a half, then the relay. */
 export function look(): Promise<void> {

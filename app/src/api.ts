@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Reach } from './switchReach'
 import { request, plainError } from './code'
+import { t } from './words'
 import type { MusicItem } from './music'
 import { apiUrl, withToken, wsProtocols, wsUrl } from './door'
 /* `capability` is the driver's word for what this is and it picks the Home Assistant service; `kind` is
@@ -10,8 +11,8 @@ import { apiUrl, withToken, wsProtocols, wsUrl } from './door'
 export type Device = { id: string; name: string; room_id: string; capability: string; state: string; attrs: Record<string, any>; hw?: string | null; own_room?: boolean; maker?: string | null; model?: string | null; entry?: string | null; kind?: string | null; guess?: string | null; hw_name?: string | null; named_by_unit?: boolean; since?: number }   // since: when it entered the state it is in, in seconds
 export type Room = { id: string; name: string; devices: Device[]; intent: string; set_by?: string | null; hold_until?: number | null; motion_at?: number | null; colors?: number[][] }   // colors: kept per room, [[hue, amount], …]
 export type Intent = { room: string; intent: string; set_by: string | null; hold_until: number | null }
-export type Home = { name?: string | null; temp_unit?: string; entry?: string[]; hears?: boolean; rooms: Room[] }   // entry: the rooms people come in through
-export type Driver = 'down' | 'fresh' | 'needs-login' | 'connecting' | 'ready'
+export type Home = { name?: string | null; temp_unit?: string; entry?: string[]; hears?: boolean; hears_live?: boolean; rooms: Room[] }   // entry: the rooms people come in through
+export type Driver = 'down' | 'fresh' | 'needs-login' | 'connecting' | 'ready' | 'stuck'
 export type Part = { id: string; name: string; state: 'unknown' | 'off' | 'adding' | 'ready' | 'failed' | 'sign-in' | 'waiting'; text: string; port: number }
 /* channel: which code this hub follows — 'release' (version tags, what a house runs), or 'main' or
    'development' (that branch, for a hub being worked on), or any other branch an image was built from, until it lands
@@ -59,6 +60,9 @@ export type Note = { kind: 'offline' | 'storage' | 'driver' | 'update' | 'restar
   class?: MessageClass
   band?: string       // a strip held dark: the band's few words for it ("The kitchen strip is staying off")
   more?: string       // the second sentence, quieter: what a pattern means, under the line that names it
+  head?: string       // the thing, its state in its tile's words, and the sentence under them (design/words-band-messages/, B);
+  state?: string      //   absent for somebody else's words, which are `text` alone. `text` is always the whole line
+  sub?: string
   where?: string      // an offline thing: which room, and what sort of thing it is -- enough to go and look at it
   name?: string       // an offline thing: what it is called, apart from the sentence it is in
   with?: Quiet[]      // what went quiet with this fault
@@ -68,18 +72,18 @@ export type CatalogItem = { domain: string; name: string; brand?: string | null;
 export type Field = { name: string; kind: 'text' | 'password' | 'number' | 'boolean' | 'select' | 'section'; label: string; hint: string; required: boolean; default: any; options?: { value: any; label: string }[]; fields?: Field[]; expanded?: boolean }
 export type Problem = { entry_id: string; domain: string; title: string; state: string; reason: string }
 export type Step = { flow_id: string | null; handler: string; kind: string; type: 'form' | 'menu' | 'abort' | 'create_entry' | 'progress' | 'external' | 'credentials'; step_id: string; title: string; description: string; last_step: boolean | null;
-  errors?: Record<string, string>; fields?: Field[]; options?: { id: string; label: string }[]; reason?: string; hint?: string; retry?: boolean; entry_title?: string; progress?: string; url?: string; redirect_url?: string }
+  errors?: Record<string, string>; fields?: Field[]; options?: { id: string; label: string }[]; reason?: string; hint?: string; retry?: boolean; entry_title?: string; progress?: string; url?: string; redirect_url?: string; ha_url?: string }
 export type Weather = { id: string; condition: string; temperature: number | null; unit: string; humidity: number | null; wind_speed: number | null; wind_unit: string | null }
 export type Place = { name: string; lat: number; lon: number; tz?: string | null }
 /* look: how the panel looks, decided once by the house rather than per screen */
-export type Look = { feel?: string; tone: string; layout: string; nav?: string; face?: string }
+export type Look = { style?: string; night?: string; feel?: string; tone: string; layout: string; nav?: string; face?: string }
 /* What is coming. Asked for rather than watched (brain/hub/forecast.py says why), and either half
    may be empty: plenty of integrations serve daily and refuse hourly. `rain` is a probability in
    per cent where the house has one, which is not everywhere. */
 export type Hour = { at: string; condition: string; temperature: number | null; rain: number | null }
 export type Day = { at: string; condition: string; high: number | null; low: number | null; rain: number | null }
 export type Forecast = { hourly: Hour[]; daily: Day[] }
-export type Ambient = { location: Place | null; weather: Weather | null; forecast?: Forecast | null; look?: Look }
+export type Ambient = { backgrounds?: import('./backgrounds').Backgrounds; pictures?: import('./roomPictures').Pictures; location: Place | null; weather: Weather | null; forecast?: Forecast | null; look?: Look }
 export type Event = { ts: number; kind: string; subject: string; old: string | null; new: string | null; source: string; detail: string | null }
 /* Who is home, as the brain sees it: null while it cannot tell (no people, no alarm). */
 export type Presence = { somebody: boolean | null; since: number | null; source: 'people' | 'alarm' | null; people: { name: string; home: boolean | null }[]; alarm: string | null }
@@ -94,7 +98,7 @@ async function fail(r: Response): Promise<never> {
      docs/voice.md has the house say "I didn't catch that" out loud ALWAYS, because silence there
      reads as being ignored. Every other caller sees the Error it has always seen. */
   try { const body = await r.json(); detail = body?.detail ?? detail; speak = body?.speak ?? undefined } catch {}
-  if (detail === 'code') detail = 'That passcode wasn’t right.'   // four wrong tries fall through to here
+  if (detail === 'code') detail = t('app.wrongPasscode')   // four wrong tries fall through to here
   throw Object.assign(plainError(detail), speak ? { speak } : {})
 }
 
@@ -120,9 +124,11 @@ export async function getAdvanced(): Promise<{ url: string; username: string | n
   const r = await request('/setup/advanced'); if (!r.ok) await fail(r); return r.json()
 }
 export const checkDrivers = () => post<Status>('/setup/drivers')
-export type Pair = { state: 'idle' | 'working' | 'listening' | 'found' | 'pin' | 'done' | 'failed' | 'closed'; kind?: string; text?: string; needs?: string | null; seconds_left?: number | null; device?: { id: any; name: string | null } | null }
+export type Pair = { state: 'idle' | 'working' | 'listening' | 'found' | 'pin' | 'done' | 'failed' | 'closed' | 'freeing' | 'freed' | 'leaving' | 'left' | 'expecting' | 'later' | 'tap'; ours?: boolean; kind?: string; text?: string; needs?: string | null; seconds_left?: number | null; device?: { id: any; name: string | null; hw?: string | null } | null }
 export const startPair = (kind: string, code?: string) => post<Pair>('/pair', { kind, code })
 export const pairPin = (pin: string) => post<Pair>('/pair/pin', { pin })
+/* Listen for a switch that was set up with another hub, and tell it to let go (design/other-switch/). */
+export const freePair = () => post<Pair>('/pair/free', {})
 export async function getPair(): Promise<Pair> { const r = await request('/pair'); if (!r.ok) await fail(r); return r.json() }
 export async function stopPair(): Promise<Pair> { const r = await request('/pair', { method: 'DELETE' }); if (!r.ok) await fail(r); return r.json() }
 /* A BRIDGE is a small thing on a charger that brings in devices the hub has no radio of its own for --
@@ -369,6 +375,9 @@ export type Strip = {
   seen?: { open: boolean; shut: boolean; again?: boolean; stopped?: boolean }
   /** A board that can move its door, and what its last beats have settled. */
   moves?: boolean
+  /** A box that works two doors: which of the two is being set up, and the names of those done. */
+  of?: [number, number]
+  doors_done?: string[]
   nobeam?: boolean
   opened?: boolean
   strips?: number                          // how many are set up and working, job or no job
@@ -615,6 +624,9 @@ export async function getSwitchReach(): Promise<Reach> {
 export const checkSwitches = (one: string | null) => post<Reach>('/bridge/reach/check', one ? { switch: one } : {})
 /* Each switch in turn calls out while the others listen. Minutes, and no light changes (design/switch-links-ask/). */
 export const findSwitchLinks = () => post<Reach>('/bridge/reach/links', {})
+/* Taking out switches that aren't reaching the hub, and putting one back (design/switch-remove/). Behind the passcode. */
+export const removeSwitches = (switches: string[]) => post<Reach>('/bridge/reach/remove', { switches })
+export const restoreSwitches = (switches: string[]) => post<Reach>('/bridge/reach/restore', { switches })
 /* A bridge's own light. Leaving a field out means "do not touch it", which is what lets the card
    send one change at a time rather than restating the whole state on every tap. */
 export const setBridgeLight = (chip: string, what: { night?: boolean; level?: number; lift?: boolean }) =>
@@ -656,6 +668,11 @@ export async function getDeviceKinds(id: string): Promise<Kinds> {
 /** A fan with a light in it: which part is the tile. 'fan' is the default and clears the record (docs/units.md). */
 export const setDeviceLead = (id: string, lead: 'fan' | 'light') => post<{ ok: boolean; leads: string }>(`/devices/${encodeURIComponent(id)}/lead`, { lead })
 export const setDeviceHome = (id: string, show: 'never' | 'on') => post<{ ok: boolean; show: string }>(`/devices/${encodeURIComponent(id)}/home`, { show })
+/** What a plug drew today, hour by hour in kWh (design/plug-power/, C). */
+export type PlugDay = { since: number; hours: (number | null)[] }
+export async function getPlugDay(id: string): Promise<PlugDay> { const r = await request(`/devices/${encodeURIComponent(id)}/day`); if (!r.ok) await fail(r); return r.json() }
+/** The most a plug may draw before it switches itself off; 0 is never. */
+export const setDeviceLimit = (id: string, watts: number) => post<{ ok: boolean; watts: number }>(`/devices/${encodeURIComponent(id)}/limit`, { watts })
 /** Say what a thing is. The driver's own word puts it back. */
 export const setDeviceKind = (id: string, kind: string | null) => post<{ ok: boolean; kind: string }>(`/devices/${encodeURIComponent(id)}/kind`, { kind })
 /* Every service the house has signed into: how it stands, and how much of the house came in with it.
@@ -668,8 +685,10 @@ export async function removeAccount(id: string) { const r = await request(`/acco
 
 /* The end of a thing's life in the house: off whatever brought it, and out of the model with it.
    `kept_by` names an account that would not let it go: it has left the house and is still on that account. */
-export async function forgetDevice(id: string): Promise<{ kept_by?: string }> {
-  const r = await request(`/devices/${encodeURIComponent(id)}`, { method: 'DELETE' }); if (!r.ok) await fail(r)
+/* `tell` back means the thing has to hear that it is leaving: it goes when it is tapped, and the pairing
+   session says when (told.ts). `gone` is for one that cannot be told. */
+export async function forgetDevice(id: string, gone = false): Promise<{ kept_by?: string; tell?: boolean; untold?: boolean }> {
+  const r = await request(`/devices/${encodeURIComponent(id)}${gone ? '?gone=true' : ''}`, { method: 'DELETE' }); if (!r.ok) await fail(r)
   return r.json().catch(() => ({}))
 }
 /** The light a garage door board is found by in the dark (design/garage-board-light/). */
@@ -1050,6 +1069,12 @@ export async function hear(recording: ArrayBuffer, signal?: AbortSignal): Promis
   if (!r.ok) await fail(r)
   return String((await r.json()).said ?? '')
 }
+/* What the house heard said to it today and yesterday (design/listening/): the spoken sentences only, newest first. */
+export type HeardRow = { at: number; said: string; understood: boolean; text: string | null; who: string | null; room: string | null }
+export async function getHeard(): Promise<HeardRow[]> {
+  const r = await request('/say/heard'); if (!r.ok) await fail(r)
+  return (await r.json()).heard ?? []
+}
 export const say = (text: string, room?: string | null, spoken = false) =>
   post<Said>('/say', { text, room: room ?? undefined, ...(spoken ? { spoken: true } : {}) })
 /* What the sentence being typed could finish as, in the house's words: the wall keyboard's row above its letters
@@ -1057,6 +1082,11 @@ export const say = (text: string, room?: string | null, spoken = false) =>
 export async function complete(text: string, room?: string | null): Promise<string[]> {
   const q = new URLSearchParams({ text, ...(room ? { room } : {}) })
   const r = await request(`/say/complete?${q}`); if (!r.ok) return []
+  return (await r.json()).sentences ?? []
+}
+/* A few sentences to show as examples, each one this house runs now, the room on screen first. */
+export async function examples(room?: string | null): Promise<string[]> {
+  const r = await request(`/say/examples${room ? `?${new URLSearchParams({ room })}` : ''}`); if (!r.ok) return []
   return (await r.json()).sentences ?? []
 }
 /* Names and rooms for things under New devices: proposed by the house, then the assistant; nothing moves until Use is tapped. */
@@ -1072,7 +1102,7 @@ export const qrUrl = (text: string) => `/qr.svg?text=${encodeURIComponent(text)}
 /* The phones that belong to the house, once it has a code. A phone gets in by typing the code, or by asking and being
    allowed from a screen that is already in; the hub keeps a hash and the phone a cookie, so removing one is instant. */
 export type Phone = { id: string; name: string; kind: 'wall' | 'phone' | 'screen' | null; joined: number; expires: number | null; remote: boolean; last_seen: number | null; how: 'code' | 'wall' | 'setup' | 'plugged in'; me: boolean; moved?: boolean; in_app?: boolean; room?: string | null; push?: boolean }
-export type Ask = { id: string; name: string; kind: string | null; asked: number }
+export type Ask = { id: string; name: string; kind: string | null; asked: number; via?: 'app' | null }
 export type Me = { locked: boolean; paired: boolean; home: string; phone: Phone | null; away?: boolean; lan?: string | null; address?: string | null
   plugged_in?: boolean }   // this is the screen plugged into the hub itself
 export async function getMe(): Promise<Me> { const r = await fetch(apiUrl('/phones/me'), { headers: withToken(new Headers()) }); if (!r.ok) await fail(r); return r.json() }
@@ -1204,3 +1234,29 @@ export async function removeKey(fingerprint: string): Promise<Developer> {
 export const turnSsh = (on: boolean) => post<Developer>('/developer/ssh', { on })
 export const updateScreen = (id: string) => post<Developer>(`/developer/screens/${encodeURIComponent(id)}/update`)
 export const updateScreens = () => post<Developer>('/developer/screens/update')
+
+/** Room backgrounds are hub-local files, separate from the photos shown on resting screens. */
+export async function sendBackground(target: string, blob: Blob): Promise<import('./backgrounds').Backgrounds> {
+  const r = await request(`/backgrounds/${encodeURIComponent(target)}`, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob })
+  if (!r.ok) await fail(r)
+  return r.json()
+}
+export async function removeBackground(target: string): Promise<import('./backgrounds').Backgrounds> {
+  const r = await request(`/backgrounds/${encodeURIComponent(target)}`, { method: 'DELETE' })
+  if (!r.ok) await fail(r)
+  return r.json()
+}
+
+/** A built-in picture the household chose for Home or a room: a kind, 'plain', or null to follow the name. */
+export async function choosePicture(target: string, picture: string | null): Promise<import('./roomPictures').Pictures> {
+  const r = await request(`/backgrounds/${encodeURIComponent(target)}/picture`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ picture }) })
+  if (!r.ok) await fail(r)
+  return r.json()
+}
+
+export async function readBackground(id: string): Promise<Blob | null> {
+  const r = await request(`/backgrounds/photos/${encodeURIComponent(id)}`)
+  if (r.status === 404) return null
+  if (!r.ok) await fail(r)
+  return r.blob()
+}

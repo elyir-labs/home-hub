@@ -15,13 +15,13 @@ from unittest import mock
 
 from fastapi.testclient import TestClient
 
-from hub import address as address_mod, api, art as art_mod, developer as developer_mod, photos as photos_mod, printers as printers_mod, screens as screens_mod, board as board_mod, backup as backup_mod, healed as healed_mod, phones as phones_mod, restart as restart_mod, rules as rules_mod, updates as updates_mod
+from hub import backgrounds as backgrounds_mod, address as address_mod, api, art as art_mod, developer as developer_mod, photos as photos_mod, printers as printers_mod, screens as screens_mod, board as board_mod, backup as backup_mod, healed as healed_mod, phones as phones_mod, restart as restart_mod, rules as rules_mod, updates as updates_mod
 from hub.events import EventLog
 from hub.settings import Settings
 
 # Modules that work out where the hub's state lives at import time. A test must not read the developer's
 # own house, and must never write to it: every one of these is pointed at the temp directory instead.
-DATA_BOUND = [(phones_mod, "DATA", lambda d: d), (rules_mod, "RULES_PATH", lambda d: d / "rules.json"),
+DATA_BOUND = [(backgrounds_mod, "DATA", lambda d: d), (phones_mod, "DATA", lambda d: d), (rules_mod, "RULES_PATH", lambda d: d / "rules.json"),
               (updates_mod, "REQUEST", lambda d: d / "update.request"), (updates_mod, "STATE", lambda d: d / "update.json"),
               (backup_mod, "REQUEST", lambda d: d / "restore.request"), (backup_mod, "STATE", lambda d: d / "restore.json"),
               (backup_mod, "ARCHIVE", lambda d: d / "restore.tar.gz"), (backup_mod, "DATA", lambda d: d),

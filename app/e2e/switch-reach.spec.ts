@@ -131,3 +131,62 @@ test.describe('finding which switches hear each other', () => {
     await expect(sheet.locator('.sr-say')).toHaveText('8 of 9 switches are reaching the hub.')
   })
 })
+
+/* Taking out a switch that is gone (design/switch-remove/, B with A's button). */
+test.describe('taking out a switch that is gone', () => {
+  test.describe.configure({ mode: 'serial' })
+
+  test('one switch not answering can be removed from its card, and the card puts it back', async ({ page }) => {
+    await page.goto('/?at=20:30&sheet=hub')
+    await page.locator('.hub-switches').getByRole('button', { name: 'Look' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Light switches' })
+    const card = sheet.locator('.sr-card').first()
+    await expect(card).toContainText('Its light leaves the garage and the hub stops waiting for it.')
+    await card.getByRole('button', { name: 'Remove it from the house' }).click()
+
+    // nothing vanishes under the finger: the card stays, drained, and so does the dot
+    await expect(sheet.locator('.sr-gone.out h3')).toHaveText('Garage · Ceiling was removed')
+    await expect(sheet.locator('.sr-say')).toHaveText('All 8 switches are reaching the hub.')
+    await expect(sheet.locator('.sr-dot')).toHaveCount(9)
+    await expect(sheet.getByRole('button', { name: 'Check this one' })).toHaveCount(0)
+
+    await sheet.getByRole('button', { name: 'Put it back' }).click()
+    await expect(sheet.locator('.sr-say')).toHaveText('8 of 9 switches are reaching the hub.')
+    await expect(sheet.locator('.sr-card.bad h3')).toHaveText('Garage · Ceiling isn’t reaching the hub')
+  })
+
+  test('several are one list with since when, and one button takes out the ones never heard', async ({ page }) => {
+    const { leftovers } = await import('../mock/switch-reach.mjs')
+    const gone = new Set<string>()
+    const mend = async (route: any) => {
+      const ids = route.request().method() === 'POST' ? route.request().postDataJSON().switches as string[] : []
+      const res = await route.fetch(ids.length ? { postData: JSON.stringify({ switches: [] }) } : {})
+      for (const id of ids) route.request().url().endsWith('remove') ? gone.add(id) : gone.delete(id)
+      await route.fulfill({ response: res, json: leftovers(await res.json(), gone) })
+    }
+    await page.route('**/bridge/reach', mend)
+    await page.route('**/bridge/reach/remove', mend)
+    await page.route('**/bridge/reach/restore', mend)
+    await page.goto('/?at=20:30&sheet=hub')
+    await page.locator('.hub-switches').getByRole('button', { name: 'Look' }).click()
+    const sheet = page.getByRole('dialog', { name: 'Light switches' })
+
+    const list = sheet.locator('.sr-gone')
+    await expect(list.locator('h3')).toHaveText('4 switches aren’t reaching the hub')
+    await expect(list.locator('li small')).toHaveText(['No answer since Tuesday', 'Has never answered', 'Has never answered', 'Has never answered'])
+    // the list takes the key's place while it shows
+    await expect(sheet.locator('.sr-key')).toHaveCount(0)
+
+    await list.getByRole('button', { name: 'Remove the 3 that never answered' }).click()
+    await expect(list.locator('h3')).toHaveText('1 switch isn’t reaching the hub')
+    // the three stay where they were, drained, each its own way back; the one that answered before was not touched
+    await expect(list.locator('li b')).toHaveText(['Garage · Ceiling', 'Kitchen · Under cabinet', 'Dining room · Ceiling', 'A switch'])
+    await expect(list.locator('li.out small')).toHaveText(['Removed just now', 'Removed just now', 'Removed just now'])
+    await expect(list.locator('li:not(.out) .button')).toHaveText(['Remove'])
+    await expect(sheet.locator('.sr-say')).toHaveText('8 of 9 switches are reaching the hub.')
+
+    await list.locator('li[data-switch="0032"]').getByRole('button', { name: 'Put it back' }).click()
+    await expect(list.locator('h3')).toHaveText('2 switches aren’t reaching the hub')
+    await expect(list.locator('li.out')).toHaveCount(2)
+  })
+})

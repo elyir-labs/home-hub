@@ -11,49 +11,49 @@
 import { bringRoomBack, type Removing } from './api'
 import { failed } from './code'
 import { forgetRemoved, notify, removedRooms } from './store'
+import { t } from './words'
 
 /** "the Kitchen", but "Jordan's room": a possessive name already says whose. */
-export const theRoom = (name: string) => /['’]s\b/.test(name) ? name : `the ${name}`
+export const theRoom = (name: string) => /['’]s\b/.test(name) ? name : t('rooms.theRoom', { name })
 
-const count = (n: number) => n === 1 ? 'one thing' : `${n} things`
-const list = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`
+const count = (n: number) => t('rooms.things', { n })
+const list = (xs: string[]) => xs.length < 2 ? xs.join('') : t('rooms.listAnd', { list: xs.slice(0, -1).join(', '), last: xs[xs.length - 1] })
 
 export function asking(things: number): string {
-  if (!things) return 'Nothing is in it.'
-  return things === 1 ? 'Its one thing needs a room first. Where should it go?' : `Its ${things} things need a room first. Where should they go?`
+  return t('rooms.askingThings', { n: things })
 }
 
 export function following(f: Removing, to: string | null): string[] {
-  const out = f.screens.map(s => to ? `The ${s} will open on ${theRoom(to)}.` : `The ${s} will ask which room it’s in.`)
+  const out = f.screens.map(s => to ? t('rooms.screenOpensOn', { screen: s, room: theRoom(to) }) : t('rooms.screenWillAsk', { screen: s }))
   const going = f.routines_going, trimmed = f.routines_trimmed
-  if (going.length) out.push(`${list(going)} ${going.length === 1 ? 'is' : 'are'} only for ${theRoom(f.name)}, so ${going.length === 1 ? 'it goes' : 'they go'} with it.`)
-  if (trimmed.length) out.push(`${list(trimmed)} will carry on in ${trimmed.length === 1 ? 'its' : 'their'} other rooms.`)
+  if (going.length) out.push(t('rooms.routinesGoing', { n: going.length, names: list(going), room: theRoom(f.name) }))
+  if (trimmed.length) out.push(t('rooms.routinesTrimmed', { n: trimmed.length, names: list(trimmed) }))
   return out
 }
 
 export function removeLabel(name: string, things: number, to: string | null): string {
-  if (!things) return `Remove ${theRoom(name)}`
-  return to ? `Remove ${theRoom(name)}, move ${count(things)} to ${theRoom(to)}` : `Remove ${theRoom(name)}, leave ${count(things)} to place later`
+  if (!things) return t('rooms.removeEmpty', { room: theRoom(name) })
+  return to ? t('rooms.removeMove', { room: theRoom(name), things: count(things), to: theRoom(to) }) : t('rooms.removeLeave', { room: theRoom(name), things: count(things) })
 }
 
 /** What the drained card on the Rooms tab says. */
 export function goneLine(things: number, to: string | null): string {
-  if (!things) return 'Removed just now.'
-  const are = things === 1 ? 'is' : 'are'
-  return to ? `Removed just now. Its ${count(things)} ${are} in ${theRoom(to)}.` : `Removed just now. Its ${count(things)} ${are} waiting in New devices.`
+  if (!things) return t('rooms.goneNow')
+  return to ? t('rooms.goneMoved', { n: things, to: theRoom(to) }) : t('rooms.goneWaiting', { n: things })
 }
 
 /** The same, as one sentence, where there is no card to say it on. */
 export function goneSaid(name: string, things: number, to: string | null): string {
   const room = theRoom(name), first = room[0].toUpperCase() + room.slice(1)
-  return `${first} is removed.${goneLine(things, to).slice('Removed just now.'.length)}`
+  if (!things) return t('rooms.saidRemoved', { room: first })
+  return to ? t('rooms.saidMoved', { n: things, room: first, to: theRoom(to) }) : t('rooms.saidWaiting', { n: things, room: first })
 }
 
 /** Bring it back, from the drained card or, where there is no Rooms tab, from the line that says it went. */
 export async function bringBack(id: string): Promise<boolean> {
-  const name = removedRooms[id]?.name ?? 'room'
-  try { await bringRoomBack(id) } catch (e: any) { notify(failed(`Couldn’t bring ${theRoom(name)} back`, e), 'error'); return false }
+  const name = removedRooms[id]?.name ?? t('rooms.roomFallback')
+  try { await bringRoomBack(id) } catch (e: any) { notify(failed(t('rooms.bringBackFailed', { room: theRoom(name) }), e), 'error'); return false }
   forgetRemoved(id)
-  notify(`${name} is back.`)
+  notify(t('rooms.back', { name }))
   return true
 }

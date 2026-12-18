@@ -6,11 +6,24 @@
    only for a phone the house knows, and a page only ever looks for the hub at home once it carries a token. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Me, Phone } from '../src/api'
-import { appHost, offerMove, moveCode, switchFor, waitsToBeLetOut, withoutCode } from '../src/move'
+import { appHost, offerMove, moveCode, switchFor, toAppDoor, waitsToBeLetOut, withoutCode } from '../src/move'
 import { apiUrl, door, learnLan, look, looks, moved, withToken, wsProtocols, wsUrl } from '../src/door'
 
 const phone = (over: Partial<Phone> = {}): Phone => ({ id: 'p1', name: "Jordan's iPhone", kind: 'phone', joined: 0, expires: null, remote: false, last_seen: null, how: 'code', me: true, ...over })
 const me = (over: Partial<Me> = {}): Me => ({ locked: true, paired: true, home: 'Maple Court', phone: phone(), address: 'https://maple-court.elyir.app', lan: '192-168-1-53.maple-court.home.elyir.app', ...over })
+
+describe('Add this phone to Houses, on This house (design/houses-code/, A)', () => {
+  it('stays for a phone that switched before, because the app may have lost the house or the code was missed', () => {
+    expect(toAppDoor(me({ phone: phone({ in_app: true, moved: true }) }), false)).toBe(true)
+    expect(offerMove(me({ phone: phone({ in_app: true, moved: true }) }), false)).toBe(false)   // the band line does not come back
+  })
+  it('is never inside the app, on a wall, or before the house has an address', () => {
+    expect(toAppDoor(me(), true)).toBe(false)
+    expect(toAppDoor(me({ phone: phone({ kind: 'wall' }) }), false)).toBe(false)
+    expect(toAppDoor(me({ address: null }), false)).toBe(false)
+    expect(toAppDoor(me({ phone: null }), false)).toBe(false)
+  })
+})
 
 describe('the band line', () => {
   it('is for a phone of the house that is not in the Houses app yet, anywhere but inside the app', () => {

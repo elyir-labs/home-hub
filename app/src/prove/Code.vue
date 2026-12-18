@@ -8,8 +8,10 @@ import { addSwitch, startPair, getPair, stopPair, qrUrl } from '../api'
 import { codeReader, phoneOpens, readPicture, type Reader } from '../scan'
 import { store } from '../store'
 import Icon from '../Icon.vue'
-import { asThing, everyDevice, whatArrived, type Act, type Caught, type Stopped, type Working } from '../adding'
+import { asThing, codeKind, everyDevice, whatArrived, BY_CODE, type Act, type Caught, type Stopped, type Working } from '../adding'
 import { switchStopped, switchWaiting } from '../addingSwitch'
+import { t } from '../words'
+import Words from '../words/Words.vue'
 
 /*
  * READ ITS CODE. Beat two for anything whose proof is printed on it.
@@ -41,20 +43,21 @@ const typed = ref(''), error = ref(''), joining = ref(false)
 const before = everyDevice()
 let poll: number | undefined
 async function addTyped() {
-  if (!typed.value.trim()) { error.value = 'The code on the device is needed.'; return }
+  if (!typed.value.trim()) { error.value = t('adding.codeNeeded'); return }
   error.value = ''
-  emit('working', { text: 'Adding it…', how_long: 'Up to a minute. It talks to the house over your Wi‑Fi.' })
+  emit('working', { text: t('adding.addingIt'), how_long: t('adding.upToMinuteWifi') })
   try {
     const p = await startPair('matter', typed.value.trim())
     joining.value = true
-    if (p.state === 'failed') return emit('wrong', p.text ?? 'That code was not one this house could use.', true)
+    if (p.state === 'failed') return emit('wrong', p.text ?? t('adding.codeNotUsable'), true)
     watchIt()
   } catch (e: any) { emit('wrong', e.message, true) }
 }
 function watchIt() { clearTimeout(poll); poll = window.setTimeout(async () => {
   let p; try { p = await getPair() } catch { return watchIt() }
   if (p.state === 'done') return void arrived()
-  if (p.state === 'failed' || p.state === 'closed') { joining.value = false; return emit('wrong', p.text ?? 'It wasn’t added.', true) }
+  if (p.state === 'later') { joining.value = false; return emit('wrong', p.text ?? '', false, { later: true }) }
+  if (p.state === 'failed' || p.state === 'closed') { joining.value = false; return emit('wrong', p.text ?? t('adding.notAdded'), true) }
   watchIt()
 }, 1500) }
 async function arrived() { clearTimeout(poll); joining.value = false; emit('caught', await whatArrived(before)) }
@@ -106,20 +109,45 @@ function hunt() {
     hunt()
   }, 250)
 }
+/* What was read decides where it goes (adding.ts, codeKind). A switch that joins by itself is not
+   waited on the way a bridge's is: the house is told to expect it, and the switch comes when it has
+   power. One with an older code cannot do that, and goes back to being tapped. */
+async function byItself(code: string) {
+  try {
+    const p = await startPair('zwave', code)
+    if (p.state === 'tap') return emit('proof', 'tap')
+    if (p.state === 'failed') return emit('wrong', p.text ?? t('adding.codeNotUsable'), true)
+    emit('working', { text: t('adding.addingIt'), how_long: BY_CODE.wait })
+    joining.value = true
+    watchIt()
+  } catch (e: any) { emit('wrong', e.message, true) }
+}
+async function overWifi(code: string) {
+  emit('working', { text: t('adding.addingIt'), how_long: t('adding.upToMinuteWifi') })
+  try {
+    const p = await startPair('matter', code)
+    joining.value = true
+    if (p.state === 'failed') return emit('wrong', p.text ?? t('adding.codeNotUsable'), true)
+    watchIt()
+  } catch (e: any) { emit('wrong', e.message, true) }
+}
 async function letIn(code: string) {
   stop()
+  const kind = codeKind(code)
+  if (kind === 'itself') return void byItself(code)
+  if (kind === 'wifi') return void overWifi(code)
   emit('working', switchWaiting())
   try {
     const r = await addSwitch(code)
-    if (r.state === 'failed') return emit('wrong', r.text ?? 'That code was not one this house could use.', true, switchStopped(r))
-    emit('caught', { device_id: r.device_id, name: r.name, switch: r.setup ? r.switch : undefined, what: asThing(r.text) || 'a light that dims, and a motion sensor' })
+    if (r.state === 'failed') return emit('wrong', r.text ?? t('adding.codeNotUsable'), true, switchStopped(r))
+    emit('caught', { device_id: r.device_id, name: r.name, switch: r.setup ? r.switch : undefined, what: asThing(r.text) || t('adding.switchWhat') })
   } catch (e: any) { emit('wrong', e.message, true) }
 }
 function stop() { clearTimeout(hunting); stream?.getTracks().forEach(t => t.stop()); stream = null }
 
-const noCode = { label: 'No code on the back?', run: () => { stop(); emit('proof', 'blink') } }
+const noCode = { label: t('adding.noCodeOnIt'), run: () => { stop(); emit('proof', 'tap') } }
 watch([canScan, typed], () => {
-  if (matter) emit('acts', [{ label: 'Add it', primary: true, run: addTyped }])
+  if (matter) emit('acts', [{ label: t('adding.addIt'), primary: true, run: addTyped }])
   else emit('acts', [noCode])
 }, { immediate: true })
 
@@ -132,17 +160,17 @@ onUnmounted(() => { stop(); clearTimeout(poll); if (joining.value) stopPair().ca
 <template>
   <!-- Matter: the code is on the box, and it is short -->
   <template v-if="matter">
-    <p class="flow-desc">It carries a code printed under its QR square, on the case or in the box. Type it here, with it powered on and nearby.</p>
+    <p class="flow-desc">{{ t('adding.matterLede') }}</p>
     <label class="field">
-      <span class="field-label">The code printed on it</span>
-      <input class="input" v-model="typed" placeholder="e.g. 3497-011-2332 or MT:…" autocomplete="off" autocapitalize="characters" spellcheck="false" @keydown.enter="addTyped" />
+      <span class="field-label">{{ t('adding.matterLabel') }}</span>
+      <input class="input" v-model="typed" :placeholder="t('adding.matterPlaceholder')" autocomplete="off" autocapitalize="characters" spellcheck="false" @keydown.enter="addTyped" />
     </label>
     <p class="error" v-if="error">{{ error }}</p>
   </template>
 
   <!-- a switch, on something you can hold -->
   <template v-else-if="canScan">
-    <p class="flow-desc">Point it at the square of dots &mdash; on the back of the switch, or on the card from the box.</p>
+    <p class="flow-desc">{{ BY_CODE.point }}</p>
     <div class="finder">
       <video ref="video" class="finder-feed" playsinline muted></video>
       <svg class="finder-frame" viewBox="0 0 100 100" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
@@ -150,39 +178,39 @@ onUnmounted(() => { stop(); clearTimeout(poll); if (joining.value) stopPair().ca
         <path d="M22 66v8a4 4 0 0 0 4 4h8" /><path d="M78 66v8a4 4 0 0 1-4 4h-8" />
       </svg>
     </div>
-    <p class="sheet-status"><span class="pulse-dot"></span> Looking…</p>
+    <p class="sheet-status"><span class="pulse-dot"></span> {{ t('adding.codeLooking') }}</p>
   </template>
 
   <!-- a switch, on a phone whose camera says no: one picture will do -->
   <template v-else-if="handheld">
-    <p class="flow-desc">A switch carries its code on its back &mdash; a little square of dots. The house needs to see that code. A picture of it will do.</p>
+    <p class="flow-desc">{{ t('adding.pictureLede') }}</p>
     <div class="handoff code-picture">
       <span class="bridge-icon"><Icon name="camera" :size="20" /></span>
       <template v-if="missed">
-        <div class="code-picture-missed">No code could be read in that picture</div>
-        <p class="bridge-sub">Try again closer and in brighter light, with the whole square of dots in the picture.</p>
+        <div class="code-picture-missed">{{ t('adding.pictureMissed') }}</div>
+        <p class="bridge-sub">{{ t('adding.pictureMissedSub') }}</p>
       </template>
       <template v-else>
-        <div class="bridge-name">Take a picture of the code</div>
-        <p class="bridge-sub">Your phone’s camera opens. Get close, so the square of dots fills the picture.</p>
+        <div class="bridge-name">{{ t('adding.pictureTake') }}</div>
+        <p class="bridge-sub">{{ t('adding.pictureTakeSub') }}</p>
       </template>
       <label class="button" :class="{ busy: reading }">
-        {{ missed ? 'Take another picture' : 'Take a picture' }}
+        {{ missed ? t('adding.pictureAgain') : t('adding.pictureButton') }}
         <input type="file" accept="image/*" capture="environment" hidden @change="pictured" />
       </label>
-      <p class="code-picture-quiet" v-if="live">Or allow the camera here and <button type="button" @click="again">try it again</button></p>
+      <p class="code-picture-quiet" v-if="live"><Words k="adding.pictureAllow"><template #retry><button type="button" @click="again">{{ t('adding.pictureAllowRetry') }}</button></template></Words></p>
     </div>
   </template>
 
   <!-- a switch, on the wall: it cannot hold a camera, so it hands the job over -->
   <template v-else>
-    <p class="flow-desc">A switch carries its code on its back &mdash; a little square of dots. The house needs to see that code, and this screen has no camera.</p>
+    <p class="flow-desc">{{ t('adding.wallLede') }}</p>
     <div class="handoff">
-      <div class="handoff-qr"><img :src="qrUrl(handoff)" alt="A code the phone's camera opens this step from" width="168" height="168" /></div>
+      <div class="handoff-qr"><img :src="qrUrl(handoff)" :alt="t('adding.handoffAlt')" width="168" height="168" /></div>
       <div class="handoff-text">
-        <div class="bridge-name">Point your phone at this</div>
-        <p class="bridge-sub">It opens the house on your phone, already on this step, with the camera ready. Then hold the phone up to the switch’s own code.</p>
-        <p class="bridge-sub">Already have the house on your phone? It is under <b>Add › A switch on the wall</b> there.</p>
+        <div class="bridge-name">{{ t('adding.handoffHead') }}</div>
+        <p class="bridge-sub">{{ t('adding.handoffSub') }}</p>
+        <p class="bridge-sub"><Words k="adding.handoffAlready"><template #path><b>{{ t('adding.handoffPath') }}</b></template></Words></p>
       </div>
     </div>
   </template>

@@ -1,0 +1,542 @@
+[
+  {
+    "file": "Today.dc.html",
+    "errors": [],
+    "size": [
+      1440,
+      900
+    ],
+    "images": 0,
+    "background": "radial-gradient(45% 55% at 82% 70%, rgba(25, 30, 40, 0.4), rgba(0, 0, 0, 0) 70%), radial-gradient(60% 60% at 8% 0%, rgb(242, 245, 249), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgb(230, 235, 241), rgb(196, 205, 216) 48%, rgb(143, 154, 168))",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "Today-Phone.dc.html",
+    "errors": [],
+    "size": [
+      390,
+      844
+    ],
+    "images": 0,
+    "background": "radial-gradient(45% 55% at 82% 70%, rgba(25, 30, 40, 0.4), rgba(0, 0, 0, 0) 70%), radial-gradient(60% 60% at 8% 0%, rgb(242, 245, 249), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgb(230, 235, 241), rgb(196, 205, 216) 48%, rgb(143, 154, 168))",
+    "panes": []
+  },
+  {
+    "file": "GardenA.dc.html",
+    "errors": [],
+    "size": [
+      1440,
+      900
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/glass-background/assets/garden.svg\")",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "GardenA-Phone.dc.html",
+    "errors": [],
+    "size": [
+      390,
+      844
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/glass-background/assets/garden.svg\")",
+    "panes": []
+  },
+  {
+    "file": "LightB.dc.html",
+    "errors": [],
+    "size": [
+      1440,
+      900
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/glass-background/assets/light.svg\")",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "LightB-Phone.dc.html",
+    "errors": [],
+    "size": [
+      390,
+      844
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/glass-background/assets/light.svg\")",
+    "panes": []
+  },
+  {
+    "file": "AtmosphereC.dc.html",
+    "errors": [],
+    "size": [
+      1440,
+      900
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/glass-background/assets/atmosphere.svg\")",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "AtmosphereC-Phone.dc.html",
+    "errors": [],
+    "size": [
+      390,
+      844
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/glass-background/assets/atmosphere.svg\")",
+    "panes": []
+  },
+  {
+    "file": "HomeD.dc.html",
+    "errors": [],
+    "size": [
+      1440,
+      900
+    ],
+    "images": 0,
+    "background": "linear-gradient(rgba(250, 248, 242, 0.78) 0%, rgba(250, 248, 242, 0.38) 30%, rgba(250, 248, 242, 0.24) 70%, rgba(250, 248, 242, 0.68) 100%), url(\"http://localhost:8402/glass-background/assets/living-room-generated.png\")",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "HomeD-Phone.dc.html",
+    "errors": [],
+    "size": [
+      390,
+      844
+    ],
+    "images": 0,
+    "background": "linear-gradient(rgba(250, 248, 242, 0.88) 0px, rgba(250, 248, 242, 0.82) 260px, rgba(250, 248, 242, 0.5) 460px, rgba(250, 248, 242, 0.4) 844px), url(\"http://localhost:8402/glass-background/assets/living-room-generated.png\")",
+    "panes": []
+  },
+  {
+    "file": "RoomToday.dc.html",
+    "errors": [],
+    "size": [
+      1440,
+      900
+    ],
+    "images": 0,
+    "background": "radial-gradient(45% 55% at 82% 70%, rgba(25, 30, 40, 0.4), rgba(0, 0, 0, 0) 70%), radial-gradient(60% 60% at 8% 0%, rgb(242, 245, 249), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgb(230, 235, 241), rgb(196, 205, 216) 48%, rgb(143, 154, 168))",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "RoomToday-Phone.dc.html",
+    "errors": [],
+    "size": [
+      390,
+      844
+    ],
+    "images": 0,
+    "background": "radial-gradient(45% 55% at 82% 70%, rgba(25, 30, 40, 0.4), rgba(0, 0, 0, 0) 70%), radial-gradient(60% 60% at 8% 0%, rgb(242, 245, 249), rgba(0, 0, 0, 0) 70%), linear-gradient(135deg, rgb(230, 235, 241), rgb(196, 205, 216) 48%, rgb(143, 154, 168))",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "RoomD.dc.html",
+    "errors": [],
+    "size": [
+      1440,
+      900
+    ],
+    "images": 0,
+    "background": "linear-gradient(rgba(250, 248, 242, 0.78) 0%, rgba(250, 248, 242, 0.38) 30%, rgba(250, 248, 242, 0.24) 70%, rgba(250, 248, 242, 0.68) 100%), url(\"http://localhost:8402/glass-background/assets/living-room-generated.png\")",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "RoomD-Phone.dc.html",
+    "errors": [],
+    "size": [
+      390,
+      844
+    ],
+    "images": 0,
+    "background": "linear-gradient(rgba(250, 248, 242, 0.88) 0px, rgba(250, 248, 242, 0.82) 260px, rgba(250, 248, 242, 0.5) 460px, rgba(250, 248, 242, 0.4) 844px), url(\"http://localhost:8402/glass-background/assets/living-room-generated.png\")",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "RoomFallbackD.dc.html",
+    "errors": [],
+    "size": [
+      1440,
+      900
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/glass-background/assets/light.svg\")",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "RoomFallbackD-Phone.dc.html",
+    "errors": [],
+    "size": [
+      390,
+      844
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/glass-background/assets/light.svg\")",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "HomeNightD.dc.html",
+    "errors": [],
+    "size": [
+      1440,
+      900
+    ],
+    "images": 0,
+    "background": "linear-gradient(rgba(250, 248, 242, 0.78) 0%, rgba(250, 248, 242, 0.38) 30%, rgba(250, 248, 242, 0.24) 70%, rgba(250, 248, 242, 0.68) 100%), url(\"http://localhost:8402/glass-background/assets/living-room-generated.png\")",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "HomeNightD-Phone.dc.html",
+    "errors": [],
+    "size": [
+      390,
+      844
+    ],
+    "images": 0,
+    "background": "linear-gradient(rgba(250, 248, 242, 0.88) 0px, rgba(250, 248, 242, 0.82) 260px, rgba(250, 248, 242, 0.5) 460px, rgba(250, 248, 242, 0.4) 844px), url(\"http://localhost:8402/glass-background/assets/living-room-generated.png\")",
+    "panes": []
+  },
+  {
+    "file": "HomeFallbackD.dc.html",
+    "errors": [],
+    "size": [
+      1440,
+      900
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/glass-background/assets/light.svg\")",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "HomeFallbackD-Phone.dc.html",
+    "errors": [],
+    "size": [
+      390,
+      844
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/glass-background/assets/light.svg\")",
+    "panes": []
+  },
+  {
+    "file": "LookToday.dc.html",
+    "errors": [],
+    "size": [
+      1440,
+      900
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/looks/glass-light.svg\")",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "LookToday-Phone.dc.html",
+    "errors": [],
+    "size": [
+      390,
+      844
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/looks/glass-light.svg\")",
+    "panes": []
+  },
+  {
+    "file": "PhotoEntry.dc.html",
+    "errors": [],
+    "size": [
+      1440,
+      900
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/looks/glass-light.svg\")",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "PhotoEntry-Phone.dc.html",
+    "errors": [],
+    "size": [
+      390,
+      844
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/looks/glass-light.svg\")",
+    "panes": []
+  },
+  {
+    "file": "PhotoRowsA.dc.html",
+    "errors": [],
+    "size": [
+      1440,
+      900
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/looks/glass-light.svg\")",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "PhotoRowsA-Phone.dc.html",
+    "errors": [],
+    "size": [
+      390,
+      844
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/looks/glass-light.svg\")",
+    "panes": []
+  },
+  {
+    "file": "PhotoGridB.dc.html",
+    "errors": [],
+    "size": [
+      1440,
+      900
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/looks/glass-light.svg\")",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "PhotoGridB-Phone.dc.html",
+    "errors": [],
+    "size": [
+      390,
+      844
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/looks/glass-light.svg\")",
+    "panes": []
+  },
+  {
+    "file": "PhotoRemovedA.dc.html",
+    "errors": [],
+    "size": [
+      1440,
+      900
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/looks/glass-light.svg\")",
+    "panes": [
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      },
+      {
+        "fill": "rgba(255, 255, 255, 0.52)",
+        "blur": "blur(20px) saturate(1.4)"
+      }
+    ]
+  },
+  {
+    "file": "PhotoRemovedA-Phone.dc.html",
+    "errors": [],
+    "size": [
+      390,
+      844
+    ],
+    "images": 0,
+    "background": "url(\"http://localhost:8402/looks/glass-light.svg\")",
+    "panes": []
+  }
+]
