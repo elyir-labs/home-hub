@@ -120,6 +120,7 @@ class ZigbeeTests(unittest.TestCase):
             self.assertEqual(p.status()["state"], "done")
             self.assertEqual([kw for ty, kw in hub.ha.sent if ty == "config/device_registry/update"],
                              [{"device_id": "hw1", "disabled_by": None, "area_id": None, "name_by_user": None}])
+            self.assertEqual(p.status()["device"]["hw"], "hw1")     # so the panel asks its room though nothing new arrived
         run(go())
 
     def test_one_that_was_never_switched_off_is_left_where_it_is(self):

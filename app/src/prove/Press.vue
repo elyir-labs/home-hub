@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { startPair, getPair, pairPin, stopPair, type Pair } from '../api'
-import { everyDevice, pressRadios, matterUp, whatArrived, type Act, type Caught, type Working } from '../adding'
+import { everyDevice, pressRadios, matterUp, rejoined, whatArrived, type Act, type Caught, type Working } from '../adding'
 import { t } from '../words'
 
 /*
@@ -70,7 +70,7 @@ async function refresh() {
 async function arrived() {
   clearTimeout(poll)
   if (!holding) emit('working', { text: t('adding.addingIt'), how_long: t('adding.fewSeconds') })
-  const c = await whatArrived(before)
+  const c = await rejoined(pair.value.device?.hw, before) ?? await whatArrived(before)
   emit('caught', c.device_id ? c : { ...c, name: pair.value.device?.name ?? undefined })
 }
 

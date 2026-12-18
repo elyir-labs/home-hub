@@ -5,7 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { readSource } from './source'
 import type { Device } from '../src/api'
 import { DOOR, MOVES, TWO, knockWords } from '../src/knock'
-import { SHOUTS_FOR, SLOW_LINE, SWITCH_AT, SWITCH_STAGES, asThing, caughtFrom, doors, kindOf, stagesOf, stripSheetOpen, stripWaiting, waitingBand, tapTurns, FIRST_TRY, TAP, TAP_SAID, codeKind, BY_CODE } from '../src/adding'
+import { SHOUTS_FOR, SLOW_LINE, SWITCH_AT, SWITCH_STAGES, asThing, caughtFrom, doors, kindOf, stagesOf, rejoinedFrom, stripSheetOpen, stripWaiting, waitingBand, tapTurns, FIRST_TRY, TAP, TAP_SAID, codeKind, BY_CODE } from '../src/adding'
 import { TOLD } from '../src/told'
 import { store } from '../src/store'
 
@@ -439,6 +439,16 @@ describe('what arrived', () => {
 
   it('is nothing to place when nothing has turned up yet', () => {
     expect(caughtFrom([], 'Kitchen lights')).toEqual({ many: true, from: 'Kitchen lights' })
+  })
+
+  /* Reported 18 December 2026: a plug reset and paired again while the house still had it skipped the
+     room question and was left to be found in the list of everything. */
+  it('is the thing the radio named when it joined again while the house still had it', () => {
+    const house = [d('switch.plug', 'switch', 'hw-plug', 'Plug'), d('sensor.plug_w', 'sensor.power', 'hw-plug', 'Plug'), d('light.lamp', 'light', 'hw-lamp', 'Lamp')]
+    expect(rejoinedFrom(house, 'hw-plug', new Set(['switch.plug', 'sensor.plug_w', 'light.lamp'])))
+      .toMatchObject({ device_id: 'switch.plug', name: 'Plug', unit: true })
+    expect(rejoinedFrom(house, 'hw-plug', new Set(['light.lamp'])), 'new to the house: it arrives the ordinary way').toBeNull()
+    expect(rejoinedFrom(house, null, new Set(['switch.plug']))).toBeNull()
   })
 })
 
