@@ -20,8 +20,8 @@
     "updateSub": { "text": "{title} Tap to install: {howLong}, and the lights keep working throughout.", "where": "Under An update is ready; {title} is the release's one-line title, {howLong} like \"about 40 seconds\"" },
     "updateNew": { "text": "New for the hub.", "where": "Stands in for the release's title in the update line when it has none" },
     "whatsNew": { "text": "What's new", "where": "Title of the folded band line the morning after the hub updated itself; under it, the release notes. Opens The hub" },
-    "moveTitle": { "text": "A new link for the house", "where": "Title of the folded band line on a phone that should move to the house's own web address" },
-    "moveSub": { "text": "Switch this phone to {host}", "where": "Under A new link for the house; {host} is the address to move to" },
+    "moveTitle": { "text": "The house works away from home now", "where": "Title of the folded band line on a phone that should switch to the Houses app, once the house works away from home" },
+    "moveSub": { "text": "Switch this phone to {host} once", "where": "Under The house works away from home now; {host} is where to switch to, like houses.elyir.app" },
     "moreLabel": { "text": "{n} more things waiting", "where": "Screen reader label for the chip that opens the folded band lines" },
     "more": { "text": "{n} more", "where": "The chip at the end of the band holding the folded lines", "note": "Opened, the lines stay open until the screen looks away." }
   }

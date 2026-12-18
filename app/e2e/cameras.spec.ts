@@ -62,6 +62,8 @@ test('a picture is never squeezed past 4:3 to fill the stage', async ({ page }) 
 
 test('when they do not fit across, the house runs right rather than below the fold', async ({ page }) => {
   await page.setViewportSize({ width: 560, height: 800 })    // narrow enough that three frames cannot sit in a row
+  // A hub that keeps recordings lays a phone out as a list instead (camera-recording.spec.ts); this is one that doesn't.
+  await page.route('**/cameras/moments?*', r => r.fulfill({ json: { on: false, day: 'today', moments: [], cameras: [] } }))
   await openCameras(page)
   const m = await measure(page)
   expect(m.gridRunsRight, 'there is nothing to the right, so they went somewhere else').toBeGreaterThan(0)

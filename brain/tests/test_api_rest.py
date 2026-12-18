@@ -50,6 +50,14 @@ class WhyTests(ApiTest):
         subjects = [row["subject"] for row in self.client.get("/rooms/kitchen/why").json()]
         self.assertEqual(sorted(subjects), ["home", "kitchen"])
 
+    def test_a_routine_kept_off_one_of_the_rooms_things_is_the_rooms_story(self):
+        here = next(d for d in self.hub.home.devices.values() if d.room_id == "kitchen")
+        elsewhere = next(d for d in self.hub.home.devices.values() if d.room_id not in ("kitchen", None))
+        self.hub.log.add("held", here.id, None, "off", source="rule", detail={"rule": "kitchen-idle", "until": 9e9})
+        self.hub.log.add("held", elsewhere.id, None, "off", source="rule", detail={"rule": "other", "until": 9e9})
+        subjects = [row["subject"] for row in self.client.get("/rooms/kitchen/why").json()]
+        self.assertEqual(subjects, [here.id])
+
     def test_the_house_has_a_story_of_its_own(self):
         self.hub.log.add("intent", "home", None, "asleep", source="user")
         self.assertEqual(self.client.get("/rooms/home/why").status_code, 200)

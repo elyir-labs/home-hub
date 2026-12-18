@@ -37,7 +37,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import { ago, deviceById, describe, done, doneLine, loadHappened, notify, perform, store } from './store'
-import { act, getEvents, type HappenedAct, type HappenedItem } from './api'
+import { act, getEvents, type HappenedAct, type HappenedItem, type MomentDay } from './api'
 import { guessFor, iconFor } from './happened'
 import Icon from './Icon.vue'
 import { t } from './words'
@@ -51,6 +51,11 @@ const itemsOf = (g: { items: HappenedItem[] }) => g.items.filter(i => i?.text?.t
 const key = (i: HappenedItem, n: number) => `${i.kind}:${i.subject}:${n}`
 
 async function run(a: HappenedAct, id: string) {
+  if (a.act === 'cameras') {                           // the camera line: the tab, on the day it counted
+    store.goCameras = a.to as MomentDay
+    store.sheet = null
+    return
+  }
   if (a.act === 'room') {                              // nothing closes a door over the network: go and look
     store.goRoom = a.to
     store.sheet = null
@@ -122,9 +127,16 @@ onMounted(loadHappened)
         <!-- over, and the phones: a line each, no buttons, nothing to do -->
         <ul class="recent happened-over" v-else>
           <li v-for="(i, n) in itemsOf(g)" :key="key(i, n)">
-            <span class="recent-icon"><Icon :name="iconFor(i)" :size="16" /></span>
-            <span class="recent-text happened-wrap">{{ i.text }}</span>
-            <span class="recent-when">{{ i.when }}</span>
+            <button v-if="i.kind === 'cameras' && i.acts[0]" class="happened-seen" @click="run(i.acts[0], key(i, n))">
+              <span class="recent-icon"><Icon name="camera" :size="16" /></span>
+              <span class="recent-text happened-wrap">{{ i.text }}</span>
+              <span class="happened-see">{{ i.acts[0].do }} <Icon name="chevron" :size="14" /></span>
+            </button>
+            <template v-else>
+              <span class="recent-icon"><Icon :name="iconFor(i)" :size="16" /></span>
+              <span class="recent-text happened-wrap">{{ i.text }}</span>
+              <span class="recent-when">{{ i.when }}</span>
+            </template>
           </li>
         </ul>
       </section>

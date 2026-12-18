@@ -17,6 +17,8 @@ const SCREENS: [string, string, { width: number; height: number }][] = [
   ['This house on a wall', '?layout=wall&nav=top&at=19:40&sheet=house', WALL],
   ['Home on a phone', '?at=19:40', PHONE],
   ['the living room on a phone', '?at=19:40&room=living', PHONE],
+  ['the kitchen on a phone', '?at=19:40&room=kitchen', PHONE],
+  ['the garage on a phone', '?at=19:40&room=garage', PHONE],
 ]
 
 /* What is cut, anywhere on the page: text the browser is drawing an ellipsis over, text clamped short, and a
@@ -39,6 +41,18 @@ async function cuts(page: Page) {
       const row = (card.closest('.nudges, .tiles, .camera-row, .scenes-pills') ?? card.parentElement!).getBoundingClientRect()   // a band's news sits in a display: contents box
       const left = Math.max(0, card.closest('.bento') ? 0 : row.left), right = Math.min(innerWidth, card.closest('.bento') ? innerWidth : row.right)
       if (r.left < left - 1 || r.right > right + 1) found.push(`cut at the edge ${name(card)}: ${(card.textContent ?? '').trim().slice(0, 40)}`)
+    }
+    /* and what is inside a room's card stays inside its padding: a card can sit squarely in its row while its
+       button runs out of the side of it (design/room-head/, Fit) */
+    for (const card of document.querySelectorAll('.tiles > *')) {
+      if (!shown(card)) continue
+      const r = card.getBoundingClientRect(), s = getComputedStyle(card)
+      const inner = { left: r.left + parseFloat(s.paddingLeft) - 2, right: r.right - parseFloat(s.paddingRight) + 2 }
+      for (const el of card.querySelectorAll('*')) {
+        if (!shown(el) || !(el.matches('button') || [...el.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim()))) continue
+        const e = el.getBoundingClientRect()
+        if (e.left < inner.left || e.right > inner.right) found.push(`past its card ${name(el)} in ${name(card)}: ${(el.textContent ?? '').trim().slice(0, 30)}`)
+      }
     }
     return found
   })

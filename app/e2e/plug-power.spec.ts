@@ -33,10 +33,9 @@ test('its pane says now, then the day, then the totals, in that order (PaneC)', 
   await expect(page.locator('.plug-day rect.now')).toHaveCount(1)
   await expect(page.locator('.plug-day-axis span')).toHaveText(['12 AM', '6 AM', 'Noon', '6 PM', '12 AM'])
   await expect(page.locator('.plug-sums')).toHaveText('4.6 kWh today · 61 kWh this month')
-  const y = async (sel: string) => (await page.locator(sel).boundingBox())!.y
-  expect(await y('.opened-big')).toBeLessThan(await y('.plug-now'))
-  expect(await y('.plug-now')).toBeLessThan(await y('.plug-day'))
-  expect(await y('.plug-day')).toBeLessThan(await y('.plug-sums'))
+  // read in one frame: the pane is still sliding up on a slow machine, so four separate reads land at four heights
+  const ys = await page.evaluate(() => ['.opened-big', '.plug-now', '.plug-day', '.plug-sums'].map(s => document.querySelector(s)!.getBoundingClientRect().y))
+  expect(ys).toEqual([...ys].sort((a, b) => a - b))
 })
 
 test('its limit is a quiet line under the name that opens into three answers (LineA, LineOpenA)', async ({ page }) => {

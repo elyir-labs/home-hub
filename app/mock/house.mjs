@@ -22,6 +22,7 @@ import { checkSwitches, findSwitchLinks, removeSwitches, restoreSwitches, switch
 import { printerNotes, printersAsked, printersRoute } from './printers.mjs'
 import { powerRoute } from './power.mjs'
 import { photosRoute } from './photos.mjs'
+import { momentsRoute, recordRoute } from './moments.mjs'
 import { roomBackgrounds } from './backgrounds.mjs'
 import { developerRoute, developerStatus } from './developer.mjs'
 
@@ -125,6 +126,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
     { id: 'backyard', name: 'Backyard', intent: 'occupied', set_by: null, hold_until: null, devices: [
       dev('y1', 'Backyard cam', 'backyard', 'camera', 'recording', { light: 'y1l' }),   // a floodlight cam: the viewer offers its lamp
       dev('y1l', 'Backyard cam Light', 'backyard', 'light', 'off', {}),
+      /* a Ring camera (design/recording-on/): its video goes to Ring, so the offer says it can't be recorded. RING=1 */
+      ...(env.RING === '1' ? [dev('y5', 'Side gate', 'backyard', 'camera', 'idle', {}, 'Ring')] : []),
       dev('y2', 'Robot mower', 'backyard', 'vacuum', 'docked', {}),
       dev('y3', 'Walkway Pathlight Light', 'backyard', 'light', 'on', { motion: 'y4' }, 'Ring', { hw: 'hw-ring-wp', hw_name: 'Walkway Pathlight', named_by_unit: true }),   // its motion sensor is on its tile, not the strip
       dev('y4', 'Walkway Pathlight Motion', 'backyard', 'motion', 'on', {}, 'Ring', { hw: 'hw-ring-wp', hw_name: 'Walkway Pathlight', named_by_unit: true }),
@@ -336,10 +339,13 @@ export function createHouse({ env = {}, qr = null } = {}) {
     { id: 'backyard-evening', name: 'Backyard light on when someone is out there after dark', room: 'backyard', when: { motion: true }, then: { light: 'on' }, enabled: true },
     /* a household's own signal, so "Your own" on What the lights tell you has a row */
     { id: 'garage-open', name: 'Garage left open', room: 'kitchen', when: { device: 'g2', state: 'open', for: 600 }, then: { signal: 'end', end: 'out', rgb: [30, 107, 255] }, enabled: true },
-  ], drafts: [], valid: true, errors: [] }
+  ], drafts: [], valid: true, errors: [], bedtime: { at: '22:30', set: false } }
   const why = [
     { ts: now - 900, kind: 'intent', subject: 'living', old: 'occupied', new: 'movie', source: 'rule:evening-lights', detail: JSON.stringify({ rule: 'evening-lights', when: { sun: 'set', offset: -1200 }, if: [] }) },
     { ts: now - 7200, kind: 'intent', subject: 'living', old: 'empty', new: 'occupied', source: 'panel', detail: null },
+    /* the kitchen's hand-hold kept a routine out, which is the one time the room says so (design/room-head/, C).
+       KEPT=0 is a hold that has not stopped anything yet. */
+    ...(env.KEPT === '0' ? [] : [{ ts: now - 1200, kind: 'held', subject: 'k1', old: null, new: 'off', source: 'rule', detail: JSON.stringify({ rule: 'kitchen-idle', until: now + 4700, set_by: null }) }]),
   ]
   /* The one pairing session a hub can have. It is a clock, not a machine: a few seconds after the door
      opens something joins, and a second later it is a device in the house with no room. */
@@ -492,7 +498,20 @@ export function createHouse({ env = {}, qr = null } = {}) {
       bridge: { running: share.on && !share.stopped, commissioned: !!share.holders.length, stale: !!share.stopped, error: null },
     }
   }
+  /* Away from home (brain/hub/address.py; design/one-address/, B). Offered unless OUTSIDE=closed, by hand with
+     OUTSIDE=hand; OUTSIDE=named starts the house with it on. Asked for on People, it is carried six seconds later,
+     as if a phone had paid. The name is the hub's own, made up, and never on a screen. */
   const mockAddress = { house: null, claimedAt: 0, want: 'on' }
+  const mockAwayOffer = () => env.OUTSIDE === 'closed' ? { open: false, price: null, pay: null } : env.OUTSIDE === 'hand' ? { open: true, price: null, pay: null, by_hand: true } : { open: true, price: '$3 a month', pay: 'https://pay.example/start' }
+  const mockCarried = () => !!mockAddress.house && Date.now() - mockAddress.claimedAt > 6000
+  function mockAway() {
+    if (env.OUTSIDE === 'named' && !mockAddress.house) Object.assign(mockAddress, { house: 'h-7f3k2qmx', claimedAt: Date.now() - 60000 })
+    const offer = mockAwayOffer()
+    if (!mockAddress.house) return { offer, house: null }
+    const carried = mockCarried()
+    return { offer, house: mockAddress.house, address: `${mockAddress.house}.elyir.app`, want: mockAddress.want, on: carried, waiting: false, carried, held_until: null, entitled_until: carried ? Date.UTC(2027, 9, 1) / 1000 : null,
+      paid: carried && offer.pay ? { payer: 't•••i@example.com', price: '$3 a month', paid_until: Date.UTC(2026, 10, 1) / 1000, cancels: false } : null }
+  }
   const appAsk = { looks: 0, withdrawn: false }
   const phones = { phones: [
     { id: 'w', name: 'This wall', kind: 'wall', joined: now - 86400 * 30, expires: null, remote: false, last_seen: now, how: 'setup', me: true },
@@ -670,6 +689,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (powerRoute(req, res, p, env)) return       // a Tesla gateway, the same way: mock/power.mjs
     if (backgroundRoute(req, res, p)) return
     if (photosRoute(req, res, p, env)) return      // the photos a resting TV shows: mock/photos.mjs
+    if (momentsRoute(req, res, p, url, env)) return   // what the cameras saw: mock/moments.mjs
+    if (recordRoute(req, res, p, env)) return      // turning recording on: mock/moments.mjs
     if (developerRoute(req, res, p)) return        // For working on the hub, ?dev= on the page: mock/developer.mjs
     if (p === '/setup/status') return json(res, developerStatus(req, status))
     if (p === '/update/notes') return json(res, { notes: releaseNotes[0], history: releaseNotes })
@@ -771,6 +792,24 @@ export function createHouse({ env = {}, qr = null } = {}) {
       json(res, { detail: 'That is not one of the things the lights can tell you.' }, 404)
     }) }
     if (p === '/rules') return json(res, rules)
+    /* one routine at a time, as the card keeps, changes and takes it away (design/routines/) */
+    const ruleAt = p.match(/^\/rules\/([^/]+)$/)
+    if ((p === '/rules/new' || p === '/rules/bedtime') && req.method === 'POST' || ruleAt && (req.method === 'PUT' || req.method === 'DELETE')) { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
+      let v = {}; try { v = JSON.parse(b || '{}') } catch {}
+      if (p === '/rules/bedtime' || v.bedtime) rules.bedtime = { at: v.at || v.bedtime, set: true }
+      if (p === '/rules/bedtime') return json(res, rules.bedtime)
+      if (p === '/rules/new') {
+        const base = (v.routine.name || 'routine').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'routine'
+        let id = base, n = 2; while (rules.rules.some(r => r.id === id)) id = `${base}-${n++}`
+        const r = { ...v.routine, id, enabled: true, created: Math.round(Date.now() / 1000) }
+        rules.rules.push(r); return json(res, r)
+      }
+      const i = rules.rules.findIndex(r => r.id === decodeURIComponent(ruleAt[1]))
+      if (i < 0) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"detail":"There is no routine by that name."}') }
+      if (req.method === 'DELETE') { const [gone] = rules.rules.splice(i, 1); return json(res, { removed: gone }) }
+      rules.rules[i] = { ...v.routine, id: rules.rules[i].id, created: rules.rules[i].created, enabled: rules.rules[i].enabled !== false }
+      return json(res, rules.rules[i])
+    }) }
     if (p === '/discovered') return json(res, printersAsked(req, env) ? [] : discovered)
   /* The bridges This hub lists, and what a household can change about one (docs/puck-light.md).
      BRIDGES=none empties the list, so the page can be seen without one. */
@@ -844,6 +883,9 @@ export function createHouse({ env = {}, qr = null } = {}) {
             acts: [{ do: 'Turn off', act: 'device', to: 'k1', arg: 'off' }] },
         ] },
         { id: 'over', label: 'While you were out', items: [
+          ...(env.RECORDING !== '0' && env.PRETEND !== '1' ? [{ kind: 'cameras', subject: 'cameras', seconds: 0, ts: Date.now() / 1000 - 18 * 60,
+            when: '', text: `8 clips from the cameras, the last at ${new Date(Date.now() - 18 * 60000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase()}.`,
+            acts: [{ do: 'See them', act: 'cameras', to: 'today' }] }] : []),
           { kind: 'over', subject: 'f1', seconds: 27420, ts: Date.now() / 1000 - 12 * 3600, word: 'unlocked', when: 'last night',
             text: 'Front door was unlocked for 7 hours overnight, 11:03pm to 6:40am. It is locked now.',
             where: 'Front door · a lock', acts: [] },
@@ -1200,40 +1242,28 @@ export function createHouse({ env = {}, qr = null } = {}) {
       setTimeout(() => { outOfTheBox(); engine('fresh') }, 1500)
       return json(res, { ok: true })
     }
-    if (/^\/rooms\/[^/]+\/why/.test(p)) return json(res, why)
+    const whyOf = p.match(/^\/rooms\/([^/]+)\/why/)
+    if (whyOf) { const ids = new Set(['home', whyOf[1], ...(rooms.find(r => r.id === whyOf[1])?.devices ?? []).map(d => d.id)]); return json(res, why.filter(e => ids.has(e.subject))) }
     if (p === '/suggestions') return json(res, { items: [
       { id: 'u3', name: 'Garage Left Light', room: 'backyard', why: 'the same unit as Walkway Pathlight Light', source: 'house' },
       { id: 'u1', name: 'Color lamp', room: 'living', why: 'the same unit as the floor lamp', source: 'assistant' },
       { id: 'u2', name: 'Plug', room: '', why: 'a plainer name', source: 'house' }], assistant: true })
     if (p === '/phone') return json(res, { ip: '192.168.1.40' })
-    /* The house's own address (brain/hub/address.py). Offered unless OUTSIDE=closed; OUTSIDE=named starts the house
-       with one; `palace` is another house's, so the taken line and its three suggestions can be seen. */
-    if (p === '/address' && req.method === 'GET') {
-      if (env.OUTSIDE === 'named' && !mockAddress.house) Object.assign(mockAddress, { house: 'jordan', claimedAt: Date.now() - 60000 })
-      const offer = env.OUTSIDE === 'closed' ? { open: false, price: null, pay: null } : env.OUTSIDE === 'hand' ? { open: true, price: null, pay: null, by_hand: true } : { open: true, price: '$3 a month', pay: 'https://pay.example/start' }
-      if (!mockAddress.house) return json(res, { offer, guess: 'jordan', house: null })
-      const carried = Date.now() - mockAddress.claimedAt > 6000
-      return json(res, { offer, guess: 'jordan', house: mockAddress.house, address: `${mockAddress.house}.elyir.app`, want: mockAddress.want, on: carried, waiting: false, carried, held_until: null, entitled_until: carried ? Date.UTC(2027, 9, 1) / 1000 : null,
-        paid: carried && offer.pay ? { payer: 't•••i@example.com', price: '$3 a month', paid_until: Date.UTC(2026, 10, 1) / 1000, cancels: false } : null })
-    }
-    if (p.startsWith('/address/names/')) {
-      const n = decodeURIComponent(p.slice('/address/names/'.length))
-      return json(res, n === 'palace' ? { name: n, free: false, why: 'taken', suggestions: ['palace-house', 'palace-cedar', 'palace-lee'] } : { name: n, free: true, address: `${n}.elyir.app` })
-    }
+    if (p === '/address' && req.method === 'GET') return json(res, mockAway())
+    if (p === '/address' && req.method === 'DELETE') { Object.assign(mockAddress, { house: null, claimedAt: 0, want: 'on' }); return json(res, mockAway()) }
     if (p === '/address' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
       let name = ''; try { name = JSON.parse(b).name || '' } catch {}
-      if (name === 'palace') { res.writeHead(409, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: { why: 'taken', suggestions: ['palace-house'] } })) }
-      Object.assign(mockAddress, { house: name, claimedAt: Date.now(), want: 'on' })
-      json(res, { offer: { open: true, price: '$3 a month', pay: 'https://pay.example/start' }, guess: 'jordan', house: name, address: `${name}.elyir.app`, want: 'on', carried: false, pay: 'https://pay.example/start?c=hc_mock' })
+      Object.assign(mockAddress, { house: name || 'h-7f3k2qmx', claimedAt: Date.now(), want: 'on' })
+      json(res, { ...mockAway(), pay: mockAwayOffer().pay ? 'https://pay.example/start?c=hc_mock' : null })
     }) }
     if (p === '/address/pay' && req.method === 'POST') return json(res, { pay: 'https://pay.example/start?c=hc_mock' })
-    if ((p === '/address/on' || p === '/address/off') && req.method === 'POST') { mockAddress.want = p.endsWith('on') ? 'on' : 'off'; return json(res, { offer: { open: true, price: '$3 a month', pay: null }, guess: 'jordan', house: mockAddress.house, address: `${mockAddress.house}.elyir.app`, want: mockAddress.want, carried: true, on: mockAddress.want === 'on', entitled_until: Date.UTC(2027, 9, 1) / 1000 }) }
+    if ((p === '/address/on' || p === '/address/off') && req.method === 'POST') { mockAddress.want = p.endsWith('on') ? 'on' : 'off'; return json(res, { offer: { open: true, price: '$3 a month', pay: null }, house: mockAddress.house, address: `${mockAddress.house}.elyir.app`, want: mockAddress.want, carried: true, on: mockAddress.want === 'on', entitled_until: Date.UTC(2027, 9, 1) / 1000 }) }
     /* The house's own address and a phone that has not moved to it yet (design/away/, C). ADDRESS=1 gives the house
        one; the phone reading /phones/me is then Jordan's iPhone, so the band line and the Home only | Anywhere choice show. */
     if (p === '/phones/me') return json(res, env.ADDRESS
       ? { locked: !!env.LOCKED, paired: true, home: 'Maple Court', phone: { ...phones.phones[1], me: true, moved: !!env.MOVED }, away: false,
           lan: '192-168-1-53.maple-court.home.elyir.app', address: 'https://maple-court.elyir.app' }
-      : { locked: !!env.LOCKED, paired: true, home: 'Maple Court', phone: null })
+      : { locked: !!env.LOCKED, paired: true, home: 'Maple Court', phone: null, address: mockCarried() ? `https://${mockAddress.house}.elyir.app` : null })
     /* Being told things (design/notify/, B): the Houses app hands its subscription and key to every house, or in the
        iOS app its APNs token and the key to seal to, and the phone the move handed over is Jordan's iPhone. Kept in
        memory, like everything here. */
@@ -1401,7 +1431,15 @@ export function createHouse({ env = {}, qr = null } = {}) {
     /* What the house heard (design/listening/): the spoken sentences of today and yesterday, newest first. A few are
        made up so the page has something on it; anything said to the mock out loud joins them. */
     if (p === '/say/heard') return json(res, { heard: [...heardHere].reverse() })
-    if (p === '/say' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => { let t = '', spoken = false; try { ({ text: t = '', spoken = false } = JSON.parse(b)) } catch {}
+    if (p === '/say' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => { let t = '', spoken = false, meant = null, answering = null; try { ({ text: t = '', spoken = false, meant = null, answering = null } = JSON.parse(b)) } catch {}
+      /* "Did you mean ...?" (design/listening/, B): a word no name has asks; a tap, a yes or a name answers it, and a no asks once more */
+      const lamp = { id: 'l2', name: 'Floor lamp', label: 'Floor lamp on' }, both = [lamp, { id: 'l1', name: 'Ceiling light', label: 'Ceiling light on' }]
+      if (meant) return json(res, { kind: 'done', text: (meant === 'l1' ? 'Ceiling light' : 'Floor lamp') + ' on.', said: t })
+      if (answering && /^(yes|yeah|yep)\b/i.test(t)) return answering.options.length > 1 ? json(res, { kind: 'again', text: 'Which one?', options: both, said: t, spoken: 'Which one?' }) : json(res, { kind: 'done', text: 'Floor lamp on.', said: answering.said })
+      if (answering && /^(no|nope|nah)\W*$/i.test(t)) return json(res, { kind: 'again', text: 'OK, what did you mean?', options: [], said: t, spoken: 'OK, what did you mean?' })
+      if (answering && /ceiling/i.test(t)) return json(res, { kind: 'done', text: 'Ceiling light on.', said: answering.said })
+      if (/disco/i.test(t)) return json(res, { kind: 'ask', text: 'Did you mean Floor lamp?', options: [lamp], said: t, spoken: 'Did you mean Floor lamp?' })
+      if (/sparkly/i.test(t)) return json(res, { kind: 'ask', text: 'Did you mean Floor lamp or Ceiling light?', options: both, said: t, spoken: 'Did you mean Floor lamp or Ceiling light?' })
       if (spoken) heardHere.push({ at: Date.now() / 1000, said: t, understood: t.length >= 4, text: t.length >= 4 ? 'Kitchen lights off.' : null, who: 'Kitchen screen', room: 'Kitchen' })
       if (/^(is|are|what|who|how)\b/i.test(t)) return json(res, { kind: 'answer', text: 'Front door is locked.', said: t })
       /* C's sentences (design/roofline-early/): start the coming occasion, end it, or back to the dates */
@@ -1415,6 +1453,14 @@ export function createHouse({ env = {}, qr = null } = {}) {
         const pace = (lk[2] || (lk[1] === 'still' ? '' : ' slowly')).trim(); const occ = /halloween/i.test(t) ? ['halloween', 'Halloween'] : ['christmas', 'Christmas']
         const words = [...new Set(cols)]; const said = (words.length < 2 ? words[0] : words.slice(0, -1).join(', ') + ' and ' + words.at(-1)) + ', ' + lk[1].toLowerCase() + (pace ? ' ' + pace : '')
         return json(res, { kind: 'look', occasion: occ[0], occasion_name: occ[1], colors: cols, motion: ms[lk[1].toLowerCase()], pace, words: said[0].toUpperCase() + said.slice(1), text: said, said: t }) }
+      /* a sentence with a time in it comes back as a routine to keep, never done now (design/routines/). The brain reads
+         many more shapes (brain/hub/when.py); this answers the coffee maker's so the card can be looked at */
+      const tm = t.match(/coffee maker on at (\d{1,2})(?::(\d\d))?\s*(am|pm)?(.*)/i)
+      if (tm) { let h = Number(tm[1]) % 12; if ((tm[3] || '').toLowerCase() === 'pm' || (!tm[3] && h < 7)) h += 12
+        const routine = { id: 'coffee-maker', name: 'Coffee maker', room: 'kitchen', when: { time: `${String(h).padStart(2, '0')}:${tm[2] || '00'}` }, if: /weekday/i.test(tm[4]) ? [['weekday', 'in', ['mon', 'tue', 'wed', 'thu', 'fri']]] : [],
+          then: [{ device: 'k3', action: 'on' }], enabled: true, by: 'said', said: t,
+          ...(/bedtime/i.test(tm[4]) ? { until: { bedtime: true }, after: [{ device: 'k3', action: 'off' }] } : /for an hour/i.test(tm[4]) ? { until: { for: 3600 }, after: [{ device: 'k3', action: 'off' }] } : {}) }
+        return json(res, { kind: 'routine', routine, bedtime: rules.bedtime, text: 'Here it is. Keep it, or change a word first.', said: t }) }
       if (/cosy|cozy|nice/i.test(t)) return json(res, { kind: 'action', device: 'l2', device_name: 'Floor lamp', action: 'on', data: { brightness_pct: 30 }, name: 'Floor lamp on, low', said: t })
       if (/when|every|whenever/i.test(t)) return json(res, { kind: 'rule', id: 'x', name: t, room: 'living', when: { time: '21:00' }, then: { intent: 'movie' }, said: t })
       if (t.length < 4) { res.writeHead(422, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'The house didn\'t catch that. Try ' + examples().map((s) => `"${s}"`).join(', ').replace(/, ([^,]*)$/, ' or $1') + '. Connect the assistant under Routines to ask in your own words.' })) }

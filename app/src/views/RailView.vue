@@ -18,7 +18,7 @@
  * too and which knows nothing about either arrangement.
  */
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { houseLine, weatherParts } from '../store'
+import { store, houseLine, weatherParts } from '../store'
 import { upcomingLine } from '../upcoming'
 import type { Room } from '../api'
 import Icon from '../Icon.vue'
@@ -60,7 +60,7 @@ onUnmounted(() => clearInterval(ticking))
       <div class="rail-greet">
         <h1 class="display">{{ greeting }}</h1>
         <p class="lede">{{ line }}</p>
-        <p class="home-next" v-if="next"><Icon name="sparkle" :size="14" />{{ next }}</p>
+        <button class="home-next" v-if="next" @click="store.sheet = 'routines'"><Icon name="sparkle" :size="14" />{{ next }}<Icon name="chevron" :size="14" /></button>
       </div>
       <div class="rail-wx" v-if="temp || says">
         <WeatherArt class="rail-cloud" />

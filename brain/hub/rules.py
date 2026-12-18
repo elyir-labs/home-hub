@@ -23,7 +23,9 @@ SEED = Path(__file__).resolve().parent.parent / "rules.json"   # the repo's copy
 RULES_PATH = DATA / "rules.json"                                # the hub's own, in the data volume; panel switches and drafts live here
 ENTRY = "entry"   # a rule's room may be "entry": every room the family comes in through, chosen on the panel
 
-TRIGGERS = ("motion", "contact", "device", "idle", "time", "sun", "presence", "intent")
+TRIGGERS = ("motion", "contact", "device", "idle", "time", "sun", "bedtime", "presence", "intent")
+CLOCKS = ("time", "sun", "bedtime")       # the triggers that have a moment of their own, which an `until` may also be
+BEDTIME = "22:30"                         # the house's bedtime until somebody says theirs (design/routines/)
 OUTCOMES = ("intent", "device", "notify", "signal")
 SUBJECTS = ("sun", "time", "weekday", "intent", "home", "presence", "light", "device", "quiet")
 OPS = ("is", "not", "below", "above", "between", "in")
@@ -109,6 +111,58 @@ def _signal_ok(t):
         raise ValueError(wording("rules.signalLevel"))
 
 
+def _outcomes_ok(then):
+    if isinstance(then, list) and not then: raise ValueError(wording("rules.thenListEmpty"))
+    if not isinstance(then, (dict, list)): raise ValueError(wording("rules.needsThen"))
+    for t in (then if isinstance(then, list) else [then]):
+        if not isinstance(t, dict): raise ValueError(wording("rules.outcomeObject"))
+        outs = [k for k in t if k in OUTCOMES]
+        if len(outs) != 1: raise ValueError(wording("rules.oneOutcome", outcomes=", ".join(OUTCOMES)))
+        if outs[0] == "intent": RoomState(t["intent"])
+        if outs[0] == "device" and not t.get("action"): raise ValueError(wording("rules.deviceAction"))
+        if outs[0] == "signal": _signal_ok(t)
+
+
+def _clock_ok(w: dict, kind: str):
+    if kind == "time": _hhmm(w[kind])
+    if kind == "sun" and w[kind] not in ("rise", "set"): raise ValueError(wording("rules.sunRiseSet"))
+    if kind == "bedtime" and w[kind] is not True: raise ValueError(wording("rules.bedtimeTrue"))
+    off = w.get("offset", 0)
+    if isinstance(off, bool) or not isinstance(off, (int, float)): raise ValueError(wording("rules.offsetSeconds"))
+
+
+def _until_ok(r):
+    """A routine that undoes itself: `until` is when (a clock, or `for` seconds after it began) and `after` is
+    what then happens, so "on at 6, off at bedtime" is ONE routine that is switched off, changed and removed
+    as one, rather than two that drift apart."""
+    u = r.get("until")
+    if u is None:
+        if "after" in r: raise ValueError(wording("rules.afterNeedsUntil"))
+        return
+    if not isinstance(u, dict): raise ValueError(wording("rules.untilObject"))
+    kinds = [k for k in u if k in CLOCKS or k == "for"]
+    if len(kinds) != 1: raise ValueError(wording("rules.untilOne"))
+    if kinds[0] == "for":
+        if isinstance(u["for"], bool) or not isinstance(u["for"], (int, float)) or u["for"] <= 0: raise ValueError(wording("rules.forSeconds"))
+    else: _clock_ok(u, kinds[0])
+    if "after" not in r: raise ValueError(wording("rules.untilNeedsAfter"))
+    _outcomes_ok(r["after"])
+
+
+def _once_ok(r):
+    once = r.get("once")
+    if once is None: return
+    try: datetime.strptime(str(once), "%Y-%m-%d")
+    except ValueError: raise ValueError(wording("rules.onceDate"))
+
+
+def after_of(r) -> list:
+    """What a routine does when its `until` comes, always a list."""
+    then = r.get("after") if isinstance(r, dict) else None
+    if isinstance(then, list): return [t for t in then if isinstance(t, dict)]
+    return [then] if isinstance(then, dict) else []
+
+
 def validate(raw, rooms: set) -> tuple[list, list]:
     """The rules that can run and one message per problem. A bad rule is dropped; the rest still run."""
     good, errors, seen = [], [], set()
@@ -142,8 +196,7 @@ def validate(raw, rooms: set) -> tuple[list, list]:
             if kind == "motion" and when[kind] != "on": raise ValueError(wording("rules.motionOn"))
             if kind == "contact" and when[kind] not in ("open", "closed"): raise ValueError(wording("rules.contactOpenClosed"))
             if kind == "idle" and not (isinstance(when[kind], (int, float)) and when[kind] > 0): raise ValueError(wording("rules.idleSeconds"))
-            if kind == "time": _hhmm(when[kind])
-            if kind == "sun" and when[kind] not in ("rise", "set"): raise ValueError(wording("rules.sunRiseSet"))
+            if kind in CLOCKS: _clock_ok(when, kind)
             if kind == "presence":
                 if when[kind] not in ("somebody", "nobody"): raise ValueError(wording("rules.presenceWho"))
                 _wait(when)
@@ -166,16 +219,9 @@ def validate(raw, rooms: set) -> tuple[list, list]:
                     if arg is not None and not named: raise ValueError(wording("rules.quietNames"))
                     for x in named:
                         if x not in rooms: raise ValueError(wording("rules.unknownRoomIn", room=repr(x), condition=c))
-            then = r.get("then")
-            if isinstance(then, list) and not then: raise ValueError(wording("rules.thenListEmpty"))
-            if not isinstance(then, (dict, list)): raise ValueError(wording("rules.needsThen"))
-            for t in (then if isinstance(then, list) else [then]):
-                if not isinstance(t, dict): raise ValueError(wording("rules.outcomeObject"))
-                outs = [k for k in t if k in OUTCOMES]
-                if len(outs) != 1: raise ValueError(wording("rules.oneOutcome", outcomes=", ".join(OUTCOMES)))
-                if outs[0] == "intent": RoomState(t["intent"])
-                if outs[0] == "device" and not t.get("action"): raise ValueError(wording("rules.deviceAction"))
-                if outs[0] == "signal": _signal_ok(t)
+            _outcomes_ok(r.get("then"))
+            _until_ok(r)
+            _once_ok(r)
         except (ValueError, KeyError, TypeError) as e:
             errors.append(wording("rules.problem", rule=label, problem=e)); continue
         seen.add(rid); good.append(r)
@@ -193,6 +239,9 @@ class Engine:
         self._device_done = {}      # rule id -> the device `since` a waiting device rule already fired for: once per spell, not once a second
         self._sun_cache = {}        # (date, lat, lon) -> (sunrise, sunset)
         self._once = set()          # rule ids whose absolute outcomes have run THIS wake-up: see _pass()
+        self._began = {}            # rule id -> when a routine with an `until` last began, so its end undoes only what it did
+        self._born = time.time()    # a routine that began before the hub came up has an end it cannot vouch for: see _ends()
+        self._tidied = None         # the day once-only routines that are over were last cleared away
 
     # ---- the file ----
     def load(self, force=False):
@@ -219,6 +268,7 @@ class Engine:
 
     def save(self, raw):
         """Replace the file, but only with something every rule of which can run."""
+        raw = {k: v for k, v in raw.items() if k not in ("valid", "errors", "bedtime")}
         _, errors = validate(raw, set(self.hub.home.rooms))
         if errors: raise ValueError("; ".join(errors))
         tmp = RULES_PATH.with_suffix(".tmp")
@@ -228,7 +278,56 @@ class Engine:
 
     def as_data(self):
         self.load()
-        return {**self.raw, "valid": not self.errors, "errors": self.errors}
+        return {**self.raw, "valid": not self.errors, "errors": self.errors, "bedtime": self.bedtime_info()}
+
+    # ---- bedtime: one time for the house, which routines, the TV's night face and "off at bedtime" share ----
+    def bedtime(self) -> str:
+        return self.hub.settings.get("bedtime") or BEDTIME
+
+    def bedtime_info(self) -> dict:
+        return {"at": self.bedtime(), "set": bool(self.hub.settings.get("bedtime"))}
+
+    def set_bedtime(self, at: str):
+        _hhmm(at)
+        self.hub.settings.set(bedtime=at)
+        self.hub.log.add("home", "bedtime", None, at, source="user")
+
+    # ---- one routine at a time: what the card keeps, changes and takes away ----
+    def _file(self) -> dict:
+        raw = self.as_data()
+        return {k: v for k, v in raw.items() if k not in ("valid", "errors", "bedtime")}
+
+    def add(self, rule: dict) -> dict:
+        raw = self._file()
+        rows = raw.setdefault("rules", [])
+        rule = {**rule, "enabled": rule.get("enabled", True), "created": rule.get("created") or int(time.time())}
+        base = rule.get("id") or "routine"
+        rid, n = base, 2
+        while any(isinstance(r, dict) and r.get("id") == rid for r in rows): rid, n = f"{base}-{n}", n + 1
+        rule["id"] = rid
+        rows.append(rule)
+        self.save(raw)
+        return rule
+
+    def replace(self, rule_id: str, rule: dict) -> dict:
+        """The whole routine as the card now has it. Who made it and what they said stay with it."""
+        raw = self._file()
+        rows = raw.get("rules", [])
+        i = next((i for i, r in enumerate(rows) if isinstance(r, dict) and r.get("id") == rule_id), None)
+        if i is None: raise KeyError(rule_id)
+        kept = {k: rows[i][k] for k in ("created", "by", "said") if k in rows[i]}
+        rows[i] = {**kept, **{k: v for k, v in rule.items() if v is not None}, "id": rule_id}
+        self.save(raw)
+        return rows[i]
+
+    def remove(self, rule_id: str) -> dict:
+        raw = self._file()
+        rows = raw.get("rules", [])
+        gone = next((r for r in rows if isinstance(r, dict) and r.get("id") == rule_id), None)
+        if gone is None: raise KeyError(rule_id)
+        raw["rules"] = [r for r in rows if r is not gone]
+        self.save(raw)
+        return gone
 
     def get(self, rule_id):
         self.load()
@@ -245,11 +344,13 @@ class Engine:
                 out.append({**r, "room": rid})
         return out
 
-    def _active(self, kind=None, room_id=None):
+    def _active(self, kind=None, room_id=None, any_day=False):
         self.load()
+        today = self.now().date().isoformat()
         for r in self.rules:
             if not r.get("enabled", True): continue
             if kind and kind not in r["when"]: continue
+            if r.get("once") and not any_day and r["once"] != today: continue
             for rr in self._concrete(r):
                 if room_id and rr["room"] != room_id: continue
                 yield rr
@@ -389,7 +490,9 @@ class Engine:
         tell "it did not hold yet" from "the room said no"."""
         out = self._consider(list(rules), trigger)
         for r, why, verdict in out:
-            if verdict == "fire": asyncio.get_running_loop().create_task(self.fire(r, why, depth))
+            if verdict != "fire": continue
+            if "until" not in trigger and r.get("until"): self._began[r["id"]] = self.now().timestamp()
+            asyncio.get_running_loop().create_task(self.fire(r, why, depth))
         return out
 
     async def fire(self, rule, why, depth=0):
@@ -495,19 +598,27 @@ class Engine:
         if last is None or now - last > timedelta(minutes=5):
             return     # first tick, or the clock jumped (sleep, NTP): a whole day's triggers are not replayed
         days = (now.date(), (now - timedelta(days=1)).date())
-        for r in self._active("time"):
+        for r in self._active("time", any_day=True):
             h, m = _hhmm(r["when"]["time"])
             for day in days:
+                if not self._on_day(r, day): continue
                 t = datetime.combine(day, dtime(h, m), tzinfo=now.tzinfo)
                 if last < t <= now:
                     self._run([r], {"time": r["when"]["time"]}); break
-        for r in self._active("sun"):
-            off = timedelta(seconds=r["when"].get("offset", 0))
+        for r in self._active("sun", any_day=True):
             for day in days:
-                rise, set_ = self._sun_times(day)
-                t = rise if r["when"]["sun"] == "rise" else set_
-                if t and last < t + off <= now:
-                    self._run([r], {"sun": r["when"]["sun"], "offset": r["when"].get("offset", 0), "at": (t + off).isoformat(timespec="minutes")}); break
+                if not self._on_day(r, day): continue
+                t = self.moment(r["when"], day)
+                if t and last < t <= now:
+                    self._run([r], {"sun": r["when"]["sun"], "offset": r["when"].get("offset", 0), "at": t.isoformat(timespec="minutes")}); break
+        for r in self._active("bedtime", any_day=True):
+            for day in days:
+                if not self._on_day(r, day): continue
+                t = self.moment(r["when"], day)
+                if t and last < t <= now:
+                    self._run([r], {"bedtime": self.bedtime(), "at": t.isoformat(timespec="minutes")}); break
+        self._ends(last, now, days)
+        self._tidy(now)
         ts = time.time()
         for r in self._active("idle"):
             room = self.hub.home.rooms.get(r["room"])
@@ -537,6 +648,70 @@ class Engine:
                 if self._decided(self._run([r], {"device": d.id, "state": d.state, "for": wait, "since": d.since})):
                     self._device_done[r["id"]] = d.since
 
+    @staticmethod
+    def _on_day(r, day) -> bool:
+        return not r.get("once") or r["once"] == day.isoformat()
+
+    def moment(self, when: dict, day):
+        """When a clock trigger falls on a day, offset included, or None (no location for the sun)."""
+        off = timedelta(seconds=when.get("offset", 0) or 0)
+        if "time" in when or "bedtime" in when:
+            h, m = _hhmm(when["time"] if "time" in when else self.bedtime())
+            return datetime.combine(day, dtime(h, m), tzinfo=self.hub.tz) + off
+        if "sun" in when:
+            rise, set_ = self._sun_times(day)
+            t = rise if when["sun"] == "rise" else set_
+            return t + off if t else None
+        return None
+
+    def _end_of(self, r, day, began=None):
+        """When a routine that began on `day` (or at `began`, for one started by something happening) ends."""
+        u = r["until"]
+        start = self.moment(r["when"], day) if any(k in r["when"] for k in CLOCKS) else began
+        if start is None: return None, None
+        if "for" in u: return start, start + timedelta(seconds=u["for"])
+        end = self.moment(u, start.date())
+        if end is not None and end <= start: end = self.moment(u, start.date() + timedelta(days=1))
+        return start, end
+
+    def _ends(self, last, now, days):
+        """The second half of a routine with an `until`: what it did, undone when its time comes. Only what the
+        routine itself began -- a weekday routine's end does not switch off on Saturday what somebody switched
+        on by hand -- unless the hub was not running when it began, when the end is kept anyway, because a tree
+        left on all night is the worse of the two mistakes."""
+        for r in self._active(any_day=True):
+            if not r.get("until"): continue
+            clock = any(k in r["when"] for k in CLOCKS)
+            began = self._began.get(r["id"])
+            if clock:
+                tries = [d - timedelta(days=1) for d in days] + list(days)
+                spans = [self._end_of(r, d) for d in dict.fromkeys(tries) if self._on_day(r, d)]
+            else:
+                if not began: continue
+                b = datetime.fromtimestamp(began, tz=self.hub.tz)
+                spans = [self._end_of(r, b.date(), b)]
+            for start, end in spans:
+                if not end or not (last < end <= now): continue
+                ours = began is not None and start.timestamp() - 60 <= began <= end.timestamp()
+                if not (ours or self._born > start.timestamp()): continue
+                self._began.pop(r["id"], None)
+                self._run([{**r, "if": [], "then": r["after"]}], {"until": r["until"], "at": end.isoformat(timespec="minutes")})
+                break
+
+    def _tidy(self, now):
+        """Once-only routines are cleared away the day after their day, so the list holds what will still happen."""
+        if self._tidied == now.date(): return
+        self._tidied = now.date()
+        if not any(r.get("once") for r in self.rules): return
+        raw = self._file()
+        rows = raw.get("rules", [])
+        cutoff = (now.date() - timedelta(days=1)).isoformat()
+        keep = [r for r in rows if not (isinstance(r, dict) and r.get("once") and str(r["once"]) < cutoff)]
+        if len(keep) != len(rows):
+            raw["rules"] = keep
+            try: self.save(raw)
+            except (ValueError, OSError) as e: log.warning("could not clear past routines: %s", e)
+
     def dry_run(self, rule_id):
         """What a rule would do, with every condition's current value. `would` is off, not yet, wait (a condition
         fails), held (a hand set the room), fire (an event rule, the moment its trigger comes) or armed (a timer
@@ -558,19 +733,18 @@ class Engine:
         elif "time" in when:
             h, m = _hhmm(when["time"]); t = datetime.combine(now.date(), dtime(h, m), tzinfo=now.tzinfo)
             nxt = (t if t > now else t + timedelta(days=1)).timestamp()
-        elif "sun" in when:
+        elif "sun" in when or "bedtime" in when:
             for day in (now.date(), (now + timedelta(days=1)).date()):
-                rise, set_ = self._sun_times(day)
-                t = rise if when["sun"] == "rise" else set_
-                if t and t + timedelta(seconds=when.get("offset", 0)) > now:
-                    nxt = (t + timedelta(seconds=when.get("offset", 0))).timestamp(); break
+                t = self.moment(when, day)
+                if t and t > now:
+                    nxt = t.timestamp(); break
         elif "presence" in when and when.get("for"):
             p = self.hub.presence
             nxt = p.since + when["for"] if p.since and presence_word(p.somebody) == when["presence"] else None
         elif "device" in when and when.get("for"):
             d = self.hub.home.devices.get(when["device"])
             nxt = d.since + when["for"] if d and str(when["state"]) == d.state else None
-        timer = any(k in when for k in ("idle", "time", "sun")) or (bool(when.get("for")) and any(k in when for k in ("presence", "device")))
+        timer = any(k in when for k in ("idle", "time", "sun", "bedtime")) or (bool(when.get("for")) and any(k in when for k in ("presence", "device")))
         if not r.get("enabled", True): would = "off"
         elif "presence" in when and self.hub.presence.somebody is None: would = "wait"   # the house cannot tell who is home yet
         elif not all(c[-1] for c in checked): would = "wait"

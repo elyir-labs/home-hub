@@ -38,14 +38,14 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4800 entries</span><span>292 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 72</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 118</span></div>
+  <div class="sum"><span>5029 entries</span><span>287 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 37</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 112</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
-    <a href="#panel-routines">routines <span>33</span></a>
+    <a href="#panel-routines">routines <span>144</span></a>
     <a href="#panel-devices">devices <span>372</span></a>
-    <a href="#panel-why">why <span>114</span></a>
+    <a href="#panel-why">why <span>113</span></a>
     <a href="#panel-weather">weather <span>18</span></a>
-    <a href="#panel-tiles">tiles <span>60</span></a>
+    <a href="#panel-tiles">tiles <span>59</span></a>
     <a href="#panel-garage">garage <span>39</span></a>
     <a href="#panel-power">power <span>60</span></a>
     <a href="#panel-music">music <span>71</span></a>
@@ -75,24 +75,26 @@
     <a href="#panel-photos">photos <span>54</span></a>
     <a href="#panel-people">people <span>153</span></a>
     <a href="#panel-setup">setup <span>103</span></a>
-    <a href="#panel-address">address <span>45</span></a>
+    <a href="#panel-address">address <span>28</span></a>
     <a href="#panel-join">join <span>52</span></a>
     <a href="#panel-asks">asks <span>21</span></a>
     <a href="#panel-away">away <span>4</span></a>
     <a href="#panel-app">app <span>197</span></a>
     <a href="#panel-band">band <span>23</span></a>
     <a href="#panel-reach">reach <span>16</span></a>
-    <a href="#panel-command">command <span>39</span></a>
+    <a href="#panel-command">command <span>46</span></a>
     <a href="#panel-keyboard">keyboard <span>13</span></a>
     <a href="#panel-tv">tv <span>109</span></a>
     <a href="#panel-rest">rest <span>87</span></a>
     <a href="#panel-scenes">scenes <span>24</span></a>
     <a href="#panel-elyir">elyir <span>52</span></a>
+    <a href="#panel-cameras">cameras <span>38</span></a>
+    <a href="#panel-recordon">recordOn <span>45</span></a>
     <a href="#houses-app-houses">Houses app · houses <span>16</span></a>
     <a href="#houses-app-notifications">Houses app · notifications <span>12</span></a>
-    <a href="#houses-app-adding">Houses app · adding <span>52</span></a>
+    <a href="#houses-app-adding">Houses app · adding <span>51</span></a>
     <a href="#houses-app-account">Houses app · account <span>31</span></a>
-    <a href="#hub-address">Hub · address <span>8</span></a>
+    <a href="#hub-address">Hub · address <span>7</span></a>
     <a href="#hub-api">Hub · api <span>139</span></a>
     <a href="#hub-assistant">Hub · assistant <span>28</span></a>
     <a href="#hub-backgrounds">Hub · backgrounds <span>1</span></a>
@@ -100,7 +102,7 @@
     <a href="#hub-board">Hub · board <span>14</span></a>
     <a href="#hub-bridge">Hub · bridge <span>30</span></a>
     <a href="#hub-comfort">Hub · comfort <span>2</span></a>
-    <a href="#hub-commands">Hub · commands <span>129</span></a>
+    <a href="#hub-commands">Hub · commands <span>150</span></a>
     <a href="#hub-controller">Hub · controller <span>36</span></a>
     <a href="#hub-developer">Hub · developer <span>20</span></a>
     <a href="#hub-door-sensor">Hub · door_sensor <span>13</span></a>
@@ -125,10 +127,11 @@
     <a href="#hub-printers">Hub · printers <span>41</span></a>
     <a href="#hub-provision">Hub · provision <span>18</span></a>
     <a href="#hub-pusher">Hub · pusher <span>4</span></a>
+    <a href="#hub-recording">Hub · recording <span>21</span></a>
     <a href="#hub-restart">Hub · restart <span>34</span></a>
     <a href="#hub-roofline">Hub · roofline <span>43</span></a>
     <a href="#hub-rooms">Hub · rooms <span>11</span></a>
-    <a href="#hub-rules">Hub · rules <span>38</span></a>
+    <a href="#hub-rules">Hub · rules <span>45</span></a>
     <a href="#hub-screens">Hub · screens <span>1</span></a>
     <a href="#hub-share">Hub · share <span>6</span></a>
     <a href="#hub-signals">Hub · signals <span>81</span></a>
@@ -280,18 +283,18 @@
       </tr>
       <tr>
         <td class="key">askPlaceholder</td>
-        <td><div class="text">Say what you'd like the house to do…</div></td>
-        <td class="where">Placeholder in the box for asking the assistant, when the assistant is connected</td>
+        <td><div class="text">Like “porch light on at sunset”</div></td>
+        <td class="where">Placeholder in the box at the top of Routines</td>
       </tr>
       <tr>
         <td class="key">askLabel</td>
-        <td><div class="text">Ask for a routine</div></td>
-        <td class="where">Screen reader label for the box for asking the assistant</td>
+        <td><div class="text">Say a routine</div></td>
+        <td class="where">Screen reader label for the box at the top of Routines</td>
       </tr>
       <tr>
         <td class="key">ask</td>
-        <td><div class="text">Ask</div></td>
-        <td class="where">Button beside the box for asking the assistant</td>
+        <td><div class="text">Go</div></td>
+        <td class="where">Button beside the box at the top of Routines</td>
       </tr>
       <tr>
         <td class="key">thinking</td>
@@ -428,15 +431,570 @@
         <td><div class="text">Some routines on the hub have a mistake in them and are skipped until it is fixed:</div></td>
         <td class="where">Under Couldn't be read, above the list of broken routines</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">footAssistant</td>
-        <td><div class="text">A routine you ask for waits above until you approve it, and so does one the hub notices you doing by hand. Nothing runs without your OK.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
+        <td><div class="text">Routines the assistant writes, and ones suggested from what you do by hand, wait above until you approve them.</div></td>
         <td class="where">Foot of the Routines page when the assistant is connected</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">footNoAssistant</td>
-        <td><div class="text">When the hub notices you choosing the same scene at the same time most days, it suggests a routine here. Connect the assistant to ask for one in plain words too.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
+        <td><div class="text">If you choose the same scene at about the same time most days, a routine for it is suggested here.</div></td>
         <td class="where">Foot of the Routines page when the assistant is not connected</td>
+      </tr>
+      <tr>
+        <td class="key">momentBedtime</td>
+        <td><div class="text">bedtime</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): the house's bedtime as a moment</td>
+      </tr>
+      <tr>
+        <td class="key">momentSunrise</td>
+        <td><div class="text">sunrise</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): sunrise as a moment</td>
+      </tr>
+      <tr>
+        <td class="key">momentSunset</td>
+        <td><div class="text">sunset</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): sunset as a moment</td>
+      </tr>
+      <tr>
+        <td class="key">momentBefore</td>
+        <td><div class="text"><span class="hole">{dur}</span> before <span class="hole">{sun}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a moment before the sun, like 30 minutes before sunset</td>
+      </tr>
+      <tr>
+        <td class="key">momentAfter</td>
+        <td><div class="text"><span class="hole">{dur}</span> after <span class="hole">{sun}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a moment after the sun, like 20 minutes after sunrise</td>
+      </tr>
+      <tr>
+        <td class="key">startAt</td>
+        <td><div class="text">at <span class="hole">{moment}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): when it starts, like at 6:00 PM or at bedtime</td>
+      </tr>
+      <tr>
+        <td class="key">startNobody</td>
+        <td><div class="text">when everyone leaves</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that starts when the last person leaves</td>
+      </tr>
+      <tr>
+        <td class="key">startSomebody</td>
+        <td><div class="text">when someone comes home</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that starts when somebody arrives</td>
+      </tr>
+      <tr>
+        <td class="key">startMotion</td>
+        <td><div class="text">when someone walks in</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that starts on movement in the room</td>
+      </tr>
+      <tr>
+        <td class="key">aDoor</td>
+        <td><div class="text">a door</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a door whose name is not known</td>
+      </tr>
+      <tr>
+        <td class="key">startLeftOpen</td>
+        <td><div class="text">when <span class="hole">{door}</span> is left open for <span class="hole">{dur}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine for a door left open; {door} is its name</td>
+      </tr>
+      <tr>
+        <td class="key">startOpens</td>
+        <td><div class="text">when <span class="hole">{door}</span> opens</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that starts when a door opens</td>
+      </tr>
+      <tr>
+        <td class="key">startIdle</td>
+        <td><div class="text">after <span class="hole">{dur}</span> with nobody moving</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that starts when a room has been still</td>
+      </tr>
+      <tr>
+        <td class="key">doesNote</td>
+        <td><div class="text">Tells you</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): first word of a routine that sends a note</td>
+      </tr>
+      <tr>
+        <td class="key">doesOn</td>
+        <td><div class="text">On</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): first word of a routine that turns something on</td>
+      </tr>
+      <tr>
+        <td class="key">doesOff</td>
+        <td><div class="text">Off</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): first word of a routine that turns something off</td>
+      </tr>
+      <tr>
+        <td class="key">doesLocked</td>
+        <td><div class="text">Locked</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): first word of a routine that locks</td>
+      </tr>
+      <tr>
+        <td class="key">doesUnlocked</td>
+        <td><div class="text">Unlocked</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): first word of a routine that unlocks</td>
+      </tr>
+      <tr>
+        <td class="key">doesOpen</td>
+        <td><div class="text">Open</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): first word of a routine that opens something</td>
+      </tr>
+      <tr>
+        <td class="key">doesClosed</td>
+        <td><div class="text">Closed</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): first word of a routine that closes something</td>
+      </tr>
+      <tr>
+        <td class="key">endFor</td>
+        <td><div class="text">for <span class="hole">{dur}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): an end that comes after a while, like for 1 hour</td>
+      </tr>
+      <tr>
+        <td class="key">endAt</td>
+        <td><div class="text"><span class="hole">{does}</span> at <span class="hole">{moment}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): the end, like off at bedtime; {does} is off, on, locked</td>
+      </tr>
+      <tr>
+        <td class="key">daysTonight</td>
+        <td><div class="text">just tonight</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine for this evening only</td>
+      </tr>
+      <tr>
+        <td class="key">daysToday</td>
+        <td><div class="text">just today</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine for today only</td>
+      </tr>
+      <tr>
+        <td class="key">daysTomorrow</td>
+        <td><div class="text">just tomorrow</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine for tomorrow only</td>
+      </tr>
+      <tr>
+        <td class="key">daysOn</td>
+        <td><div class="text">just on <span class="hole">{day}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine for one later day; {day} like Friday, Dec 25</td>
+      </tr>
+      <tr>
+        <td class="key">daysWeekdays</td>
+        <td><div class="text">on weekdays</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): Monday to Friday</td>
+      </tr>
+      <tr>
+        <td class="key">daysWeekends</td>
+        <td><div class="text">on weekends</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): Saturday and Sunday</td>
+      </tr>
+      <tr>
+        <td class="key">daysSome</td>
+        <td><div class="text">on some days</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): days chosen some other way, like by the assistant</td>
+      </tr>
+      <tr>
+        <td class="key">daysEvery</td>
+        <td><div class="text">every day</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine with no day limit</td>
+      </tr>
+      <tr>
+        <td class="key">onlyDarkWord</td>
+        <td><div class="text">after dark</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that only runs once it is dark</td>
+      </tr>
+      <tr>
+        <td class="key">onlySomebodyWord</td>
+        <td><div class="text">when somebody's home</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that only runs with somebody home</td>
+      </tr>
+      <tr>
+        <td class="key">onlyNobodyWord</td>
+        <td><div class="text">when nobody's home</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that only runs with the house empty</td>
+      </tr>
+      <tr>
+        <td class="key">onlyLine</td>
+        <td><div class="text">only <span class="hole">{what}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): the conditions, like only after dark</td>
+      </tr>
+      <tr>
+        <td class="key">onlyJoin</td>
+        <td><div class="text"> and </div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): joins two conditions</td>
+      </tr>
+      <tr>
+        <td class="key">doorName</td>
+        <td><div class="text"><span class="hole">{door}</span> left open</div></td>
+        <td class="where">Name of a new routine about a door left open, started under New routine</td>
+      </tr>
+      <tr>
+        <td class="key">doorNote</td>
+        <td><div class="text"><span class="hole">{door}</span> has been open for <span class="hole">{dur}</span>.</div></td>
+        <td class="where">The note a door-left-open routine sends to phones</td>
+      </tr>
+      <tr>
+        <td class="key">markSunset</td>
+        <td><div class="text">Sunset</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and Tonight: sunset marked on the drawn evening</td>
+      </tr>
+      <tr>
+        <td class="key">markBedtime</td>
+        <td><div class="text">Bedtime</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and Tonight: bedtime marked on the drawn evening</td>
+      </tr>
+      <tr>
+        <td class="key">tonightThingBed</td>
+        <td><div class="text"><span class="hole">{thing}</span> <span class="hole">{does}</span> · Bedtime</div></td>
+        <td class="where">Tonight on Routines: a thing switched at bedtime, like Christmas tree off · Bedtime</td>
+      </tr>
+      <tr>
+        <td class="key">tonightThing</td>
+        <td><div class="text"><span class="hole">{thing}</span> <span class="hole">{does}</span></div></td>
+        <td class="where">Tonight on Routines: a thing switched, like Christmas tree on</td>
+      </tr>
+      <tr>
+        <td class="key">tonightHouse</td>
+        <td><div class="text">The house to <span class="hole">{scene}</span></div></td>
+        <td class="where">Tonight on Routines: the whole house set to a scene</td>
+      </tr>
+      <tr>
+        <td class="key">tonightRoom</td>
+        <td><div class="text"><span class="hole">{room}</span> to <span class="hole">{scene}</span></div></td>
+        <td class="where">Tonight on Routines: a room set to a scene, like Living room to Movie</td>
+      </tr>
+      <tr>
+        <td class="key">cardNew</td>
+        <td><div class="text"><span class="hole">{room}</span> · a new routine</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): under the name, before it is kept</td>
+      </tr>
+      <tr>
+        <td class="key">cardOld</td>
+        <td><div class="text"><span class="hole">{room}</span> · a routine</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): under the name of a kept routine</td>
+      </tr>
+      <tr>
+        <td class="key">pickTime</td>
+        <td><div class="text">At a specific time</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: choice of a start or end at a clock time</td>
+      </tr>
+      <tr>
+        <td class="key">pickSunset</td>
+        <td><div class="text">At sunset</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: choice of a start at sunset</td>
+      </tr>
+      <tr>
+        <td class="key">pickSunrise</td>
+        <td><div class="text">At sunrise</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): choice of a start or end at sunrise</td>
+      </tr>
+      <tr>
+        <td class="key">pickBedtime</td>
+        <td><div class="text">At bedtime</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: choice of a start or end at the house's bedtime</td>
+      </tr>
+      <tr>
+        <td class="key">pickSomebody</td>
+        <td><div class="text">When someone comes home</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): choice of a start when somebody arrives</td>
+      </tr>
+      <tr>
+        <td class="key">pickNobody</td>
+        <td><div class="text">When everyone leaves</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): choice of a start when the last person leaves</td>
+      </tr>
+      <tr>
+        <td class="key">pickEndNone</td>
+        <td><div class="text">No end</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): choice of no end, so it stays as the start left it</td>
+      </tr>
+      <tr>
+        <td class="key">pickEndHour</td>
+        <td><div class="text">After an hour</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): choice of an end an hour after the start</td>
+      </tr>
+      <tr>
+        <td class="key">pickEvery</td>
+        <td><div class="text">Every day</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: choice of every day</td>
+      </tr>
+      <tr>
+        <td class="key">pickWeekdays</td>
+        <td><div class="text">Weekdays</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: choice of Monday to Friday</td>
+      </tr>
+      <tr>
+        <td class="key">pickWeekends</td>
+        <td><div class="text">Weekends</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: choice of Saturday and Sunday</td>
+      </tr>
+      <tr>
+        <td class="key">pickOnce</td>
+        <td><div class="text">Just once</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): choice of one day only</td>
+      </tr>
+      <tr>
+        <td class="key">onlyIf</td>
+        <td><div class="text">Only if</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): button to add a condition</td>
+      </tr>
+      <tr>
+        <td class="key">onlyDark</td>
+        <td><div class="text">After dark</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): condition choice</td>
+      </tr>
+      <tr>
+        <td class="key">onlySomebody</td>
+        <td><div class="text">Somebody's home</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): condition choice</td>
+      </tr>
+      <tr>
+        <td class="key">onlyNobody</td>
+        <td><div class="text">Nobody's home</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): condition choice</td>
+      </tr>
+      <tr>
+        <td class="key">alsoTurnOn</td>
+        <td><div class="text">Also turn on</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): button to add another thing in the room</td>
+      </tr>
+      <tr>
+        <td class="key">alsoTakeOut</td>
+        <td><div class="text">Take <span class="hole">{name}</span> out of this routine</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): screen reader label of the x on an added thing</td>
+      </tr>
+      <tr>
+        <td class="key">addEnd</td>
+        <td><div class="text">Turn it off again</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): button to give a routine an end</td>
+      </tr>
+      <tr>
+        <td class="key">stepHour</td>
+        <td><div class="text">1 hr</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: the step that moves a time by an hour</td>
+      </tr>
+      <tr>
+        <td class="key">stepQuarter</td>
+        <td><div class="text">15 min</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): the step that moves a time by 15 minutes</td>
+      </tr>
+      <tr>
+        <td class="key">earlierHour</td>
+        <td><div class="text">An hour earlier</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): screen reader label of the step back an hour</td>
+      </tr>
+      <tr>
+        <td class="key">earlier</td>
+        <td><div class="text">15 minutes earlier</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: screen reader label of the step back</td>
+      </tr>
+      <tr>
+        <td class="key">later</td>
+        <td><div class="text">15 minutes later</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: screen reader label of the step forward</td>
+      </tr>
+      <tr>
+        <td class="key">laterHour</td>
+        <td><div class="text">An hour later</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): screen reader label of the step forward an hour</td>
+      </tr>
+      <tr>
+        <td class="key">bedtimeHere</td>
+        <td><div class="text">Bedtime here is</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): the house had no bedtime yet; the time to step follows</td>
+      </tr>
+      <tr>
+        <td class="key">bedtimeWhy</td>
+        <td><div class="text">The house didn't have one yet. It's the same bedtime for every routine and the TV's night face.</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): under the bedtime question</td>
+      </tr>
+      <tr>
+        <td class="key">keepChanges</td>
+        <td><div class="text">Keep changes</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): button on a kept routine opened from its row</td>
+      </tr>
+      <tr>
+        <td class="key">removeRoutine</td>
+        <td><div class="text">Remove this routine</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): link on a kept routine opened from its row</td>
+      </tr>
+      <tr>
+        <td class="key">removeNamed</td>
+        <td><div class="text">Remove <span class="hole">{name}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): the button that removes it, after Remove this routine</td>
+      </tr>
+      <tr>
+        <td class="key">startsTonight</td>
+        <td><div class="text">Starts tonight, not now.</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): beside Keep it, a new routine that first runs this evening</td>
+      </tr>
+      <tr>
+        <td class="key">startsToday</td>
+        <td><div class="text">Starts later today, not now.</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): beside Keep it, first run later today</td>
+      </tr>
+      <tr>
+        <td class="key">startsTomorrow</td>
+        <td><div class="text">Starts tomorrow.</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): beside Keep it, first run tomorrow</td>
+      </tr>
+      <tr>
+        <td class="key">startsOn</td>
+        <td><div class="text">Starts <span class="hole">{day}</span>.</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): beside Keep it, first run later in the week; {day} like Saturday</td>
+      </tr>
+      <tr>
+        <td class="key">nothingNow</td>
+        <td><div class="text">Runs the next time that happens, not now.</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): beside Keep it, a routine that waits for something to happen</td>
+      </tr>
+      <tr>
+        <td class="key">newRoutine</td>
+        <td><div class="text">New routine</div></td>
+        <td class="where">Routines: button beside the box at the top</td>
+      </tr>
+      <tr>
+        <td class="key">startFrom</td>
+        <td><div class="text">Start from</div></td>
+        <td class="where">Routines, after New routine: heading over the common shapes</td>
+      </tr>
+      <tr>
+        <td class="key">shapeEvening</td>
+        <td><div class="text">A light for the evenings</div></td>
+        <td class="where">Routines, Start from: on at sunset, off at bedtime</td>
+      </tr>
+      <tr>
+        <td class="key">shapeBedtime</td>
+        <td><div class="text">Off at bedtime</div></td>
+        <td class="where">Routines, Start from: a thing that goes off at bedtime</td>
+      </tr>
+      <tr>
+        <td class="key">shapeHome</td>
+        <td><div class="text">Someone comes home</div></td>
+        <td class="where">Routines, Start from: on when somebody arrives after dark</td>
+      </tr>
+      <tr>
+        <td class="key">shapeDoor</td>
+        <td><div class="text">A door left open</div></td>
+        <td class="where">Routines, Start from: a note when a door stays open</td>
+      </tr>
+      <tr>
+        <td class="key">shapeBlank</td>
+        <td><div class="text">At a specific time</div></td>
+        <td class="where">Routines, Start from: a thing on at a clock time</td>
+      </tr>
+      <tr>
+        <td class="key">pickThing</td>
+        <td><div class="text">Which light or plug?</div></td>
+        <td class="where">Routines, after a shape: heading over the house's lights and plugs</td>
+      </tr>
+      <tr>
+        <td class="key">pickDoor</td>
+        <td><div class="text">Which door?</div></td>
+        <td class="where">Routines, after A door left open: heading over the house's doors</td>
+      </tr>
+      <tr>
+        <td class="key">noThings</td>
+        <td><div class="text">This house has no lights or plugs in a room yet.</div></td>
+        <td class="where">Routines, after a shape, when nothing can be chosen</td>
+      </tr>
+      <tr>
+        <td class="key">noDoors</td>
+        <td><div class="text">This house has no door sensors in a room yet.</div></td>
+        <td class="where">Routines, after A door left open, when there are no doors</td>
+      </tr>
+      <tr>
+        <td class="key">backToShapes</td>
+        <td><div class="text">Back</div></td>
+        <td class="where">Routines: link back from choosing a thing to the shapes</td>
+      </tr>
+      <tr>
+        <td class="key">keptNote</td>
+        <td><div class="text"><span class="hole">{name}</span> is kept.</div></td>
+        <td class="where">Toast after keeping a new routine on Routines</td>
+      </tr>
+      <tr>
+        <td class="key">openRoutine</td>
+        <td><div class="text">Change <span class="hole">{name}</span></div></td>
+        <td class="where">Routines: screen reader label of a row, which opens its card</td>
+      </tr>
+      <tr>
+        <td class="key">removedLine</td>
+        <td><div class="text">Removed</div></td>
+        <td class="where">Routines: a removed routine's row, kept until the screen rests</td>
+      </tr>
+      <tr>
+        <td class="key">bringBack</td>
+        <td><div class="text">Bring it back</div></td>
+        <td class="where">Routines: button on a removed routine's row</td>
+      </tr>
+      <tr>
+        <td class="key">tonightHead</td>
+        <td><div class="text">Tonight</div></td>
+        <td class="where">Routines: heading over what the house does this evening by the clock</td>
+      </tr>
+      <tr>
+        <td class="key">tonightDark</td>
+        <td><div class="text"> · and after dark: <span class="hole">{names}</span></div></td>
+        <td class="where">Routines, beside Tonight: routines that wait for movement after dark</td>
+      </tr>
+      <tr class="flagged">
+        <td class="key">ownHead</td>
+        <td><div class="text">On its own</div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td class="where">A lamp's or plug's pane: heading over when it comes on and goes off</td>
+      </tr>
+      <tr>
+        <td class="key">ownSaysOn</td>
+        <td><div class="text">on at <span class="hole">{moment}</span></div></td>
+        <td class="where">Inside On its own: {what}, when it comes on, like on at sunset</td>
+      </tr>
+      <tr>
+        <td class="key">ownSaysOff</td>
+        <td><div class="text">off at <span class="hole">{moment}</span></div></td>
+        <td class="where">Inside On its own: {what}, when it goes off, like off at bedtime</td>
+      </tr>
+      <tr class="flagged">
+        <td class="key">ownSays</td>
+        <td><div class="text">On its own: <span class="hole">{what}</span></div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td class="where">A lamp's or plug's pane, under its state: when it switches by itself, like On its own: on at sunset, off at bedtime. A tap opens the rows</td>
+      </tr>
+      <tr>
+        <td class="key">ownNever</td>
+        <td><div class="text">Set it to come on or go off by itself</div></td>
+        <td class="where">A lamp's or plug's pane, under its state, when nothing switches it by the clock. A tap opens the rows</td>
+      </tr>
+      <tr>
+        <td class="key">ownComesOn</td>
+        <td><div class="text">Comes on</div></td>
+        <td class="where">On its own: row for when the thing comes on</td>
+      </tr>
+      <tr>
+        <td class="key">ownGoesOff</td>
+        <td><div class="text">Goes off</div></td>
+        <td class="where">On its own: row for when the thing goes off</td>
+      </tr>
+      <tr>
+        <td class="key">ownDays</td>
+        <td><div class="text">Which days</div></td>
+        <td class="where">On its own: row for the days</td>
+      </tr>
+      <tr>
+        <td class="key">ownNeverChip</td>
+        <td><div class="text">Never</div></td>
+        <td class="where">On its own: choice of not by itself</td>
+      </tr>
+      <tr>
+        <td class="key">ownBedtimeIs</td>
+        <td><div class="text">Bedtime is <span class="hole">{time}</span> here</div></td>
+        <td class="where">On its own, under Goes off at bedtime</td>
+      </tr>
+      <tr>
+        <td class="key">ownMore</td>
+        <td><div class="text">Several things at once, or only when somebody's home, is a routine.</div></td>
+        <td class="where">On its own: the line at the foot</td>
+      </tr>
+      <tr>
+        <td class="key">ownMakeOne</td>
+        <td><div class="text">Make one with <span class="hole">{thing}</span></div></td>
+        <td class="where">On its own: link that opens Routines with a new routine for this thing</td>
+      </tr>
+      <tr>
+        <td class="key">offName</td>
+        <td><div class="text"><span class="hole">{thing}</span> off</div></td>
+        <td class="where">Name of a routine that only turns a thing off, made on its pane</td>
       </tr>
     </table>
   </section>
@@ -2768,24 +3326,14 @@
         <td class="where">Part of a routine's line: a light strip lit at its near end</td>
       </tr>
       <tr>
-        <td class="key">byRoutine</td>
-        <td><div class="text"><span class="hole">{state}</span> · by a routine</div></td>
-        <td class="where">The line under a room's name saying a routine chose its scene; {state} is the scene name</td>
+        <td class="key">keptOutDevice</td>
+        <td><div class="text">A routine wanted <span class="hole">{device}</span> <span class="hole">{state}</span> at <span class="hole">{time}</span>. Left as you set it for <span class="hole">{left}</span> more.</div></td>
+        <td class="where">The line under a room's name, only while someone's use by hand is keeping a routine out of the room and a routine has tried; {device} is the thing, {state} the raw word (on, off), {time} a clock time, {left} how long the hold has left (like 1 h 20 min)<div class="note">Using a thing by hand holds its room for 2 hours (DEFAULT_HOLD in brain/hub/intents.py). The line stays away until a routine is actually kept out, because a hold that stops nothing is not news.</div></td>
       </tr>
       <tr>
-        <td class="key">byHand</td>
-        <td><div class="text"><span class="hole">{state}</span> · by hand</div></td>
-        <td class="where">The line under a room's name saying a person chose its scene, once routines are free to change it again</td>
-      </tr>
-      <tr>
-        <td class="key">byHandLeft</td>
-        <td><div class="text"><span class="hole">{state}</span> · by hand, <span class="hole">{left}</span> left</div></td>
-        <td class="where">The line under a room's name saying a person chose its scene and routines stay away for {left} more (like 1 h 20 min)<div class="note">A scene picked by hand holds the room for 2 hours (4 for Movie, 12 for Guests), from DEFAULT_HOLD in brain/hub/intents.py</div></td>
-      </tr>
-      <tr>
-        <td class="key">heldOnly</td>
-        <td><div class="text">Used by hand · routines stay out for <span class="hole">{left}</span></div></td>
-        <td class="where">The line under a room's name when someone used a device in it by hand; {left} is how long routines stay away</td>
+        <td class="key">keptOutRoom</td>
+        <td><div class="text">A routine wanted <span class="hole">{state}</span> at <span class="hole">{time}</span>. Left as you set it for <span class="hole">{left}</span> more.</div></td>
+        <td class="where">The line under a room's name, only while a scene picked by hand is keeping a routine from changing the room and a routine has tried; {state} is the scene the routine wanted, {time} a clock time, {left} how long the hold has left</td>
       </tr>
       <tr>
         <td class="key">removedRoutine</td>
@@ -2881,6 +3429,11 @@
         <td class="key">roomChanged</td>
         <td><div class="text">The room changed</div></td>
         <td class="where">A Why sheet row for a change of the room the panel has no sentence for</td>
+      </tr>
+      <tr>
+        <td class="key">trigBedtime</td>
+        <td><div class="text">at bedtime</div></td>
+        <td class="where">Fragment of the generated sentences that explain routines: a routine that starts at the house's bedtime</td>
       </tr>
     </table>
   </section>
@@ -3010,11 +3563,6 @@
         <td class="key">cameraOpen</td>
         <td><div class="text">Open <span class="hole">{name}</span> camera</div></td>
         <td class="where">Screen reader label for a camera card; {name} is the camera's name<div class="note">A tap opens the camera full screen</div></td>
-      </tr>
-      <tr>
-        <td class="key">cameraRecording</td>
-        <td><div class="text">Recording</div></td>
-        <td class="where">Red chip in the top corner of a camera card while the camera is recording<div class="note">The card itself shows stills, not live video, so Recording is the only live word it uses</div></td>
       </tr>
       <tr>
         <td class="key">cameraLoading</td>
@@ -9556,8 +10104,8 @@
       </tr>
       <tr>
         <td class="key">addressRow</td>
-        <td><div class="text">Web address</div></td>
-        <td class="where">Label of the row with the house's own web address, once it has one</td>
+        <td><div class="text">Away from home</div></td>
+        <td class="where">Label of the row on The hub that says whether the house works away from home; shown once the service offers it</td>
       </tr>
       <tr>
         <td class="key">languageRow</td>
@@ -10716,7 +11264,7 @@
       </tr>
       <tr>
         <td class="key">addressGoes</td>
-        <td><div class="text">If the house has a web address, its name is given up and its payments stop.</div></td>
+        <td><div class="text">If the house works away from home, that stops and its payments stop.</div></td>
         <td class="where">A point on both Start over and Hand the house over</td>
       </tr>
       <tr class="flagged">
@@ -13115,12 +13663,12 @@
       <tr>
         <td class="key">phonesSub</td>
         <td><div class="text">Each works at home, on your Wi‑Fi. Removing a phone locks it out straight away.</div></td>
-        <td class="where">Small line under the phone count on People, when the house has no web address</td>
+        <td class="where">Small line under the phone count on People, when away from home isn't on or offered for this house</td>
       </tr>
       <tr>
-        <td class="key">phonesSubAddress</td>
-        <td><div class="text">Each works at home, on your Wi‑Fi. Set one to Anywhere and it works wherever you are, at <span class="hole">{address}</span>. Removing a phone locks it out straight away.</div></td>
-        <td class="where">Small line under the phone count on People, when the house has a web address; {address} is that address in bold, like maple-court.elyir.app<div class="note">Must use the same word as the Anywhere choice on each phone's row</div></td>
+        <td class="key">phonesSubAnywhere</td>
+        <td><div class="text">Each works at home, on your Wi‑Fi. Set one to Anywhere and it works wherever you are. Removing a phone locks it out straight away.</div></td>
+        <td class="where">Small line under the phone count on People, when the house works away from home or can be set up for it<div class="note">Must use the same word as the Anywhere choice on each phone's row</div></td>
       </tr>
       <tr>
         <td class="key">thisPhoneHead</td>
@@ -14244,232 +14792,147 @@
   <section id="panel-address">
     <h2>address</h2>
     <div class="cat">Panel</div>
-    <p class="lede">The house's own web address for using it away from home: the optional last step of setup that offers it and takes payment, and the row about it on The hub.</p>
+    <p class="lede">Away from home: the box under a phone on People that asks for it the first time Anywhere is picked, with the price and how it is paid, and the Away from home row on The hub.</p>
     <table>
       <tr>
-        <td class="key">optional</td>
-        <td><div class="text">Optional</div></td>
-        <td class="where">Small line over every heading of the web address step at the end of setup</td>
+        <td class="key">awayHead</td>
+        <td><div class="text">Away from home</div></td>
+        <td class="where">Screen reader label of the box under a phone on People that asks for away from home, the first time that phone is set to Anywhere</td>
       </tr>
       <tr>
-        <td class="key">askHead</td>
-        <td><div class="text">Use it anywhere?</div></td>
-        <td class="where">Heading of the web address step, the optional last step of setup</td>
-      </tr>
-      <tr class="flagged">
-        <td class="key">askLede</td>
-        <td><div class="text">The house already works fully at home. To use it on your phones when you are out, we connect it for you, through a service we run.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
-        <td class="where">Under Use it anywhere?</td>
+        <td class="key">askNotOn</td>
+        <td><div class="text">Away from home isn’t on for this house yet.</div></td>
+        <td class="where">First line of the box under a phone on People, shown when Anywhere is picked before the house works away from home<div class="note">design/one-address/, B: asked the first time somebody picks Anywhere, never as a setup step</div></td>
       </tr>
       <tr>
-        <td class="key">fieldLabel</td>
-        <td><div class="text">The house’s web address</div></td>
-        <td class="where">Label over the field where the household picks the address's name</td>
+        <td class="key">askByHand</td>
+        <td><div class="text">We’re turning it on for this house. Until then, <span class="hole">{name}</span> works at home only.</div></td>
+        <td class="where">Under Away from home isn’t on for this house yet., on a hub the maker turns on by hand; {name} is the phone's name</td>
       </tr>
       <tr>
-        <td class="key">fieldAria</td>
-        <td><div class="text">The house's web address</div></td>
-        <td class="where">Screen reader label for the address field</td>
+        <td class="key">askPricedCode</td>
+        <td><div class="text">It’s <span class="hole">{price}</span> from an Elyir account, and you can stop any time. To turn it on, point a phone’s camera at the code and pay on that phone. Until then, <span class="hole">{name}</span> works at home only.</div></td>
+        <td class="where">Under Away from home isn’t on for this house yet., in a browser or on the wall screen, beside a code to scan; {price} is like $3 a month, {name} the phone's name<div class="note">Paying never happens on the shared wall screen (AGENTS.md §5)</div></td>
       </tr>
       <tr>
-        <td class="key">free</td>
-        <td><div class="text"><span class="hole">{address}</span> is free</div></td>
-        <td class="where">Line beside the address field when the name can be had; {address} is the whole address, like jordan.elyir.app</td>
+        <td class="key">askPaidCode</td>
+        <td><div class="text">It’s paid from an Elyir account, and you can stop any time. To turn it on, point a phone’s camera at the code and pay on that phone. Until then, <span class="hole">{name}</span> works at home only.</div></td>
+        <td class="where">As askPricedCode, when the service gives no price; {name} is the phone's name</td>
       </tr>
       <tr>
-        <td class="key">taken</td>
-        <td><div class="text"><span class="hole">{address}</span> is another house’s</div></td>
-        <td class="where">Line beside the address field when another house has the name; {address} is the whole address, like jordan.elyir.app</td>
+        <td class="key">askPricedBrowser</td>
+        <td><div class="text">It’s <span class="hole">{price}</span> from an Elyir account, and you can stop any time. Paying opens in <span class="hole">{browser}</span>. Until then, <span class="hole">{name}</span> works at home only.</div></td>
+        <td class="where">Under Away from home isn’t on for this house yet., inside the phone app; {price} is like $3 a month, {browser} Safari or your browser, {name} the phone's name</td>
       </tr>
       <tr>
-        <td class="key">cannot</td>
-        <td><div class="text">That cannot be an address.</div></td>
-        <td class="where">Line beside the address field when the name is refused and the service gives no reason</td>
-      </tr>
-      <tr>
-        <td class="key">costRest</td>
-        <td><div class="text"><span class="hole">{rest}</span> · stop any time</div></td>
-        <td class="where">After the large price on the web address step; {rest} is the rest of the price, like a month, after the amount, like $3</td>
-      </tr>
-      <tr>
-        <td class="key">costFree</td>
-        <td><div class="text">Free for now. We turn it on for you.</div></td>
-        <td class="where">In place of the price on the web address step, on a hub the maker turns on by hand</td>
-      </tr>
-      <tr>
-        <td class="key">stop</td>
-        <td><div class="text">If you stop, phones go back to Home only. Everything at home carries on as it is, and we keep the web address for you for 60 days.</div></td>
-        <td class="where">Under the price on the web address step</td>
-      </tr>
-      <tr>
-        <td class="key">takeByHand</td>
-        <td><div class="text">Give it this address</div></td>
-        <td class="where">Main button on the web address step, on a hub the maker turns on by hand</td>
+        <td class="key">askPaidBrowser</td>
+        <td><div class="text">It’s paid from an Elyir account, and you can stop any time. Paying opens in <span class="hole">{browser}</span>. Until then, <span class="hole">{name}</span> works at home only.</div></td>
+        <td class="where">As askPricedBrowser, when the service gives no price</td>
       </tr>
       <tr>
         <td class="key">takeInBrowser</td>
         <td><div class="text">Continue in <span class="hole">{browser}</span></div></td>
-        <td class="where">Main button on the web address step inside the phone app, followed by an opens-elsewhere icon; {browser} is Safari on an iPhone, your browser on Android</td>
-      </tr>
-      <tr>
-        <td class="key">takeOnPhone</td>
-        <td><div class="text">Continue on your phone</div></td>
-        <td class="where">Main button on the web address step in a browser or on the wall<div class="note">Paying never happens on the shared wall screen</div></td>
+        <td class="where">Button under a phone on People, in the box asking for away from home, inside the phone app; opens the payment page in the browser. {browser} is Safari on an iPhone, your browser on Android</td>
       </tr>
       <tr>
         <td class="key">yourBrowser</td>
         <td><div class="text">your browser</div></td>
-        <td class="where">Fills {browser} on the web address step inside the Android app, where there is no one browser to name</td>
-      </tr>
-      <tr>
-        <td class="key">opensPayment</td>
-        <td><div class="text">Opens the payment page for <span class="hole">{address}</span>. You come back here when it’s done.</div></td>
-        <td class="where">Under the buttons on the web address step inside the phone app; {address} is the whole address</td>
-      </tr>
-      <tr>
-        <td class="key">ownServer</td>
-        <td><div class="text">Have a server of your own? <span class="hole">{link}</span>, free.</div></td>
-        <td class="where">Foot of the web address step; {link} is the Use it instead link</td>
-      </tr>
-      <tr>
-        <td class="key">useInstead</td>
-        <td><div class="text">Use it instead</div></td>
-        <td class="where">Link at the foot of the web address step to instructions for running the relay yourself</td>
-      </tr>
-      <tr>
-        <td class="key">phoneHead</td>
-        <td><div class="text">Finish on your phone.</div></td>
-        <td class="where">Heading of the web address step after the address is taken, while a code for paying is on screen</td>
-      </tr>
-      <tr class="flagged">
-        <td class="key">phoneLede</td>
-        <td><div class="text">Point your phone’s camera here. It opens a payment page for <span class="hole">{address}</span>; this screen moves on by itself when it is done.</div><div class="flags"><span class="flag">Semicolon or dash</span><span class="flag">Intro over one sentence</span></div></td>
-        <td class="where">Under Finish on your phone.; {address} is the whole address in bold</td>
+        <td class="where">Fills {browser} in the box asking for away from home, inside the Android app, where there is no one browser to name</td>
       </tr>
       <tr>
         <td class="key">payCodeAlt</td>
         <td><div class="text">A code the phone's camera opens the payment page from</div></td>
-        <td class="where">Alt text of the payment code</td>
+        <td class="where">Alt text of the payment code in the box asking for away from home, under a phone on People</td>
       </tr>
       <tr>
-        <td class="key">waitingPhone</td>
-        <td><div class="text">Waiting for your phone…</div></td>
-        <td class="where">Status line with a pulsing dot beside the payment code<div class="note">The screen asks the hub every 3 seconds whether the payment went through</div></td>
+        <td class="key">awayOn</td>
+        <td><div class="text">On</div></td>
+        <td class="where">Value of the Away from home row on The hub, while it is on</td>
       </tr>
       <tr>
-        <td class="key">browserHead</td>
-        <td><div class="text">Finish in <span class="hole">{browser}</span>.</div></td>
-        <td class="where">Heading of the web address step inside the phone app, after the payment page opened; {browser} is Safari or your browser</td>
-      </tr>
-      <tr class="flagged">
-        <td class="key">browserLede</td>
-        <td><div class="text">The payment page for <span class="hole">{address}</span> is open in <span class="hole">{browser}</span>. This screen moves on by itself when it is done.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
-        <td class="where">Under Finish in …; {address} is the whole address in bold, {browser} is Safari or your browser</td>
+        <td class="key">awayOff</td>
+        <td><div class="text">Off</div></td>
+        <td class="where">Value of the Away from home row on The hub, while it is off or not set up yet</td>
       </tr>
       <tr>
-        <td class="key">waitingPayment</td>
-        <td><div class="text">Waiting for the payment…</div></td>
-        <td class="where">Status line with a pulsing dot while the payment page is open in the browser</td>
+        <td class="key">offHowByHand</td>
+        <td><div class="text">It turns on the first time a phone is set to Anywhere on People.</div></td>
+        <td class="where">Small line under the Away from home row on The hub, before the house has been set up for it, on a hub the maker turns on by hand<div class="note">No button: it is asked for on People (design/one-address/, B)</div></td>
       </tr>
       <tr>
-        <td class="key">openAgain</td>
-        <td><div class="text">Open it again</div></td>
-        <td class="where">Button that opens the payment page in the browser again</td>
-      </tr>
-      <tr>
-        <td class="key">nearlyHead</td>
-        <td><div class="text">Nearly there.</div></td>
-        <td class="where">Heading of the web address step after the address is taken, on a hub the maker turns on by hand</td>
-      </tr>
-      <tr class="flagged">
-        <td class="key">nearlyLede</td>
-        <td><div class="text"><span class="hole">{address}</span> is this house’s now. We are turning it on; this screen moves on by itself when it is done.</div><div class="flags"><span class="flag">Semicolon or dash</span><span class="flag">Intro over one sentence</span></div></td>
-        <td class="where">Under Nearly there.; {address} is the whole address in bold</td>
-      </tr>
-      <tr>
-        <td class="key">turningOn</td>
-        <td><div class="text">Turning it on…</div></td>
-        <td class="where">Status line with a pulsing dot under Nearly there.</td>
-      </tr>
-      <tr>
-        <td class="key">rowOn</td>
-        <td><div class="text"><span class="hole">{address}</span> · on</div></td>
-        <td class="where">Value of the web address row on The hub while it is on; {address} is the whole address</td>
-      </tr>
-      <tr>
-        <td class="key">rowOff</td>
-        <td><div class="text"><span class="hole">{address}</span> · off</div></td>
-        <td class="where">Value of the web address row on The hub while it is turned off</td>
+        <td class="key">offHowPaid</td>
+        <td><div class="text">It turns on the first time a phone is set to Anywhere on People, and is paid for on a phone.</div></td>
+        <td class="where">Small line under the Away from home row on The hub, before the house has been set up for it</td>
       </tr>
       <tr>
         <td class="key">lost</td>
         <td><div class="text">Our service no longer recognizes this house. Get in touch and we will put it back.</div></td>
-        <td class="where">Small line under the web address row on The hub, when the service no longer knows the house</td>
+        <td class="where">Small line under the Away from home row on The hub, when the service no longer knows the house</td>
       </tr>
       <tr>
         <td class="key">offSub</td>
-        <td><div class="text">The web address is kept. Turn it on again whenever you like.</div></td>
-        <td class="where">Small line under the web address row on The hub, while it is turned off</td>
+        <td><div class="text">Phones set to Anywhere work at home only until it is on again.</div></td>
+        <td class="where">Small line under the Away from home row on The hub, while it is turned off</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">gettingReady</td>
-        <td><div class="text">Getting the web address ready — about a minute.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
-        <td class="where">Small line under the web address row on The hub, while it is being set up</td>
+        <td><div class="text">Getting it ready. This takes about a minute.</div></td>
+        <td class="where">Small line under the Away from home row on The hub, while it is being set up</td>
       </tr>
       <tr>
         <td class="key">turningOnSub</td>
         <td><div class="text">We are turning it on.</div></td>
-        <td class="where">Small line under the web address row on The hub, on a hub the maker turns on by hand, before it is on</td>
+        <td class="where">Small line under the Away from home row on The hub, on a hub the maker turns on by hand, before it is on</td>
       </tr>
       <tr>
         <td class="key">waitingPaymentSub</td>
         <td><div class="text">Waiting for the payment to go through.</div></td>
-        <td class="where">Small line under the web address row on The hub, before the payment arrives</td>
+        <td class="where">Small line under the Away from home row on The hub, before the payment arrives</td>
       </tr>
       <tr>
         <td class="key">paidPriceNext</td>
         <td><div class="text"><span class="hole">{price}</span> from the Elyir account <span class="hole">{payer}</span> · next on <span class="hole">{date}</span>. If it ever stops, everything at home carries on as it is.</div></td>
-        <td class="where">Small line under the web address row on The hub, when an Elyir account pays; {price} is like $3 a month, {payer} the account's email with most of it hidden, {date} like November 1, 2026</td>
+        <td class="where">Small line under the Away from home row on The hub, when an Elyir account pays; {price} is like $3 a month, {payer} the account's email with most of it hidden, {date} like November 1, 2026</td>
       </tr>
       <tr>
         <td class="key">paidPriceEnds</td>
         <td><div class="text"><span class="hole">{price}</span> from the Elyir account <span class="hole">{payer}</span> · ends on <span class="hole">{date}</span>. If it ever stops, everything at home carries on as it is.</div></td>
-        <td class="where">Small line under the web address row on The hub, when an Elyir account paid and has canceled; {price} is like $3 a month, {payer} the masked email, {date} the last day</td>
+        <td class="where">Small line under the Away from home row on The hub, when an Elyir account paid and has canceled; {price} is like $3 a month, {payer} the masked email, {date} the last day</td>
       </tr>
       <tr>
         <td class="key">paidNext</td>
         <td><div class="text">from the Elyir account <span class="hole">{payer}</span> · next on <span class="hole">{date}</span>. If it ever stops, everything at home carries on as it is.</div></td>
-        <td class="where">Small line under the web address row on The hub, when an Elyir account pays and the price is not known; {payer} is the masked email, {date} like November 1, 2026<div class="note">Starts lowercase because it was written as the end of the line with the price</div></td>
+        <td class="where">Small line under the Away from home row on The hub, when an Elyir account pays and the price is not known; {payer} is the masked email, {date} like November 1, 2026<div class="note">Starts lowercase because it was written as the end of the line with the price</div></td>
       </tr>
       <tr>
         <td class="key">paidEnds</td>
         <td><div class="text">from the Elyir account <span class="hole">{payer}</span> · ends on <span class="hole">{date}</span>. If it ever stops, everything at home carries on as it is.</div></td>
-        <td class="where">Small line under the web address row on The hub, when an Elyir account paid and has canceled and the price is not known; {payer} is the masked email, {date} the last day<div class="note">Starts lowercase because it was written as the end of the line with the price</div></td>
+        <td class="where">Small line under the Away from home row on The hub, when an Elyir account paid and has canceled and the price is not known; {payer} is the masked email, {date} the last day<div class="note">Starts lowercase because it was written as the end of the line with the price</div></td>
       </tr>
       <tr>
         <td class="key">freeUntil</td>
         <td><div class="text">Free until <span class="hole">{date}</span>. If it ever stops, everything at home carries on as it is.</div></td>
-        <td class="where">Small line under the web address row on The hub, on a hub the maker turned on by hand; {date} like October 1, 2027<div class="note">The date is the day in UTC</div></td>
+        <td class="where">Small line under the Away from home row on The hub, on a hub the maker turned on by hand; {date} like October 1, 2027<div class="note">The date is the day in UTC</div></td>
       </tr>
       <tr>
         <td class="key">paidUntil</td>
         <td><div class="text">Paid up until <span class="hole">{date}</span>. If it ever stops, everything at home carries on as it is.</div></td>
-        <td class="where">Small line under the web address row on The hub, when it is paid up; {date} like October 1, 2027<div class="note">The date is the day in UTC</div></td>
+        <td class="where">Small line under the Away from home row on The hub, when it is paid up; {date} like October 1, 2027<div class="note">The date is the day in UTC</div></td>
       </tr>
       <tr>
         <td class="key">onSub</td>
         <td><div class="text">On.</div></td>
-        <td class="where">Small line under the web address row on The hub, when it is on and nothing more is known</td>
+        <td class="where">Small line under the Away from home row on The hub, when it is on and nothing more is known</td>
       </tr>
       <tr>
         <td class="key">turnOff</td>
         <td><div class="text">Turn off</div></td>
-        <td class="where">Button on the web address row on The hub, while it is on</td>
+        <td class="where">Button on the Away from home row on The hub, while it is on</td>
       </tr>
       <tr>
         <td class="key">turnOn</td>
         <td><div class="text">Turn on</div></td>
-        <td class="where">Button on the web address row on The hub, while it is turned off</td>
+        <td class="where">Button on the Away from home row on The hub, while it is turned off</td>
       </tr>
     </table>
   </section>
@@ -15973,13 +16436,13 @@
       </tr>
       <tr>
         <td class="key">moveTitle</td>
-        <td><div class="text">A new link for the house</div></td>
-        <td class="where">Title of the folded band line on a phone that should move to the house's own web address</td>
+        <td><div class="text">The house works away from home now</div></td>
+        <td class="where">Title of the folded band line on a phone that should switch to the Houses app, once the house works away from home</td>
       </tr>
       <tr>
         <td class="key">moveSub</td>
-        <td><div class="text">Switch this phone to <span class="hole">{host}</span></div></td>
-        <td class="where">Under A new link for the house; {host} is the address to move to</td>
+        <td><div class="text">Switch this phone to <span class="hole">{host}</span> once</div></td>
+        <td class="where">Under The house works away from home now; {host} is where to switch to, like houses.elyir.app</td>
       </tr>
       <tr>
         <td class="key">moreLabel</td>
@@ -16123,7 +16586,7 @@
       <tr>
         <td class="key">typeInstead</td>
         <td><div class="text">Type instead</div></td>
-        <td class="where">Read aloud for the keyboard button beside the wave while the microphone is on</td>
+        <td class="where">Read aloud for the keyboard button beside the wave while the microphone is on; also the second button on the Houses app card (talkInApp), which opens the box to type in</td>
       </tr>
       <tr>
         <td class="key">stopListening</td>
@@ -16134,6 +16597,16 @@
         <td class="key">listening</td>
         <td><div class="text">Listening…</div></td>
         <td class="where">Under the command box while the microphone is on</td>
+      </tr>
+      <tr>
+        <td class="key">sayYesOrNo</td>
+        <td><div class="text">Say yes or no</div></td>
+        <td class="where">On the Did you mean card while the house listens for the answer, before any words are heard</td>
+      </tr>
+      <tr>
+        <td class="key">sayWhichOne</td>
+        <td><div class="text">Say which one, or no</div></td>
+        <td class="where">As sayYesOrNo when the card offers two or three things</td>
       </tr>
       <tr>
         <td class="key">try1</td>
@@ -16221,6 +16694,21 @@
         <td class="where">Toast after Keep it, when the look has no occasion name</td>
       </tr>
       <tr>
+        <td class="key">talkInApp</td>
+        <td><div class="text">Talking to the house works in the Houses app.</div></td>
+        <td class="where">Over the command box on a phone opened at http://hub.local, after the orb is tapped in a house whose hub can hear<div class="note">A browser never gives a microphone to http://hub.local. Shown only where moving to the Houses app is offered (design/orb-at-home/, C).</div></td>
+      </tr>
+      <tr>
+        <td class="key">talkInAppSub</td>
+        <td><div class="text">Switch this phone once. The Houses app has everything this page has, at home and away.</div></td>
+        <td class="where">Under Talking to the house works in the Houses app.</td>
+      </tr>
+      <tr>
+        <td class="key">switchPhone</td>
+        <td><div class="text">Switch this phone</div></td>
+        <td class="where">First button under Talking to the house works in the Houses app.; opens the page that moves this phone into the Houses app</td>
+      </tr>
+      <tr>
         <td class="key">micNotAllowed</td>
         <td><div class="text">This screen is not allowed to use its microphone. Allow it and try again, or type instead.</div></td>
         <td class="where">Under the command box after the orb was tapped and the browser refused the microphone</td>
@@ -16279,6 +16767,16 @@
         <td class="key">wouldNotStart</td>
         <td><div class="text">This browser would not start listening: <span class="hole">{why}</span></div></td>
         <td class="where">Under the command box when the browser's recognizer would not start; {why} is the browser's message</td>
+      </tr>
+      <tr>
+        <td class="key">routineKept</td>
+        <td><div class="text">Kept. <span class="hole">{name}</span>: <span class="hole">{sentence}</span></div></td>
+        <td class="where">Command box, after Keep it on a routine said with a time; Undo follows</td>
+      </tr>
+      <tr>
+        <td class="key">routineUndone</td>
+        <td><div class="text">That routine is gone.</div></td>
+        <td class="where">Toast after Undo on a routine just kept from the command box</td>
       </tr>
     </table>
   </section>
@@ -17149,7 +17647,7 @@
       <tr>
         <td class="key">bedtime</td>
         <td><div class="text">Bedtime</div></td>
-        <td class="where">Bold beside the moon on the Bedtime face of a resting TV, and after the OK key at its foot<div class="note">The Bedtime face shows from 10:30 PM to 4 AM while anything is still on.</div></td>
+        <td class="where">Bold beside the moon on the Bedtime face of a resting TV, and after the OK key at its foot<div class="note">The Bedtime face shows from the house's bedtime (10:30 PM until somebody sets another on a routine) to 4 AM while anything is still on.</div></td>
       </tr>
       <tr>
         <td class="key">goodMorning</td>
@@ -17742,6 +18240,435 @@
       </tr>
     </table>
   </section>
+  <section id="panel-cameras">
+    <h2>cameras</h2>
+    <div class="cat">Panel</div>
+    <p class="lede">What the cameras recorded, on a Hub Plus that keeps recordings: the section under the live cameras on the Cameras tab (wall and phone), and the full-screen viewer a clip plays in (design/camera-recording/, B with C's line).</p>
+    <table>
+      <tr>
+        <td class="key">section</td>
+        <td><div class="text">Recordings</div></td>
+        <td class="where">Screen reader label for the section of recorded clips under the live cameras on the Cameras tab</td>
+      </tr>
+      <tr>
+        <td class="key">headingToday</td>
+        <td><div class="text">Seen today</div></td>
+        <td class="where">Heading over the recorded clips on the Cameras tab, with Today chosen<div class="note">The heading the chosen board drew (MomentsB)</div></td>
+      </tr>
+      <tr>
+        <td class="key">headingYesterday</td>
+        <td><div class="text">Seen yesterday</div></td>
+        <td class="where">Heading over the recorded clips on the Cameras tab, with Yesterday chosen</td>
+      </tr>
+      <tr>
+        <td class="key">headingWeek</td>
+        <td><div class="text">Seen this week</div></td>
+        <td class="where">Heading over the recorded clips on the Cameras tab, with This week chosen</td>
+      </tr>
+      <tr>
+        <td class="key">headingCount</td>
+        <td><div class="text"><span class="hole">{heading}</span> · <span class="hole">{times}</span></div></td>
+        <td class="where">The same heading on a phone, where it carries the count: &quot;Seen today · 8 times&quot;; {heading} is the heading, {times} the times entry</td>
+      </tr>
+      <tr>
+        <td class="key">dayToday</td>
+        <td><div class="text">Today</div></td>
+        <td class="where">First of three day buttons beside the heading over the recorded clips, on a wall</td>
+      </tr>
+      <tr>
+        <td class="key">dayYesterday</td>
+        <td><div class="text">Yesterday</div></td>
+        <td class="where">Second of the three day buttons over the recorded clips</td>
+      </tr>
+      <tr>
+        <td class="key">dayWeek</td>
+        <td><div class="text">This week</div></td>
+        <td class="where">Third of the three day buttons over the recorded clips; the last 7 days</td>
+      </tr>
+      <tr>
+        <td class="key">dayWordToday</td>
+        <td><div class="text">today</div></td>
+        <td class="where">{day} inside the rest card's line and See all of {day}, with Today chosen</td>
+      </tr>
+      <tr>
+        <td class="key">dayWordYesterday</td>
+        <td><div class="text">yesterday</div></td>
+        <td class="where">{day} inside the same lines, with Yesterday chosen</td>
+      </tr>
+      <tr>
+        <td class="key">dayWordWeek</td>
+        <td><div class="text">this week</div></td>
+        <td class="where">{day} inside the same lines, with This week chosen</td>
+      </tr>
+      <tr>
+        <td class="key">times</td>
+        <td><div class="text"><span class="form">one</span>once</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> times</div></td>
+        <td class="where">How many clips were recorded, after the heading on the Cameras tab (&quot;8 times, on all 3 cameras&quot;) and on a phone's heading</td>
+      </tr>
+      <tr>
+        <td class="key">onAll</td>
+        <td><div class="text">on all <span class="hole">{n}</span> cameras</div></td>
+        <td class="where">After the count beside the heading on a wall, when every camera recorded something; {n} is how many cameras</td>
+      </tr>
+      <tr>
+        <td class="key">onOne</td>
+        <td><div class="text">on the <span class="hole">{name}</span></div></td>
+        <td class="where">After the count beside the heading on a wall, when one camera recorded them all; {name} is the camera</td>
+      </tr>
+      <tr>
+        <td class="key">onSome</td>
+        <td><div class="text"><span class="form">one</span>on 1 camera</div><div class="text"><span class="form">other</span>on <span class="hole">{n}</span> cameras</div></td>
+        <td class="where">After the count beside the heading on a wall, when some of the cameras recorded something</td>
+      </tr>
+      <tr>
+        <td class="key">summary</td>
+        <td><div class="text"><span class="hole">{times}</span>, <span class="hole">{where}</span></div></td>
+        <td class="where">Beside the heading over the recorded clips on a wall: &quot;8 times, on all 3 cameras&quot;; {times} and {where} are the entries above</td>
+      </tr>
+      <tr>
+        <td class="key">nothingYet</td>
+        <td><div class="text">Nothing yet</div></td>
+        <td class="where">Beside the heading over the recorded clips on a wall, when nothing was recorded that day</td>
+      </tr>
+      <tr>
+        <td class="key">none</td>
+        <td><div class="text">When a camera sees a person, car or animal, the clip shows here.</div></td>
+        <td class="where">Under the heading on the Cameras tab when nothing was recorded that day<div class="note">The hub records people, cars, dogs and cats (TRACK in brain/hub/recording.py)</div></td>
+      </tr>
+      <tr>
+        <td class="key">trouble</td>
+        <td><div class="text">Couldn’t reach the recordings. The hub tries again every minute.</div></td>
+        <td class="where">Under the heading on the Cameras tab when the recorder on the hub didn't answer<div class="note">CamerasView reloads the list every 60 seconds</div></td>
+      </tr>
+      <tr>
+        <td class="key">new</td>
+        <td><div class="text">New</div></td>
+        <td class="where">Before the time under a clip's picture on the Cameras tab, for a clip nobody has opened yet; followed by &quot; · &quot;</td>
+      </tr>
+      <tr>
+        <td class="key">stampYesterday</td>
+        <td><div class="text">Yesterday, <span class="hole">{time}</span></div></td>
+        <td class="where">When a clip was recorded, under its picture and in the viewer, for one from yesterday; {time} like 8:10 PM</td>
+      </tr>
+      <tr>
+        <td class="key">stampDay</td>
+        <td><div class="text"><span class="hole">{day}</span>, <span class="hole">{time}</span></div></td>
+        <td class="where">When a clip was recorded, for one from earlier this week; {day} is the weekday (Monday), {time} like 3:10 PM</td>
+      </tr>
+      <tr>
+        <td class="key">rang</td>
+        <td><div class="text">rang the bell</div></td>
+        <td class="where">After the time under a clip's picture and in the viewer, when the doorbell was pressed during it: &quot;12:42 PM · rang the bell&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">going</td>
+        <td><div class="text">still recording</div></td>
+        <td class="where">After the time under a clip's picture, while the camera is still recording it</td>
+      </tr>
+      <tr>
+        <td class="key">agoNow</td>
+        <td><div class="text">just now</div></td>
+        <td class="where">How long ago a clip from today was recorded, in the line under its name in the viewer: &quot;12:42 PM, just now&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">agoMinutes</td>
+        <td><div class="text"><span class="form">one</span>1 minute ago</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> minutes ago</div></td>
+        <td class="where">The same, under an hour</td>
+      </tr>
+      <tr>
+        <td class="key">agoHours</td>
+        <td><div class="text"><span class="form">one</span>1 hour ago</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> hours ago</div></td>
+        <td class="where">The same, an hour or more</td>
+      </tr>
+      <tr>
+        <td class="key">viewerWhen</td>
+        <td><div class="text"><span class="hole">{time}</span>, <span class="hole">{ago}</span></div></td>
+        <td class="where">The time in the viewer's line for a clip from today: &quot;12:42 PM, 18 minutes ago&quot;; {ago} is one of the ago entries</td>
+      </tr>
+      <tr>
+        <td class="key">restCount</td>
+        <td><div class="text"><span class="hole">{n}</span> more</div></td>
+        <td class="where">Big number on the last card in the row of clips on a wall, standing for the clips that didn't fit; also the picture of the last row on a phone</td>
+      </tr>
+      <tr>
+        <td class="key">restFirstAt</td>
+        <td><div class="text"><span class="hole">{day}</span>, the first at <span class="hole">{time}</span></div></td>
+        <td class="where">Under the count on the last card in the row: &quot;today, the first at 6:48 AM&quot;; {day} is a dayWord entry</td>
+      </tr>
+      <tr>
+        <td class="key">restFirstOn</td>
+        <td><div class="text"><span class="hole">{day}</span>, the first on <span class="hole">{when}</span></div></td>
+        <td class="where">The same with This week chosen: &quot;this week, the first on Monday, 3:10 PM&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">seeAll</td>
+        <td><div class="text">See all</div></td>
+        <td class="where">Under the picture of the last card in the row on a wall; plays the first clip it stands for, and Earlier walks back from there</td>
+      </tr>
+      <tr>
+        <td class="key">seeAllOf</td>
+        <td><div class="text">See all of <span class="hole">{day}</span></div></td>
+        <td class="where">The last row of clips on a phone; opens the rest of the list; {day} is a dayWord entry</td>
+      </tr>
+      <tr>
+        <td class="key">earlier</td>
+        <td><div class="text">Earlier</div></td>
+        <td class="where">Button along the foot of the viewer while a clip plays; plays the clip recorded before it</td>
+      </tr>
+      <tr>
+        <td class="key">keep</td>
+        <td><div class="text">Keep it</div></td>
+        <td class="where">Button along the foot of the viewer; keeps the clip until somebody deletes it, instead of the 2 weeks the hub keeps clips</td>
+      </tr>
+      <tr>
+        <td class="key">kept</td>
+        <td><div class="text">Kept</div></td>
+        <td class="where">The same button once pressed; pressing it again lets the clip go after its 2 weeks</td>
+      </tr>
+      <tr>
+        <td class="key">keepFailed</td>
+        <td><div class="text">Couldn’t keep that clip. Try again in a moment.</div></td>
+        <td class="where">Notice at the foot of the screen when Keep it in the viewer didn't reach the hub</td>
+      </tr>
+      <tr>
+        <td class="key">watchLive</td>
+        <td><div class="text">Watch live</div></td>
+        <td class="where">Button along the foot of the viewer; opens the live picture of the camera that recorded the clip</td>
+      </tr>
+    </table>
+  </section>
+  <section id="panel-recordon">
+    <h2>recordOn</h2>
+    <div class="cat">Panel</div>
+    <p class="lede">Turning camera recording on and changing it, on a Hub Plus: the offer under the live cameras on the Cameras tab (wall and phone), the Cameras row on The hub, and the page that row opens (design/recording-on/, A).</p>
+    <table>
+      <tr>
+        <td class="key">title</td>
+        <td><div class="text">Save camera recordings</div></td>
+        <td class="where">Heading of the offer under the live cameras on the Cameras tab, on a hub that can record and isn't yet</td>
+      </tr>
+      <tr>
+        <td class="key">lede</td>
+        <td><div class="text">When a camera sees a person, car or animal, the hub can save a clip to a USB drive plugged into it.</div></td>
+        <td class="where">First sentence under Save camera recordings, wall and phone</td>
+      </tr>
+      <tr>
+        <td class="key">ledeWhere</td>
+        <td><div class="text">Clips stay on that drive and nowhere else.</div></td>
+        <td class="where">Second sentence under Save camera recordings, on a wall only, while no drive is plugged in</td>
+      </tr>
+      <tr>
+        <td class="key">plug</td>
+        <td><div class="text">Plug a USB drive into the hub</div></td>
+        <td class="where">The drive line of the offer while no USB drive is plugged in</td>
+      </tr>
+      <tr>
+        <td class="key">waiting</td>
+        <td><div class="text">Waiting for a drive…</div></td>
+        <td class="where">Under Plug a USB drive into the hub, beside a lamp-colored dot; the offer changes by itself when a drive is plugged in</td>
+      </tr>
+      <tr>
+        <td class="key">ghost</td>
+        <td><div class="text">Clips will show here, newest first.</div></td>
+        <td class="where">Under the three empty outlines of clips on the right of the offer, on a wall, while no drive is plugged in</td>
+      </tr>
+      <tr>
+        <td class="key">drive</td>
+        <td><div class="text">Drive</div></td>
+        <td class="where">Small capitals over the drive column of the offer, and the first row of the Camera recordings page</td>
+      </tr>
+      <tr>
+        <td class="key">driveName</td>
+        <td><div class="text"><span class="hole">{model}</span>, <span class="hole">{size}</span></div></td>
+        <td class="where">The drive's name in the offer and on the Camera recordings page: &quot;SanDisk Extreme, 1 TB&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">noModel</td>
+        <td><div class="text">USB drive</div></td>
+        <td class="where">{model} for a drive that doesn't say what it is</td>
+      </tr>
+      <tr>
+        <td class="key">free</td>
+        <td><div class="text"><span class="hole">{free}</span> free. Files already on the drive aren’t changed.</div></td>
+        <td class="where">Under the drive's name in the offer, on a wall: &quot;931 GB free. Files…&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">freeShort</td>
+        <td><div class="text"><span class="hole">{free}</span> free</div></td>
+        <td class="where">Under the drive's name in the offer on a phone</td>
+      </tr>
+      <tr>
+        <td class="key">unwritable</td>
+        <td><div class="text">The hub can’t write to this drive as it is. To use it, the hub erases it, and everything on it is lost.</div></td>
+        <td class="where">Under the drive's name in the offer, for a drive whose format the hub can't write to</td>
+      </tr>
+      <tr>
+        <td class="key">typeErase</td>
+        <td><div class="text">Type erase to use this drive</div></td>
+        <td class="where">Placeholder of the box under that line; Start recording waits until the word is typed<div class="note">Only the word erase, typed, lets the drive be erased</div></td>
+      </tr>
+      <tr>
+        <td class="key">another</td>
+        <td><div class="text">Another drive</div></td>
+        <td class="where">Small button beside the drive when more than one USB drive is plugged in; moves to the next</td>
+      </tr>
+      <tr>
+        <td class="key">keepFor</td>
+        <td><div class="text">Keep clips for</div></td>
+        <td class="where">Small capitals over the three lengths in the offer, and its row on the Camera recordings page</td>
+      </tr>
+      <tr>
+        <td class="key">week</td>
+        <td><div class="text">1 week</div></td>
+        <td class="where">First length clips are kept for</td>
+      </tr>
+      <tr>
+        <td class="key">weeks</td>
+        <td><div class="text">2 weeks</div></td>
+        <td class="where">Second length clips are kept for; chosen to start with</td>
+      </tr>
+      <tr>
+        <td class="key">month</td>
+        <td><div class="text">1 month</div></td>
+        <td class="where">Third length clips are kept for</td>
+      </tr>
+      <tr>
+        <td class="key">keepSay</td>
+        <td><div class="text"><span class="form">one</span>Clips you keep stay until you delete them. <span class="hole">{days}</span> from 1 camera uses about <span class="hole">{gb}</span> GB.</div><div class="text"><span class="form">other</span>Clips you keep stay until you delete them. <span class="hole">{days}</span> from <span class="hole">{n}</span> cameras uses about <span class="hole">{gb}</span> GB.</div></td>
+        <td class="where">Under the lengths, on a wall and on the Camera recordings page; {days} like 2 weeks, {gb} rounded</td>
+      </tr>
+      <tr>
+        <td class="key">cameras</td>
+        <td><div class="text">Cameras</div></td>
+        <td class="where">Small capitals over the list of cameras in the offer, each with a switch</td>
+      </tr>
+      <tr>
+        <td class="key">why</td>
+        <td><div class="text">Can’t be recorded. Its video goes to <span class="hole">{maker}</span>, not the hub.</div></td>
+        <td class="where">Under a camera that comes through its maker's cloud, in place of its switch: &quot;Its video goes to Ring&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">whyOther</td>
+        <td><div class="text">Can’t be recorded. Its video doesn’t come to the hub.</div></td>
+        <td class="where">The same, when the hub can't name who the video goes to</td>
+      </tr>
+      <tr>
+        <td class="key">count</td>
+        <td><div class="text">Recording <span class="hole">{n}</span> of <span class="hole">{of}</span> cameras</div></td>
+        <td class="where">The cameras line of the offer on a phone, with Change beside it</td>
+      </tr>
+      <tr>
+        <td class="key">countAll</td>
+        <td><div class="text"><span class="form">one</span>Recording the camera</div><div class="text"><span class="form">other</span>Recording all <span class="hole">{n}</span> cameras</div></td>
+        <td class="where">The same line when every camera can be recorded and is on</td>
+      </tr>
+      <tr>
+        <td class="key">whyShort</td>
+        <td><div class="text"><span class="hole">{name}</span> can’t be recorded. Its video goes to <span class="hole">{maker}</span>.</div></td>
+        <td class="where">Under that line on a phone, for a camera that comes through its maker's cloud</td>
+      </tr>
+      <tr>
+        <td class="key">whyShortOther</td>
+        <td><div class="text"><span class="hole">{name}</span> can’t be recorded.</div></td>
+        <td class="where">The same, when the hub can't name who the video goes to</td>
+      </tr>
+      <tr>
+        <td class="key">start</td>
+        <td><div class="text">Start recording</div></td>
+        <td class="where">Lamp-colored button at the foot of the offer; asks for the passcode</td>
+      </tr>
+      <tr>
+        <td class="key">later</td>
+        <td><div class="text">You can change this later in The hub.</div></td>
+        <td class="where">Beside Start recording, on a wall</td>
+      </tr>
+      <tr>
+        <td class="key">starting</td>
+        <td><div class="text">Starting…</div></td>
+        <td class="where">Start recording while the hub mounts the drive and starts recording</td>
+      </tr>
+      <tr>
+        <td class="key">unplugged</td>
+        <td><div class="text">The drive for camera recordings isn’t plugged in. Plug <span class="hole">{model}</span> back into the hub to keep recording.</div></td>
+        <td class="where">On the Cameras tab, under the live cameras, while recording is on and its drive is unplugged</td>
+      </tr>
+      <tr>
+        <td class="key">hubRow</td>
+        <td><div class="text">Cameras</div></td>
+        <td class="where">Label of the recording row on The hub, on a hub that can record</td>
+      </tr>
+      <tr>
+        <td class="key">hubOn</td>
+        <td><div class="text"><span class="form">one</span>Recording 1 camera</div><div class="text"><span class="form">other</span>Recording <span class="hole">{n}</span> cameras</div></td>
+        <td class="where">The recording row on The hub while recording is on</td>
+      </tr>
+      <tr>
+        <td class="key">hubOnSub</td>
+        <td><div class="text">Clips kept for <span class="hole">{days}</span> on <span class="hole">{model}</span> · <span class="hole">{free}</span> free.</div></td>
+        <td class="where">Under Recording 3 cameras on The hub; {days} like 2 weeks</td>
+      </tr>
+      <tr>
+        <td class="key">hubOff</td>
+        <td><div class="text">Not recording</div></td>
+        <td class="where">The recording row on The hub while recording is off</td>
+      </tr>
+      <tr>
+        <td class="key">hubOffSub</td>
+        <td><div class="text">Clips can be saved to a USB drive plugged into the hub.</div></td>
+        <td class="where">Under Not recording on The hub</td>
+      </tr>
+      <tr>
+        <td class="key">hubSetUp</td>
+        <td><div class="text">Set up</div></td>
+        <td class="where">Button on the recording row on The hub while recording is off; opens the Cameras tab, where the offer is</td>
+      </tr>
+      <tr>
+        <td class="key">hubUnplugged</td>
+        <td><div class="text">The drive isn’t plugged in</div></td>
+        <td class="where">The recording row on The hub while recording is on and its drive is unplugged</td>
+      </tr>
+      <tr>
+        <td class="key">hubUnpluggedSub</td>
+        <td><div class="text">Plug <span class="hole">{model}</span> back into the hub to keep recording.</div></td>
+        <td class="where">Under The drive isn't plugged in, on The hub</td>
+      </tr>
+      <tr>
+        <td class="key">page</td>
+        <td><div class="text">Camera recordings</div></td>
+        <td class="where">Title of the page Change opens from the Cameras row on The hub</td>
+      </tr>
+      <tr>
+        <td class="key">stop</td>
+        <td><div class="text">Stop recording</div></td>
+        <td class="where">Button near the foot of the Camera recordings page; asks for the passcode</td>
+      </tr>
+      <tr>
+        <td class="key">stopSay</td>
+        <td><div class="text">Clips already saved stay on the drive.</div></td>
+        <td class="where">Under Stop recording</td>
+      </tr>
+      <tr>
+        <td class="key">clear</td>
+        <td><div class="text">Hold to delete all clips</div></td>
+        <td class="where">Hold button at the foot of the Camera recordings page; asks for the passcode</td>
+      </tr>
+      <tr>
+        <td class="key">clearSay</td>
+        <td><div class="text">Kept clips are deleted too. Other files on the drive aren’t changed.</div></td>
+        <td class="where">Under Hold to delete all clips</td>
+      </tr>
+      <tr>
+        <td class="key">cleared</td>
+        <td><div class="text">All clips deleted</div></td>
+        <td class="where">The same button, drained, after the hold</td>
+      </tr>
+      <tr>
+        <td class="key">stopped</td>
+        <td><div class="text">Recording stopped</div></td>
+        <td class="where">Stop recording, drained, after the tap; the page stays until it is closed</td>
+      </tr>
+    </table>
+  </section>
   <section id="houses-app-houses">
     <h2>houses</h2>
     <div class="cat">Houses app</div>
@@ -17951,6 +18878,11 @@
         <td><div class="text">Type the code the house showed you.</div></td>
         <td class="where">Under the Add a house heading, above eight boxes for the code<div class="note">8 letters and digits, shown in two groups of four; case, spaces and dashes are ignored, and it is tried as soon as the eighth character is typed</div></td>
       </tr>
+      <tr>
+        <td class="key">noWifi</td>
+        <td><div class="text">Connect this phone to the house’s Wi‑Fi, then add it again.</div></td>
+        <td class="where">Error under the code on Add a house when a code was typed but no house is on the Wi-Fi this phone is on<div class="note">The code is tried at each house on this Wi-Fi; nobody types which house it is (design/one-address/, B)</div></td>
+      </tr>
       <tr class="flagged">
         <td class="key">askHint</td>
         <td><div class="text">No code? Ask the house you’re in. Somebody says yes on its screen.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
@@ -17962,9 +18894,19 @@
         <td class="where">Small caption over the houses found on the Wi-Fi this phone is on</td>
       </tr>
       <tr>
+        <td class="key">nearOne</td>
+        <td><div class="text">The house on this Wi‑Fi</div></td>
+        <td class="where">Name line of the one house found on the Wi-Fi this phone is on, beside Ask to join<div class="note">A house's own name is never shown (design/one-address/, B)</div></td>
+      </tr>
+      <tr>
+        <td class="key">nearMany</td>
+        <td><div class="text">A house on this Wi‑Fi</div></td>
+        <td class="where">Name line of each house found on the Wi-Fi this phone is on, when there is more than one, beside Ask to join</td>
+      </tr>
+      <tr>
         <td class="key">nearSub</td>
-        <td><div class="text">On the Wi‑Fi you’re on</div></td>
-        <td class="where">Second line of a house found on this Wi-Fi, under its web address name</td>
+        <td><div class="text">Somebody says yes on its screen</div></td>
+        <td class="where">Second line of a house found on this Wi-Fi, under The house on this Wi‑Fi</td>
       </tr>
       <tr>
         <td class="key">askToJoin</td>
@@ -17977,21 +18919,6 @@
         <td class="where">Small line under the code boxes when no house is found on this Wi-Fi<div class="note">This house and Add this phone to Houses must match the panel's own words for that page and row</div></td>
       </tr>
       <tr>
-        <td class="key">whichCap</td>
-        <td><div class="text">Which house</div></td>
-        <td class="where">Small caption over the web address box, shown when no house is found on this Wi-Fi</td>
-      </tr>
-      <tr>
-        <td class="key">addressPlaceholder</td>
-        <td><div class="text">yourhouse.<span class="hole">{zone}</span></div></td>
-        <td class="where">Placeholder in the web address box on Add a house; {zone} is the app's own domain, elyir.app</td>
-      </tr>
-      <tr>
-        <td class="key">addressLabel</td>
-        <td><div class="text">The house’s web address</div></td>
-        <td class="where">Screen reader label of the web address box on Add a house</td>
-      </tr>
-      <tr>
         <td class="key">addIt</td>
         <td><div class="text">Add it</div></td>
         <td class="where">Main button on Add a house; enabled once all eight characters of the code are typed</td>
@@ -18000,11 +18927,6 @@
         <td class="key">notNow</td>
         <td><div class="text">Not now</div></td>
         <td class="where">Second button on Add a house, beside Add it; goes back to the house that was open, or to the first screen<div class="note">Hidden when there is nowhere to go back to</div></td>
-      </tr>
-      <tr>
-        <td class="key">noAddress</td>
-        <td><div class="text">Which house is it? Type its web address.</div></td>
-        <td class="where">Error under the code on Add a house when a code was typed but no house is on this Wi-Fi and no web address was given</td>
       </tr>
       <tr>
         <td class="key">cantAsk</td>
@@ -18328,47 +19250,42 @@
   <section id="hub-address">
     <h2>address</h2>
     <div class="cat">Hub</div>
-    <p class="lede">The house's own web address, for using it away from home: errors while choosing a name, claiming it, paying for it and turning it on or off.</p>
+    <p class="lede">Away from home: errors while setting the house up for it on Elyir's service, paying for it, and turning it on or off. The house's own name there is the hub's and never shown.</p>
     <table>
-      <tr class="flagged">
-        <td class="key">serviceDown</td>
-        <td><div class="text">The address service is not answering right now. The house is fine. Try again in a while.</div><div class="flags"><span class="flag">Vague amount or time</span></div></td>
-        <td class="where">Error line on the address step (the 'Use it anywhere?' step at the end of setup, and on People) when Elyir's address service could not be reached at all<div class="note">The service is Elyir's relay at the maker's end; the request gives up after 8 seconds.</div></td>
-      </tr>
       <tr>
-        <td class="key">couldNotCheck</td>
-        <td><div class="text">The address service could not check that name just now.</div></td>
-        <td class="where">Error line on the address step while a name is typed, when the service answered but not with a yes or no</td>
+        <td class="key">serviceDown</td>
+        <td><div class="text">Away from home isn't answering right now. Everything at home still works. Try again in a minute.</div></td>
+        <td class="where">Error line under a phone on People, in the box asking for away from home, or toast on The hub's Away from home row, when Elyir's service could not be reached at all<div class="note">The service is Elyir's relay at the maker's end; the request gives up after 8 seconds.</div></td>
       </tr>
       <tr>
         <td class="key">alreadyHas</td>
-        <td><div class="text">This house already has an address.</div></td>
-        <td class="where">Error line on the address step if a second name is claimed for a house that already has one</td>
+        <td><div class="text">This house is already set up to work away from home.</div></td>
+        <td class="where">Error under a phone on People if away from home is asked for a second time; only an out-of-date page reaches it</td>
       </tr>
       <tr>
         <td class="key">notAnAddress</td>
-        <td><div class="text">That cannot be an address.</div></td>
-        <td class="where">Error line on the address step when the service refuses a name's spelling and gave no reason of its own<div class="note">The service's own reason is shown in its place when it gives one.</div></td>
+        <td><div class="text">Away from home couldn't be set up for this house.</div></td>
+        <td class="where">Error under a phone on People when Elyir's service refuses the name the hub made up for the house and gave no reason of its own<div class="note">The name is the hub's own and never shown (design/one-address/, B). The service's own reason is shown in its place when it gives one.</div></td>
       </tr>
       <tr>
         <td class="key">tooManyTries</td>
         <td><div class="text">Too many tries today. Try again tomorrow.</div></td>
-        <td class="where">Error line on the address step when the service limits how many names a house may try, and gave no reason of its own<div class="note">The service's own reason is shown in its place when it gives one.</div></td>
+        <td class="where">Error under a phone on People when Elyir's service limits how many times a house may be set up, and gave no reason of its own<div class="note">The service's own reason is shown in its place when it gives one.</div></td>
       </tr>
       <tr>
         <td class="key">couldNotTake</td>
-        <td><div class="text">The address service could not take that name just now.</div></td>
-        <td class="where">Error line on the address step when claiming a free name failed on the service's side</td>
+        <td><div class="text">Away from home couldn't be set up just now. Try again in a minute.</div></td>
+        <td class="where">Error under a phone on People when setting the house up for away from home failed on Elyir's side<div class="note">The hub tries 4 made-up names before giving up</div></td>
       </tr>
       <tr class="flagged">
         <td class="key">payDown</td>
         <td><div class="text">The payment page is not answering right now. Try again in a while.</div><div class="flags"><span class="flag">Vague amount or time</span></div></td>
-        <td class="where">Error line on the address step when the Elyir account's payment page could not give the wall a code to scan</td>
+        <td class="where">Error line under a phone on People, in the box asking for away from home, when the Elyir account's payment page could not give a code to scan</td>
       </tr>
       <tr>
         <td class="key">noneYet</td>
-        <td><div class="text">This house has no address yet.</div></td>
-        <td class="where">Error toast if the web address is turned on or off before the house has one; only an out-of-date page reaches it</td>
+        <td><div class="text">This house isn't set up to work away from home yet.</div></td>
+        <td class="where">Error toast if away from home is turned on or off on The hub before the house has it; only an out-of-date page reaches it</td>
       </tr>
     </table>
   </section>
@@ -18969,28 +19886,28 @@
       </tr>
       <tr>
         <td class="key">addressChosenWhere</td>
-        <td><div class="text">The house's web address is chosen on the wall screen, or on a phone that joined with the passcode.</div></td>
-        <td class="where">Error on the web address step when the phone may not choose it<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused.</div></td>
+        <td><div class="text">Away from home is turned on from the wall screen, or a phone that joined with the passcode.</div></td>
+        <td class="where">Error under a phone on People when this phone may not set the house up for away from home<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused.</div></td>
       </tr>
       <tr>
         <td class="key">addressPaidWhere</td>
-        <td><div class="text">The house's web address is paid for from the wall screen, or a phone that joined with the passcode.</div></td>
-        <td class="where">Error on the web address step when the phone may not pay for it<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused. Paying itself always happens on a phone, never on the wall (AGENTS.md §5); 'from the wall screen' here means starting it.</div></td>
+        <td><div class="text">Away from home is paid for from the wall screen, or a phone that joined with the passcode.</div></td>
+        <td class="where">Error under a phone on People when this phone may not start paying for away from home<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused. Paying itself always happens on a phone, never on the wall (AGENTS.md §5); 'from the wall screen' here means starting it.</div></td>
       </tr>
       <tr>
         <td class="key">nothingToPay</td>
         <td><div class="text">There is nothing to pay for here.</div></td>
-        <td class="where">Error on the web address step when there is no payment waiting</td>
+        <td class="where">Error under a phone on People, in the box asking for away from home, when there is no payment waiting</td>
       </tr>
       <tr>
         <td class="key">addressTurnPasscode</td>
-        <td><div class="text">Turning the web address on or off needs the passcode.</div></td>
-        <td class="where">Error on The hub's web address row when the phone may not turn it on or off<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused.</div></td>
+        <td><div class="text">Turning away from home on or off needs the passcode.</div></td>
+        <td class="where">Error on The hub's Away from home row when the phone may not turn it on or off<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused.</div></td>
       </tr>
       <tr>
         <td class="key">addressGiveBackPasscode</td>
-        <td><div class="text">Giving the web address back needs the passcode.</div></td>
-        <td class="where">Error on The hub's web address row when the phone may not give it back<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused.</div></td>
+        <td><div class="text">Stopping away from home for good needs the passcode.</div></td>
+        <td class="where">Error when a phone that may not stops away from home for good, as Not now does under a phone on People before anybody has paid<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused.</div></td>
       </tr>
       <tr>
         <td class="key">developerPagePasscode</td>
@@ -19732,6 +20649,26 @@
         <td class="where">Line under the command box when a thing was named with no word the house understands for it; {who} is the thing or group with its first letter lowercased (&quot;kitchen lights&quot;, &quot;all 3 fans&quot;, or a name), {name} the first thing's own name</td>
       </tr>
       <tr>
+        <td class="key">didYouMean</td>
+        <td><div class="text">Did you mean <span class="hole">{name}</span>?</div></td>
+        <td class="where">Line under the command box, and on the card after a spoken sentence, when the sentence named something the house could not be sure of; {name} is the thing it most likely meant</td>
+      </tr>
+      <tr>
+        <td class="key">didYouMeanOr</td>
+        <td><div class="text">Did you mean <span class="hole">{names}</span> or <span class="hole">{last}</span>?</div></td>
+        <td class="where">As didYouMean when two or three things fit; {names} is the first ones joined by commas, {last} the last</td>
+      </tr>
+      <tr>
+        <td class="key">whatDidYouMean</td>
+        <td><div class="text">OK, what did you mean?</div></td>
+        <td class="where">On the card after somebody answered no to didYouMean; the house then listens once more</td>
+      </tr>
+      <tr>
+        <td class="key">whichOne</td>
+        <td><div class="text">Which one?</div></td>
+        <td class="where">On the card after somebody answered yes to a didYouMeanOr question, which offered several things</td>
+      </tr>
+      <tr>
         <td class="key">notAnswering</td>
         <td><div class="text"><span class="hole">{name}</span> isn't answering.</div></td>
         <td class="where">Line under the command box when the one thing asked didn't respond; {name} is the thing</td>
@@ -20155,6 +21092,91 @@
         <td class="key">alarmSilent</td>
         <td><div class="text">silent</div></td>
         <td class="where">An alarm's state word in answers, when it is quiet</td>
+      </tr>
+      <tr>
+        <td class="key">whenTime</td>
+        <td><div class="text">The house heard a time in that but couldn't tell when. Try &quot;porch light on at sunset and off at bedtime&quot;.</div></td>
+        <td class="where">Line under the command box when a sentence has a time in it the grammar can't read; nothing is done now<div class="note">A sentence with a time in it is never done now (design/routines/). The example must stay one the grammar reads.</div></td>
+      </tr>
+      <tr>
+        <td class="key">whenStart</td>
+        <td><div class="text">When should it start? Try &quot;porch light on at sunset and off at bedtime&quot;.</div></td>
+        <td class="where">Line under the command box when a sentence says when something stops but not when it starts</td>
+      </tr>
+      <tr>
+        <td class="key">routineMeant</td>
+        <td><div class="text">Did you mean <span class="hole">{name}</span>? Say it again with that name and the time.</div></td>
+        <td class="where">Line under the command box when a sentence has a time but names something the house is unsure of; {name} is its best guess. Nothing is asked or done</td>
+      </tr>
+      <tr>
+        <td class="key">routineWhat</td>
+        <td><div class="text">That has a time in it, so it would be a routine, but the house couldn't tell what to do: <span class="hole">{why}</span></div></td>
+        <td class="where">Line under the command box when a sentence has a time but what to do isn't understood; {why} is the line the house would have said for the sentence without the time</td>
+      </tr>
+      <tr>
+        <td class="key">routineCant</td>
+        <td><div class="text"><span class="hole">{name}</span> can't be done by a routine yet.</div></td>
+        <td class="where">Line under the command box when a timed sentence asks a thing to do something a routine can't do; {name} is the thing's name</td>
+      </tr>
+      <tr>
+        <td class="key">routineCantUndo</td>
+        <td><div class="text">A routine can turn things on and off, or open and close them, at a specific time. Say what should happen at the end.</div></td>
+        <td class="where">Line under the command box when a timed sentence says until or for, but what it starts can't simply be undone (a scene, a temperature)</td>
+      </tr>
+      <tr>
+        <td class="key">routineCantKeep</td>
+        <td><div class="text">The house couldn't make that into a routine it can run.</div></td>
+        <td class="where">Line under the command box when a timed sentence was read but the routine it made fails the house's check</td>
+      </tr>
+      <tr>
+        <td class="key">routineNoteWhen</td>
+        <td><div class="text">Tell you when what? Try &quot;tell me when the back door is left open for 10 minutes&quot;.</div></td>
+        <td class="where">Line under the command box when someone asks to be told without saying about what</td>
+      </tr>
+      <tr>
+        <td class="key">routineWhichRoom</td>
+        <td><div class="text">Which room? Try &quot;kitchen lights on when someone walks into the kitchen&quot;.</div></td>
+        <td class="where">Line under the command box when a sentence says when someone walks in, without a room</td>
+      </tr>
+      <tr>
+        <td class="key">routineSceneName</td>
+        <td><div class="text"><span class="hole">{scene}</span> in the <span class="hole">{room}</span></div></td>
+        <td class="where">Name of a routine made from a sentence that sets a room's scene, as in &quot;Movie in the Living room&quot;; {scene} is the scene's name, {room} the room's</td>
+      </tr>
+      <tr>
+        <td class="key">routineNames</td>
+        <td><div class="text"><span class="hole">{first}</span> and <span class="hole">{last}</span></div></td>
+        <td class="where">Name of a routine made from a sentence naming several things, as in &quot;Porch light and Christmas tree&quot;; {first} is every name but the last, comma separated</td>
+      </tr>
+      <tr>
+        <td class="key">routineName</td>
+        <td><div class="text">A routine</div></td>
+        <td class="where">Name of a routine made from a sentence, when nothing in it gives it a better one</td>
+      </tr>
+      <tr>
+        <td class="key">routineDoorName</td>
+        <td><div class="text"><span class="hole">{door}</span> left open</div></td>
+        <td class="where">Name of a routine made from &quot;tell me when the back door is left open&quot;; {door} is the door's name</td>
+      </tr>
+      <tr>
+        <td class="key">routineDoorNote</td>
+        <td><div class="text"><span class="hole">{door}</span> has been open for <span class="hole">{n}</span> minutes.</div></td>
+        <td class="where">The note the house sends when a door has been left open, from a routine somebody said; {door} is the door's name, {n} the minutes</td>
+      </tr>
+      <tr>
+        <td class="key">routineDoorOpened</td>
+        <td><div class="text"><span class="hole">{door}</span> opened.</div></td>
+        <td class="where">The note the house sends when a door opens, from a routine somebody said; {door} is the door's name</td>
+      </tr>
+      <tr>
+        <td class="key">routineReady</td>
+        <td><div class="text">Here it is as a routine. Nothing happens until you keep it.</div></td>
+        <td class="where">Screen reader text for the routine card that appears over the command box after a sentence with a time in it</td>
+      </tr>
+      <tr>
+        <td class="key">routineReadySpoken</td>
+        <td><div class="text">Here's that as a routine. Tap Keep it to save it.</div></td>
+        <td class="where">Said out loud after a spoken sentence with a time in it, when the routine card appears on the screen</td>
       </tr>
     </table>
   </section>
@@ -20955,8 +21977,8 @@
       </tr>
       <tr>
         <td class="key">phoneMoved</td>
-        <td><div class="text">switched <span class="hole">{name}</span> to the house's web address.</div></td>
-        <td class="where">Who changed what row: a phone was moved onto the house's own web address; {name} is the phone</td>
+        <td><div class="text">switched <span class="hole">{name}</span> to the Houses app.</div></td>
+        <td class="where">Who changed what row: a phone was moved into the Houses app, which reaches the house away from home; {name} is the phone</td>
       </tr>
       <tr>
         <td class="key">phoneAnywhere</td>
@@ -21170,23 +22192,23 @@
       </tr>
       <tr>
         <td class="key">addressClaimed</td>
-        <td><div class="text">took a web address for the house.</div></td>
-        <td class="where">Who changed what row: the house took its own web address for use away from home</td>
+        <td><div class="text">set the house up to work away from home.</div></td>
+        <td class="where">Who changed what row: the house was set up to work away from home</td>
       </tr>
       <tr>
         <td class="key">addressOn</td>
-        <td><div class="text">turned the web address on.</div></td>
+        <td><div class="text">turned away from home on.</div></td>
         <td class="where">Who changed what row</td>
       </tr>
       <tr>
         <td class="key">addressOff</td>
-        <td><div class="text">turned the web address off.</div></td>
+        <td><div class="text">turned away from home off.</div></td>
         <td class="where">Who changed what row</td>
       </tr>
       <tr>
         <td class="key">addressReleased</td>
-        <td><div class="text">gave the web address back.</div></td>
-        <td class="where">Who changed what row: the house gave up its web address</td>
+        <td><div class="text">stopped away from home for good.</div></td>
+        <td class="where">Who changed what row: the house gave up its name on Elyir's service, so away from home is off for good</td>
       </tr>
       <tr>
         <td class="key">hubWifi</td>
@@ -22457,8 +23479,8 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       </tr>
       <tr>
         <td class="key">needsAddress</td>
-        <td><div class="text">This house needs its web address to tell this phone.</div></td>
-        <td class="where">Note handed to a phone in the store app (as push_note on its own record) when it has notifications on but the house has no web address, so nothing can reach it<div class="note">No panel screen reads push_note yet (December 2026); it is meant for the store app's Notifications setting.</div></td>
+        <td><div class="text">Notifications from this house reach this phone once away from home is on.</div></td>
+        <td class="where">Note handed to a phone in the store app (as push_note on its own record) when it has notifications on but the house isn't set up for away from home, so nothing can reach it<div class="note">No panel screen reads push_note yet (December 2026); it is meant for the store app's Notifications setting.</div></td>
       </tr>
       <tr>
         <td class="key">cannotReach</td>
@@ -22469,6 +23491,118 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td class="key">keyMismatch</td>
         <td><div class="text">This phone's key doesn't match itself.</div></td>
         <td class="where">Error toast when turning on notifications fails because the phone's signing key pair doesn't belong together</td>
+      </tr>
+    </table>
+  </section>
+  <section id="hub-recording">
+    <h2>recording</h2>
+    <div class="cat">Hub</div>
+    <p class="lede">What the hub says about camera recordings (recording.py): what each clip shows, the line it puts first on What happened, what it says when the recorder doesn't answer, and why it couldn't start recording on a drive.</p>
+    <table>
+      <tr>
+        <td class="key">person</td>
+        <td><div class="text">someone</div></td>
+        <td class="where">Inside a clip's name on the Cameras tab and in the viewer (&quot;Someone at the front door&quot;), for a person the camera saw<div class="note">Never who: a face is never named. The first word of a clip's name is given a capital</div></td>
+      </tr>
+      <tr>
+        <td class="key">car</td>
+        <td><div class="text">a car</div></td>
+        <td class="where">Inside a clip's name, for a car (&quot;A car at the garage&quot;)</td>
+      </tr>
+      <tr>
+        <td class="key">dog</td>
+        <td><div class="text">a dog</div></td>
+        <td class="where">Inside a clip's name, for a dog</td>
+      </tr>
+      <tr>
+        <td class="key">cat</td>
+        <td><div class="text">a cat</div></td>
+        <td class="where">Inside a clip's name, for a cat</td>
+      </tr>
+      <tr class="flagged">
+        <td class="key">unknown</td>
+        <td><div class="text">something</div><div class="flags"><span class="flag">Vague amount or time</span></div></td>
+        <td class="where">Inside a clip's name when the recorder couldn't say what it saw<div class="note">Rare: the recorder only keeps people, cars, dogs and cats</div></td>
+      </tr>
+      <tr>
+        <td class="key">both</td>
+        <td><div class="text"><span class="hole">{first}</span> and <span class="hole">{last}</span></div></td>
+        <td class="where">A clip's name when the camera saw more than one kind: &quot;Someone and a car in the driveway&quot;; {first} may itself be a list joined with commas</td>
+      </tr>
+      <tr>
+        <td class="key">the</td>
+        <td><div class="text">the <span class="hole">{room}</span></div></td>
+        <td class="where">The room in a clip's name, lowercased: &quot;at the front door&quot;; left out when the room's name is somebody's (&quot;Jordan's room&quot;)</td>
+      </tr>
+      <tr>
+        <td class="key">at</td>
+        <td><div class="text">at <span class="hole">{place}</span></div></td>
+        <td class="where">The end of a clip's name when the room is a doorway, a gate, a porch or the garage: &quot;at the front door&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">in</td>
+        <td><div class="text">in <span class="hole">{place}</span></div></td>
+        <td class="where">The end of a clip's name for any other room: &quot;in the backyard&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">line</td>
+        <td><div class="text"><span class="form">one</span>1 clip from the cameras, <span class="hole">{at}</span>.</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> clips from the cameras, the last <span class="hole">{at}</span>.</div></td>
+        <td class="where">First row under While you were out (or In the last 36 hours) on What happened, on a hub that records; {at} is one of the at entries below. A tap opens the Cameras tab on that day</td>
+      </tr>
+      <tr>
+        <td class="key">lineOne</td>
+        <td><div class="text"><span class="form">one</span>1 clip from the camera, <span class="hole">{at}</span>.</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> clips from the camera, the last <span class="hole">{at}</span>.</div></td>
+        <td class="where">The same row in a house with one camera</td>
+      </tr>
+      <tr>
+        <td class="key">atTime</td>
+        <td><div class="text">at <span class="hole">{when}</span></div></td>
+        <td class="where">{at} in the What happened row for a clip from today; {when} like 12:42 pm</td>
+      </tr>
+      <tr>
+        <td class="key">onDay</td>
+        <td><div class="text">on <span class="hole">{when}</span></div></td>
+        <td class="where">{at} in the What happened row for an older clip; {when} is a weekday or a date like Aug 30</td>
+      </tr>
+      <tr>
+        <td class="key">seeThem</td>
+        <td><div class="text">See them</div></td>
+        <td class="where">Right side of the What happened row about clips, in the lamp color with an arrow; opens the Cameras tab on the day the row counted</td>
+      </tr>
+      <tr>
+        <td class="key">noAnswer</td>
+        <td><div class="text">The recordings didn’t answer. Try again in a moment.</div></td>
+        <td class="where">Notice at the foot of the screen when Keep it in the clip viewer reached the hub but not its recorder<div class="note">The recorder's own error is logged, never shown</div></td>
+      </tr>
+      <tr>
+        <td class="key">refusedHub</td>
+        <td><div class="text">This hub can’t record cameras. That needs a Hub Plus.</div></td>
+        <td class="where">Under Start recording on the Cameras tab, or under the drive on The hub's recording page, when the hub didn't start recording: this hub is too small to spot people in every frame</td>
+      </tr>
+      <tr>
+        <td class="key">refusedGone</td>
+        <td><div class="text">That drive isn’t plugged into the hub now.</div></td>
+        <td class="where">Under Start recording on the Cameras tab, or under the drive on The hub's recording page, when the hub didn't start recording: the drive was unplugged after the page showed it</td>
+      </tr>
+      <tr>
+        <td class="key">refusedUnwritable</td>
+        <td><div class="text">The hub can’t write to that drive as it is.</div></td>
+        <td class="where">Under Start recording on the Cameras tab, or under the drive on The hub's recording page, when the hub didn't start recording: the drive isn't set up in a way the hub can write to, and erase wasn't typed</td>
+      </tr>
+      <tr>
+        <td class="key">refusedErase</td>
+        <td><div class="text">Couldn’t erase that drive. Try another drive.</div></td>
+        <td class="where">Under Start recording on the Cameras tab, or under the drive on The hub's recording page, when the hub didn't start recording: erasing the drive failed</td>
+      </tr>
+      <tr>
+        <td class="key">refusedOpen</td>
+        <td><div class="text">Couldn’t open that drive. Try another drive.</div></td>
+        <td class="where">Under Start recording on the Cameras tab, or under the drive on The hub's recording page, when the hub didn't start recording: the drive couldn't be mounted</td>
+      </tr>
+      <tr>
+        <td class="key">refusedUnplugged</td>
+        <td><div class="text">The drive with the recordings isn’t plugged in.</div></td>
+        <td class="where">Under Delete all clips on The hub's recording page, when the drive is unplugged</td>
       </tr>
     </table>
   </section>
@@ -23126,6 +24260,41 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       <tr>
         <td class="key">deviceAction</td>
         <td><div class="text">a device outcome needs an action</div></td>
+        <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
+      </tr>
+      <tr>
+        <td class="key">bedtimeTrue</td>
+        <td><div class="text">&quot;bedtime&quot; must be true</div></td>
+        <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
+      </tr>
+      <tr>
+        <td class="key">offsetSeconds</td>
+        <td><div class="text">&quot;offset&quot; is seconds, before (minus) or after</div></td>
+        <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
+      </tr>
+      <tr>
+        <td class="key">untilObject</td>
+        <td><div class="text">&quot;until&quot; must be an object</div></td>
+        <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
+      </tr>
+      <tr>
+        <td class="key">untilOne</td>
+        <td><div class="text">&quot;until&quot; needs one of &quot;time&quot;, &quot;sun&quot;, &quot;bedtime&quot; or &quot;for&quot;</div></td>
+        <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
+      </tr>
+      <tr>
+        <td class="key">untilNeedsAfter</td>
+        <td><div class="text">&quot;until&quot; needs &quot;after&quot;: what to do when it comes</div></td>
+        <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
+      </tr>
+      <tr>
+        <td class="key">afterNeedsUntil</td>
+        <td><div class="text">&quot;after&quot; needs &quot;until&quot;: when to do it</div></td>
+        <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
+      </tr>
+      <tr>
+        <td class="key">onceDate</td>
+        <td><div class="text">&quot;once&quot; is a date, YYYY-MM-DD</div></td>
         <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
       </tr>
     </table>
