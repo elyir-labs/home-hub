@@ -29,7 +29,7 @@ const YESTERDAY = [
 
 export function momentsRoute(req, res, p, url, env) {
   if (!p.startsWith('/cameras/moments')) return false
-  const on = env.RECORDING !== '0' && env.PRETEND !== '1'
+  const on = (rec.on ?? env.RECORDING !== '0') && env.PRETEND !== '1' && !(rec.since && Date.now() - rec.since < 3000)
   const send = (body, type = 'application/json') => { res.writeHead(200, { 'Content-Type': type }); res.end(type === 'application/json' ? JSON.stringify(body) : body) }
   const now = Date.now() / 1000
   const midnight = new Date(); midnight.setHours(0, 0, 0, 0)
@@ -64,3 +64,44 @@ export function momentsRoute(req, res, p, url, env) {
 }
 
 const state = { kept: {}, seen: {} }
+
+/* Turning recording on (brain/hub/recording.py, design/recording-on/, A). RECORDING=0 is a Hub Plus that isn't recording
+   yet; REC_DRIVE says what is plugged in: none (the default), one (a SanDisk with room), two (that and one the hub can't write
+   to) or old (only that one). RING=1 adds the Ring camera the offer can't record. Starting takes three seconds, as a real
+   hub mounting a drive and starting its recorder does, and then the mock records. */
+const SANDISK = { serial: 'SN1', model: 'SanDisk Extreme', bytes: 1000204886016, free: 931e9, writable: true, recording: false }
+const OLD = { serial: 'SN2', model: 'Old drive', bytes: 500107862016, free: 0, writable: false, recording: false }
+const rec = { on: null, days: 14, off: [], declined: false, since: 0, drive: null }
+export function recordRoute(req, res, p, env) {
+  if (!p.startsWith('/cameras/recording')) return false
+  const send = (body, code = 200) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)) }
+  if (rec.on === null) rec.on = env.RECORDING !== '0'
+  const can = env.PRETEND !== '1'
+  const drives = ({ one: [SANDISK], two: [SANDISK, OLD], old: [OLD] })[env.REC_DRIVE] || []
+  const cameras = [['f2', 'Doorbell', 'Front door'], ['g1', 'Garage View', 'Garage'], ['y1', 'Backyard cam', 'Backyard']]
+    .map(([id, name, room]) => ({ id, name, room, can: true, maker: null, on: !rec.off.includes(id) }))
+  if (env.RING === '1') cameras.push({ id: 'y5', name: 'Side gate', room: 'Backyard', can: false, maker: 'Ring', on: false })
+  const busy = rec.since && Date.now() - rec.since < 3000
+  const state = () => ({
+    can, on: rec.on && !busy, plugged: rec.on, days: rec.days, offered: [7, 14, 30], cameras, declined: rec.declined, busy: !!busy, refused: null,
+    drive: rec.on ? { ...(rec.drive || SANDISK), free: 912e9, recording: true } : null,
+    drives: rec.on ? drives.filter(d => d.serial !== (rec.drive || SANDISK).serial) : drives })
+  if (req.method === 'GET') return send(state()), true
+  let b = ''; req.on('data', c => (b += c)); req.on('end', () => {
+    let v = {}; try { v = JSON.parse(b || '{}') } catch {}
+    if (p === '/cameras/recording/later') { rec.declined = true; return send({ declined: true }) }
+    if (p === '/cameras/recording' && req.method === 'DELETE') { rec.on = false; return send(state()) }
+    if (p === '/cameras/recording/clear') return send(state())
+    if (p === '/cameras/recording/settings') {
+      if (v.days) rec.days = v.days
+      for (const [id, on] of Object.entries(v.cameras || {})) rec.off = on ? rec.off.filter(x => x !== id) : [...rec.off, id]
+      return send(state())
+    }
+    const d = drives.find(x => x.serial === v.serial)
+    if (!d) return send({ detail: 'That drive isn’t plugged into the hub now.' }, 409)
+    if (!d.writable && !v.erase) return send({ detail: 'The hub can’t write to that drive as it is.' }, 409)
+    Object.assign(rec, { on: true, days: v.days || 14, off: v.off || [], declined: false, since: Date.now(), drive: d })
+    send({ ...state(), busy: true })
+  })
+  return true
+}

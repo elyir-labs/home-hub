@@ -151,6 +151,8 @@ export const store = reactive({
   cameraDay: 'today' as import('./api').MomentDay,
   goCameras: null as import('./api').MomentDay | null,
   moment: null as { list: import('./api').Moment[]; i: number } | null,
+  /* The hub's Set up for recording (design/recording-on/, A): opens the Cameras tab with the offer up, even after Not now. */
+  recordAsk: false,
   justAdded: null as { from?: string; ids: string[]; at: number } | null,   // what an add just brought, for New devices to put first (design/arrived/)
   sky: { elevation: -20, azimuth: 0, phase: 0, hour: 0, month: 6, condition: 'clear-night', guessed: true },   // what the sky draws; month is seasonal (0 midwinter → 6 midsummer, either hemisphere)
 })

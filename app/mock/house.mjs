@@ -22,7 +22,7 @@ import { checkSwitches, findSwitchLinks, removeSwitches, restoreSwitches, switch
 import { printerNotes, printersAsked, printersRoute } from './printers.mjs'
 import { powerRoute } from './power.mjs'
 import { photosRoute } from './photos.mjs'
-import { momentsRoute } from './moments.mjs'
+import { momentsRoute, recordRoute } from './moments.mjs'
 import { roomBackgrounds } from './backgrounds.mjs'
 import { developerRoute, developerStatus } from './developer.mjs'
 
@@ -126,6 +126,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
     { id: 'backyard', name: 'Backyard', intent: 'occupied', set_by: null, hold_until: null, devices: [
       dev('y1', 'Backyard cam', 'backyard', 'camera', 'recording', { light: 'y1l' }),   // a floodlight cam: the viewer offers its lamp
       dev('y1l', 'Backyard cam Light', 'backyard', 'light', 'off', {}),
+      /* a Ring camera (design/recording-on/): its video goes to Ring, so the offer says it can't be recorded. RING=1 */
+      ...(env.RING === '1' ? [dev('y5', 'Side gate', 'backyard', 'camera', 'idle', {}, 'Ring')] : []),
       dev('y2', 'Robot mower', 'backyard', 'vacuum', 'docked', {}),
       dev('y3', 'Walkway Pathlight Light', 'backyard', 'light', 'on', { motion: 'y4' }, 'Ring', { hw: 'hw-ring-wp', hw_name: 'Walkway Pathlight', named_by_unit: true }),   // its motion sensor is on its tile, not the strip
       dev('y4', 'Walkway Pathlight Motion', 'backyard', 'motion', 'on', {}, 'Ring', { hw: 'hw-ring-wp', hw_name: 'Walkway Pathlight', named_by_unit: true }),
@@ -676,6 +678,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (backgroundRoute(req, res, p)) return
     if (photosRoute(req, res, p, env)) return      // the photos a resting TV shows: mock/photos.mjs
     if (momentsRoute(req, res, p, url, env)) return   // what the cameras saw: mock/moments.mjs
+    if (recordRoute(req, res, p, env)) return      // turning recording on: mock/moments.mjs
     if (developerRoute(req, res, p)) return        // For working on the hub, ?dev= on the page: mock/developer.mjs
     if (p === '/setup/status') return json(res, developerStatus(req, status))
     if (p === '/update/notes') return json(res, { notes: releaseNotes[0], history: releaseNotes })

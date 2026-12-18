@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4887 entries</span><span>288 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 37</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 113</span></div>
+  <div class="sum"><span>4938 entries</span><span>288 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 37</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 113</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>144</span></a>
@@ -88,6 +88,7 @@
     <a href="#panel-rest">rest <span>87</span></a>
     <a href="#panel-scenes">scenes <span>24</span></a>
     <a href="#panel-cameras">cameras <span>38</span></a>
+    <a href="#panel-recordon">recordOn <span>45</span></a>
     <a href="#houses-app-houses">Houses app · houses <span>19</span></a>
     <a href="#houses-app-notifications">Houses app · notifications <span>12</span></a>
     <a href="#houses-app-adding">Houses app · adding <span>51</span></a>
@@ -123,7 +124,7 @@
     <a href="#hub-printers">Hub · printers <span>41</span></a>
     <a href="#hub-provision">Hub · provision <span>18</span></a>
     <a href="#hub-pusher">Hub · pusher <span>4</span></a>
-    <a href="#hub-recording">Hub · recording <span>15</span></a>
+    <a href="#hub-recording">Hub · recording <span>21</span></a>
     <a href="#hub-restart">Hub · restart <span>34</span></a>
     <a href="#hub-roofline">Hub · roofline <span>43</span></a>
     <a href="#hub-rooms">Hub · rooms <span>11</span></a>
@@ -18161,6 +18162,238 @@
       </tr>
     </table>
   </section>
+  <section id="panel-recordon">
+    <h2>recordOn</h2>
+    <div class="cat">Panel</div>
+    <p class="lede">Turning camera recording on and changing it, on a Hub Plus: the offer under the live cameras on the Cameras tab (wall and phone), the Cameras row on The hub, and the page that row opens (design/recording-on/, A).</p>
+    <table>
+      <tr>
+        <td class="key">title</td>
+        <td><div class="text">Save camera recordings</div></td>
+        <td class="where">Heading of the offer under the live cameras on the Cameras tab, on a hub that can record and isn't yet</td>
+      </tr>
+      <tr>
+        <td class="key">lede</td>
+        <td><div class="text">When a camera sees a person, car or animal, the hub can save a clip to a USB drive plugged into it.</div></td>
+        <td class="where">First sentence under Save camera recordings, wall and phone</td>
+      </tr>
+      <tr>
+        <td class="key">ledeWhere</td>
+        <td><div class="text">Clips stay on that drive and nowhere else.</div></td>
+        <td class="where">Second sentence under Save camera recordings, on a wall only, while no drive is plugged in</td>
+      </tr>
+      <tr>
+        <td class="key">plug</td>
+        <td><div class="text">Plug a USB drive into the hub</div></td>
+        <td class="where">The drive line of the offer while no USB drive is plugged in</td>
+      </tr>
+      <tr>
+        <td class="key">waiting</td>
+        <td><div class="text">Waiting for a drive…</div></td>
+        <td class="where">Under Plug a USB drive into the hub, beside a lamp-colored dot; the offer changes by itself when a drive is plugged in</td>
+      </tr>
+      <tr>
+        <td class="key">ghost</td>
+        <td><div class="text">Clips will show here, newest first.</div></td>
+        <td class="where">Under the three empty outlines of clips on the right of the offer, on a wall, while no drive is plugged in</td>
+      </tr>
+      <tr>
+        <td class="key">drive</td>
+        <td><div class="text">Drive</div></td>
+        <td class="where">Small capitals over the drive column of the offer, and the first row of the Camera recordings page</td>
+      </tr>
+      <tr>
+        <td class="key">driveName</td>
+        <td><div class="text"><span class="hole">{model}</span>, <span class="hole">{size}</span></div></td>
+        <td class="where">The drive's name in the offer and on the Camera recordings page: &quot;SanDisk Extreme, 1 TB&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">noModel</td>
+        <td><div class="text">USB drive</div></td>
+        <td class="where">{model} for a drive that doesn't say what it is</td>
+      </tr>
+      <tr>
+        <td class="key">free</td>
+        <td><div class="text"><span class="hole">{free}</span> free. Files already on the drive aren’t changed.</div></td>
+        <td class="where">Under the drive's name in the offer, on a wall: &quot;931 GB free. Files…&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">freeShort</td>
+        <td><div class="text"><span class="hole">{free}</span> free</div></td>
+        <td class="where">Under the drive's name in the offer on a phone</td>
+      </tr>
+      <tr>
+        <td class="key">unwritable</td>
+        <td><div class="text">The hub can’t write to this drive as it is. To use it, the hub erases it, and everything on it is lost.</div></td>
+        <td class="where">Under the drive's name in the offer, for a drive whose format the hub can't write to</td>
+      </tr>
+      <tr>
+        <td class="key">typeErase</td>
+        <td><div class="text">Type erase to use this drive</div></td>
+        <td class="where">Placeholder of the box under that line; Start recording waits until the word is typed<div class="note">Only the word erase, typed, lets the drive be erased</div></td>
+      </tr>
+      <tr>
+        <td class="key">another</td>
+        <td><div class="text">Another drive</div></td>
+        <td class="where">Small button beside the drive when more than one USB drive is plugged in; moves to the next</td>
+      </tr>
+      <tr>
+        <td class="key">keepFor</td>
+        <td><div class="text">Keep clips for</div></td>
+        <td class="where">Small capitals over the three lengths in the offer, and its row on the Camera recordings page</td>
+      </tr>
+      <tr>
+        <td class="key">week</td>
+        <td><div class="text">1 week</div></td>
+        <td class="where">First length clips are kept for</td>
+      </tr>
+      <tr>
+        <td class="key">weeks</td>
+        <td><div class="text">2 weeks</div></td>
+        <td class="where">Second length clips are kept for; chosen to start with</td>
+      </tr>
+      <tr>
+        <td class="key">month</td>
+        <td><div class="text">1 month</div></td>
+        <td class="where">Third length clips are kept for</td>
+      </tr>
+      <tr>
+        <td class="key">keepSay</td>
+        <td><div class="text"><span class="form">one</span>Clips you keep stay until you delete them. <span class="hole">{days}</span> from 1 camera uses about <span class="hole">{gb}</span> GB.</div><div class="text"><span class="form">other</span>Clips you keep stay until you delete them. <span class="hole">{days}</span> from <span class="hole">{n}</span> cameras uses about <span class="hole">{gb}</span> GB.</div></td>
+        <td class="where">Under the lengths, on a wall and on the Camera recordings page; {days} like 2 weeks, {gb} rounded</td>
+      </tr>
+      <tr>
+        <td class="key">cameras</td>
+        <td><div class="text">Cameras</div></td>
+        <td class="where">Small capitals over the list of cameras in the offer, each with a switch</td>
+      </tr>
+      <tr>
+        <td class="key">why</td>
+        <td><div class="text">Can’t be recorded. Its video goes to <span class="hole">{maker}</span>, not the hub.</div></td>
+        <td class="where">Under a camera that comes through its maker's cloud, in place of its switch: &quot;Its video goes to Ring&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">whyOther</td>
+        <td><div class="text">Can’t be recorded. Its video doesn’t come to the hub.</div></td>
+        <td class="where">The same, when the hub can't name who the video goes to</td>
+      </tr>
+      <tr>
+        <td class="key">count</td>
+        <td><div class="text">Recording <span class="hole">{n}</span> of <span class="hole">{of}</span> cameras</div></td>
+        <td class="where">The cameras line of the offer on a phone, with Change beside it</td>
+      </tr>
+      <tr>
+        <td class="key">countAll</td>
+        <td><div class="text"><span class="form">one</span>Recording the camera</div><div class="text"><span class="form">other</span>Recording all <span class="hole">{n}</span> cameras</div></td>
+        <td class="where">The same line when every camera can be recorded and is on</td>
+      </tr>
+      <tr>
+        <td class="key">whyShort</td>
+        <td><div class="text"><span class="hole">{name}</span> can’t be recorded. Its video goes to <span class="hole">{maker}</span>.</div></td>
+        <td class="where">Under that line on a phone, for a camera that comes through its maker's cloud</td>
+      </tr>
+      <tr>
+        <td class="key">whyShortOther</td>
+        <td><div class="text"><span class="hole">{name}</span> can’t be recorded.</div></td>
+        <td class="where">The same, when the hub can't name who the video goes to</td>
+      </tr>
+      <tr>
+        <td class="key">start</td>
+        <td><div class="text">Start recording</div></td>
+        <td class="where">Lamp-colored button at the foot of the offer; asks for the passcode</td>
+      </tr>
+      <tr>
+        <td class="key">later</td>
+        <td><div class="text">You can change this later in The hub.</div></td>
+        <td class="where">Beside Start recording, on a wall</td>
+      </tr>
+      <tr>
+        <td class="key">starting</td>
+        <td><div class="text">Starting…</div></td>
+        <td class="where">Start recording while the hub mounts the drive and starts recording</td>
+      </tr>
+      <tr>
+        <td class="key">unplugged</td>
+        <td><div class="text">The drive for camera recordings isn’t plugged in. Plug <span class="hole">{model}</span> back into the hub to keep recording.</div></td>
+        <td class="where">On the Cameras tab, under the live cameras, while recording is on and its drive is unplugged</td>
+      </tr>
+      <tr>
+        <td class="key">hubRow</td>
+        <td><div class="text">Cameras</div></td>
+        <td class="where">Label of the recording row on The hub, on a hub that can record</td>
+      </tr>
+      <tr>
+        <td class="key">hubOn</td>
+        <td><div class="text"><span class="form">one</span>Recording 1 camera</div><div class="text"><span class="form">other</span>Recording <span class="hole">{n}</span> cameras</div></td>
+        <td class="where">The recording row on The hub while recording is on</td>
+      </tr>
+      <tr>
+        <td class="key">hubOnSub</td>
+        <td><div class="text">Clips kept for <span class="hole">{days}</span> on <span class="hole">{model}</span> · <span class="hole">{free}</span> free.</div></td>
+        <td class="where">Under Recording 3 cameras on The hub; {days} like 2 weeks</td>
+      </tr>
+      <tr>
+        <td class="key">hubOff</td>
+        <td><div class="text">Not recording</div></td>
+        <td class="where">The recording row on The hub while recording is off</td>
+      </tr>
+      <tr>
+        <td class="key">hubOffSub</td>
+        <td><div class="text">Clips can be saved to a USB drive plugged into the hub.</div></td>
+        <td class="where">Under Not recording on The hub</td>
+      </tr>
+      <tr>
+        <td class="key">hubSetUp</td>
+        <td><div class="text">Set up</div></td>
+        <td class="where">Button on the recording row on The hub while recording is off; opens the Cameras tab, where the offer is</td>
+      </tr>
+      <tr>
+        <td class="key">hubUnplugged</td>
+        <td><div class="text">The drive isn’t plugged in</div></td>
+        <td class="where">The recording row on The hub while recording is on and its drive is unplugged</td>
+      </tr>
+      <tr>
+        <td class="key">hubUnpluggedSub</td>
+        <td><div class="text">Plug <span class="hole">{model}</span> back into the hub to keep recording.</div></td>
+        <td class="where">Under The drive isn't plugged in, on The hub</td>
+      </tr>
+      <tr>
+        <td class="key">page</td>
+        <td><div class="text">Camera recordings</div></td>
+        <td class="where">Title of the page Change opens from the Cameras row on The hub</td>
+      </tr>
+      <tr>
+        <td class="key">stop</td>
+        <td><div class="text">Stop recording</div></td>
+        <td class="where">Button near the foot of the Camera recordings page; asks for the passcode</td>
+      </tr>
+      <tr>
+        <td class="key">stopSay</td>
+        <td><div class="text">Clips already saved stay on the drive.</div></td>
+        <td class="where">Under Stop recording</td>
+      </tr>
+      <tr>
+        <td class="key">clear</td>
+        <td><div class="text">Hold to delete all clips</div></td>
+        <td class="where">Hold button at the foot of the Camera recordings page; asks for the passcode</td>
+      </tr>
+      <tr>
+        <td class="key">clearSay</td>
+        <td><div class="text">Kept clips are deleted too. Other files on the drive aren’t changed.</div></td>
+        <td class="where">Under Hold to delete all clips</td>
+      </tr>
+      <tr>
+        <td class="key">cleared</td>
+        <td><div class="text">All clips deleted</div></td>
+        <td class="where">The same button, drained, after the hold</td>
+      </tr>
+      <tr>
+        <td class="key">stopped</td>
+        <td><div class="text">Recording stopped</div></td>
+        <td class="where">Stop recording, drained, after the tap; the page stays until it is closed</td>
+      </tr>
+    </table>
+  </section>
   <section id="houses-app-houses">
     <h2>houses</h2>
     <div class="cat">Houses app</div>
@@ -22785,7 +23018,7 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
   <section id="hub-recording">
     <h2>recording</h2>
     <div class="cat">Hub</div>
-    <p class="lede">What the hub says about camera recordings (recording.py): what each clip shows, the line it puts first on What happened, and what it says when the recorder doesn't answer.</p>
+    <p class="lede">What the hub says about camera recordings (recording.py): what each clip shows, the line it puts first on What happened, what it says when the recorder doesn't answer, and why it couldn't start recording on a drive.</p>
     <table>
       <tr>
         <td class="key">person</td>
@@ -22861,6 +23094,36 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td class="key">noAnswer</td>
         <td><div class="text">The recordings didn’t answer. Try again in a moment.</div></td>
         <td class="where">Notice at the foot of the screen when Keep it in the clip viewer reached the hub but not its recorder<div class="note">The recorder's own error is logged, never shown</div></td>
+      </tr>
+      <tr>
+        <td class="key">refusedHub</td>
+        <td><div class="text">This hub can’t record cameras. That needs a Hub Plus.</div></td>
+        <td class="where">Under Start recording on the Cameras tab, or under the drive on The hub's recording page, when the hub didn't start recording: this hub is too small to spot people in every frame</td>
+      </tr>
+      <tr>
+        <td class="key">refusedGone</td>
+        <td><div class="text">That drive isn’t plugged into the hub now.</div></td>
+        <td class="where">Under Start recording on the Cameras tab, or under the drive on The hub's recording page, when the hub didn't start recording: the drive was unplugged after the page showed it</td>
+      </tr>
+      <tr>
+        <td class="key">refusedUnwritable</td>
+        <td><div class="text">The hub can’t write to that drive as it is.</div></td>
+        <td class="where">Under Start recording on the Cameras tab, or under the drive on The hub's recording page, when the hub didn't start recording: the drive isn't set up in a way the hub can write to, and erase wasn't typed</td>
+      </tr>
+      <tr>
+        <td class="key">refusedErase</td>
+        <td><div class="text">Couldn’t erase that drive. Try another drive.</div></td>
+        <td class="where">Under Start recording on the Cameras tab, or under the drive on The hub's recording page, when the hub didn't start recording: erasing the drive failed</td>
+      </tr>
+      <tr>
+        <td class="key">refusedOpen</td>
+        <td><div class="text">Couldn’t open that drive. Try another drive.</div></td>
+        <td class="where">Under Start recording on the Cameras tab, or under the drive on The hub's recording page, when the hub didn't start recording: the drive couldn't be mounted</td>
+      </tr>
+      <tr>
+        <td class="key">refusedUnplugged</td>
+        <td><div class="text">The drive with the recordings isn’t plugged in.</div></td>
+        <td class="where">Under Delete all clips on The hub's recording page, when the drive is unplugged</td>
       </tr>
     </table>
   </section>

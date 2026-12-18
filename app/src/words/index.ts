@@ -50,6 +50,7 @@ import tv from './tv.json'
 import rest from './rest.json'
 import scenes from './scenes.json'
 import cameras from './cameras.json'
+import recordOn from './recordOn.json'
 
 export const AREAS = {
   common,
@@ -100,6 +101,7 @@ export const AREAS = {
   rest,
   scenes,
   cameras,
+  recordOn,
 }
 
 export type WordKey = KeysOf<typeof AREAS>

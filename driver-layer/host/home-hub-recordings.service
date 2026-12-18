@@ -1,0 +1,14 @@
+# Runs recordings.sh: at boot, whenever a USB drive comes or goes (the udev rule install.sh writes), and once per
+# request from the panel. Started by home-hub-recordings.path, by udev, and at boot.
+[Unit]
+Description=Home Hub: the USB drive camera recordings are kept on
+After=local-fs.target docker.service
+
+[Service]
+Type=oneshot
+Environment=HOME_HUB_DIR=/opt/home-hub
+ExecStart=/opt/home-hub/driver-layer/host/recordings.sh
+StandardOutput=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -17,8 +17,12 @@ It TELLS what was seen, as moments: a camera's sightings that overlap are one mo
 It HANDS OVER the pictures and clips. A clip is copied once into the brain's own folder and served from there, because
 Frigate's own clip answers every request with the whole file, and a phone's video player asks for pieces.
 
-What is kept: only a sighting of somebody, a car or an animal, from a few seconds before to a few after, for two
-weeks; Keep it holds one until somebody lets it go. Nothing leaves the house.
+What is kept: only a sighting of somebody, a car or an animal, from a few seconds before to a few after, for one week,
+two or a month as the household chose; Keep it holds one until somebody lets it go. Nothing leaves the house.
+
+Turning it on (design/recording-on/, A, decided 18 December 2026) is asked on the Cameras tab: the brain offers the USB
+drives the host found (driver-layer/host/recordings.sh writes recordings.json), and writes recordings.request naming a
+want and a drive's serial. The host checks both again, mounts the drive and starts the recorder.
 """
 import asyncio, json, logging, os, re, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta
@@ -34,6 +38,12 @@ FRIGATE = "http://127.0.0.1:5000"         # the recorder answers on loopback onl
 # copy of go2rtc cannot read when a stream has a ? in it (seen with 0.18.4, 17 December 2026).
 VERSION = "0.18-0"
 KEEP_DAYS = 14
+DAYS_OFFERED = (7, 14, 30)
+# Who a camera's video goes to, when it is a maker's cloud and not the hub, by the engine's name for the connection.
+MAKERS = {"ring": "Ring", "nest": "Nest", "blink": "Blink", "simplisafe": "SimpliSafe", "arlo": "Arlo",
+          "eufy_security": "eufy", "tuya": "Tuya", "yi": "YI", "canary": "Canary", "logi_circle": "Logitech"}
+REFUSALS = {"hub": "recording.refusedHub", "gone": "recording.refusedGone", "unwritable": "recording.refusedUnwritable",
+            "erase": "recording.refusedErase", "open": "recording.refusedOpen", "unplugged": "recording.refusedUnplugged"}
 TRACK = ("person", "car", "dog", "cat")
 WHO = {"person": "recording.person", "car": "recording.car", "dog": "recording.dog", "cat": "recording.cat"}
 # The engine's connections Frigate's go2rtc can read a camera out of (go2rtc's internal/hass importConfig).
@@ -67,7 +77,7 @@ def detector(accel: str, encoder: str) -> tuple[dict, dict | None]:
     return {"cpu": {"type": "cpu"}}, None
 
 
-def config(cameras: list[tuple[str, str]], accel: str = "none", encoder: str = "none") -> dict:
+def config(cameras: list[tuple[str, str]], accel: str = "none", encoder: str = "none", days: int = KEEP_DAYS) -> dict:
     """Frigate's whole config for these cameras: [(device id, the engine's title for its connection)]. Pure, so the
     file only changes when the house does, and Frigate only restarts then."""
     streams, cams = {}, {}
@@ -87,9 +97,9 @@ def config(cameras: list[tuple[str, str]], accel: str = "none", encoder: str = "
         "cameras": cams,
         "detectors": detectors,
         "record": {"enabled": True, "continuous": {"days": 0}, "motion": {"days": 0},
-                   "alerts": {"retain": {"days": KEEP_DAYS, "mode": "motion"}},
-                   "detections": {"retain": {"days": KEEP_DAYS, "mode": "motion"}}},
-        "snapshots": {"enabled": True, "retain": {"default": KEEP_DAYS}},
+                   "alerts": {"retain": {"days": days, "mode": "motion"}},
+                   "detections": {"retain": {"days": days, "mode": "motion"}}},
+        "snapshots": {"enabled": True, "retain": {"default": days}},
         "objects": {"track": list(TRACK)},
     }
     if encoder == "intel": out["ffmpeg"] = {"hwaccel_args": "preset-vaapi"}
@@ -166,6 +176,8 @@ class Recording:
         self.folder = folder                               # brain-data/frigate: Frigate's /config
         self.clips = folder.parent / "clips"               # copies of clips, for the phone's video player
         self.seen_file = folder.parent / "recording.json"
+        self.host_file = folder.parent / "recordings.json"    # what the host found: drives, and where recordings go
+        self.request = folder.parent / "recordings.request"
         self._on: tuple[float, bool] = (0.0, False)
         self.names: dict[str, str] = {}                    # Frigate's camera name -> device id, as last written
 
@@ -189,9 +201,11 @@ class Recording:
     # ---- setting it up ----
     async def sync(self):
         """Write the config for the cameras the house can hand over, and restart the recorder when it changed."""
-        cams = await self.recordable()
+        off = set(self.hub.settings.get("recording_off") or [])
+        cams = [c for c in await self.recordable() if c[0] not in off]
         self.names = {stream_name(d): d for d, _ in cams}
-        want = json.dumps(config(cams, os.environ.get("HOST_ACCEL", "none"), os.environ.get("HOST_ENCODER", "none")), indent=1) + "\n"
+        want = json.dumps(config(cams, os.environ.get("HOST_ACCEL", "none"), os.environ.get("HOST_ENCODER", "none"),
+                                 self.days()), indent=1) + "\n"
         path = self.folder / "config.yml"
         if path.exists() and path.read_text() == want: return False
         self.folder.mkdir(parents=True, exist_ok=True)
@@ -216,12 +230,118 @@ class Recording:
             titles.add(title); out.append((d.id, title))
         return out
 
+    async def why_not(self) -> dict[str, str | None]:
+        """Each camera the house has, and who its video goes to when the hub can't record it: a maker's name, or ""
+        when the hub can't say. None for a camera it can record."""
+        try: rows = list(await self.hub.ha.send("config_entries/get") or [])
+        except Exception: rows = []
+        domains = {r["entry_id"]: r.get("domain") for r in rows}
+        ok = {d for d, _ in await self.recordable()}
+        out = {}
+        for d in self.hub.home.devices.values():
+            if d.capability != "camera": continue
+            out[d.id] = None if d.id in ok else MAKERS.get(domains.get(d.entry or "") or "", "")
+        return out
+
     async def keep_up(self):
         """Look for the recorder until it answers, then keep its config in step with the house every ten minutes."""
         while self.hub.driver == "ready":
             try: await self.sync()
             except Exception as e: log.warning("recorder setup: %s", e)
             await asyncio.sleep(600 if self.on() else 120)
+
+    # ---- turning it on and off (design/recording-on/, A) ----
+    def days(self) -> int:
+        d = self.hub.settings.get("recording_days")
+        return d if d in DAYS_OFFERED else KEEP_DAYS
+
+    def _host(self) -> dict:
+        try: return json.loads(self.host_file.read_text())
+        except Exception: return {}
+
+    def can(self) -> bool:
+        """What host-tier.sh measured: a box that can spot people in every frame (docs/host-tiers.md)."""
+        return "cameras" in os.environ.get("HOST_CAN", "").split(",")
+
+    async def offer(self) -> dict:
+        """Everything the Cameras tab and The hub need to offer recording, change it, or say why it stopped."""
+        host = self._host()
+        why = await self.why_not()
+        off = set(self.hub.settings.get("recording_off") or [])
+        devices, rooms = self.hub.home.devices, self.hub.home.rooms
+        cams = []
+        for dev_id, maker in why.items():
+            d = devices[dev_id]
+            room = rooms.get(d.room_id)
+            cams.append({"id": dev_id, "name": d.name, "room": room.name if room and d.room_id != "unassigned" else "",
+                         "can": maker is None, "maker": maker or None, "on": maker is None and dev_id not in off})
+        drives = [{"serial": x.get("serial") or "", "model": (x.get("model") or "").strip(), "bytes": int(x.get("bytes") or 0),
+                   "free": int(x.get("free") or 0), "writable": bool(x.get("writable")), "recording": bool(x.get("recording"))}
+                  for x in host.get("drives") or [] if isinstance(x, dict) and x.get("serial")]
+        kept = host.get("drive") if isinstance(host.get("drive"), dict) else None
+        asked = host.get("asked") if isinstance(host.get("asked"), dict) else {}
+        refused = REFUSALS.get(asked.get("refused") or "")
+        return {
+            "can": self.can() or bool(host.get("can")),
+            "on": bool(host.get("on")),
+            "plugged": bool(host.get("mounted")),
+            "drive": next((x for x in drives if x["recording"]), None) or ({**kept, "free": 0, "bytes": 0} if kept else None),
+            "drives": [x for x in drives if not x["recording"]],
+            "days": self.days(), "offered": list(DAYS_OFFERED),
+            "cameras": cams,
+            "declined": bool(self.hub.settings.get("recording_declined")),
+            "busy": self.request.exists(),
+            "refused": wording(refused) if refused else None,
+        }
+
+    def _ask(self, want: str, **more):
+        self.request.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.request.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"want": want, "at": time.time(), **more}))
+        os.replace(tmp, self.request)
+
+    async def start(self, serial: str, days: int, off: list[str], erase: bool = False) -> dict:
+        drive = next((x for x in (await self.offer())["drives"] if x["serial"] == serial), None)
+        if not drive: raise ValueError(wording("recording.refusedGone"))
+        if not drive["writable"] and not erase: raise ValueError(wording("recording.refusedUnwritable"))
+        self.hub.settings.set(recording_days=days if days in DAYS_OFFERED else KEEP_DAYS,
+                              recording_off=[i for i in off if isinstance(i, str)][:200], recording_declined=False)
+        self._ask("on", serial=serial, erase=bool(erase and not drive["writable"]))
+        self.hub.log.add("camera", "recording", None, f"recording to {drive['model'] or 'a USB drive'}", source="user")
+        await self.sync()
+        return {**await self.offer(), "busy": True}
+
+    async def change(self, days: int | None = None, cameras: dict | None = None) -> dict:
+        upd = {}
+        if days is not None:
+            if days not in DAYS_OFFERED: raise ValueError("not a choice")
+            upd["recording_days"] = days
+        if cameras:
+            off = set(self.hub.settings.get("recording_off") or [])
+            for dev_id, on in cameras.items():
+                if not isinstance(dev_id, str): continue
+                (off.discard if on else off.add)(dev_id)
+            upd["recording_off"] = sorted(off)[:200]
+        if upd: self.hub.settings.set(**upd)
+        await self.sync()
+        return await self.offer()
+
+    async def stop(self) -> dict:
+        self._ask("off")
+        self.hub.log.add("camera", "recording", None, "recording stopped", source="user")
+        return {**await self.offer(), "busy": True}
+
+    async def clear(self) -> dict:
+        """Delete all clips: the host empties the recordings folder; the brain forgets its copies and what was seen."""
+        self._ask("clear")
+        for f in self.clips.glob("*.mp4"): f.unlink(missing_ok=True)
+        self.seen_file.unlink(missing_ok=True)
+        self.hub.log.add("camera", "recording", None, "all clips deleted", source="user")
+        return {**await self.offer(), "busy": True}
+
+    def decline(self) -> dict:
+        self.hub.settings.set(recording_declined=True)
+        return {"declined": True}
 
     # ---- what it saw ----
     def _seen(self) -> dict:
@@ -232,13 +352,16 @@ class Recording:
         """Opening a moment takes its New away, on every screen. Kept as long as the moments themselves."""
         now, kept = time.time(), self._seen()
         for i in ids: kept[i] = now
-        cut = now - (KEEP_DAYS + 1) * 86400
+        cut = now - (max(DAYS_OFFERED) + 1) * 86400
         self.seen_file.write_text(json.dumps({k: v for k, v in kept.items() if v > cut}))
 
     def listing(self, day: str = "today", now: float | None = None) -> dict:
         now = now or time.time()
         if day not in DAYS: day = "today"
-        if not self.on(): return {"on": False, "day": day, "moments": [], "cameras": []}
+        if not self.on():
+            host = self._host()
+            return {"on": False, "day": day, "moments": [], "cameras": [],
+                    "unplugged": bool(host.get("on")) and not host.get("mounted")}
         a, b = window(day, now, self.hub.tz)
         found = self.between(a, b, now)
         out = {"on": True, "day": day, "moments": found or [], "cameras": self.cameras()}
