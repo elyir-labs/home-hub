@@ -382,19 +382,26 @@ services:
     #
     # Sized from measurements, not guesses: on an N150 base.en answers a short command in about a second
     # and small.en in three. --vad-filter is what makes a quiet room come back as nothing rather than "You".
+    #
+    # Started through whisper/names.py, which has the server listen for the names the brain sends with each
+    # sentence: the house's rooms and things, as the household sees them. About 50 ms a sentence.
     image: ${HUB_IMG_WYOMING_WHISPER:-rhasspy/wyoming-whisper:3.9.1}
     container_name: wyoming-whisper
     restart: unless-stopped
     profiles: [voice]
     network_mode: host
     mem_limit: 1g
+    working_dir: /usr/src
+    entrypoint: ["/usr/src/.venv/bin/python3", "/names/names.py"]
     command: >-
       --uri tcp://127.0.0.1:${VOICE_STT_PORT:-10300} --data-dir /data --stt-library faster-whisper
       --model ${VOICE_STT_MODEL:-${HOST_STT_MODEL:-base.en}} --compute-type int8 --beam-size 1 --vad-filter
     environment:
       - TZ=${TZ}
+      - PYTHONPATH=/usr/src
     volumes:
       - ./whisper-data:/data
+      - ./whisper/names.py:/names/names.py:ro
 
   hearing-live:
     # The words as they are said (design/listening/, C, step 3; brain/hub/live.py). A small streaming model,

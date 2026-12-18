@@ -69,7 +69,7 @@ class Pairing:
         self.hub._broadcast(json.dumps({"type": "pair", "pair": self.status()}))
 
     # ---- starting and stopping ----
-    async def start(self, kind: str, code: str | None = None) -> dict:
+    async def start(self, kind: str, code: str | None = None, shared: bool = False) -> dict:
         if kind not in KINDS: raise ValueError(wording("pairing.kindsOnly"))
         if self.session and self.session["state"] in LIVE: await self.stop()
         self.session = {"kind": kind, "state": "working", "text": wording("pairing.opening"), "device": None, "needs": None, "until": None}
@@ -77,7 +77,7 @@ class Pairing:
             if kind == "zigbee": await self._start_zigbee()
             elif kind == "zwave" and (code or "").strip(): await self._start_by_code(code.strip())
             elif kind == "zwave": await self._start_zwave()
-            else: await self._start_matter(code or "")
+            else: await self._start_matter(code or "", shared)
         except Exception as e:
             log.warning("%s pairing could not start: %s", kind, e)
             self._set("failed", str(e) if isinstance(e, Said) else wording("pairing.couldNotStart"))
@@ -411,17 +411,19 @@ class Pairing:
         return self.status()
 
     # ---- Matter, with the code on the device ----
-    async def _start_matter(self, code: str):
+    # A code from another app's sharing menu (Google Home's) opens a window on a thing that is already on the
+    # Wi-Fi, so it is looked for there only; a new thing may still be waiting over Bluetooth.
+    async def _start_matter(self, code: str, shared: bool = False):
         code = code.strip()
         if not code: raise Said(wording("pairing.matterCodeNeeded"))
         self._set("working", wording("pairing.matterTalking"))
-        self._timer = asyncio.create_task(self._commission(code))
+        self._timer = asyncio.create_task(self._commission(code, shared))
 
-    async def _commission(self, code):
+    async def _commission(self, code, shared=False):
         try:
-            await self.hub.ha.send("matter/commission", code=code, network_only=False)
+            await self.hub.ha.send("matter/commission", code=code, network_only=shared)
             self._set("done", wording("pairing.matterJoined"))
             self.hub.log.add("home", "device", None, "Matter device", source="user", detail={"paired": "matter"})
         except Exception as e:
             msg = str(e)
-            self._set("failed", wording("pairing.matterFailed") + (f" ({msg})" if msg else ""))
+            self._set("failed", wording("pairing.sharedFailed" if shared else "pairing.matterFailed") + (f" ({msg})" if msg else ""))

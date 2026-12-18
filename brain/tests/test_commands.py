@@ -349,6 +349,45 @@ class Names(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(out["text"], "Kitchen lights off.")
         self.assertNotIn(("light.nightlight", "on", {}), self.hub.acts)
 
+
+class Spoken(unittest.IsolatedAsyncioTestCase):
+    """How speech-to-text writes what was said: words split or run together, Christmas for Xmas, numbers as words."""
+    def setUp(self):
+        self.hub = Hub()
+        for rid, name in (("living", "Living Room"), ("porch", "Porch"), ("shed", "Shed"), ("bed", "Main Bedroom")):
+            self.hub.home.rooms[rid] = Room(rid, name)
+        add = lambda r, d: (self.hub.home.rooms[r].devices.append(d), self.hub.home.devices.__setitem__(d.id, d))
+        add("living", Device("light.nightlight", "Living Room Nightlight", "living", "light", "off"))
+        add("living", Device("media_player.left", "Left", "living", "media", "idle"))
+        add("porch", Device("light.xmas", "Outdoor Xmas Light", "porch", "light", "off"))
+        add("porch", Device("switch.bell", "Door Bell chime", "porch", "switch", "on"))
+        add("shed", Device("cover.left_door", "Left door", "shed", "cover", "open"))
+        add("bed", Device("light.dimmer", "Main Bedroom Dimmer", "bed", "light", "off"))
+
+    async def say(self, text, room="living"): return await self.hub.commands.say(text, room)
+
+    async def test_a_name_split_or_run_together_is_still_that_name(self):
+        await self.say("turn off the living room night light")
+        await self.say("turn on the night lights")
+        await self.say("turn off the doorbell chime", "porch")
+        self.assertEqual(self.hub.acts, [("light.nightlight", "off", {}), ("light.nightlight", "on", {}), ("switch.bell", "off", {})])
+
+    async def test_christmas_is_xmas(self):
+        await self.say("turn on the outdoor Christmas light")
+        await self.say("turn off the outdoor x-mas light")
+        self.assertEqual(self.hub.acts, [("light.xmas", "on", {}), ("light.xmas", "off", {})])
+
+    async def test_a_longer_name_said_in_full_is_that_thing_wherever_it_is(self):
+        out = await self.say("is the left door open?")
+        self.assertEqual(out["text"], "Left door is open.")
+
+    async def test_a_percentage_said_in_words(self):
+        await self.say("set the main bedroom dimmer to fifty percent")
+        await self.say("dim the main bedroom dimmer to forty per cent")
+        await self.say("main bedroom dimmer to 30%")
+        self.assertEqual([a[2] for a in self.hub.acts], [{"brightness_pct": 50}, {"brightness_pct": 40}, {"brightness_pct": 30}])
+
+
 class Complete(unittest.IsolatedAsyncioTestCase):
     """The wall keyboard's completions (design/keyboard/, C): read-only, and never a sentence the grammar refuses."""
 

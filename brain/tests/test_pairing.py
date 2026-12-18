@@ -402,6 +402,17 @@ class MatterTests(unittest.TestCase):
             self.assertEqual(p.status()["state"], "failed"); self.assertIn("pairing mode", p.status()["text"])
         run(go())
 
+    def test_a_code_from_google_home_is_looked_for_on_the_network(self):
+        async def go():
+            hub = FakeHub(); p = Pairing(hub)
+            await p.start("matter", "3497-011-2332", shared=True); await settle()
+            self.assertIn(("matter/commission", {"code": "3497-011-2332", "network_only": True}), hub.ha.sent)
+            hub.ha.fail.add("matter/commission")
+            await p.start("matter", "3497-011-2332", shared=True); await settle()
+            self.assertIn("Google Home", p.status()["text"], "a shared code that failed sends them back to the app that made it")
+            self.assertNotIn("pairing mode", p.status()["text"])
+        run(go())
+
     def test_unknown_kind(self):
         with self.assertRaises(ValueError): run(Pairing(FakeHub()).start("bluetooth"))
 

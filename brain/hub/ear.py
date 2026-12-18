@@ -11,6 +11,7 @@ logged; what the house made of it is logged by /say, as text, like any other sen
 """
 import asyncio, io, logging, os, re, wave
 
+from .model import CONTROLS, kind_of
 from .voice import _read_event, _write_event
 from .words import wording
 
@@ -56,13 +57,29 @@ def unwrap(wav: bytes) -> tuple[bytes, int, int, int]:
     return pcm, rate, width, channels
 
 
+def house_words(home) -> list[str]:
+    """The names this house is spoken to with: its rooms, then the things in them that can be worked. Both speech models
+    listen for them, because a name they have never heard is otherwise written as whatever it sounds like (an LED
+    plug as an "LED plant"). Measured on the NUC, 18 December 2026: with room noise, Whisper got 83% of commands that
+    use a name right with them against 76% without, and the live model 54% against 45% (docs/voice.md)."""
+    if home is None: return []
+    rooms = [r.name for r in home.rooms.values() if r.id != "unassigned" and r.devices]
+    things = [d.name for d in home.devices.values() if d.room_id != "unassigned" and kind_of(d).split(".")[0] in CONTROLS]
+    seen, out = set(), []
+    for n in rooms + things:
+        n = " ".join(str(n or "").split())
+        if n and n.lower() not in seen: seen.add(n.lower()); out.append(n)
+    return out
+
+
 def tidy(text: str) -> str:
     return " ".join(_NOISE.sub(" ", text or "").split())
 
 
 async def recognize(pcm: bytes, rate: int, width: int, channels: int, language: str = "en",
-                    host: str | None = None, port: int | None = None) -> str:
-    """One recording to the speech model, its words back."""
+                    host: str | None = None, port: int | None = None, names: list[str] | None = None) -> str:
+    """One recording to the speech model, its words back. `names` go in Wyoming's own field for the names a
+    sentence may hold; driver-layer/whisper/names.py is what makes the server read it."""
     host, port = host or HOST, port or PORT
     try:
         reader, writer = await asyncio.open_connection(host, port)
@@ -70,7 +87,7 @@ async def recognize(pcm: bytes, rate: int, width: int, channels: int, language: 
         raise EarError(f"nothing is listening at {host}:{port}: {e}") from e
     audio = {"rate": rate, "width": width, "channels": channels}
     try:
-        await _write_event(writer, "transcribe", {"language": language})
+        await _write_event(writer, "transcribe", {"language": language, **({"transcript_names": list(names)} if names else {})})
         await _write_event(writer, "audio-start", audio)
         for i in range(0, len(pcm), CHUNK):
             await _write_event(writer, "audio-chunk", audio, pcm[i:i + CHUNK])
@@ -118,9 +135,12 @@ class Ear:
             log.info("no live words: %s", e)
             return False
 
+        names = house_words(getattr(self.hub, "home", None))
+
         async def up():
             fed = 0
             try:
+                if names: await _write_event(writer, "transcribe", {"language": "en", "transcript_names": names})
                 await _write_event(writer, "audio-start", LIVE_AUDIO)
                 while (chunk := await receive()) is not None:
                     fed += len(chunk)
@@ -156,7 +176,9 @@ class Ear:
         language = (getattr(self.hub, "language", "") or "en").split("-")[0].lower()
         try:
             async with self._one:
-                return await asyncio.wait_for(recognize(pcm, rate, width, channels, language), TIMEOUT)
+                # Measured with base.en only; on 2 December's test a prompt made tiny.en (a Pi's) and small.en worse.
+                names = house_words(getattr(self.hub, "home", None)) if MODEL.startswith("base") else []
+                return await asyncio.wait_for(recognize(pcm, rate, width, channels, language, names=names), TIMEOUT)
         except TimeoutError as e:
             log.warning("the speech model took longer than %ss", TIMEOUT)
             raise EarError(wording("ear.tooSlow"), 504) from e
