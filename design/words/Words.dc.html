@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4716 entries</span><span>293 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 72</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 119</span></div>
+  <div class="sum"><span>4697 entries</span><span>287 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 68</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 115</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
@@ -75,7 +75,7 @@
     <a href="#panel-photos">photos <span>54</span></a>
     <a href="#panel-people">people <span>150</span></a>
     <a href="#panel-setup">setup <span>103</span></a>
-    <a href="#panel-address">address <span>45</span></a>
+    <a href="#panel-address">address <span>28</span></a>
     <a href="#panel-join">join <span>52</span></a>
     <a href="#panel-asks">asks <span>21</span></a>
     <a href="#panel-away">away <span>4</span></a>
@@ -89,8 +89,8 @@
     <a href="#panel-scenes">scenes <span>24</span></a>
     <a href="#houses-app-houses">Houses app · houses <span>19</span></a>
     <a href="#houses-app-notifications">Houses app · notifications <span>12</span></a>
-    <a href="#houses-app-adding">Houses app · adding <span>52</span></a>
-    <a href="#hub-address">Hub · address <span>8</span></a>
+    <a href="#houses-app-adding">Houses app · adding <span>51</span></a>
+    <a href="#hub-address">Hub · address <span>7</span></a>
     <a href="#hub-api">Hub · api <span>139</span></a>
     <a href="#hub-assistant">Hub · assistant <span>28</span></a>
     <a href="#hub-backgrounds">Hub · backgrounds <span>1</span></a>
@@ -9553,8 +9553,8 @@
       </tr>
       <tr>
         <td class="key">addressRow</td>
-        <td><div class="text">Web address</div></td>
-        <td class="where">Label of the row with the house's own web address, once it has one</td>
+        <td><div class="text">Away from home</div></td>
+        <td class="where">Label of the row on The hub that says whether the house works away from home; shown once the service offers it</td>
       </tr>
       <tr>
         <td class="key">languageRow</td>
@@ -10713,7 +10713,7 @@
       </tr>
       <tr>
         <td class="key">addressGoes</td>
-        <td><div class="text">If the house has a web address, its name is given up and its payments stop.</div></td>
+        <td><div class="text">If the house works away from home, that stops and its payments stop.</div></td>
         <td class="where">A point on both Start over and Hand the house over</td>
       </tr>
       <tr class="flagged">
@@ -13112,12 +13112,12 @@
       <tr>
         <td class="key">phonesSub</td>
         <td><div class="text">Each works at home, on your Wi‑Fi. Removing a phone locks it out straight away.</div></td>
-        <td class="where">Small line under the phone count on People, when the house has no web address</td>
+        <td class="where">Small line under the phone count on People, when away from home isn't on or offered for this house</td>
       </tr>
       <tr>
-        <td class="key">phonesSubAddress</td>
-        <td><div class="text">Each works at home, on your Wi‑Fi. Set one to Anywhere and it works wherever you are, at <span class="hole">{address}</span>. Removing a phone locks it out straight away.</div></td>
-        <td class="where">Small line under the phone count on People, when the house has a web address; {address} is that address in bold, like maple-court.elyir.app<div class="note">Must use the same word as the Anywhere choice on each phone's row</div></td>
+        <td class="key">phonesSubAnywhere</td>
+        <td><div class="text">Each works at home, on your Wi‑Fi. Set one to Anywhere and it works wherever you are. Removing a phone locks it out straight away.</div></td>
+        <td class="where">Small line under the phone count on People, when the house works away from home or can be set up for it<div class="note">Must use the same word as the Anywhere choice on each phone's row</div></td>
       </tr>
       <tr>
         <td class="key">thisPhoneHead</td>
@@ -14226,232 +14226,147 @@
   <section id="panel-address">
     <h2>address</h2>
     <div class="cat">Panel</div>
-    <p class="lede">The house's own web address for using it away from home: the optional last step of setup that offers it and takes payment, and the row about it on The hub.</p>
+    <p class="lede">Away from home: the box under a phone on People that asks for it the first time Anywhere is picked, with the price and how it is paid, and the Away from home row on The hub.</p>
     <table>
       <tr>
-        <td class="key">optional</td>
-        <td><div class="text">Optional</div></td>
-        <td class="where">Small line over every heading of the web address step at the end of setup</td>
+        <td class="key">awayHead</td>
+        <td><div class="text">Away from home</div></td>
+        <td class="where">Screen reader label of the box under a phone on People that asks for away from home, the first time that phone is set to Anywhere</td>
       </tr>
       <tr>
-        <td class="key">askHead</td>
-        <td><div class="text">Use it anywhere?</div></td>
-        <td class="where">Heading of the web address step, the optional last step of setup</td>
-      </tr>
-      <tr class="flagged">
-        <td class="key">askLede</td>
-        <td><div class="text">The house already works fully at home. To use it on your phones when you are out, we connect it for you, through a service we run.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
-        <td class="where">Under Use it anywhere?</td>
+        <td class="key">askNotOn</td>
+        <td><div class="text">Away from home isn’t on for this house yet.</div></td>
+        <td class="where">First line of the box under a phone on People, shown when Anywhere is picked before the house works away from home<div class="note">design/one-address/, B: asked the first time somebody picks Anywhere, never as a setup step</div></td>
       </tr>
       <tr>
-        <td class="key">fieldLabel</td>
-        <td><div class="text">The house’s web address</div></td>
-        <td class="where">Label over the field where the household picks the address's name</td>
+        <td class="key">askByHand</td>
+        <td><div class="text">We’re turning it on for this house. Until then, <span class="hole">{name}</span> works at home only.</div></td>
+        <td class="where">Under Away from home isn’t on for this house yet., on a hub the maker turns on by hand; {name} is the phone's name</td>
       </tr>
       <tr>
-        <td class="key">fieldAria</td>
-        <td><div class="text">The house's web address</div></td>
-        <td class="where">Screen reader label for the address field</td>
+        <td class="key">askPricedCode</td>
+        <td><div class="text">It’s <span class="hole">{price}</span> from an Elyir account, and you can stop any time. To turn it on, point a phone’s camera at the code and pay on that phone. Until then, <span class="hole">{name}</span> works at home only.</div></td>
+        <td class="where">Under Away from home isn’t on for this house yet., in a browser or on the wall screen, beside a code to scan; {price} is like $3 a month, {name} the phone's name<div class="note">Paying never happens on the shared wall screen (AGENTS.md §5)</div></td>
       </tr>
       <tr>
-        <td class="key">free</td>
-        <td><div class="text"><span class="hole">{address}</span> is free</div></td>
-        <td class="where">Line beside the address field when the name can be had; {address} is the whole address, like jordan.elyir.app</td>
+        <td class="key">askPaidCode</td>
+        <td><div class="text">It’s paid from an Elyir account, and you can stop any time. To turn it on, point a phone’s camera at the code and pay on that phone. Until then, <span class="hole">{name}</span> works at home only.</div></td>
+        <td class="where">As askPricedCode, when the service gives no price; {name} is the phone's name</td>
       </tr>
       <tr>
-        <td class="key">taken</td>
-        <td><div class="text"><span class="hole">{address}</span> is another house’s</div></td>
-        <td class="where">Line beside the address field when another house has the name; {address} is the whole address, like jordan.elyir.app</td>
+        <td class="key">askPricedBrowser</td>
+        <td><div class="text">It’s <span class="hole">{price}</span> from an Elyir account, and you can stop any time. Paying opens in <span class="hole">{browser}</span>. Until then, <span class="hole">{name}</span> works at home only.</div></td>
+        <td class="where">Under Away from home isn’t on for this house yet., inside the phone app; {price} is like $3 a month, {browser} Safari or your browser, {name} the phone's name</td>
       </tr>
       <tr>
-        <td class="key">cannot</td>
-        <td><div class="text">That cannot be an address.</div></td>
-        <td class="where">Line beside the address field when the name is refused and the service gives no reason</td>
-      </tr>
-      <tr>
-        <td class="key">costRest</td>
-        <td><div class="text"><span class="hole">{rest}</span> · stop any time</div></td>
-        <td class="where">After the large price on the web address step; {rest} is the rest of the price, like a month, after the amount, like $3</td>
-      </tr>
-      <tr>
-        <td class="key">costFree</td>
-        <td><div class="text">Free for now. We turn it on for you.</div></td>
-        <td class="where">In place of the price on the web address step, on a hub the maker turns on by hand</td>
-      </tr>
-      <tr>
-        <td class="key">stop</td>
-        <td><div class="text">If you stop, phones go back to Home only. Everything at home carries on as it is, and we keep the web address for you for 60 days.</div></td>
-        <td class="where">Under the price on the web address step</td>
-      </tr>
-      <tr>
-        <td class="key">takeByHand</td>
-        <td><div class="text">Give it this address</div></td>
-        <td class="where">Main button on the web address step, on a hub the maker turns on by hand</td>
+        <td class="key">askPaidBrowser</td>
+        <td><div class="text">It’s paid from an Elyir account, and you can stop any time. Paying opens in <span class="hole">{browser}</span>. Until then, <span class="hole">{name}</span> works at home only.</div></td>
+        <td class="where">As askPricedBrowser, when the service gives no price</td>
       </tr>
       <tr>
         <td class="key">takeInBrowser</td>
         <td><div class="text">Continue in <span class="hole">{browser}</span></div></td>
-        <td class="where">Main button on the web address step inside the phone app, followed by an opens-elsewhere icon; {browser} is Safari on an iPhone, your browser on Android</td>
-      </tr>
-      <tr>
-        <td class="key">takeOnPhone</td>
-        <td><div class="text">Continue on your phone</div></td>
-        <td class="where">Main button on the web address step in a browser or on the wall<div class="note">Paying never happens on the shared wall screen</div></td>
+        <td class="where">Button under a phone on People, in the box asking for away from home, inside the phone app; opens the payment page in the browser. {browser} is Safari on an iPhone, your browser on Android</td>
       </tr>
       <tr>
         <td class="key">yourBrowser</td>
         <td><div class="text">your browser</div></td>
-        <td class="where">Fills {browser} on the web address step inside the Android app, where there is no one browser to name</td>
-      </tr>
-      <tr>
-        <td class="key">opensPayment</td>
-        <td><div class="text">Opens the payment page for <span class="hole">{address}</span>. You come back here when it’s done.</div></td>
-        <td class="where">Under the buttons on the web address step inside the phone app; {address} is the whole address</td>
-      </tr>
-      <tr>
-        <td class="key">ownServer</td>
-        <td><div class="text">Have a server of your own? <span class="hole">{link}</span>, free.</div></td>
-        <td class="where">Foot of the web address step; {link} is the Use it instead link</td>
-      </tr>
-      <tr>
-        <td class="key">useInstead</td>
-        <td><div class="text">Use it instead</div></td>
-        <td class="where">Link at the foot of the web address step to instructions for running the relay yourself</td>
-      </tr>
-      <tr>
-        <td class="key">phoneHead</td>
-        <td><div class="text">Finish on your phone.</div></td>
-        <td class="where">Heading of the web address step after the address is taken, while a code for paying is on screen</td>
-      </tr>
-      <tr class="flagged">
-        <td class="key">phoneLede</td>
-        <td><div class="text">Point your phone’s camera here. It opens a payment page for <span class="hole">{address}</span>; this screen moves on by itself when it is done.</div><div class="flags"><span class="flag">Semicolon or dash</span><span class="flag">Intro over one sentence</span></div></td>
-        <td class="where">Under Finish on your phone.; {address} is the whole address in bold</td>
+        <td class="where">Fills {browser} in the box asking for away from home, inside the Android app, where there is no one browser to name</td>
       </tr>
       <tr>
         <td class="key">payCodeAlt</td>
         <td><div class="text">A code the phone's camera opens the payment page from</div></td>
-        <td class="where">Alt text of the payment code</td>
+        <td class="where">Alt text of the payment code in the box asking for away from home, under a phone on People</td>
       </tr>
       <tr>
-        <td class="key">waitingPhone</td>
-        <td><div class="text">Waiting for your phone…</div></td>
-        <td class="where">Status line with a pulsing dot beside the payment code<div class="note">The screen asks the hub every 3 seconds whether the payment went through</div></td>
+        <td class="key">awayOn</td>
+        <td><div class="text">On</div></td>
+        <td class="where">Value of the Away from home row on The hub, while it is on</td>
       </tr>
       <tr>
-        <td class="key">browserHead</td>
-        <td><div class="text">Finish in <span class="hole">{browser}</span>.</div></td>
-        <td class="where">Heading of the web address step inside the phone app, after the payment page opened; {browser} is Safari or your browser</td>
-      </tr>
-      <tr class="flagged">
-        <td class="key">browserLede</td>
-        <td><div class="text">The payment page for <span class="hole">{address}</span> is open in <span class="hole">{browser}</span>. This screen moves on by itself when it is done.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
-        <td class="where">Under Finish in …; {address} is the whole address in bold, {browser} is Safari or your browser</td>
+        <td class="key">awayOff</td>
+        <td><div class="text">Off</div></td>
+        <td class="where">Value of the Away from home row on The hub, while it is off or not set up yet</td>
       </tr>
       <tr>
-        <td class="key">waitingPayment</td>
-        <td><div class="text">Waiting for the payment…</div></td>
-        <td class="where">Status line with a pulsing dot while the payment page is open in the browser</td>
+        <td class="key">offHowByHand</td>
+        <td><div class="text">It turns on the first time a phone is set to Anywhere on People.</div></td>
+        <td class="where">Small line under the Away from home row on The hub, before the house has been set up for it, on a hub the maker turns on by hand<div class="note">No button: it is asked for on People (design/one-address/, B)</div></td>
       </tr>
       <tr>
-        <td class="key">openAgain</td>
-        <td><div class="text">Open it again</div></td>
-        <td class="where">Button that opens the payment page in the browser again</td>
-      </tr>
-      <tr>
-        <td class="key">nearlyHead</td>
-        <td><div class="text">Nearly there.</div></td>
-        <td class="where">Heading of the web address step after the address is taken, on a hub the maker turns on by hand</td>
-      </tr>
-      <tr class="flagged">
-        <td class="key">nearlyLede</td>
-        <td><div class="text"><span class="hole">{address}</span> is this house’s now. We are turning it on; this screen moves on by itself when it is done.</div><div class="flags"><span class="flag">Semicolon or dash</span><span class="flag">Intro over one sentence</span></div></td>
-        <td class="where">Under Nearly there.; {address} is the whole address in bold</td>
-      </tr>
-      <tr>
-        <td class="key">turningOn</td>
-        <td><div class="text">Turning it on…</div></td>
-        <td class="where">Status line with a pulsing dot under Nearly there.</td>
-      </tr>
-      <tr>
-        <td class="key">rowOn</td>
-        <td><div class="text"><span class="hole">{address}</span> · on</div></td>
-        <td class="where">Value of the web address row on The hub while it is on; {address} is the whole address</td>
-      </tr>
-      <tr>
-        <td class="key">rowOff</td>
-        <td><div class="text"><span class="hole">{address}</span> · off</div></td>
-        <td class="where">Value of the web address row on The hub while it is turned off</td>
+        <td class="key">offHowPaid</td>
+        <td><div class="text">It turns on the first time a phone is set to Anywhere on People, and is paid for on a phone.</div></td>
+        <td class="where">Small line under the Away from home row on The hub, before the house has been set up for it</td>
       </tr>
       <tr>
         <td class="key">lost</td>
         <td><div class="text">Our service no longer recognizes this house. Get in touch and we will put it back.</div></td>
-        <td class="where">Small line under the web address row on The hub, when the service no longer knows the house</td>
+        <td class="where">Small line under the Away from home row on The hub, when the service no longer knows the house</td>
       </tr>
       <tr>
         <td class="key">offSub</td>
-        <td><div class="text">The web address is kept. Turn it on again whenever you like.</div></td>
-        <td class="where">Small line under the web address row on The hub, while it is turned off</td>
+        <td><div class="text">Phones set to Anywhere work at home only until it is on again.</div></td>
+        <td class="where">Small line under the Away from home row on The hub, while it is turned off</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">gettingReady</td>
-        <td><div class="text">Getting the web address ready — about a minute.</div><div class="flags"><span class="flag">Semicolon or dash</span></div></td>
-        <td class="where">Small line under the web address row on The hub, while it is being set up</td>
+        <td><div class="text">Getting it ready. This takes about a minute.</div></td>
+        <td class="where">Small line under the Away from home row on The hub, while it is being set up</td>
       </tr>
       <tr>
         <td class="key">turningOnSub</td>
         <td><div class="text">We are turning it on.</div></td>
-        <td class="where">Small line under the web address row on The hub, on a hub the maker turns on by hand, before it is on</td>
+        <td class="where">Small line under the Away from home row on The hub, on a hub the maker turns on by hand, before it is on</td>
       </tr>
       <tr>
         <td class="key">waitingPaymentSub</td>
         <td><div class="text">Waiting for the payment to go through.</div></td>
-        <td class="where">Small line under the web address row on The hub, before the payment arrives</td>
+        <td class="where">Small line under the Away from home row on The hub, before the payment arrives</td>
       </tr>
       <tr>
         <td class="key">paidPriceNext</td>
         <td><div class="text"><span class="hole">{price}</span> from the Elyir account <span class="hole">{payer}</span> · next on <span class="hole">{date}</span>. If it ever stops, everything at home carries on as it is.</div></td>
-        <td class="where">Small line under the web address row on The hub, when an Elyir account pays; {price} is like $3 a month, {payer} the account's email with most of it hidden, {date} like November 1, 2026</td>
+        <td class="where">Small line under the Away from home row on The hub, when an Elyir account pays; {price} is like $3 a month, {payer} the account's email with most of it hidden, {date} like November 1, 2026</td>
       </tr>
       <tr>
         <td class="key">paidPriceEnds</td>
         <td><div class="text"><span class="hole">{price}</span> from the Elyir account <span class="hole">{payer}</span> · ends on <span class="hole">{date}</span>. If it ever stops, everything at home carries on as it is.</div></td>
-        <td class="where">Small line under the web address row on The hub, when an Elyir account paid and has canceled; {price} is like $3 a month, {payer} the masked email, {date} the last day</td>
+        <td class="where">Small line under the Away from home row on The hub, when an Elyir account paid and has canceled; {price} is like $3 a month, {payer} the masked email, {date} the last day</td>
       </tr>
       <tr>
         <td class="key">paidNext</td>
         <td><div class="text">from the Elyir account <span class="hole">{payer}</span> · next on <span class="hole">{date}</span>. If it ever stops, everything at home carries on as it is.</div></td>
-        <td class="where">Small line under the web address row on The hub, when an Elyir account pays and the price is not known; {payer} is the masked email, {date} like November 1, 2026<div class="note">Starts lowercase because it was written as the end of the line with the price</div></td>
+        <td class="where">Small line under the Away from home row on The hub, when an Elyir account pays and the price is not known; {payer} is the masked email, {date} like November 1, 2026<div class="note">Starts lowercase because it was written as the end of the line with the price</div></td>
       </tr>
       <tr>
         <td class="key">paidEnds</td>
         <td><div class="text">from the Elyir account <span class="hole">{payer}</span> · ends on <span class="hole">{date}</span>. If it ever stops, everything at home carries on as it is.</div></td>
-        <td class="where">Small line under the web address row on The hub, when an Elyir account paid and has canceled and the price is not known; {payer} is the masked email, {date} the last day<div class="note">Starts lowercase because it was written as the end of the line with the price</div></td>
+        <td class="where">Small line under the Away from home row on The hub, when an Elyir account paid and has canceled and the price is not known; {payer} is the masked email, {date} the last day<div class="note">Starts lowercase because it was written as the end of the line with the price</div></td>
       </tr>
       <tr>
         <td class="key">freeUntil</td>
         <td><div class="text">Free until <span class="hole">{date}</span>. If it ever stops, everything at home carries on as it is.</div></td>
-        <td class="where">Small line under the web address row on The hub, on a hub the maker turned on by hand; {date} like October 1, 2027<div class="note">The date is the day in UTC</div></td>
+        <td class="where">Small line under the Away from home row on The hub, on a hub the maker turned on by hand; {date} like October 1, 2027<div class="note">The date is the day in UTC</div></td>
       </tr>
       <tr>
         <td class="key">paidUntil</td>
         <td><div class="text">Paid up until <span class="hole">{date}</span>. If it ever stops, everything at home carries on as it is.</div></td>
-        <td class="where">Small line under the web address row on The hub, when it is paid up; {date} like October 1, 2027<div class="note">The date is the day in UTC</div></td>
+        <td class="where">Small line under the Away from home row on The hub, when it is paid up; {date} like October 1, 2027<div class="note">The date is the day in UTC</div></td>
       </tr>
       <tr>
         <td class="key">onSub</td>
         <td><div class="text">On.</div></td>
-        <td class="where">Small line under the web address row on The hub, when it is on and nothing more is known</td>
+        <td class="where">Small line under the Away from home row on The hub, when it is on and nothing more is known</td>
       </tr>
       <tr>
         <td class="key">turnOff</td>
         <td><div class="text">Turn off</div></td>
-        <td class="where">Button on the web address row on The hub, while it is on</td>
+        <td class="where">Button on the Away from home row on The hub, while it is on</td>
       </tr>
       <tr>
         <td class="key">turnOn</td>
         <td><div class="text">Turn on</div></td>
-        <td class="where">Button on the web address row on The hub, while it is turned off</td>
+        <td class="where">Button on the Away from home row on The hub, while it is turned off</td>
       </tr>
     </table>
   </section>
@@ -15955,13 +15870,13 @@
       </tr>
       <tr>
         <td class="key">moveTitle</td>
-        <td><div class="text">A new link for the house</div></td>
-        <td class="where">Title of the folded band line on a phone that should move to the house's own web address</td>
+        <td><div class="text">The house works away from home now</div></td>
+        <td class="where">Title of the folded band line on a phone that should switch to the Houses app, once the house works away from home</td>
       </tr>
       <tr>
         <td class="key">moveSub</td>
-        <td><div class="text">Switch this phone to <span class="hole">{host}</span></div></td>
-        <td class="where">Under A new link for the house; {host} is the address to move to</td>
+        <td><div class="text">Switch this phone to <span class="hole">{host}</span> once</div></td>
+        <td class="where">Under The house works away from home now; {host} is where to switch to, like houses.elyir.app</td>
       </tr>
       <tr>
         <td class="key">moreLabel</td>
@@ -17706,6 +17621,11 @@
         <td><div class="text">Type the code the house showed you.</div></td>
         <td class="where">Under the Add a house heading, above eight boxes for the code<div class="note">8 letters and digits, shown in two groups of four; case, spaces and dashes are ignored, and it is tried as soon as the eighth character is typed</div></td>
       </tr>
+      <tr>
+        <td class="key">noWifi</td>
+        <td><div class="text">Connect this phone to the house’s Wi‑Fi, then add it again.</div></td>
+        <td class="where">Error under the code on Add a house when a code was typed but no house is on the Wi-Fi this phone is on<div class="note">The code is tried at each house on this Wi-Fi; nobody types which house it is (design/one-address/, B)</div></td>
+      </tr>
       <tr class="flagged">
         <td class="key">askHint</td>
         <td><div class="text">No code? Ask the house you’re in. Somebody says yes on its screen.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
@@ -17717,9 +17637,19 @@
         <td class="where">Small caption over the houses found on the Wi-Fi this phone is on</td>
       </tr>
       <tr>
+        <td class="key">nearOne</td>
+        <td><div class="text">The house on this Wi‑Fi</div></td>
+        <td class="where">Name line of the one house found on the Wi-Fi this phone is on, beside Ask to join<div class="note">A house's own name is never shown (design/one-address/, B)</div></td>
+      </tr>
+      <tr>
+        <td class="key">nearMany</td>
+        <td><div class="text">A house on this Wi‑Fi</div></td>
+        <td class="where">Name line of each house found on the Wi-Fi this phone is on, when there is more than one, beside Ask to join</td>
+      </tr>
+      <tr>
         <td class="key">nearSub</td>
-        <td><div class="text">On the Wi‑Fi you’re on</div></td>
-        <td class="where">Second line of a house found on this Wi-Fi, under its web address name</td>
+        <td><div class="text">Somebody says yes on its screen</div></td>
+        <td class="where">Second line of a house found on this Wi-Fi, under The house on this Wi‑Fi</td>
       </tr>
       <tr>
         <td class="key">askToJoin</td>
@@ -17732,21 +17662,6 @@
         <td class="where">Small line under the code boxes when no house is found on this Wi-Fi<div class="note">This house and Add this phone to Houses must match the panel's own words for that page and row</div></td>
       </tr>
       <tr>
-        <td class="key">whichCap</td>
-        <td><div class="text">Which house</div></td>
-        <td class="where">Small caption over the web address box, shown when no house is found on this Wi-Fi</td>
-      </tr>
-      <tr>
-        <td class="key">addressPlaceholder</td>
-        <td><div class="text">yourhouse.<span class="hole">{zone}</span></div></td>
-        <td class="where">Placeholder in the web address box on Add a house; {zone} is the app's own domain, elyir.app</td>
-      </tr>
-      <tr>
-        <td class="key">addressLabel</td>
-        <td><div class="text">The house’s web address</div></td>
-        <td class="where">Screen reader label of the web address box on Add a house</td>
-      </tr>
-      <tr>
         <td class="key">addIt</td>
         <td><div class="text">Add it</div></td>
         <td class="where">Main button on Add a house; enabled once all eight characters of the code are typed</td>
@@ -17755,11 +17670,6 @@
         <td class="key">notNow</td>
         <td><div class="text">Not now</div></td>
         <td class="where">Second button on Add a house, beside Add it; goes back to the house that was open, or to the first screen<div class="note">Hidden when there is nowhere to go back to</div></td>
-      </tr>
-      <tr>
-        <td class="key">noAddress</td>
-        <td><div class="text">Which house is it? Type its web address.</div></td>
-        <td class="where">Error under the code on Add a house when a code was typed but no house is on this Wi-Fi and no web address was given</td>
       </tr>
       <tr>
         <td class="key">cantAsk</td>
@@ -17921,47 +17831,42 @@
   <section id="hub-address">
     <h2>address</h2>
     <div class="cat">Hub</div>
-    <p class="lede">The house's own web address, for using it away from home: errors while choosing a name, claiming it, paying for it and turning it on or off.</p>
+    <p class="lede">Away from home: errors while setting the house up for it on Elyir's service, paying for it, and turning it on or off. The house's own name there is the hub's and never shown.</p>
     <table>
-      <tr class="flagged">
-        <td class="key">serviceDown</td>
-        <td><div class="text">The address service is not answering right now. The house is fine. Try again in a while.</div><div class="flags"><span class="flag">Vague amount or time</span></div></td>
-        <td class="where">Error line on the address step (the 'Use it anywhere?' step at the end of setup, and on People) when Elyir's address service could not be reached at all<div class="note">The service is Elyir's relay at the maker's end; the request gives up after 8 seconds.</div></td>
-      </tr>
       <tr>
-        <td class="key">couldNotCheck</td>
-        <td><div class="text">The address service could not check that name just now.</div></td>
-        <td class="where">Error line on the address step while a name is typed, when the service answered but not with a yes or no</td>
+        <td class="key">serviceDown</td>
+        <td><div class="text">Away from home isn't answering right now. Everything at home still works. Try again in a minute.</div></td>
+        <td class="where">Error line under a phone on People, in the box asking for away from home, or toast on The hub's Away from home row, when Elyir's service could not be reached at all<div class="note">The service is Elyir's relay at the maker's end; the request gives up after 8 seconds.</div></td>
       </tr>
       <tr>
         <td class="key">alreadyHas</td>
-        <td><div class="text">This house already has an address.</div></td>
-        <td class="where">Error line on the address step if a second name is claimed for a house that already has one</td>
+        <td><div class="text">This house is already set up to work away from home.</div></td>
+        <td class="where">Error under a phone on People if away from home is asked for a second time; only an out-of-date page reaches it</td>
       </tr>
       <tr>
         <td class="key">notAnAddress</td>
-        <td><div class="text">That cannot be an address.</div></td>
-        <td class="where">Error line on the address step when the service refuses a name's spelling and gave no reason of its own<div class="note">The service's own reason is shown in its place when it gives one.</div></td>
+        <td><div class="text">Away from home couldn't be set up for this house.</div></td>
+        <td class="where">Error under a phone on People when Elyir's service refuses the name the hub made up for the house and gave no reason of its own<div class="note">The name is the hub's own and never shown (design/one-address/, B). The service's own reason is shown in its place when it gives one.</div></td>
       </tr>
       <tr>
         <td class="key">tooManyTries</td>
         <td><div class="text">Too many tries today. Try again tomorrow.</div></td>
-        <td class="where">Error line on the address step when the service limits how many names a house may try, and gave no reason of its own<div class="note">The service's own reason is shown in its place when it gives one.</div></td>
+        <td class="where">Error under a phone on People when Elyir's service limits how many times a house may be set up, and gave no reason of its own<div class="note">The service's own reason is shown in its place when it gives one.</div></td>
       </tr>
       <tr>
         <td class="key">couldNotTake</td>
-        <td><div class="text">The address service could not take that name just now.</div></td>
-        <td class="where">Error line on the address step when claiming a free name failed on the service's side</td>
+        <td><div class="text">Away from home couldn't be set up just now. Try again in a minute.</div></td>
+        <td class="where">Error under a phone on People when setting the house up for away from home failed on Elyir's side<div class="note">The hub tries 4 made-up names before giving up</div></td>
       </tr>
       <tr class="flagged">
         <td class="key">payDown</td>
         <td><div class="text">The payment page is not answering right now. Try again in a while.</div><div class="flags"><span class="flag">Vague amount or time</span></div></td>
-        <td class="where">Error line on the address step when the Elyir account's payment page could not give the wall a code to scan</td>
+        <td class="where">Error line under a phone on People, in the box asking for away from home, when the Elyir account's payment page could not give a code to scan</td>
       </tr>
       <tr>
         <td class="key">noneYet</td>
-        <td><div class="text">This house has no address yet.</div></td>
-        <td class="where">Error toast if the web address is turned on or off before the house has one; only an out-of-date page reaches it</td>
+        <td><div class="text">This house isn't set up to work away from home yet.</div></td>
+        <td class="where">Error toast if away from home is turned on or off on The hub before the house has it; only an out-of-date page reaches it</td>
       </tr>
     </table>
   </section>
@@ -18562,28 +18467,28 @@
       </tr>
       <tr>
         <td class="key">addressChosenWhere</td>
-        <td><div class="text">The house's web address is chosen on the wall screen, or on a phone that joined with the passcode.</div></td>
-        <td class="where">Error on the web address step when the phone may not choose it<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused.</div></td>
+        <td><div class="text">Away from home is turned on from the wall screen, or a phone that joined with the passcode.</div></td>
+        <td class="where">Error under a phone on People when this phone may not set the house up for away from home<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused.</div></td>
       </tr>
       <tr>
         <td class="key">addressPaidWhere</td>
-        <td><div class="text">The house's web address is paid for from the wall screen, or a phone that joined with the passcode.</div></td>
-        <td class="where">Error on the web address step when the phone may not pay for it<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused. Paying itself always happens on a phone, never on the wall (AGENTS.md §5); 'from the wall screen' here means starting it.</div></td>
+        <td><div class="text">Away from home is paid for from the wall screen, or a phone that joined with the passcode.</div></td>
+        <td class="where">Error under a phone on People when this phone may not start paying for away from home<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused. Paying itself always happens on a phone, never on the wall (AGENTS.md §5); 'from the wall screen' here means starting it.</div></td>
       </tr>
       <tr>
         <td class="key">nothingToPay</td>
         <td><div class="text">There is nothing to pay for here.</div></td>
-        <td class="where">Error on the web address step when there is no payment waiting</td>
+        <td class="where">Error under a phone on People, in the box asking for away from home, when there is no payment waiting</td>
       </tr>
       <tr>
         <td class="key">addressTurnPasscode</td>
-        <td><div class="text">Turning the web address on or off needs the passcode.</div></td>
-        <td class="where">Error on The hub's web address row when the phone may not turn it on or off<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused.</div></td>
+        <td><div class="text">Turning away from home on or off needs the passcode.</div></td>
+        <td class="where">Error on The hub's Away from home row when the phone may not turn it on or off<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused.</div></td>
       </tr>
       <tr>
         <td class="key">addressGiveBackPasscode</td>
-        <td><div class="text">Giving the web address back needs the passcode.</div></td>
-        <td class="where">Error on The hub's web address row when the phone may not give it back<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused.</div></td>
+        <td><div class="text">Stopping away from home for good needs the passcode.</div></td>
+        <td class="where">Error when a phone that may not stops away from home for good, as Not now does under a phone on People before anybody has paid<div class="note">The check is whether this phone joined with the passcode (or is the wall screen), not a passcode typed now; a house with no passcode is never refused.</div></td>
       </tr>
       <tr>
         <td class="key">developerPagePasscode</td>
@@ -20511,8 +20416,8 @@
       </tr>
       <tr>
         <td class="key">phoneMoved</td>
-        <td><div class="text">switched <span class="hole">{name}</span> to the house's web address.</div></td>
-        <td class="where">Who changed what row: a phone was moved onto the house's own web address; {name} is the phone</td>
+        <td><div class="text">switched <span class="hole">{name}</span> to the Houses app.</div></td>
+        <td class="where">Who changed what row: a phone was moved into the Houses app, which reaches the house away from home; {name} is the phone</td>
       </tr>
       <tr>
         <td class="key">phoneAnywhere</td>
@@ -20726,23 +20631,23 @@
       </tr>
       <tr>
         <td class="key">addressClaimed</td>
-        <td><div class="text">took a web address for the house.</div></td>
-        <td class="where">Who changed what row: the house took its own web address for use away from home</td>
+        <td><div class="text">set the house up to work away from home.</div></td>
+        <td class="where">Who changed what row: the house was set up to work away from home</td>
       </tr>
       <tr>
         <td class="key">addressOn</td>
-        <td><div class="text">turned the web address on.</div></td>
+        <td><div class="text">turned away from home on.</div></td>
         <td class="where">Who changed what row</td>
       </tr>
       <tr>
         <td class="key">addressOff</td>
-        <td><div class="text">turned the web address off.</div></td>
+        <td><div class="text">turned away from home off.</div></td>
         <td class="where">Who changed what row</td>
       </tr>
       <tr>
         <td class="key">addressReleased</td>
-        <td><div class="text">gave the web address back.</div></td>
-        <td class="where">Who changed what row: the house gave up its web address</td>
+        <td><div class="text">stopped away from home for good.</div></td>
+        <td class="where">Who changed what row: the house gave up its name on Elyir's service, so away from home is off for good</td>
       </tr>
       <tr>
         <td class="key">hubWifi</td>
@@ -22013,8 +21918,8 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       </tr>
       <tr>
         <td class="key">needsAddress</td>
-        <td><div class="text">This house needs its web address to tell this phone.</div></td>
-        <td class="where">Note handed to a phone in the store app (as push_note on its own record) when it has notifications on but the house has no web address, so nothing can reach it<div class="note">No panel screen reads push_note yet (December 2026); it is meant for the store app's Notifications setting.</div></td>
+        <td><div class="text">Notifications from this house reach this phone once away from home is on.</div></td>
+        <td class="where">Note handed to a phone in the store app (as push_note on its own record) when it has notifications on but the house isn't set up for away from home, so nothing can reach it<div class="note">No panel screen reads push_note yet (December 2026); it is meant for the store app's Notifications setting.</div></td>
       </tr>
       <tr>
         <td class="key">cannotReach</td>
