@@ -7,8 +7,11 @@ import { CANCELED } from './code'
 /*
  * People and phones. Who the house knows and who is in, as the house sees it;
  * the phones that belong to it, with one way out each; and how one more person
- * joins. A person is a phone, not an account: the house goes onto their phone
- * and that phone is theirs from then on (docs/settings.md, People).
+ * joins. A person is still a phone -- the house goes onto their phone and that
+ * phone is theirs from then on (docs/settings.md, People) -- but since 12 December
+ * 2026 a phone can come in with its person's Elyir account rather than a code
+ * (design/account-signin/, B): who the house belongs to, who is invited, and each
+ * phone let in that way, said at the top while it is new.
  *
  * The phones used to live on the hub page. They are about who, not about the
  * little computer, so they moved here with the people they belong to.
@@ -25,6 +28,9 @@ import { initials, personTone } from './people'
 import Icon from './Icon.vue'
 import PhoneSteps from './PhoneSteps.vue'
 import HandOverSheet from './HandOverSheet.vue'
+import InviteSheet from './InviteSheet.vue'
+import { arrivals, arrivalLine, belongsTo, initialOf, memberLine, removeMember, linkElyir, placeWords, roleWords, type Member } from './elyir'
+import { inApp, linkCode } from './inapp'
 import { locale } from './lang'
 import { t } from './words'
 
@@ -32,12 +38,15 @@ const people = computed(() => store.presence?.people ?? [])
 const state = (home: boolean | null) => home === true ? t('people.stateHome') : home === false ? t('people.stateAway') : t('people.stateNotSure')
 
 /* the phones that belong to the house: who, since when, for how long, and one way out each */
-const HOW = { code: 'people.howCode', wall: 'people.howWall', setup: 'people.howSetup', 'plugged in': 'people.howPluggedIn' } as const
+const HOW = { code: 'people.howCode', wall: 'people.howWall', setup: 'people.howSetup', 'plugged in': 'people.howPluggedIn', open: 'people.howOpen' } as const
 /* the wall was named "This wall" when the house was set up; to anyone else it is the screen on the wall */
 const phoneName = (p: Phone) => p.kind === 'wall' && p.name === 'This wall' ? t('people.wallScreen') : p.name
 const day = (ts: number) => new Date(ts * 1000).toLocaleDateString(locale(), { weekday: 'short', month: 'short', day: 'numeric' })
 function phoneLine(p: Phone) {
-  const bits = [t(HOW[p.how as keyof typeof HOW] ?? 'people.howJoined', { day: day(p.joined) }), seen(p.last_seen)]   // seen: what tells five rows of the same name apart
+  const how = p.how === 'account'
+    ? (p.account?.email ? t('people.howAccount', { email: p.account.email, day: day(p.joined) }) : t('people.howAccountNoEmail', { day: day(p.joined) }))
+    : t(HOW[p.how as keyof typeof HOW] ?? 'people.howJoined', { day: day(p.joined) })
+  const bits = [how, seen(p.last_seen)]   // seen: what tells five rows of the same name apart
   if (p.expires) bits.push(t('people.until', { day: day(p.expires) }))
   if (p.push) bits.push(t('people.pushOn'))    // read only: only the phone itself turns it on, in Houses (design/notify/, B)
   return bits.join(' · ')
@@ -85,11 +94,45 @@ async function awayIsOn(p: Phone) {
    not yours to see. */
 const keys = computed(() => holdsKeys())
 
+/* The Elyir account (design/account-signin/, B). Only a phone that can let others in sees who the house belongs
+   to; the hub sends nobody else the list. */
+const elyir = computed(() => store.elyir)
+const members = computed(() => belongsTo(elyir.value?.members ?? []))
+const fresh = computed(() => keys.value ? arrivals(store.phones) : [])
+const inviting = ref(false), changing = ref<Member | null>(null)
+const time = (ts: number) => new Date(ts * 1000).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })
+const memberOf = (p: Phone) => members.value.find(m => m.email === p.account?.email)
+function arrivalSub(p: Phone) {
+  const m = memberOf(p)
+  return m ? t('elyir.arrivalSub', { role: roleWords(m.role), place: placeWords(m.place) }) : ''
+}
+const ousting = ref('')
+async function notRight(p: Phone) {
+  if (!p.account) return
+  if (ousting.value !== p.id) { ousting.value = p.id; return }
+  try { store.elyir = await removeMember(p.account.email); notify(t('elyir.ousted', { name: p.name, email: p.account.email })) }
+  catch (e: any) { if (!e?.canceled) notify(e.message, 'error') }
+  ousting.value = ''
+}
+const linking = ref(false)
+async function putOnAccount() {
+  if (linking.value) return
+  linking.value = true
+  try { store.elyir = await linkElyir(await linkCode()); notify(t('elyir.linked')) }
+  catch (e: any) { if (!e?.canceled && e.message) notify(e.message, 'error') }
+  linking.value = false
+}
+
 </script>
 
 <template>
   <div class="page">
     <p class="page-lede">{{ t('people.lede') }}</p>
+
+    <div class="arrival" v-for="p in fresh" :key="p.id">
+      <span><span class="arrival-t">{{ t('elyir.arrivalAt', { line: arrivalLine(p), time: time(p.joined) }) }}</span><span class="arrival-s">{{ arrivalSub(p) }}</span></span>
+      <button class="button small ghost" :class="{ warn: ousting === p.id }" @click="notRight(p)">{{ ousting === p.id ? t('elyir.notRightSure') : t('elyir.notRight') }}</button>
+    </div>
 
     <ul class="hub-rows">
       <li class="hub-wide" v-if="people.length">
@@ -106,6 +149,31 @@ const keys = computed(() => holdsKeys())
         <span class="hub-v">{{ t('people.nobodyYet') }}<span class="hub-sub line">{{ t('people.nobodyYetSub') }}</span></span>
         <span></span>
       </li>
+      <template v-if="elyir && keys">
+        <li v-if="!elyir.linked">
+          <span class="hub-k">{{ t('elyir.accountHead') }}</span>
+          <span class="hub-v">{{ t('elyir.notOnOne') }}<span class="hub-sub line">{{ inApp ? t('elyir.notOnOneApp') : t('elyir.notOnOneBrowser') }}</span></span>
+          <button class="button small" v-if="inApp" :class="{ busy: linking }" @click="putOnAccount">{{ t('elyir.putOnAccount') }}</button>
+          <span v-else></span>
+        </li>
+        <template v-else>
+          <li class="hub-wide">
+            <span class="hub-k belongs-k">{{ t('elyir.belongsTo') }}</span>
+            <ul class="phones">
+              <li v-for="(m, i) in members" :key="m.email" class="people-row">
+                <span class="person" :class="{ unknown: m.state === 'invited' }" :style="{ background: personTone(i) }">{{ initialOf(m.email) }}</span>
+                <span class="phones-text"><span class="phones-name">{{ m.email }}</span><span class="phones-sub">{{ memberLine(m) }}</span></span>
+                <button class="button small ghost" @click="changing = m">{{ t('common.change') }}</button>
+              </li>
+              <li class="people-row">
+                <span class="person invite-plus"><Icon name="plus" :size="14" /></span>
+                <span class="phones-text"><span class="phones-name">{{ t('elyir.invite') }}</span><span class="phones-sub">{{ t('elyir.inviteSub') }}</span></span>
+                <button class="button small ghost" @click="inviting = true">{{ t('elyir.inviteButton') }}</button>
+              </li>
+            </ul>
+          </li>
+        </template>
+      </template>
       <li>
         <span class="hub-k">{{ t('people.addHead') }}</span>
         <span class="hub-v">{{ t('people.addPhone') }}<span class="hub-sub line">{{ t('people.addPhoneSub') }}</span></span>
@@ -146,9 +214,17 @@ const keys = computed(() => holdsKeys())
       </li>
     </ul>
     <HandOverSheet v-if="handing" @close="handing = false" />
+    <InviteSheet v-if="inviting || changing" :member="changing" @close="inviting = false; changing = null" />
   </div>
 </template>
 
 <style scoped>
+.arrival { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; margin: 0 0 14px; padding: 14px 18px; border-radius: 20px;
+  background: rgba(var(--lamp-rgb), .08); border: 1px solid rgba(var(--lamp-rgb), .3); }
+@media (max-width: 560px) { .arrival { grid-template-columns: 1fr; gap: 10px; } .arrival .button { justify-self: start; } }
+.arrival-t { display: block; font-size: 16px; line-height: 22px; }
+.arrival-s { display: block; font-size: 13.5px; line-height: 19px; color: var(--ink-2); margin-top: 2px; }
+.belongs-k { display: block; margin-bottom: 4px; }
+.invite-plus { background: transparent; border: 1px dashed var(--edge-hi); color: var(--ink-2); display: grid; place-items: center; }
 .phones-ask { grid-column: 1 / -1; }
 </style>

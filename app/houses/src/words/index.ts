@@ -5,11 +5,13 @@ import { makeWords, type KeysOf } from '../../../src/words/make'
 import houses from './houses.json'
 import notifications from './notifications.json'
 import adding from './adding.json'
+import account from './account.json'
 
 export const AREAS = {
   houses,
   notifications,
   adding,
+  account,
 }
 
 export type WordKey = KeysOf<typeof AREAS>

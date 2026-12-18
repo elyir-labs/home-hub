@@ -21,7 +21,7 @@
     "dockHouseUpdate": { "text": "This house, an update is ready", "where": "Screen reader label on the This house door in the dock when an update is ready to install" },
     "dockHouseSetup": { "text": "This house, setup is not finished", "where": "Screen reader label on the This house door in the dock on a phone, when some setup steps are still left" },
 
-    "lede": { "text": "Who lives here, and the phones that can use the house. No accounts or passwords: each person’s phone is their way in.", "where": "Under the People heading, first thing on the page" },
+    "lede": { "text": "Each person’s phone is their way in, added with the passcode or signed in with their Elyir account.", "where": "Under the People heading, first thing on the page" },
     "stateHome": { "text": "Home", "where": "Right side of a person's row on People, when they are in" },
     "stateAway": { "text": "Away", "where": "Right side of a person's row on People, when they are out" },
     "stateNotSure": { "text": "Not sure", "where": "Right side of a person's row on People, when the house cannot tell whether they are in" },
@@ -46,6 +46,9 @@
     "howWall": { "text": "allowed from the wall screen {day}", "where": "Second line of a phone in the list on People, for one allowed in from a screen; {day} is a short date like Mon, Oct 5" },
     "howSetup": { "text": "set up the house {day}", "where": "Second line of the phone that set the house up, in the list on People; {day} is a short date like Mon, Oct 5" },
     "howPluggedIn": { "text": "plugged into the hub {day}", "where": "Second line of the screen plugged into the hub, in the list on People; {day} is a short date like Mon, Oct 5" },
+    "howOpen": { "text": "joined from the Houses app {day}", "where": "Second line of a phone in the list on People, for one let in from the Houses app by a house with no passcode; {day} is a short date like Mon, Oct 5" },
+    "howAccount": { "text": "signed in as {email} {day}", "where": "Second line of a phone in the list on People, for one let in by its person's Elyir account; {email} is the account, {day} a short date like Mon, Oct 5" },
+    "howAccountNoEmail": { "text": "signed in with an Elyir account {day}", "where": "Second line of a phone in the list on People, for one let in by an Elyir account when the hub didn't say which; {day} is a short date like Mon, Oct 5" },
     "howJoined": { "text": "joined {day}", "where": "Second line of a phone in the list on People when the hub does not say how it joined; {day} is a short date like Mon, Oct 5" },
     "until": { "text": "until {day}", "where": "Part of a phone's second line on People, for a phone allowed for a day or a weekend; {day} is a short date like Mon, Oct 5", "note": "A day is 24 hours from being allowed and a weekend 72 hours (SPANS in brain/hub/phones.py)" },
     "pushOn": { "text": "told when something needs it", "where": "Part of a phone's second line on People, when that phone has notifications on", "note": "Read only here: only the phone itself turns notifications on, in the Houses app" },

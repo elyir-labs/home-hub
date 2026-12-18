@@ -24,7 +24,7 @@
  * height and stop the row moving when something wants you.
  */
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { deviceById, done, installUpdate, keepDone, keptPrints, loadHealth, notify, perform, plainly, store } from './store'
+import { deviceById, done, holdsKeys, installUpdate, keepDone, keptPrints, loadHealth, notify, perform, plainly, store } from './store'
 import { bandNotes, printCards } from './printers'
 import { chargerBand } from './chargers'
 import { powerBand } from './power'
@@ -37,6 +37,7 @@ import { type BandLine, stripWaiting, waitingBand } from './adding'
 import { appHost, offerMove } from './move'
 import { inApp } from './inapp'
 import { BAND_OPEN, bandLine, foldBand, narrow } from './band'
+import { arrivals, arrivalLine } from './elyir'
 import { t } from './words'
 
 /* What the band says about things waiting to be set up, as one line: found on the network, still
@@ -121,6 +122,9 @@ const folded = computed<Folded[]>(() => [
   ...(whatsNew.value ? [{ id: 'whats-new', icon: 'sparkle', title: t('band.whatsNew'), sub: whatsNew.value.what.join(' '), open: () => { store.sheet = 'hub' } }] : []),
   ...(moveTo.value ? [{ id: 'move', icon: 'globe', title: t('band.moveTitle'), sub: t('band.moveSub', { host: moveTo.value }), open: () => { store.moving = true } }] : []),
   ...found.value.map(w => ({ id: w.id, icon: 'sparkle', title: w.title, sub: w.sub, open: () => openWaiting(w) })),
+  /* A phone that came in with somebody's Elyir account, for its first hour (design/account-signin/, B): something
+     outside the house let it in, so every screen that can take it back out says so, and People has the button. */
+  ...(holdsKeys() ? arrivals(store.phones, tick.value / 1000) : []).map(p => ({ id: 'joined:' + p.id, icon: 'phone', title: arrivalLine(p), sub: t('elyir.arrivalBandSub'), open: () => { store.sheet = 'people' } })),
   ...charging.value.map(c => ({ id: 'charger:' + c.id, icon: 'charger', title: c.title, sub: c.sub, cls: 'charging', open: () => { store.opened = c.device } })),
   ...powerNews.value.map(l => ({ id: 'power:' + l.id, icon: l.id === 'spare' ? 'sun' : 'grid', title: l.title, sub: l.sub, open: () => { store.powerOpen = true } })),
 ])

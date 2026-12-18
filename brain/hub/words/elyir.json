@@ -1,0 +1,15 @@
+{
+  "about": "The house on an Elyir account: the errors when a phone opens the house by signing in, when the house joins an account, and when somebody is invited, changed or removed on People, and the name given to the person who invited somebody.",
+  "words": {
+    "unreachable": { "text": "The Elyir account isn’t reachable right now. Try again in a minute.", "where": "Error in the Houses app when opening a house by signing in, or an error toast on People when inviting, changing or removing somebody, when account.elyir.com doesn't answer the hub" },
+    "notLinked": { "text": "This house isn’t on an Elyir account.", "where": "Error in the Houses app when opening a house by signing in, or an error toast on People, when the house has left its Elyir account since the screen last looked" },
+    "alreadyLinked": { "text": "This house is on an Elyir account already.", "where": "Error toast on People after Put it on my account, when another screen put the house on an account first" },
+    "badCode": { "text": "That code isn’t right. Make a new one.", "where": "Error toast on People after Put it on my account, when the code the Houses app made was empty or too long", "note": "The app makes the code itself, so this is only seen if it was cut short on the way" },
+    "badPass": { "text": "That pass isn’t for this house, or has run out.", "where": "Error in the Houses app when opening a house by signing in, when the account didn't vouch for the pass", "note": "A pass works once, for 2 minutes" },
+    "homeOnly": { "text": "This house lets you in at home. Open it on its Wi‑Fi once, and it’s on this phone.", "where": "Error in the Houses app when opening a house away from home, for somebody invited to use it at home only" },
+    "notAnEmail": { "text": "That doesn’t look like an email address.", "where": "Error under the email box on the Invite someone sheet, when the hub refuses the address" },
+    "badRole": { "text": "a role is use or change", "where": "Error toast when inviting or changing somebody with a role the hub doesn't offer; only a tampered request reaches it", "note": "A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead." },
+    "badPlace": { "text": "a place is home or anywhere", "where": "Error toast when inviting or changing somebody with a place the hub doesn't offer; only a tampered request reaches it", "note": "A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead." },
+    "someoneAt": { "text": "Someone at {home}", "where": "Who an invite is from, in the Houses app ('… invited you'), when the phone that sent it didn't sign in with an Elyir account; {home} is the house's name" }
+  }
+}

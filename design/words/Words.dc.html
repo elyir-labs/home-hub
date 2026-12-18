@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4940 entries</span><span>276 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 16</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 113</span></div>
+  <div class="sum"><span>5033 entries</span><span>275 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 16</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 112</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>144</span></a>
@@ -73,7 +73,7 @@
     <a href="#panel-notes">notes <span>54</span></a>
     <a href="#panel-history">history <span>14</span></a>
     <a href="#panel-photos">photos <span>54</span></a>
-    <a href="#panel-people">people <span>150</span></a>
+    <a href="#panel-people">people <span>153</span></a>
     <a href="#panel-setup">setup <span>103</span></a>
     <a href="#panel-address">address <span>28</span></a>
     <a href="#panel-join">join <span>52</span></a>
@@ -87,11 +87,13 @@
     <a href="#panel-tv">tv <span>109</span></a>
     <a href="#panel-rest">rest <span>87</span></a>
     <a href="#panel-scenes">scenes <span>24</span></a>
+    <a href="#panel-elyir">elyir <span>52</span></a>
     <a href="#panel-cameras">cameras <span>38</span></a>
     <a href="#panel-recordon">recordOn <span>45</span></a>
-    <a href="#houses-app-houses">Houses app · houses <span>19</span></a>
+    <a href="#houses-app-houses">Houses app · houses <span>16</span></a>
     <a href="#houses-app-notifications">Houses app · notifications <span>12</span></a>
     <a href="#houses-app-adding">Houses app · adding <span>51</span></a>
+    <a href="#houses-app-account">Houses app · account <span>31</span></a>
     <a href="#hub-address">Hub · address <span>7</span></a>
     <a href="#hub-api">Hub · api <span>139</span></a>
     <a href="#hub-assistant">Hub · assistant <span>28</span></a>
@@ -106,6 +108,7 @@
     <a href="#hub-door-sensor">Hub · door_sensor <span>13</span></a>
     <a href="#hub-drive">Hub · drive <span>2</span></a>
     <a href="#hub-ear">Hub · ear <span>4</span></a>
+    <a href="#hub-elyir">Hub · elyir <span>10</span></a>
     <a href="#hub-glance">Hub · glance <span>7</span></a>
     <a href="#hub-glow">Hub · glow <span>4</span></a>
     <a href="#hub-ha-setup">Hub · ha_setup <span>1</span></a>
@@ -13607,9 +13610,9 @@
         <td><div class="text">This house, setup is not finished</div></td>
         <td class="where">Screen reader label on the This house door in the dock on a phone, when some setup steps are still left</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">lede</td>
-        <td><div class="text">Who lives here, and the phones that can use the house. No accounts or passwords: each person’s phone is their way in.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
+        <td><div class="text">Each person’s phone is their way in, added with the passcode or signed in with their Elyir account.</div></td>
         <td class="where">Under the People heading, first thing on the page</td>
       </tr>
       <tr>
@@ -13731,6 +13734,21 @@
         <td class="key">howPluggedIn</td>
         <td><div class="text">plugged into the hub <span class="hole">{day}</span></div></td>
         <td class="where">Second line of the screen plugged into the hub, in the list on People; {day} is a short date like Mon, Oct 5</td>
+      </tr>
+      <tr>
+        <td class="key">howOpen</td>
+        <td><div class="text">joined from the Houses app <span class="hole">{day}</span></div></td>
+        <td class="where">Second line of a phone in the list on People, for one let in from the Houses app by a house with no passcode; {day} is a short date like Mon, Oct 5</td>
+      </tr>
+      <tr>
+        <td class="key">howAccount</td>
+        <td><div class="text">signed in as <span class="hole">{email}</span> <span class="hole">{day}</span></div></td>
+        <td class="where">Second line of a phone in the list on People, for one let in by its person's Elyir account; {email} is the account, {day} a short date like Mon, Oct 5</td>
+      </tr>
+      <tr>
+        <td class="key">howAccountNoEmail</td>
+        <td><div class="text">signed in with an Elyir account <span class="hole">{day}</span></div></td>
+        <td class="where">Second line of a phone in the list on People, for one let in by an Elyir account when the hub didn't say which; {day} is a short date like Mon, Oct 5</td>
       </tr>
       <tr>
         <td class="key">howJoined</td>
@@ -17975,6 +17993,273 @@
       </tr>
     </table>
   </section>
+  <section id="panel-elyir">
+    <h2>elyir</h2>
+    <div class="cat">Panel</div>
+    <p class="lede">The house on an Elyir account, on People: putting the house on an account, who it belongs to and who is invited, the Invite someone sheet, and a phone that just joined by signing in. Never called just &quot;Account&quot; on the wall, because Accounts is already the page for the services the house signed into.</p>
+    <table>
+      <tr>
+        <td class="key">accountHead</td>
+        <td><div class="text">Elyir account</div></td>
+        <td class="where">Row label on People, beside the row that puts the house on an Elyir account; shown only to a phone that can let others in</td>
+      </tr>
+      <tr>
+        <td class="key">notOnOne</td>
+        <td><div class="text">Not on one yet.</div></td>
+        <td class="where">Row on People beside Elyir account, when the house isn't on an Elyir account</td>
+      </tr>
+      <tr>
+        <td class="key">notOnOneApp</td>
+        <td><div class="text">Put the house on your Elyir account, and the people you invite open it by signing in, with no code.</div></td>
+        <td class="where">Small line under Not on one yet. on People, when the house is open inside the Houses app</td>
+      </tr>
+      <tr>
+        <td class="key">notOnOneBrowser</td>
+        <td><div class="text">Open the house in the Houses app on your phone and sign in there, and the people you invite open it with no code.</div></td>
+        <td class="where">Small line under Not on one yet. on People, in a browser or on a wall screen, where the house can't be put on an account</td>
+      </tr>
+      <tr>
+        <td class="key">putOnAccount</td>
+        <td><div class="text">Put it on my account</div></td>
+        <td class="where">Button on the Elyir account row on People, inside the Houses app; the app signs in first if it has to</td>
+      </tr>
+      <tr>
+        <td class="key">linked</td>
+        <td><div class="text">The house is on your Elyir account. Invite people from here.</div></td>
+        <td class="where">Toast on People after Put it on my account worked</td>
+      </tr>
+      <tr>
+        <td class="key">notInApp</td>
+        <td><div class="text">Open the house in the Houses app to put it on your Elyir account.</div></td>
+        <td class="where">Error toast on People after Put it on my account, when the house isn't open inside the Houses app</td>
+      </tr>
+      <tr>
+        <td class="key">belongsTo</td>
+        <td><div class="text">Belongs to</div></td>
+        <td class="where">Row label on People over the list of email addresses the house belongs to and the invites waiting</td>
+      </tr>
+      <tr>
+        <td class="key">roleOwner</td>
+        <td><div class="text">Set up the house</div></td>
+        <td class="where">Second line of a person on the Belongs to list on People, before ' · ' and where they can use it; also the start of the line under a phone that just joined, for the person who put the house on the account</td>
+      </tr>
+      <tr>
+        <td class="key">roleChange</td>
+        <td><div class="text">Can change things</div></td>
+        <td class="where">Second line of a person on the Belongs to list on People, before ' · ' and where they can use it; also the start of the line under a phone that just joined</td>
+      </tr>
+      <tr>
+        <td class="key">roleUse</td>
+        <td><div class="text">Uses the house</div></td>
+        <td class="where">Second line of a person on the Belongs to list on People, before ' · ' and where they can use it; also the start of the line under a phone that just joined</td>
+      </tr>
+      <tr>
+        <td class="key">placeHome</td>
+        <td><div class="text">at home only</div></td>
+        <td class="where">End of a person's line on the Belongs to list on People, and of the line under a phone that just joined: they can use the house on its Wi-Fi only</td>
+      </tr>
+      <tr>
+        <td class="key">placeAnywhere</td>
+        <td><div class="text">anywhere</div></td>
+        <td class="where">End of a person's line on the Belongs to list on People, and of the line under a phone that just joined: they can use the house away from home too</td>
+      </tr>
+      <tr>
+        <td class="key">member</td>
+        <td><div class="text"><span class="hole">{role}</span> · <span class="hole">{place}</span></div></td>
+        <td class="where">Second line of a person on the Belongs to list on People; {role} is like Can change things, {place} like at home only</td>
+      </tr>
+      <tr>
+        <td class="key">invitedChange</td>
+        <td><div class="text">Invited · to use it and change things, <span class="hole">{place}</span></div></td>
+        <td class="where">Second line of an invite on the Belongs to list on People, for somebody invited to change things too; {place} is at home only or anywhere</td>
+      </tr>
+      <tr>
+        <td class="key">invitedUse</td>
+        <td><div class="text">Invited · to use the house, <span class="hole">{place}</span></div></td>
+        <td class="where">Second line of an invite on the Belongs to list on People, for somebody invited to use the house; {place} is at home only or anywhere</td>
+      </tr>
+      <tr>
+        <td class="key">invite</td>
+        <td><div class="text">Invite someone</div></td>
+        <td class="where">Last row of the Belongs to list on People; also the heading and screen reader label of the sheet it opens</td>
+      </tr>
+      <tr>
+        <td class="key">inviteSub</td>
+        <td><div class="text">By email. The passcode still lets in anyone without an account.</div></td>
+        <td class="where">Small line under Invite someone on People</td>
+      </tr>
+      <tr>
+        <td class="key">inviteButton</td>
+        <td><div class="text">Invite</div></td>
+        <td class="where">Button on the Invite someone row on People; opens the Invite someone sheet</td>
+      </tr>
+      <tr>
+        <td class="key">arrival</td>
+        <td><div class="text"><span class="hole">{name}</span> joined with <span class="hole">{email}</span>’s Elyir account</div></td>
+        <td class="where">A phone that joined by signing in, for its first hour: a line in the band on every screen that can remove it, and at the top of People; {name} is the phone's name, {email} the account it signed in with<div class="note">Shown for an hour (FRESH in app/src/elyir.ts) because something outside the house let the phone in</div></td>
+      </tr>
+      <tr>
+        <td class="key">arrivalNoEmail</td>
+        <td><div class="text"><span class="hole">{name}</span> joined with an Elyir account</div></td>
+        <td class="where">The same line as the one above, when the hub didn't say which account; {name} is the phone's name</td>
+      </tr>
+      <tr>
+        <td class="key">arrivalAt</td>
+        <td><div class="text"><span class="hole">{line}</span> at <span class="hole">{time}</span></div></td>
+        <td class="where">At the top of People, for a phone that joined by signing in in the last hour; {line} is the line above, {time} the time it joined, like 3:04 PM</td>
+      </tr>
+      <tr>
+        <td class="key">arrivalSub</td>
+        <td><div class="text"><span class="hole">{role}</span>, <span class="hole">{place}</span>.</div></td>
+        <td class="where">Under a phone that just joined, at the top of People; {role} is like Can change things, {place} like at home only</td>
+      </tr>
+      <tr>
+        <td class="key">arrivalBandSub</td>
+        <td><div class="text">Not right? Remove it on People.</div></td>
+        <td class="where">Under the band line for a phone that joined by signing in, in its first hour; the line opens People</td>
+      </tr>
+      <tr>
+        <td class="key">notRight</td>
+        <td><div class="text">Not right? Remove it</div></td>
+        <td class="where">Button beside a phone that just joined, at the top of People; a second tap removes the person and their phones</td>
+      </tr>
+      <tr>
+        <td class="key">notRightSure</td>
+        <td><div class="text">Remove them?</div></td>
+        <td class="where">The Not right? Remove it button after one tap; a second tap removes the person and every phone they signed in on</td>
+      </tr>
+      <tr>
+        <td class="key">ousted</td>
+        <td><div class="text"><span class="hole">{name}</span> is removed, and <span class="hole">{email}</span> is off the house.</div></td>
+        <td class="where">Toast on People after removing a phone that joined by signing in; {name} is the phone's name, {email} the person's account<div class="note">Every other phone that person signed in on goes too</div></td>
+      </tr>
+      <tr>
+        <td class="key">changeTitle</td>
+        <td><div class="text">Change what they can do</div></td>
+        <td class="where">Screen reader label of the sheet opened by Change on a person in the Belongs to list; its heading is their email</td>
+      </tr>
+      <tr>
+        <td class="key">theirEmail</td>
+        <td><div class="text">Their email</div></td>
+        <td class="where">Small caption over the email box on the Invite someone sheet</td>
+      </tr>
+      <tr>
+        <td class="key">emailPlaceholder</td>
+        <td><div class="text">name@example.com</div></td>
+        <td class="where">Placeholder in the email box on the Invite someone sheet</td>
+      </tr>
+      <tr>
+        <td class="key">whatCap</td>
+        <td><div class="text">What they can do</div></td>
+        <td class="where">Small caption over the two choices on the Invite someone sheet; also their screen reader label</td>
+      </tr>
+      <tr>
+        <td class="key">use</td>
+        <td><div class="text">Use the house</div></td>
+        <td class="where">First choice under What they can do on the Invite someone sheet</td>
+      </tr>
+      <tr>
+        <td class="key">useSub</td>
+        <td><div class="text">Lights, music and locks, but not the settings.</div></td>
+        <td class="where">Under Use the house on the Invite someone sheet</td>
+      </tr>
+      <tr>
+        <td class="key">change</td>
+        <td><div class="text">Change things too</div></td>
+        <td class="where">Second choice under What they can do on the Invite someone sheet</td>
+      </tr>
+      <tr>
+        <td class="key">changeSub</td>
+        <td><div class="text">Add and rename things, set up routines and invite others.</div></td>
+        <td class="where">Under Change things too on the Invite someone sheet<div class="note">A phone signed in with this needs no passcode to change things (signed_in_to_change in brain/hub/phones.py)</div></td>
+      </tr>
+      <tr>
+        <td class="key">whereCap</td>
+        <td><div class="text">Where</div></td>
+        <td class="where">Small caption over the At home only and Anywhere choices on the Invite someone sheet; also their screen reader label</td>
+      </tr>
+      <tr>
+        <td class="key">home</td>
+        <td><div class="text">At home only</div></td>
+        <td class="where">First choice under Where on the Invite someone sheet</td>
+      </tr>
+      <tr>
+        <td class="key">homeSub</td>
+        <td><div class="text">On the house’s Wi‑Fi.</div></td>
+        <td class="where">Under At home only on the Invite someone sheet</td>
+      </tr>
+      <tr>
+        <td class="key">anywhere</td>
+        <td><div class="text">Anywhere</div></td>
+        <td class="where">Second choice under Where on the Invite someone sheet; grayed out until the house has a web address<div class="note">The same word as the Anywhere choice on each phone's row on People</div></td>
+      </tr>
+      <tr>
+        <td class="key">anywhereSub</td>
+        <td><div class="text">Through the house’s web address.</div></td>
+        <td class="where">Under Anywhere on the Invite someone sheet, when the house has a web address</td>
+      </tr>
+      <tr>
+        <td class="key">anywhereLater</td>
+        <td><div class="text">Once the house has a web address, on The hub.</div></td>
+        <td class="where">Under Anywhere on the Invite someone sheet, when the house has no web address yet and the choice is grayed out</td>
+      </tr>
+      <tr>
+        <td class="key">inviteSay</td>
+        <td><div class="text">They sign in to the Houses app with that email, and <span class="hole">{house}</span> is on their phone. Every screen here says when they join, and you can remove them on People.</div></td>
+        <td class="where">Above the Send the invite button on the Invite someone sheet; {house} is the house's name</td>
+      </tr>
+      <tr>
+        <td class="key">theHouse</td>
+        <td><div class="text">the house</div></td>
+        <td class="where">In place of the house's name in the Invite someone sheet and its toast, when the house has no name</td>
+      </tr>
+      <tr>
+        <td class="key">send</td>
+        <td><div class="text">Send the invite</div></td>
+        <td class="where">Main button on the Invite someone sheet; enabled once the email looks like one</td>
+      </tr>
+      <tr>
+        <td class="key">invited</td>
+        <td><div class="text">Invited <span class="hole">{email}</span>. They sign in with that email to open <span class="hole">{house}</span>.</div></td>
+        <td class="where">Toast after Send the invite; {email} is the address invited, {house} the house's name</td>
+      </tr>
+      <tr>
+        <td class="key">cancelInvite</td>
+        <td><div class="text">Cancel the invite</div></td>
+        <td class="where">Second button on the sheet opened by Change on an invite in the Belongs to list</td>
+      </tr>
+      <tr>
+        <td class="key">cancelInviteSure</td>
+        <td><div class="text">Cancel the invite?</div></td>
+        <td class="where">The Cancel the invite button after one tap; a second tap cancels it</td>
+      </tr>
+      <tr>
+        <td class="key">canceled</td>
+        <td><div class="text">The invite is canceled.</div></td>
+        <td class="where">Toast after canceling an invite</td>
+      </tr>
+      <tr>
+        <td class="key">takeOff</td>
+        <td><div class="text">Remove them from the house</div></td>
+        <td class="where">Second button on the sheet opened by Change on a person in the Belongs to list; not shown for the person who put the house on the account</td>
+      </tr>
+      <tr>
+        <td class="key">takeOffSure</td>
+        <td><div class="text">Remove them and their phones?</div></td>
+        <td class="where">The Remove them from the house button after one tap; a second tap removes the person and every phone they signed in on</td>
+      </tr>
+      <tr>
+        <td class="key">takenOff</td>
+        <td><div class="text"><span class="hole">{email}</span> is off the house, with their phones.</div></td>
+        <td class="where">Toast after removing a person from the Belongs to list; {email} is their account</td>
+      </tr>
+      <tr>
+        <td class="key">saved</td>
+        <td><div class="text">Saved.</div></td>
+        <td class="where">Toast after Save on the sheet opened by Change on a person in the Belongs to list</td>
+      </tr>
+    </table>
+  </section>
   <section id="panel-cameras">
     <h2>cameras</h2>
     <div class="cat">Panel</div>
@@ -18410,24 +18695,9 @@
     <p class="lede">The Houses app's own frame around each house: the first screen on a phone with no house yet, the pretend house, a house while it loads, and the Houses sheet that lists every house this phone has.</p>
     <table>
       <tr>
-        <td class="key">doorsTitle</td>
-        <td><div class="text">Your house, on this phone.</div></td>
-        <td class="where">Large heading on the Houses app's first screen, under a drawing of a house; shown only on a phone that has no house yet<div class="note">Once one house is added this screen is never seen again (design/pretend-in-app/, B)</div></td>
-      </tr>
-      <tr>
-        <td class="key">doorsLede</td>
-        <td><div class="text">Add a house with the code its screen shows you, or look around one that isn’t real first.</div></td>
-        <td class="where">Under the heading on the first screen of a phone with no house yet, above two buttons<div class="note">The code is 8 letters and digits that a house's wall screen or panel shows; the pretend house is a made-up house served from hub.elyir.com/try, never kept on the phone</div></td>
-      </tr>
-      <tr>
-        <td class="key">doorsAdd</td>
-        <td><div class="text">Add a house</div></td>
-        <td class="where">Main button on the first screen of a phone with no house yet; opens Add a house</td>
-      </tr>
-      <tr>
         <td class="key">doorsPretend</td>
         <td><div class="text">Try a pretend house</div></td>
-        <td class="where">Second button on the first screen of a phone with no house yet; opens a made-up house to look around<div class="note">Also how App Review and anyone without a hub sees the app</div></td>
+        <td class="where">Link under the sign-in buttons on the first screen of a phone with no house yet, after Add a house with its code; opens a made-up house to look around<div class="note">Also how App Review and anyone without a hub sees the app</div></td>
       </tr>
       <tr>
         <td class="key">pretendFrame</td>
@@ -18832,6 +19102,168 @@
         <td class="key">open</td>
         <td><div class="text">Open <span class="hole">{name}</span></div></td>
         <td class="where">Button at the foot of the naming screen, after Added.; {name} is the name in the box, or defaultName when it is empty; opens the house</td>
+      </tr>
+    </table>
+  </section>
+  <section id="houses-app-account">
+    <h2>account</h2>
+    <div class="cat">Houses app</div>
+    <p class="lede">Signing in to the Houses app with the Elyir account, the same one as Elyir Bench: the first screen's sign-in buttons, the houses on the account and the invites waiting, and what goes wrong on the way.</p>
+    <table>
+      <tr>
+        <td class="key">doorsTitle</td>
+        <td><div class="text">Your houses, on any phone.</div></td>
+        <td class="where">Large heading on the Houses app's first screen, under a drawing of a house; shown only on a phone that has no house yet and isn't signed in<div class="note">design/account-signin/, B, the first board</div></td>
+      </tr>
+      <tr>
+        <td class="key">doorsLede</td>
+        <td><div class="text">Sign in with your Elyir account, the same one as Elyir Bench, to see every house you set up or were invited to.</div></td>
+        <td class="where">Under the heading on the first screen of a phone with no house yet, above the three sign-in buttons</td>
+      </tr>
+      <tr>
+        <td class="key">apple</td>
+        <td><div class="text">Continue with Apple</div></td>
+        <td class="where">First sign-in button, on the first screen and on the Houses sheet; goes to account.elyir.com and signs in with Apple</td>
+      </tr>
+      <tr>
+        <td class="key">google</td>
+        <td><div class="text">Continue with Google</div></td>
+        <td class="where">Second sign-in button, on the first screen and on the Houses sheet; goes to account.elyir.com and signs in with Google</td>
+      </tr>
+      <tr>
+        <td class="key">email</td>
+        <td><div class="text">Continue with email</div></td>
+        <td class="where">Third sign-in button, on the first screen and on the Houses sheet; goes to account.elyir.com and signs in with an email link</td>
+      </tr>
+      <tr>
+        <td class="key">noAccount</td>
+        <td><div class="text">No account?</div></td>
+        <td class="where">Small line under the sign-in buttons on the first screen, before Add a house with its code and Try a pretend house</td>
+      </tr>
+      <tr>
+        <td class="key">addWithCode</td>
+        <td><div class="text">Add a house with its code</div></td>
+        <td class="where">Link under the sign-in buttons on the first screen, after No account?; opens Add a house</td>
+      </tr>
+      <tr>
+        <td class="key">mineTitle</td>
+        <td><div class="text">Your houses</div></td>
+        <td class="where">Heading of the screen a signed-in phone with no house on it yet opens on; the account's email is under it</td>
+      </tr>
+      <tr>
+        <td class="key">mineNone</td>
+        <td><div class="text">No houses on this account yet. A house you’re invited to shows up here. To add a house you set up, open it in this app and go to People.</div></td>
+        <td class="where">On the signed-in screen when the account has no house this phone doesn't already have</td>
+      </tr>
+      <tr>
+        <td class="key">mineFoot</td>
+        <td><div class="text">Each house lists this phone on its People page, where anyone who can change things can remove it.</div></td>
+        <td class="where">Under the list of houses on the signed-in screen</td>
+      </tr>
+      <tr>
+        <td class="key">mineAdd</td>
+        <td><div class="text">Add a house with a code</div></td>
+        <td class="where">Button on the signed-in screen, under the list of houses; opens Add a house</td>
+      </tr>
+      <tr>
+        <td class="key">signOut</td>
+        <td><div class="text">Sign out</div></td>
+        <td class="where">Link at the foot of the signed-in screen and of the Houses sheet; forgets the account on this phone, never the houses already on it</td>
+      </tr>
+      <tr>
+        <td class="key">yourAccount</td>
+        <td><div class="text">Your account</div></td>
+        <td class="where">Link at the foot of the signed-in screen, beside Sign out; opens account.elyir.com</td>
+      </tr>
+      <tr>
+        <td class="key">sheetLabel</td>
+        <td><div class="text">Your Elyir account</div></td>
+        <td class="where">Screen reader label of the sign-in part of the Houses sheet, on a phone that isn't signed in</td>
+      </tr>
+      <tr>
+        <td class="key">sheetTitle</td>
+        <td><div class="text">Your houses on any phone</div></td>
+        <td class="where">Title of the sign-in part of the Houses sheet, over the three sign-in buttons, on a phone that isn't signed in</td>
+      </tr>
+      <tr>
+        <td class="key">sheetSub</td>
+        <td><div class="text">Sign in with your Elyir account, and every house you belong to opens without a code.</div></td>
+        <td class="where">Under Your houses on any phone on the Houses sheet</td>
+      </tr>
+      <tr>
+        <td class="key">invitedCap</td>
+        <td><div class="text">Invited</div></td>
+        <td class="where">Small caption over the houses this account was invited to, on the signed-in screen and the Houses sheet</td>
+      </tr>
+      <tr>
+        <td class="key">invitedByHome</td>
+        <td><div class="text"><span class="hole">{name}</span> invited you · to use it at home</div></td>
+        <td class="where">Second line of an invite on the signed-in screen and the Houses sheet; {name} is who invited you, like their email</td>
+      </tr>
+      <tr>
+        <td class="key">invitedByAnywhere</td>
+        <td><div class="text"><span class="hole">{name}</span> invited you · to use it anywhere</div></td>
+        <td class="where">Second line of an invite on the signed-in screen and the Houses sheet, for an invite that works away from home; {name} is who invited you</td>
+      </tr>
+      <tr>
+        <td class="key">invitedHome</td>
+        <td><div class="text">You’re invited · to use it at home</div></td>
+        <td class="where">Second line of an invite on the signed-in screen and the Houses sheet, when the house didn't say who invited you</td>
+      </tr>
+      <tr>
+        <td class="key">invitedAnywhere</td>
+        <td><div class="text">You’re invited · to use it anywhere</div></td>
+        <td class="where">Second line of an invite on the signed-in screen and the Houses sheet, for an invite that works away from home, when the house didn't say who invited you</td>
+      </tr>
+      <tr>
+        <td class="key">opensHome</td>
+        <td><div class="text">Opens on its Wi‑Fi</div></td>
+        <td class="where">Second line of a house on the account that isn't on this phone yet, when that person may use it at home only</td>
+      </tr>
+      <tr>
+        <td class="key">opensAnywhere</td>
+        <td><div class="text">Opens anywhere</div></td>
+        <td class="where">Second line of a house on the account that isn't on this phone yet, when that person may use it away from home too</td>
+      </tr>
+      <tr>
+        <td class="key">notNow</td>
+        <td><div class="text">Not now</div></td>
+        <td class="where">Small link after an invite's second line; turns the invite down and takes it off the list</td>
+      </tr>
+      <tr>
+        <td class="key">open</td>
+        <td><div class="text">Open</div></td>
+        <td class="where">Button on a house on the account that isn't on this phone yet; opens it with no code</td>
+      </tr>
+      <tr>
+        <td class="key">addIt</td>
+        <td><div class="text">Add it</div></td>
+        <td class="where">Button on an invite; accepts the invite and opens the house with no code</td>
+      </tr>
+      <tr>
+        <td class="key">opening</td>
+        <td><div class="text">Opening…</div></td>
+        <td class="where">The Open or Add it button while the house is being opened</td>
+      </tr>
+      <tr>
+        <td class="key">unreachable</td>
+        <td><div class="text">Your Elyir account isn’t reachable right now. Check the internet and try again.</div></td>
+        <td class="where">Error on the first screen, the signed-in screen or the Houses sheet when account.elyir.com doesn't answer</td>
+      </tr>
+      <tr>
+        <td class="key">didntWork</td>
+        <td><div class="text">That didn’t work. Try again.</div></td>
+        <td class="where">Error from the account when it gave no reason of its own, on the first screen, the signed-in screen or the Houses sheet<div class="note">Usually the account's own reason is shown instead</div></td>
+      </tr>
+      <tr>
+        <td class="key">startedElsewhere</td>
+        <td><div class="text">That sign-in started in a different browser or app. Sign in again here.</div></td>
+        <td class="where">Error on the first screen after signing in, when this phone has no record of starting it<div class="note">On iPhone the Home Screen app and Safari keep separate storage, so a sign-in started in one can't finish in the other</div></td>
+      </tr>
+      <tr>
+        <td class="key">signInAgain</td>
+        <td><div class="text">Sign in again.</div></td>
+        <td class="where">Error on the signed-in screen or the Houses sheet when the sign-in has ended, for example after signing out everywhere</td>
       </tr>
     </table>
   </section>
@@ -21175,6 +21607,63 @@
         <td class="key">couldntListen</td>
         <td><div class="text">The hub couldn't listen just then. Try again, or type it.</div></td>
         <td class="where">Line under the command box when the speech recognizer could not be reached or failed</td>
+      </tr>
+    </table>
+  </section>
+  <section id="hub-elyir">
+    <h2>elyir</h2>
+    <div class="cat">Hub</div>
+    <p class="lede">The house on an Elyir account: the errors when a phone opens the house by signing in, when the house joins an account, and when somebody is invited, changed or removed on People, and the name given to the person who invited somebody.</p>
+    <table>
+      <tr>
+        <td class="key">unreachable</td>
+        <td><div class="text">The Elyir account isn’t reachable right now. Try again in a minute.</div></td>
+        <td class="where">Error in the Houses app when opening a house by signing in, or an error toast on People when inviting, changing or removing somebody, when account.elyir.com doesn't answer the hub</td>
+      </tr>
+      <tr>
+        <td class="key">notLinked</td>
+        <td><div class="text">This house isn’t on an Elyir account.</div></td>
+        <td class="where">Error in the Houses app when opening a house by signing in, or an error toast on People, when the house has left its Elyir account since the screen last looked</td>
+      </tr>
+      <tr>
+        <td class="key">alreadyLinked</td>
+        <td><div class="text">This house is on an Elyir account already.</div></td>
+        <td class="where">Error toast on People after Put it on my account, when another screen put the house on an account first</td>
+      </tr>
+      <tr>
+        <td class="key">badCode</td>
+        <td><div class="text">That code isn’t right. Make a new one.</div></td>
+        <td class="where">Error toast on People after Put it on my account, when the code the Houses app made was empty or too long<div class="note">The app makes the code itself, so this is only seen if it was cut short on the way</div></td>
+      </tr>
+      <tr>
+        <td class="key">badPass</td>
+        <td><div class="text">That pass isn’t for this house, or has run out.</div></td>
+        <td class="where">Error in the Houses app when opening a house by signing in, when the account didn't vouch for the pass<div class="note">A pass works once, for 2 minutes</div></td>
+      </tr>
+      <tr>
+        <td class="key">homeOnly</td>
+        <td><div class="text">This house lets you in at home. Open it on its Wi‑Fi once, and it’s on this phone.</div></td>
+        <td class="where">Error in the Houses app when opening a house away from home, for somebody invited to use it at home only</td>
+      </tr>
+      <tr>
+        <td class="key">notAnEmail</td>
+        <td><div class="text">That doesn’t look like an email address.</div></td>
+        <td class="where">Error under the email box on the Invite someone sheet, when the hub refuses the address</td>
+      </tr>
+      <tr>
+        <td class="key">badRole</td>
+        <td><div class="text">a role is use or change</div></td>
+        <td class="where">Error toast when inviting or changing somebody with a role the hub doesn't offer; only a tampered request reaches it<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
+      </tr>
+      <tr>
+        <td class="key">badPlace</td>
+        <td><div class="text">a place is home or anywhere</div></td>
+        <td class="where">Error toast when inviting or changing somebody with a place the hub doesn't offer; only a tampered request reaches it<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
+      </tr>
+      <tr>
+        <td class="key">someoneAt</td>
+        <td><div class="text">Someone at <span class="hole">{home}</span></div></td>
+        <td class="where">Who an invite is from, in the Houses app ('… invited you'), when the phone that sent it didn't sign in with an Elyir account; {home} is the house's name</td>
       </tr>
     </table>
   </section>

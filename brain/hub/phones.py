@@ -38,8 +38,15 @@ KEYS = ("setup", "code")
 
 
 def holds_keys(p: dict | None) -> bool:
-    """May this phone hand out keys to the house, or only hold its own?"""
-    return bool(p) and p.get("how") in KEYS
+    """May this phone hand out keys to the house, or only hold its own? A phone somebody signed in on holds what
+    the house's owners gave that person: Change things too, or only Use the house (design/account-signin/, B)."""
+    return bool(p) and (p.get("how") in KEYS or (p.get("how") == "account" and signed_in_to_change(p)))
+
+
+def signed_in_to_change(p: dict | None) -> bool:
+    """A phone whose person was trusted to change the house, by their Elyir account: their sign-in stands in for the
+    passcode on that phone, the way the Today map's step 2 said it could. The wall still takes the passcode."""
+    return bool(p) and p.get("how") == "account" and (p.get("account") or {}).get("role") in ("owner", "change")
 
 
 def _hash(token: str) -> str:
@@ -81,6 +88,7 @@ class Phones:
     @staticmethod
     def _public(p: dict, me: dict | None = None) -> dict:
         return {k: p.get(k) for k in ("id", "name", "kind", "joined", "expires", "remote", "last_seen", "how", "room")} | {
+            "account": {k: (p.get("account") or {}).get(k) for k in ("email", "role")} if p.get("account") else None,
             "me": bool(me and me["id"] == p["id"]), "moved": bool((p.get("moved_to") or {}).get("at")),
             # in the Houses app: the move since 3 October. A phone that moved only to the house's own name is offered it once more.
             "in_app": bool((p.get("moved_to") or {}).get("app")),
@@ -169,6 +177,54 @@ class Phones:
         p["moved_to"] = {"at": time.time(), "hashes": [], "app": True}
         self._save()
         return p, token
+
+    def with_account(self, name: str, kind: str, email: str, role: str, place: str, session: str) -> tuple[dict, str]:
+        """A phone its person signed in on, vouched for by their Elyir account (hub/elyir.py). The same sign-in coming
+        back -- the app opened again, or the house's name changed -- is the same phone with a fresh key, never a
+        second row."""
+        same = next((p for p in self.data if p.get("how") == "account" and session
+                     and (p.get("account") or {}).get("session") == session), None)
+        token = secrets.token_urlsafe(32)
+        if same:
+            same["hash"], same["last_seen"] = _hash(token), time.time()
+            same["account"].update(role=role)
+            same["remote"] = place == "anywhere"
+            self._save(); self._changed()
+            return same, token
+        p, token = self._admit(self._clean(name) or wording("phones.aPhone"), kind, "account")
+        p["account"] = {"email": email, "role": role, "session": session}
+        p["remote"] = place == "anywhere"
+        p["moved_to"] = {"at": time.time(), "hashes": [], "app": True}
+        self._save()
+        self.hub.log.add("phone", p["id"], None, "signed in", source="user", detail={"name": p["name"], "email": email})
+        self._changed()
+        return p, token
+
+    def follow_accounts(self, members: dict[str, dict], live: "list[str] | None"):
+        """Keep the phones people signed in on in step with the account: a person taken off the house, or a sign-in
+        that ended (signed out everywhere, the account deleted), takes its phones with it; what a person may do and
+        where follows what the owners set."""
+        changed = False
+        for p in [p for p in self.data if p.get("how") == "account"]:
+            acct = p.get("account") or {}
+            m = members.get(acct.get("email", ""))
+            if m is None:
+                self._drop(p, "taken off the house"); changed = True; continue
+            if live is not None and acct.get("session") and acct["session"] not in live:
+                self._drop(p, "signed out"); changed = True; continue
+            remote = m.get("place") == "anywhere"
+            if acct.get("role") != m.get("role") or p.get("remote") != remote:
+                acct["role"], p["remote"] = m.get("role"), remote; changed = True
+        if changed: self._save(); self._changed()
+
+    def drop_accounts(self, which, why: str):
+        gone = [p for p in self.data if p.get("how") == "account" and which(p)]
+        for p in gone: self._drop(p, why)
+        if gone: self._save(); self._changed()
+
+    def _drop(self, p: dict, why: str):
+        self.data.remove(p)
+        self.hub.log.add("phone", p["id"], None, "left", source="hub", detail={"name": p["name"], "why": why})
 
     def withdraw(self, ask_id: str):
         """The asking phone stopped asking: off every wall at once, not ten minutes later."""
@@ -312,7 +368,7 @@ class Phones:
 # carries no secret -- the shipped image is blank until the cable writes to it -- and the only name
 # that answers is the hash the hub is offering today (hub/bridge_updates.py).
 OPEN_PREFIXES = ("/phones/claim/", "/assets/", "/sounds/", "/icons/", "/bridge/firmware/")
-OPEN_PATHS = {"/", "/alive", "/phones/here", "/phones/me", "/phones/ask", "/phones/code", "/phones/plugged-in", "/phones/move/claim", "/qr.svg", "/phone", "/index.html", "/manifest.webmanifest", "/sw.js", "/favicon.ico", "/favicon.svg", "/robots.txt",
+OPEN_PATHS = {"/", "/alive", "/phones/here", "/phones/me", "/phones/ask", "/phones/account", "/phones/code", "/phones/plugged-in", "/phones/move/claim", "/qr.svg", "/phone", "/index.html", "/manifest.webmanifest", "/sw.js", "/favicon.ico", "/favicon.svg", "/robots.txt",
               "/screens/report"}   # a screen's own unit, which has no cookie: hub/developer.py names it by a key of its own
 OPEN_SUFFIXES = (".js", ".css", ".svg", ".png", ".ico", ".woff2", ".webmanifest", ".json", ".html", ".txt", ".map")
 NOT_THE_APP = {"/openapi.json"}

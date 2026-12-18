@@ -1,0 +1,122 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Today: every code a household meets, from the box to a second phone</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="signin.css">
+<style>
+  .sheetmap { position: relative; width: 1440px; height: 900px; overflow: hidden; color: #f1eee8;
+    --ink: #f1eee8; --ink-2: #b9b5ad; --ink-3: #7f7d77; --lamp: #e9b872; --live: #74c69d; --warn: #e08a8a; --muted: oklch(0.594 0.01 269);
+    background: linear-gradient(#171a2a 0%, #13151f 55%, #0f1016 100%); }
+  .sheetmap h1 { position: absolute; left: 56px; top: 44px; margin: 0; font-size: 44px; line-height: 52px; font-weight: 400; letter-spacing: -.025em; }
+  .sheetmap .sub { position: absolute; left: 56px; top: 104px; width: 1100px; font-size: 17px; line-height: 1.45; color: var(--ink-2); }
+  .steps { position: absolute; left: 56px; top: 168px; display: grid; grid-template-columns: repeat(6, 208px); gap: 16px; }
+  .st { height: 560px; border-radius: 24px; background: rgba(26,28,34,.68); border: 1px solid rgba(255,255,255,.1); padding: 20px 18px; position: relative; }
+  .st .n { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .st h2 { margin: 6px 0 0; font-size: 21px; line-height: 27px; font-weight: 500; letter-spacing: -.01em; }
+  .tok { margin-top: 18px; height: 112px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px dashed rgba(233,184,114,.55);
+    display: grid; place-items: center; align-content: center; gap: 8px; }
+  .tok .say { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--lamp); }
+  .glyph { display: flex; gap: 3px; }
+  .glyph i { font-style: normal; width: 17px; height: 28px; border-radius: 6px; display: grid; place-items: center; font-size: 15px; font-weight: 500;
+    background: rgba(26,28,34,.9); border: 1px solid rgba(255,255,255,.18); }
+  .glyph .gap { width: 2px; background: none; border: 0; }
+  .glyph.dots i { width: 26px; font-size: 20px; }
+  .kv { margin-top: 16px; display: grid; gap: 12px; }
+  .kv div { font-size: 14px; line-height: 1.42; color: var(--ink-2); }
+  .kv b { display: block; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; margin-bottom: 2px; }
+  .tag { position: absolute; left: 18px; right: 18px; bottom: 18px; border-radius: 12px; padding: 9px 12px; font-size: 13px; line-height: 1.4; }
+  .tag.keep { background: rgba(116,198,157,.1); color: var(--live); border: 1px solid rgba(116,198,157,.3); }
+  .tag.go { background: rgba(233,184,114,.08); color: var(--lamp); border: 1px solid rgba(233,184,114,.28); }
+  .tag.dead { background: rgba(224,138,138,.1); color: var(--warn); border: 1px solid rgba(224,138,138,.32); }
+  .tally { position: absolute; left: 56px; top: 760px; width: 1328px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .tally div { border-top: 1px solid rgba(255,255,255,.1); padding-top: 14px; }
+  .tally .big { display: block; font-size: 40px; line-height: 44px; letter-spacing: -.025em; }
+  .tally .s { display: block; font-size: 14px; color: var(--muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="sheetmap">
+  <h1>Every code a household meets today</h1>
+  <div class="sub">One house, from the box to a second person&rsquo;s phone. Each card is one moment, in the order a household meets them; the dashed box is what they are handed.</div>
+
+  <div class="steps">
+    <div class="st">
+      <div class="n">1 &middot; The first evening</div>
+      <h2>Setting up the hub</h2>
+      <div class="tok"><span class="say">On the label</span><div class="glyph"><i>K</i><i>7</i><i>Q</i><i>2</i><i class="gap"></i><i>M</i><i>9</i><i>X</i><i>F</i></div></div>
+      <div class="kv">
+        <div><b>Shown</b>Printed under the hub, the password of the hub&rsquo;s own Wi&#8209;Fi.</div>
+        <div><b>Typed</b>In the phone&rsquo;s Wi&#8209;Fi settings, once.</div>
+      </div>
+      <div class="tag keep">Stays in every direction: it is needed before there is any internet.</div>
+    </div>
+
+    <div class="st">
+      <div class="n">2 &middot; The first evening</div>
+      <h2>Choosing the passcode</h2>
+      <div class="tok"><span class="say">Remembered</span><div class="glyph dots"><i>&bull;</i><i>&bull;</i><i>&bull;</i><i>&bull;</i></div></div>
+      <div class="kv">
+        <div><b>Shown</b>Nowhere. Somebody keeps it in their head.</div>
+        <div><b>Typed</b>On any screen, to let a phone in or to change anything. One for the whole house.</div>
+      </div>
+      <div class="tag go">An account can stand in for it on phones.</div>
+    </div>
+
+    <div class="st">
+      <div class="n">3 &middot; Any day after</div>
+      <h2>A new phone, at home</h2>
+      <div class="tok"><span class="say">On the wall screen</span>
+        <svg width="56" height="56" viewBox="0 0 7 7" shape-rendering="crispEdges"><g fill="#f1eee8"><rect x="0" y="0" width="3" height="3"/><rect x="4" y="0" width="3" height="3"/><rect x="0" y="4" width="3" height="3"/><rect x="4" y="4" width="1" height="1"/><rect x="6" y="5" width="1" height="2"/><rect x="5" y="4" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/></g><g fill="#1a1c22"><rect x=".5" y=".5" width="2" height="2"/><rect x="4.5" y=".5" width="2" height="2"/><rect x=".5" y="4.5" width="2" height="2"/></g><g fill="#f1eee8"><rect x="1" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/></g></svg>
+      </div>
+      <div class="kv">
+        <div><b>Shown</b>A square to scan on the wall, which opens the house in Safari.</div>
+        <div><b>Then</b>The passcode, or wait while somebody at a screen says yes.</div>
+      </div>
+      <div class="tag go">Once per phone, per house.</div>
+    </div>
+
+    <div class="st">
+      <div class="n">4 &middot; A minute later</div>
+      <h2>Into the Houses app</h2>
+      <div class="tok"><span class="say">Works for 10 minutes</span><div class="glyph"><i>H</i><i>Q</i><i>4</i><i>T</i><i class="gap"></i><i>7</i><i>K</i><i>X</i><i>M</i></div></div>
+      <div class="kv">
+        <div><b>Shown</b>On that phone&rsquo;s own page in Safari: This house, Add this phone to Houses.</div>
+        <div><b>Typed</b>In the app. On an iPhone, carried across by hand. Or Ask to join, with somebody at a screen.</div>
+      </div>
+      <div class="tag go">The same phone proving itself twice.</div>
+    </div>
+
+    <div class="st">
+      <div class="n">5 &middot; Leaving the house</div>
+      <h2>Using it from anywhere</h2>
+      <div class="tok"><span class="say">On the wall, to pay</span>
+        <svg width="56" height="56" viewBox="0 0 7 7" shape-rendering="crispEdges"><g fill="#f1eee8"><rect x="0" y="0" width="3" height="3"/><rect x="4" y="0" width="3" height="3"/><rect x="0" y="4" width="3" height="3"/><rect x="5" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/></g><g fill="#1a1c22"><rect x=".5" y=".5" width="2" height="2"/><rect x="4.5" y=".5" width="2" height="2"/><rect x=".5" y="4.5" width="2" height="2"/></g><g fill="#f1eee8"><rect x="1" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/></g></svg>
+      </div>
+      <div class="kv">
+        <div><b>Shown</b>A square on the wall at the end of setup, opening the payment page on a phone.</div>
+        <div><b>Then</b>Each phone is set to Anywhere, one by one, by someone who can change things.</div>
+      </div>
+      <div class="tag go">Paid with no name on it.</div>
+    </div>
+
+    <div class="st">
+      <div class="n">6 &middot; Months later</div>
+      <h2>A new phone, or a lost passcode</h2>
+      <div class="tok"><span class="say">Back to 3 and 4</span><div class="glyph dots"><i>?</i><i>?</i><i>?</i><i>?</i></div></div>
+      <div class="kv">
+        <div><b>New phone</b>Every house again, each at its own wall, each with its own code.</div>
+        <div><b>Lost passcode</b>With no phone left that can change things, nothing on any screen lets anybody back in.</div>
+      </div>
+      <div class="tag dead">A dead end, short of restoring a backup.</div>
+    </div>
+  </div>
+
+  <div class="tally">
+    <div><span class="big">5 codes</span><span class="s">a label, a passcode, two squares, eight letters</span></div>
+    <div><span class="big">2 waits</span><span class="s">for somebody at a screen to say yes</span></div>
+    <div><span class="big">Every phone</span><span class="s">does 3 and 4 again, for every house</span></div>
+    <div><span class="big">1 dead end</span><span class="s">a forgotten passcode</span></div>
+  </div>
+</div>
+</body>
+</html>

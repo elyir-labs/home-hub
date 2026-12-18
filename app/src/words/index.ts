@@ -49,6 +49,7 @@ import keyboard from './keyboard.json'
 import tv from './tv.json'
 import rest from './rest.json'
 import scenes from './scenes.json'
+import elyir from './elyir.json'
 import cameras from './cameras.json'
 import recordOn from './recordOn.json'
 
@@ -100,6 +101,7 @@ export const AREAS = {
   tv,
   rest,
   scenes,
+  elyir,
   cameras,
   recordOn,
 }

@@ -26,7 +26,7 @@ import type { Note } from './api'
 export type BandItem =
   | 'ask' | 'notes' | 'knock' | 'controller' | 'updating' | 'signal'
   | 'update' | 'whats-new' | 'move' | 'waiting' | 'charging' | 'power' | 'power-out'
-  | 'passcode' | 'location' | 'home-screen'
+  | 'passcode' | 'location' | 'home-screen' | 'joined'
 export type BandKind = 'needs' | 'news' | 'setup'
 
 export const KIND: Record<BandItem, BandKind> = {
@@ -35,7 +35,7 @@ export const KIND: Record<BandItem, BandKind> = {
   updating: 'needs', signal: 'needs',
   /* The power out, and the battery carrying the house: what somebody does next depends on it. */
   'power-out': 'needs',
-  update: 'news', 'whats-new': 'news', move: 'news', waiting: 'news', charging: 'news', power: 'news',
+  update: 'news', 'whats-new': 'news', joined: 'news', move: 'news', waiting: 'news', charging: 'news', power: 'news',
   passcode: 'setup', location: 'setup', 'home-screen': 'setup',
 }
 
