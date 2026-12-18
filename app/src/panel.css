@@ -16302,24 +16302,26 @@ button.reading[data-held] {
 
 /* ---------- a strip the controller is keeping dark (design/controller-panel/, "held": A) ----------
    The tile stops claiming a state it cannot have. It keeps its glass and its size, and says Staying off
-   in the lamp color with the reason under it in the muted ink, a shield where the bulb was: the house's
-   attention color, never the danger one, because the strip is being looked after rather than broken.
-   The edge carries the same lamp at half, so a room with one of these reads at a glance which it is. */
-.tile.light.held {
-  border-color: rgba(var(--lamp-rgb), 0.5);
+   in the warning amber with the reason under it in the muted ink, a shield where the bulb was: amber, never
+   the danger color, because the strip is being looked after rather than broken, and never the lamp, which
+   is the color of light that is on (amber since 18 December, design/plug-cutout/). */
+.tile.light.held,
+.tile.plain.cut {
+  border-color: rgba(var(--warn-rgb), 0.5);
   box-shadow:
-    0 0 0 1px rgba(var(--lamp-rgb), 0.18),
+    0 0 0 1px rgba(var(--warn-rgb), 0.18),
     0 24px 50px -32px rgba(0, 0, 0, 0.85);
 }
-.tile.light.held .tile-icon {
-  background: rgba(var(--lamp-rgb), 0.12);
-  color: var(--lamp-text);
+.tile.light.held .tile-icon,
+.tile.plain.cut .tile-icon {
+  background: rgba(var(--warn-rgb), 0.14);
+  color: var(--warn-text);
 }
 .held-state {
   display: block;
   font-size: 15px;
   font-weight: 500;
-  color: var(--lamp-text);
+  color: var(--warn-text);
 }
 .held-why {
   display: block;
@@ -16327,10 +16329,10 @@ button.reading[data-held] {
   font-size: 13.5px;
   color: var(--muted);
 }
-/* ...and the room's own line carries it first, the same chip as "Used by hand", washed in the lamp. */
+/* ...and the room's own line carries it first, the same chip as "Used by hand", washed in amber. */
 .why-line.held-line {
-  background: rgba(var(--lamp-rgb), 0.12);
-  border-color: rgba(var(--lamp-rgb), 0.42);
+  background: rgba(var(--warn-rgb), 0.12);
+  border-color: rgba(var(--warn-rgb), 0.42);
   color: var(--ink);
 }
 
@@ -16361,8 +16363,8 @@ button.reading[data-held] {
   background: rgba(var(--wash-rgb), 0.04);
 }
 .held-supply.now {
-  border-color: rgba(var(--lamp-rgb), 0.5);
-  background: rgba(var(--lamp-rgb), 0.1);
+  border-color: rgba(var(--warn-rgb), 0.5);
+  background: rgba(var(--warn-rgb), 0.1);
 }
 .held-supply-k {
   font-size: 13px;
@@ -16376,7 +16378,7 @@ button.reading[data-held] {
   color: var(--ink);
 }
 .held-supply.now .held-supply-v {
-  color: var(--lamp-text);
+  color: var(--warn-text);
 }
 .held-step {
   display: flex;
@@ -16398,7 +16400,7 @@ button.reading[data-held] {
   height: 36px;
   border-radius: 50%;
   background: rgba(var(--wash-rgb), 0.08);
-  color: var(--lamp-text);
+  color: var(--warn-text);
 }
 .held-step b {
   display: block;
@@ -16418,47 +16420,36 @@ button.reading[data-held] {
   opacity: 0.5;
 }
 
-/* A plug that cut out (design/plug-cutout/, A in amber): the held strip's shapes in the warning amber, on its
-   card, and on its pane's reading, its step, its edge and a wash behind the words. */
-.tile.plain.cut {
-  border-color: rgba(var(--warn-rgb), 0.5);
-  box-shadow:
-    0 0 0 1px rgba(var(--warn-rgb), 0.18),
-    0 24px 50px -32px rgba(0, 0, 0, 0.85);
-}
-.tile.plain.cut .tile-icon {
-  background: rgba(var(--warn-rgb), 0.14);
+/* A held light's or a cut-out plug's pane (design/plug-cutout/, A in amber): amber on its reading, its step,
+   its edge and a wash behind the words. */
+.opened-panel.warn .opened-big {
   color: var(--warn-text);
 }
-.tile.plain.cut .held-state,
-.opened-panel.cut .opened-big {
-  color: var(--warn-text);
-}
-.opened-panel.cut {
+.opened-panel.warn {
   border-top-color: rgba(var(--warn-rgb), 0.6);
 }
-.opened-panel.cut::before {
+.opened-panel.warn::before {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: radial-gradient(60% 70% at 18% 72%, rgba(var(--warn-rgb), 0.16), transparent 70%);
 }
-.opened-panel.cut .held-step {
+.opened-panel.warn .held-step {
   background: rgba(var(--warn-rgb), 0.12);
   border-color: rgba(var(--warn-rgb), 0.55);
 }
-.opened-panel.cut .held-step-icon {
+.opened-panel.warn .held-step-icon {
   background: rgba(var(--warn-rgb), 0.2);
   color: var(--warn-text);
 }
-/* Needs a look's row for it wears the same lamp wash, and sorts first (the brain puts it there). */
+/* Needs a look's row for it wears the same amber wash, and sorts first (the brain puts it there). */
 .notes li.note-held {
-  border-color: rgba(var(--lamp-rgb), 0.42);
-  background: rgba(var(--lamp-rgb), 0.08);
+  border-color: rgba(var(--warn-rgb), 0.42);
+  background: rgba(var(--warn-rgb), 0.08);
 }
 .notes li.note-held .recent-icon {
-  color: var(--lamp-text);
+  color: var(--warn-text);
 }
 
 /* ---------- a look for the roofline, said (design/roofline/SaidC.dc.html) ----------

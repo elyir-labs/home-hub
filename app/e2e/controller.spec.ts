@@ -36,6 +36,8 @@ test.describe('a strip held dark (held: A with B’s row)', () => {
     await expect(tile).toContainText('Under-cabinet strip')
     await expect(tile.locator('.held-state')).toHaveText('Staying off')
     await expect(tile.locator('.held-why')).toHaveText('It’s on a different power supply')
+    // in the warning amber a cut-out plug wears (design/controller-panel/, amber since 18 December), never the lamp
+    expect(await tile.locator('.held-state').evaluate(e => getComputedStyle(e).color)).toBe('rgb(242, 150, 58)')
     // no dimmer and no drawing: the tile stops claiming a state it cannot have
     await expect(tile.locator('.fill')).toHaveCount(0)
     const first = page.locator('.room-line > *').first()
@@ -69,6 +71,8 @@ test.describe('a strip held dark (held: A with B’s row)', () => {
     expect(step.y + step.height).toBeLessThanOrEqual(900)
     await expect(page.locator('.held-supply').first()).toContainText('12 V')
     await expect(page.locator('.held-supply.now')).toContainText('24 V')
+    await expect(page.locator('.opened-panel.warn')).toBeVisible()
+    expect(await page.locator('.opened-big').evaluate(e => getComputedStyle(e).color)).toBe('rgb(242, 150, 58)')
     // the power button stays, disabled rather than gone; the instrument is there at half strength
     await expect(page.locator('.opened-acts .ctl.primary')).toBeDisabled()
     const op = await page.locator('.pane-rig.held > *').first().evaluate(el => getComputedStyle(el).opacity)
