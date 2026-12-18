@@ -40,7 +40,7 @@ REQ="$DATA/network.request"; STATE="$DATA/network.json"; LOG="$DATA/network.log"
 SETTLE="${HOME_HUB_NETWORK_SETTLE:-180}"
 CONF="${HUB_CONF:-/etc/home-hub.conf}"
 SYS_NET="${HUB_NET:-/sys/class/net}"
-SETUP_CON=home-hub-setup; SETUP_IF=hubsetup0; SETUP_ADDR=10.42.0.1
+SETUP_CON="home-hub-setup"; SETUP_IF=hubsetup0; SETUP_ADDR=10.42.0.1
 SETUP="$DATA/network.setup"; JOINED="$DATA/network.joined"; OFFLINE="$DATA/network.offline"
 # The setup Wi-Fi's password, for the one screen plugged into this hub to show (design/screen-wifi/, C). A
 # file of its own because network.setup is copied whole into network.json, which anything can read; this

@@ -11,7 +11,7 @@ import asyncio, hmac, json, os, tempfile, time, unittest
 from pathlib import Path
 
 from hub import nearby
-from hub.nearby import (G, M, N, ORDER, Joiner, Nearby, Session, first, keys, nonce, password_scalar, pieces,
+from hub.nearby import (M, N, ORDER, Joiner, Nearby, Session, first, keys, nonce, password_scalar, pieces,
                         sealing, shared, transcript)
 
 RFC = {   # RFC 9382, Appendix B, the first vector: A='server', B='client'
@@ -43,7 +43,7 @@ class TheHandshakeIsTheRfcs(unittest.TestCase):
 
     def test_a_point_off_the_curve_is_refused(self):
         bad = bytearray(bytes.fromhex(RFC["pA"])); bad[-1] ^= 1
-        with self.assertRaises(Exception): shared(RFC["w"], RFC["y"], bytes(bad), M)
+        with self.assertRaises(ValueError): shared(RFC["w"], RFC["y"], bytes(bad), M)
 
 
 class Frames(unittest.TestCase):

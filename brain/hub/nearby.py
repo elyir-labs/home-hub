@@ -57,7 +57,8 @@ def _enc(p) -> bytes:
 
 def _dec(data: bytes):
     if len(data) != 65 or data[0] != 4: raise ValueError("not an uncompressed point")
-    p = PointJacobi.from_bytes(NIST256p.curve, data)
+    try: p = PointJacobi.from_bytes(NIST256p.curve, data)
+    except Exception as e: raise ValueError("not a point on P-256") from e
     # from_bytes takes any x and y; a point off the curve would leak the hub's secret a bit at a time.
     if p == INFINITY or not NIST256p.curve.contains_point(p.x(), p.y()): raise ValueError("not a point on P-256")
     return p
