@@ -32,6 +32,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["B011"]       # assert False is a fine way to fail a test
+"hub/nearby_bluez.py" = ["F821", "F722"]  # dbus-fast reads D-Bus signatures ("s", "ay", "a{sv}") from annotations
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

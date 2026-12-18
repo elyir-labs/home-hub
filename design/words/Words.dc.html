@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>5056 entries</span><span>274 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 16</span><span>Semicolon or dash: 69</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 112</span></div>
+  <div class="sum"><span>5116 entries</span><span>274 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 16</span><span>Semicolon or dash: 69</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 112</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>144</span></a>
@@ -94,6 +94,7 @@
     <a href="#houses-app-notifications">Houses app · notifications <span>12</span></a>
     <a href="#houses-app-adding">Houses app · adding <span>51</span></a>
     <a href="#houses-app-account">Houses app · account <span>32</span></a>
+    <a href="#houses-app-setup">Houses app · setup <span>60</span></a>
     <a href="#hub-address">Hub · address <span>7</span></a>
     <a href="#hub-api">Hub · api <span>139</span></a>
     <a href="#hub-assistant">Hub · assistant <span>28</span></a>
@@ -19374,6 +19375,313 @@
         <td class="key">signInFirst</td>
         <td><div class="text">Sign in to Elyir Home first: tap the house’s name at the top, then sign in.</div></td>
         <td class="where">Error toast on People after Put it on my account, when this phone has not signed in to the Elyir Home app yet</td>
+      </tr>
+    </table>
+  </section>
+  <section id="houses-app-setup">
+    <h2>setup</h2>
+    <div class="cat">Houses app</div>
+    <p class="lede">Setting up a new hub from the phone beside it, in the store app (design/app-setup/, A): finding it over Bluetooth or on this Wi-Fi, reading the code on its label, and giving it the house's Wi-Fi while the phone stays on its own.</p>
+    <table>
+      <tr>
+        <td class="key">startRow</td>
+        <td><div class="text">Set up a new hub</div></td>
+        <td class="where">Button on the first screen of the store app with no house yet, and on the signed-in list; starts looking for a hub nearby<div class="note">Only in the store app: a browser can't use Bluetooth</div></td>
+      </tr>
+      <tr>
+        <td class="key">startRowSub</td>
+        <td><div class="text">Plug it in first. This phone looks for it.</div></td>
+        <td class="where">Under Set up a new hub</td>
+      </tr>
+      <tr>
+        <td class="key">looking</td>
+        <td><div class="text">Looking for a hub nearby…</div></td>
+        <td class="where">While the phone looks over Bluetooth and on this Wi-Fi, before anything is found</td>
+      </tr>
+      <tr>
+        <td class="key">foundTitle</td>
+        <td><div class="text">A new hub is here</div></td>
+        <td class="where">Heading of the sheet that comes up when a hub that isn't set up is found over Bluetooth</td>
+      </tr>
+      <tr>
+        <td class="key">foundLede</td>
+        <td><div class="text">It’s next to you and not set up yet: about 10 minutes, and you can stop at any point.</div></td>
+        <td class="where">Under A new hub is here</td>
+      </tr>
+      <tr>
+        <td class="key">foundName</td>
+        <td><div class="text"><span class="hole">{name}</span>, as on its label</div></td>
+        <td class="where">Small line on the found sheet; {name} is the hub's name, for example Elyir Hub 4F2A, which is also on its label</td>
+      </tr>
+      <tr>
+        <td class="key">setUp</td>
+        <td><div class="text">Set it up</div></td>
+        <td class="where">Main button on the found sheet and on the hub-on-your-Wi-Fi sheet</td>
+      </tr>
+      <tr>
+        <td class="key">notNow</td>
+        <td><div class="text">Not now</div></td>
+        <td class="where">Second button on the found sheet; closes it, and the hub stays found</td>
+      </tr>
+      <tr>
+        <td class="key">cableTitle</td>
+        <td><div class="text">A new hub is on your Wi‑Fi</div></td>
+        <td class="where">Heading of the sheet when a hub that isn't set up answers on this phone's Wi-Fi, because it has a cable to the router</td>
+      </tr>
+      <tr>
+        <td class="key">cableLede</td>
+        <td><div class="text">It’s plugged into the router already, so there’s nothing to give it.</div></td>
+        <td class="where">Under A new hub is on your Wi‑Fi</td>
+      </tr>
+      <tr>
+        <td class="key">labelTitle</td>
+        <td><div class="text">Point at the code on the hub</div></td>
+        <td class="where">Heading over the camera, after Set it up</td>
+      </tr>
+      <tr>
+        <td class="key">labelLede</td>
+        <td><div class="text">It’s on the label underneath.</div></td>
+        <td class="where">Under Point at the code on the hub</td>
+      </tr>
+      <tr>
+        <td class="key">labelWhy</td>
+        <td><div class="text">The code says this hub is the one in your hands, not one next door. Nothing is joined: your phone stays on your Wi‑Fi.</div></td>
+        <td class="where">In the tray under the camera</td>
+      </tr>
+      <tr>
+        <td class="key">labelType</td>
+        <td><div class="text">Type the code under it instead</div></td>
+        <td class="where">Button in the tray under the camera; opens a box for the eight characters printed under the code</td>
+      </tr>
+      <tr>
+        <td class="key">noCamera</td>
+        <td><div class="text">The camera isn’t available here, so type the eight characters printed under the code.</div></td>
+        <td class="where">Instead of the camera, when the phone won't give the app its camera</td>
+      </tr>
+      <tr>
+        <td class="key">typeTitle</td>
+        <td><div class="text">The code under it</div></td>
+        <td class="where">Heading when typing the label's eight characters</td>
+      </tr>
+      <tr>
+        <td class="key">typeLede</td>
+        <td><div class="text">Eight letters and numbers, printed under the square code on the hub’s label.</div></td>
+        <td class="where">Under The code under it</td>
+      </tr>
+      <tr>
+        <td class="key">typeLabel</td>
+        <td><div class="text">The code on the hub’s label</div></td>
+        <td class="where">Screen reader label of the box the eight characters are typed into</td>
+      </tr>
+      <tr>
+        <td class="key">carryOn</td>
+        <td><div class="text">Carry on</div></td>
+        <td class="where">Button under the typed code, and on the last screen once the hub is on the Wi-Fi</td>
+      </tr>
+      <tr>
+        <td class="key">proving</td>
+        <td><div class="text">Checking it’s this hub…</div></td>
+        <td class="where">While the phone and the hub check the code from the label, a second or two</td>
+      </tr>
+      <tr>
+        <td class="key">wrongCode</td>
+        <td><div class="text">That code isn’t this hub’s. Check it’s the label on the hub next to you.</div></td>
+        <td class="where">When the code read or typed is not the label of the hub this phone found</td>
+      </tr>
+      <tr>
+        <td class="key">otherHub</td>
+        <td><div class="text">That code is for <span class="hole">{name}</span>, not the hub this phone found.</div></td>
+        <td class="where">When the code read is a different hub's label; {name} is that hub's name from its label</td>
+      </tr>
+      <tr>
+        <td class="key">resting</td>
+        <td><div class="text">Too many tries. Wait 10 minutes, then try again.</div></td>
+        <td class="where">When the hub has had twenty tries in ten minutes and is resting</td>
+      </tr>
+      <tr>
+        <td class="key">lost</td>
+        <td><div class="text">The hub stopped answering. Stay near it and try again.</div></td>
+        <td class="where">When the Bluetooth link to the hub drops, or it doesn't answer</td>
+      </tr>
+      <tr>
+        <td class="key">wifiTitle</td>
+        <td><div class="text">Which Wi‑Fi is yours?</div></td>
+        <td class="where">Heading of the list of networks the hub can hear<div class="note">The same question as setting up from the hub's own Wi-Fi (design/setup-network/)</div></td>
+      </tr>
+      <tr>
+        <td class="key">wifiLede</td>
+        <td><div class="text">These are the networks the hub can hear from where it is, and it will use the one you pick.</div></td>
+        <td class="where">Under Which Wi‑Fi is yours?</td>
+      </tr>
+      <tr>
+        <td class="key">wifiListening</td>
+        <td><div class="text">Listening for Wi‑Fi…</div></td>
+        <td class="where">While the hub looks for networks, before the list</td>
+      </tr>
+      <tr>
+        <td class="key">wifiOther</td>
+        <td><div class="text">A network that isn’t listed</div></td>
+        <td class="where">Last row of the list of networks; opens a box for its name</td>
+      </tr>
+      <tr>
+        <td class="key">wifiOtherLabel</td>
+        <td><div class="text">The network’s name</div></td>
+        <td class="where">Box for the name of a network that isn't listed</td>
+      </tr>
+      <tr>
+        <td class="key">wifiFar</td>
+        <td><div class="text">If your Wi‑Fi isn’t here, the hub is too far from the router. A cable to the router works too, and then nothing is asked.</div></td>
+        <td class="where">Under the list of networks</td>
+      </tr>
+      <tr>
+        <td class="key">passwordCap</td>
+        <td><div class="text"><span class="hole">{ssid}</span>’s password</div></td>
+        <td class="where">Over the password box; {ssid} is the network chosen</td>
+      </tr>
+      <tr>
+        <td class="key">show</td>
+        <td><div class="text">Show</div></td>
+        <td class="where">Button in the password box that shows what was typed</td>
+      </tr>
+      <tr>
+        <td class="key">hide</td>
+        <td><div class="text">Hide</div></td>
+        <td class="where">Button in the password box that hides what was typed again</td>
+      </tr>
+      <tr>
+        <td class="key">join</td>
+        <td><div class="text">Join</div></td>
+        <td class="where">Button under the password box</td>
+      </tr>
+      <tr>
+        <td class="key">passwordNote</td>
+        <td><div class="text">Only the hub can read it. It isn’t kept on this phone or sent anywhere else.</div></td>
+        <td class="where">Under the Join button</td>
+      </tr>
+      <tr>
+        <td class="key">trying</td>
+        <td><div class="text">Trying <span class="hole">{ssid}</span>…</div></td>
+        <td class="where">While the hub tries the network; {ssid} is its name<div class="note">Takes a few seconds; up to four minutes before it gives up</div></td>
+      </tr>
+      <tr>
+        <td class="key">wrongPassword</td>
+        <td><div class="text"><span class="hole">{ssid}</span> said no to that password. It’s often on a sticker on the router.</div></td>
+        <td class="where">When the router refused the password; {ssid} is the network</td>
+      </tr>
+      <tr>
+        <td class="key">unreachable</td>
+        <td><div class="text">The hub couldn’t get onto <span class="hole">{ssid}</span> from where it is. Try it nearer the router, or with a cable.</div></td>
+        <td class="where">When the hub couldn't connect for a reason other than the password; {ssid} is the network</td>
+      </tr>
+      <tr>
+        <td class="key">refused</td>
+        <td><div class="text">The hub couldn’t try that network: <span class="hole">{said}</span></div></td>
+        <td class="where">When the hub refused the request itself; {said} is the hub's own sentence</td>
+      </tr>
+      <tr>
+        <td class="key">tryAgain</td>
+        <td><div class="text">Try again</div></td>
+        <td class="where">Button after a wrong password or a network that couldn't be reached</td>
+      </tr>
+      <tr>
+        <td class="key">holding</td>
+        <td><div class="text">The hub keeps listening to this phone while it tries, so nothing has to be found again.</div></td>
+        <td class="where">Under Try again after a wrong password</td>
+      </tr>
+      <tr>
+        <td class="key">onTitle</td>
+        <td><div class="text">Your hub is on <span class="hole">{ssid}</span></div></td>
+        <td class="where">Heading once the hub is on the house's Wi-Fi; {ssid} is the network</td>
+      </tr>
+      <tr>
+        <td class="key">onLede</td>
+        <td><div class="text">Next come a few questions about the house, and your phone is already where it needs to be.</div></td>
+        <td class="where">Under Your hub is on …</td>
+      </tr>
+      <tr>
+        <td class="key">onNote</td>
+        <td><div class="text">Opens Welcome home, the house’s own first questions.</div></td>
+        <td class="where">Under Carry on on the last screen</td>
+      </tr>
+      <tr>
+        <td class="key">notFoundTitle</td>
+        <td><div class="text">It isn’t found yet</div></td>
+        <td class="where">Heading when nothing has been found after twenty seconds of looking, or Bluetooth isn't available</td>
+      </tr>
+      <tr>
+        <td class="key">plugged</td>
+        <td><div class="text">Is it plugged in?</div></td>
+        <td class="where">First check on It isn't found yet</td>
+      </tr>
+      <tr>
+        <td class="key">pluggedSub</td>
+        <td><div class="text">Give it 2 minutes after plugging in.</div></td>
+        <td class="where">Under Is it plugged in?</td>
+      </tr>
+      <tr>
+        <td class="key">near</td>
+        <td><div class="text">Are you near it?</div></td>
+        <td class="where">Second check on It isn't found yet</td>
+      </tr>
+      <tr>
+        <td class="key">nearSub</td>
+        <td><div class="text">In the same room is best.</div></td>
+        <td class="where">Under Are you near it?</td>
+      </tr>
+      <tr>
+        <td class="key">bluetooth</td>
+        <td><div class="text">Is Bluetooth on?</div></td>
+        <td class="where">Third check on It isn't found yet</td>
+      </tr>
+      <tr>
+        <td class="key">bluetoothSub</td>
+        <td><div class="text">And allowed for Elyir Home, in Settings.</div></td>
+        <td class="where">Under Is Bluetooth on?</td>
+      </tr>
+      <tr>
+        <td class="key">bluetoothOff</td>
+        <td><div class="text">Bluetooth is off on this phone. Turn it on to find the hub.</div></td>
+        <td class="where">On It isn't found yet, when the phone says Bluetooth is off</td>
+      </tr>
+      <tr>
+        <td class="key">bluetoothDenied</td>
+        <td><div class="text">Elyir Home isn’t allowed to use Bluetooth. You can change that in Settings.</div></td>
+        <td class="where">On It isn't found yet, when Bluetooth was refused for the app</td>
+      </tr>
+      <tr>
+        <td class="key">or</td>
+        <td><div class="text">Or</div></td>
+        <td class="where">Small heading between the checks and the other way in, on It isn't found yet</td>
+      </tr>
+      <tr>
+        <td class="key">ownWifi</td>
+        <td><div class="text">Use the hub’s own Wi‑Fi</div></td>
+        <td class="where">Row on It isn't found yet; reads the code on the hub and joins the Wi-Fi the hub makes for itself</td>
+      </tr>
+      <tr>
+        <td class="key">ownWifiSub</td>
+        <td><div class="text">Point at the code on it. Your phone joins it for a minute, then comes back.</div></td>
+        <td class="where">Under Use the hub's own Wi‑Fi</td>
+      </tr>
+      <tr>
+        <td class="key">ownWifiNoName</td>
+        <td><div class="text">That code is only the eight characters. Point at the square code instead, so the phone knows which Wi‑Fi to join.</div></td>
+        <td class="where">When the hub's own Wi-Fi is chosen and the code was typed rather than read</td>
+      </tr>
+      <tr>
+        <td class="key">ownWifiRefused</td>
+        <td><div class="text">The phone didn’t join the hub’s Wi‑Fi. Try again, or use a cable to the router.</div></td>
+        <td class="where">When joining the hub's own Wi-Fi was refused or failed</td>
+      </tr>
+      <tr>
+        <td class="key">lookAgain</td>
+        <td><div class="text">Look again</div></td>
+        <td class="where">Button on It isn't found yet</td>
+      </tr>
+      <tr>
+        <td class="key">back</td>
+        <td><div class="text">Back</div></td>
+        <td class="where">Top left of every setup step</td>
       </tr>
     </table>
   </section>
