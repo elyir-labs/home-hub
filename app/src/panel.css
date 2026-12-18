@@ -5021,109 +5021,6 @@ input:focus-visible {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-/* From outside, too? -- the optional last step of setup (AddressStep.vue; design/address/, OfferPlain).
-   The address, the price in the open and what stopping does, in one card. `address-` throughout:
-   this sheet is flat, and words like .form or .price already mean something somewhere else. */
-.address-form {
-  width: min(100%, 640px);
-  padding: 18px 20px 20px;
-  border-radius: var(--r-lg);
-  background: rgba(var(--wash-rgb), 0.035);
-  border: 1px solid var(--edge-hi);
-}
-.address-row {
-  display: flex;
-  flex-wrap: wrap;               /* on a phone the verdict goes under the field rather than off the edge (design/store-app/, C) */
-  align-items: center;
-  gap: 8px 18px;
-}
-.address-name {
-  display: flex;
-  align-items: stretch;
-}
-.address-name .input {
-  width: 200px;
-  border-radius: 14px 0 0 14px;
-  border-right: 0;
-}
-.address-zone {
-  display: flex;
-  align-items: center;
-  height: 50px;
-  padding: 0 14px;
-  border-radius: 0 14px 14px 0;
-  background: rgba(var(--wash-rgb), 0.03);
-  border: 1px solid var(--edge);
-  color: var(--ink-2);
-  font-size: 17px;
-}
-.address-said {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  font-size: 14px;
-}
-.address-said.ok {
-  color: var(--live-text);
-}
-.address-said.no {
-  color: var(--danger-text);
-}
-.address-picks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-.address-picks .chip-btn {
-  padding: 7px 14px;
-  font-size: 14px;
-  color: var(--ink);
-}
-.address-picks .chip-btn span {
-  color: var(--muted);
-  margin-left: -7px;
-}
-.address-cost {
-  margin: 18px 0 0;
-  font-size: 15px;
-  color: var(--ink-2);
-}
-.address-amount {
-  font-size: 30px;
-  color: var(--ink);
-  margin-right: 4px;
-}
-.address-stop {
-  margin: 6px 0 0;
-  font-size: 14px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-.address-step .setup-actions {
-  margin-top: 18px;
-}
-.address-out {
-  margin: 10px 0 0;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--muted);
-}
-.address-pay {
-  display: flex;
-  align-items: center;
-  gap: 28px;
-}
-.address-wait {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-}
-.address-wait .setup-status {
-  margin: 0;
-}
 /* Move this phone (MovePage.vue; design/away/, NamedC-move): three steps, only the first of which the page can
    do, numbered in quiet circles the way the board draws them. `move-` throughout: the sheet is flat. */
 .move-steps {
@@ -11159,6 +11056,24 @@ select.input {
 .bottombar .say-look {
   width: 460px;
   max-width: 80vw;
+}
+/* design/orb-at-home/, C: the card that points to the Houses app is one sheet across the phone, words above
+   and the two answers in a row under them */
+.say-elsewhere li {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.say-elsewhere .draft-actions {
+  flex-direction: row;
+}
+.bottombar .say-elsewhere {
+  max-width: calc(100vw - 32px);
+  border-radius: var(--r-md);
+}
+.bottombar .say-elsewhere li {
+  padding: 14px 16px;
+  background: none;
+  border: 0;
 }
 
 /* What the box says back is made of what the box is made of. These four hang over
