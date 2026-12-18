@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4687 entries</span><span>293 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 72</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 119</span></div>
+  <div class="sum"><span>4691 entries</span><span>293 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 72</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 119</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
@@ -91,7 +91,7 @@
     <a href="#houses-app-notifications">Houses app · notifications <span>12</span></a>
     <a href="#houses-app-adding">Houses app · adding <span>52</span></a>
     <a href="#hub-address">Hub · address <span>8</span></a>
-    <a href="#hub-api">Hub · api <span>134</span></a>
+    <a href="#hub-api">Hub · api <span>138</span></a>
     <a href="#hub-assistant">Hub · assistant <span>28</span></a>
     <a href="#hub-backgrounds">Hub · backgrounds <span>1</span></a>
     <a href="#hub-backup">Hub · backup <span>3</span></a>
@@ -18539,6 +18539,26 @@
         <td class="key">notALanguageTag</td>
         <td><div class="text">not a language tag</div></td>
         <td class="where">Error toast on The hub's language when the language sent isn't one<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
+      </tr>
+      <tr>
+        <td class="key">printerNotAnswering</td>
+        <td><div class="text">The printer isn't answering.</div></td>
+        <td class="where">A printer's camera or picture on its pane, when the printer can't be reached</td>
+      </tr>
+      <tr>
+        <td class="key">printerSaidNo</td>
+        <td><div class="text">The printer said no.</div></td>
+        <td class="where">A printer's camera or picture on its pane, when the printer refused it</td>
+      </tr>
+      <tr>
+        <td class="key">hubCameraNotAnswering</td>
+        <td><div class="text">The hub's camera isn't answering.</div></td>
+        <td class="where">Marking where the TV is on a phone, when the hub's camera can't be reached</td>
+      </tr>
+      <tr>
+        <td class="key">screenKeyChanged</td>
+        <td><div class="text">That isn't the key this screen gave before.</div></td>
+        <td class="where">A screen's own report to the hub when it comes with a different key, read by whoever works on the hub</td>
       </tr>
     </table>
   </section>
