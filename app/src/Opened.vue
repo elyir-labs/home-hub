@@ -469,7 +469,7 @@ onUnmounted(() => {
 <template>
   <div class="opened" :class="{ shown, closing }" v-if="dev" role="dialog" :aria-label="dev.name">
     <div class="opened-veil" @click="close"></div>
-    <div class="opened-panel" :class="{ cut: held?.held === 'cut' }" :data-cap="kind" :style="lampTint">
+    <div class="opened-panel" :class="{ warn: !!held }" :data-cap="kind" :style="lampTint">
       <button class="back opened-close" @click="close" :aria-label="t('common.close')"><Icon name="close" :size="18" /></button>
 
       <div class="opened-body pane-body" :class="{ 'pane-roof': !!roof }">

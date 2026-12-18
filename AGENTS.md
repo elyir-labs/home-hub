@@ -748,6 +748,10 @@ Do not reopen these, and do not propose around them.
   drew at least three quarters of its limit, kept across a restart and ended by the plug being on. `Cuts` in
   `brain/hub/meter.py`, `cutHeld` in `app/src/plugs.ts`; pinned by `ItCutOut` in `brain/tests/test_meter.py`,
   `app/tests/plugs.test.ts` and `app/e2e/plug-cutout.spec.ts`.
+  A strip the controller holds dark wears the same amber, and so does a dark run on the roofline's pane (18 December
+  2026, the amber notes in `design/controller-panel/` and `design/roofline/`): the amber means something a person has
+  to put right, the lamp stays the color of light that is on, and the danger red is not for a strip being looked
+  after. Pinned in `app/e2e/controller.spec.ts`.
 - **A switch that is gone is taken out by a person, on the Light switches sheet** (1 December 2026, `design/switch-remove/`, B with
   A's button). An address a switch had before it was added again is forgotten by the hub itself, because it knows it is the
   same switch (`WallSwitches.tidy()`). Anything else the hub cannot tell from a switch that is out of reach or has lost

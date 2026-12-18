@@ -34,7 +34,7 @@ test('a tap opens its pane rather than trying a switch that cannot work (PaneAmb
   let asked = false
   await page.route(/\/devices\/o3\/(on|off)$/, r => { asked = true; return r.continue() })
   await plugTile(page).click()
-  await expect(page.locator('.opened-panel.cut')).toBeVisible()
+  await expect(page.locator('.opened-panel.warn')).toBeVisible()
   await expect(page.locator('.opened-big')).toHaveText('Cut out')
   await expect(page.locator('.held-text')).toHaveText(/^It turned off at 12:52\sPM while drawing 1,950\sW\. Its limit is 1,800\sW\.$/)
   await expect(page.locator('.held-step b')).toHaveText('Press the button on the plug')
