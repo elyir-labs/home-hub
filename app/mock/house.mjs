@@ -1362,7 +1362,15 @@ export function createHouse({ env = {}, qr = null } = {}) {
     /* What the house heard (design/listening/): the spoken sentences of today and yesterday, newest first. A few are
        made up so the page has something on it; anything said to the mock out loud joins them. */
     if (p === '/say/heard') return json(res, { heard: [...heardHere].reverse() })
-    if (p === '/say' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => { let t = '', spoken = false; try { ({ text: t = '', spoken = false } = JSON.parse(b)) } catch {}
+    if (p === '/say' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => { let t = '', spoken = false, meant = null, answering = null; try { ({ text: t = '', spoken = false, meant = null, answering = null } = JSON.parse(b)) } catch {}
+      /* "Did you mean ...?" (design/listening/, B): a word no name has asks; a tap, a yes or a name answers it, and a no asks once more */
+      const lamp = { id: 'l2', name: 'Floor lamp', label: 'Floor lamp on' }, both = [lamp, { id: 'l1', name: 'Ceiling light', label: 'Ceiling light on' }]
+      if (meant) return json(res, { kind: 'done', text: (meant === 'l1' ? 'Ceiling light' : 'Floor lamp') + ' on.', said: t })
+      if (answering && /^(yes|yeah|yep)\b/i.test(t)) return answering.options.length > 1 ? json(res, { kind: 'again', text: 'Which one?', options: both, said: t, spoken: 'Which one?' }) : json(res, { kind: 'done', text: 'Floor lamp on.', said: answering.said })
+      if (answering && /^(no|nope|nah)\W*$/i.test(t)) return json(res, { kind: 'again', text: 'OK, what did you mean?', options: [], said: t, spoken: 'OK, what did you mean?' })
+      if (answering && /ceiling/i.test(t)) return json(res, { kind: 'done', text: 'Ceiling light on.', said: answering.said })
+      if (/disco/i.test(t)) return json(res, { kind: 'ask', text: 'Did you mean Floor lamp?', options: [lamp], said: t, spoken: 'Did you mean Floor lamp?' })
+      if (/sparkly/i.test(t)) return json(res, { kind: 'ask', text: 'Did you mean Floor lamp or Ceiling light?', options: both, said: t, spoken: 'Did you mean Floor lamp or Ceiling light?' })
       if (spoken) heardHere.push({ at: Date.now() / 1000, said: t, understood: t.length >= 4, text: t.length >= 4 ? 'Kitchen lights off.' : null, who: 'Kitchen screen', room: 'Kitchen' })
       if (/^(is|are|what|who|how)\b/i.test(t)) return json(res, { kind: 'answer', text: 'Front door is locked.', said: t })
       /* C's sentences (design/roofline-early/): start the coming occasion, end it, or back to the dates */

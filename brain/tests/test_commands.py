@@ -3,7 +3,7 @@
 """The command grammar: plain words become the same moves a tap makes, with no model in the way.
 Run from brain/: .venv/bin/python -m unittest -v"""
 import unittest
-from hub.commands import Ask, Commands, NotUnderstood, find_room
+from hub.commands import Commands, NotUnderstood, find_room
 from hub.model import Device, Room
 from tests.test_rules import FakeHub
 
@@ -267,12 +267,14 @@ class Names(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.hub.acts, [("switch.tree", "off", {})])
 
     async def test_a_word_no_name_has_asks_instead_of_acting(self):
-        with self.assertRaises(Ask) as c: await self.say("turn on the disco light")
-        self.assertEqual(str(c.exception), "Did you mean Living Room Nightlight?")
-        with self.assertRaises(Ask) as c: await self.say("turn on the chrismas light")
-        self.assertEqual(str(c.exception), "Did you mean Christmas Tree?")
-        with self.assertRaises(Ask) as c: await self.say("Done of Christmas light.")
-        self.assertEqual(str(c.exception), "Did you mean Christmas Tree?")
+        out = await self.say("turn on the disco light")
+        self.assertEqual((out["kind"], out["text"]), ("ask", "Did you mean Living Room Nightlight?"))
+        self.assertEqual(out["options"], [{"id": "light.nightlight", "name": "Living Room Nightlight", "label": "Living Room Nightlight on"}])
+        self.assertEqual(out["spoken"], "Did you mean Living Room Nightlight?")
+        out = await self.say("turn on the chrismas light")
+        self.assertEqual(out["text"], "Did you mean Christmas Tree?")
+        out = await self.say("Done of Christmas light.")
+        self.assertEqual((out["text"], out["options"][0]["label"]), ("Did you mean Christmas Tree?", "Christmas Tree"))
         self.assertEqual(self.hub.acts, [])
         self.assertFalse(self.hub.log.of("said")[-1]["detail"]["understood"])
 
@@ -286,8 +288,9 @@ class Names(unittest.IsolatedAsyncioTestCase):
     async def test_a_word_of_two_names_is_asked(self):
         add = lambda r, d: (self.hub.home.rooms[r].devices.append(d), self.hub.home.devices.__setitem__(d.id, d))
         add("living", Device("switch.garland", "Christmas Garland", "living", "switch", "off"))
-        with self.assertRaises(Ask) as c: await self.say("turn on the christmas lights")
-        self.assertEqual(str(c.exception), "Did you mean Christmas Tree or Christmas Garland?")
+        out = await self.say("turn on the christmas lights")
+        self.assertEqual(out["text"], "Did you mean Christmas Tree or Christmas Garland?")
+        self.assertEqual([o["label"] for o in out["options"]], ["Christmas Tree on", "Christmas Garland on"])
         await self.say("turn on the christmas garland")
         self.assertEqual(self.hub.acts, [("switch.garland", "on", {})])
 
@@ -298,6 +301,44 @@ class Names(unittest.IsolatedAsyncioTestCase):
         self.assertIn("closed", out["text"].lower())
         out = await self.say("is the patio door locked?")
         self.assertIn("locked", out["text"].lower())
+
+    async def answer(self, reply, said="turn on the disco light", options=("light.nightlight",)):
+        return await self.hub.commands.say(reply, "living", True, answering={"said": said, "options": list(options)})
+
+    async def test_a_tap_on_what_it_offered(self):
+        out = await self.hub.commands.say("turn on the disco light", "living", meant="light.nightlight")
+        self.assertEqual(out["text"], "Living Room Nightlight on.")
+        self.assertEqual(self.hub.acts, [("light.nightlight", "on", {})])
+
+    async def test_yes_does_it(self):
+        for reply in ("yes", "Yeah.", "yes please", "do it"):
+            self.hub.acts.clear()
+            out = await self.answer(reply)
+            self.assertEqual((out["kind"], self.hub.acts), ("done", [("light.nightlight", "on", {})]), reply)
+
+    async def test_no_asks_once_what_was_meant_and_does_nothing(self):
+        for reply in ("no", "Nope.", "no thanks"):
+            out = await self.answer(reply)
+            self.assertEqual((out["kind"], out["text"], out["spoken"]), ("again", "OK, what did you mean?", "OK, what did you mean?"), reply)
+        self.assertEqual(self.hub.acts, [])
+
+    async def test_no_with_a_name_runs_the_sentence_on_it(self):
+        out = await self.answer("no, the Christmas tree")
+        self.assertEqual((out["kind"], self.hub.acts), ("done", [("switch.tree", "on", {})]))
+
+    async def test_a_name_picks_one_of_several(self):
+        add = lambda r, d: (self.hub.home.rooms[r].devices.append(d), self.hub.home.devices.__setitem__(d.id, d))
+        add("living", Device("switch.garland", "Christmas Garland", "living", "switch", "off"))
+        both = ("switch.tree", "switch.garland")
+        out = await self.answer("yes", "turn on the christmas lights", both)
+        self.assertEqual((out["kind"], out["text"], len(out["options"])), ("again", "Which one?", 2))
+        await self.answer("the garland", "turn on the christmas lights", both)
+        self.assertEqual(self.hub.acts, [("switch.garland", "on", {})])
+
+    async def test_anything_else_is_a_new_sentence(self):
+        out = await self.answer("turn off the kitchen lights")
+        self.assertEqual(out["text"], "Kitchen lights off.")
+        self.assertNotIn(("light.nightlight", "on", {}), self.hub.acts)
 
 class Complete(unittest.IsolatedAsyncioTestCase):
     """The wall keyboard's completions (design/keyboard/, C): read-only, and never a sentence the grammar refuses."""

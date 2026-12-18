@@ -2877,7 +2877,8 @@ async def device_action(device_id: str, action: str, data: dict | None = None):
 
 @app.post("/say")
 async def say(body: dict):
-    """{"text": "kitchen lights off", "room": "<optional room id the panel is showing>", "spoken": false}. The grammar runs at
+    """{"text": "kitchen lights off", "room": "<optional room id the panel is showing>", "spoken": false}, and after a
+    "Did you mean ...?" either "meant": a thing's id, or "answering": {"said", "options"} for a spoken yes or no. The grammar runs at
     once, the way a tap does; what it cannot place goes to the assistant, which only proposes. Answers: {"kind": "done" |
     "answer" | "explain" | "action" | "rule", ...}. Driving the house never needs the code, and neither does asking.
 
@@ -2890,7 +2891,9 @@ async def say(body: dict):
     room_id = (body or {}).get("room")
     room = hub.home.rooms.get(room_id) if room_id and room_id != "unassigned" else None
     try:
-        out = await hub.commands.say(str(body.get("text") or ""), room_id, spoken)
+        answering = (body or {}).get("answering")
+        out = await hub.commands.say(str(body.get("text") or ""), room_id, spoken, meant=(body or {}).get("meant") or None,
+                                     answering=answering if isinstance(answering, dict) else None)
     except (NotUnderstood, AssistantError) as e:
         # docs/voice.md: a refusal is spoken, ALWAYS. Silence here reads as the house ignoring you, and
         # Say.vue has already learned that lesson once on the screen. Both exceptions land together

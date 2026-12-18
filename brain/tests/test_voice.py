@@ -251,6 +251,19 @@ class RouteTests(ApiTest):
             clip = self.client.get(r.json()["speak"]["url"])
         self.assertEqual(clip.status_code, 200)
 
+    def test_did_you_mean_is_asked_out_loud_and_answered_by_voice(self):
+        engine, synth = self.enable()
+        with engine, synth:
+            r = self.client.post("/say", json={"text": "turn on the disco light in the kitchen", "spoken": True})
+            ask = r.json()
+            self.assertEqual((r.status_code, ask["kind"]), (200, "ask"))
+            self.assertEqual(ask["speak"]["text"], ask["text"])
+            ids = [o["id"] for o in ask["options"]]
+            r = self.client.post("/say", json={"text": "no", "spoken": True, "answering": {"said": ask["said"], "options": ids}})
+            self.assertEqual(r.json()["kind"], "again")
+            r = self.client.post("/say", json={"text": ask["said"], "meant": ids[0]})
+            self.assertEqual(r.json()["kind"], "done")
+
     def test_a_house_with_no_voice_is_the_house_we_have_today(self):
         r = self.client.post("/say", json={"text": "kitchen lights off", "spoken": True})
         self.assertEqual(r.status_code, 200)
