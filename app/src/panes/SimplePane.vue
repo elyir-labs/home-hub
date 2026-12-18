@@ -27,12 +27,14 @@ import { cap, guessNow, isDead, notify, perform } from '../store'
 import { useArm } from '../twice'
 import Icon from '../Icon.vue'
 import { t } from '../words'
+import { cutOut } from '../plugs'
 
 const props = defineProps<{ device: Device }>()
 const kind = computed(() => cap(props.device))
 const a = computed(() => props.device.attrs)
 const dead = computed(() => isDead(props.device))
 const on = computed(() => props.device.state === 'on')
+const stuck = computed(() => dead.value || cutOut(props.device))   // only the plug's own button turns a cut-out back on
 
 /* ---- a plug, and anything else that is simply on or off ---- */
 const now = ref(Date.now())
@@ -109,14 +111,14 @@ const heading = computed(() => props.device.state === 'returning')
 
     <!-- a plug, and anything else with nothing but an on -->
     <template v-else>
-      <button class="rig-big" :class="{ on }" :disabled="dead" @click="perform(device, on ? 'off' : 'on', undefined, { state: on ? 'off' : 'on' })">
+      <button class="rig-big" :class="{ on }" :disabled="stuck" @click="perform(device, on ? 'off' : 'on', undefined, { state: on ? 'off' : 'on' })">
         <Icon name="power" :size="24" /><span>{{ on ? t('devices.switchOff') : t('devices.switchOn') }}</span>
       </button>
       <!-- and for a while: the same cards the board drew, one row of equal ones. Not for an appliance:
            "ice maker for 10 minutes" is a plug's sentence, and a fridge's feature is on until it is not -->
       <div class="rig-timer" v-if="kind === 'appliance'"></div>
       <div class="rig-timer" v-else-if="left == null">
-        <button v-for="m in FOR" :key="m" class="rig-when" :disabled="dead || busy" @click="timer(m)">{{ m < 60 ? t('devices.forMin', { n: m }) : t('devices.forHour') }}</button>
+        <button v-for="m in FOR" :key="m" class="rig-when" :disabled="stuck || busy" @click="timer(m)">{{ m < 60 ? t('devices.forMin', { n: m }) : t('devices.forHour') }}</button>
       </div>
       <div class="rig-timer one" v-else>
         <span class="rig-when said">{{ t('devices.offAgainIn', { left: left < 1 ? t('devices.offUnderMinute') : t('devices.offMin', { n: left }) }) }}</span>

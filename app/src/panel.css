@@ -28,11 +28,16 @@
   --live: rgb(var(--live-rgb));
   --danger-rgb: 224, 138, 138;
   --danger: rgb(var(--danger-rgb));
+  /* something to look at that is not broken: a plug that cut out (design/plug-cutout/, amber). Its own
+     orange, so it never reads as the lamp's On, nor as the danger rose. */
+  --warn-rgb: 242, 150, 58;
+  --warn: rgb(var(--warn-rgb));
   /* the same three as TEXT. On a dark page they are the colors themselves; a light page needs them
      deeper to be read, while a chip filled with the color is fine as it is (see the light block) */
   --lamp-text: var(--lamp);
   --live-text: var(--live);
   --danger-text: var(--danger);
+  --warn-text: var(--warn);
   /* what a hairline, a track, a hover or a quiet fill is drawn in ON THE PAGE: white over the dark
      sky, ink over the light one. Not for anything drawn on a picture -- a camera frame, artwork, a
      dial -- which is dark in either shade and keeps its white. */
@@ -98,6 +103,7 @@
   --lamp-text: #8a5a14;
   --live-text: #2a7a52;
   --danger-text: #a8423c;
+  --warn-text: #a4520c;
   --surface-rgb: 255, 255, 255;
   --surface: rgba(var(--surface-rgb), 0.66);
   --surface-hi: rgba(30, 27, 36, 0.06);
@@ -186,6 +192,7 @@
   --lamp-text: var(--lamp);
   --live-text: var(--live);
   --danger-text: var(--danger);
+  --warn-text: var(--warn);
   --surface-hi: rgba(255, 255, 255, 0.08);
   --surface-press: rgba(255, 255, 255, 0.13);
   --edge: rgba(255, 255, 255, 0.1);
@@ -16409,6 +16416,41 @@ button.reading[data-held] {
 /* the instrument, left in place at half strength: what is chosen now is what it comes back as */
 .pane-rig.held > * {
   opacity: 0.5;
+}
+
+/* A plug that cut out (design/plug-cutout/, A in amber): the held strip's shapes in the warning amber, on its
+   card, and on its pane's reading, its step, its edge and a wash behind the words. */
+.tile.plain.cut {
+  border-color: rgba(var(--warn-rgb), 0.5);
+  box-shadow:
+    0 0 0 1px rgba(var(--warn-rgb), 0.18),
+    0 24px 50px -32px rgba(0, 0, 0, 0.85);
+}
+.tile.plain.cut .tile-icon {
+  background: rgba(var(--warn-rgb), 0.14);
+  color: var(--warn-text);
+}
+.tile.plain.cut .held-state,
+.opened-panel.cut .opened-big {
+  color: var(--warn-text);
+}
+.opened-panel.cut {
+  border-top-color: rgba(var(--warn-rgb), 0.6);
+}
+.opened-panel.cut::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(60% 70% at 18% 72%, rgba(var(--warn-rgb), 0.16), transparent 70%);
+}
+.opened-panel.cut .held-step {
+  background: rgba(var(--warn-rgb), 0.12);
+  border-color: rgba(var(--warn-rgb), 0.55);
+}
+.opened-panel.cut .held-step-icon {
+  background: rgba(var(--warn-rgb), 0.2);
+  color: var(--warn-text);
 }
 /* Needs a look's row for it wears the same lamp wash, and sorts first (the brain puts it there). */
 .notes li.note-held {

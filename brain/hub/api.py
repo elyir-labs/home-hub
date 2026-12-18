@@ -143,6 +143,7 @@ class Hub:
         self.home.room_colors = {k: list(v) for k, v in (self.settings.get("room_colors") or {}).items()}
         self.home.speaker_pairs = list(self.settings.get("speaker_pairs") or [])
         self.home.idle = meter.Idle(self.settings.get("plug_idle"))   # what each plug draws doing nothing (hub/meter.py)
+        self.home.cuts = meter.Cuts(self.settings.get("plug_cut"))     # and which of them cut out
         self.home.off_home = set(self.settings.get("off_home") or [])   # what is never on Home, on any screen (design/home-keep/)
         self.home.leads = dict(self.settings.get("leads") or {})   # which part of a fan-with-a-light is the tile, where the owner has said (docs/units.md)
         self.log = EventLog(DATA / "events.db")
@@ -650,6 +651,9 @@ class Hub:
         if part and before: old_attrs, old = dict(before.attrs), before.state
         else: old_attrs, old = (self.home._keep_attrs(before.capability, old_state.get("attributes", {})) if before else None), old_state.get("state")
         dev = self.home.apply_state(d["entity_id"], d.get("new_state"))
+        if self.home.cuts.changed:
+            self.home.cuts.changed = False
+            self.settings.set(plug_cut=self.home.cuts.seen)
         if dev and dev.attrs.get("box") and self.home.watched.seen(dev.id, dev.state, (d.get("new_state") or {}).get("attributes") or {}, dev.attrs.get("apps") or []):
             dev.attrs.update(self.home.watched.attrs(dev.id))
         if not dev:

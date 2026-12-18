@@ -728,9 +728,16 @@ Do not reopen these, and do not propose around them.
   charger still says On and a heater says Using 1.2 kW. The pane says now in watts and since when, today hour by
   hour, then today's and this month's kWh; no money. A plug that can cut out has "Cuts out above 1,800 W" under
   its name, opening into Never, 1,200 W and 1,800 W; the house sets the plug's lock and power limit together.
-  A strip measures its outlets together and gets none of it. What a plug that cut out says waits on knowing the
-  hub can tell. `brain/hub/meter.py`, `app/src/plugs.ts`; pinned by `brain/tests/test_meter.py`,
-  `app/tests/plugs.test.ts` and `app/e2e/plug-power.spec.ts`.
+  A strip measures its outlets together and gets none of it. `brain/hub/meter.py`, `app/src/plugs.ts`; pinned by
+  `brain/tests/test_meter.py`, `app/tests/plugs.test.ts` and `app/e2e/plug-power.spec.ts`.
+  **A plug that cut out is held, in amber, until its own button is pressed** (18 December 2026, `design/plug-cutout/`,
+  A in amber). Its card says Cut out over Press the button on the plug and a tap opens the pane, never a switch that
+  cannot work. The pane says when and at what, against its limit, gives that one step, and leaves Switch it on in
+  place, disabled. Amber is `--warn`, its own color, so it never reads as the lamp's On or the danger rose. The plug
+  never says it tripped: a cut-out is a plug that went off with nobody in Home Assistant's context while it last
+  drew at least three quarters of its limit, kept across a restart and ended by the plug being on. `Cuts` in
+  `brain/hub/meter.py`, `cutHeld` in `app/src/plugs.ts`; pinned by `ItCutOut` in `brain/tests/test_meter.py`,
+  `app/tests/plugs.test.ts` and `app/e2e/plug-cutout.spec.ts`.
 - **A switch that is gone is taken out by a person, on the Light switches sheet** (1 December 2026, `design/switch-remove/`, B with
   A's button). An address a switch had before it was added again is forgotten by the hub itself, because it knows it is the
   same switch (`WallSwitches.tidy()`). Anything else the hub cannot tell from a switch that is out of reach or has lost
