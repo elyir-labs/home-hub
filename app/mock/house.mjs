@@ -22,6 +22,7 @@ import { checkSwitches, findSwitchLinks, removeSwitches, restoreSwitches, switch
 import { printerNotes, printersAsked, printersRoute } from './printers.mjs'
 import { powerRoute } from './power.mjs'
 import { photosRoute } from './photos.mjs'
+import { momentsRoute } from './moments.mjs'
 import { roomBackgrounds } from './backgrounds.mjs'
 import { developerRoute, developerStatus } from './developer.mjs'
 
@@ -674,6 +675,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (powerRoute(req, res, p, env)) return       // a Tesla gateway, the same way: mock/power.mjs
     if (backgroundRoute(req, res, p)) return
     if (photosRoute(req, res, p, env)) return      // the photos a resting TV shows: mock/photos.mjs
+    if (momentsRoute(req, res, p, url, env)) return   // what the cameras saw: mock/moments.mjs
     if (developerRoute(req, res, p)) return        // For working on the hub, ?dev= on the page: mock/developer.mjs
     if (p === '/setup/status') return json(res, developerStatus(req, status))
     if (p === '/update/notes') return json(res, { notes: releaseNotes[0], history: releaseNotes })
@@ -848,6 +850,9 @@ export function createHouse({ env = {}, qr = null } = {}) {
             acts: [{ do: 'Turn off', act: 'device', to: 'k1', arg: 'off' }] },
         ] },
         { id: 'over', label: 'While you were out', items: [
+          ...(env.RECORDING !== '0' && env.PRETEND !== '1' ? [{ kind: 'cameras', subject: 'cameras', seconds: 0, ts: Date.now() / 1000 - 18 * 60,
+            when: '', text: `8 clips from the cameras, the last at ${new Date(Date.now() - 18 * 60000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase()}.`,
+            acts: [{ do: 'See them', act: 'cameras', to: 'today' }] }] : []),
           { kind: 'over', subject: 'f1', seconds: 27420, ts: Date.now() / 1000 - 12 * 3600, word: 'unlocked', when: 'last night',
             text: 'Front door was unlocked for 7 hours overnight, 11:03pm to 6:40am. It is locked now.',
             where: 'Front door · a lock', acts: [] },

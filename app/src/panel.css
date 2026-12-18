@@ -14615,6 +14615,377 @@ button.reading[data-held] {
   scroll-snap-align: start;
 }
 
+/* ---------- what the cameras saw (design/camera-recording/, B with C's line) ----------
+ * On a hub that keeps recordings the frames are one row of three along the top, and the day's moments run under
+ * them as cards of 256, as many as fit whole and then one for the rest (moments.ts). The stage still does not
+ * scroll on a wall. On a phone the frames go two across and the moments are a list, and the page scrolls. */
+.cameras.recorded .cameras-all {
+  flex: 0 0 auto;
+  grid-auto-columns: calc((100% - 2 * 20px) / 3);
+}
+.cameras.recorded .cameras-all > .tile.camera {
+  border-radius: var(--r-lg);
+}
+.stage:has(> .cameras.recorded.on-phone) {
+  overflow-y: auto;
+}
+.cameras.recorded.on-phone .cameras-all {
+  width: 100%;
+  grid-auto-flow: row;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+  gap: 12px;
+  overflow: visible;
+}
+.cameras.recorded.on-phone .cameras-all > .tile.camera {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-md);
+}
+.cameras.recorded.on-phone .tile.camera .tile-icon {
+  display: none;
+}
+.cameras.recorded.on-phone .tile.camera .tile-name {
+  font-size: 14px;
+}
+.cameras.recorded.on-phone .tile.camera .camera-bottom {
+  left: 11px;
+  bottom: 9px;
+}
+.cameras.recorded.on-phone .tile.camera .camera-top {
+  top: 8px;
+  right: 8px;
+}
+.cameras.recorded.on-phone .tile.camera .chip {
+  font-size: 10px;
+  padding: 3px 7px;
+}
+.moments {
+  flex: 0 0 auto;
+  margin-top: 29px;
+}
+.moments-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.moments-title {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.moments-h {
+  font-size: 13px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.moments-s {
+  font-size: 14.5px;
+  color: var(--muted);
+}
+.moments-days {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-hi);
+}
+.moments-days button {
+  font: inherit;
+  font-size: 14px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.moments-days button.on {
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--ink);
+}
+.moments-row {
+  display: flex;
+  gap: 20px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.moment {
+  flex: 0 0 256px;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.moment-pic {
+  position: relative;
+  display: block;
+  height: 144px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  background: var(--bg-2);
+}
+.moment-pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.moment-len {
+  position: absolute;
+  right: 9px;
+  bottom: 8px;
+  font-size: 12px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(12, 13, 16, 0.62);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.moment-what {
+  margin-top: 11px;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.moment-when {
+  margin-top: 3px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.moment-when b {
+  font-weight: 500;
+  color: var(--lamp);
+}
+.moment.new .moment-pic {
+  border-color: rgba(var(--lamp-rgb), 0.75);
+}
+.moment.rest .moment-pic {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  padding: 0 20px;
+  background: var(--surface-hi);
+}
+.moment-n {
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.moment-l {
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.moment:active,
+.moment-row:active {
+  transform: scale(0.985);
+}
+.moments-none {
+  margin: 14px 0 0;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+.cameras.on-phone .moments {
+  margin-top: 26px;
+}
+.cameras.on-phone .moments-h {
+  font-size: 12px;
+  letter-spacing: 1.4px;
+}
+.moments-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.moment-row {
+  width: 100%;
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.moment-row .moment-pic {
+  flex: none;
+  width: 112px;
+  height: 63px;
+  border-radius: var(--r-sm);
+  border: 0;
+}
+.moment-row.new .moment-pic {
+  box-shadow: 0 0 0 2px var(--lamp);
+}
+.moment-row .moment-len {
+  right: 5px;
+  bottom: 5px;
+  font-size: 10.5px;
+  padding: 2px 6px;
+}
+.moment-row.rest .moment-pic {
+  display: grid;
+  place-items: center;
+  background: var(--surface-hi);
+}
+.moment-row.rest .moment-n {
+  font-size: 18px;
+}
+.moment-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.moment-row .moment-what {
+  margin-top: 0;
+  font-size: 15px;
+}
+.moment-row .moment-when {
+  font-size: 13px;
+}
+
+/* The viewer, playing one moment: the live viewer's frame, with play, how far in, Earlier, Keep it and Watch live
+   along its foot (MomentB). */
+.moment-viewer .viewer-video {
+  object-fit: contain;
+  background: #000;
+}
+.moment-bar {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.moment-play {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #121418;
+  cursor: pointer;
+}
+.moment-time {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
+  font-variant-numeric: tabular-nums;
+}
+.moment-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+}
+.moment-track i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: inherit;
+  background: #fff;
+}
+.moment-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  font: inherit;
+  font-size: 15px;
+  color: #fff;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.moment-pill.on {
+  background: var(--lamp);
+  color: var(--lamp-ink);
+  font-weight: 500;
+}
+.moment-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--live);
+}
+/* A phone's frame is too short to carry the foot, so it hangs under the picture there. */
+@media (max-width: 639px), (max-width: 860px) and (orientation: landscape) {
+  .moment-viewer .viewer-frame {
+    overflow: visible;
+    margin-bottom: 120px;
+  }
+  .moment-viewer .viewer-video {
+    border-radius: inherit;
+  }
+  .moment-bar {
+    top: calc(100% + 14px);
+    bottom: auto;
+    left: 16px;
+    right: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .moment-track {
+    flex-basis: calc(100% - 200px);
+  }
+}
+
+/* What happened's camera line: the whole row is the button. */
+.happened-seen {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.happened-see {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 1px;
+  font-size: 13.5px;
+  color: var(--lamp-text);
+  white-space: nowrap;
+}
+
 /* ---------- a camera that is coming, and not one that is stuck ----------
  *
  * The still is instant and a stream is not. `live.ts` gives an attempt WAIT =

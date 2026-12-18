@@ -845,9 +845,9 @@ export async function getHealth(): Promise<{ notes: Note[] }> {
 /* What happened while nobody was watching. Every word of this is the brain's, headings included:
    "Still on" is wrong over a door that is still unlocked, and the panel cannot know which it has.
    A finding is a SPAN -- "on for 10 hours" -- which is why there is no timestamp to format here. */
-export type HappenedAct = { do: string; act: 'device' | 'room'; to: string; arg?: string }
+export type HappenedAct = { do: string; act: 'device' | 'room' | 'cameras'; to: string; arg?: string }
 export type HappenedItem = {
-  kind: 'still' | 'over' | 'phone'; subject: string; text: string; when: string; ts: number
+  kind: 'still' | 'over' | 'phone' | 'cameras'; subject: string; text: string; when: string; ts: number
   where?: string        // which room and what sort of thing: enough to walk to it
   seconds?: number      // how long it has been that way; the sort order, already applied
   word?: string         // on | open | unlocked -- what the group heading was built from; hub for the hub starting a part of itself
@@ -922,6 +922,20 @@ export async function getArt(): Promise<ArtState> {
   const r = await request('/art'); if (!r.ok) await fail(r); return r.json()
 }
 export const paintingUrl = (id: string) => apiUrl(`/art/${encodeURIComponent(id)}`)
+/* What the cameras saw (hub/recording.py, design/camera-recording/, B with C's line). `on` is false on a hub that keeps
+   nothing, and the Cameras tab is then the live pictures alone. A moment is one camera's overlapping sightings. */
+export type MomentDay = 'today' | 'yesterday' | 'week'
+export type Moment = {
+  id: string; events: string[]; camera: string; labels: string[]; what: string
+  at: number; seconds: number; when: string; kept: boolean; new: boolean; rang: boolean; going: boolean }
+export type Moments = { on: boolean; day: MomentDay; moments: Moment[]; cameras: string[]; trouble?: boolean }
+export async function getMoments(day: MomentDay): Promise<Moments> {
+  const r = await request(`/cameras/moments?day=${day}`); if (!r.ok) await fail(r); return r.json()
+}
+export const momentPicture = (id: string) => apiUrl(`/cameras/moments/${encodeURIComponent(id)}/picture`)
+export const momentClip = (id: string) => apiUrl(`/cameras/moments/${encodeURIComponent(id)}/clip`)
+export const keepMoment = (m: Moment, keep: boolean) => post<{ kept: boolean }>(`/cameras/moments/${encodeURIComponent(m.id)}/keep`, { events: m.events, keep })
+export const sawMoment = (m: Moment) => post(`/cameras/moments/${encodeURIComponent(m.id)}/seen`, { events: m.events })
 /** The family board: notes and countdowns left for the screens (hub/board.py, design/tv-moments/). */
 export type BoardNote = { id: string; text: string; by: string | null; added: number; until: number | null }
 export type Countdown = { id: string; what: string; date: string; next: string; yearly: boolean; by: string | null; added: number }

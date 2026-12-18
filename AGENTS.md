@@ -715,6 +715,18 @@ Do not reopen these, and do not propose around them.
   there is no row. When nothing moving gets through, the still refreshes under "Live video can't get through from
   where you are." Pinned by `app/e2e/away-video.spec.ts`, `relay/service/tests/test_app.py`, `brain/tests/test_address.py`,
   `test_camera.py` and `CameraStreams` in `test_model.py`. Not yet watched on a phone on mobile data.
+- **What the cameras saw is under the cameras, and What happened points at it** (17 December 2026,
+  `design/camera-recording/`, B with C's line). On a hub that keeps recordings the Cameras tab is the live frames as
+  one row along the top and the day's moments under them, as many whole cards as fit and then one for the rest, with
+  Today, Yesterday and This week beside the heading; on a phone the frames go two across and the moments are a list.
+  A moment says what was seen and where, never who, and plays in the viewer with Earlier, Keep it and Watch live. What
+  happened's first line counts what the cameras saw while you were out and opens the tab on that day. A tile says how
+  old its picture is and never "Recording". A hub that keeps nothing draws the tab as before. Recording is Hub Plus's
+  (`cameras` in `HOST_CAN` plus a drive in `HUB_RECORDINGS`); Frigate is rented and never on screen. How recording is
+  turned on, and how a camera that can't be recorded says so, are not drawn yet. `brain/hub/recording.py`,
+  `app/src/moments.ts`, `views/CamerasView.vue`, `MomentViewer.vue`; pinned by `app/tests/moments.test.ts`,
+  `app/e2e/camera-recording.spec.ts`, `brain/tests/test_recording.py` and the `tiers` group in
+  `driver-layer/host/tests.sh`.
 
 ---
 

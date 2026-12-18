@@ -38,14 +38,14 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4691 entries</span><span>287 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 68</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 115</span></div>
+  <div class="sum"><span>4743 entries</span><span>288 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 115</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
     <a href="#panel-devices">devices <span>372</span></a>
     <a href="#panel-why">why <span>114</span></a>
     <a href="#panel-weather">weather <span>18</span></a>
-    <a href="#panel-tiles">tiles <span>60</span></a>
+    <a href="#panel-tiles">tiles <span>59</span></a>
     <a href="#panel-garage">garage <span>39</span></a>
     <a href="#panel-power">power <span>60</span></a>
     <a href="#panel-music">music <span>71</span></a>
@@ -87,6 +87,7 @@
     <a href="#panel-tv">tv <span>109</span></a>
     <a href="#panel-rest">rest <span>87</span></a>
     <a href="#panel-scenes">scenes <span>24</span></a>
+    <a href="#panel-cameras">cameras <span>38</span></a>
     <a href="#houses-app-houses">Houses app · houses <span>19</span></a>
     <a href="#houses-app-notifications">Houses app · notifications <span>12</span></a>
     <a href="#houses-app-adding">Houses app · adding <span>51</span></a>
@@ -122,6 +123,7 @@
     <a href="#hub-printers">Hub · printers <span>41</span></a>
     <a href="#hub-provision">Hub · provision <span>18</span></a>
     <a href="#hub-pusher">Hub · pusher <span>4</span></a>
+    <a href="#hub-recording">Hub · recording <span>15</span></a>
     <a href="#hub-restart">Hub · restart <span>34</span></a>
     <a href="#hub-roofline">Hub · roofline <span>43</span></a>
     <a href="#hub-rooms">Hub · rooms <span>11</span></a>
@@ -3007,11 +3009,6 @@
         <td class="key">cameraOpen</td>
         <td><div class="text">Open <span class="hole">{name}</span> camera</div></td>
         <td class="where">Screen reader label for a camera card; {name} is the camera's name<div class="note">A tap opens the camera full screen</div></td>
-      </tr>
-      <tr>
-        <td class="key">cameraRecording</td>
-        <td><div class="text">Recording</div></td>
-        <td class="where">Red chip in the top corner of a camera card while the camera is recording<div class="note">The card itself shows stills, not live video, so Recording is the only live word it uses</div></td>
       </tr>
       <tr>
         <td class="key">cameraLoading</td>
@@ -17387,6 +17384,203 @@
       </tr>
     </table>
   </section>
+  <section id="panel-cameras">
+    <h2>cameras</h2>
+    <div class="cat">Panel</div>
+    <p class="lede">What the cameras recorded, on a Hub Plus that keeps recordings: the section under the live cameras on the Cameras tab (wall and phone), and the full-screen viewer a clip plays in (design/camera-recording/, B with C's line).</p>
+    <table>
+      <tr>
+        <td class="key">section</td>
+        <td><div class="text">Recordings</div></td>
+        <td class="where">Screen reader label for the section of recorded clips under the live cameras on the Cameras tab</td>
+      </tr>
+      <tr>
+        <td class="key">headingToday</td>
+        <td><div class="text">Seen today</div></td>
+        <td class="where">Heading over the recorded clips on the Cameras tab, with Today chosen<div class="note">The heading the chosen board drew (MomentsB)</div></td>
+      </tr>
+      <tr>
+        <td class="key">headingYesterday</td>
+        <td><div class="text">Seen yesterday</div></td>
+        <td class="where">Heading over the recorded clips on the Cameras tab, with Yesterday chosen</td>
+      </tr>
+      <tr>
+        <td class="key">headingWeek</td>
+        <td><div class="text">Seen this week</div></td>
+        <td class="where">Heading over the recorded clips on the Cameras tab, with This week chosen</td>
+      </tr>
+      <tr>
+        <td class="key">headingCount</td>
+        <td><div class="text"><span class="hole">{heading}</span> · <span class="hole">{times}</span></div></td>
+        <td class="where">The same heading on a phone, where it carries the count: &quot;Seen today · 8 times&quot;; {heading} is the heading, {times} the times entry</td>
+      </tr>
+      <tr>
+        <td class="key">dayToday</td>
+        <td><div class="text">Today</div></td>
+        <td class="where">First of three day buttons beside the heading over the recorded clips, on a wall</td>
+      </tr>
+      <tr>
+        <td class="key">dayYesterday</td>
+        <td><div class="text">Yesterday</div></td>
+        <td class="where">Second of the three day buttons over the recorded clips</td>
+      </tr>
+      <tr>
+        <td class="key">dayWeek</td>
+        <td><div class="text">This week</div></td>
+        <td class="where">Third of the three day buttons over the recorded clips; the last 7 days</td>
+      </tr>
+      <tr>
+        <td class="key">dayWordToday</td>
+        <td><div class="text">today</div></td>
+        <td class="where">{day} inside the rest card's line and See all of {day}, with Today chosen</td>
+      </tr>
+      <tr>
+        <td class="key">dayWordYesterday</td>
+        <td><div class="text">yesterday</div></td>
+        <td class="where">{day} inside the same lines, with Yesterday chosen</td>
+      </tr>
+      <tr>
+        <td class="key">dayWordWeek</td>
+        <td><div class="text">this week</div></td>
+        <td class="where">{day} inside the same lines, with This week chosen</td>
+      </tr>
+      <tr>
+        <td class="key">times</td>
+        <td><div class="text"><span class="form">one</span>once</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> times</div></td>
+        <td class="where">How many clips were recorded, after the heading on the Cameras tab (&quot;8 times, on all 3 cameras&quot;) and on a phone's heading</td>
+      </tr>
+      <tr>
+        <td class="key">onAll</td>
+        <td><div class="text">on all <span class="hole">{n}</span> cameras</div></td>
+        <td class="where">After the count beside the heading on a wall, when every camera recorded something; {n} is how many cameras</td>
+      </tr>
+      <tr>
+        <td class="key">onOne</td>
+        <td><div class="text">on the <span class="hole">{name}</span></div></td>
+        <td class="where">After the count beside the heading on a wall, when one camera recorded them all; {name} is the camera</td>
+      </tr>
+      <tr>
+        <td class="key">onSome</td>
+        <td><div class="text"><span class="form">one</span>on 1 camera</div><div class="text"><span class="form">other</span>on <span class="hole">{n}</span> cameras</div></td>
+        <td class="where">After the count beside the heading on a wall, when some of the cameras recorded something</td>
+      </tr>
+      <tr>
+        <td class="key">summary</td>
+        <td><div class="text"><span class="hole">{times}</span>, <span class="hole">{where}</span></div></td>
+        <td class="where">Beside the heading over the recorded clips on a wall: &quot;8 times, on all 3 cameras&quot;; {times} and {where} are the entries above</td>
+      </tr>
+      <tr>
+        <td class="key">nothingYet</td>
+        <td><div class="text">Nothing yet</div></td>
+        <td class="where">Beside the heading over the recorded clips on a wall, when nothing was recorded that day</td>
+      </tr>
+      <tr>
+        <td class="key">none</td>
+        <td><div class="text">When a camera sees a person, car or animal, the clip shows here.</div></td>
+        <td class="where">Under the heading on the Cameras tab when nothing was recorded that day<div class="note">The hub records people, cars, dogs and cats (TRACK in brain/hub/recording.py)</div></td>
+      </tr>
+      <tr>
+        <td class="key">trouble</td>
+        <td><div class="text">Couldn’t reach the recordings. The hub tries again every minute.</div></td>
+        <td class="where">Under the heading on the Cameras tab when the recorder on the hub didn't answer<div class="note">CamerasView reloads the list every 60 seconds</div></td>
+      </tr>
+      <tr>
+        <td class="key">new</td>
+        <td><div class="text">New</div></td>
+        <td class="where">Before the time under a clip's picture on the Cameras tab, for a clip nobody has opened yet; followed by &quot; · &quot;</td>
+      </tr>
+      <tr>
+        <td class="key">stampYesterday</td>
+        <td><div class="text">Yesterday, <span class="hole">{time}</span></div></td>
+        <td class="where">When a clip was recorded, under its picture and in the viewer, for one from yesterday; {time} like 8:10 PM</td>
+      </tr>
+      <tr>
+        <td class="key">stampDay</td>
+        <td><div class="text"><span class="hole">{day}</span>, <span class="hole">{time}</span></div></td>
+        <td class="where">When a clip was recorded, for one from earlier this week; {day} is the weekday (Monday), {time} like 3:10 PM</td>
+      </tr>
+      <tr>
+        <td class="key">rang</td>
+        <td><div class="text">rang the bell</div></td>
+        <td class="where">After the time under a clip's picture and in the viewer, when the doorbell was pressed during it: &quot;12:42 PM · rang the bell&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">going</td>
+        <td><div class="text">still recording</div></td>
+        <td class="where">After the time under a clip's picture, while the camera is still recording it</td>
+      </tr>
+      <tr>
+        <td class="key">agoNow</td>
+        <td><div class="text">just now</div></td>
+        <td class="where">How long ago a clip from today was recorded, in the line under its name in the viewer: &quot;12:42 PM, just now&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">agoMinutes</td>
+        <td><div class="text"><span class="form">one</span>1 minute ago</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> minutes ago</div></td>
+        <td class="where">The same, under an hour</td>
+      </tr>
+      <tr>
+        <td class="key">agoHours</td>
+        <td><div class="text"><span class="form">one</span>1 hour ago</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> hours ago</div></td>
+        <td class="where">The same, an hour or more</td>
+      </tr>
+      <tr>
+        <td class="key">viewerWhen</td>
+        <td><div class="text"><span class="hole">{time}</span>, <span class="hole">{ago}</span></div></td>
+        <td class="where">The time in the viewer's line for a clip from today: &quot;12:42 PM, 18 minutes ago&quot;; {ago} is one of the ago entries</td>
+      </tr>
+      <tr>
+        <td class="key">restCount</td>
+        <td><div class="text"><span class="hole">{n}</span> more</div></td>
+        <td class="where">Big number on the last card in the row of clips on a wall, standing for the clips that didn't fit; also the picture of the last row on a phone</td>
+      </tr>
+      <tr>
+        <td class="key">restFirstAt</td>
+        <td><div class="text"><span class="hole">{day}</span>, the first at <span class="hole">{time}</span></div></td>
+        <td class="where">Under the count on the last card in the row: &quot;today, the first at 6:48 AM&quot;; {day} is a dayWord entry</td>
+      </tr>
+      <tr>
+        <td class="key">restFirstOn</td>
+        <td><div class="text"><span class="hole">{day}</span>, the first on <span class="hole">{when}</span></div></td>
+        <td class="where">The same with This week chosen: &quot;this week, the first on Monday, 3:10 PM&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">seeAll</td>
+        <td><div class="text">See all</div></td>
+        <td class="where">Under the picture of the last card in the row on a wall; plays the first clip it stands for, and Earlier walks back from there</td>
+      </tr>
+      <tr>
+        <td class="key">seeAllOf</td>
+        <td><div class="text">See all of <span class="hole">{day}</span></div></td>
+        <td class="where">The last row of clips on a phone; opens the rest of the list; {day} is a dayWord entry</td>
+      </tr>
+      <tr>
+        <td class="key">earlier</td>
+        <td><div class="text">Earlier</div></td>
+        <td class="where">Button along the foot of the viewer while a clip plays; plays the clip recorded before it</td>
+      </tr>
+      <tr>
+        <td class="key">keep</td>
+        <td><div class="text">Keep it</div></td>
+        <td class="where">Button along the foot of the viewer; keeps the clip until somebody deletes it, instead of the 2 weeks the hub keeps clips</td>
+      </tr>
+      <tr>
+        <td class="key">kept</td>
+        <td><div class="text">Kept</div></td>
+        <td class="where">The same button once pressed; pressing it again lets the clip go after its 2 weeks</td>
+      </tr>
+      <tr>
+        <td class="key">keepFailed</td>
+        <td><div class="text">Couldn’t keep that clip. Try again in a moment.</div></td>
+        <td class="where">Notice at the foot of the screen when Keep it in the viewer didn't reach the hub</td>
+      </tr>
+      <tr>
+        <td class="key">watchLive</td>
+        <td><div class="text">Watch live</div></td>
+        <td class="where">Button along the foot of the viewer; opens the live picture of the camera that recorded the clip</td>
+      </tr>
+    </table>
+  </section>
   <section id="houses-app-houses">
     <h2>houses</h2>
     <div class="cat">Houses app</div>
@@ -21900,6 +22094,88 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td class="key">keyMismatch</td>
         <td><div class="text">This phone's key doesn't match itself.</div></td>
         <td class="where">Error toast when turning on notifications fails because the phone's signing key pair doesn't belong together</td>
+      </tr>
+    </table>
+  </section>
+  <section id="hub-recording">
+    <h2>recording</h2>
+    <div class="cat">Hub</div>
+    <p class="lede">What the hub says about camera recordings (recording.py): what each clip shows, the line it puts first on What happened, and what it says when the recorder doesn't answer.</p>
+    <table>
+      <tr>
+        <td class="key">person</td>
+        <td><div class="text">someone</div></td>
+        <td class="where">Inside a clip's name on the Cameras tab and in the viewer (&quot;Someone at the front door&quot;), for a person the camera saw<div class="note">Never who: a face is never named. The first word of a clip's name is given a capital</div></td>
+      </tr>
+      <tr>
+        <td class="key">car</td>
+        <td><div class="text">a car</div></td>
+        <td class="where">Inside a clip's name, for a car (&quot;A car at the garage&quot;)</td>
+      </tr>
+      <tr>
+        <td class="key">dog</td>
+        <td><div class="text">a dog</div></td>
+        <td class="where">Inside a clip's name, for a dog</td>
+      </tr>
+      <tr>
+        <td class="key">cat</td>
+        <td><div class="text">a cat</div></td>
+        <td class="where">Inside a clip's name, for a cat</td>
+      </tr>
+      <tr class="flagged">
+        <td class="key">unknown</td>
+        <td><div class="text">something</div><div class="flags"><span class="flag">Vague amount or time</span></div></td>
+        <td class="where">Inside a clip's name when the recorder couldn't say what it saw<div class="note">Rare: the recorder only keeps people, cars, dogs and cats</div></td>
+      </tr>
+      <tr>
+        <td class="key">both</td>
+        <td><div class="text"><span class="hole">{first}</span> and <span class="hole">{last}</span></div></td>
+        <td class="where">A clip's name when the camera saw more than one kind: &quot;Someone and a car in the driveway&quot;; {first} may itself be a list joined with commas</td>
+      </tr>
+      <tr>
+        <td class="key">the</td>
+        <td><div class="text">the <span class="hole">{room}</span></div></td>
+        <td class="where">The room in a clip's name, lowercased: &quot;at the front door&quot;; left out when the room's name is somebody's (&quot;Jordan's room&quot;)</td>
+      </tr>
+      <tr>
+        <td class="key">at</td>
+        <td><div class="text">at <span class="hole">{place}</span></div></td>
+        <td class="where">The end of a clip's name when the room is a doorway, a gate, a porch or the garage: &quot;at the front door&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">in</td>
+        <td><div class="text">in <span class="hole">{place}</span></div></td>
+        <td class="where">The end of a clip's name for any other room: &quot;in the backyard&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">line</td>
+        <td><div class="text"><span class="form">one</span>1 clip from the cameras, <span class="hole">{at}</span>.</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> clips from the cameras, the last <span class="hole">{at}</span>.</div></td>
+        <td class="where">First row under While you were out (or In the last 36 hours) on What happened, on a hub that records; {at} is one of the at entries below. A tap opens the Cameras tab on that day</td>
+      </tr>
+      <tr>
+        <td class="key">lineOne</td>
+        <td><div class="text"><span class="form">one</span>1 clip from the camera, <span class="hole">{at}</span>.</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> clips from the camera, the last <span class="hole">{at}</span>.</div></td>
+        <td class="where">The same row in a house with one camera</td>
+      </tr>
+      <tr>
+        <td class="key">atTime</td>
+        <td><div class="text">at <span class="hole">{when}</span></div></td>
+        <td class="where">{at} in the What happened row for a clip from today; {when} like 12:42 pm</td>
+      </tr>
+      <tr>
+        <td class="key">onDay</td>
+        <td><div class="text">on <span class="hole">{when}</span></div></td>
+        <td class="where">{at} in the What happened row for an older clip; {when} is a weekday or a date like Aug 30</td>
+      </tr>
+      <tr>
+        <td class="key">seeThem</td>
+        <td><div class="text">See them</div></td>
+        <td class="where">Right side of the What happened row about clips, in the lamp color with an arrow; opens the Cameras tab on the day the row counted</td>
+      </tr>
+      <tr>
+        <td class="key">noAnswer</td>
+        <td><div class="text">The recordings didn’t answer. Try again in a moment.</div></td>
+        <td class="where">Notice at the foot of the screen when Keep it in the clip viewer reached the hub but not its recorder<div class="note">The recorder's own error is logged, never shown</div></td>
       </tr>
     </table>
   </section>
