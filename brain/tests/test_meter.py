@@ -5,7 +5,9 @@
 design/plug-power/: what a plug draws is on its card only while it is working (C), and its overload limit is
 one line under its name (A)."""
 import unittest
+from datetime import datetime
 from hub import meter
+from tests.apptest import ApiTest
 from hub.model import Home
 
 IEEE = "0xa4c1382c8075ffff"
@@ -101,6 +103,27 @@ class WorkingIsLearned(unittest.TestCase):
 
     def test_kilowatts_are_watts(self):
         self.assertEqual(meter.watts({"state": "1.2", "attributes": {"unit_of_measurement": "kW"}}), 1200.0)
+
+
+class ItsDay(ApiTest):
+    """Today hour by hour, from whichever of its energy readings Home Assistant has hours for."""
+    def asked(self, have: dict):
+        self.hub.home.meters["switch.kettle"] = {"power": "sensor.p", "total": "sensor.total", "today": "sensor.today", "month": "sensor.month"}
+        midnight = datetime.now(self.hub.tz).replace(hour=0, minute=0, second=0, microsecond=0).timestamp() * 1000
+        self.ha.answers["recorder/statistics_during_period"] = lambda **kw: {
+            eid: [{"start": midnight + h * 3600000, "change": v} for h, v in have.get(eid, {}).items()] for eid in kw["statistic_ids"]}
+        return self.client.get("/devices/switch.kettle/day").json()["hours"]
+
+    def test_the_lifetime_total_when_it_has_hours(self):
+        hours = self.asked({"sensor.total": {1: 0.5}, "sensor.today": {2: 0.25}})
+        self.assertEqual((hours[1], hours[2]), (0.5, None))
+
+    def test_today_when_the_lifetime_total_was_never_answered(self):
+        hours = self.asked({"sensor.today": {2: 0.25}})
+        self.assertEqual((hours[1], hours[2], len(hours)), (None, 0.25, 24))
+
+    def test_nothing_anywhere_is_an_empty_day(self):
+        self.assertEqual(self.asked({}), [None] * 24)
 
 
 if __name__ == "__main__":

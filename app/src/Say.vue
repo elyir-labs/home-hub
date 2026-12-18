@@ -6,8 +6,10 @@
 import { failed } from './code'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { store, notify, loadRoutines, loadRoofline, done, keepDone } from './store'
-import { say, act, keepLook, dropLook, type Proposal, type Said } from './api'
-import { canListen, listen, type Ear } from './ear'
+import { say, act, keepLook, dropLook, type Meant, type Proposal, type Said, type SayAfter } from './api'
+import { canListen, hearingHere, listen, type Ear } from './ear'
+import { talkInApp } from './move'
+import { inApp } from './inapp'
 import { speak, hush as quiet } from './mouth'
 import { tone, wake } from './chime'
 import { drawWave } from './wave'
@@ -53,9 +55,16 @@ const thinking = ref(false)
 let level = 0
 /* What was heard and what came of it, on a card over the bar after a spoken sentence. It stays until the
    screen looks away (the `done` map, AGENTS.md section 4) or the next sentence starts. */
-type Heard = { said: string; did: string; ok: boolean; tick: boolean }
+type Heard = { said: string; did: string; ok: boolean; tick: boolean; options?: Meant[] }
 const heard = ref<Heard | null>(null)
-const card = computed(() => (heard.value && done.said && !open.value ? heard.value : null))
+/* "Did you mean ...?" (design/listening/, B). The house was not sure which thing was meant, so it asks instead of
+   acting: each thing it might be is a button, and after a spoken sentence it listens for yes, no or a name once the
+   question has been said. It asks twice at most in a row; after that the card waits with its buttons. */
+const asked = ref<{ said: string; options: Meant[]; spoken: boolean } | null>(null)
+const answering = ref(false)
+const typedOptions = ref<Meant[]>([])
+let followUps = 0, turn = 0
+const card = computed(() => (heard.value && done.said && (!open.value || answering.value) ? heard.value : null))
 function show(h: Heard) { heard.value = h; keepDone('said', h.ok ? 'heard' : 'missed') }
 /* A room that has gone to bed gets its tones at half volume; the spoken answer the brain already keeps quiet. */
 const soft = () => (props.room ? store.rooms.find(r => r.id === props.room)?.intent : null) === 'asleep'
@@ -71,43 +80,73 @@ const open = computed(() => focused.value || listening.value || !!text.value.tri
    something can actually hear. Where nothing can, which is every house today,
    this is the line it has always been: the tap opens the box to type in. That
    is why the gesture was chosen over hold-to-talk. `ear.ts` has the rest. */
+/* design/orb-at-home/, C: on a page no browser will give a microphone to, the orb says where talking works and
+   opens the switch to the Houses app. Type instead is kept for as long as the page is open. */
+const elsewhere = ref(false)
+let typing = false
 function reach() {
   if (listening.value) return hush()          // a second tap is how you stop
+  if (!open.value && !canListen() && !typing && !elsewhere.value) {
+    const h = hearingHere()
+    if (talkInApp(store.me, inApp, h.hub, h.capture)) { note.value = ''; answer.value = ''; proposal.value = null; heard.value = null; elsewhere.value = true; return }
+  }
   if (open.value || !canListen()) return void field.value?.focus()
+  followUps = 0; turn++
   /* a new sentence starts with the last one's answer cleared away -- the same thing `go` does for
      something typed, and without it the house appears to be answering what you are only now saying.
      `quiet()` is that same clearing for the half you hear: talking over the last answer is the one
      way a voice can be ruder than silence. */
-  note.value = ''; answer.value = ''; proposal.value = null; heard.value = null; quiet()
+  note.value = ''; answer.value = ''; proposal.value = null; heard.value = null; typedOptions.value = []; quiet()
   /* inside the tap, so the tones and the spoken answer seconds later are allowed to sound (chime.ts) */
   wake()
+  startEar(false)
+}
+/* `followUp`: this turn answers the card's question, which stays up over the wave while it is said. Where the card
+   offers things, what is said is sent as the answer to it; after "OK, what did you mean?" it is a sentence of its own. */
+function startEar(followUp: boolean) {
+  const offered = followUp && asked.value && heard.value?.options?.length ? asked.value : null
+  const replyTo: SayAfter | undefined = offered ? { answering: { said: offered.said, options: offered.options.map(o => o.id) } } : undefined
+  answering.value = followUp
   ear = listen({
     /* the words as they arrive, so a long sentence visibly keeps the house's attention rather than
        looking like nothing is happening */
     hearing(sofar) { if (listening.value) text.value = sofar },
     level(v) { level = v },
     sent() { thinking.value = true; level = 0; tone('heard', soft()) },
-    heard(said) { if (!thinking.value) tone('heard', soft()); text.value = said; ring(); hush(); go(true) },
+    heard(said) { if (!thinking.value) tone('heard', soft()); text.value = said; ring(); hush(); go(true, replyTo) },
     ended() { hush(); text.value = '' },
     /* a microphone that will not start, a browser that will not let it, or a recording the hub made
        nothing of: said on the card, with what was heard so far and the two ways on */
-    failed(why) { const sofar = text.value.trim(); hush(); text.value = ''; tone('missed', soft()); show({ said: sofar, did: why, ok: false, tick: false }) },
+    failed(why) {
+      const sofar = text.value.trim(), wasAnswer = followUp
+      hush(); text.value = ''; tone('missed', soft())
+      if (!wasAnswer) show({ said: sofar, did: why, ok: false, tick: false })   // the question stays up with its buttons
+    },
   })
   listening.value = !!ear
   if (ear) { tone('listening', soft()); void nextTick(draw) } else field.value?.focus()
 }
-function hush() { ear?.stop(); ear = null; listening.value = false; thinking.value = false; level = 0 }
+function hush() { ear?.stop(); ear = null; listening.value = false; thinking.value = false; answering.value = false; level = 0 }
 /* Stop, from its own button: the same as a second tap on the bar, and what was half heard goes with it. */
 function stop() { hush(); text.value = '' }
 /* The keyboard at the end of the bar: listening stops and the box opens to type in, holding whatever had
    been heard so far, so a sentence the house is getting wrong is corrected rather than said again. */
 async function typeInstead(sofar = text.value) {
-  hush(); heard.value = null
+  hush(); heard.value = null; turn++
   text.value = sofar
   await nextTick()
   field.value?.focus()
 }
+function switchPhone() { elsewhere.value = false; store.moving = true }
+function typeHere() { elsewhere.value = false; typing = true; void typeInstead() }
 function tryAgain() { heard.value = null; reach() }
+/* A tap on one of the things offered runs the sentence on it, as a yes would. */
+function pick(o: Meant) {
+  const a = asked.value; if (!a || busy.value) return
+  hush(); turn++
+  text.value = a.said
+  go(a.spoken, { meant: o.id })
+}
 
 /* ---------- the wave ---------- */
 const waveEl = ref<HTMLCanvasElement | null>(null)
@@ -184,28 +223,48 @@ watch(() => store.sayStart, async (start) => {
   field.value?.focus()
 }, { immediate: true })
 
-async function go(spoken = false) {
+async function go(spoken = false, after?: SayAfter) {
   const said = text.value.trim()
   if (!said || busy.value) return
-  busy.value = true; note.value = ''; answer.value = ''; proposal.value = null; look.value = null; heard.value = null
+  if (!spoken) followUps = 0
+  busy.value = true; note.value = ''; answer.value = ''; proposal.value = null; look.value = null; heard.value = null; typedOptions.value = []; elsewhere.value = false
   try {
-    const r = await say(said, props.room, spoken)
+    const r = await say(said, props.room, spoken, after)
     text.value = ''
-    /* Out loud only where the sentence ARRIVED out loud -- docs/voice.md: the route decides, not the
-       kind. Nobody types at a wall and wants it to talk back. The brain keeps this same rule and only
-       mints a clip for a spoken turn, so this is the panel agreeing rather than the panel deciding. */
-    if (spoken) speak(r)
-    /* A spoken sentence is answered on the card with what was heard above it, so a mishearing that still
-       ran is plain to see. Typed ones are answered where they always were. */
-    if (spoken && r.kind === 'done') show({ said, did: r.text, ok: true, tick: true })
-    else if (spoken && r.kind === 'answer') show({ said, did: r.text, ok: true, tick: false })
-    else if (spoken && r.kind === 'explain') show({ said, did: r.answer, ok: true, tick: false })
-    else if (r.kind === 'done') notify(r.text)
-    else if (r.kind === 'answer') answer.value = r.text
-    else if (r.kind === 'explain') answer.value = r.answer
-    else if (r.kind === 'action') { proposal.value = r; note.value = t('command.proposalReady') }
-    else if (r.kind === 'rule') { note.value = t('command.ruleWritten'); loadRoutines() }
-    else if (r.kind === 'look') look.value = r
+    let then: (() => void) | undefined
+    if (r.kind === 'ask' || r.kind === 'again') {
+      if (r.kind === 'ask') asked.value = { said: r.said, options: r.options, spoken }
+      else if (asked.value) asked.value = { ...asked.value, options: r.options }
+      const options = r.kind === 'ask' || r.options.length ? asked.value?.options ?? [] : []
+      if (!spoken) { note.value = r.text; typedOptions.value = options }
+      else {
+        show({ said, did: r.text, ok: false, tick: false, options })
+        /* listen for the answer once the question has been said, unless somebody has moved on since */
+        if (followUps < 2) {
+          followUps++
+          const mine = ++turn
+          then = () => { if (mine === turn && !listening.value && !busy.value && heard.value) startEar(true) }
+        }
+      }
+      if (spoken) speak(r, then)
+    } else {
+      asked.value = null
+      /* Out loud only where the sentence ARRIVED out loud -- docs/voice.md: the route decides, not the
+         kind. Nobody types at a wall and wants it to talk back. The brain keeps this same rule and only
+         mints a clip for a spoken turn, so this is the panel agreeing rather than the panel deciding. */
+      if (spoken) speak(r)
+      /* A spoken sentence is answered on the card with what was heard above it, so a mishearing that still
+         ran is plain to see. Typed ones are answered where they always were. */
+      if (spoken && r.kind === 'done') show({ said, did: r.text, ok: true, tick: true })
+      else if (spoken && r.kind === 'answer') show({ said, did: r.text, ok: true, tick: false })
+      else if (spoken && r.kind === 'explain') show({ said, did: r.answer, ok: true, tick: false })
+      else if (r.kind === 'done') notify(r.text)
+      else if (r.kind === 'answer') answer.value = r.text
+      else if (r.kind === 'explain') answer.value = r.answer
+      else if (r.kind === 'action') { proposal.value = r; note.value = t('command.proposalReady') }
+      else if (r.kind === 'rule') { note.value = t('command.ruleWritten'); loadRoutines() }
+      else if (r.kind === 'look') look.value = r
+    }
   } catch (e: any) {
     /* What was said goes into the answer rather than being left in the box. A spoken sentence is not
        "a sentence somebody is still typing" -- nobody is mid-word -- so leaving it there only held
@@ -215,9 +274,10 @@ async function go(spoken = false) {
     /* and said, always. docs/voice.md is firm about this one: silence when the house did not catch
        you reads as being ignored, which is the lesson the note above already learned on the screen. */
     if (spoken) speak(e)
+  } finally {
+    if (spoken) text.value = ''
+    busy.value = false
   }
-  if (spoken) text.value = ''
-  busy.value = false
   /* and put the cursor back where it was. `busy` disables the input, which drops focus, and nothing
      was giving it back -- so after every sentence a keyboard was left outside the box and had to
      find its way in again. Under a face that rests the box, it also shut it on somebody who was
@@ -266,8 +326,20 @@ async function doIt() {
         <button class="button small ghost" @click="notThis">{{ t('command.notThis') }}</button>
       </div>
     </div>
+    <ul class="drafts say-elsewhere" v-if="elsewhere">
+      <li>
+        <span class="routine-text">
+          <span class="routine-name">{{ t('command.talkInApp') }}</span>
+          <span class="routine-sub">{{ t('command.talkInAppSub') }}</span>
+        </span>
+        <span class="draft-actions">
+          <button class="button small" @click="switchPhone">{{ t('command.switchPhone') }}</button>
+          <button class="button small ghost" @click="typeHere">{{ t('command.typeInstead') }}</button>
+        </span>
+      </li>
+    </ul>
     <!-- While listening this is the words as they are heard, on the sheet above the bar; otherwise the hint. -->
-    <p class="say-hint" v-if="!note && !answer && !proposal && !look" :aria-live="listening ? 'polite' : undefined">
+    <p class="say-hint" v-if="!note && !answer && !proposal && !look && !elsewhere && !answering" :aria-live="listening ? 'polite' : undefined">
       <template v-if="listening">
         <span class="say-words" v-if="text.trim()">{{ text }}</span>
         <span class="say-wait" v-else-if="!thinking">{{ t('command.listening') }}</span>
@@ -279,13 +351,19 @@ async function doIt() {
     <div class="say-answer say-heard" v-if="card" role="status">
       <span class="say-heard-said" v-if="card.said"><Icon name="mic" :size="15" />“{{ card.said }}”</span>
       <span class="say-heard-did"><span class="say-heard-tick" v-if="card.tick"><Icon name="check" :size="13" /></span>{{ card.did }}</span>
+      <span class="say-heard-listen" v-if="answering" aria-live="polite">{{ text.trim() || (!card.options?.length ? t('command.listening') : card.options.length > 1 ? t('command.sayWhichOne') : t('command.sayYesOrNo')) }}</span>
+      <span class="say-heard-meant" v-if="card.options?.length">
+        <button class="button small" type="button" v-for="o in card.options" :key="o.id" :disabled="busy" @click.stop="pick(o)">{{ o.label }}</button>
+      </span>
       <span class="say-heard-again" v-if="!card.ok">
         <button class="button small" type="button" @click.stop="tryAgain">{{ t('common.tryAgain') }}</button>
         <button class="button small ghost" type="button" @click.stop="typeInstead(card.said)">{{ t('command.typeIt') }}</button>
       </span>
     </div>
     <p class="say-answer" v-if="answer"><Icon name="sparkle" :size="14" /><span>{{ answer }}</span></p>
-    <p class="say-note" v-if="note">{{ note }} <button class="linkish" v-if="note.includes('Routines')" @click="store.sheet = 'routines'">{{ t('command.openRoutines') }}</button></p>
+    <p class="say-note" v-if="note">{{ note }} <button class="linkish" v-if="note.includes('Routines')" @click="store.sheet = 'routines'">{{ t('command.openRoutines') }}</button>
+      <span class="say-heard-meant" v-if="typedOptions.length"><button class="button small" type="button" v-for="o in typedOptions" :key="o.id" :disabled="busy" @mousedown.prevent @click="pick(o)">{{ o.label }}</button></span>
+    </p>
     <ul class="drafts" v-if="proposal">
       <li>
         <span class="routine-text">

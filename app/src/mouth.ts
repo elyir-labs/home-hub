@@ -37,24 +37,26 @@ export function hush() {
   if (browser) { browser = false; try { window.speechSynthesis?.cancel() } catch {} }
 }
 
-/** Say a reply out loud, if there is anything in it to say. True when something actually starts. */
-export function speak(answer: { speak?: Spoken | null; spoken?: string | null } | null | undefined): boolean {
+/** Say a reply out loud, if there is anything in it to say. True when something actually starts. `done` is called
+ *  once it has been said to the end, or at once when there is nothing to say -- never after it was hushed. */
+export function speak(answer: { speak?: Spoken | null; spoken?: string | null } | null | undefined, done?: () => void): boolean {
   hush()
-  if (!answer) return false
-  if (answer.speak?.url) return play(answer.speak.url)
+  const said = (yes: boolean) => { if (!yes) setTimeout(() => done?.(), 0); return yes }
+  if (!answer) return said(false)
+  if (answer.speak?.url) return play(answer.speak.url, done)
   /* No clip. Either this hub has no voice -- which is every house today, and the answer is on the
      glass where it has always been -- or this is somebody looking at the answering half on their own
      machine before there is a container to look at it with. */
-  if (preview() && answer.spoken) return say(answer.spoken)
-  return false
+  if (preview() && answer.spoken) return said(say(answer.spoken, done))
+  return said(false)
 }
 
-function play(url: string): boolean {
+function play(url: string, done?: () => void): boolean {
   /* through the sound the tap woke, which an iPhone allows seconds later; a plain element where there is none */
-  if (playClip(url)) return true
+  if (playClip(url, done)) return true
   const a = new Audio(url)
   mouth = a
-  a.addEventListener('ended', () => { if (mouth === a) mouth = null })
+  a.addEventListener('ended', () => { if (mouth === a) { mouth = null; done?.() } })
   /* A clip that will not play is not worth a word to anybody: the sentence is already on the screen,
      and a house that interrupts itself to apologize for its loudspeaker is worse than a quiet one. */
   a.play().catch((e) => { if (mouth === a) mouth = null; console.warn('[mouth] could not play the answer', e) })
@@ -73,7 +75,7 @@ function play(url: string): boolean {
  */
 const preview = () => mode() === 'browser'
 
-function say(line: string): boolean {
+function say(line: string, done?: () => void): boolean {
   const synth = window.speechSynthesis
   if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return false
   console.warn('[mouth] ?speak=browser: this is the BROWSER speaking, not the house')
@@ -81,7 +83,7 @@ function say(line: string): boolean {
   // Same as the ear: the house decides, not the screen. A phone set to Japanese was reading the
   // house's English sentences aloud in a Japanese voice.
   u.lang = locale()
-  u.onend = () => { browser = false }
+  u.onend = () => { if (browser) { browser = false; done?.() } }
   browser = true
   synth.speak(u)
   return true

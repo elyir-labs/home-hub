@@ -495,7 +495,20 @@ export function createHouse({ env = {}, qr = null } = {}) {
       bridge: { running: share.on && !share.stopped, commissioned: !!share.holders.length, stale: !!share.stopped, error: null },
     }
   }
+  /* Away from home (brain/hub/address.py; design/one-address/, B). Offered unless OUTSIDE=closed, by hand with
+     OUTSIDE=hand; OUTSIDE=named starts the house with it on. Asked for on People, it is carried six seconds later,
+     as if a phone had paid. The name is the hub's own, made up, and never on a screen. */
   const mockAddress = { house: null, claimedAt: 0, want: 'on' }
+  const mockAwayOffer = () => env.OUTSIDE === 'closed' ? { open: false, price: null, pay: null } : env.OUTSIDE === 'hand' ? { open: true, price: null, pay: null, by_hand: true } : { open: true, price: '$3 a month', pay: 'https://pay.example/start' }
+  const mockCarried = () => !!mockAddress.house && Date.now() - mockAddress.claimedAt > 6000
+  function mockAway() {
+    if (env.OUTSIDE === 'named' && !mockAddress.house) Object.assign(mockAddress, { house: 'h-7f3k2qmx', claimedAt: Date.now() - 60000 })
+    const offer = mockAwayOffer()
+    if (!mockAddress.house) return { offer, house: null }
+    const carried = mockCarried()
+    return { offer, house: mockAddress.house, address: `${mockAddress.house}.elyir.app`, want: mockAddress.want, on: carried, waiting: false, carried, held_until: null, entitled_until: carried ? Date.UTC(2027, 9, 1) / 1000 : null,
+      paid: carried && offer.pay ? { payer: 't•••i@example.com', price: '$3 a month', paid_until: Date.UTC(2026, 10, 1) / 1000, cancels: false } : null }
+  }
   const appAsk = { looks: 0, withdrawn: false }
   const phones = { phones: [
     { id: 'w', name: 'This wall', kind: 'wall', joined: now - 86400 * 30, expires: null, remote: false, last_seen: now, how: 'setup', me: true },
@@ -1205,34 +1218,21 @@ export function createHouse({ env = {}, qr = null } = {}) {
       { id: 'u1', name: 'Color lamp', room: 'living', why: 'the same unit as the floor lamp', source: 'assistant' },
       { id: 'u2', name: 'Plug', room: '', why: 'a plainer name', source: 'house' }], assistant: true })
     if (p === '/phone') return json(res, { ip: '192.168.1.40' })
-    /* The house's own address (brain/hub/address.py). Offered unless OUTSIDE=closed; OUTSIDE=named starts the house
-       with one; `palace` is another house's, so the taken line and its three suggestions can be seen. */
-    if (p === '/address' && req.method === 'GET') {
-      if (env.OUTSIDE === 'named' && !mockAddress.house) Object.assign(mockAddress, { house: 'jordan', claimedAt: Date.now() - 60000 })
-      const offer = env.OUTSIDE === 'closed' ? { open: false, price: null, pay: null } : env.OUTSIDE === 'hand' ? { open: true, price: null, pay: null, by_hand: true } : { open: true, price: '$3 a month', pay: 'https://pay.example/start' }
-      if (!mockAddress.house) return json(res, { offer, guess: 'jordan', house: null })
-      const carried = Date.now() - mockAddress.claimedAt > 6000
-      return json(res, { offer, guess: 'jordan', house: mockAddress.house, address: `${mockAddress.house}.elyir.app`, want: mockAddress.want, on: carried, waiting: false, carried, held_until: null, entitled_until: carried ? Date.UTC(2027, 9, 1) / 1000 : null,
-        paid: carried && offer.pay ? { payer: 't•••i@example.com', price: '$3 a month', paid_until: Date.UTC(2026, 10, 1) / 1000, cancels: false } : null })
-    }
-    if (p.startsWith('/address/names/')) {
-      const n = decodeURIComponent(p.slice('/address/names/'.length))
-      return json(res, n === 'palace' ? { name: n, free: false, why: 'taken', suggestions: ['palace-house', 'palace-cedar', 'palace-lee'] } : { name: n, free: true, address: `${n}.elyir.app` })
-    }
+    if (p === '/address' && req.method === 'GET') return json(res, mockAway())
+    if (p === '/address' && req.method === 'DELETE') { Object.assign(mockAddress, { house: null, claimedAt: 0, want: 'on' }); return json(res, mockAway()) }
     if (p === '/address' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
       let name = ''; try { name = JSON.parse(b).name || '' } catch {}
-      if (name === 'palace') { res.writeHead(409, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: { why: 'taken', suggestions: ['palace-house'] } })) }
-      Object.assign(mockAddress, { house: name, claimedAt: Date.now(), want: 'on' })
-      json(res, { offer: { open: true, price: '$3 a month', pay: 'https://pay.example/start' }, guess: 'jordan', house: name, address: `${name}.elyir.app`, want: 'on', carried: false, pay: 'https://pay.example/start?c=hc_mock' })
+      Object.assign(mockAddress, { house: name || 'h-7f3k2qmx', claimedAt: Date.now(), want: 'on' })
+      json(res, { ...mockAway(), pay: mockAwayOffer().pay ? 'https://pay.example/start?c=hc_mock' : null })
     }) }
     if (p === '/address/pay' && req.method === 'POST') return json(res, { pay: 'https://pay.example/start?c=hc_mock' })
-    if ((p === '/address/on' || p === '/address/off') && req.method === 'POST') { mockAddress.want = p.endsWith('on') ? 'on' : 'off'; return json(res, { offer: { open: true, price: '$3 a month', pay: null }, guess: 'jordan', house: mockAddress.house, address: `${mockAddress.house}.elyir.app`, want: mockAddress.want, carried: true, on: mockAddress.want === 'on', entitled_until: Date.UTC(2027, 9, 1) / 1000 }) }
+    if ((p === '/address/on' || p === '/address/off') && req.method === 'POST') { mockAddress.want = p.endsWith('on') ? 'on' : 'off'; return json(res, { offer: { open: true, price: '$3 a month', pay: null }, house: mockAddress.house, address: `${mockAddress.house}.elyir.app`, want: mockAddress.want, carried: true, on: mockAddress.want === 'on', entitled_until: Date.UTC(2027, 9, 1) / 1000 }) }
     /* The house's own address and a phone that has not moved to it yet (design/away/, C). ADDRESS=1 gives the house
        one; the phone reading /phones/me is then Jordan's iPhone, so the band line and the Home only | Anywhere choice show. */
     if (p === '/phones/me') return json(res, env.ADDRESS
       ? { locked: !!env.LOCKED, paired: true, home: 'Maple Court', phone: { ...phones.phones[1], me: true, moved: !!env.MOVED }, away: false,
           lan: '192-168-1-53.maple-court.home.elyir.app', address: 'https://maple-court.elyir.app' }
-      : { locked: !!env.LOCKED, paired: true, home: 'Maple Court', phone: null })
+      : { locked: !!env.LOCKED, paired: true, home: 'Maple Court', phone: null, address: mockCarried() ? `https://${mockAddress.house}.elyir.app` : null })
     /* Being told things (design/notify/, B): the Houses app hands its subscription and key to every house, or in the
        iOS app its APNs token and the key to seal to, and the phone the move handed over is Jordan's iPhone. Kept in
        memory, like everything here. */
@@ -1387,7 +1387,15 @@ export function createHouse({ env = {}, qr = null } = {}) {
     /* What the house heard (design/listening/): the spoken sentences of today and yesterday, newest first. A few are
        made up so the page has something on it; anything said to the mock out loud joins them. */
     if (p === '/say/heard') return json(res, { heard: [...heardHere].reverse() })
-    if (p === '/say' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => { let t = '', spoken = false; try { ({ text: t = '', spoken = false } = JSON.parse(b)) } catch {}
+    if (p === '/say' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => { let t = '', spoken = false, meant = null, answering = null; try { ({ text: t = '', spoken = false, meant = null, answering = null } = JSON.parse(b)) } catch {}
+      /* "Did you mean ...?" (design/listening/, B): a word no name has asks; a tap, a yes or a name answers it, and a no asks once more */
+      const lamp = { id: 'l2', name: 'Floor lamp', label: 'Floor lamp on' }, both = [lamp, { id: 'l1', name: 'Ceiling light', label: 'Ceiling light on' }]
+      if (meant) return json(res, { kind: 'done', text: (meant === 'l1' ? 'Ceiling light' : 'Floor lamp') + ' on.', said: t })
+      if (answering && /^(yes|yeah|yep)\b/i.test(t)) return answering.options.length > 1 ? json(res, { kind: 'again', text: 'Which one?', options: both, said: t, spoken: 'Which one?' }) : json(res, { kind: 'done', text: 'Floor lamp on.', said: answering.said })
+      if (answering && /^(no|nope|nah)\W*$/i.test(t)) return json(res, { kind: 'again', text: 'OK, what did you mean?', options: [], said: t, spoken: 'OK, what did you mean?' })
+      if (answering && /ceiling/i.test(t)) return json(res, { kind: 'done', text: 'Ceiling light on.', said: answering.said })
+      if (/disco/i.test(t)) return json(res, { kind: 'ask', text: 'Did you mean Floor lamp?', options: [lamp], said: t, spoken: 'Did you mean Floor lamp?' })
+      if (/sparkly/i.test(t)) return json(res, { kind: 'ask', text: 'Did you mean Floor lamp or Ceiling light?', options: both, said: t, spoken: 'Did you mean Floor lamp or Ceiling light?' })
       if (spoken) heardHere.push({ at: Date.now() / 1000, said: t, understood: t.length >= 4, text: t.length >= 4 ? 'Kitchen lights off.' : null, who: 'Kitchen screen', room: 'Kitchen' })
       if (/^(is|are|what|who|how)\b/i.test(t)) return json(res, { kind: 'answer', text: 'Front door is locked.', said: t })
       /* C's sentences (design/roofline-early/): start the coming occasion, end it, or back to the dates */

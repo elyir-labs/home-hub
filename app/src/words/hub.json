@@ -42,7 +42,7 @@
     "netGivenUnchecked": { "zero": "Bridges are given {ssid}. Nothing here can check that one, so it takes your word for it.", "one": "Your bridge was given {ssid}. Nothing here can check that one, so it takes your word for it.", "other": "Your {n} bridges were given {ssid}. Nothing here can check that one, so it takes your word for it.", "where": "Second line of the Network row for a hub whose computer manages its own network" },
     "netMovingButton": { "text": "Moving…", "where": "Right of the Network row while a move is under way, in place of Change" },
 
-    "addressRow": { "text": "Web address", "where": "Label of the row with the house's own web address, once it has one" },
+    "addressRow": { "text": "Away from home", "where": "Label of the row on The hub that says whether the house works away from home; shown once the service offers it" },
 
     "languageRow": { "text": "Language", "where": "Label of the row with the house's language" },
     "languageSub": { "text": "Dates, place names and device makers’ names follow it. The panel’s own words are English for now.", "where": "Second line of the Language row" },
