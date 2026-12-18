@@ -13,6 +13,8 @@ import os
 import secrets
 import urllib.request
 
+from .words import wording
+
 log = logging.getLogger("hub.glow")
 PORT = 21325
 HELPER = os.environ.get("GLOW_HELPER", "http://127.0.0.1:8397")   # startup/glow.py, beside the camera on this machine
@@ -64,7 +66,7 @@ class Glow:
 
     async def follow(self, strip: str, run: int = 0) -> dict:
         """Tell one strip to follow the picture. The key is made once and kept, so the host's settings stay good."""
-        if strip not in getattr(self.hub.strip, "strips", {}): raise GlowError("No such light strip.")
+        if strip not in getattr(self.hub.strip, "strips", {}): raise GlowError(wording("glow.noSuchStrip"))
         g = self.state()
         key = g.get("key") if g.get("strip") == strip and g.get("run", 0) == run else None
         g.update(strip=strip, run=run, key=key or secrets.token_hex(8), on=True)
@@ -80,18 +82,18 @@ class Glow:
         """Where the screen is (from the TV finding itself, or marked on a phone), and the way the strip runs if it was
         said; kept by the helper, which follows from them. The house remembers that it is set up."""
         t = self.target()
-        if not t: raise GlowError("The light behind the TV isn't answering on the Wi-Fi.")
-        if len(corners) != 4 or not all(len(c) == 2 and all(0 <= v <= 1 for v in c) for c in corners): raise ValueError("Four corners.")
+        if not t: raise GlowError(wording("glow.notAnswering"))
+        if len(corners) != 4 or not all(len(c) == 2 and all(0 <= v <= 1 for v in c) for c in corners): raise ValueError(wording("glow.fourCorners"))
         body = {"corners": corners, "target": t, "lights": self.lights()}
         if start: body.update(start=start, first=first, bottom=bool(bottom))
-        elif not self.state().get("set"): raise ValueError("Say which way the strip runs the first time.")
+        elif not self.state().get("set"): raise ValueError(wording("glow.whichWay"))
         out = json.loads(helper("/save", body)[0])
         g = self.state(); g["set"] = True; self.hub.settings.set(glow=g)
         return out
 
     def chase(self, stop: bool = False):
         t = self.target()
-        if not t: raise GlowError("The light behind the TV isn't answering on the Wi-Fi.")
+        if not t: raise GlowError(wording("glow.notAnswering"))
         helper("/chase", {"stop": True} if stop else {"target": t, "lights": self.lights()})
 
     async def stop(self) -> dict:

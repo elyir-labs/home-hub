@@ -36,8 +36,9 @@ import Asks from './Asks.vue'
 import { type BandLine, stripWaiting, waitingBand } from './adding'
 import { appHost, offerMove } from './move'
 import { inApp } from './inapp'
-import { BAND_OPEN, foldBand, narrow } from './band'
+import { BAND_OPEN, bandLine, foldBand, narrow } from './band'
 import { arrivals, arrivalLine } from './elyir'
+import { t } from './words'
 
 /* What the band says about things waiting to be set up, as one line: found on the network, still
    knocking over Bluetooth, or both. `tick` is here because the line folds with AGE and nothing else
@@ -115,15 +116,15 @@ const powerNews = computed(() => power.value.filter(l => !l.needs))
    always gave them. Each keeps its own words and its own place to go once the chip is opened. */
 type Folded = { id: string; icon: string; title: string; sub: string; cls?: string; open: () => void }
 const folded = computed<Folded[]>(() => [
-  ...(setupHere.value && store.status?.setup_done && store.status.locked === false ? [{ id: 'passcode', icon: 'lock', title: 'Set a passcode', sub: 'Anyone on your Wi‑Fi can change the house right now. A passcode keeps that to you; lights and scenes stay open to everyone.', open: () => { store.sheet = 'code' } }] : []),
-  ...(setupHere.value && store.ambientLoaded && !store.ambient.location ? [{ id: 'location', icon: 'pin', title: 'Where is home?', sub: 'Set a location once and the sky, sunrise and weather will follow it.', open: () => { store.sheet = 'location' } }] : []),
-  ...(updateReady.value ? [{ id: 'update', icon: 'sparkle', title: 'An update is ready', sub: `${update.value?.latest?.title || 'New for the hub.'} Tap to install: ${howLong.value}, and the lights keep working throughout.`, open: openUpdate }] : []),
-  ...(whatsNew.value ? [{ id: 'whats-new', icon: 'sparkle', title: "What's new", sub: whatsNew.value.what.join(' '), open: () => { store.sheet = 'hub' } }] : []),
-  ...(moveTo.value ? [{ id: 'move', icon: 'globe', title: 'A new link for the house', sub: `Switch this phone to ${moveTo.value}`, open: () => { store.moving = true } }] : []),
+  ...(setupHere.value && store.status?.setup_done && store.status.locked === false ? [{ id: 'passcode', icon: 'lock', title: t('band.passcodeTitle'), sub: t('band.passcodeSub'), open: () => { store.sheet = 'code' } }] : []),
+  ...(setupHere.value && store.ambientLoaded && !store.ambient.location ? [{ id: 'location', icon: 'pin', title: t('band.locationTitle'), sub: t('band.locationSub'), open: () => { store.sheet = 'location' } }] : []),
+  ...(updateReady.value ? [{ id: 'update', icon: 'sparkle', title: t('band.updateTitle'), sub: t('band.updateSub', { title: update.value?.latest?.title || t('band.updateNew'), howLong: howLong.value }), open: openUpdate }] : []),
+  ...(whatsNew.value ? [{ id: 'whats-new', icon: 'sparkle', title: t('band.whatsNew'), sub: whatsNew.value.what.join(' '), open: () => { store.sheet = 'hub' } }] : []),
+  ...(moveTo.value ? [{ id: 'move', icon: 'globe', title: t('band.moveTitle'), sub: t('band.moveSub', { host: moveTo.value }), open: () => { store.moving = true } }] : []),
   ...found.value.map(w => ({ id: w.id, icon: 'sparkle', title: w.title, sub: w.sub, open: () => openWaiting(w) })),
   /* A phone that came in with somebody's Elyir account, for its first hour (design/account-signin/, B): something
      outside the house let it in, so every screen that can take it back out says so, and People has the button. */
-  ...(holdsKeys() ? arrivals(store.phones, tick.value / 1000) : []).map(p => ({ id: 'joined:' + p.id, icon: 'phone', title: arrivalLine(p), sub: 'Not right? Remove it on People.', open: () => { store.sheet = 'people' } })),
+  ...(holdsKeys() ? arrivals(store.phones, tick.value / 1000) : []).map(p => ({ id: 'joined:' + p.id, icon: 'phone', title: arrivalLine(p), sub: t('elyir.arrivalBandSub'), open: () => { store.sheet = 'people' } })),
   ...charging.value.map(c => ({ id: 'charger:' + c.id, icon: 'charger', title: c.title, sub: c.sub, cls: 'charging', open: () => { store.opened = c.device } })),
   ...powerNews.value.map(l => ({ id: 'power:' + l.id, icon: l.id === 'spare' ? 'sun' : 'grid', title: l.title, sub: l.sub, open: () => { store.powerOpen = true } })),
 ])
@@ -160,7 +161,7 @@ defineExpose({ updateReady })
   </button>
   <div class="nudge quiet" v-if="!updateReady && updateBusy">
     <span class="nudge-icon pulse"><Icon name="refresh" :size="20" /></span>
-    <span class="nudge-text"><span class="nudge-title">Updating the hub</span><span class="nudge-sub">{{ phase?.says || 'Starting.' }} {{ phase?.dark ? 'This screen will blink and come back.' : 'Lights and switches keep working.' }} {{ (phase?.notices ?? []).join(' ') }}</span></span>
+    <span class="nudge-text"><span class="nudge-title">{{ t('band.updatingHub') }}</span><span class="nudge-sub">{{ phase?.says || t('band.updateStarting') }} {{ phase?.dark ? t('band.updateDark') : t('band.updateKeepsWorking') }} {{ (phase?.notices ?? []).join(' ') }}</span></span>
   </div>
   <!-- SOMETHING NEW IS HERE, AND THIS IS THE ONLY WAY IT SAYS SO (design/knock/). A thing found on
        the network has always been one line here; a knock over Bluetooth used to take the whole
@@ -182,14 +183,14 @@ defineExpose({ updateReady })
        surprise whoever is in the kitchen. design/signal/Chosen.dc.html. -->
   <button class="nudge quiet" v-if="store.signalTry?.state === 'watching'" @click="store.sheet = 'signals'">
     <span class="nudge-icon pulse"><Icon name="light" :size="20" /></span>
-    <span class="nudge-text"><span class="nudge-title">Trying “{{ store.signalTry.name }}”</span><span class="nudge-sub">The lights may show it in daylight for the next few minutes. Tap to see what the house has seen.</span></span>
+    <span class="nudge-text"><span class="nudge-title">{{ t('band.tryingSignal', { name: store.signalTry.name }) }}</span><span class="nudge-sub">{{ t('band.tryingSignalSub') }}</span></span>
   </button>
   <!-- What has stopped answering, as one line. The list it opens is a page of This house
        (NotesPage.vue), because it is not news, it is a job with a button on it, and a house with
        three faults was spending a third of Home on saying so. -->
   <button class="nudge" v-if="notes.length" @click="store.sheet = 'notes'">
     <span class="nudge-icon"><Icon name="switch" :size="20" /></span>
-    <span class="nudge-text"><span class="nudge-title">{{ notes.length === 1 ? 'Something needs a look' : `${notes.length} things need a look` }}</span><span class="nudge-sub">{{ notes[0].band || notes[0].text }}</span></span>
+    <span class="nudge-text"><span class="nudge-title">{{ t('band.needsLook', { n: notes.length }) }}</span><span class="nudge-sub">{{ bandLine(notes[0]) }}</span></span>
   </button>
   <!-- EVERYTHING ELSE, FOLDED (band.ts, foldBand). On a wall these are chips in the band like the rest (the
        box is display: contents); on a phone they are one row of quiet chips under the lines that need you
@@ -199,9 +200,9 @@ defineExpose({ updateReady })
     <span class="nudge-icon"><Icon :name="r.icon" :size="20" /></span>
     <span class="nudge-text"><span class="nudge-title">{{ r.title }}</span><span class="nudge-sub">{{ r.sub }}</span></span>
   </button>
-  <button class="nudge band-more" v-if="fold.more" @click="openMore" :aria-label="`${fold.more} more things waiting`">
+  <button class="nudge band-more" v-if="fold.more" @click="openMore" :aria-label="t('band.moreLabel', { n: fold.more })">
     <span class="band-more-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="nudge-title">{{ fold.more }} more</span>
+    <span class="nudge-title">{{ t('band.more', { n: fold.more }) }}</span>
   </button>
   </div>
   <slot />

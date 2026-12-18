@@ -172,6 +172,10 @@ services:
       - VOICE_STT=${VOICE_STT:-}
       - VOICE_STT_PORT=${VOICE_STT_PORT:-10300}
       - VOICE_STT_MODEL=${VOICE_STT_MODEL:-${HOST_STT_MODEL:-base.en}}
+      # The words drawn while somebody is still talking (hearing-live below). On wherever the house hears;
+      # VOICE_STT_LIVE=off turns it off and the words then appear when the sentence ends, as before.
+      - VOICE_STT_LIVE=${VOICE_STT_LIVE:-}
+      - VOICE_STT_LIVE_PORT=${VOICE_STT_LIVE_PORT:-10301}
 
   matter-bridge:
     # The house as Apple Home, Google Home and Alexa see it: one Matter bridge with an endpoint per
@@ -357,3 +361,24 @@ services:
       - TZ=${TZ}
     volumes:
       - ./whisper-data:/data
+
+  hearing-live:
+    # The words as they are said (design/listening/, C, step 3; brain/hub/live.py). A small streaming model,
+    # run from the brain's own image so it moves with the brain, that lets a screen draw a sentence while it
+    # is being said. It only draws: what the house acts on is still wyoming-whisper's reading of the whole
+    # sentence, which hears better. Measured on an N150: under a tenth of one core while somebody talks.
+    #
+    # Hearing, not an extra, for the same reason as wyoming-whisper, and loopback only. The first start
+    # fetches the model (about 300 MB, 83 MB kept) into ./live-data, checked against hashes in live.py.
+    image: ${HUB_BRAIN_IMAGE:-ghcr.io/elyir-labs/home-hub-brain:latest}
+    container_name: hearing-live
+    restart: unless-stopped
+    profiles: [voice]
+    network_mode: host
+    mem_limit: 512m
+    command: ["python", "-m", "hub.live"]
+    environment:
+      - TZ=${TZ}
+      - VOICE_STT_LIVE_PORT=${VOICE_STT_LIVE_PORT:-10301}
+    volumes:
+      - ./live-data:/data

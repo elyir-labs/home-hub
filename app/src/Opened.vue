@@ -40,7 +40,9 @@ import { failed } from './code'
  * See design/device for the boards all of that was drawn on.
  */
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { forgetDevice, getDeviceEvents, getDeviceKinds, moveDevice, renameDevice, setDeviceHome, setDeviceKind, setDeviceLead, setDeviceShared, type Device, type Event, type Kinds } from './api'
+import { forgetDevice, getDeviceEvents, getDeviceKinds, moveDevice, renameDevice, setDeviceHome, setDeviceKind, setDeviceLead, setDeviceLimit, setDeviceShared, type Device, type Event, type Kinds } from './api'
+import { limitChoices, limitSay, limitWord, metered, working } from './plugs'
+import PlugDay from './panes/PlugDay.vue'
 import { TOLD, waitForTaps } from './told'
 import { partnerOf, partsOf, renameParts, renamesUnit } from './units'
 import { isMachine } from './machines'
@@ -51,6 +53,7 @@ import { useArm } from './twice'
 import { bulbColor } from './art'
 import { oklch } from './sky'
 import Icon from './Icon.vue'
+import { t } from './words'
 import LightPane from './panes/LightPane.vue'
 import { heldOf, quietOf } from './controller'
 import MediaPane from './panes/MediaPane.vue'
@@ -95,7 +98,7 @@ async function namedRow() {
   naming.value = null
   if (namingAs.value.trim() === (sw.switches?.find(s => s.switch === addr)?.name ?? '')) return
   try { const r = await nameSwitch(addr, namingAs.value); if (wallSwitch.value === sw) sw.switches = r.switches }
-  catch { notify('That name wasn’t kept. Try again.', 'error') }
+  catch { notify(t('devices.nameNotKept'), 'error') }
 }
 function openSwitch(another = false) {
   if (!wallSwitch.value || !dev.value) return
@@ -201,8 +204,8 @@ const shareChip = computed(() => !!roof.value && shareable.value)
 const shareOpen = ref(false)
 const shareChipEl = ref<HTMLElement | null>(null), shareCardEl = ref<HTMLElement | null>(null)
 function shareAway(e: PointerEvent) {
-  const t = e.target as Node
-  if (shareChipEl.value?.contains(t) || shareCardEl.value?.contains(t)) return
+  const target = e.target as Node
+  if (shareChipEl.value?.contains(target) || shareCardEl.value?.contains(target)) return
   shareOpen.value = false
 }
 watch(shareOpen, open => {
@@ -247,7 +250,7 @@ watch(() => dev.value?.id, () => disarm())
    comes back as, so nothing in it vanishes and nothing in it pretends to work. */
 const held = computed(() => heldOf(dev.value))
 const quiet = computed(() => quietOf(dev.value))
-const big = computed(() => held.value ? (held.value.state ?? 'Staying off') : armed.value || (dev.value ? reading(dev.value, store.tempUnit) : ''))
+const big = computed(() => held.value ? (held.value.state ?? t('devices.stayingOff')) : armed.value || (dev.value ? reading(dev.value, store.tempUnit) : ''))
 const facts = computed(() => dev.value ? factsOf(dev.value, room.value, store.tempUnit, events.value) : [])
 const verbs = computed(() => dev.value ? verbsOf(dev.value) : [])
 const moments = computed(() => dev.value ? momentsOf(events.value, dev.value, 4, Date.now(), store.tempUnit) : [])
@@ -308,6 +311,17 @@ async function showOnHome(v: OnHome) {
     if (was) d.attrs.off_home = true; else delete d.attrs.off_home
     notify(e.message, 'error')
   }
+}
+
+/* The most a plug may draw before it switches itself off (design/plug-power/LineOpenA). */
+const limiting = ref(false)
+const limitLine = computed(() => dev.value ? limitSay(dev.value) : null)
+async function cutOutAbove(w: number) {
+  const d = dev.value; if (!d || d.attrs.cuts_out === w) return
+  const was = d.attrs.cuts_out
+  d.attrs.cuts_out = w
+  try { await setDeviceLimit(d.id, w) }
+  catch (e: any) { d.attrs.cuts_out = was; notify(failed(t('devices.limitFailed'), e), 'error') }
 }
 
 /* Rename or move it, HERE. The verb used to open the house's settings panel, which has no rename in it --
@@ -398,10 +412,14 @@ async function saveEdit() {
         if (from && to && from !== to) { from.devices = from.devices.filter(x => x.id !== part.id); to.devices.push(part); part.room_id = room }
       }
     }
-    if ((name && name !== was) || (room && room !== d.room_id)) notify(name !== was && room !== d.room_id ? `${name} is in the ${rooms.value.find(r => r.id === room)?.name ?? 'room'} now.` : name !== was ? `Renamed to ${name}.` : `${d.name} is in the ${rooms.value.find(r => r.id === room)?.name ?? 'room'} now.`)
+    if ((name && name !== was) || (room && room !== d.room_id)) notify(name !== was && room !== d.room_id ? movedSay(name, room) : name !== was ? t('devices.renamed', { name }) : movedSay(d.name, room))
     editing.value = false
-  } catch (e: any) { notify(failed('Couldn’t change it', e), 'error') }
+  } catch (e: any) { notify(failed(t('devices.changeFailed'), e), 'error') }
   saving.value = false
+}
+function movedSay(name: string, id: string) {
+  const to = rooms.value.find(r => r.id === id)?.name
+  return to ? t('devices.movedTo', { name, room: to }) : t('devices.movedToNoRoom', { name })
 }
 
 /* `closing` is not the same fact as `!shown`, and the difference is two frames:
@@ -439,7 +457,7 @@ onUnmounted(() => {
   <div class="opened" :class="{ shown, closing }" v-if="dev" role="dialog" :aria-label="dev.name">
     <div class="opened-veil" @click="close"></div>
     <div class="opened-panel" :data-cap="kind" :style="lampTint">
-      <button class="back opened-close" @click="close" aria-label="Close"><Icon name="close" :size="18" /></button>
+      <button class="back opened-close" @click="close" :aria-label="t('common.close')"><Icon name="close" :size="18" /></button>
 
       <div class="opened-body pane-body" :class="{ 'pane-roof': !!roof }">
         <div class="pane-said">
@@ -450,30 +468,30 @@ onUnmounted(() => {
                 <!-- the Roofline's share row, folded to one quiet word on the room's line (SaidB) -->
                 <button class="room-share" :class="{ open: shareOpen }" ref="shareChipEl" v-if="shareChip"
                         :aria-expanded="shareOpen" @click="shareOpen = !shareOpen">
-                  <i class="room-share-dot" v-if="shared"></i>{{ shared ? 'Shared with other apps' : 'Kept out of other apps' }}<Icon class="room-share-more" name="chevron" :size="12" />
+                  <i class="room-share-dot" v-if="shared"></i>{{ shared ? t('devices.sharedChip') : t('devices.keptChip') }}<Icon class="room-share-more" name="chevron" :size="12" />
                 </button>
-                <div class="room-share-card" ref="shareCardEl" v-if="shareChip && shareOpen" role="group" aria-label="Other apps">
-                  <div class="opened-kind-say still">{{ shared ? 'Shared with other apps' : 'Kept out of other apps' }}</div>
+                <div class="room-share-card" ref="shareCardEl" v-if="shareChip && shareOpen" role="group" :aria-label="t('devices.otherAppsLabel')">
+                  <div class="opened-kind-say still">{{ shared ? t('devices.sharedChip') : t('devices.keptChip') }}</div>
                   <div class="opened-kind-row">
-                    <button class="opened-kind-one" :class="{ on: shared, busy: sharing }" :aria-pressed="shared" @click="shareIt(true)">Shared</button>
-                    <button class="opened-kind-one" :class="{ on: !shared, busy: sharing }" :aria-pressed="!shared" @click="shareIt(false)">Kept home</button>
+                    <button class="opened-kind-one" :class="{ on: shared, busy: sharing }" :aria-pressed="shared" @click="shareIt(true)">{{ t('devices.shareOn') }}</button>
+                    <button class="opened-kind-one" :class="{ on: !shared, busy: sharing }" :aria-pressed="!shared" @click="shareIt(false)">{{ t('devices.shareOff') }}</button>
                   </div>
-                  <p class="opened-kind-why">{{ shared ? 'Apple Home, Google Home and Alexa can see this one and ask their assistants for it.' : 'The rest of its kind still goes out; this one stays in the house.' }}</p>
+                  <p class="opened-kind-why">{{ shared ? t('devices.sharedWhy') : t('devices.keptWhy') }}</p>
                 </div>
               </div>
               <h2 class="display opened-name">{{ dev.name }}</h2>
             </template>
             <!-- the same two lines, as things to change: the room, then the name -->
             <form class="opened-edit" v-else @submit.prevent="saveEdit">
-              <select class="sort-room opened-edit-room" v-model="newRoom" aria-label="Room">
-                <option value="" disabled>Which room?</option>
+              <select class="sort-room opened-edit-room" v-model="newRoom" :aria-label="t('devices.roomLabel')">
+                <option value="" disabled>{{ t('devices.whichRoom') }}</option>
                 <option v-for="r in rooms" :key="r.id" :value="r.id">{{ r.name }}</option>
               </select>
-              <input class="opened-edit-name" v-model="newName" spellcheck="false" aria-label="Name" autofocus @keydown.escape="editing = false" />
-              <p class="opened-edit-note" v-if="asUnit">Everything in it takes this name: all {{ partsOf(dev).length }} parts.</p>
+              <input class="opened-edit-name" v-model="newName" spellcheck="false" :aria-label="t('devices.nameLabel')" autofocus @keydown.escape="editing = false" />
+              <p class="opened-edit-note" v-if="asUnit">{{ t('devices.unitNote', { n: partsOf(dev).length }) }}</p>
               <div class="opened-edit-acts">
-                <button type="submit" class="button small" :disabled="saving || !newName.trim()">Done</button>
-                <button type="button" class="button small ghost" :disabled="saving" @click="editing = false">Cancel</button>
+                <button type="submit" class="button small" :disabled="saving || !newName.trim()">{{ t('common.done') }}</button>
+                <button type="button" class="button small ghost" :disabled="saving" @click="editing = false">{{ t('common.cancel') }}</button>
               </div>
             </form>
 
@@ -481,7 +499,7 @@ onUnmounted(() => {
                  override is that the thing stops looking unusual. -->
             <div class="opened-kind" v-if="offer">
               <button class="opened-kind-say" :aria-expanded="picking" @click="picking = !picking">
-                {{ said || 'Show this as' }}
+                {{ said || t('devices.showAs') }}
               </button>
               <div class="opened-kind-pick" v-if="picking">
                 <div class="opened-kind-row">
@@ -496,24 +514,35 @@ onUnmounted(() => {
               <button class="opened-kind-say" :aria-expanded="homing" @click="homing = !homing">{{ ON_HOME_SAY[onHome] }}</button>
               <div class="opened-kind-pick" v-if="homing">
                 <div class="opened-kind-row">
-                  <button class="opened-kind-one" :class="{ on: onHome === 'always' }" :aria-pressed="onHome === 'always'" @click="showOnHome('always')">Always</button>
-                  <button class="opened-kind-one" :class="{ on: onHome === 'on' }" :aria-pressed="onHome === 'on'" @click="showOnHome('on')">When it's on</button>
-                  <button class="opened-kind-one" :class="{ on: onHome === 'never' }" :aria-pressed="onHome === 'never'" @click="showOnHome('never')">Never</button>
+                  <button class="opened-kind-one" :class="{ on: onHome === 'always' }" :aria-pressed="onHome === 'always'" @click="showOnHome('always')">{{ t('devices.homeAlways') }}</button>
+                  <button class="opened-kind-one" :class="{ on: onHome === 'on' }" :aria-pressed="onHome === 'on'" @click="showOnHome('on')">{{ t('devices.homeWhenOn') }}</button>
+                  <button class="opened-kind-one" :class="{ on: onHome === 'never' }" :aria-pressed="onHome === 'never'" @click="showOnHome('never')">{{ t('devices.homeNever') }}</button>
                 </div>
                 <p class="opened-kind-why">{{ onHomeWhy(onHome, room?.name ?? null, homeFull) }}</p>
+              </div>
+            </div>
+            <!-- what a plug cuts out above: the same quiet row (design/plug-power/, A) -->
+            <div class="opened-kind opened-limit" v-if="limitLine && !editing">
+              <button class="opened-kind-say" :aria-expanded="limiting" @click="limiting = !limiting">{{ limitLine }}</button>
+              <div class="opened-kind-pick" v-if="limiting">
+                <div class="opened-kind-row">
+                  <button v-for="w in limitChoices(dev!)" :key="w" class="opened-kind-one" :class="{ on: dev!.attrs.cuts_out === w }"
+                          :aria-pressed="dev!.attrs.cuts_out === w" @click="cutOutAbove(w)">{{ limitWord(w) }}</button>
+                </div>
+                <p class="opened-kind-why">{{ dev!.attrs.cuts_out ? t('devices.limitWhy') : t('devices.limitNeverWhy') }}</p>
               </div>
             </div>
             <!-- whether the other apps can see this one. Only where the house is sharing this kind at
                  all: a switch that cannot mean anything is worse than no switch. docs/matter.md.
                  Not on the Roofline's pane, where it is the chip on the room's line instead. -->
             <div class="opened-kind opened-share" v-if="shareable && !roof">
-              <span class="opened-kind-say still">{{ shared ? 'Shared with other apps' : 'Kept out of other apps' }}</span>
+              <span class="opened-kind-say still">{{ shared ? t('devices.sharedChip') : t('devices.keptChip') }}</span>
               <div class="opened-kind-pick">
                 <div class="opened-kind-row">
-                  <button class="opened-kind-one" :class="{ on: shared, busy: sharing }" :aria-pressed="shared" @click="shareIt(true)">Shared</button>
-                  <button class="opened-kind-one" :class="{ on: !shared, busy: sharing }" :aria-pressed="!shared" @click="shareIt(false)">Kept home</button>
+                  <button class="opened-kind-one" :class="{ on: shared, busy: sharing }" :aria-pressed="shared" @click="shareIt(true)">{{ t('devices.shareOn') }}</button>
+                  <button class="opened-kind-one" :class="{ on: !shared, busy: sharing }" :aria-pressed="!shared" @click="shareIt(false)">{{ t('devices.shareOff') }}</button>
                 </div>
-                <p class="opened-kind-why">{{ shared ? 'Apple Home, Google Home and Alexa can see this one and ask their assistants for it.' : 'The rest of its kind still goes out; this one stays in the house.' }}</p>
+                <p class="opened-kind-why">{{ shared ? t('devices.sharedWhy') : t('devices.keptWhy') }}</p>
               </div>
             </div>
             <!-- the end of it, last of the quiet rows and only while the pane is being edited -->
@@ -527,40 +556,40 @@ onUnmounted(() => {
               </div>
             </div>
             <div class="opened-kind opened-end" v-else-if="editing && !ended">
-              <button class="opened-kind-say end" :aria-expanded="ending" @click="ending = !ending">Remove it from the house</button>
+              <button class="opened-kind-say end" :aria-expanded="ending" @click="ending = !ending">{{ t('devices.removeRow') }}</button>
               <p class="opened-kind-why" v-if="unheard && !ending">{{ unheard }}</p>
               <div class="opened-kind-pick" v-if="ending">
                 <div class="opened-kind-row">
-                  <button class="opened-kind-one danger" :class="{ busy: saving }" @click="takeItOut()">Remove {{ nameInFull(dev) }}</button>
-                  <button class="opened-kind-one" @click="ending = false">Keep it</button>
+                  <button class="opened-kind-one danger" :class="{ busy: saving }" @click="takeItOut()">{{ t('devices.removeNamed', { name: nameInFull(dev) }) }}</button>
+                  <button class="opened-kind-one" @click="ending = false">{{ t('common.keepIt') }}</button>
                 </div>
-                <p class="opened-kind-why">It is removed from the house and, where the account allows it, from the app or account it came from, with its routines. If you plug it in again one day, it is added as something new.</p>
+                <p class="opened-kind-why">{{ t('devices.removeWhy') }}</p>
               </div>
             </div>
             <!-- taken out, and still here: the pane says what happened and the person closes it -->
             <div class="opened-kind opened-end" v-if="ended">
-              <span class="opened-kind-say still">{{ ended }} is removed</span>
+              <span class="opened-kind-say still">{{ t('devices.removed', { name: ended }) }}</span>
               <p class="opened-kind-why" v-if="endedHow">{{ endedHow === 'told' ? TOLD.left : TOLD.untold }}</p>
-              <p class="opened-kind-why" v-else-if="keptBy">It has left the house. It is still on {{ keptBy }}, which would not let it go on its own; removing it in that app forgets it there too.</p>
-              <p class="opened-kind-why" v-else>It is gone from here and from the app or account it came from. Nothing else changed.</p>
+              <p class="opened-kind-why" v-else-if="keptBy">{{ t('devices.keptBy', { account: keptBy }) }}</p>
+              <p class="opened-kind-why" v-else>{{ t('devices.removedClean') }}</p>
             </div>
             <!-- ...or it would not go alone, and the brain named the account it goes with -->
             <div class="opened-kind opened-end" v-if="refused">
               <span class="opened-kind-say still">{{ refused }}</span>
               <div class="opened-kind-pick">
-                <div class="opened-kind-row"><button class="opened-kind-one" @click="toTheDoor">What this house has</button></div>
-                <p class="opened-kind-why">It is listed there under the account it came with.</p>
+                <div class="opened-kind-row"><button class="opened-kind-one" @click="toTheDoor">{{ t('devices.whatHouseHas') }}</button></div>
+                <p class="opened-kind-why">{{ t('devices.listedThere') }}</p>
               </div>
             </div>
             <!-- a fan with a light in it: which of the two is the tile. The same quiet row as the kind. -->
             <div class="opened-kind opened-lead" v-if="partner">
-              <span class="opened-kind-say still">Show first</span>
+              <span class="opened-kind-say still">{{ t('devices.showFirst') }}</span>
               <div class="opened-kind-pick">
                 <div class="opened-kind-row">
-                  <button class="opened-kind-one" :class="{ on: leads === 'fan' }" :aria-pressed="leads === 'fan'" @click="leadWith('fan')">Fan</button>
-                  <button class="opened-kind-one" :class="{ on: leads === 'light' }" :aria-pressed="leads === 'light'" @click="leadWith('light')">Light</button>
+                  <button class="opened-kind-one" :class="{ on: leads === 'fan' }" :aria-pressed="leads === 'fan'" @click="leadWith('fan')">{{ t('devices.leadFan') }}</button>
+                  <button class="opened-kind-one" :class="{ on: leads === 'light' }" :aria-pressed="leads === 'light'" @click="leadWith('light')">{{ t('devices.leadLight') }}</button>
                 </div>
-                <p class="opened-kind-why">One card for the fan and its light. The card shows the one you pick; the other is a row on it.</p>
+                <p class="opened-kind-why">{{ t('devices.leadWhy') }}</p>
               </div>
             </div>
           </div>
@@ -577,9 +606,9 @@ onUnmounted(() => {
             <template v-if="held">
               <p class="held-text">{{ held.text }}</p>
               <div class="held-supplies" v-if="held.set_up_on && held.now_on && held.held === 'supply'">
-                <span class="held-supply"><span class="held-supply-k">Set up on</span><span class="held-supply-v">{{ held.set_up_on }}</span></span>
+                <span class="held-supply"><span class="held-supply-k">{{ t('devices.setUpOn') }}</span><span class="held-supply-v">{{ held.set_up_on }}</span></span>
                 <Icon name="chevron" :size="16" />
-                <span class="held-supply now"><span class="held-supply-k">Plugged into now</span><span class="held-supply-v">{{ held.now_on }}</span></span>
+                <span class="held-supply now"><span class="held-supply-k">{{ t('devices.pluggedIntoNow') }}</span><span class="held-supply-v">{{ held.now_on }}</span></span>
               </div>
               <div class="held-step">
                 <span class="held-step-icon"><Icon name="plug" :size="18" /></span>
@@ -587,25 +616,26 @@ onUnmounted(() => {
               </div>
             </template>
             <p class="pane-why" :class="{ 'roof-wrong': roofSaid.wrong }" v-else-if="roofSaid">{{ roofSaid.text }}</p>
-            <p class="pane-why" v-else-if="why">{{ why }}<template v-if="quiet"> {{ quiet }}</template></p>
+            <p class="pane-why" v-else-if="why && !(dev && working(dev))">{{ why }}<template v-if="quiet"> {{ quiet }}</template></p>
             <p class="pane-why" v-else-if="quiet">{{ quiet }}</p>
+            <PlugDay v-if="dev && metered(dev) && !held" :device="dev" :key="dev.id" />
             <div class="pane-pair" v-if="switchRows.length">
-              <span class="pane-pair-head"><span>Its switches</span>
-                <button class="pane-pair-add" @click="openSwitch(true)"><Icon name="plus" :size="17" />Add another switch</button></span>
+              <span class="pane-pair-head"><span>{{ t('devices.itsSwitches') }}</span>
+                <button class="pane-pair-add" @click="openSwitch(true)"><Icon name="plus" :size="17" />{{ t('devices.addSwitch') }}</button></span>
               <div class="pane-pair-row" v-for="s in switchRows" :key="s.switch">
                 <span class="pane-switch-i"><Icon name="plate" :size="17" /></span>
                 <span class="pane-pair-says">
                   <input v-if="naming === s.switch" class="pane-pair-field" v-model="namingAs" ref="nameField" maxlength="40" :placeholder="switchName({ ...s, name: null })"
-                         aria-label="What this switch is called" @keydown.enter="namedRow" @blur="namedRow" />
+                         :aria-label="t('devices.switchNameLabel')" @keydown.enter="namedRow" @blur="namedRow" />
                   <span v-else class="pane-pair-name">{{ switchName(s) }}</span>
                   <span class="pane-pair-saw" :class="{ now: s.sees === 'now' }" v-if="switchSaw(s)">{{ switchSaw(s) }}</span>
                 </span>
-                <button class="pane-pair-pen" :aria-label="`Name ${switchName(s)}`" @click="nameRow(s)"><Icon name="edit" :size="17" /></button>
+                <button class="pane-pair-pen" :aria-label="t('devices.nameSwitch', { name: switchName(s) })" @click="nameRow(s)"><Icon name="edit" :size="17" /></button>
               </div>
             </div>
             <p class="pane-switch" v-if="wallSwitch && !held">
               <span class="pane-switch-i" v-if="!switchRows.length"><Icon name="plate" :size="17" /></span><span>{{ switchSays }}</span>
-              <button class="linkish" @click="openSwitch()">Change</button>
+              <button class="linkish" @click="openSwitch()">{{ t('common.change') }}</button>
             </p>
           </div>
 
@@ -631,7 +661,7 @@ onUnmounted(() => {
 
       <!-- what this one thing did today -->
       <div class="opened-step s3 pane-day" v-if="moments.length && !roof">
-        <span class="opened-fact-k pane-day-head">Today</span>
+        <span class="opened-fact-k pane-day-head">{{ t('devices.today') }}</span>
         <div class="pane-day-row">
           <div v-for="(m, i) in moments" :key="i" class="pane-moment">
             <div class="pane-moment-t">{{ m.when }}</div>

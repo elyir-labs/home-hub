@@ -7,6 +7,8 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { store, notify, refreshBridge } from './store'
 import { getNetwork, scanNetworks, moveBridges, moveHub, networkDone, type NetState, type SeenNetwork } from './api'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 /*
  * Changing the network the house runs on.
@@ -42,15 +44,15 @@ const move = computed(() => store.bridge?.moving ?? net.value?.bridges_moving ??
    change that cannot touch them. */
 const hubMoves = computed(() => net.value?.how === 'wifi' || net.value?.how === 'none')
 const bridges = computed(() => net.value?.bridges.count ?? 0)
-const them = computed(() => bridges.value === 1 ? 'your bridge' : `your ${bridges.value} bridges`)
+const them = computed(() => t('network.them', { n: bridges.value }))
 
 const TITLE = computed(() => {
   const m = move.value
-  if (m?.state === 'moving') return 'Moving them over.'
+  if (m?.state === 'moving') return t('network.movingTitle')
   if (m?.state === 'done') return m.late?.length
-    ? `${m.followed.length === 1 ? 'One' : m.followed.length} followed. ${m.late.length === 1 ? 'One didn’t' : `${m.late.length} didn’t`}.`
-    : m.total === 0 ? 'That’s set.' : `All ${m.total} followed.`
-  return 'Which Wi‑Fi?'
+    ? `${t('network.followed', { n: m.followed.length })} ${t('network.late', { n: m.late.length })}`
+    : m.total === 0 ? t('network.set') : t('network.allFollowed', { n: m.total })
+  return t('network.which')
 })
 
 async function load() {
@@ -75,7 +77,7 @@ function pick(n: SeenNetwork) {
 /* The hub is told LAST and the bridges first, and that order is the brain's -- POST /network/hub does
    both in one call for exactly that reason. This only chooses which question is being asked. */
 async function go() {
-  if (busy.value || !ssid.value.trim()) return notify('Which Wi‑Fi? The name is needed.', 'error')
+  if (busy.value || !ssid.value.trim()) return notify(t('network.nameNeeded'), 'error')
   busy.value = true
   try {
     // Drawn from the answer to this very call, so the sheet changes under the tap rather than at the
@@ -104,7 +106,7 @@ const shown = computed(() => {
   return { rows: rows.slice(0, SHOW), more: Math.max(0, rows.length - SHOW) }
 })
 
-const SIGNAL: Record<string, string> = { strong: 'Strong', ok: 'Good', faint: 'Faint from here' }
+const SIGNAL: Record<string, string> = { strong: t('network.strong'), ok: t('network.good'), faint: t('network.faint') }
 /* Three aerials, so the list answers "which of these can the hub actually reach" at a glance rather
    than only in words a metre away from the wall. */
 const bars = (s?: string) => s === 'strong' ? 'wifi' : s === 'ok' ? 'wifi-mid' : 'wifi-low'
@@ -121,17 +123,17 @@ onUnmounted(() => window.removeEventListener('keydown', key))
     <div class="sheet" role="dialog" :aria-label="TITLE">
       <div class="sheet-head">
         <h2 class="display">{{ TITLE }}</h2>
-        <button class="round sheet-close" v-if="move?.state !== 'moving'" @click="emit('close')" aria-label="Close"><Icon name="close" :size="20" /></button>
+        <button class="round sheet-close" v-if="move?.state !== 'moving'" @click="emit('close')" :aria-label="t('common.close')"><Icon name="close" :size="20" /></button>
       </div>
       <div class="sheet-body">
 
         <!-- ============ choosing. The consequence comes before the list. ============ -->
         <template v-if="!move">
           <p class="sheet-lede" v-if="!bridges && !hubMoves">
-            This is the Wi‑Fi the hub gives to any bridge it sets up. The hub itself is on a cable and stays on it.
+            {{ t('network.ledeNoBridges') }}
           </p>
           <p class="sheet-lede" v-else-if="net?.how === 'cable'">
-            The hub is on a cable and stays on it. This is the Wi‑Fi {{ them }} use — change it here and they all move over together.
+            {{ t('network.ledeCable', { them }) }}
           </p>
           <!-- A hub whose machine has no network script ('unknown'), NOT one that merely has nothing
                connected ('none'). Its own connection is somebody else's business and this sheet must
@@ -139,10 +141,10 @@ onUnmounted(() => window.removeEventListener('keydown', key))
                says "Move them over" and go() calls moveBridges, which is the same sentence. A hub on
                'none' is managed, has a radio, and is exactly the one that should be moved. -->
           <p class="sheet-lede" v-else-if="net?.how === 'unknown'">
-            This hub’s own connection is looked after by the machine it runs on. What this changes is the Wi‑Fi {{ them }} use — change it here and they all move over together.
+            {{ t('network.ledeElsewhere', { them }) }}
           </p>
           <p class="sheet-lede" v-else>
-            This moves the hub itself{{ bridges ? `, and takes ${them} with it` : '' }}. It tells them first, so nothing is left behind on the old network.
+            {{ bridges ? t('network.ledeMovesWith', { them }) : t('network.ledeMoves') }}
           </p>
 
           <ul class="nets" v-if="!typing">
@@ -150,8 +152,8 @@ onUnmounted(() => window.removeEventListener('keydown', key))
               <!-- Full bars, always. This row is what the bridges are on, and the hub has no idea how
                    well THEY hear it -- drawing a strength here would be an invented number. -->
               <Icon name="wifi" :size="20" />
-              <span class="bridge-text"><span class="bridge-name">{{ onNow }}</span><span class="bridge-sub">{{ hubMoves ? 'What the house is on now' : 'What they use now' }}</span></span>
-              <span class="bridge-sub">In use</span>
+              <span class="bridge-text"><span class="bridge-name">{{ onNow }}</span><span class="bridge-sub">{{ hubMoves ? t('network.houseOnNow') : t('network.theyUseNow') }}</span></span>
+              <span class="bridge-sub">{{ t('network.inUse') }}</span>
             </li>
             <template v-for="n in seen" :key="n.ssid">
               <li v-if="n.ssid !== onNow" class="net" :class="{ pick: n.ssid === ssid }" role="button" tabindex="0" @click="pick(n)" @keydown.enter="pick(n)">
@@ -163,19 +165,19 @@ onUnmounted(() => window.removeEventListener('keydown', key))
               <!-- the password opens under the network it belongs to. There is no second decision,
                    so there is no second screen. -->
               <li v-if="n.ssid === ssid && n.secure" class="net-pass">
-                <label class="field"><span class="field-label">Password</span>
+                <label class="field"><span class="field-label">{{ t('network.password') }}</span>
                   <input class="input" type="password" v-model="password" autocomplete="off" @keydown.enter="go" />
                 </label>
               </li>
             </template>
-            <li v-if="scanning" class="bridge-sub scan-note"><span class="pulse-dot"></span> Looking…</li>
-            <li v-else-if="!seen.length" class="bridge-sub scan-note">No other networks nearby.</li>
+            <li v-if="scanning" class="bridge-sub scan-note"><span class="pulse-dot"></span> {{ t('network.looking') }}</li>
+            <li v-else-if="!seen.length" class="bridge-sub scan-note">{{ t('network.noneNearby') }}</li>
           </ul>
 
           <template v-else>
-            <label class="field"><span class="field-label">Wi‑Fi name</span>
+            <label class="field"><span class="field-label">{{ t('network.wifiName') }}</span>
               <input class="input" v-model="ssid" autocomplete="off" autocapitalize="off" spellcheck="false" @keydown.enter="go" /></label>
-            <label class="field"><span class="field-label">Password</span>
+            <label class="field"><span class="field-label">{{ t('network.password') }}</span>
               <input class="input" type="password" v-model="password" autocomplete="off" @keydown.enter="go" /></label>
           </template>
 
@@ -184,8 +186,8 @@ onUnmounted(() => window.removeEventListener('keydown', key))
           <div class="bridge-row" v-if="bridges">
             <span class="bridge-icon"><Icon name="refresh" :size="18" /></span>
             <span class="bridge-text">
-              <span class="bridge-name">If it’s the wrong password, nothing breaks</span>
-              <span class="bridge-sub">Every bridge keeps the old one as well. Anything that can’t get on the new network is back on <b>{{ onNow || 'the old one' }}</b> within a few minutes, by itself.</span>
+              <span class="bridge-name">{{ t('network.wrongSafe') }}</span>
+              <span class="bridge-sub"><Words k="network.wrongSafeSub"><template #network><b>{{ onNow || t('network.theOldOne') }}</b></template></Words></span>
             </span>
           </div>
           <!-- ...and the one that says what it cannot promise. The hub moving is the only part of
@@ -193,42 +195,42 @@ onUnmounted(() => window.removeEventListener('keydown', key))
           <div class="bridge-row" v-if="hubMoves">
             <span class="bridge-icon"><Icon name="clock" :size="18" /></span>
             <span class="bridge-text">
-              <span class="bridge-name">If the hub can’t get on, it comes back</span>
-              <span class="bridge-sub">It gives the new network three minutes to answer and puts the old one back if it doesn’t. This screen goes quiet while that happens.</span>
+              <span class="bridge-name">{{ t('network.hubComesBack') }}</span>
+              <span class="bridge-sub">{{ t('network.hubComesBackSub') }}</span>
             </span>
           </div>
 
           <!-- A network that is not in the list -- hidden, or too faint to have been seen -- is a real
                case and a rare one, so it is a quiet line rather than a third button competing with
                the two that matter. -->
-          <button class="as-link" v-if="!typing" @click="typing = true">My Wi‑Fi isn’t listed</button>
+          <button class="as-link" v-if="!typing" @click="typing = true">{{ t('network.notListed') }}</button>
 
           <div class="flow-actions">
             <!-- Nothing to press until something is chosen: a primary button that answers a tap with
                  an error message is a button that has been left switched on by mistake. -->
-            <button class="button" :class="{ busy }" :disabled="!ssid.trim()" @click="go">{{ hubMoves ? 'Move the house over' : bridges ? 'Move them over' : 'Use it' }}</button>
-            <button class="button ghost" @click="emit('close')">Not now</button>
+            <button class="button" :class="{ busy }" :disabled="!ssid.trim()" @click="go">{{ hubMoves ? t('network.moveHouse') : bridges ? t('network.moveThem') : t('network.useIt') }}</button>
+            <button class="button ghost" @click="emit('close')">{{ t('common.notNow') }}</button>
           </div>
         </template>
 
         <!-- ============ the move. By room, never by chip. ============ -->
         <template v-else-if="move.state === 'moving'">
-          <p class="sheet-lede">Each one takes the new Wi‑Fi, restarts, and comes back on it. A couple of minutes for all {{ move.total }}. You can walk away — the wall screen will say how it went.</p>
+          <p class="sheet-lede">{{ t('network.movingLede', { n: move.total }) }}</p>
           <div class="bridge-bar"><i :style="{ width: `${Math.round((move.followed.length / Math.max(1, move.total)) * 100)}%` }"></i></div>
-          <p class="bridge-sub count">{{ move.followed.length }} of {{ move.total }} {{ move.followed.length === 1 ? 'is' : 'are' }} back</p>
+          <p class="bridge-sub count">{{ t('network.back', { n: move.followed.length, total: move.total }) }}</p>
           <ul class="movers">
             <li v-for="r in shown.rows" :key="r.where">
               <span class="tick" :class="{ done: r.done }"><Icon v-if="r.done" name="check" :size="12" /></span>
               <span class="bridge-name">{{ r.where }}</span>
-              <span class="bridge-sub">{{ r.done ? `Back on ${move.ssid}` : 'Waiting its turn' }}</span>
+              <span class="bridge-sub">{{ r.done ? t('network.backOn', { ssid: move.ssid }) : t('network.waiting') }}</span>
             </li>
-            <li v-if="shown.more" class="more"><span></span><span class="bridge-sub">and {{ shown.more }} more</span></li>
+            <li v-if="shown.more" class="more"><span></span><span class="bridge-sub">{{ t('network.more', { n: shown.more }) }}</span></li>
           </ul>
           <div class="bridge-row">
             <span class="bridge-icon"><Icon name="light" :size="18" /></span>
             <span class="bridge-text">
-              <span class="bridge-name">Your switches keep working</span>
-              <span class="bridge-sub">The switches on the wall talk to each other directly, so the lights are unaffected by any of this. What pauses is the panel’s view of them, one bridge at a time.</span>
+              <span class="bridge-name">{{ t('network.switchesWork') }}</span>
+              <span class="bridge-sub">{{ t('network.switchesWorkSub') }}</span>
             </span>
           </div>
         </template>
@@ -238,38 +240,38 @@ onUnmounted(() => window.removeEventListener('keydown', key))
           <template v-if="!move.late?.length">
             <p class="flow-done">
               <span class="done-icon"><Icon name="check" :size="20" /></span>
-              <span v-if="move.total">Every bridge is on <b>{{ move.ssid }}</b> and talking to the hub. Nothing else to do.</span>
-              <span v-else>That’s what any bridge set up from now on will be given.</span>
+              <span v-if="move.total"><Words k="network.allOn"><template #ssid><b>{{ move.ssid }}</b></template></Words></span>
+              <span v-else>{{ t('network.fromNowOn') }}</span>
             </p>
             <div class="bridge-row" v-if="move.total">
               <span class="bridge-icon good"><Icon name="check" :size="18" /></span>
               <span class="bridge-text">
-                <span class="bridge-name">They kept the old Wi‑Fi for now</span>
-                <span class="bridge-sub">Just in case. The hub takes it off them once it’s sure of the new one. You don’t have to do anything.</span>
+                <span class="bridge-name">{{ t('network.keptOld') }}</span>
+                <span class="bridge-sub">{{ t('network.keptOldSub') }}</span>
               </span>
             </div>
           </template>
           <template v-else>
-            <p class="sheet-lede">{{ move.late.length === 1 ? 'This one was' : 'These were' }} not switched on when the others moved, so {{ move.late.length === 1 ? 'it is' : 'they are' }} still looking for the old Wi‑Fi:</p>
+            <p class="sheet-lede">{{ t('network.lateLede', { n: move.late.length }) }}</p>
             <ul class="late">
               <li v-for="w in move.late" :key="w"><Icon name="alert" :size="18" /><span class="bridge-name">{{ w }}</span></li>
             </ul>
             <div class="bridge-row">
               <span class="bridge-icon good"><Icon name="light" :size="18" /></span>
               <span class="bridge-text">
-                <span class="bridge-name">The lights in those rooms still work</span>
-                <span class="bridge-sub">Those switches don’t need the bridge to turn each other on. What the house has lost is being able to see them from here.</span>
+                <span class="bridge-name">{{ t('network.lightsWork') }}</span>
+                <span class="bridge-sub">{{ t('network.lightsWorkSub') }}</span>
               </span>
             </div>
             <div class="bridge-row">
               <span class="bridge-icon"><Icon name="power" :size="18" /></span>
               <span class="bridge-text">
-                <span class="bridge-name">Bring each one to the hub and plug it in</span>
-                <span class="bridge-sub">A minute each, and they go straight back where they were.</span>
+                <span class="bridge-name">{{ t('network.plugIn') }}</span>
+                <span class="bridge-sub">{{ t('network.plugInSub') }}</span>
               </span>
             </div>
           </template>
-          <div class="flow-actions"><button class="button" @click="done">{{ move.late?.length ? 'OK' : 'Done' }}</button></div>
+          <div class="flow-actions"><button class="button" @click="done">{{ move.late?.length ? t('common.ok') : t('common.done') }}</button></div>
         </template>
       </div>
     </div>

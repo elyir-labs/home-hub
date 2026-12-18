@@ -9,6 +9,8 @@ starts; setup offers one, and Home nudges until there is one.
 """
 import hashlib, hmac, json, os, time
 
+from .words import wording
+
 ROUNDS = 200_000
 TRIES, WINDOW = 5, 60.0     # five wrong codes in a minute and that address waits the minute out
 
@@ -144,7 +146,7 @@ class Lock:
     def set(self, pin: str):
         if not pin:
             self.settings.set(pin=None); return
-        if not (pin.isdigit() and 4 <= len(pin) <= 8): raise ValueError("A passcode is 4 to 8 digits.")
+        if not (pin.isdigit() and 4 <= len(pin) <= 8): raise ValueError(wording("lock.passcodeDigits"))
         salt = os.urandom(16)
         self.settings.set(pin={"salt": salt.hex(), "hash": self._digest(pin, salt)})
 

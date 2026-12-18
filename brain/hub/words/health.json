@@ -1,0 +1,20 @@
+{
+  "about": "The pieces Needs a look (under This house) puts around its sentences: when something happened, what sort of thing it is, and the names it gives a bridge or an account. The sentences themselves are in messages.py.",
+  "words": {
+    "yesterday": { "text": "yesterday", "where": "A time inside lines on Needs a look, What happened and the light switches sheet, for something that happened the day before. Other days show as a time today (3:10 pm), a weekday within the week, or a date (Aug 30)", "note": "Lowercase because it sits mid-sentence (\"has not answered since yesterday\"), and it also stands alone in the time column of What happened. The other forms come from the clock's own formatting and are not in the catalog" },
+    "kindLight": { "text": "a light", "where": "Second half of the small line under a Needs a look line, after the room and a dot (\"Kitchen · a light\"), so somebody can walk to it" },
+    "kindSwitch": { "text": "a plug", "where": "The same small line, for a plug or a switch (see kindLight)", "note": "Same word as happened.asSwitch; keep them alike" },
+    "kindFan": { "text": "a fan", "where": "The same small line (see kindLight)" },
+    "kindMedia": { "text": "a speaker", "where": "The same small line, for a speaker or a TV (see kindLight)" },
+    "kindCover": { "text": "a blind", "where": "The same small line, for a blind, shade or curtain (see kindLight)" },
+    "kindClimate": { "text": "a thermostat", "where": "The same small line (see kindLight)" },
+    "kindLock": { "text": "a lock", "where": "The same small line (see kindLight)" },
+    "kindCamera": { "text": "a camera", "where": "The same small line (see kindLight)" },
+    "kindVacuum": { "text": "a vacuum", "where": "The same small line, for a robot vacuum or mower (see kindLight)" },
+    "kindCharger": { "text": "a car charger", "where": "The same small line (see kindLight)" },
+    "kindGarage": { "text": "a garage door", "where": "The same small line, for a garage door (see kindLight)", "note": "A garage door reaches the house as a blind would; this keeps it from being called a blind" },
+    "theBridge": { "text": "The {room} bridge", "where": "The name at the start of a Needs a look line about a bridge that stopped answering or can't reach the switches (\"The Kitchen bridge has not answered since 3:10 pm.\"), and in the question on its Forget button; {room} is the room it serves" },
+    "aBridge": { "text": "A bridge", "where": "The same name, for a bridge with no room" },
+    "anAccount": { "text": "An account", "where": "The name at the start of a Needs a look line about a service that needs signing in again, when the service doesn't say what it is" }
+  }
+}

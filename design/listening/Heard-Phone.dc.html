@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<title>What the house heard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="listen.css">
+<style>
+  /* A page under This hub, beside the switch that turns talking on. The brain already keeps every
+     sentence and whether it was understood (commands.py, `_log`); this only shows the spoken ones. */
+  .screen.sheet { background: #f4f1ea; }
+  .top { display: flex; align-items: center; gap: 6px; padding: 54px 18px 0; font-size: 15.5px; color: #6b665d; }
+  h1 { margin: 14px 20px 6px; font-size: 30px; font-weight: 500; letter-spacing: -.01em; color: #22201c; }
+  .lede { margin: 0 20px 18px; font-size: 15px; line-height: 1.4; color: #5b574f; }
+  .day { margin: 18px 20px 8px; font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: #8a857b; }
+  .list { margin: 0 12px; border-radius: 18px; background: #fbf9f5; box-shadow: inset 0 0 0 1px rgba(30,27,22,.08); }
+  .row { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; padding: 13px 16px; border-top: 1px solid rgba(30,27,22,.07); }
+  .row:first-child { border-top: none; }
+  .q { font-size: 16.5px; color: #22201c; }
+  .when { font-size: 13px; color: #8a857b; text-align: right; }
+  .r { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; font-size: 14px; color: #5b574f; }
+  .ok { color: #2f8a5e; } .miss { color: #a2552d; }
+  .r .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+</style>
+</head>
+<body>
+<div class="screen phone light sheet">
+  <div class="top"><svg class="i" width="18" height="18" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>This hub</div>
+  <h1>What the house heard</h1>
+  <p class="lede">Everything said to a screen today and yesterday, as the hub heard it. It stays on the hub and is never sent anywhere.</p>
+  <div class="day">Today</div>
+  <div class="list">
+    <div class="row"><span class="q">“turn the kitchen lights off”</span><span class="when">7:40 PM</span>
+      <span class="r"><span class="ok dot"></span>Kitchen lights off · Kitchen screen</span></div>
+    <div class="row"><span class="q">“dim the den land”</span><span class="when">7:12 PM</span>
+      <span class="r"><span class="miss dot"></span><span class="miss">Didn't understand</span> · Kitchen screen</span></div>
+    <div class="row"><span class="q">“is the front door locked”</span><span class="when">6:58 PM</span>
+      <span class="r"><span class="ok dot"></span>Yes, it's locked · Alex's phone</span></div>
+    <div class="row"><span class="q">“movie in the living room”</span><span class="when">6:30 PM</span>
+      <span class="r"><span class="ok dot"></span>Movie in the living room · Kitchen screen</span></div>
+  </div>
+  <div class="day">Yesterday</div>
+  <div class="list">
+    <div class="row"><span class="q">“good night”</span><span class="when">11:20 PM</span>
+      <span class="r"><span class="ok dot"></span>Bedtime · Bedroom screen</span></div>
+    <div class="row"><span class="q">“play dinner in the kitchen”</span><span class="when">6:05 PM</span>
+      <span class="r"><span class="ok dot"></span>Playing Dinner in the kitchen · Jordan's phone</span></div>
+  </div>
+</div>
+</body>
+</html>

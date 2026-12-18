@@ -20,6 +20,7 @@ import { ref } from 'vue'
 import type { FaceName } from './layout'
 import type { Shade } from './shade'
 import type { ToneName } from './tone'
+import { t } from './words'
 
 export type StyleName = 'warm' | 'sky' | 'glass' | 'clay' | 'midnight' | 'neon' | 'ember'
 
@@ -36,13 +37,13 @@ export type Style = {
 }
 
 export const STYLES: Style[] = [
-  { id: 'warm', label: 'Warm', hint: 'Quiet surfaces. A little warmth where the lights are on.', face: 'glass', tone: 'follow', shade: null, dims: true },
-  { id: 'sky', label: 'Sky', hint: 'The evening sky behind it, and what’s on lights up.', face: 'glass', tone: 'follow', shade: null, dims: false },
-  { id: 'glass', label: 'Glass', hint: 'Frosted panes, bright and crisp.', face: 'glass', tone: 'pastel', shade: 'light', dims: true },
-  { id: 'clay', label: 'Clay', hint: 'Soft, rounded and playful.', face: 'paper', tone: 'pastel', shade: 'light', dims: true },
-  { id: 'midnight', label: 'Midnight', hint: 'Dark and quiet, with a violet glow.', face: 'paper', tone: 'follow', shade: 'dark', dims: false },
-  { id: 'neon', label: 'Neon', hint: 'Dark glass with glowing edges. What’s on glows brightest.', face: 'paper', tone: 'follow', shade: 'dark', dims: false },
-  { id: 'ember', label: 'Ember', hint: 'Black, with an orange layer the house sits under.', face: 'paper', tone: 'follow', shade: 'dark', dims: true },
+  { id: 'warm', label: t('look.styleWarm'), hint: t('look.styleWarmHint'), face: 'glass', tone: 'follow', shade: null, dims: true },
+  { id: 'sky', label: t('look.styleSky'), hint: t('look.styleSkyHint'), face: 'glass', tone: 'follow', shade: null, dims: false },
+  { id: 'glass', label: t('look.styleGlass'), hint: t('look.styleGlassHint'), face: 'glass', tone: 'pastel', shade: 'light', dims: true },
+  { id: 'clay', label: t('look.styleClay'), hint: t('look.styleClayHint'), face: 'paper', tone: 'pastel', shade: 'light', dims: true },
+  { id: 'midnight', label: t('look.styleMidnight'), hint: t('look.styleMidnightHint'), face: 'paper', tone: 'follow', shade: 'dark', dims: false },
+  { id: 'neon', label: t('look.styleNeon'), hint: t('look.styleNeonHint'), face: 'paper', tone: 'follow', shade: 'dark', dims: false },
+  { id: 'ember', label: t('look.styleEmber'), hint: t('look.styleEmberHint'), face: 'paper', tone: 'follow', shade: 'dark', dims: true },
 ]
 
 // Compatibility fallback: new houses receive an explicit Warm from the hub.

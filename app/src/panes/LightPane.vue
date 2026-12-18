@@ -22,6 +22,7 @@ import { COLORS, WHITES, autoKelvin, dataFor, guessFor, handlesOf, hsRgb, same, 
 import { rgb } from '../sky'
 import Icon from '../Icon.vue'
 import { useNarrow, useSlide } from './slide'
+import { t } from '../words'
 
 const props = defineProps<{ device: Device }>()
 
@@ -186,17 +187,18 @@ onMounted(async () => {
    setup is never final. `mine` is which strip THIS pane is: the second, when it is a light of its own. */
 const mine = computed<1 | 2>(() => (strip.value?.light2 && strip.value.light2 === props.device.id ? 2 : 1))
 const second = computed(() => strip.value?.run2 ?? null)
-const metresOf = (n?: number | null) => (n ? `about ${(n / 60).toFixed(1)} m` : '')
+const metresOf = (n?: number | null) => (n ? t('devices.aboutM', { m: (n / 60).toFixed(1) }) : '')
+const metresAt = (n?: number | null) => (n ? t('devices.aboutMStart', { m: (n / 60).toFixed(1) }) : '')
 const otherName = computed(() => {
   const id = mine.value === 2 ? strip.value?.light : strip.value?.light2
-  return (id && deviceById(id)?.name) || (mine.value === 2 ? 'the first strip' : 'the second strip')
+  return (id && deviceById(id)?.name) || (mine.value === 2 ? t('devices.theFirstStrip') : t('devices.theSecondStrip'))
 })
-const rowName = computed(() => second.value && !second.value.own ? 'Its two strips'
-  : 'Its length and colors')
+const rowName = computed(() => second.value && !second.value.own ? t('devices.twoStrips')
+  : t('devices.lengthAndColors'))
 const rowMetres = computed(() => second.value && !second.value.own
-  ? `${metresOf(strip.value?.count)} and ${(second.value.count / 60).toFixed(1)} m`
+  ? t('devices.bothLengths', { first: metresOf(strip.value?.count), m: (second.value.count / 60).toFixed(1) })
   : mine.value === 2 ? metresOf(second.value?.count) : metresOf(strip.value?.count))
-const rowSub = computed(() => second.value?.own ? `Shares a controller with ${otherName.value}` : 'How long it is, and how its colors come out.')
+const rowSub = computed(() => second.value?.own ? t('devices.sharesController', { name: otherName.value }) : t('devices.stripRowSub'))
 const splitting = ref(false)
 /* Two strips, one light: each strip is a line behind the row, and opening one is what lights it --
    the first rests closed until it is opened, which is when its end can be walked (ChangeLaterC). */
@@ -213,7 +215,7 @@ const changing = ref('')
 async function split(room: string) {
   if (!strip.value || changing.value) return
   changing.value = room
-  try { await splitStrip(strip.value.id, room); notify('It is a light of its own now.'); door.value = false; splitting.value = false; strip.value = { ...strip.value, run2: { ...strip.value.run2!, own: true } } }
+  try { await splitStrip(strip.value.id, room); notify(t('devices.ownLightNow')); door.value = false; splitting.value = false; strip.value = { ...strip.value, run2: { ...strip.value.run2!, own: true } } }
   catch (e: any) { notify(e.message, 'error') }
   changing.value = ''
 }
@@ -222,7 +224,7 @@ async function split(room: string) {
 async function join() {
   if (!strip.value || changing.value) return
   changing.value = 'join'
-  try { await joinStrip(strip.value.id); notify(`It is part of ${otherName.value} now.`); door.value = false; store.opened = null }
+  try { await joinStrip(strip.value.id); notify(t('devices.partOfNow', { name: otherName.value })); door.value = false; store.opened = null }
   catch (e: any) { notify(e.message, 'error') }
   changing.value = ''
 }
@@ -234,7 +236,7 @@ const metres = computed(() => {
      it is the same fact the row already carries, and a control whose only feedback is two metres of
      wall behind a television is a control somebody presses twice. */
   const n = moving.value ? endsAt.value : strip.value?.count
-  return n ? `About ${(n / 60).toFixed(1)} m` : 'Not measured yet'
+  return n ? metresAt(n) : t('devices.notMeasured')
 })
 /* THE PICTURE, AND WHAT ITS SCALE IS. The bar is a five-metre reel -- what these are sold on -- and
    the lit part is what the hub drives. So the dark end is real: it is the stretch of strip somebody
@@ -288,8 +290,8 @@ async function openDoor() {
   if (!strip.value.online) return
   asking.value = true
   try {
-    const t = await tuneStrip(strip.value.id)
-    endsAt.value = t.count
+    const tuned = await tuneStrip(strip.value.id)
+    endsAt.value = tuned.count
     moving.value = true
   } catch (e: any) { notify(e.message, 'error') }
   asking.value = false
@@ -308,8 +310,8 @@ async function moveBy(by: number) {
   if (!strip.value || movingBusy.value) return
   movingBusy.value = true
   try {
-    const t = await tuneStripBy(strip.value.id, by)
-    endsAt.value = t.count
+    const tuned = await tuneStripBy(strip.value.id, by)
+    endsAt.value = tuned.count
   } catch (e: any) { notify(e.message, 'error') }
   movingBusy.value = false
 }
@@ -319,8 +321,8 @@ async function closeTune(keep: boolean) {
   stopWalk()
   if (!id) return
   try {
-    const t = await tuneStripDone(id, keep)
-    if (strip.value) strip.value = { ...strip.value, count: t.count }
+    const tuned = await tuneStripDone(id, keep)
+    if (strip.value) strip.value = { ...strip.value, count: tuned.count }
   } catch (e: any) { notify(e.message, 'error') }
 }
 
@@ -360,9 +362,9 @@ const mark = (p: number, side = narrow.value) => side ? { left: p + '%' } : { bo
 /* The three a lamp is actually used at. Fixed for now and deliberately few; what they should
    eventually be is what THIS lamp keeps being set to, which the event log already knows. */
 const LEVELS = [
-  { id: 'read', name: 'Reading', sub: 'Bright, and cooler', icon: 'sun', pct: 100, k: 4000 },
-  { id: 'evening', name: 'Evening', sub: 'Low and warm', icon: 'light', pct: 35, k: 2700 },
-  { id: 'night', name: 'Night', sub: 'Enough to see by', icon: 'moon', pct: 5, k: 2200 },
+  { id: 'read', name: t('devices.levelReading'), sub: t('devices.levelReadingSub'), icon: 'sun', pct: 100, k: 4000 },
+  { id: 'evening', name: t('devices.levelEvening'), sub: t('devices.levelEveningSub'), icon: 'light', pct: 35, k: 2700 },
+  { id: 'night', name: t('devices.levelNight'), sub: t('devices.levelNightSub'), icon: 'moon', pct: 5, k: 2200 },
 ]
 const here = computed(() => {
   if (!on.value) return ''
@@ -387,7 +389,7 @@ async function level(l: typeof LEVELS[number]) {
 <template>
   <div class="rig rig-light" :class="{ 'rig-has-strip': !!strip }">
     <div class="rig-slot" v-if="dimmable">
-      <div class="rig-col" role="slider" tabindex="0" :aria-label="`${device.name} brightness`" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="pct"
+      <div class="rig-col" role="slider" tabindex="0" :aria-label="t('devices.brightnessLabel', { name: device.name })" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="pct"
            :class="{ held: dim.held.value, dead, bar: lying }" @pointerdown="dim.down" @pointermove="dim.move" @pointerup="dim.up" @pointercancel="dim.cancel"
            @keydown="e => dim.key(e, pct)">
         <span class="rig-fill" :style="along(on ? Math.max(pct, 2) : 0, lying)"></span>
@@ -395,7 +397,7 @@ async function level(l: typeof LEVELS[number]) {
         <span class="rig-end top"><Icon name="sun" :size="21" /></span>
         <span class="rig-end bottom" :class="{ lit: on && pct > 12 }"><Icon name="moon" :size="19" /></span>
       </div>
-      <span class="rig-lbl">Brightness</span>
+      <span class="rig-lbl">{{ t('devices.brightness') }}</span>
     </div>
 
     <!-- EVERYTHING THAT IS NOT THE BRIGHTNESS COLUMN, in a column of its own: the light's own two
@@ -419,8 +421,8 @@ async function level(l: typeof LEVELS[number]) {
       <button class="rig-auto" :class="{ on: chosen({ kind: 'auto' }) }" :disabled="dead" @click="choose({ kind: 'auto' })">
         <span class="rig-auto-dot" aria-hidden="true"></span>
         <span class="rig-auto-text">
-          <span class="rig-auto-name">Automatic</span>
-          <span class="rig-auto-sub">Follows daylight</span>
+          <span class="rig-auto-name">{{ t('devices.automatic') }}</span>
+          <span class="rig-auto-sub">{{ t('devices.followsDaylight') }}</span>
         </span>
         <Icon v-if="chosen({ kind: 'auto' })" name="check" :size="18" class="rig-auto-tick" />
       </button>
@@ -433,57 +435,57 @@ async function level(l: typeof LEVELS[number]) {
            swatch beside the colors rather than a mode, so nothing appears or disappears and the way
            back is where it was. A kept color is no different. The kept ones come first because they
            are this room's, and they are the ones a hand is reaching for. -->
-      <span class="rig-lbl">Colors</span>
+      <span class="rig-lbl">{{ t('devices.colors') }}</span>
       <div class="rig-swatches">
         <button v-for="c in kept" :key="`k${c.hue}-${c.amount}`" class="rig-swatch" :class="{ on: chosen({ kind: 'color', ...c }) }"
                 :style="{ background: swatch({ kind: 'color', ...c }) }" :disabled="dead"
-                :aria-label="`Kept color, hue ${c.hue}`" :aria-pressed="chosen({ kind: 'color', ...c })"
+                :aria-label="t('devices.keptColor', { hue: c.hue })" :aria-pressed="chosen({ kind: 'color', ...c })"
                 @click="choose({ kind: 'color', ...c })"></button>
         <template v-if="canColor">
           <button v-for="c in COLORS" :key="c.hue" class="rig-swatch" :class="{ on: chosen({ kind: 'color', ...c }) }"
                   :style="{ background: swatch({ kind: 'color', ...c }) }" :disabled="dead"
-                  :aria-label="`Color, hue ${c.hue}`" :aria-pressed="chosen({ kind: 'color', ...c })"
+                  :aria-label="t('devices.color', { hue: c.hue })" :aria-pressed="chosen({ kind: 'color', ...c })"
                   @click="choose({ kind: 'color', ...c })"></button>
         </template>
         <template v-if="canWhite">
           <button v-for="k in WHITES" :key="k" class="rig-swatch white" :class="{ on: chosen({ kind: 'white', kelvin: k }) }"
                   :style="{ background: swatch({ kind: 'white', kelvin: k }) }" :disabled="dead"
-                  :aria-label="`White, ${k} kelvin`" :aria-pressed="chosen({ kind: 'white', kelvin: k })"
+                  :aria-label="t('devices.white', { k })" :aria-pressed="chosen({ kind: 'white', kelvin: k })"
                   @click="choose({ kind: 'white', kelvin: k })"></button>
         </template>
       </div>
-      <button class="rig-more" v-if="canColor" :disabled="dead" @click="tuning = true">More colors</button>
+      <button class="rig-more" v-if="canColor" :disabled="dead" @click="tuning = true">{{ t('devices.moreColors') }}</button>
     </div>
 
     <!-- and the thirteenth: not a picker with a preview, a pair of dials turned
          while looking at the lamp. What it is showing NOW sits at the top. -->
     <div class="rig-tune" v-if="hasColor && tuning">
       <div class="rig-tune-head">
-        <button class="rig-back" @click="tuning = false"><Icon name="back" :size="17" /> Colors</button>
+        <button class="rig-back" @click="tuning = false"><Icon name="back" :size="17" /> {{ t('devices.tuneBack') }}</button>
         <span class="rig-tune-now" :style="{ background: tuneRgb }" aria-hidden="true"></span>
         <span class="rig-tune-text">
-          <span class="rig-auto-name">On the lamp now</span>
-          <span class="rig-auto-sub">Nudge until it matches the room</span>
+          <span class="rig-auto-name">{{ t('devices.onLampNow') }}</span>
+          <span class="rig-auto-sub">{{ t('devices.nudge') }}</span>
         </span>
       </div>
       <div class="rig-slot">
-        <div class="rig-col rig-hue" :class="{ bar: narrow }" role="slider" tabindex="0" :aria-label="`${device.name} hue`"
+        <div class="rig-col rig-hue" :class="{ bar: narrow }" role="slider" tabindex="0" :aria-label="t('devices.hueLabel', { name: device.name })"
              aria-valuemin="0" aria-valuemax="360" :aria-valuenow="Math.round(tune.hue)"
              @pointerdown="hueSlide.down" @pointermove="hueSlide.move" @pointerup="hueSlide.up" @pointercancel="hueSlide.cancel"
              @keydown="e => hueSlide.key(e, Math.round(tune.hue / 3.6))">
           <span class="rig-handle" :style="mark(tune.hue / 3.6)"></span>
         </div>
-        <span class="rig-lbl">Hue</span>
+        <span class="rig-lbl">{{ t('devices.hue') }}</span>
       </div>
       <div class="rig-slot">
-        <div class="rig-col rig-amount" :class="{ bar: narrow }" role="slider" tabindex="0" :aria-label="`${device.name} amount of color`"
+        <div class="rig-col rig-amount" :class="{ bar: narrow }" role="slider" tabindex="0" :aria-label="t('devices.amountLabel', { name: device.name })"
              aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round(tune.amount)"
              :style="{ '--tune': tuneRgb }"
              @pointerdown="amtSlide.down" @pointermove="amtSlide.move" @pointerup="amtSlide.up" @pointercancel="amtSlide.cancel"
              @keydown="e => amtSlide.key(e, Math.round(tune.amount))">
           <span class="rig-handle" :style="mark(tune.amount)"></span>
         </div>
-        <span class="rig-lbl">Amount</span>
+        <span class="rig-lbl">{{ t('devices.amount') }}</span>
       </div>
       <!-- A row of its own under the columns, not a column beside them. The board
            drew this pane 880 wide and the real one gives the rig 694: two 168px
@@ -493,20 +495,20 @@ async function level(l: typeof LEVELS[number]) {
         <button class="rig-keep-card" :class="{ on: alreadyKept }" :disabled="dead || keeping || alreadyKept" @click="keep">
           <span class="rig-keep-dot" :style="{ background: tuneRgb }" aria-hidden="true"></span>
           <span class="rig-auto-text">
-            <span class="rig-auto-name">{{ alreadyKept ? 'Kept for this room' : 'Add to this room' }}</span>
-            <span class="rig-auto-sub">{{ alreadyKept ? 'One tap in Colors' : 'One tap next time' }}</span>
+            <span class="rig-auto-name">{{ alreadyKept ? t('devices.keptForRoom') : t('devices.addToRoom') }}</span>
+            <span class="rig-auto-sub">{{ alreadyKept ? t('devices.oneTapInColors') : t('devices.oneTapNextTime') }}</span>
           </span>
         </button>
     </div>
 
 
     <div class="rig-levels" v-if="!tuning">
-      <span class="rig-lbl">The usual three</span>
+      <span class="rig-lbl">{{ t('devices.usualThree') }}</span>
       <button v-for="l in LEVELS" :key="l.id" class="rig-card" :class="{ on: here === l.id }" :disabled="dead" @click="level(l)">
         <span class="rig-card-icon"><Icon :name="l.icon" :size="18" /></span>
         <span class="rig-card-text">
           <span class="rig-card-name">{{ l.name }}</span>
-          <span class="rig-card-sub">{{ here === l.id ? 'Where it is now' : l.sub }}</span>
+          <span class="rig-card-sub">{{ here === l.id ? t('devices.whereNow') : l.sub }}</span>
         </span>
       </button>
     </div>
@@ -519,7 +521,7 @@ async function level(l: typeof LEVELS[number]) {
          a picture of the thing behind the television is what tells somebody what this row is.
          design/strip/OneDoor.dc.html, chosen 22 September. -->
     <div class="rig-ask" v-if="strip && !tuning">
-      <span class="rig-lbl">The strip</span>
+      <span class="rig-lbl">{{ t('devices.theStrip') }}</span>
       <button class="rig-card sd-door" :disabled="dead || asking" @click="openRow">
         <span class="rig-card-icon"><Icon name="pin" :size="18" /></span>
         <span class="rig-card-text">
@@ -531,15 +533,15 @@ async function level(l: typeof LEVELS[number]) {
       </button>
     </div>
     <div class="rig-ask" v-if="behind && !tuning">
-      <span class="rig-lbl">Behind the TV</span>
+      <span class="rig-lbl">{{ t('devices.behindTV') }}</span>
       <div class="rig-card glow-row">
         <span class="glow-text">
-          <span class="rig-card-name">Follows the TV</span>
-          <span class="rig-card-sub">{{ !following ? 'Off' : glowState.set ? 'Colors from the picture' : 'Not set up yet' }}</span>
+          <span class="rig-card-name">{{ t('devices.followsTV') }}</span>
+          <span class="rig-card-sub">{{ !following ? t('common.off') : glowState.set ? t('devices.colorsFromPicture') : t('devices.notSetUp') }}</span>
         </span>
-        <button class="toggle" role="switch" :aria-checked="following" aria-label="Follows the TV" :class="{ on: following, busy: flipping }" @click="flipFollow"><span class="knob"></span></button>
+        <button class="toggle" role="switch" :aria-checked="following" :aria-label="t('devices.followsTV')" :class="{ on: following, busy: flipping }" @click="flipFollow"><span class="knob"></span></button>
       </div>
-      <button class="linkish glow-where" v-if="following" @click="marking = true">Where the TV is</button>
+      <button class="linkish glow-where" v-if="following" @click="marking = true">{{ t('devices.whereTV') }}</button>
     </div>
     </div>
   </div>
@@ -553,21 +555,21 @@ async function level(l: typeof LEVELS[number]) {
        household who cut a metre off -- and the colors question hands over to the sheet it came
        from, which is the screen that asks it properly. -->
   <div class="sheet-back" v-if="door" @click.self="closeDoor()">
-    <div class="sheet sd-sheet" role="dialog" aria-label="The strip">
+    <div class="sheet sd-sheet" role="dialog" :aria-label="t('devices.stripSheet')">
       <div class="sheet-head">
-        <h2 class="display">{{ second && !second.own ? 'Its two strips' : 'Its length and colors' }}</h2>
-        <button class="round sheet-close" aria-label="Close" @click="closeDoor()"><Icon name="close" :size="20" /></button>
+        <h2 class="display">{{ second && !second.own ? t('devices.twoStrips') : t('devices.lengthAndColors') }}</h2>
+        <button class="round sheet-close" :aria-label="t('common.close')" @click="closeDoor()"><Icon name="close" :size="20" /></button>
       </div>
       <div class="sheet-body">
-        <p class="sheet-lede" v-if="second && !second.own">Each has its own colors and length. Open one and it lights; the other stays dark while you do.</p>
-        <p class="sheet-lede" v-else-if="second">It shares a controller with {{ otherName }}. While this is open it lights; {{ otherName }} stays dark.</p>
-        <p class="sheet-lede" v-else>Two things it was told when it was set up, and either can change later. A strip gets cut down, joined onto, or replaced by one that is not the same make.</p>
+        <p class="sheet-lede" v-if="second && !second.own">{{ t('devices.twoStripsLede') }}</p>
+        <p class="sheet-lede" v-else-if="second">{{ t('devices.sharesLede', { name: otherName }) }}</p>
+        <p class="sheet-lede" v-else>{{ t('devices.stripLede') }}</p>
 
         <!-- the first strip, closed until it is opened (ChangeLaterC) -->
         <button class="sd-card sd-tap" v-if="second && !second.own && !firstOpen" :disabled="asking" @click="openFirst">
           <span class="sd-card-head">
             <span class="sd-strip" aria-hidden="true"><i :style="{ width: lit }"></i></span>
-            <span class="rig-card-text"><span class="rig-card-name">The first strip <em>{{ metresOf(strip?.count) }}</em></span></span>
+            <span class="rig-card-text"><span class="rig-card-name">{{ t('devices.firstStrip') }} <em>{{ metresOf(strip?.count) }}</em></span></span>
             <Icon name="back" :size="18" class="sd-chev" />
           </span>
         </button>
@@ -576,24 +578,24 @@ async function level(l: typeof LEVELS[number]) {
           <div class="sd-card-head">
             <span class="rig-card-icon"><Icon name="light" :size="18" /></span>
             <span class="rig-card-text">
-              <span class="rig-card-name">{{ mine === 2 ? 'This strip' : 'The second strip' }} <em>{{ metresOf(second.count) }}</em></span>
-              <span class="rig-card-sub">Its colors and its length are its own.</span>
+              <span class="rig-card-name">{{ mine === 2 ? t('devices.thisStrip') : t('devices.secondStrip') }} <em>{{ metresOf(second.count) }}</em></span>
+              <span class="rig-card-sub">{{ t('devices.ownColorsLength') }}</span>
             </span>
           </div>
-          <div class="sd-line"><span class="sd-line-k">Colors</span><span class="sd-channels" aria-hidden="true"><i class="r"></i><i class="g"></i><i class="b"></i></span><span class="sd-line-v">Its own</span>
-            <button class="button small ghost" :disabled="asking" @click="askAgain('colors', 2)">Ask again</button></div>
-          <div class="sd-line"><span class="sd-line-k">Length</span><span class="sd-line-v">{{ metresOf(second.count).replace('about', 'About') }}</span>
-            <button class="button small ghost" :disabled="asking" @click="askAgain('length', 2)">Ask again</button></div>
+          <div class="sd-line"><span class="sd-line-k">{{ t('devices.lineColors') }}</span><span class="sd-channels" aria-hidden="true"><i class="r"></i><i class="g"></i><i class="b"></i></span><span class="sd-line-v">{{ t('devices.itsOwn') }}</span>
+            <button class="button small ghost" :disabled="asking" @click="askAgain('colors', 2)">{{ t('devices.askAgain') }}</button></div>
+          <div class="sd-line"><span class="sd-line-k">{{ t('devices.lineLength') }}</span><span class="sd-line-v">{{ metresAt(second.count) }}</span>
+            <button class="button small ghost" :disabled="asking" @click="askAgain('length', 2)">{{ t('devices.askAgain') }}</button></div>
           <template v-if="mine === 2">
-            <button class="button wide sd-act" :class="{ busy: changing === 'join' }" @click="join">Make it part of {{ otherName }}</button>
-            <span class="rig-card-sub">Asks nothing. Same room, name and switch; its own colors and length.</span>
+            <button class="button wide sd-act" :class="{ busy: changing === 'join' }" @click="join">{{ t('devices.joinTo', { name: otherName }) }}</button>
+            <span class="rig-card-sub">{{ t('devices.joinWhy') }}</span>
           </template>
           <template v-else-if="!splitting">
-            <button class="button wide sd-act" @click="splitting = true">Make it a light of its own</button>
-            <span class="rig-card-sub">Asks which room. Its colors and length go with it.</span>
+            <button class="button wide sd-act" @click="splitting = true">{{ t('devices.splitOff') }}</button>
+            <span class="rig-card-sub">{{ t('devices.splitWhy') }}</span>
           </template>
           <template v-else>
-            <span class="rig-card-name">Which room is it in?</span>
+            <span class="rig-card-name">{{ t('devices.whichRoomStrip') }}</span>
             <div class="press-rooms">
               <button class="chip-btn" v-for="r in splitRooms" :key="r.id" :class="{ on: changing === r.id }" @click="split(r.id)">{{ r.name }}</button>
             </div>
@@ -604,8 +606,8 @@ async function level(l: typeof LEVELS[number]) {
           <div class="sd-card-head">
             <span class="rig-card-icon"><Icon name="pin" :size="18" /></span>
             <span class="rig-card-text">
-              <span class="rig-card-name">Where it ends <em>{{ metres }}</em></span>
-              <span class="rig-card-sub">{{ moving ? 'Move it until the light stops where the strip stops.' : 'The strip isn’t answering, so its end can’t be changed just now.' }}</span>
+              <span class="rig-card-name">{{ t('devices.whereEnds') }} <em>{{ metres }}</em></span>
+              <span class="rig-card-sub">{{ moving ? t('devices.moveUntil') : t('devices.cantMove') }}</span>
             </span>
           </div>
           <span class="sd-strip wide" aria-hidden="true"><i :style="{ width: lit }"></i></span>
@@ -613,16 +615,16 @@ async function level(l: typeof LEVELS[number]) {
             <div class="sd-row">
               <button class="sd-step" :disabled="endsAt <= 1"
                       @pointerdown="startWalk(-1)" @pointerup="stopWalk" @pointerleave="stopWalk" @pointercancel="stopWalk">
-                <Icon name="minus" :size="16" /> Shorter
+                <Icon name="minus" :size="16" /> {{ t('devices.shorter') }}
               </button>
               <button class="sd-step"
                       @pointerdown="startWalk(1)" @pointerup="stopWalk" @pointerleave="stopWalk" @pointercancel="stopWalk">
-                <Icon name="plus" :size="16" /> Longer
+                <Icon name="plus" :size="16" /> {{ t('devices.longer') }}
               </button>
             </div>
             <div class="sd-row">
-              <button class="button" @click="closeTune(true); door = false">That’s it</button>
-              <button class="button ghost" @click="closeTune(false); askAgain('length')">Measure it again</button>
+              <button class="button" @click="closeTune(true); door = false">{{ t('devices.thatsIt') }}</button>
+              <button class="button ghost" @click="closeTune(false); askAgain('length')">{{ t('devices.measureAgain') }}</button>
             </div>
           </template>
         </div>
@@ -631,8 +633,8 @@ async function level(l: typeof LEVELS[number]) {
           <span class="sd-card-head">
             <span class="rig-card-icon"><Icon name="light" :size="18" /></span>
             <span class="rig-card-text">
-              <span class="rig-card-name">The colors look wrong</span>
-              <span class="rig-card-sub">Asks which color is red again.</span>
+              <span class="rig-card-name">{{ t('devices.colorsWrong') }}</span>
+              <span class="rig-card-sub">{{ t('devices.askRedAgain') }}</span>
             </span>
             <span class="sd-channels" aria-hidden="true"><i class="r"></i><i class="g"></i><i class="b"></i></span>
             <Icon name="back" :size="18" class="sd-chev" />

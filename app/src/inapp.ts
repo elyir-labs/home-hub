@@ -15,6 +15,7 @@
  */
 import { reactive } from 'vue'
 import { carry } from './door'
+import { t } from './words'
 
 /** The app, and its dev server on its developer's own machine. */
 export const APP_ORIGINS = ['https://houses.elyir.app', 'http://localhost:5174']
@@ -88,13 +89,13 @@ export function tell(type: string, data: Record<string, unknown> = {}) {
 /** A code from the app to put this house on the Elyir account signed in there (design/account-signin/, B). The app
     signs in first if it has to; a person who backs out of that gets an Error that says nothing went wrong. */
 export function linkCode(wait = 5 * 60_000): Promise<string> {
-  if (!inApp || !appOrigin) return Promise.reject(new Error('Open the house in the Houses app to put it on your Elyir account.'))
+  if (!inApp || !appOrigin) return Promise.reject(new Error(t('elyir.notInApp')))
   return new Promise((resolve, reject) => {
     const done = (ev: MessageEvent) => {
       if (ev.source !== window.parent || ev.origin !== appOrigin || ev.data?.type !== 'houses:link-code') return
       window.removeEventListener('message', done); clearTimeout(timer)
       if (typeof ev.data.code === 'string' && ev.data.code) resolve(ev.data.code)
-      else reject(Object.assign(new Error(ev.data.error || 'That didn’t work. Try again.'), { canceled: !ev.data.error }))
+      else reject(Object.assign(new Error(ev.data.error || t('passcode.tryAgain')), { canceled: !ev.data.error }))
     }
     const timer = window.setTimeout(() => { window.removeEventListener('message', done); reject(Object.assign(new Error(''), { canceled: true })) }, wait)
     window.addEventListener('message', done)

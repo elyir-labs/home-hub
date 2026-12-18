@@ -26,6 +26,7 @@ import { runFor } from '../api'
 import { cap, guessNow, isDead, notify, perform } from '../store'
 import { useArm } from '../twice'
 import Icon from '../Icon.vue'
+import { t } from '../words'
 
 const props = defineProps<{ device: Device }>()
 const kind = computed(() => cap(props.device))
@@ -48,14 +49,14 @@ async function timer(minutes: number) {
   try {
     const r = await runFor(props.device.id, minutes)
     guessNow(props.device, { state: minutes ? 'on' : undefined, attrs: { off_at: r.off_at ?? undefined } })
-    if (minutes) notify(`On for ${minutes < 60 ? `${minutes} minutes` : 'an hour'}.`)
-    else notify('It will stay on until somebody switches it off.')
-  } catch (e: any) { notify(failed('Couldn’t set the timer', e), 'error') }
+    if (minutes) notify(minutes < 60 ? t('devices.timerOnMinutes', { n: minutes }) : t('devices.timerOnHour'))
+    else notify(t('devices.timerCleared'))
+  } catch (e: any) { notify(failed(t('devices.timerFailed'), e), 'error') }
   busy.value = false
 }
 
 /* ---- a fan: three speeds with names ---- */
-const SPEEDS = [{ name: 'Low', pct: 33 }, { name: 'Medium', pct: 66 }, { name: 'High', pct: 100 }]
+const SPEEDS = [{ name: t('devices.speedLow'), pct: 33 }, { name: t('devices.speedMedium'), pct: 66 }, { name: t('devices.speedHigh'), pct: 100 }]
 const speed = computed(() => !on.value ? '' : SPEEDS.reduce((best, s) =>
   Math.abs(s.pct - (a.value.percentage ?? 100)) < Math.abs(best.pct - (a.value.percentage ?? 100)) ? s : best).name)
 const hasSpeed = computed(() => a.value.percentage != null)
@@ -85,41 +86,41 @@ const heading = computed(() => props.device.state === 'returning')
         </button>
       </div>
       <button class="rig-btn wide" :disabled="dead" @click="perform(device, on ? 'off' : 'on', undefined, { state: on ? 'off' : 'on' })">
-        <Icon name="power" :size="20" /><span>{{ on ? 'Switch it off' : 'Switch it on' }}</span>
+        <Icon name="power" :size="20" /><span>{{ on ? t('devices.switchOff') : t('devices.switchOn') }}</span>
       </button>
     </template>
 
     <!-- an alarm: one button, armed, and nothing beside it to press by mistake -->
     <template v-else-if="kind === 'alarm'">
       <button class="rig-big" :class="{ on, arming: !!armed }" :disabled="dead" @click="sound">
-        <Icon name="alarm" :size="24" /><span>{{ armed || (on ? 'Silence it' : 'Sound it') }}</span>
+        <Icon name="alarm" :size="24" /><span>{{ armed || (on ? t('devices.silence') : t('devices.sound')) }}</span>
       </button>
     </template>
 
     <!-- a mower, a vacuum -->
     <template v-else-if="kind === 'vacuum'">
       <button class="rig-big" :class="{ on: out }" :disabled="dead || out" @click="perform(device, 'start', undefined, { state: 'cleaning' })">
-        <Icon name="play" :size="24" /><span>{{ out ? 'It is out working' : 'Send it out' }}</span>
+        <Icon name="play" :size="24" /><span>{{ out ? t('devices.outWorkingBtn') : t('devices.sendOut') }}</span>
       </button>
       <button class="rig-btn wide" :disabled="dead || heading" @click="perform(device, 'return', undefined, { state: 'returning' })">
-        <Icon name="home" :size="20" /><span>{{ heading ? 'On its way back' : 'Back to the dock' }}</span>
+        <Icon name="home" :size="20" /><span>{{ heading ? t('devices.onItsWay') : t('devices.backToDock') }}</span>
       </button>
     </template>
 
     <!-- a plug, and anything else with nothing but an on -->
     <template v-else>
       <button class="rig-big" :class="{ on }" :disabled="dead" @click="perform(device, on ? 'off' : 'on', undefined, { state: on ? 'off' : 'on' })">
-        <Icon name="power" :size="24" /><span>{{ on ? 'Switch it off' : 'Switch it on' }}</span>
+        <Icon name="power" :size="24" /><span>{{ on ? t('devices.switchOff') : t('devices.switchOn') }}</span>
       </button>
       <!-- and for a while: the same cards the board drew, one row of equal ones. Not for an appliance:
            "ice maker for 10 minutes" is a plug's sentence, and a fridge's feature is on until it is not -->
       <div class="rig-timer" v-if="kind === 'appliance'"></div>
       <div class="rig-timer" v-else-if="left == null">
-        <button v-for="m in FOR" :key="m" class="rig-when" :disabled="dead || busy" @click="timer(m)">for {{ m < 60 ? `${m} min` : 'an hour' }}</button>
+        <button v-for="m in FOR" :key="m" class="rig-when" :disabled="dead || busy" @click="timer(m)">{{ m < 60 ? t('devices.forMin', { n: m }) : t('devices.forHour') }}</button>
       </div>
       <div class="rig-timer one" v-else>
-        <span class="rig-when said">Off again in {{ left < 1 ? 'under a minute' : `${left} min` }}</span>
-        <button class="rig-when" :disabled="busy" @click="timer(0)">Leave it on</button>
+        <span class="rig-when said">{{ t('devices.offAgainIn', { left: left < 1 ? t('devices.offUnderMinute') : t('devices.offMin', { n: left }) }) }}</span>
+        <button class="rig-when" :disabled="busy" @click="timer(0)">{{ t('devices.leaveOn') }}</button>
       </div>
     </template>
   </div>

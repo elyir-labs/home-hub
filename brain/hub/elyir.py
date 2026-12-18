@@ -17,6 +17,7 @@ import asyncio, json, logging, os, re, time, urllib.error, urllib.request
 from pathlib import Path
 
 from .settings import DATA
+from .words import wording
 
 log = logging.getLogger("hub.elyir")
 
@@ -25,7 +26,6 @@ EVERY = 5 * 60
 ROLES = ("owner", "change", "use")
 PLACES = ("home", "anywhere")
 EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$")
-UNREACHABLE = "The Elyir account isn't reachable right now. Try again in a minute."
 
 
 class AccountError(Exception):
@@ -68,7 +68,7 @@ class ElyirAccount:
 
     def _door(self) -> dict:
         a = self.hub.address
-        return {"name": self.hub.settings.get("home_name") or "Home", "label": a.house() or "", "lan": a.lan_name() or ""}
+        return {"name": self.hub.settings.get("home_name") or wording("api.houseNameFallback"), "label": a.house() or "", "lan": a.lan_name() or ""}
 
     # ---- talking to the account ----
     def _call(self, method: str, path: str, body: dict | None = None, token: str | None = None) -> dict:
@@ -80,23 +80,23 @@ class ElyirAccount:
         except urllib.error.HTTPError as e:
             try: why = json.loads(e.read() or b"{}").get("error") or ""
             except Exception: why = ""
-            raise AccountError(e.code, why or UNREACHABLE)
+            raise AccountError(e.code, why or wording("elyir.unreachable"))
         except Exception:
-            raise AccountError(503, UNREACHABLE)
+            raise AccountError(503, wording("elyir.unreachable"))
 
     async def call(self, method: str, path: str, body: dict | None = None, hub_token: bool = True) -> dict:
-        if hub_token and not self.linked: raise AccountError(409, "This house isn't on an Elyir account.")
+        if hub_token and not self.linked: raise AccountError(409, wording("elyir.notLinked"))
         got = await asyncio.to_thread(self._call, method, path, body, self.state.get("token") if hub_token else None)
         return got
 
     # ---- joining and leaving ----
     async def link(self, code: str) -> dict:
         """A code from a signed-in phone that can already change things here: the house is that person's from now on."""
-        if self.linked: raise AccountError(409, "This house is on an Elyir account already.")
+        if self.linked: raise AccountError(409, wording("elyir.alreadyLinked"))
         code = (code or "").strip()
-        if not code or len(code) > 200: raise AccountError(400, "That code isn't right. Make a new one.")
+        if not code or len(code) > 200: raise AccountError(400, wording("elyir.badCode"))
         got = await self.call("POST", "/v1/hubs", {"code": code, **self._door()}, hub_token=False)
-        if not str(got.get("token") or "").startswith("hb_"): raise AccountError(503, UNREACHABLE)
+        if not str(got.get("token") or "").startswith("hb_"): raise AccountError(503, wording("elyir.unreachable"))
         self.state = {"hub": got.get("hub"), "token": got["token"], "linked": time.time(), "members": []}
         self._save()
         self.hub.log.add("house", "elyir", None, "on an Elyir account", source="user", detail={})
@@ -121,20 +121,20 @@ class ElyirAccount:
     async def admit(self, pass_: str, name: str, kind: str, away: bool) -> tuple[dict, str]:
         """A pass the account gave a signed-in phone, checked once with the account. A person invited for home only
         is let in on the Wi-Fi and nowhere else, as every phone has been."""
-        if not self.linked: raise AccountError(409, "This house isn't on an Elyir account.")
+        if not self.linked: raise AccountError(409, wording("elyir.notLinked"))
         got = await self.call("POST", "/v1/hubs/passes/check", {"pass": (pass_ or "")[:200]})
         email, role, place = str(got.get("email") or "").lower(), got.get("role"), got.get("place")
-        if not email or role not in ROLES or place not in PLACES: raise AccountError(403, "That pass isn't for this house, or has run out.")
+        if not email or role not in ROLES or place not in PLACES: raise AccountError(403, wording("elyir.badPass"))
         if away and place != "anywhere":
-            raise AccountError(403, "This house lets you in at home. Open it on its Wi‑Fi once, and it’s on this phone.")
+            raise AccountError(403, wording("elyir.homeOnly"))
         return self.hub.phones.with_account(name, kind, email, role, place, str(got.get("session") or ""))
 
     # ---- who the house belongs to ----
     async def invite(self, email: str, role: str, place: str, by: str) -> dict:
         email = (email or "").strip().lower()
-        if not EMAIL.match(email): raise AccountError(400, "That doesn't look like an email address.")
-        if role not in ("use", "change"): raise AccountError(400, "Use the house, or change things too.")
-        if place not in PLACES: raise AccountError(400, "At home only, or anywhere.")
+        if not EMAIL.match(email): raise AccountError(400, wording("elyir.notAnEmail"))
+        if role not in ("use", "change"): raise AccountError(400, wording("elyir.badRole"))
+        if place not in PLACES: raise AccountError(400, wording("elyir.badPlace"))
         got = await self.call("POST", "/v1/hubs/invites", {"email": email, "role": role, "place": place, "by": (by or "")[:40]})
         self.hub.log.add("house", "elyir", None, "invited", source="user", detail={"email": email, "role": role, "place": place})
         await self.check()
@@ -144,10 +144,10 @@ class ElyirAccount:
         email = (email or "").strip().lower()
         body = {"email": email}
         if role is not None:
-            if role not in ROLES: raise AccountError(400, "Use the house, or change things too.")
+            if role not in ROLES: raise AccountError(400, wording("elyir.badRole"))
             body["role"] = role
         if place is not None:
-            if place not in PLACES: raise AccountError(400, "At home only, or anywhere.")
+            if place not in PLACES: raise AccountError(400, wording("elyir.badPlace"))
             body["place"] = place
         await self.call("PATCH", "/v1/hubs/members", body)
         await self.check()

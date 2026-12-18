@@ -28,6 +28,7 @@ import type { Room } from '../api'
 import { cap, store } from '../store'
 import { useArrive } from '../arrive'
 import CameraTile from '../tiles/CameraTile.vue'
+import { t } from '../words'
 
 const props = defineProps<{ rooms: Room[]; woke?: number }>()
 const cameras = computed(() => props.rooms.flatMap(r => r.devices.filter(d => cap(d) === 'camera')))
@@ -65,13 +66,13 @@ watch(() => cameras.value.length, () => nextTick(measure))
 
 <template>
   <section class="cameras">
-    <header class="stage-head"><h1 class="display">Cameras</h1></header>
+    <header class="stage-head"><h1 class="display">{{ t('home.cameras') }}</h1></header>
     <div
       class="cameras-all" ref="grid" :class="flow" v-if="cameras.length"
       :style="{ '--cam-rows': rows, '--cam-row': rowHeight ? `${rowHeight}px` : '1fr' }"
     >
       <CameraTile v-for="(c, i) in cameras" :key="c.id" :device="c" :style="{ '--flow-i': i }" v-hold="() => (store.opened = c)" />
     </div>
-    <p class="empty" v-else>No cameras yet. Add one and it shows up here on its own.</p>
+    <p class="empty" v-else>{{ t('home.camerasNone') }}</p>
   </section>
 </template>

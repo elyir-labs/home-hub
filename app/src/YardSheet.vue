@@ -20,6 +20,7 @@ import { loadRoofline, notify, store } from './store'
 import { yardAgain, yardDone, yardKeep, yardLeave, yardTap, type Yard } from './api'
 import { nth, yardSub } from './controller'
 import Icon from './Icon.vue'
+import { t } from './words'
 
 const roof = computed(() => (store.roofline?.exists ? store.roofline : null))
 const y = computed<Yard | null>(() => roof.value?.yard ?? null)
@@ -48,18 +49,16 @@ const rows = computed(() => (y.value?.rows ?? []).map((r, i) => ({
 })))
 const turned = computed(() => rows.value.filter(r => r.turned).map(r => r.name))
 const foot = computed(() => done.value
-  ? `${turned.value.length ? `Turned round: ${turned.value.join(' and ')}. ` : ''}Change it any time from the Roofline.`
-  : 'Tap them in the order you’d walk past them. If a white light runs toward where you started, tap it twice to turn it round.')
+  ? (turned.value.length ? t('roofline.yardFootTurned', { names: turned.value.join(` ${t('roofline.and')} `) }) : t('roofline.yardFootDone'))
+  : t('roofline.yardFoot'))
 </script>
 
 <template>
   <div class="sheet-back yard-back" v-if="y" @click.self="leave">
-    <div class="sheet yard-sheet" role="dialog" aria-label="Which way round?">
-      <button class="yard-back-link" @click="leave"><Icon name="back" :size="16" /> Roofline</button>
-      <h2 class="display yard-title">{{ done ? 'That’s the way round' : 'Which way round?' }}</h2>
-      <p class="yard-lede">{{ done
-        ? 'One white light is going round the whole roof now, the way you tapped it. Watch it once.'
-        : 'Stand where you can see the roof. Each strip is lit in its own color, with a white light running the way it goes.' }}</p>
+    <div class="sheet yard-sheet" role="dialog" :aria-label="t('roofline.yardTitle')">
+      <button class="yard-back-link" @click="leave"><Icon name="back" :size="16" /> {{ t('roofline.yardBack') }}</button>
+      <h2 class="display yard-title">{{ done ? t('roofline.yardDoneTitle') : t('roofline.yardTitle') }}</h2>
+      <p class="yard-lede">{{ done ? t('roofline.yardLedeDone') : t('roofline.yardLede') }}</p>
       <ul class="yard-rows">
         <li v-for="r in rows" :key="`${r.chip}:${r.run}`">
           <button class="yard-row" :class="{ tapped: r.nth != null }" :disabled="done || busy" @click="tap(r.chip, r.run)">
@@ -69,9 +68,9 @@ const foot = computed(() => done.value
           </button>
         </li>
       </ul>
-      <p class="yard-foot">{{ foot }} <button class="linkish" v-if="!done" @click="again">Start again</button></p>
-      <button class="button yard-go" v-if="done" :class="{ busy }" @click="keep">It goes the right way</button>
-      <button class="button yard-go" v-else :class="{ busy }" :disabled="!y.all" @click="finish">That’s all of them</button>
+      <p class="yard-foot">{{ foot }} <button class="linkish" v-if="!done" @click="again">{{ t('roofline.startAgain') }}</button></p>
+      <button class="button yard-go" v-if="done" :class="{ busy }" @click="keep">{{ t('roofline.goesRightWay') }}</button>
+      <button class="button yard-go" v-else :class="{ busy }" :disabled="!y.all" @click="finish">{{ t('roofline.thatsAll') }}</button>
     </div>
   </div>
 </template>

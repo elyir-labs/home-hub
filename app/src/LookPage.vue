@@ -40,6 +40,8 @@ import Icon from './Icon.vue'
 import StylePicker from './StylePicker.vue'
 import BackgroundPhotos from './BackgroundPhotos.vue'
 import { isScreen } from './screen'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 const stored = computed<Partial<Look>>(() => store.ambient.look ?? {})
 const houses = computed(() => styleFrom(stored.value))
@@ -78,7 +80,7 @@ function pickStyle(id: StyleName) {
 }
 
 const night = computed(() => nightFrom(stored.value))
-const NIGHTS: { id: Night; label: string }[] = [{ id: 'dim', label: 'Dim' }, { id: 'as-is', label: 'Stay as is' }]
+const NIGHTS: { id: Night; label: string }[] = [{ id: 'dim', label: t('look.nightDim') }, { id: 'as-is', label: t('look.nightAsIs') }]
 function chooseNight(id: Night) {
   if (night.value !== id) write({ night: id }, 'night' + id)
 }
@@ -95,9 +97,9 @@ function choose(key: 'layout' | 'nav', value: string) {
 const wide = window.innerWidth >= TOUCHED_AT
 const shadeChoice = computed<ShadeChoice>(() => picked.value ?? defaultChoice(wide))
 const SHADES: { id: ShadeChoice; label: string }[] = [
-  ...(wide ? [] : [{ id: 'auto' as const, label: 'Same as phone' }]),
-  { id: 'light', label: 'Light' },
-  { id: 'dark', label: 'Dark' },
+  ...(wide ? [] : [{ id: 'auto' as const, label: t('look.shadeAuto') }]),
+  { id: 'light', label: t('look.shadeLight') },
+  { id: 'dark', label: t('look.shadeDark') },
 ]
 
 const AUTO_LAYOUT = computed(() => LAYOUTS.find(l => l.id === place.value.layout)!)
@@ -105,31 +107,31 @@ const AUTO_NAV = computed(() => NAVS.find(n => n.id === place.value.nav)!)
 /* A wall screen's own room (design/companion/, C): Change asks again, the way it was asked the first time. */
 /* a screen's own light or dark, room and turn live on This screen (design/this-screen/, A) */
 const onScreen = isScreen()
-const AROUND = computed(() => place.value.nav === 'top' ? 'with the dock along the bottom' : 'with the rooms alongside')
+const AROUND = computed(() => place.value.nav === 'top' ? t('look.aroundDock') : t('look.aroundRooms'))
 </script>
 
 <template>
   <BackgroundPhotos v-if="showPhotos" @back="showPhotos = false" />
   <div v-else class="page">
-    <p class="page-lede" v-if="own">This screen shows <b>{{ style.label }}</b>, just here. The house’s style is {{ houses.label }}. Other screens can keep their own. <button class="linkish" @click="keepHere(null)">Show {{ houses.label }} here too</button></p>
-    <p class="page-lede" v-else>The style you keep shows on every screen in the house, unless you keep it for just this one.<template v-if="!style.shade"> With {{ style.label }}, light or dark is the one thing each screen picks for itself.</template></p>
+    <p class="page-lede" v-if="own"><Words k="look.ledeOwn" :vars="{ house: houses.label }"><template #style><b>{{ style.label }}</b></template><template #showHere><button class="linkish" @click="keepHere(null)">{{ t('look.showHere', { house: houses.label }) }}</button></template></Words></p>
+    <p class="page-lede" v-else>{{ t('look.ledeHouse') }}<template v-if="!style.shade">{{ t('look.ledeShade', { style: style.label }) }}</template></p>
 
-    <button v-if="store.ambient.backgrounds" class="background-photo-door" @click="showPhotos = true"><span>Background photos<small>For Glass · Home and each room</small></span><span aria-hidden="true">›</span></button>
+    <button v-if="store.ambient.backgrounds" class="background-photo-door" @click="showPhotos = true"><span>{{ t('look.photosDoor') }}<small>{{ t('look.photosDoorHint') }}</small></span><span aria-hidden="true">›</span></button>
     <StylePicker :current="style.id" :house="houses.id" :own="!!own" @pick="pickStyle" />
-    <p class="look-place">Tap one to try it here for a minute. When you keep it, you’ll be asked whether it’s for every screen or just this one. This screen is laid out as a <b>{{ AUTO_LAYOUT.label.toLowerCase() }}</b>, {{ AROUND }}.</p>
+    <p class="look-place"><Words k="look.tryNote" :vars="{ around: AROUND }"><template #layout><b>{{ AUTO_LAYOUT.label.toLowerCase() }}</b></template></Words></p>
     <div class="look-night" v-if="style.dims">
       <span class="look-text">
-        <span class="look-name">At night</span>
-        <span class="look-hint">After sunset {{ style.label }} dims, so it isn’t the brightest thing in the room.</span>
+        <span class="look-name">{{ t('look.atNight') }}</span>
+        <span class="look-hint">{{ t('look.atNightHint', { style: style.label }) }}</span>
       </span>
-      <span class="look-seg" role="group" aria-label="At night">
+      <span class="look-seg" role="group" :aria-label="t('look.atNight')">
         <button v-for="n in NIGHTS" :key="n.id" :class="{ on: night === n.id }" :aria-pressed="night === n.id" :disabled="!!busy" @click="chooseNight(n.id)">{{ n.label }}</button>
       </span>
     </div>
 
-    <p class="shade-hint" v-if="onScreen">Light or dark, and which way up, are on <button class="linkish" @click="store.sheet = 'screen'">This screen</button>.</p>
+    <p class="shade-hint" v-if="onScreen"><Words k="look.shadeOnScreen"><template #link><button class="linkish" @click="store.sheet = 'screen'">{{ t('look.shadeOnScreenLink') }}</button></template></Words></p>
     <template v-else-if="!style.shade">
-    <h3 class="label">{{ wide ? 'This screen' : 'This phone' }}</h3>
+    <h3 class="label">{{ wide ? t('look.shadeHeadScreen') : t('look.shadeHeadPhone') }}</h3>
     <div class="shade-opts" :class="{ two: wide }">
       <button v-for="s in SHADES" :key="s.id" class="shade-opt" :class="{ on: shadeChoice === s.id }" @click="pickShade(s.id)">
         <span class="shade-mini" aria-hidden="true">
@@ -140,21 +142,21 @@ const AROUND = computed(() => place.value.nav === 'top' ? 'with the dock along t
         <span class="shade-name">{{ s.label }}<span class="look-tick" v-if="shadeChoice === s.id"><Icon name="check" :size="11" /></span></span>
       </button>
     </div>
-    <p class="shade-hint">{{ wide ? 'Only this screen. Phones pick their own.' : 'Only this phone. The wall screen is set on the wall screen.' }}</p>
+    <p class="shade-hint">{{ wide ? t('look.shadeHintScreen') : t('look.shadeHintPhone') }}</p>
     </template>
 
     <button class="look-more" :class="{ open: more }" @click="more = !more">
-      <span>Arrange this screen</span>
+      <span>{{ t('look.arrange') }}</span>
       <Icon name="back" :size="15" />
     </button>
 
     <div v-if="more" class="look-custom">
-      <h3 class="label">Home</h3>
+      <h3 class="label">{{ t('look.arrangeHome') }}</h3>
       <div class="look-rows">
         <button class="look-row" :class="{ on: layout === 'auto', busy: busy === 'layoutauto' }" @click="choose('layout', 'auto')">
           <span class="look-text">
-            <span class="look-name">Automatic<span class="look-tick" v-if="layout === 'auto'"><Icon name="check" :size="11" /></span></span>
-            <span class="look-hint">Each screen arranges itself. This one: {{ AUTO_LAYOUT.label.toLowerCase() }}.</span>
+            <span class="look-name">{{ t('look.automatic') }}<span class="look-tick" v-if="layout === 'auto'"><Icon name="check" :size="11" /></span></span>
+            <span class="look-hint">{{ t('look.automaticLayout', { layout: AUTO_LAYOUT.label.toLowerCase() }) }}</span>
           </span>
           <span class="look-shape" :class="'look-' + AUTO_LAYOUT.id" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
@@ -168,12 +170,12 @@ const AROUND = computed(() => place.value.nav === 'top' ? 'with the dock along t
         </button>
       </div>
 
-      <h3 class="label">Getting around</h3>
+      <h3 class="label">{{ t('look.gettingAround') }}</h3>
       <div class="look-rows">
         <button class="look-row" :class="{ on: nav === 'auto', busy: busy === 'navauto' }" @click="choose('nav', 'auto')">
           <span class="look-text">
-            <span class="look-name">Automatic<span class="look-tick" v-if="nav === 'auto'"><Icon name="check" :size="11" /></span></span>
-            <span class="look-hint">Each screen decides. This one: {{ AUTO_NAV.label.toLowerCase() }}.</span>
+            <span class="look-name">{{ t('look.automatic') }}<span class="look-tick" v-if="nav === 'auto'"><Icon name="check" :size="11" /></span></span>
+            <span class="look-hint">{{ t('look.automaticNav', { nav: AUTO_NAV.label.toLowerCase() }) }}</span>
           </span>
           <span class="look-shape" :class="'look-nav-' + AUTO_NAV.id" aria-hidden="true"><i></i><i></i></span>
         </button>

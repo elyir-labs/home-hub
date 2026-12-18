@@ -27,6 +27,8 @@ somebody else's.
 """
 import asyncio, contextlib, json, logging, time
 
+from .words import wording
+
 log = logging.getLogger("hub.door_sensor")
 
 BASE = "doorsensor"
@@ -37,10 +39,11 @@ UUID_HEAD = b"elyir" + bytes([PRODUCT, 1])
 
 FAINT = -75               # quieter than this from where it is mounted, and the page says so
 FRESH = 30.0              # a sensor not heard for this long has stopped asking
-DOORS = ("Front door", "Back door", "Garage door", "A window")
+DOORS = (wording("door_sensor.frontDoor"), wording("door_sensor.backDoor"), wording("door_sensor.garageDoor"),
+         wording("door_sensor.aWindow"))
 
-NOT_YET = "This hub can't add a door sensor yet."
-GONE = "The sensor stopped answering. Press its button and try again."
+NOT_YET = wording("door_sensor.cantAddYet")
+GONE = wording("door_sensor.stoppedAnswering")
 
 
 def said(data: bytes) -> dict | None:
@@ -159,7 +162,7 @@ class DoorSensors:
 
     def begin(self) -> dict:
         """Set up was tapped: the page now asks for the press."""
-        if not self.job or self.job["state"] not in ("here", "failed"): raise ValueError("No door sensor is waiting.")
+        if not self.job or self.job["state"] not in ("here", "failed"): raise ValueError(wording("door_sensor.noneWaiting"))
         self._set("press", text=None)
         return self.status()
 
@@ -179,10 +182,10 @@ class DoorSensors:
     async def which(self, door: str, room: str) -> dict:
         """Which door it is for, and the room that door is in. The door is its name."""
         j = self.job
-        if not j or j["state"] != "which": raise ValueError("No door sensor is being added.")
+        if not j or j["state"] != "which": raise ValueError(wording("door_sensor.noneBeingAdded"))
         door = " ".join((door or "").split())
-        if not door: raise ValueError("Say which door it is for.")
-        if room not in self.hub.home.rooms: raise ValueError("The hub does not know that room.")
+        if not door: raise ValueError(wording("door_sensor.sayWhichDoor"))
+        if room not in self.hub.home.rooms: raise ValueError(wording("door_sensor.unknownRoom"))
         self.kept[j["id"]].update(door=door, room=room)
         self._keep()
         await self._announce(j["id"])
@@ -191,7 +194,7 @@ class DoorSensors:
 
     def later(self) -> dict:
         """Finish later: it keeps its place in the room, and is not on a door yet."""
-        if not self.job or self.job["state"] not in ("which", "testing", "done"): raise ValueError("No door sensor is being added.")
+        if not self.job or self.job["state"] not in ("which", "testing", "done"): raise ValueError(wording("door_sensor.noneBeingAdded"))
         self.job = None
         self._tell()
         return self.status()
@@ -206,7 +209,7 @@ class DoorSensors:
     def revisit(self, id_: str) -> dict:
         """A sensor that is not on a door yet was tapped: back to the step it stopped at."""
         k = self.kept.get(id_)
-        if not k or k.get("tested") or self.job: raise ValueError("That sensor is not waiting to be finished.")
+        if not k or k.get("tested") or self.job: raise ValueError(wording("door_sensor.notWaitingToFinish"))
         if k.get("door"):
             self.job = {"id": id_, "state": "testing", "door": k["door"], "room": k["room"],
                         "seen": {"open": False, "shut": False}}
@@ -217,7 +220,7 @@ class DoorSensors:
 
     async def forget(self, id_: str) -> dict:
         """Take a sensor off the house. The sensor itself leaves when its button is held ten seconds."""
-        if id_ not in self.kept: raise ValueError("The hub does not know that sensor.")
+        if id_ not in self.kept: raise ValueError(wording("door_sensor.unknownSensor"))
         door = self.kept.pop(id_).get("door")
         self._keep()
         self.live.pop(id_, None)
@@ -228,7 +231,7 @@ class DoorSensors:
                 await self.hub.ha.call("mqtt", "publish", None, topic=topic, payload="", retain=True)
         self.hub.log.add("door_sensor", id_, None, "forgotten", source="user")
         self._tell()
-        return {"forgotten": door or "The door sensor"}
+        return {"forgotten": door or wording("door_sensor.theDoorSensor")}
 
     # ---- the driver layer: an ordinary door sensor, over the broker ----
 

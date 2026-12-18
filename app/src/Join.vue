@@ -10,17 +10,19 @@ import Icon from './Icon.vue'
 import { isScreen } from './screen'
 import TurnPill from './TurnPill.vue'
 import { hintParts, light, lit, onTV, typing } from './tv'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 /* The house has a code and this device is not one of its phones yet. Two ways in: ask, and someone at a screen that
    is already in taps Allow (and types the passcode); or type the passcode here. Being on the Wi‑Fi alone gets nothing. */
 const emit = defineEmits<{ joined: [] }>()
-const home = ref('the house'), who = ref(''), code = ref(''), mode = ref<'ask' | 'code'>('ask'), error = ref(''), busy = ref(false), asked = ref<string | null>(null)
+const home = ref(t('join.houseFallback')), who = ref(''), code = ref(''), mode = ref<'ask' | 'code'>('ask'), error = ref(''), busy = ref(false), asked = ref<string | null>(null)
 const ua = navigator.userAgent
-const device = /iPad/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document) ? 'iPad' : /iPhone/.test(ua) ? 'iPhone'
-  : /Android/.test(ua) ? (/Mobile/.test(ua) ? 'Android phone' : 'Android tablet') : matchMedia('(max-width: 860px)').matches ? 'phone' : 'screen'
+const device = /iPad/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document) ? t('join.deviceIpad') : /iPhone/.test(ua) ? t('join.deviceIphone')
+  : /Android/.test(ua) ? (/Mobile/.test(ua) ? t('join.deviceAndroidPhone') : t('join.deviceAndroidTablet')) : matchMedia('(max-width: 860px)').matches ? t('join.devicePhone') : t('join.deviceScreen')
 /* A screen on the wall is nobody's, so it is not asked for a name: it takes its room's once it has one (design/companion/, C). */
 const screen = isScreen()
-const name = computed(() => { if (screen) return 'A screen'; const w = who.value.trim(); return w ? `${w}'s ${device}` : `A ${device}` })
+const name = computed(() => { if (screen) return t('join.nameScreen'); const w = who.value.trim(); return w ? t('join.nameWho', { who: w, device }) : t('join.nameDevice', { device }) })
 let poll: number | undefined
 const preview = new URLSearchParams(location.search).get('join') === '1'   // ?join=1 keeps the screen up against a hub that would let this device in
 /* On a TV (design/tv-join/, C): the screen plugged into the hub is already in. Any other asks every phone as it comes
@@ -67,14 +69,14 @@ async function check() {
   try {
     const c = await claimJoin(asked.value)
     if (c.state === 'allowed') done()
-    else if (c.state === 'gone') { clearInterval(poll); asked.value = null; error.value = tv ? 'Not this time. Type the passcode.' : 'Not this time. Ask again, or type the passcode.' }
+    else if (c.state === 'gone') { clearInterval(poll); asked.value = null; error.value = tv ? t('join.notThisTimeTv') : t('join.notThisTime') }
   } catch {}
 }
 function cancel() { clearInterval(poll); asked.value = null }
 async function withCode() {
   if (busy.value) return
   error.value = ''
-  if (!/^\d{4,8}$/.test(code.value)) { error.value = 'A passcode is 4 to 8 digits.'; return }
+  if (!/^\d{4,8}$/.test(code.value)) { error.value = t('join.codeShort'); return }
   busy.value = true
   try { await joinWithCode(code.value, name.value, screen ? 'screen' : undefined); remember(code.value); done() } catch (e: any) { error.value = e.message; if (tv) code.value = '' }
   busy.value = false
@@ -86,17 +88,17 @@ async function withCode() {
     <div class="tvj" :style="{ zoom: scale }">
       <div class="tvj-ask">
         <span class="tvj-mark"><Icon name="home" :size="40" /></span>
-        <h1>This TV is for {{ home.replace(/ (\S+)$/, '\u00a0$1') }}.</h1>
-        <p class="tvj-lede">Say yes on a phone that already uses the house, or type the house passcode with the remote's numbers or the pad.</p>
-        <div class="tvj-code" aria-label="The passcode"><i v-for="i in boxes" :key="i" :class="{ on: i <= code.length, now: i === code.length + 1 }"></i></div>
-        <p class="tvj-error">{{ busy ? 'Joining…' : error }}</p>
-        <p class="tvj-waiting" v-if="asked"><span class="pulse-dot"></span>Asked every phone in the house</p>
+        <h1>{{ t('join.tvHead', { home: home.replace(/ (\S+)$/, '\u00a0$1') }) }}</h1>
+        <p class="tvj-lede">{{ t('join.tvLede') }}</p>
+        <div class="tvj-code" :aria-label="t('join.passcodeAria')"><i v-for="i in boxes" :key="i" :class="{ on: i <= code.length, now: i === code.length + 1 }"></i></div>
+        <p class="tvj-error">{{ busy ? t('join.joining') : error }}</p>
+        <p class="tvj-waiting" v-if="asked"><span class="pulse-dot"></span>{{ t('join.askedEveryPhone') }}</p>
       </div>
       <div class="tvj-pad" ref="padEl">
         <button v-for="k in PAD" :key="k" class="tvj-k" :class="{ small: k === 'del', go: k === 'join', off: k === 'join' && code.length < 4 }" :data-k="k"
-                data-tv :data-tv-start="k === '1' ? '' : undefined" :aria-label="k === 'del' ? 'Take one off' : undefined"
-                :data-hint="k === 'del' ? 'OK|Take one off;Back|Take one off' : k === 'join' ? 'OK|Join the house' : `OK|Type ${k};0–9|Type straight in`"
-                @click="key(k)">{{ k === 'del' ? '⌫' : k === 'join' ? 'Join' : k }}</button>
+                data-tv :data-tv-start="k === '1' ? '' : undefined" :aria-label="k === 'del' ? t('join.takeOneOff') : undefined"
+                :data-hint="k === 'del' ? `OK|${t('join.takeOneOff')};Back|${t('join.takeOneOff')}` : k === 'join' ? `OK|${t('join.hintJoin')}` : `OK|${t('join.hintType', { k })};0–9|${t('join.hintTypeStraight')}`"
+                @click="key(k)">{{ k === 'del' ? '⌫' : k === 'join' ? t('join.join') : k }}</button>
       </div>
       <div class="tvj-hint" aria-live="polite"><span v-for="(h, i) in hint" :key="i">{{ h.before }}<kbd v-for="k in h.keys" :key="k">{{ k }}</kbd>{{ h.words }}</span></div>
     </div>
@@ -104,46 +106,46 @@ async function withCode() {
   <main v-else class="setup join">
     <section class="setup-page" v-if="screen">
       <span class="setup-mark"><Icon name="home" :size="30" /></span>
-      <h1 class="display">This screen is for {{ home }}.</h1>
+      <h1 class="display">{{ t('join.screenHead', { home }) }}</h1>
       <template v-if="!asked">
-        <p class="setup-lede">Its hub is on this Wi‑Fi. Type the house passcode to finish.</p>
-        <input class="input code-input screen-code" v-model="code" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="8" placeholder="••••" aria-label="The passcode" @keydown.enter="withCode" />
+        <p class="setup-lede">{{ t('join.screenLede') }}</p>
+        <input class="input code-input screen-code" v-model="code" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="8" placeholder="••••" :aria-label="t('join.passcodeAria')" @keydown.enter="withCode" />
         <p class="error" v-if="error">{{ error }}</p>
         <div class="setup-actions">
-          <button class="button big" :class="{ busy }" :disabled="code.length < 4" @click="withCode">Continue</button>
-          <button class="button ghost big" @click="ask">Ask from another screen</button>
+          <button class="button big" :class="{ busy }" :disabled="code.length < 4" @click="withCode">{{ t('common.continue') }}</button>
+          <button class="button ghost big" @click="ask">{{ t('join.askFromScreen') }}</button>
         </div>
       </template>
       <template v-else>
-        <p class="setup-lede">Asked. Say yes on a phone or another screen in the house, and this one opens by itself.</p>
-        <p class="setup-status"><span class="pulse-dot"></span> Waiting for a yes…</p>
-        <p class="setup-foot"><button class="linkish" @click="cancel">Type the passcode instead</button></p>
+        <p class="setup-lede">{{ t('join.screenAsked') }}</p>
+        <p class="setup-status"><span class="pulse-dot"></span> {{ t('join.waitingYes') }}</p>
+        <p class="setup-foot"><button class="linkish" @click="cancel">{{ t('join.typeInstead') }}</button></p>
       </template>
     </section>
     <section class="setup-page" v-else>
       <span class="setup-mark"><Icon name="phone" :size="30" /></span>
-      <h1 class="display">Join {{ home }}.</h1>
+      <h1 class="display">{{ t('join.phoneHead', { home }) }}</h1>
       <template v-if="!asked">
-        <p class="setup-lede">This {{ device }} is new here. Someone at the wall screen can allow it, or you can type the house's passcode.</p>
-        <label class="field"><span class="field-label">Your name <span class="field-opt">· so the house knows whose this is</span></span>
-          <input class="input" v-model="who" autocomplete="given-name" autocapitalize="words" placeholder="Sam" @keydown.enter="mode === 'code' ? withCode() : ask()" /></label>
-        <label class="field" v-if="mode === 'code'"><span class="field-label">The passcode</span>
+        <p class="setup-lede">{{ t('join.phoneLede', { device }) }}</p>
+        <label class="field"><span class="field-label">{{ t('join.yourName') }} <span class="field-opt">· {{ t('join.yourNameWhy') }}</span></span>
+          <input class="input" v-model="who" autocomplete="given-name" autocapitalize="words" :placeholder="t('join.yourNamePlaceholder')" @keydown.enter="mode === 'code' ? withCode() : ask()" /></label>
+        <label class="field" v-if="mode === 'code'"><span class="field-label">{{ t('join.passcode') }}</span>
           <input class="input code-input secret" v-model="code" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="8" placeholder="••••" @keydown.enter="withCode" /></label>
         <p class="error" v-if="error">{{ error }}</p>
         <div class="setup-actions" v-if="mode === 'ask'">
-          <button class="button big" :class="{ busy }" @click="ask">Ask to join</button>
-          <button class="button ghost" @click="mode = 'code'; error = ''">I know the passcode</button>
+          <button class="button big" :class="{ busy }" @click="ask">{{ t('join.askToJoin') }}</button>
+          <button class="button ghost" @click="mode = 'code'; error = ''">{{ t('join.knowPasscode') }}</button>
         </div>
         <div class="setup-actions" v-else>
-          <button class="button big" :class="{ busy }" :disabled="code.length < 4" @click="withCode">Join</button>
-          <button class="button ghost" @click="mode = 'ask'; error = ''">Ask instead</button>
+          <button class="button big" :class="{ busy }" :disabled="code.length < 4" @click="withCode">{{ t('join.join') }}</button>
+          <button class="button ghost" @click="mode = 'ask'; error = ''">{{ t('join.askInstead') }}</button>
         </div>
-        <p class="setup-foot">Connect to your home Wi‑Fi first. You can see and remove phones any time in <i>People</i>.</p>
+        <p class="setup-foot"><Words k="join.phoneFoot"><template #people><i>{{ t('join.people') }}</i></template></Words></p>
       </template>
       <template v-else>
-        <p class="setup-lede">Asked as <b>{{ name }}</b>. On the wall screen, or on a phone that already uses the house, tap <b>Allow</b>.</p>
-        <p class="setup-status"><span class="pulse-dot"></span> Waiting for someone to answer…</p>
-        <div class="setup-actions"><button class="button ghost" @click="cancel">Cancel</button></div>
+        <p class="setup-lede"><Words k="join.phoneAsked"><template #name><b>{{ name }}</b></template><template #allow><b>{{ t('join.allow') }}</b></template></Words></p>
+        <p class="setup-status"><span class="pulse-dot"></span> {{ t('join.waitingAnswer') }}</p>
+        <div class="setup-actions"><button class="button ghost" @click="cancel">{{ t('common.cancel') }}</button></div>
       </template>
     </section>
     <TurnPill v-if="screen" />

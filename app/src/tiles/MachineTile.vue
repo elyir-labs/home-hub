@@ -19,10 +19,11 @@ import type { Device, Room } from '../api'
 import { iconFor, isDead, perform, store } from '../store'
 import { asDevice, featureName, type Machine } from '../machines'
 import Icon from '../Icon.vue'
+import { t } from '../words'
 
 defineProps<{ machine: Machine; room?: Room | null }>()
 const on = (d: Device) => d.state === 'on'
-const word = (d: Device) => isDead(d) ? 'Not answering' : on(d) ? 'On' : 'Off'
+const word = (d: Device) => isDead(d) ? t('tiles.notAnswering') : on(d) ? t('common.on') : t('common.off')
 function tap(d: Device) {
   if (isDead(d)) return
   perform(d, on(d) ? 'off' : 'on', undefined, { state: on(d) ? 'off' : 'on' })
@@ -42,7 +43,7 @@ function tap(d: Device) {
         <button v-for="d in machine.devices" :key="d.id" class="machine-row"
                 :class="{ on: on(d), dead: isDead(d), pending: !!store.pending[d.id] }"
                 :disabled="isDead(d)" :aria-pressed="on(d)" @click="tap(d)" v-hold="() => (store.opened = d)"
-                :title="`Hold to open ${featureName(d, machine.name, room)}`">
+                :title="t('tiles.holdToOpen', { name: featureName(d, machine.name, room) })">
           <Icon :name="iconFor(d)" :size="15" />
           <span class="machine-row-name">{{ featureName(d, machine.name, room) }}</span>
           <span class="machine-row-state">{{ word(d) }}</span>

@@ -11,11 +11,12 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { deviceById, roomOf, store } from './store'
 import { webrtc, mjpeg, type Live } from './live'
 import { ageLabel, useStill } from './still'
+import { t } from './words'
 
 const cam = computed(() => store.ringing ? deviceById(store.ringing.camera) : undefined)
 const where = computed(() => {
   const r = cam.value && roomOf(cam.value)
-  return r && r.id !== 'unassigned' ? r.name.toLowerCase() : (cam.value?.name.toLowerCase() ?? 'door')
+  return r && r.id !== 'unassigned' ? r.name.toLowerCase() : (cam.value?.name.toLowerCase() ?? t('tv.door'))
 })
 const video = ref<HTMLVideoElement>(), moving = ref<HTMLImageElement>()
 const playing = ref(false)
@@ -48,14 +49,14 @@ watch(() => cam.value?.id, start)
           <img v-if="still.url" class="door-pic" :src="still.url" alt="" />
           <img ref="moving" class="door-pic door-moving" :class="{ on: playing }" alt="" />
           <video ref="video" class="door-pic door-video" :class="{ on: playing }" autoplay muted playsinline></video>
-          <span class="door-live" :class="{ on: playing }">{{ playing ? 'Live' : still.url ? ageLabel(still.at) : 'Connecting' }}</span>
+          <span class="door-live" :class="{ on: playing }">{{ playing ? t('tv.live') : still.url ? ageLabel(still.at) : t('tv.connecting') }}</span>
         </div>
         <div class="door-txt">
-          <div class="door-t">Someone's at the {{ where }}</div>
-          <div class="door-s">Just now · goes in a minute</div>
+          <div class="door-t">{{ t('tv.someonesAt', { where }) }}</div>
+          <div class="door-s">{{ t('tv.doorSub') }}</div>
         </div>
       </div>
-      <div class="door-keys"><span><kbd>OK</kbd>Bigger</span><span><kbd>Back</kbd>Not now</span></div>
+      <div class="door-keys"><span><kbd>OK</kbd>{{ t('tv.bigger') }}</span><span><kbd>Back</kbd>{{ t('common.notNow') }}</span></div>
     </div>
   </div>
 </template>

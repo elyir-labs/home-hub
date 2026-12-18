@@ -7,6 +7,7 @@ import { ref } from 'vue'
 defineProps<{ small?: boolean }>()
 import { restoreBackup } from './api'
 import { store, notify } from './store'
+import { t } from './words'
 
 /* Put a backup back: pick the file, the hub stops, unpacks and comes back as the house it was. */
 const busy = ref(false), note = ref('')
@@ -17,7 +18,7 @@ async function pick(e: Event) {
   try {
     const r = await restoreBackup(f)
     store.restoring = true
-    note.value = `Restoring ${r.manifest?.home ? `“${r.manifest.home}”` : 'the backup'}. The hub restarts; this screen comes back on its own.`
+    note.value = r.manifest?.home ? t('drive.restoringNamed', { home: r.manifest.home }) : t('drive.restoring')
   } catch (err: any) { note.value = err.message; notify(err.message, 'error') }
   busy.value = false
 }
@@ -26,7 +27,7 @@ async function pick(e: Event) {
 <template>
   <div class="restore">
     <label class="button ghost" :class="{ busy, small }">
-      {{ busy ? 'Sending…' : 'Restore a backup' }}
+      {{ busy ? t('drive.sending') : t('drive.restore') }}
       <input type="file" accept=".gz,.tgz,application/gzip,application/x-gzip" hidden :disabled="busy || store.restoring" @change="pick" />
     </label>
     <p class="field-hint" v-if="note">{{ note }}</p>

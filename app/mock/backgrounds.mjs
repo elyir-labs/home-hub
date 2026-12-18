@@ -23,7 +23,7 @@ export function roomBackgrounds(ambient, rooms, push) {
       if (req.method !== 'PUT') { json(405, { detail: 'Not supported.' }); return true }
       let picture = null
       try { picture = JSON.parse(new TextDecoder().decode(req.bytes ?? new Uint8Array())).picture ?? null } catch { /* an empty body follows the name */ }
-      if (picture !== null && picture !== 'plain' && !KINDS.includes(picture)) { json(400, { detail: 'There is no such picture.' }); return true }
+      if (picture !== null && picture !== 'plain' && !KINDS.includes(picture)) { json(400, { detail: 'That picture is no longer here.' }); return true }
       if (picture === null) delete ambient.pictures[target]
       else ambient.pictures[target] = picture
       push({ type: 'ambient', ambient }); json(200, ambient.pictures)

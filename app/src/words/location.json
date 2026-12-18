@@ -1,0 +1,23 @@
+{
+  "about": "Where home is: the location sheet and the same picker on the setup screen, which set the sky, sunrise, weather and time zone.",
+  "words": {
+    "lede": { "text": "The sky, sunrise and weather follow this. The hub sends it to Met.no for the forecast, and to Open-Meteo and OpenStreetMap to find towns.", "where": "First line of the location sheet, above the picker", "note": "Saving it also sets the house's time zone and whether it reads °F (US) or °C. A typed name goes to Open-Meteo's geocoder, a point to OpenStreetMap's Nominatim for a town name, and the weather comes from Met.no for that point. Find it automatically asks ipwho.is from the hub's public address, which is said on that button rather than here." },
+    "useDevice": { "text": "Use this device's location", "where": "Button at the top of the location picker; only shown where the browser can share a location (a secure page with geolocation)" },
+    "findAuto": { "text": "Find it automatically", "where": "Second button at the top of the location picker", "note": "Looks up the hub's public internet address with ipwho.is; city-level only" },
+    "searchPlaceholder": { "text": "Search a town, or type coordinates", "where": "Placeholder in the location search box", "note": "Searches after 2 or more letters, 350 ms after typing stops; coordinates are two numbers separated by a comma or space" },
+    "theseCoords": { "text": "These coordinates", "where": "The one result shown when the search box holds two numbers; replaced by a town name once picked if one can be found" },
+    "searching": { "text": "Searching…", "where": "Status line under the location search box while a search runs" },
+    "noPlaces": { "text": "No places found. Try a bigger town nearby.", "where": "Status line under the location search box when a search finds nothing", "note": "The geocoder returns at most 6 towns" },
+    "searchDown": { "text": "Search is not available right now.", "where": "Status line under the location search box when the search service could not be reached" },
+    "askingInternet": { "text": "Asking the internet where this hub is…", "where": "Status line while Find it automatically works" },
+    "autoFound": { "text": "Roughly right for the sky and weather. Search below if it is off.", "where": "Status line after Find it automatically found a town, which is now shown as the choice below" },
+    "autoFailed": { "text": "Could not work it out. Search for your town instead.", "where": "Status line when Find it automatically failed" },
+    "askingDevice": { "text": "Asking this device…", "where": "Status line while waiting for the browser to share this phone's or computer's location", "note": "Gives up after 12 seconds" },
+    "thisDevice": { "text": "This device", "where": "Name shown for the chosen place when the device shared a location but no town name could be found for it" },
+    "deviceRefused": { "text": "This device would not share its location.", "where": "Status line when the browser refused or timed out sharing the location" },
+    "saved": { "text": "Home is {place}.", "where": "Toast after the location is saved; {place} is the town's name" },
+    "savedWeather": { "text": "Home is {place}. Weather is on its way.", "where": "Toast after the location is saved and weather was set up for the first time; {place} is the town's name", "note": "Weather comes from Met.no and is set up only when the house had none" },
+    "saveFailed": { "text": "Could not save: {reason}", "where": "Status line under the picker when saving failed; {reason} is the hub's error message" },
+    "useThis": { "text": "Use this", "where": "Button beside the chosen place when the house has no location yet (setup); it reads Save once one is set" }
+  }
+}
