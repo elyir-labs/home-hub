@@ -146,7 +146,7 @@ class ZigbeeTests(unittest.TestCase):
         async def go():
             hub = FakeHub(); hub.ha.fail.add("mqtt/subscribe"); p = Pairing(hub)
             s = await p.start("zigbee")
-            self.assertEqual(s["state"], "failed"); self.assertIn("Could not start", s["text"])
+            self.assertEqual(s, s | {"state": "failed", "text": "The house couldn't start looking for it. Try again in a moment."})
         run(go())
 
 
@@ -181,7 +181,7 @@ class ZWaveTests(unittest.TestCase):
         async def go():
             hub = FakeHub(); hub.ha.results["config_entries/get"] = []; p = Pairing(hub)
             s = await p.start("zwave")
-            self.assertEqual(s["state"], "failed"); self.assertIn("not connected", s["text"])
+            self.assertEqual(s["state"], "failed"); self.assertIn("The stick that adds these", s["text"])
         run(go())
 
 

@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4680 entries</span><span>316 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 14</span><span>Vague amount or time: 70</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 99</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 119</span></div>
+  <div class="sum"><span>4679 entries</span><span>316 flagged</span><span>Twist at the end: 4</span><span>Describes by negation: 13</span><span>Vague amount or time: 70</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 99</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 119</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
@@ -91,7 +91,7 @@
     <a href="#houses-app-notifications">Houses app · notifications <span>12</span></a>
     <a href="#houses-app-adding">Houses app · adding <span>52</span></a>
     <a href="#hub-address">Hub · address <span>8</span></a>
-    <a href="#hub-api">Hub · api <span>135</span></a>
+    <a href="#hub-api">Hub · api <span>134</span></a>
     <a href="#hub-assistant">Hub · assistant <span>28</span></a>
     <a href="#hub-backgrounds">Hub · backgrounds <span>1</span></a>
     <a href="#hub-backup">Hub · backup <span>3</span></a>
@@ -17842,7 +17842,7 @@
     <table>
       <tr>
         <td class="key">stillStarting</td>
-        <td><div class="text">The hub is still starting.</div></td>
+        <td><div class="text">The hub is still starting. Try again in a minute.</div></td>
         <td class="where">Error toast on any screen when something that needs the house (a device, a room, a scene, a setting) is tapped while the hub is still connecting to its home engine</td>
       </tr>
       <tr>
@@ -17852,8 +17852,8 @@
       </tr>
       <tr>
         <td class="key">driverStarting</td>
-        <td><div class="text">The hub is still starting.</div></td>
-        <td class="where">Line on the starting screen (the full-screen wait while the hub comes up, and setup's first page) while the home engine does not answer at all<div class="note">The same words as stillStarting, shown in a different place</div></td>
+        <td><div class="text">This takes a minute or two. Nothing needs doing.</div></td>
+        <td class="where">Under The hub is starting (or Setting up the house…) on every screen, while the home engine inside the hub is not answering yet<div class="note">The same words as stillStarting, shown in a different place</div></td>
       </tr>
       <tr>
         <td class="key">driverSetUpSeparately</td>
@@ -17862,13 +17862,8 @@
       </tr>
       <tr>
         <td class="key">driverKeyStopped</td>
-        <td><div class="text">The saved key no longer works.</div></td>
-        <td class="where">Line on the starting screen when the hub's saved key to its home engine is refused</td>
-      </tr>
-      <tr>
-        <td class="key">driverReconnecting</td>
-        <td><div class="text">Reconnecting inside the hub.</div></td>
-        <td class="where">Line on the starting screen after the connection to the home engine dropped, while the hub reconnects<div class="note">The hub tries again about a second later</div></td>
+        <td><div class="text">The hub can no longer get into its own records, so this won't clear by itself. The switches on the wall still work.</div></td>
+        <td class="where">Under Reconnecting on every screen, when the home engine inside the hub refuses the hub's saved key<div class="note">There is no way back from this on screen yet once the house is set up; docs/wording.md says so.</div></td>
       </tr>
       <tr>
         <td class="key">ownerNameNeeded</td>
@@ -17917,7 +17912,7 @@
       </tr>
       <tr>
         <td class="key">noSuchRoom</td>
-        <td><div class="text">No such room.</div></td>
+        <td><div class="text">That room is no longer here.</div></td>
         <td class="where">Error on a wall screen's which-room question when the room picked no longer exists</td>
       </tr>
       <tr>
@@ -17947,8 +17942,8 @@
       </tr>
       <tr>
         <td class="key">onHomeChoices</td>
-        <td><div class="text">On Home is never, or when it's on.</div></td>
-        <td class="where">Error toast when a device's On Home choice is something other than the two the pane offers<div class="note">Only seen if the panel sends a bad request</div></td>
+        <td><div class="text">on Home is never, or on</div></td>
+        <td class="where">Error toast when a device's On Home choice is something other than the two the pane offers<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
       <tr>
         <td class="key">kindLight</td>
@@ -18132,8 +18127,8 @@
       </tr>
       <tr>
         <td class="key">brightnessRange</td>
-        <td><div class="text">A brightness is 0 to 255.</div></td>
-        <td class="where">Error toast when a bridge's nightlight is set to a level outside 0 to 255<div class="note">Only seen if the panel sends a bad request; the panel's slider never shows 0 to 255</div></td>
+        <td><div class="text">a brightness is 0 to 255</div></td>
+        <td class="where">Error toast when a bridge's nightlight is set to a level outside 0 to 255<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
       <tr>
         <td class="key">notASwitchCode</td>
@@ -18142,8 +18137,8 @@
       </tr>
       <tr>
         <td class="key">noSwitchNamed</td>
-        <td><div class="text">No switch was named.</div></td>
-        <td class="where">Error toast when adding or setting up a wall switch and no switch was picked<div class="note">Only seen if the panel sends a bad request</div></td>
+        <td><div class="text">no switch was named</div></td>
+        <td class="where">Error toast when adding or setting up a wall switch and no switch was picked<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
       <tr>
         <td class="key">noWallSwitch</td>
@@ -18155,9 +18150,9 @@
         <td><div class="text">unknown step</div></td>
         <td class="where">Error toast during wall switch setup for a step the hub doesn't have<div class="note">Only seen if the panel sends a bad request</div></td>
       </tr>
-      <tr>
+      <tr class="flagged">
         <td class="key">noSuchLink</td>
-        <td><div class="text">No such link.</div></td>
+        <td><div class="text">Those two switches are no longer paired.</div><div class="flags"><span class="flag">Number spelled out</span></div></td>
         <td class="where">Error toast when unlinking two switches wired to one light, if they were already unlinked</td>
       </tr>
       <tr>
@@ -18182,7 +18177,7 @@
       </tr>
       <tr>
         <td class="key">radioRefusedCode</td>
-        <td><div class="text">The radio did not take the code: <span class="hole">{why}</span></div></td>
+        <td><div class="text">That code didn't work. Check it against the one on the switch, and try again.</div></td>
         <td class="where">Error on Add a switch when the hub's radio refused the code read off a switch; {why} is the radio's error, in English</td>
       </tr>
       <tr>
@@ -18327,7 +18322,7 @@
       </tr>
       <tr>
         <td class="key">noSuchPhone</td>
-        <td><div class="text">No such phone.</div></td>
+        <td><div class="text">That phone is no longer here.</div></td>
         <td class="where">Error toast on People when removing a phone that is already gone</td>
       </tr>
       <tr>
@@ -18352,22 +18347,22 @@
       </tr>
       <tr>
         <td class="key">twoSpeakers</td>
-        <td><div class="text">Two speakers.</div></td>
-        <td class="where">Error toast when a speaker pair is answered for other than two speakers<div class="note">Only seen if the panel sends a bad request</div></td>
+        <td><div class="text">two speakers are needed</div></td>
+        <td class="where">Error toast when a speaker pair is answered for other than two speakers<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
       <tr>
         <td class="key">notADay</td>
-        <td><div class="text">That isn't a day.</div></td>
-        <td class="where">Error a resting screen gets when it asks for the day's lines with something that isn't a date<div class="note">Only seen if a screen sends a bad request</div></td>
+        <td><div class="text">not a day</div></td>
+        <td class="where">Error a resting screen gets when it asks for the day's lines with something that isn't a date<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
       <tr>
         <td class="key">nothingUp</td>
-        <td><div class="text">Nothing like that is up.</div></td>
+        <td><div class="text">That is no longer on the board.</div></td>
         <td class="where">Error toast on the family board when removing a note that is already gone</td>
       </tr>
       <tr>
         <td class="key">noSuchScreen</td>
-        <td><div class="text">No such screen.</div></td>
+        <td><div class="text">That screen is no longer here.</div></td>
         <td class="where">Error toast on Your screens when changing a screen the hub no longer knows</td>
       </tr>
       <tr>
@@ -18382,7 +18377,7 @@
       </tr>
       <tr>
         <td class="key">musicSearchFailed</td>
-        <td><div class="text">The music could not be searched: <span class="hole">{why}</span></div></td>
+        <td><div class="text">The music couldn't be searched just now. Try again in a moment.</div></td>
         <td class="where">Error toast in the music pane when the search failed; {why} is the music engine's error, in English</td>
       </tr>
       <tr>
@@ -18397,7 +18392,7 @@
       </tr>
       <tr>
         <td class="key">speakerRefused</td>
-        <td><div class="text">The speaker did not take it: <span class="hole">{why}</span></div></td>
+        <td><div class="text">The speaker didn't start it. Try again in a moment.</div></td>
         <td class="where">Error toast in the music pane or a speaker's card when a speaker refused play, pause, next or volume; {why} is the music engine's error, in English</td>
       </tr>
       <tr>
@@ -18510,10 +18505,10 @@
         <td><div class="text">unknown rule</div></td>
         <td class="where">Error toast on Routines when changing or removing a routine that is already gone</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">notALanguageTag</td>
-        <td><div class="text">That is not a language tag.</div><div class="flags"><span class="flag">Describes by negation</span></div></td>
-        <td class="where">Error toast on The hub's language when the language sent isn't one<div class="note">Only seen if the panel sends a bad request; 'language tag' is a developer's word</div></td>
+        <td><div class="text">not a language tag</div></td>
+        <td class="where">Error toast on The hub's language when the language sent isn't one<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
     </table>
   </section>
@@ -18671,7 +18666,7 @@
     <table>
       <tr>
         <td class="key">noSuchPicture</td>
-        <td><div class="text">There is no such picture.</div></td>
+        <td><div class="text">That picture is no longer here.</div></td>
         <td class="where">Error toast under Background photos (How it looks) when a built-in picture is chosen that this hub doesn't have; only an out-of-date page reaches it</td>
       </tr>
     </table>
@@ -19845,8 +19840,8 @@
       </tr>
       <tr>
         <td class="key">keySource</td>
-        <td><div class="text">Keys come pasted or from a GitHub username.</div></td>
-        <td class="where">Error toast on For working on the hub if a key arrives from somewhere else; only a tampered request reaches it</td>
+        <td><div class="text">keys come pasted or from a GitHub username</div></td>
+        <td class="where">Error toast on For working on the hub if a key arrives from somewhere else; only a tampered request reaches it<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
       <tr>
         <td class="key">noKey</td>
@@ -20060,7 +20055,7 @@
     <table>
       <tr>
         <td class="key">noSuchStrip</td>
-        <td><div class="text">No such light strip.</div></td>
+        <td><div class="text">That light strip is no longer here.</div></td>
         <td class="where">Error message when a phone or TV asks a strip to follow the picture and the hub doesn't know that strip<div class="note">Only happens if the strip was removed while the screen was open.</div></td>
       </tr>
       <tr>
@@ -20070,8 +20065,8 @@
       </tr>
       <tr>
         <td class="key">fourCorners</td>
-        <td><div class="text">Four corners.</div></td>
-        <td class="where">Error shown on the light-behind-the-TV setup when where the TV is in the camera's view didn't arrive as four corners<div class="note">A person can't cause this by marking; it means the screen sent something wrong.</div></td>
+        <td><div class="text">four corners, each two numbers from 0 to 1</div></td>
+        <td class="where">Error shown on the light-behind-the-TV setup when where the TV is in the camera's view didn't arrive as four corners<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
       <tr>
         <td class="key">whichWay</td>
@@ -21034,8 +21029,8 @@
       </tr>
       <tr>
         <td class="key">fixtureLead</td>
-        <td><div class="text">A fixture is led by its fan or by its light.</div></td>
-        <td class="where">Error toast when choosing which part of a ceiling fan with a light leads its card, if the choice is neither<div class="note">The panel only offers the two, so a person shouldn't see this</div></td>
+        <td><div class="text">a fixture is led by its fan or its light</div></td>
+        <td class="where">Error toast when choosing which part of a ceiling fan with a light leads its card, if the choice is neither<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
       <tr>
         <td class="key">notAFanLight</td>
@@ -21044,7 +21039,7 @@
       </tr>
       <tr>
         <td class="key">noSuchSpeakers</td>
-        <td><div class="text">No such speakers.</div></td>
+        <td><div class="text">Those speakers are no longer here.</div></td>
         <td class="where">Error toast when answering whether two speakers are a pair, if either is gone or isn't a speaker</td>
       </tr>
       <tr>
@@ -21203,8 +21198,8 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       </tr>
       <tr>
         <td class="key">couldNotStart</td>
-        <td><div class="text">Could not start: <span class="hole">{why}</span></div></td>
-        <td class="where">The reason on Add's That didn't work page when the radio could not be opened; {why} is the error, often the engine's own words or noConnection or matterCodeNeeded</td>
+        <td><div class="text">The house couldn't start looking for it. Try again in a moment.</div></td>
+        <td class="where">The reason on Add's That didn't work page when looking for a new device could not start, for a reason that is not one of the house's own sentences</td>
       </tr>
       <tr>
         <td class="key">stopped</td>
@@ -21268,8 +21263,8 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       </tr>
       <tr>
         <td class="key">noConnection</td>
-        <td><div class="text">the Z-Wave radio is not connected</div></td>
-        <td class="where">Filled into Could not start: {why} when the hub's Z-Wave radio is not running<div class="note">Lowercase because it follows a colon.</div></td>
+        <td><div class="text">The stick that adds these isn't working. Check that it's plugged into the hub, then try again.</div></td>
+        <td class="where">The reason on Add's That didn't work page when the hub's Z-Wave radio is not running</td>
       </tr>
       <tr class="flagged">
         <td class="key">zwaveListening</td>
@@ -21409,7 +21404,7 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       <tr>
         <td class="key">matterCodeNeeded</td>
         <td><div class="text">The pairing code on the device is needed.</div></td>
-        <td class="where">Filled into Could not start: {why} when a Matter device is added without its code</td>
+        <td class="where">The reason on Add's That didn't work page when a Matter device is added without its code</td>
       </tr>
       <tr>
         <td class="key">matterTalking</td>
@@ -21465,12 +21460,12 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       </tr>
       <tr>
         <td class="key">badSpan</td>
-        <td><div class="text">For a day, for 3 days, or keep.</div></td>
-        <td class="where">Error toast when letting a phone in for a length of time the hub doesn't offer; only a tampered request reaches it<div class="note">The panel's buttons for the three lengths are its own words.</div></td>
+        <td><div class="text">a span is a day, 3 days, or keep</div></td>
+        <td class="where">Error toast when letting a phone in for a length of time the hub doesn't offer; only a tampered request reaches it<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
       <tr>
         <td class="key">noSuchPhone</td>
-        <td><div class="text">No such phone.</div></td>
+        <td><div class="text">That phone is no longer here.</div></td>
         <td class="where">Error toast on People when a phone was removed on another screen before this change reached it</td>
       </tr>
       <tr>
@@ -21811,12 +21806,12 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       </tr>
       <tr>
         <td class="key">couldNotSignIn</td>
-        <td><div class="text">Could not sign in: <span class="hole">{why}</span></div></td>
+        <td><div class="text">Couldn't sign in. It said: <span class="hole">{why}</span></div></td>
         <td class="where">Line under Device messages in the Connections list, on first run, and in Needs a look, when the hub could not give it its password; {why} is the engine's own error, in English<div class="note">Tried again after 5 minutes, or at once from Needs a look.</div></td>
       </tr>
       <tr>
         <td class="key">couldNotConnect</td>
-        <td><div class="text">Could not connect: <span class="hole">{why}</span></div></td>
+        <td><div class="text">Couldn't connect. It said: <span class="hole">{why}</span></div></td>
         <td class="where">Line under a connection in the Connections list, on first run, and in Needs a look, when the hub could not connect it; {why} is the engine's own error, in English<div class="note">Tried again after 5 minutes, or at once from Needs a look.</div></td>
       </tr>
     </table>
@@ -22513,8 +22508,8 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
     <table>
       <tr>
         <td class="key">needsId</td>
-        <td><div class="text">A screen needs its own id.</div></td>
-        <td class="where">Error toast on This screen when answering what the screen is (TV or wall screen) fails because the screen's browser lost or never made its id<div class="note">Normally only a damaged browser profile or a malformed request reaches it.</div></td>
+        <td><div class="text">a screen needs its own id</div></td>
+        <td class="where">Error toast on This screen when answering what the screen is (TV or wall screen) fails because the screen's browser lost or never made its id<div class="note">A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead.</div></td>
       </tr>
     </table>
   </section>

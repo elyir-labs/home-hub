@@ -17,7 +17,7 @@
     "ringOff": { "text": "Not working", "where": "Line under Ring in the Connections list when its service is not answering", "note": "Must start with Not working: health.py reads that to word its Needs a look line." },
     "ringSignIn": { "text": "Sign in once to bring in the alarm, cameras and sensors.", "where": "Line under Ring in the Connections list, beside a Sign in button, until somebody has signed in" },
     "ringReady": { "text": "Signed in", "where": "Line under Ring in the Connections list once its things have arrived" },
-    "couldNotSignIn": { "text": "Could not sign in: {why}", "where": "Line under Device messages in the Connections list, on first run, and in Needs a look, when the hub could not give it its password; {why} is the engine's own error, in English", "note": "Tried again after 5 minutes, or at once from Needs a look." },
-    "couldNotConnect": { "text": "Could not connect: {why}", "where": "Line under a connection in the Connections list, on first run, and in Needs a look, when the hub could not connect it; {why} is the engine's own error, in English", "note": "Tried again after 5 minutes, or at once from Needs a look." }
+    "couldNotSignIn": { "text": "Couldn't sign in. It said: {why}", "where": "Line under Device messages in the Connections list, on first run, and in Needs a look, when the hub could not give it its password; {why} is the engine's own error, in English", "note": "Tried again after 5 minutes, or at once from Needs a look." },
+    "couldNotConnect": { "text": "Couldn't connect. It said: {why}", "where": "Line under a connection in the Connections list, on first run, and in Needs a look, when the hub could not connect it; {why} is the engine's own error, in English", "note": "Tried again after 5 minutes, or at once from Needs a look." }
   }
 }

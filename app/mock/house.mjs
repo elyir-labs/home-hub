@@ -721,7 +721,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (p === '/speakers/pair' && req.method === 'POST') { let raw = ''; req.on('data', c => (raw += c)); return req.on('end', () => {
       let b = {}; try { b = JSON.parse(raw) } catch {}
       const [x, y] = (b.speakers || []).map(id => home.rooms.flatMap(r => r.devices).find(d => d.id === id))
-      if (!x || !y) return json(res, { detail: 'No such speakers.' }, 404)
+      if (!x || !y) return json(res, { detail: 'Those speakers are no longer here.' }, 404)
       for (const [d, o] of [[x, y], [y, x]]) { delete d.attrs.pair; delete d.attrs.apart; if (b.pair) d.attrs.pair = o.id; else d.attrs.apart = [o.id]; push({ type: 'device', device: d }) }
       return json(res, { pairs: [] })
     }) }
@@ -907,7 +907,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
       const id = decodeURIComponent(p.split('/')[2])
       const d = rooms.flatMap(r => r.devices).find(x => x.id === id)
       if (!d) return json(res, { detail: 'unknown device' }, 404)
-      if (b.show !== 'never' && b.show !== 'on') return json(res, { detail: "On Home is never, or when it's on." }, 400)
+      if (b.show !== 'never' && b.show !== 'on') return json(res, { detail: 'on Home is never, or on' }, 400)
       if (b.show === 'never') d.attrs.off_home = true; else delete d.attrs.off_home
       push({ type: 'device', device: d })
       return json(res, { ok: true, show: b.show })
@@ -1223,7 +1223,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (p === '/phones/me/room' && req.method === 'POST') { let b = ''; req.on('data', c => { b += c }); req.on('end', () => {
       let room = ''; try { room = JSON.parse(b).room } catch {}
       if (rooms.some(r => r.id === room)) return json(res, { room, phone: null })
-      res.writeHead(404, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ detail: 'No such room.' }))
+      res.writeHead(404, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ detail: 'That room is no longer here.' }))
     }); return }
     /* Into the Houses app since 3 October (design/houses/, MoveToApp). K7Q4MPWR is the code that works; any other is
        the brain's 410, so the app's wrong-code line can be seen. */

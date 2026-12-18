@@ -37,6 +37,10 @@ TOPIC_EVENT, TOPIC_JOIN = "zigbee2mqtt/bridge/event", "zigbee2mqtt/bridge/reques
 KINDS = {"zigbee": "Zigbee", "zwave": "Z-Wave", "matter": "Matter"}
 
 
+class Said(RuntimeError):
+    """A reason the house wrote for a person, shown as it is; any other error is the engine's and stays in the log."""
+
+
 class Pairing:
     def __init__(self, hub):
         self.hub = hub
@@ -76,7 +80,7 @@ class Pairing:
             else: await self._start_matter(code or "")
         except Exception as e:
             log.warning("%s pairing could not start: %s", kind, e)
-            self._set("failed", wording("pairing.couldNotStart", why=e))
+            self._set("failed", str(e) if isinstance(e, Said) else wording("pairing.couldNotStart"))
         return self.status()
 
     async def stop(self) -> dict:
@@ -179,7 +183,7 @@ class Pairing:
         rows = await self.hub.ha.send("config_entries/get")
         for e in rows:
             if e.get("domain") == "zwave_js" and e.get("state") == "loaded": return e["entry_id"]
-        raise RuntimeError(wording("pairing.noConnection"))
+        raise Said(wording("pairing.noConnection"))
 
     async def _start_zwave(self):
         self._entry = await self._zwave_entry()
@@ -299,7 +303,7 @@ class Pairing:
             self._sub = await self.hub.ha.subscribe("zwave_js/remove_node", self._on_free, entry_id=self._entry)
         except Exception as e:
             log.warning("could not start freeing: %s", e)
-            self._set("failed", wording("pairing.couldNotStart", why=e))
+            self._set("failed", str(e) if isinstance(e, Said) else wording("pairing.couldNotStart"))
             return self.status()
         self.session["until"] = time.time() + seconds
         if self._timer: self._timer.cancel()
@@ -405,7 +409,7 @@ class Pairing:
     # ---- Matter, with the code on the device ----
     async def _start_matter(self, code: str):
         code = code.strip()
-        if not code: raise ValueError(wording("pairing.matterCodeNeeded"))
+        if not code: raise Said(wording("pairing.matterCodeNeeded"))
         self._set("working", wording("pairing.matterTalking"))
         self._timer = asyncio.create_task(self._commission(code))
 
