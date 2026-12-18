@@ -149,6 +149,61 @@ browser; on Android it stays hidden until FCM. The fine print names Apple, as it
   carries and keeps no token past the request. The key is Terraform's like the rest (`relay/README.md`, *Turning
   the sender on*); until the operator adds it, every house keeps its phones for when it is on.
 
+### Setting up a hub from the app
+
+Decided with `design/app-setup/` (A with B's press, 18 December 2026): Elyir Home finds a new hub by itself and
+gives it the house's Wi-Fi over Bluetooth, while the phone stays on its own Wi-Fi. The phone proves it is beside
+*this* hub with the code on the hub's label (its own Wi-Fi code, `WIFI:T:WPA;S:Elyir Hub 4F2A;P:K7Q2M9XF;;`); a hub
+with no label is shown the press instead. The screens are the Houses app's; **the shell carries bytes and never
+knows what they say**, so a fix to the setup never waits on review.
+
+**The page and the shell** (same `houses` handler and `HousesShell` object as above; answers come back as
+`window` events with a `detail`):
+
+| The page posts | The shell answers |
+|---|---|
+| `{type: 'nearby:look'}`, from a tap or the screen with no house | `houses:nearby` `{found: [...]}` each time the list changes, until `nearby:stop`; or `{denied: 'bluetooth'}`, `{off: true}` |
+| `{type: 'nearby:stop'}` | nothing |
+| `{type: 'nearby:connect', id}` | `houses:nearby-link` `{id, state: 'open', mtu}`, later `{id, state: 'closed', why}` |
+| `{type: 'nearby:write', id, data}` | nothing; a write that fails closes the link |
+| (the hub notifies) | `houses:nearby-data` `{id, data}`, one per notification, in order |
+| `{type: 'nearby:close', id}` | `houses:nearby-link` `{id, state: 'closed', why: 'asked'}` |
+| `{type: 'nearby:join-wifi', ssid, password}` | `houses:nearby-wifi` `{joined: true}`, `{denied: true}` or `{error}` |
+
+`data` is base64 of one piece (below), never more than `mtu - 3` bytes. Each found hub is
+`{id, name, via: 'bluetooth', rssi}` for one advertising the setup service (`id` the shell's own handle for it,
+`name` its advertised name, `Hub 4F2A`), or `{id, name, via: 'wifi', host, port, done}` for a `_home-hub._tcp`
+service on this Wi-Fi, where the shell has asked `http://host:port/setup/status` itself and `done` is its
+`setup_done` (null when it did not answer). `nearby:join-wifi` is the way without Bluetooth: iOS's
+`NEHotspotConfiguration`, Android's `WifiNetworkSpecifier`, for the hub's own Wi-Fi only, leaving it again when the
+page closes the step. Only the Houses app's own main frame is believed, as for the list.
+
+**The hub** (`brain/hub/nearby.py`, `nearby_bluez.py`) offers one GATT service while the host says it is on no
+network (`network.nearby`, written by `driver-layer/host/network.sh` beside `network.label-key`), advertised with
+its service and the name `Hub` and the label's four:
+
+- Service `6e1f0001-4c2b-4f61-9a3e-6c7970686f6e`. Inbox `…0002` (write, with or without response), outbox `…0003`
+  (notify), about `…0004` (read: `{"v": 1, "name": "Elyir Hub 4F2A", "proof": "label"}`).
+- **Pieces.** A message goes as pieces of one byte then up to `mtu - 4`; the byte is `1` while more follow and `0`
+  on the last. A message is at most 8 KB.
+- **The handshake is SPAKE2**, RFC 9382, `SPAKE2-P256-SHA256-HKDF-HMAC`, its own M and N, the phone as A
+  (`elyir home`) and the hub as B (`elyir hub`), no AAD. `w` is SHA-512 of `elyir hub setup v1`, a zero byte and the
+  label's password (letters and digits only, upper case), mod the group order. Points are uncompressed, checked on
+  the curve. Plain JSON, in order:
+  phone `{"t": "hello", "v": 1, "pA"}`; hub `{"t": "pB", "pB", "cB", "name"}`; the phone checks `cB` (a wrong code
+  shows here, and the phone says so without answering) and sends `{"t": "cA", "cA"}`; the hub checks it. All hex.
+- **Then everything is sealed**: AES-128-GCM with keys from HKDF-SHA256 over `Ke`, info
+  `elyir hub setup phone to hub` and `elyir hub setup hub to phone`; the nonce is four zero bytes and a big-endian
+  count of the messages sent that way, from 0. The hub's first is `{"t": "ready", "name"}`.
+- **Asking**: `{"t": "scan"}` is answered `{"t": "networks", "list", "can_change"}` (the panel's own list);
+  `{"t": "join", "ssid", "password"}` is answered `{"t": "trying", "ssid"}`, then `{"t": "on", "ssid", "name",
+  "ip"}` or `{"t": "no-join", "ssid", "why"}` (`password`, `unreachable`, `refused` with `said`, or `name`);
+  `{"t": "status"}` is answered with how the hub is connected now.
+- **Refusals** are plain `{"t": "no", "why"}`: `code` (the label was wrong), `rest` (twenty tries in ten minutes;
+  ten minutes' rest), `home` (no longer offered), `version`, `order`, `unreadable`. A fresh `hello` always starts over.
+- It is offered for two minutes after the hub is home, so the phone is told, and never on a hub with no label.
+  The press for a hub without one is not built yet.
+
 ### What the stores will hold us to
 
 Settled before any shell code, because three of them change what gets built rather than what gets filled in:

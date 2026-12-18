@@ -47,6 +47,10 @@ SETUP="$DATA/network.setup"; JOINED="$DATA/network.joined"; OFFLINE="$DATA/netwo
 # one is root's alone, and exists only while that Wi-Fi does.
 KEY="$DATA/network.setup-key"
 FAILED="$DATA/network.setup-failed"   # no Wi-Fi of its own could be made: the first start says plug it in instead
+# Findable over Bluetooth by a phone holding the label (design/app-setup/, A; brain/hub/nearby.py). Written
+# while the hub is on no network, whether or not its own Wi-Fi could be made, and gone HOLD after it is home.
+# The label's password beside it is root's alone, like KEY, and is never in anything the panel reads.
+NEARBY="$DATA/network.nearby"; LABEL="$DATA/network.label-key"
 # How long a hub is on nothing before it offers its own Wi-Fi. Short on a hub that has never had a
 # Wi-Fi, because somebody is standing there with the box; long on one that had one, because a router
 # rebooting is not a reason to start broadcasting.
@@ -317,6 +321,26 @@ setup_tick() {
   [ $(( now - $(cat "$OFFLINE") )) -ge "$wait" ] && setup_up
 }
 
+nearby_tick() {
+  if [ -z "$SETUP_PASS" ] || [ -z "$SETUP_SSID" ]; then rm -f "$NEARBY" "$LABEL"; return; fi
+  local now; now=$(date +%s)
+  if at_home; then
+    [ -f "$NEARBY" ] || return 0
+    local home; home="$(python3 -c 'import json,sys; print(int(json.load(open(sys.argv[1])).get("home") or 0))' "$NEARBY" 2>/dev/null || echo 0)"
+    if [ "$home" = 0 ]; then
+      python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["home"]=int(sys.argv[2]); json.dump(d,open(sys.argv[1],"w"))' "$NEARBY" "$now" 2>/dev/null
+    elif [ $(( now - home )) -ge "$HOLD" ]; then
+      rm -f "$NEARBY" "$LABEL"; say "nearby: home, no longer offered over Bluetooth"
+    fi
+    return 0
+  fi
+  if [ ! -f "$NEARBY" ] || grep -q '"home"' "$NEARBY"; then
+    printf '{"name": %s, "since": %s}' "$(json_str "$SETUP_SSID")" "$now" > "$NEARBY"
+    say "nearby: on no network, offered over Bluetooth as $SETUP_SSID"
+  fi
+  [ -f "$LABEL" ] || (umask 077; printf '%s' "$SETUP_PASS" > "$LABEL")
+}
+
 # A hub that started without internet (install.sh) finishes installing once it is online. Not more
 # often than every two minutes: a route out is not proof the registry answers, and an install that
 # finds it still cannot reach it leaves the mark again.
@@ -469,6 +493,7 @@ if [ -f "$REQ" ]; then
   esac
 else
   setup_tick
+  nearby_tick
   look_again && finish_install
 fi
 
