@@ -18,7 +18,11 @@
     },
     {
       "id": "page-2",
-      "name": "Cards that need the width, on a phone"
+      "name": "Cards that need the width, on a phone",
+      "decided": {
+        "on": "2026-12-18",
+        "chose": "Fit"
+      }
     }
   ],
   "artboards": [
@@ -157,7 +161,7 @@
       "y": 1360,
       "w": 390,
       "page": "page-2",
-      "text": "FIT -- A CARD THAT NEEDS THE WIDTH TAKES IT\n\nOn a phone, a speaker, an appliance and the room's lead light take both columns, as the scenes card and anything quiet already do. Nothing ends in an ellipsis and nothing crosses a card's edge; the lead light gets the lamp drawing at full width instead of half a card beside an empty half (the same hole as the plug in the garage). Drawn from the panel with the change applied, and C's head.\n\nThe cut test then opens the Kitchen and the garage on a phone in every style, and fails on text past its card's padding, not just on the card's edge."
+      "text": "DECIDED 18 DECEMBER 2026: FIT -- A CARD THAT NEEDS THE WIDTH TAKES IT\n\nOn a phone, a speaker, an appliance and the room's lead light take both columns, as the scenes card and anything quiet already do. Nothing ends in an ellipsis and nothing crosses a card's edge; the lead light gets the lamp drawing at full width instead of half a card beside an empty half (the same hole as the plug in the garage). Drawn from the panel with the change applied, and C's head.\n\nThe cut test then opens the Kitchen and the garage on a phone in every style, and fails on text past its card's padding, not just on the card's edge.\n\nAs built, the rule for the hole is general rather than the lead light only: on a phone a card left alone in its row takes the row, so the garage's plug is the whole width too, not half of it beside nothing. RoomView.vue (`across`), pinned by app/e2e/cut.spec.ts and app/e2e/room-head.spec.ts."
     }
   ]
 }

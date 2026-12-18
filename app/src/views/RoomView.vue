@@ -118,7 +118,7 @@ function sizeOf(d: Device): Size {
    the things that are not. Equal sizes ending up adjacent is not a nicety: it
    is what lets a column pack full instead of leaving a hole halfway down. */
 const doing = (d: Device) => !isDead(d) && (cap(d) === 'charger' ? d.state === 'charging' : d.state !== 'off' && d.state !== 'unavailable')
-type Cell = { key: string; size: Size; quiet?: boolean }
+type Cell = { key: string; size: Size; quiet?: boolean; across?: boolean }
 
 /* A tall screen or a phone (design/every-screen/, room A, chosen 1 November 2026): the room is laid out the
    way Your evening is on the same shape, a grid down the page, and the scenes are a row of pills under the
@@ -129,6 +129,39 @@ const pills = ref(pillsMq.matches)
 const onPills = () => (pills.value = pillsMq.matches)
 onMounted(() => pillsMq.addEventListener('change', onPills))
 onUnmounted(() => pillsMq.removeEventListener('change', onPills))
+/* A phone's two columns (panel.css, the same query): 174px each, and some cards need more than that. */
+const PHONE = '(max-width: 639px), (max-width: 860px) and (orientation: landscape)'
+const phoneMq = window.matchMedia(PHONE)
+const phone = ref(phoneMq.matches)
+const onPhone = () => (phone.value = phoneMq.matches)
+onMounted(() => phoneMq.addEventListener('change', onPhone))
+onUnmounted(() => phoneMq.removeEventListener('change', onPhone))
+
+/*
+ * Fit (design/room-head/, 18 December 2026): on a phone a card that needs the width takes it, and a card left
+ * alone in its row takes the row rather than sitting beside nothing.
+ *
+ * A speaker that offers Play something and an appliance's features are drawn for a wall's column, wider than a
+ * phone's: in 174px the button ran out of its card and the features ended in "…". Everything else is either a
+ * row of its own already (a full card, or a quiet one, which panel.css lays as a line) or one of the two columns,
+ * where a half is two of the 64px rows and a third one. An odd number of rows leaves a hole beside the last
+ * third, so that third goes across; a single card in the columns goes across whatever its size; and again
+ * until neither is so.
+ */
+function across(cells: Cell[]): Cell[] {
+  const kind = (c: Cell) => { const d = byId.value.get(c.key); return d ? cap(d) : '' }
+  const ownRow = (c: Cell) => c.size === 'full' || c.key === 'scenes'
+    || (!!c.quiet && c.size === 'third' && !!byId.value.get(c.key) && !['media', 'camera', 'climate'].includes(kind(c)))
+  const needs = (c: Cell) => machineByKey.value.has(c.key) || (kind(c) === 'media' && c.size === 'half')
+  let out = cells.map(c => needs(c) && !ownRow(c) ? { ...c, across: true } : c)
+  for (;;) {   // moving one card across can leave another alone (a camera beside a door), so until none is
+    const columns = out.filter(c => !c.across && !ownRow(c))
+    const rows = columns.reduce((n, c) => n + (c.size === 'half' ? 2 : 1), 0)
+    const alone = columns.length === 1 ? columns[0] : rows % 2 ? [...columns].reverse().find(c => c.size === 'third') : undefined
+    if (!alone) return out
+    out = out.map(c => c === alone ? { ...c, across: true } : c)
+  }
+}
 
 function arrange(): Cell[] {
   /* A machine is never "doing" something: its ice maker being on is not news the way a lamp is, so
@@ -144,6 +177,7 @@ function arrange(): Cell[] {
     .sort((a, b) => SIZES[b.size] - SIZES[a.size] || Number(b.doing) - Number(a.doing) || a.rank - b.rank)
     .map(c => ({ key: c.key, size: c.size, quiet: !c.doing }))
     .flatMap(c => [c, ...withs.value.filter(w => w.lead.id === c.key).map(w => ({ key: `with:${w.other.id}`, size: 'third' as Size }))])
+  if (phone.value) return across(ds)
   if (pills.value || !scenesFor(props.room).length) return ds
   /* The scenes are a CARD among the devices rather than a bar above them. A bar
      costs 62px off the top of every room in the house before anything in the
@@ -181,7 +215,7 @@ function arrange(): Cell[] {
 const plan = ref<Cell[]>([])
 const byId = computed(() => new Map(props.room.devices.map(d => [d.id, d])))
 watch(
-  () => `${props.room.id}|${devices.value.map(d => d.id).join()}|${withs.value.map(w => w.other.id).join()}|${machines.value.map(m => m.key + m.devices.length).join()}|${printers.value.map(p => p.id).join()}|${pills.value}`,
+  () => `${props.room.id}|${devices.value.map(d => d.id).join()}|${withs.value.map(w => w.other.id).join()}|${machines.value.map(m => m.key + m.devices.length).join()}|${printers.value.map(p => p.id).join()}|${pills.value}|${phone.value}`,
   () => (plan.value = arrange()),
   { immediate: true },
 )
@@ -279,14 +313,14 @@ onUnmounted(() => resized?.disconnect())
           <span class="room-scenes-head">{{ t('rooms.scenesHead', { room: /'s\b|’s\b/.test(room.name) ? room.name : room.name.toLowerCase() }) }}</span>
           <SceneBar :room="room" stacked />
         </div>
-        <PrinterTile v-else-if="printerByKey.get(c.key)" :printer="printerByKey.get(c.key)!" :data-size="c.size" />
-        <MachineTile v-else-if="machineByKey.get(c.key)" :machine="machineByKey.get(c.key)!" :room="room" :data-size="c.size" />
-        <button v-else-if="c.key.startsWith('with:') && byId.get(c.key.slice(5))" class="tile with-tile" :data-size="c.size" @click="store.opened = byId.get(c.key.slice(5))!">
+        <PrinterTile v-else-if="printerByKey.get(c.key)" :printer="printerByKey.get(c.key)!" :data-size="c.size" :data-across="c.across ? '' : null" />
+        <MachineTile v-else-if="machineByKey.get(c.key)" :machine="machineByKey.get(c.key)!" :room="room" :data-size="c.size" :data-across="c.across ? '' : null" />
+        <button v-else-if="c.key.startsWith('with:') && byId.get(c.key.slice(5))" class="tile with-tile" :data-size="c.size" :data-across="c.across ? '' : null" @click="store.opened = byId.get(c.key.slice(5))!">
           <span class="with-tile-ic"><Icon name="media" :size="18" /></span>
           <span class="with-tile-text"><span class="with-tile-name">{{ shortName(byId.get(c.key.slice(5))!, room) }}</span>
             <span class="with-tile-sub">{{ t('rooms.playingWith', { name: shortName(leadOf(byId.get(c.key.slice(5))!, room), room) }) }}</span></span>
         </button>
-        <component v-else-if="byId.get(c.key)" :is="tile(cap(byId.get(c.key)!))" :data-size="c.size" :data-quiet="c.quiet ? '' : null" :device="byId.get(c.key)!" v-hold="() => (store.opened = byId.get(c.key)!)" />
+        <component v-else-if="byId.get(c.key)" :is="tile(cap(byId.get(c.key)!))" :data-size="c.size" :data-quiet="c.quiet ? '' : null" :data-across="c.across ? '' : null" :device="byId.get(c.key)!" v-hold="() => (store.opened = byId.get(c.key)!)" />
       </template>
     </div>
     <div v-else-if="!readings.length" class="empty-room">

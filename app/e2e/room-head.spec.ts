@@ -34,6 +34,17 @@ test.describe('on a phone', () => {
     await expect(page.getByRole('dialog', { name: 'Why this room is like this' })).toBeVisible()
   })
 
+  test('a card that needs the width takes it, and none sits alone beside a hole (Fit)', async ({ page }) => {
+    await page.goto('/?at=19:40&room=kitchen')
+    const width = async (sel: string) => (await page.locator(sel).first().boundingBox())!.width
+    const full = PHONE.width - 32
+    expect(await width('.tiles > .tile.media')).toBeCloseTo(full, 0)         // Play something and the last two again
+    expect(await width('.tiles > .tile.machine')).toBeCloseTo(full, 0)       // an appliance's features, whole
+    expect(await width('.tiles > .tile.light.on')).toBeCloseTo(full, 0)      // the only card left in the columns
+    await page.goto('/?at=19:40&room=garage')
+    expect(await width('.tiles > .tile.camera')).toBeCloseTo(full, 0)
+  })
+
   test('a hold that has kept nothing out says nothing', async ({ page }) => {
     await page.route(/\/rooms\/kitchen\/why/, route => route.fulfill({ json: [] }))
     await page.goto('/?at=19:40&room=kitchen')

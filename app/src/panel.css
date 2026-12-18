@@ -8270,6 +8270,10 @@ select.input {
   .tiles > .tile.wide[data-size='third'] {
     grid-column: auto;
   }
+  /* a card that needs the width, or would sit alone in its row, takes the row (design/room-head/, Fit; RoomView's across) */
+  .tiles > .tile[data-across][data-size] {
+    grid-column: 1 / -1;
+  }
   .tiles > .tile[data-size='half'] {
     grid-row: span 2;
   }
