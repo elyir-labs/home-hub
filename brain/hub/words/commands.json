@@ -138,6 +138,23 @@
     "seeingMotion": { "text": "seeing motion", "where": "A motion sensor's state word in answers, when it sees motion" },
     "seeingNoMotion": { "text": "seeing no motion", "where": "A motion sensor's state word in answers, when it doesn't" },
     "alarmSounding": { "text": "sounding", "where": "An alarm's state word in answers, when it is going off", "note": "Never matches the spoken summary's \"worth hearing\" state for alarms (on), so several alarms are summed up by their most common state." },
-    "alarmSilent": { "text": "silent", "where": "An alarm's state word in answers, when it is quiet" }
+    "alarmSilent": { "text": "silent", "where": "An alarm's state word in answers, when it is quiet" },
+    "whenTime": { "text": "The house heard a time in that but couldn't tell when. Try \"porch light on at sunset and off at bedtime\".", "where": "Line under the command box when a sentence has a time in it the grammar can't read; nothing is done now", "note": "A sentence with a time in it is never done now (design/routines/). The example must stay one the grammar reads." },
+    "whenStart": { "text": "When should it start? Try \"porch light on at sunset and off at bedtime\".", "where": "Line under the command box when a sentence says when something stops but not when it starts" },
+    "routineMeant": { "text": "Did you mean {name}? Say it again with that name and the time.", "where": "Line under the command box when a sentence has a time but names something the house is unsure of; {name} is its best guess. Nothing is asked or done" },
+    "routineWhat": { "text": "That has a time in it, so it would be a routine, but the house couldn't tell what to do: {why}", "where": "Line under the command box when a sentence has a time but what to do isn't understood; {why} is the line the house would have said for the sentence without the time" },
+    "routineCant": { "text": "{name} can't be done by a routine yet.", "where": "Line under the command box when a timed sentence asks a thing to do something a routine can't do; {name} is the thing's name" },
+    "routineCantUndo": { "text": "A routine can turn things on and off, or open and close them, at a specific time. Say what should happen at the end.", "where": "Line under the command box when a timed sentence says until or for, but what it starts can't simply be undone (a scene, a temperature)" },
+    "routineCantKeep": { "text": "The house couldn't make that into a routine it can run.", "where": "Line under the command box when a timed sentence was read but the routine it made fails the house's check" },
+    "routineNoteWhen": { "text": "Tell you when what? Try \"tell me when the back door is left open for 10 minutes\".", "where": "Line under the command box when someone asks to be told without saying about what" },
+    "routineWhichRoom": { "text": "Which room? Try \"kitchen lights on when someone walks into the kitchen\".", "where": "Line under the command box when a sentence says when someone walks in, without a room" },
+    "routineSceneName": { "text": "{scene} in the {room}", "where": "Name of a routine made from a sentence that sets a room's scene, as in \"Movie in the Living room\"; {scene} is the scene's name, {room} the room's" },
+    "routineNames": { "text": "{first} and {last}", "where": "Name of a routine made from a sentence naming several things, as in \"Porch light and Christmas tree\"; {first} is every name but the last, comma separated" },
+    "routineName": { "text": "A routine", "where": "Name of a routine made from a sentence, when nothing in it gives it a better one" },
+    "routineDoorName": { "text": "{door} left open", "where": "Name of a routine made from \"tell me when the back door is left open\"; {door} is the door's name" },
+    "routineDoorNote": { "text": "{door} has been open for {n} minutes.", "where": "The note the house sends when a door has been left open, from a routine somebody said; {door} is the door's name, {n} the minutes" },
+    "routineDoorOpened": { "text": "{door} opened.", "where": "The note the house sends when a door opens, from a routine somebody said; {door} is the door's name" },
+    "routineReady": { "text": "Here it is as a routine. Nothing happens until you keep it.", "where": "Screen reader text for the routine card that appears over the command box after a sentence with a time in it" },
+    "routineReadySpoken": { "text": "Here's that as a routine. Tap Keep it to save it.", "where": "Said out loud after a spoken sentence with a time in it, when the routine card appears on the screen" }
   }
 }

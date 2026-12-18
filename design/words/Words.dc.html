@@ -38,12 +38,12 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4753 entries</span><span>288 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 115</span></div>
+  <div class="sum"><span>4940 entries</span><span>288 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 37</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 113</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
-    <a href="#panel-routines">routines <span>33</span></a>
+    <a href="#panel-routines">routines <span>144</span></a>
     <a href="#panel-devices">devices <span>376</span></a>
-    <a href="#panel-why">why <span>114</span></a>
+    <a href="#panel-why">why <span>113</span></a>
     <a href="#panel-weather">weather <span>18</span></a>
     <a href="#panel-tiles">tiles <span>59</span></a>
     <a href="#panel-garage">garage <span>39</span></a>
@@ -82,12 +82,13 @@
     <a href="#panel-app">app <span>197</span></a>
     <a href="#panel-band">band <span>23</span></a>
     <a href="#panel-reach">reach <span>16</span></a>
-    <a href="#panel-command">command <span>44</span></a>
+    <a href="#panel-command">command <span>46</span></a>
     <a href="#panel-keyboard">keyboard <span>13</span></a>
     <a href="#panel-tv">tv <span>109</span></a>
     <a href="#panel-rest">rest <span>87</span></a>
     <a href="#panel-scenes">scenes <span>24</span></a>
     <a href="#panel-cameras">cameras <span>38</span></a>
+    <a href="#panel-recordon">recordOn <span>45</span></a>
     <a href="#houses-app-houses">Houses app · houses <span>19</span></a>
     <a href="#houses-app-notifications">Houses app · notifications <span>12</span></a>
     <a href="#houses-app-adding">Houses app · adding <span>51</span></a>
@@ -99,7 +100,7 @@
     <a href="#hub-board">Hub · board <span>14</span></a>
     <a href="#hub-bridge">Hub · bridge <span>30</span></a>
     <a href="#hub-comfort">Hub · comfort <span>2</span></a>
-    <a href="#hub-commands">Hub · commands <span>133</span></a>
+    <a href="#hub-commands">Hub · commands <span>150</span></a>
     <a href="#hub-controller">Hub · controller <span>36</span></a>
     <a href="#hub-developer">Hub · developer <span>20</span></a>
     <a href="#hub-door-sensor">Hub · door_sensor <span>13</span></a>
@@ -123,11 +124,11 @@
     <a href="#hub-printers">Hub · printers <span>41</span></a>
     <a href="#hub-provision">Hub · provision <span>18</span></a>
     <a href="#hub-pusher">Hub · pusher <span>4</span></a>
-    <a href="#hub-recording">Hub · recording <span>15</span></a>
+    <a href="#hub-recording">Hub · recording <span>21</span></a>
     <a href="#hub-restart">Hub · restart <span>34</span></a>
     <a href="#hub-roofline">Hub · roofline <span>43</span></a>
     <a href="#hub-rooms">Hub · rooms <span>11</span></a>
-    <a href="#hub-rules">Hub · rules <span>38</span></a>
+    <a href="#hub-rules">Hub · rules <span>45</span></a>
     <a href="#hub-screens">Hub · screens <span>1</span></a>
     <a href="#hub-share">Hub · share <span>6</span></a>
     <a href="#hub-signals">Hub · signals <span>81</span></a>
@@ -279,18 +280,18 @@
       </tr>
       <tr>
         <td class="key">askPlaceholder</td>
-        <td><div class="text">Say what you'd like the house to do…</div></td>
-        <td class="where">Placeholder in the box for asking the assistant, when the assistant is connected</td>
+        <td><div class="text">Like “porch light on at sunset”</div></td>
+        <td class="where">Placeholder in the box at the top of Routines</td>
       </tr>
       <tr>
         <td class="key">askLabel</td>
-        <td><div class="text">Ask for a routine</div></td>
-        <td class="where">Screen reader label for the box for asking the assistant</td>
+        <td><div class="text">Say a routine</div></td>
+        <td class="where">Screen reader label for the box at the top of Routines</td>
       </tr>
       <tr>
         <td class="key">ask</td>
-        <td><div class="text">Ask</div></td>
-        <td class="where">Button beside the box for asking the assistant</td>
+        <td><div class="text">Go</div></td>
+        <td class="where">Button beside the box at the top of Routines</td>
       </tr>
       <tr>
         <td class="key">thinking</td>
@@ -427,15 +428,570 @@
         <td><div class="text">Some routines on the hub have a mistake in them and are skipped until it is fixed:</div></td>
         <td class="where">Under Couldn't be read, above the list of broken routines</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">footAssistant</td>
-        <td><div class="text">A routine you ask for waits above until you approve it, and so does one the hub notices you doing by hand. Nothing runs without your OK.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
+        <td><div class="text">Routines the assistant writes, and ones suggested from what you do by hand, wait above until you approve them.</div></td>
         <td class="where">Foot of the Routines page when the assistant is connected</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">footNoAssistant</td>
-        <td><div class="text">When the hub notices you choosing the same scene at the same time most days, it suggests a routine here. Connect the assistant to ask for one in plain words too.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
+        <td><div class="text">If you choose the same scene at about the same time most days, a routine for it is suggested here.</div></td>
         <td class="where">Foot of the Routines page when the assistant is not connected</td>
+      </tr>
+      <tr>
+        <td class="key">momentBedtime</td>
+        <td><div class="text">bedtime</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): the house's bedtime as a moment</td>
+      </tr>
+      <tr>
+        <td class="key">momentSunrise</td>
+        <td><div class="text">sunrise</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): sunrise as a moment</td>
+      </tr>
+      <tr>
+        <td class="key">momentSunset</td>
+        <td><div class="text">sunset</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): sunset as a moment</td>
+      </tr>
+      <tr>
+        <td class="key">momentBefore</td>
+        <td><div class="text"><span class="hole">{dur}</span> before <span class="hole">{sun}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a moment before the sun, like 30 minutes before sunset</td>
+      </tr>
+      <tr>
+        <td class="key">momentAfter</td>
+        <td><div class="text"><span class="hole">{dur}</span> after <span class="hole">{sun}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a moment after the sun, like 20 minutes after sunrise</td>
+      </tr>
+      <tr>
+        <td class="key">startAt</td>
+        <td><div class="text">at <span class="hole">{moment}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): when it starts, like at 6:00 PM or at bedtime</td>
+      </tr>
+      <tr>
+        <td class="key">startNobody</td>
+        <td><div class="text">when everyone leaves</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that starts when the last person leaves</td>
+      </tr>
+      <tr>
+        <td class="key">startSomebody</td>
+        <td><div class="text">when someone comes home</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that starts when somebody arrives</td>
+      </tr>
+      <tr>
+        <td class="key">startMotion</td>
+        <td><div class="text">when someone walks in</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that starts on movement in the room</td>
+      </tr>
+      <tr>
+        <td class="key">aDoor</td>
+        <td><div class="text">a door</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a door whose name is not known</td>
+      </tr>
+      <tr>
+        <td class="key">startLeftOpen</td>
+        <td><div class="text">when <span class="hole">{door}</span> is left open for <span class="hole">{dur}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine for a door left open; {door} is its name</td>
+      </tr>
+      <tr>
+        <td class="key">startOpens</td>
+        <td><div class="text">when <span class="hole">{door}</span> opens</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that starts when a door opens</td>
+      </tr>
+      <tr>
+        <td class="key">startIdle</td>
+        <td><div class="text">after <span class="hole">{dur}</span> with nobody moving</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that starts when a room has been still</td>
+      </tr>
+      <tr>
+        <td class="key">doesNote</td>
+        <td><div class="text">Tells you</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): first word of a routine that sends a note</td>
+      </tr>
+      <tr>
+        <td class="key">doesOn</td>
+        <td><div class="text">On</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): first word of a routine that turns something on</td>
+      </tr>
+      <tr>
+        <td class="key">doesOff</td>
+        <td><div class="text">Off</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): first word of a routine that turns something off</td>
+      </tr>
+      <tr>
+        <td class="key">doesLocked</td>
+        <td><div class="text">Locked</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): first word of a routine that locks</td>
+      </tr>
+      <tr>
+        <td class="key">doesUnlocked</td>
+        <td><div class="text">Unlocked</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): first word of a routine that unlocks</td>
+      </tr>
+      <tr>
+        <td class="key">doesOpen</td>
+        <td><div class="text">Open</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): first word of a routine that opens something</td>
+      </tr>
+      <tr>
+        <td class="key">doesClosed</td>
+        <td><div class="text">Closed</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): first word of a routine that closes something</td>
+      </tr>
+      <tr>
+        <td class="key">endFor</td>
+        <td><div class="text">for <span class="hole">{dur}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): an end that comes after a while, like for 1 hour</td>
+      </tr>
+      <tr>
+        <td class="key">endAt</td>
+        <td><div class="text"><span class="hole">{does}</span> at <span class="hole">{moment}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): the end, like off at bedtime; {does} is off, on, locked</td>
+      </tr>
+      <tr>
+        <td class="key">daysTonight</td>
+        <td><div class="text">just tonight</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine for this evening only</td>
+      </tr>
+      <tr>
+        <td class="key">daysToday</td>
+        <td><div class="text">just today</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine for today only</td>
+      </tr>
+      <tr>
+        <td class="key">daysTomorrow</td>
+        <td><div class="text">just tomorrow</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine for tomorrow only</td>
+      </tr>
+      <tr>
+        <td class="key">daysOn</td>
+        <td><div class="text">just on <span class="hole">{day}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine for one later day; {day} like Friday, Dec 25</td>
+      </tr>
+      <tr>
+        <td class="key">daysWeekdays</td>
+        <td><div class="text">on weekdays</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): Monday to Friday</td>
+      </tr>
+      <tr>
+        <td class="key">daysWeekends</td>
+        <td><div class="text">on weekends</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): Saturday and Sunday</td>
+      </tr>
+      <tr>
+        <td class="key">daysSome</td>
+        <td><div class="text">on some days</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): days chosen some other way, like by the assistant</td>
+      </tr>
+      <tr>
+        <td class="key">daysEvery</td>
+        <td><div class="text">every day</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine with no day limit</td>
+      </tr>
+      <tr>
+        <td class="key">onlyDarkWord</td>
+        <td><div class="text">after dark</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that only runs once it is dark</td>
+      </tr>
+      <tr>
+        <td class="key">onlySomebodyWord</td>
+        <td><div class="text">when somebody's home</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that only runs with somebody home</td>
+      </tr>
+      <tr>
+        <td class="key">onlyNobodyWord</td>
+        <td><div class="text">when nobody's home</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): a routine that only runs with the house empty</td>
+      </tr>
+      <tr>
+        <td class="key">onlyLine</td>
+        <td><div class="text">only <span class="hole">{what}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): the conditions, like only after dark</td>
+      </tr>
+      <tr>
+        <td class="key">onlyJoin</td>
+        <td><div class="text"> and </div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): joins two conditions</td>
+      </tr>
+      <tr>
+        <td class="key">doorName</td>
+        <td><div class="text"><span class="hole">{door}</span> left open</div></td>
+        <td class="where">Name of a new routine about a door left open, started under New routine</td>
+      </tr>
+      <tr>
+        <td class="key">doorNote</td>
+        <td><div class="text"><span class="hole">{door}</span> has been open for <span class="hole">{dur}</span>.</div></td>
+        <td class="where">The note a door-left-open routine sends to phones</td>
+      </tr>
+      <tr>
+        <td class="key">markSunset</td>
+        <td><div class="text">Sunset</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and Tonight: sunset marked on the drawn evening</td>
+      </tr>
+      <tr>
+        <td class="key">markBedtime</td>
+        <td><div class="text">Bedtime</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and Tonight: bedtime marked on the drawn evening</td>
+      </tr>
+      <tr>
+        <td class="key">tonightThingBed</td>
+        <td><div class="text"><span class="hole">{thing}</span> <span class="hole">{does}</span> · Bedtime</div></td>
+        <td class="where">Tonight on Routines: a thing switched at bedtime, like Christmas tree off · Bedtime</td>
+      </tr>
+      <tr>
+        <td class="key">tonightThing</td>
+        <td><div class="text"><span class="hole">{thing}</span> <span class="hole">{does}</span></div></td>
+        <td class="where">Tonight on Routines: a thing switched, like Christmas tree on</td>
+      </tr>
+      <tr>
+        <td class="key">tonightHouse</td>
+        <td><div class="text">The house to <span class="hole">{scene}</span></div></td>
+        <td class="where">Tonight on Routines: the whole house set to a scene</td>
+      </tr>
+      <tr>
+        <td class="key">tonightRoom</td>
+        <td><div class="text"><span class="hole">{room}</span> to <span class="hole">{scene}</span></div></td>
+        <td class="where">Tonight on Routines: a room set to a scene, like Living room to Movie</td>
+      </tr>
+      <tr>
+        <td class="key">cardNew</td>
+        <td><div class="text"><span class="hole">{room}</span> · a new routine</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): under the name, before it is kept</td>
+      </tr>
+      <tr>
+        <td class="key">cardOld</td>
+        <td><div class="text"><span class="hole">{room}</span> · a routine</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): under the name of a kept routine</td>
+      </tr>
+      <tr>
+        <td class="key">pickTime</td>
+        <td><div class="text">At a specific time</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: choice of a start or end at a clock time</td>
+      </tr>
+      <tr>
+        <td class="key">pickSunset</td>
+        <td><div class="text">At sunset</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: choice of a start at sunset</td>
+      </tr>
+      <tr>
+        <td class="key">pickSunrise</td>
+        <td><div class="text">At sunrise</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): choice of a start or end at sunrise</td>
+      </tr>
+      <tr>
+        <td class="key">pickBedtime</td>
+        <td><div class="text">At bedtime</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: choice of a start or end at the house's bedtime</td>
+      </tr>
+      <tr>
+        <td class="key">pickSomebody</td>
+        <td><div class="text">When someone comes home</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): choice of a start when somebody arrives</td>
+      </tr>
+      <tr>
+        <td class="key">pickNobody</td>
+        <td><div class="text">When everyone leaves</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): choice of a start when the last person leaves</td>
+      </tr>
+      <tr>
+        <td class="key">pickEndNone</td>
+        <td><div class="text">No end</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): choice of no end, so it stays as the start left it</td>
+      </tr>
+      <tr>
+        <td class="key">pickEndHour</td>
+        <td><div class="text">After an hour</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): choice of an end an hour after the start</td>
+      </tr>
+      <tr>
+        <td class="key">pickEvery</td>
+        <td><div class="text">Every day</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: choice of every day</td>
+      </tr>
+      <tr>
+        <td class="key">pickWeekdays</td>
+        <td><div class="text">Weekdays</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: choice of Monday to Friday</td>
+      </tr>
+      <tr>
+        <td class="key">pickWeekends</td>
+        <td><div class="text">Weekends</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: choice of Saturday and Sunday</td>
+      </tr>
+      <tr>
+        <td class="key">pickOnce</td>
+        <td><div class="text">Just once</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): choice of one day only</td>
+      </tr>
+      <tr>
+        <td class="key">onlyIf</td>
+        <td><div class="text">Only if</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): button to add a condition</td>
+      </tr>
+      <tr>
+        <td class="key">onlyDark</td>
+        <td><div class="text">After dark</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): condition choice</td>
+      </tr>
+      <tr>
+        <td class="key">onlySomebody</td>
+        <td><div class="text">Somebody's home</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): condition choice</td>
+      </tr>
+      <tr>
+        <td class="key">onlyNobody</td>
+        <td><div class="text">Nobody's home</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): condition choice</td>
+      </tr>
+      <tr>
+        <td class="key">alsoTurnOn</td>
+        <td><div class="text">Also turn on</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): button to add another thing in the room</td>
+      </tr>
+      <tr>
+        <td class="key">alsoTakeOut</td>
+        <td><div class="text">Take <span class="hole">{name}</span> out of this routine</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): screen reader label of the x on an added thing</td>
+      </tr>
+      <tr>
+        <td class="key">addEnd</td>
+        <td><div class="text">Turn it off again</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): button to give a routine an end</td>
+      </tr>
+      <tr>
+        <td class="key">stepHour</td>
+        <td><div class="text">1 hr</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: the step that moves a time by an hour</td>
+      </tr>
+      <tr>
+        <td class="key">stepQuarter</td>
+        <td><div class="text">15 min</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): the step that moves a time by 15 minutes</td>
+      </tr>
+      <tr>
+        <td class="key">earlierHour</td>
+        <td><div class="text">An hour earlier</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): screen reader label of the step back an hour</td>
+      </tr>
+      <tr>
+        <td class="key">earlier</td>
+        <td><div class="text">15 minutes earlier</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: screen reader label of the step back</td>
+      </tr>
+      <tr>
+        <td class="key">later</td>
+        <td><div class="text">15 minutes later</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place) and On its own: screen reader label of the step forward</td>
+      </tr>
+      <tr>
+        <td class="key">laterHour</td>
+        <td><div class="text">An hour later</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): screen reader label of the step forward an hour</td>
+      </tr>
+      <tr>
+        <td class="key">bedtimeHere</td>
+        <td><div class="text">Bedtime here is</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): the house had no bedtime yet; the time to step follows</td>
+      </tr>
+      <tr>
+        <td class="key">bedtimeWhy</td>
+        <td><div class="text">The house didn't have one yet. It's the same bedtime for every routine and the TV's night face.</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): under the bedtime question</td>
+      </tr>
+      <tr>
+        <td class="key">keepChanges</td>
+        <td><div class="text">Keep changes</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): button on a kept routine opened from its row</td>
+      </tr>
+      <tr>
+        <td class="key">removeRoutine</td>
+        <td><div class="text">Remove this routine</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): link on a kept routine opened from its row</td>
+      </tr>
+      <tr>
+        <td class="key">removeNamed</td>
+        <td><div class="text">Remove <span class="hole">{name}</span></div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): the button that removes it, after Remove this routine</td>
+      </tr>
+      <tr>
+        <td class="key">startsTonight</td>
+        <td><div class="text">Starts tonight, not now.</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): beside Keep it, a new routine that first runs this evening</td>
+      </tr>
+      <tr>
+        <td class="key">startsToday</td>
+        <td><div class="text">Starts later today, not now.</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): beside Keep it, first run later today</td>
+      </tr>
+      <tr>
+        <td class="key">startsTomorrow</td>
+        <td><div class="text">Starts tomorrow.</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): beside Keep it, first run tomorrow</td>
+      </tr>
+      <tr>
+        <td class="key">startsOn</td>
+        <td><div class="text">Starts <span class="hole">{day}</span>.</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): beside Keep it, first run later in the week; {day} like Saturday</td>
+      </tr>
+      <tr>
+        <td class="key">nothingNow</td>
+        <td><div class="text">Runs the next time that happens, not now.</div></td>
+        <td class="where">On the card that reads a routine back (command box, Routines, a row opened in place): beside Keep it, a routine that waits for something to happen</td>
+      </tr>
+      <tr>
+        <td class="key">newRoutine</td>
+        <td><div class="text">New routine</div></td>
+        <td class="where">Routines: button beside the box at the top</td>
+      </tr>
+      <tr>
+        <td class="key">startFrom</td>
+        <td><div class="text">Start from</div></td>
+        <td class="where">Routines, after New routine: heading over the common shapes</td>
+      </tr>
+      <tr>
+        <td class="key">shapeEvening</td>
+        <td><div class="text">A light for the evenings</div></td>
+        <td class="where">Routines, Start from: on at sunset, off at bedtime</td>
+      </tr>
+      <tr>
+        <td class="key">shapeBedtime</td>
+        <td><div class="text">Off at bedtime</div></td>
+        <td class="where">Routines, Start from: a thing that goes off at bedtime</td>
+      </tr>
+      <tr>
+        <td class="key">shapeHome</td>
+        <td><div class="text">Someone comes home</div></td>
+        <td class="where">Routines, Start from: on when somebody arrives after dark</td>
+      </tr>
+      <tr>
+        <td class="key">shapeDoor</td>
+        <td><div class="text">A door left open</div></td>
+        <td class="where">Routines, Start from: a note when a door stays open</td>
+      </tr>
+      <tr>
+        <td class="key">shapeBlank</td>
+        <td><div class="text">At a specific time</div></td>
+        <td class="where">Routines, Start from: a thing on at a clock time</td>
+      </tr>
+      <tr>
+        <td class="key">pickThing</td>
+        <td><div class="text">Which light or plug?</div></td>
+        <td class="where">Routines, after a shape: heading over the house's lights and plugs</td>
+      </tr>
+      <tr>
+        <td class="key">pickDoor</td>
+        <td><div class="text">Which door?</div></td>
+        <td class="where">Routines, after A door left open: heading over the house's doors</td>
+      </tr>
+      <tr>
+        <td class="key">noThings</td>
+        <td><div class="text">This house has no lights or plugs in a room yet.</div></td>
+        <td class="where">Routines, after a shape, when nothing can be chosen</td>
+      </tr>
+      <tr>
+        <td class="key">noDoors</td>
+        <td><div class="text">This house has no door sensors in a room yet.</div></td>
+        <td class="where">Routines, after A door left open, when there are no doors</td>
+      </tr>
+      <tr>
+        <td class="key">backToShapes</td>
+        <td><div class="text">Back</div></td>
+        <td class="where">Routines: link back from choosing a thing to the shapes</td>
+      </tr>
+      <tr>
+        <td class="key">keptNote</td>
+        <td><div class="text"><span class="hole">{name}</span> is kept.</div></td>
+        <td class="where">Toast after keeping a new routine on Routines</td>
+      </tr>
+      <tr>
+        <td class="key">openRoutine</td>
+        <td><div class="text">Change <span class="hole">{name}</span></div></td>
+        <td class="where">Routines: screen reader label of a row, which opens its card</td>
+      </tr>
+      <tr>
+        <td class="key">removedLine</td>
+        <td><div class="text">Removed</div></td>
+        <td class="where">Routines: a removed routine's row, kept until the screen rests</td>
+      </tr>
+      <tr>
+        <td class="key">bringBack</td>
+        <td><div class="text">Bring it back</div></td>
+        <td class="where">Routines: button on a removed routine's row</td>
+      </tr>
+      <tr>
+        <td class="key">tonightHead</td>
+        <td><div class="text">Tonight</div></td>
+        <td class="where">Routines: heading over what the house does this evening by the clock</td>
+      </tr>
+      <tr>
+        <td class="key">tonightDark</td>
+        <td><div class="text"> · and after dark: <span class="hole">{names}</span></div></td>
+        <td class="where">Routines, beside Tonight: routines that wait for movement after dark</td>
+      </tr>
+      <tr class="flagged">
+        <td class="key">ownHead</td>
+        <td><div class="text">On its own</div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td class="where">A lamp's or plug's pane: heading over when it comes on and goes off</td>
+      </tr>
+      <tr>
+        <td class="key">ownSaysOn</td>
+        <td><div class="text">on at <span class="hole">{moment}</span></div></td>
+        <td class="where">Inside On its own: {what}, when it comes on, like on at sunset</td>
+      </tr>
+      <tr>
+        <td class="key">ownSaysOff</td>
+        <td><div class="text">off at <span class="hole">{moment}</span></div></td>
+        <td class="where">Inside On its own: {what}, when it goes off, like off at bedtime</td>
+      </tr>
+      <tr class="flagged">
+        <td class="key">ownSays</td>
+        <td><div class="text">On its own: <span class="hole">{what}</span></div><div class="flags"><span class="flag">Personifies the house</span></div></td>
+        <td class="where">A lamp's or plug's pane, under its state: when it switches by itself, like On its own: on at sunset, off at bedtime. A tap opens the rows</td>
+      </tr>
+      <tr>
+        <td class="key">ownNever</td>
+        <td><div class="text">Set it to come on or go off by itself</div></td>
+        <td class="where">A lamp's or plug's pane, under its state, when nothing switches it by the clock. A tap opens the rows</td>
+      </tr>
+      <tr>
+        <td class="key">ownComesOn</td>
+        <td><div class="text">Comes on</div></td>
+        <td class="where">On its own: row for when the thing comes on</td>
+      </tr>
+      <tr>
+        <td class="key">ownGoesOff</td>
+        <td><div class="text">Goes off</div></td>
+        <td class="where">On its own: row for when the thing goes off</td>
+      </tr>
+      <tr>
+        <td class="key">ownDays</td>
+        <td><div class="text">Which days</div></td>
+        <td class="where">On its own: row for the days</td>
+      </tr>
+      <tr>
+        <td class="key">ownNeverChip</td>
+        <td><div class="text">Never</div></td>
+        <td class="where">On its own: choice of not by itself</td>
+      </tr>
+      <tr>
+        <td class="key">ownBedtimeIs</td>
+        <td><div class="text">Bedtime is <span class="hole">{time}</span> here</div></td>
+        <td class="where">On its own, under Goes off at bedtime</td>
+      </tr>
+      <tr>
+        <td class="key">ownMore</td>
+        <td><div class="text">Several things at once, or only when somebody's home, is a routine.</div></td>
+        <td class="where">On its own: the line at the foot</td>
+      </tr>
+      <tr>
+        <td class="key">ownMakeOne</td>
+        <td><div class="text">Make one with <span class="hole">{thing}</span></div></td>
+        <td class="where">On its own: link that opens Routines with a new routine for this thing</td>
+      </tr>
+      <tr>
+        <td class="key">offName</td>
+        <td><div class="text"><span class="hole">{thing}</span> off</div></td>
+        <td class="where">Name of a routine that only turns a thing off, made on its pane</td>
       </tr>
     </table>
   </section>
@@ -2787,24 +3343,14 @@
         <td class="where">Part of a routine's line: a light strip lit at its near end</td>
       </tr>
       <tr>
-        <td class="key">byRoutine</td>
-        <td><div class="text"><span class="hole">{state}</span> · by a routine</div></td>
-        <td class="where">The line under a room's name saying a routine chose its scene; {state} is the scene name</td>
+        <td class="key">keptOutDevice</td>
+        <td><div class="text">A routine wanted <span class="hole">{device}</span> <span class="hole">{state}</span> at <span class="hole">{time}</span>. Left as you set it for <span class="hole">{left}</span> more.</div></td>
+        <td class="where">The line under a room's name, only while someone's use by hand is keeping a routine out of the room and a routine has tried; {device} is the thing, {state} the raw word (on, off), {time} a clock time, {left} how long the hold has left (like 1 h 20 min)<div class="note">Using a thing by hand holds its room for 2 hours (DEFAULT_HOLD in brain/hub/intents.py). The line stays away until a routine is actually kept out, because a hold that stops nothing is not news.</div></td>
       </tr>
       <tr>
-        <td class="key">byHand</td>
-        <td><div class="text"><span class="hole">{state}</span> · by hand</div></td>
-        <td class="where">The line under a room's name saying a person chose its scene, once routines are free to change it again</td>
-      </tr>
-      <tr>
-        <td class="key">byHandLeft</td>
-        <td><div class="text"><span class="hole">{state}</span> · by hand, <span class="hole">{left}</span> left</div></td>
-        <td class="where">The line under a room's name saying a person chose its scene and routines stay away for {left} more (like 1 h 20 min)<div class="note">A scene picked by hand holds the room for 2 hours (4 for Movie, 12 for Guests), from DEFAULT_HOLD in brain/hub/intents.py</div></td>
-      </tr>
-      <tr>
-        <td class="key">heldOnly</td>
-        <td><div class="text">Used by hand · routines stay out for <span class="hole">{left}</span></div></td>
-        <td class="where">The line under a room's name when someone used a device in it by hand; {left} is how long routines stay away</td>
+        <td class="key">keptOutRoom</td>
+        <td><div class="text">A routine wanted <span class="hole">{state}</span> at <span class="hole">{time}</span>. Left as you set it for <span class="hole">{left}</span> more.</div></td>
+        <td class="where">The line under a room's name, only while a scene picked by hand is keeping a routine from changing the room and a routine has tried; {state} is the scene the routine wanted, {time} a clock time, {left} how long the hold has left</td>
       </tr>
       <tr>
         <td class="key">removedRoutine</td>
@@ -2900,6 +3446,11 @@
         <td class="key">roomChanged</td>
         <td><div class="text">The room changed</div></td>
         <td class="where">A Why sheet row for a change of the room the panel has no sentence for</td>
+      </tr>
+      <tr>
+        <td class="key">trigBedtime</td>
+        <td><div class="text">at bedtime</div></td>
+        <td class="where">Fragment of the generated sentences that explain routines: a routine that starts at the house's bedtime</td>
       </tr>
     </table>
   </section>
@@ -16219,6 +16770,16 @@
         <td><div class="text">This browser would not start listening: <span class="hole">{why}</span></div></td>
         <td class="where">Under the command box when the browser's recognizer would not start; {why} is the browser's message</td>
       </tr>
+      <tr>
+        <td class="key">routineKept</td>
+        <td><div class="text">Kept. <span class="hole">{name}</span>: <span class="hole">{sentence}</span></div></td>
+        <td class="where">Command box, after Keep it on a routine said with a time; Undo follows</td>
+      </tr>
+      <tr>
+        <td class="key">routineUndone</td>
+        <td><div class="text">That routine is gone.</div></td>
+        <td class="where">Toast after Undo on a routine just kept from the command box</td>
+      </tr>
     </table>
   </section>
   <section id="panel-keyboard">
@@ -17088,7 +17649,7 @@
       <tr>
         <td class="key">bedtime</td>
         <td><div class="text">Bedtime</div></td>
-        <td class="where">Bold beside the moon on the Bedtime face of a resting TV, and after the OK key at its foot<div class="note">The Bedtime face shows from 10:30 PM to 4 AM while anything is still on.</div></td>
+        <td class="where">Bold beside the moon on the Bedtime face of a resting TV, and after the OK key at its foot<div class="note">The Bedtime face shows from the house's bedtime (10:30 PM until somebody sets another on a routine) to 4 AM while anything is still on.</div></td>
       </tr>
       <tr>
         <td class="key">goodMorning</td>
@@ -17608,6 +18169,238 @@
         <td class="key">watchLive</td>
         <td><div class="text">Watch live</div></td>
         <td class="where">Button along the foot of the viewer; opens the live picture of the camera that recorded the clip</td>
+      </tr>
+    </table>
+  </section>
+  <section id="panel-recordon">
+    <h2>recordOn</h2>
+    <div class="cat">Panel</div>
+    <p class="lede">Turning camera recording on and changing it, on a Hub Plus: the offer under the live cameras on the Cameras tab (wall and phone), the Cameras row on The hub, and the page that row opens (design/recording-on/, A).</p>
+    <table>
+      <tr>
+        <td class="key">title</td>
+        <td><div class="text">Save camera recordings</div></td>
+        <td class="where">Heading of the offer under the live cameras on the Cameras tab, on a hub that can record and isn't yet</td>
+      </tr>
+      <tr>
+        <td class="key">lede</td>
+        <td><div class="text">When a camera sees a person, car or animal, the hub can save a clip to a USB drive plugged into it.</div></td>
+        <td class="where">First sentence under Save camera recordings, wall and phone</td>
+      </tr>
+      <tr>
+        <td class="key">ledeWhere</td>
+        <td><div class="text">Clips stay on that drive and nowhere else.</div></td>
+        <td class="where">Second sentence under Save camera recordings, on a wall only, while no drive is plugged in</td>
+      </tr>
+      <tr>
+        <td class="key">plug</td>
+        <td><div class="text">Plug a USB drive into the hub</div></td>
+        <td class="where">The drive line of the offer while no USB drive is plugged in</td>
+      </tr>
+      <tr>
+        <td class="key">waiting</td>
+        <td><div class="text">Waiting for a drive…</div></td>
+        <td class="where">Under Plug a USB drive into the hub, beside a lamp-colored dot; the offer changes by itself when a drive is plugged in</td>
+      </tr>
+      <tr>
+        <td class="key">ghost</td>
+        <td><div class="text">Clips will show here, newest first.</div></td>
+        <td class="where">Under the three empty outlines of clips on the right of the offer, on a wall, while no drive is plugged in</td>
+      </tr>
+      <tr>
+        <td class="key">drive</td>
+        <td><div class="text">Drive</div></td>
+        <td class="where">Small capitals over the drive column of the offer, and the first row of the Camera recordings page</td>
+      </tr>
+      <tr>
+        <td class="key">driveName</td>
+        <td><div class="text"><span class="hole">{model}</span>, <span class="hole">{size}</span></div></td>
+        <td class="where">The drive's name in the offer and on the Camera recordings page: &quot;SanDisk Extreme, 1 TB&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">noModel</td>
+        <td><div class="text">USB drive</div></td>
+        <td class="where">{model} for a drive that doesn't say what it is</td>
+      </tr>
+      <tr>
+        <td class="key">free</td>
+        <td><div class="text"><span class="hole">{free}</span> free. Files already on the drive aren’t changed.</div></td>
+        <td class="where">Under the drive's name in the offer, on a wall: &quot;931 GB free. Files…&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">freeShort</td>
+        <td><div class="text"><span class="hole">{free}</span> free</div></td>
+        <td class="where">Under the drive's name in the offer on a phone</td>
+      </tr>
+      <tr>
+        <td class="key">unwritable</td>
+        <td><div class="text">The hub can’t write to this drive as it is. To use it, the hub erases it, and everything on it is lost.</div></td>
+        <td class="where">Under the drive's name in the offer, for a drive whose format the hub can't write to</td>
+      </tr>
+      <tr>
+        <td class="key">typeErase</td>
+        <td><div class="text">Type erase to use this drive</div></td>
+        <td class="where">Placeholder of the box under that line; Start recording waits until the word is typed<div class="note">Only the word erase, typed, lets the drive be erased</div></td>
+      </tr>
+      <tr>
+        <td class="key">another</td>
+        <td><div class="text">Another drive</div></td>
+        <td class="where">Small button beside the drive when more than one USB drive is plugged in; moves to the next</td>
+      </tr>
+      <tr>
+        <td class="key">keepFor</td>
+        <td><div class="text">Keep clips for</div></td>
+        <td class="where">Small capitals over the three lengths in the offer, and its row on the Camera recordings page</td>
+      </tr>
+      <tr>
+        <td class="key">week</td>
+        <td><div class="text">1 week</div></td>
+        <td class="where">First length clips are kept for</td>
+      </tr>
+      <tr>
+        <td class="key">weeks</td>
+        <td><div class="text">2 weeks</div></td>
+        <td class="where">Second length clips are kept for; chosen to start with</td>
+      </tr>
+      <tr>
+        <td class="key">month</td>
+        <td><div class="text">1 month</div></td>
+        <td class="where">Third length clips are kept for</td>
+      </tr>
+      <tr>
+        <td class="key">keepSay</td>
+        <td><div class="text"><span class="form">one</span>Clips you keep stay until you delete them. <span class="hole">{days}</span> from 1 camera uses about <span class="hole">{gb}</span> GB.</div><div class="text"><span class="form">other</span>Clips you keep stay until you delete them. <span class="hole">{days}</span> from <span class="hole">{n}</span> cameras uses about <span class="hole">{gb}</span> GB.</div></td>
+        <td class="where">Under the lengths, on a wall and on the Camera recordings page; {days} like 2 weeks, {gb} rounded</td>
+      </tr>
+      <tr>
+        <td class="key">cameras</td>
+        <td><div class="text">Cameras</div></td>
+        <td class="where">Small capitals over the list of cameras in the offer, each with a switch</td>
+      </tr>
+      <tr>
+        <td class="key">why</td>
+        <td><div class="text">Can’t be recorded. Its video goes to <span class="hole">{maker}</span>, not the hub.</div></td>
+        <td class="where">Under a camera that comes through its maker's cloud, in place of its switch: &quot;Its video goes to Ring&quot;</td>
+      </tr>
+      <tr>
+        <td class="key">whyOther</td>
+        <td><div class="text">Can’t be recorded. Its video doesn’t come to the hub.</div></td>
+        <td class="where">The same, when the hub can't name who the video goes to</td>
+      </tr>
+      <tr>
+        <td class="key">count</td>
+        <td><div class="text">Recording <span class="hole">{n}</span> of <span class="hole">{of}</span> cameras</div></td>
+        <td class="where">The cameras line of the offer on a phone, with Change beside it</td>
+      </tr>
+      <tr>
+        <td class="key">countAll</td>
+        <td><div class="text"><span class="form">one</span>Recording the camera</div><div class="text"><span class="form">other</span>Recording all <span class="hole">{n}</span> cameras</div></td>
+        <td class="where">The same line when every camera can be recorded and is on</td>
+      </tr>
+      <tr>
+        <td class="key">whyShort</td>
+        <td><div class="text"><span class="hole">{name}</span> can’t be recorded. Its video goes to <span class="hole">{maker}</span>.</div></td>
+        <td class="where">Under that line on a phone, for a camera that comes through its maker's cloud</td>
+      </tr>
+      <tr>
+        <td class="key">whyShortOther</td>
+        <td><div class="text"><span class="hole">{name}</span> can’t be recorded.</div></td>
+        <td class="where">The same, when the hub can't name who the video goes to</td>
+      </tr>
+      <tr>
+        <td class="key">start</td>
+        <td><div class="text">Start recording</div></td>
+        <td class="where">Lamp-colored button at the foot of the offer; asks for the passcode</td>
+      </tr>
+      <tr>
+        <td class="key">later</td>
+        <td><div class="text">You can change this later in The hub.</div></td>
+        <td class="where">Beside Start recording, on a wall</td>
+      </tr>
+      <tr>
+        <td class="key">starting</td>
+        <td><div class="text">Starting…</div></td>
+        <td class="where">Start recording while the hub mounts the drive and starts recording</td>
+      </tr>
+      <tr>
+        <td class="key">unplugged</td>
+        <td><div class="text">The drive for camera recordings isn’t plugged in. Plug <span class="hole">{model}</span> back into the hub to keep recording.</div></td>
+        <td class="where">On the Cameras tab, under the live cameras, while recording is on and its drive is unplugged</td>
+      </tr>
+      <tr>
+        <td class="key">hubRow</td>
+        <td><div class="text">Cameras</div></td>
+        <td class="where">Label of the recording row on The hub, on a hub that can record</td>
+      </tr>
+      <tr>
+        <td class="key">hubOn</td>
+        <td><div class="text"><span class="form">one</span>Recording 1 camera</div><div class="text"><span class="form">other</span>Recording <span class="hole">{n}</span> cameras</div></td>
+        <td class="where">The recording row on The hub while recording is on</td>
+      </tr>
+      <tr>
+        <td class="key">hubOnSub</td>
+        <td><div class="text">Clips kept for <span class="hole">{days}</span> on <span class="hole">{model}</span> · <span class="hole">{free}</span> free.</div></td>
+        <td class="where">Under Recording 3 cameras on The hub; {days} like 2 weeks</td>
+      </tr>
+      <tr>
+        <td class="key">hubOff</td>
+        <td><div class="text">Not recording</div></td>
+        <td class="where">The recording row on The hub while recording is off</td>
+      </tr>
+      <tr>
+        <td class="key">hubOffSub</td>
+        <td><div class="text">Clips can be saved to a USB drive plugged into the hub.</div></td>
+        <td class="where">Under Not recording on The hub</td>
+      </tr>
+      <tr>
+        <td class="key">hubSetUp</td>
+        <td><div class="text">Set up</div></td>
+        <td class="where">Button on the recording row on The hub while recording is off; opens the Cameras tab, where the offer is</td>
+      </tr>
+      <tr>
+        <td class="key">hubUnplugged</td>
+        <td><div class="text">The drive isn’t plugged in</div></td>
+        <td class="where">The recording row on The hub while recording is on and its drive is unplugged</td>
+      </tr>
+      <tr>
+        <td class="key">hubUnpluggedSub</td>
+        <td><div class="text">Plug <span class="hole">{model}</span> back into the hub to keep recording.</div></td>
+        <td class="where">Under The drive isn't plugged in, on The hub</td>
+      </tr>
+      <tr>
+        <td class="key">page</td>
+        <td><div class="text">Camera recordings</div></td>
+        <td class="where">Title of the page Change opens from the Cameras row on The hub</td>
+      </tr>
+      <tr>
+        <td class="key">stop</td>
+        <td><div class="text">Stop recording</div></td>
+        <td class="where">Button near the foot of the Camera recordings page; asks for the passcode</td>
+      </tr>
+      <tr>
+        <td class="key">stopSay</td>
+        <td><div class="text">Clips already saved stay on the drive.</div></td>
+        <td class="where">Under Stop recording</td>
+      </tr>
+      <tr>
+        <td class="key">clear</td>
+        <td><div class="text">Hold to delete all clips</div></td>
+        <td class="where">Hold button at the foot of the Camera recordings page; asks for the passcode</td>
+      </tr>
+      <tr>
+        <td class="key">clearSay</td>
+        <td><div class="text">Kept clips are deleted too. Other files on the drive aren’t changed.</div></td>
+        <td class="where">Under Hold to delete all clips</td>
+      </tr>
+      <tr>
+        <td class="key">cleared</td>
+        <td><div class="text">All clips deleted</div></td>
+        <td class="where">The same button, drained, after the hold</td>
+      </tr>
+      <tr>
+        <td class="key">stopped</td>
+        <td><div class="text">Recording stopped</div></td>
+        <td class="where">Stop recording, drained, after the tap; the page stays until it is closed</td>
       </tr>
     </table>
   </section>
@@ -19888,6 +20681,91 @@
         <td><div class="text">silent</div></td>
         <td class="where">An alarm's state word in answers, when it is quiet</td>
       </tr>
+      <tr>
+        <td class="key">whenTime</td>
+        <td><div class="text">The house heard a time in that but couldn't tell when. Try &quot;porch light on at sunset and off at bedtime&quot;.</div></td>
+        <td class="where">Line under the command box when a sentence has a time in it the grammar can't read; nothing is done now<div class="note">A sentence with a time in it is never done now (design/routines/). The example must stay one the grammar reads.</div></td>
+      </tr>
+      <tr>
+        <td class="key">whenStart</td>
+        <td><div class="text">When should it start? Try &quot;porch light on at sunset and off at bedtime&quot;.</div></td>
+        <td class="where">Line under the command box when a sentence says when something stops but not when it starts</td>
+      </tr>
+      <tr>
+        <td class="key">routineMeant</td>
+        <td><div class="text">Did you mean <span class="hole">{name}</span>? Say it again with that name and the time.</div></td>
+        <td class="where">Line under the command box when a sentence has a time but names something the house is unsure of; {name} is its best guess. Nothing is asked or done</td>
+      </tr>
+      <tr>
+        <td class="key">routineWhat</td>
+        <td><div class="text">That has a time in it, so it would be a routine, but the house couldn't tell what to do: <span class="hole">{why}</span></div></td>
+        <td class="where">Line under the command box when a sentence has a time but what to do isn't understood; {why} is the line the house would have said for the sentence without the time</td>
+      </tr>
+      <tr>
+        <td class="key">routineCant</td>
+        <td><div class="text"><span class="hole">{name}</span> can't be done by a routine yet.</div></td>
+        <td class="where">Line under the command box when a timed sentence asks a thing to do something a routine can't do; {name} is the thing's name</td>
+      </tr>
+      <tr>
+        <td class="key">routineCantUndo</td>
+        <td><div class="text">A routine can turn things on and off, or open and close them, at a specific time. Say what should happen at the end.</div></td>
+        <td class="where">Line under the command box when a timed sentence says until or for, but what it starts can't simply be undone (a scene, a temperature)</td>
+      </tr>
+      <tr>
+        <td class="key">routineCantKeep</td>
+        <td><div class="text">The house couldn't make that into a routine it can run.</div></td>
+        <td class="where">Line under the command box when a timed sentence was read but the routine it made fails the house's check</td>
+      </tr>
+      <tr>
+        <td class="key">routineNoteWhen</td>
+        <td><div class="text">Tell you when what? Try &quot;tell me when the back door is left open for 10 minutes&quot;.</div></td>
+        <td class="where">Line under the command box when someone asks to be told without saying about what</td>
+      </tr>
+      <tr>
+        <td class="key">routineWhichRoom</td>
+        <td><div class="text">Which room? Try &quot;kitchen lights on when someone walks into the kitchen&quot;.</div></td>
+        <td class="where">Line under the command box when a sentence says when someone walks in, without a room</td>
+      </tr>
+      <tr>
+        <td class="key">routineSceneName</td>
+        <td><div class="text"><span class="hole">{scene}</span> in the <span class="hole">{room}</span></div></td>
+        <td class="where">Name of a routine made from a sentence that sets a room's scene, as in &quot;Movie in the Living room&quot;; {scene} is the scene's name, {room} the room's</td>
+      </tr>
+      <tr>
+        <td class="key">routineNames</td>
+        <td><div class="text"><span class="hole">{first}</span> and <span class="hole">{last}</span></div></td>
+        <td class="where">Name of a routine made from a sentence naming several things, as in &quot;Porch light and Christmas tree&quot;; {first} is every name but the last, comma separated</td>
+      </tr>
+      <tr>
+        <td class="key">routineName</td>
+        <td><div class="text">A routine</div></td>
+        <td class="where">Name of a routine made from a sentence, when nothing in it gives it a better one</td>
+      </tr>
+      <tr>
+        <td class="key">routineDoorName</td>
+        <td><div class="text"><span class="hole">{door}</span> left open</div></td>
+        <td class="where">Name of a routine made from &quot;tell me when the back door is left open&quot;; {door} is the door's name</td>
+      </tr>
+      <tr>
+        <td class="key">routineDoorNote</td>
+        <td><div class="text"><span class="hole">{door}</span> has been open for <span class="hole">{n}</span> minutes.</div></td>
+        <td class="where">The note the house sends when a door has been left open, from a routine somebody said; {door} is the door's name, {n} the minutes</td>
+      </tr>
+      <tr>
+        <td class="key">routineDoorOpened</td>
+        <td><div class="text"><span class="hole">{door}</span> opened.</div></td>
+        <td class="where">The note the house sends when a door opens, from a routine somebody said; {door} is the door's name</td>
+      </tr>
+      <tr>
+        <td class="key">routineReady</td>
+        <td><div class="text">Here it is as a routine. Nothing happens until you keep it.</div></td>
+        <td class="where">Screen reader text for the routine card that appears over the command box after a sentence with a time in it</td>
+      </tr>
+      <tr>
+        <td class="key">routineReadySpoken</td>
+        <td><div class="text">Here's that as a routine. Tap Keep it to save it.</div></td>
+        <td class="where">Said out loud after a spoken sentence with a time in it, when the routine card appears on the screen</td>
+      </tr>
     </table>
   </section>
   <section id="hub-controller">
@@ -22150,7 +23028,7 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
   <section id="hub-recording">
     <h2>recording</h2>
     <div class="cat">Hub</div>
-    <p class="lede">What the hub says about camera recordings (recording.py): what each clip shows, the line it puts first on What happened, and what it says when the recorder doesn't answer.</p>
+    <p class="lede">What the hub says about camera recordings (recording.py): what each clip shows, the line it puts first on What happened, what it says when the recorder doesn't answer, and why it couldn't start recording on a drive.</p>
     <table>
       <tr>
         <td class="key">person</td>
@@ -22226,6 +23104,36 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td class="key">noAnswer</td>
         <td><div class="text">The recordings didn’t answer. Try again in a moment.</div></td>
         <td class="where">Notice at the foot of the screen when Keep it in the clip viewer reached the hub but not its recorder<div class="note">The recorder's own error is logged, never shown</div></td>
+      </tr>
+      <tr>
+        <td class="key">refusedHub</td>
+        <td><div class="text">This hub can’t record cameras. That needs a Hub Plus.</div></td>
+        <td class="where">Under Start recording on the Cameras tab, or under the drive on The hub's recording page, when the hub didn't start recording: this hub is too small to spot people in every frame</td>
+      </tr>
+      <tr>
+        <td class="key">refusedGone</td>
+        <td><div class="text">That drive isn’t plugged into the hub now.</div></td>
+        <td class="where">Under Start recording on the Cameras tab, or under the drive on The hub's recording page, when the hub didn't start recording: the drive was unplugged after the page showed it</td>
+      </tr>
+      <tr>
+        <td class="key">refusedUnwritable</td>
+        <td><div class="text">The hub can’t write to that drive as it is.</div></td>
+        <td class="where">Under Start recording on the Cameras tab, or under the drive on The hub's recording page, when the hub didn't start recording: the drive isn't set up in a way the hub can write to, and erase wasn't typed</td>
+      </tr>
+      <tr>
+        <td class="key">refusedErase</td>
+        <td><div class="text">Couldn’t erase that drive. Try another drive.</div></td>
+        <td class="where">Under Start recording on the Cameras tab, or under the drive on The hub's recording page, when the hub didn't start recording: erasing the drive failed</td>
+      </tr>
+      <tr>
+        <td class="key">refusedOpen</td>
+        <td><div class="text">Couldn’t open that drive. Try another drive.</div></td>
+        <td class="where">Under Start recording on the Cameras tab, or under the drive on The hub's recording page, when the hub didn't start recording: the drive couldn't be mounted</td>
+      </tr>
+      <tr>
+        <td class="key">refusedUnplugged</td>
+        <td><div class="text">The drive with the recordings isn’t plugged in.</div></td>
+        <td class="where">Under Delete all clips on The hub's recording page, when the drive is unplugged</td>
       </tr>
     </table>
   </section>
@@ -22883,6 +23791,41 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       <tr>
         <td class="key">deviceAction</td>
         <td><div class="text">a device outcome needs an action</div></td>
+        <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
+      </tr>
+      <tr>
+        <td class="key">bedtimeTrue</td>
+        <td><div class="text">&quot;bedtime&quot; must be true</div></td>
+        <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
+      </tr>
+      <tr>
+        <td class="key">offsetSeconds</td>
+        <td><div class="text">&quot;offset&quot; is seconds, before (minus) or after</div></td>
+        <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
+      </tr>
+      <tr>
+        <td class="key">untilObject</td>
+        <td><div class="text">&quot;until&quot; must be an object</div></td>
+        <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
+      </tr>
+      <tr>
+        <td class="key">untilOne</td>
+        <td><div class="text">&quot;until&quot; needs one of &quot;time&quot;, &quot;sun&quot;, &quot;bedtime&quot; or &quot;for&quot;</div></td>
+        <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
+      </tr>
+      <tr>
+        <td class="key">untilNeedsAfter</td>
+        <td><div class="text">&quot;until&quot; needs &quot;after&quot;: what to do when it comes</div></td>
+        <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
+      </tr>
+      <tr>
+        <td class="key">afterNeedsUntil</td>
+        <td><div class="text">&quot;after&quot; needs &quot;until&quot;: when to do it</div></td>
+        <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
+      </tr>
+      <tr>
+        <td class="key">onceDate</td>
+        <td><div class="text">&quot;once&quot; is a date, YYYY-MM-DD</div></td>
         <td class="where">A problem with one routine, after its name and a colon, in the list under Couldn't be read on the Routines page (This house › Every day); also in the error toast when such a routine is saved</td>
       </tr>
     </table>

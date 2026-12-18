@@ -502,6 +502,129 @@ I
 }
 
 
+# Camera recordings go to a USB drive chosen on the screen, and never onto the hub's own disk (design/recording-on/, A).
+recording() {
+  group "Recordings: the USB drive chosen on the screen, and nothing on the hub's own disk"
+  local root; root="$(mktemp -d)"
+  local dir="$root/hub" bin="$root/bin" fake="$root/fake" data dl mnt="$root/mnt" var="$root/var"
+  dl="$dir/driver-layer"; data="$dl/brain-data"
+  mkdir -p "$bin" "$fake" "$data/frigate" "$dl"
+  for c in docker chattr wipefs sfdisk mkfs.ext4 partprobe udevadm; do
+    printf '#!/usr/bin/env bash\necho "%s $*" >> "$FAKE/log"\n' "$c" > "$bin/$c"
+  done
+  printf '#!/usr/bin/env bash\necho "tier" >> "$FAKE/log"\n' > "$dl/host-tier.sh"
+  cat > "$bin/lsblk" <<'L'
+#!/usr/bin/env bash
+case "$*" in
+  *-J*) cat "$FAKE/lsblk.json" ;;
+  *-lno*) d="${*: -1}"; d="${d#/dev/}"; printf '%s disk\n%s1 part\n' "$d" "$d" ;;
+  *UUID*) echo fresh-uuid ;;
+esac
+L
+  cat > "$bin/findmnt" <<'F'
+#!/usr/bin/env bash
+[ -f "$FAKE/mounted" ]
+F
+  cat > "$bin/mount" <<'M'
+#!/usr/bin/env bash
+echo "mount $*" >> "$FAKE/log"
+if [ "${*: -1}" = "$HUB_REC_MNT" ] || [ "$1" = "$HUB_REC_MNT" ]; then touch "$FAKE/mounted"; fi
+M
+  cat > "$bin/umount" <<'U'
+#!/usr/bin/env bash
+echo "umount $*" >> "$FAKE/log"
+if [ "${*: -1}" = "$HUB_REC_MNT" ]; then rm -f "$FAKE/mounted"; fi
+U
+  cat > "$bin/df" <<'D'
+#!/usr/bin/env bash
+echo Avail; echo 931000000000
+D
+  chmod +x "$bin"/* "$dl/host-tier.sh"
+  # USB disks: a drive the hub can write to, one it can't, and the stick the system runs from; and a drive inside.
+  local other='{"name": "sdc", "type": "disk", "tran": "usb", "serial": "SN2", "model": "Old drive", "size": 500107862016, "mountpoint": null,
+  "children": [{"name": "sdc1", "type": "part", "fstype": "hfsplus", "uuid": "X", "size": 500000000000, "mountpoint": null}]},'
+  drives() {
+    local first='{"name": "sdb", "type": "disk", "tran": "usb", "serial": "SN1", "model": "SanDisk Extreme", "size": 1000204886016, "mountpoint": null,
+  "children": [{"name": "sdb1", "type": "part", "fstype": "exfat", "uuid": "AB-CD", "size": 1000204000000, "mountpoint": null}]},'
+    [ "${1:-}" = gone ] && first=""
+    cat > "$fake/lsblk.json" <<J
+{"blockdevices": [ $first $other
+ {"name": "sda", "type": "disk", "tran": "usb", "serial": "STICK", "model": "Stick", "size": 32000000000, "mountpoint": null,
+  "children": [{"name": "sda2", "type": "part", "fstype": "ext4", "uuid": "R", "size": 31000000000, "mountpoint": "/"}]},
+ {"name": "nvme0n1", "type": "disk", "tran": "nvme", "serial": "NV", "model": "Inside", "size": 512000000000, "mountpoint": null}
+]}
+J
+  }
+  run() { if [ -n "${1:-}" ]; then printf '%s' "$1" > "$data/recordings.request"; fi; rm -f "$fake/log"
+          PATH="$bin:$PATH" FAKE="$fake" HOME_HUB_DIR="$dir" HUB_VAR="$var" HUB_FSTAB="$root/fstab" HUB_REC_MNT="$mnt" \
+            HUB_PEEK="$root/peek" "$HERE/recordings.sh" >/dev/null 2>&1; }
+  st() { python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(($1))" "$data/recordings.json" 2>&1; }
+  env_() { grep -m1 "^$1=" "$dl/.env" | cut -d= -f2-; }
+  log_has() { grep -qF -- "$1" "$fake/log" 2>/dev/null; }
+
+  printf 'HOST_CAN=music,cameras\nCOMPOSE_PROFILES=zigbee\n' > "$dl/.env"; : > "$root/fstab"; drives
+  run
+  is "the USB drives are listed, never the stick the hub runs from or a drive inside" "$(st '[x["model"] for x in d["drives"]]')" "['SanDisk Extreme', 'Old drive']"
+  is "...with the room on each" "$(st 'd["drives"][0]["free"]')" 931000000000
+  log_has "mount -o ro" && ok "...looked at read-only" || no "...looked at read-only" "$(cat "$fake/log" 2>/dev/null)"
+  is "...and a drive the hub can't write to says so" "$(st 'd["drives"][1]["writable"]')" False
+  is "nothing is recording yet" "$(st 'd["on"], d["can"]')" "(False, True)"
+
+  run '{"want": "on", "serial": "SN1"}'
+  is "on puts the recordings in a folder of their own on that drive" "$(env_ HUB_RECORDINGS)" "$mnt/home-hub-recordings"
+  is "...mounted by its own id, and skipped at boot if it's missing" "$(cat "$root/fstab")" "UUID=AB-CD $mnt exfat nofail,noatime,x-systemd.device-timeout=5s 0 0"
+  log_has "docker compose up -d frigate" && ok "...and starts the recorder" || no "...and starts the recorder" "$(cat "$fake/log")"
+  [ -f "$data/recordings.request" ] && no "...and takes the request away" "it is still there" || ok "...and takes the request away"
+  is "...and says it is on" "$(st 'd["on"], d["mounted"], d["drive"]["serial"], d["drives"][0]["recording"]')" "(True, True, 'SN1', True)"
+
+  drives gone
+  run
+  log_has "docker compose --profile cameras rm -sf frigate" && ok "the drive pulled out stops the recorder" || no "the drive pulled out stops the recorder" "$(cat "$fake/log")"
+  log_has "chattr +i $mnt" && ok "...and nothing can be written where it was" || no "...and nothing can be written where it was" "$(cat "$fake/log")"
+  is "...and still says which drive it wants" "$(st 'd["on"], d["mounted"], d["drive"]["serial"]')" "(True, False, 'SN1')"
+  drives
+  run
+  log_has "docker compose up -d frigate" && ok "plugged back in, it is mounted and recording again" || no "plugged back in, it is mounted and recording again" "$(cat "$fake/log")"
+
+  mkdir -p "$mnt/home-hub-recordings/clips" "$mnt/theirs"; touch "$mnt/home-hub-recordings/clips/a.mp4" "$mnt/theirs/photo.jpg" "$data/frigate/frigate.db"
+  run '{"want": "clear"}'
+  [ -e "$mnt/home-hub-recordings/clips/a.mp4" ] && no "delete all clips deletes the clips" "a.mp4 is still there" || ok "delete all clips deletes the clips"
+  [ -e "$data/frigate/frigate.db" ] && no "...and what the recorder knew of them" "frigate.db is still there" || ok "...and what the recorder knew of them"
+  [ -e "$mnt/theirs/photo.jpg" ] && ok "...and leaves the drive's own files alone" || no "...and leaves the drive's own files alone" "photo.jpg is gone"
+
+  run '{"want": "off"}'
+  is "off takes the folder out of .env" "$(grep -c '^HUB_RECORDINGS=' "$dl/.env")" 0
+  is "...and the drive out of fstab" "$(grep -c "$mnt" "$root/fstab")" 0
+  log_has "docker compose --profile cameras rm -sf frigate" && ok "...and stops the recorder" || no "...and stops the recorder" "$(cat "$fake/log")"
+  log_has "chattr +i $mnt" && ok "...and closes the empty folder" || no "...and closes the empty folder" "$(cat "$fake/log")"
+  [ -e "$mnt/theirs/photo.jpg" ] && ok "...leaving everything on the drive" || no "...leaving everything on the drive" "it was deleted"
+
+  local before bad
+  printf 'HOST_CAN=music\nCOMPOSE_PROFILES=zigbee\n' > "$dl/.env"; before="$(cat "$dl/.env")"
+  run '{"want": "on", "serial": "SN1"}'
+  is "a hub that can't record is refused" "$(st 'd["asked"].get("refused", "")')" hub
+  is "...and .env is untouched" "$(cat "$dl/.env")" "$before"
+
+  printf 'HOST_CAN=music,cameras\n' > "$dl/.env"; before="$(cat "$dl/.env")"
+  for bad in '{"want": "on", "serial": "NOPE"}' '{"want": "on", "serial": "STICK"}' '{"want": "on", "serial": "NV"}' '{"want": "on", "serial": ""}' \
+             '{"want": "on", "serial": "SN1\tx"}' '{"want": "on; reboot", "serial": "SN1"}'; do
+    run "$bad"
+    if [ "$(cat "$dl/.env")" = "$before" ] && ! log_has "docker compose up"; then ok "refused, nothing started: $bad"; else no "refused, nothing started: $bad" "$(cat "$dl/.env")"; fi
+  done
+
+  run '{"want": "on", "serial": "SN2"}'
+  is "a drive it can't write to is not erased unasked" "$(st 'd["asked"].get("refused", "")')" unwritable
+  log_has wipefs && no "...nothing is wiped" "$(cat "$fake/log")" || ok "...nothing is wiped"
+  run '{"want": "on", "serial": "SN2", "erase": "yes"}'
+  log_has wipefs && no "erase has to be true, not a word" "$(cat "$fake/log")" || ok "erase has to be true, not a word"
+  run '{"want": "on", "serial": "SN2", "erase": true}'
+  if log_has "wipefs -a /dev/sdc" && log_has "mkfs.ext4 -q -F -L Recordings /dev/sdc1"; then ok "erase: true wipes that drive and makes one partition"; else no "erase: true wipes that drive and makes one partition" "$(cat "$fake/log")"; fi
+  is "...and records on it" "$(env_ HUB_RECORDINGS)" "$mnt/home-hub-recordings"
+  is "...by its new id" "$(cut -d' ' -f1 "$root/fstab")" "UUID=fresh-uuid"
+  rm -rf "$root"
+}
+
+
 # A unit with a screen asks this before it installs a hub of its own (design/companion/, C). The
 # network is a script on PATH: avahi-browse says who announced themselves, curl says who answers like
 # a hub, and hostname says which addresses are this unit's own.
@@ -2300,6 +2423,6 @@ if [ "$(uname)" = Darwin ]; then
   fi
   PATH="$hub_bash:$hub_sed:$PATH"
 fi
-signatures; holds; undo; radios; hearing; tiers; watchdog; owing; away; finding; becoming; changing; usb_first; following; developing; reporting; catching_up; keeping; speaking; remote; sizing; guessing; awake; setting_up; offering; moving_in; asking_first; starting_next; moving; trying; stick_root; growing; describing; starting_over; shutting; zigbee_kept; rekeying
+signatures; holds; undo; radios; hearing; tiers; watchdog; owing; away; finding; becoming; changing; usb_first; following; developing; reporting; catching_up; keeping; speaking; remote; sizing; guessing; awake; setting_up; offering; moving_in; asking_first; starting_next; moving; trying; stick_root; growing; describing; starting_over; shutting; zigbee_kept; rekeying; recording
 printf '\n%s passed, %s failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

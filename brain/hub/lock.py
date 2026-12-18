@@ -49,6 +49,8 @@ def needs_code(method: str, path: str) -> bool:
     if path == "/signals/ends" or (path.startswith("/signals/") and path.endswith("/on")): return True
     if path == "/drafts/suggest": return False                                   # looking for habits changes nothing
     if path.startswith("/drafts/") and m in ("POST", "DELETE"): return True   # approving or discarding a suggestion; asking for one stays open
+    # Where the cameras' clips go and which cameras are recorded (design/recording-on/). Not now changes nothing.
+    if path.startswith("/cameras/recording") and m in ("POST", "DELETE"): return path != "/cameras/recording/later"
     if path == "/assistant/key": return True
     if path in ("/update", "/update/auto") and m == "POST": return True   # changing how the house updates itself is a setting
     if path == "/backup" or (path == "/restore" and m == "POST"): return True   # the archive carries the house's keys

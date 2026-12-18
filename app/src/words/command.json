@@ -44,6 +44,8 @@
     "speechNetwork": { "text": "That browser sends speech away to be recognized, and it could not reach the service.", "where": "Under the command box when the browser's speech recognizer tried to use the internet and failed" },
     "noLocalModel": { "text": "This browser has no on-device model for this language, and was told not to use a cloud.", "where": "Under the command box when the browser can only recognize speech in the cloud" },
     "micStopped": { "text": "The microphone stopped: {error}.", "where": "Under the command box for any other recognizer error; {error} is the browser's own code" },
-    "wouldNotStart": { "text": "This browser would not start listening: {why}", "where": "Under the command box when the browser's recognizer would not start; {why} is the browser's message" }
+    "wouldNotStart": { "text": "This browser would not start listening: {why}", "where": "Under the command box when the browser's recognizer would not start; {why} is the browser's message" },
+    "routineKept": { "text": "Kept. {name}: {sentence}", "where": "Command box, after Keep it on a routine said with a time; Undo follows" },
+    "routineUndone": { "text": "That routine is gone.", "where": "Toast after Undo on a routine just kept from the command box" }
   }
 }

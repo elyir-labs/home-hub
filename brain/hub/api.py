@@ -2771,6 +2771,54 @@ async def camera_moments(day: str = "today"):
     return await asyncio.to_thread(hub.recording.listing, day)
 
 
+# ---------- turning recording on (design/recording-on/, A) ----------
+
+@app.get("/cameras/recording")
+async def camera_recording():
+    """Whether this hub can record, the USB drives plugged in, how long clips are kept and which cameras are recorded."""
+    hub.ready()
+    return await hub.recording.offer()
+
+
+@app.post("/cameras/recording")
+async def camera_recording_start(body: dict):
+    """Start recording on a USB drive, named by its serial. The host checks the drive again before it mounts it."""
+    hub.ready()
+    if not hub.recording.can(): raise HTTPException(409, wording("recording.refusedHub"))
+    try:
+        return await hub.recording.start(str(body.get("serial") or ""), int(body.get("days") or 14),
+                                         list(body.get("off") or []), body.get("erase") is True)
+    except ValueError as e: raise HTTPException(409, str(e))
+
+
+@app.post("/cameras/recording/settings")
+async def camera_recording_settings(body: dict):
+    """How long clips are kept, and which cameras are recorded: {"days": 7|14|30, "cameras": {id: bool}}."""
+    hub.ready()
+    days = body.get("days")
+    try: return await hub.recording.change(int(days) if days is not None else None, body.get("cameras") if isinstance(body.get("cameras"), dict) else None)
+    except ValueError as e: raise HTTPException(400, str(e))
+
+
+@app.delete("/cameras/recording")
+async def camera_recording_stop():
+    hub.ready()
+    return await hub.recording.stop()
+
+
+@app.post("/cameras/recording/clear")
+async def camera_recording_clear():
+    hub.ready()
+    return await hub.recording.clear()
+
+
+@app.post("/cameras/recording/later")
+async def camera_recording_later():
+    """Not now: the Cameras tab stops offering; The hub's Cameras row still can."""
+    hub.ready()
+    return hub.recording.decline()
+
+
 def _moment(mid: str) -> str:
     if not hub.recording.on(): raise HTTPException(404, "nothing is kept on this hub")
     if not re.fullmatch(r"\d+\.\d+-[a-z0-9]+", mid): raise HTTPException(404, "no such moment")
@@ -3427,9 +3475,12 @@ async def home_intent(state: RoomState):
 @app.get("/rooms/{room_id}/why")
 def room_why(room_id: str, limit: int = 5):
     """The last few times this room was set, held or shadowed, with each rule's reasons. The assistant explains from this.
-    House-wide taps (Bedtime, Everything off) are logged once under `home`, so a room's story includes them."""
+    House-wide taps (Bedtime, Everything off) are logged once under `home`, so a room's story includes them. A routine
+    kept off one of the room's things is logged under that thing, and it is this room's story too: it is what the
+    line under the room's name tells (design/room-head/, C)."""
     if room_id != "home" and room_id not in hub.home.rooms: raise HTTPException(404, wording("api.unknownRoom"))
-    subjects = "home" if room_id == "home" else (room_id, "home")
+    things = tuple(d.id for d in hub.home.devices.values() if d.room_id == room_id)
+    subjects = "home" if room_id == "home" else (room_id, "home", *things)
     return hub.log.recent(limit, subject=subjects, kinds=("intent", "held", "shadowed", "failed"))
 
 
@@ -4120,12 +4171,53 @@ def put_rules(raw: dict):
 
 @app.post("/rules/{rule_id}/enable")
 def enable_rule(rule_id: str, body: dict):
-    raw = hub.engine.as_data()
+    raw = hub.engine._file()
     row = next((r for r in raw.get("rules", []) if isinstance(r, dict) and r.get("id") == rule_id), None)
     if not row: raise HTTPException(404, wording("api.unknownRule"))
     row["enabled"] = bool(body.get("enabled", True))
-    hub.engine.save({k: v for k, v in raw.items() if k not in ("valid", "errors")})
+    hub.engine.save(raw)
     return {"ok": True, "enabled": row["enabled"]}
+
+
+@app.post("/rules/new")
+def new_rule(body: dict):
+    """{"routine": {...}, "bedtime": "22:30"?}: keep one routine, as the card read it back (design/routines/). The
+    bedtime comes with it when the card was the first to ask for one, so a routine is never kept for a bedtime
+    the house does not have yet."""
+    rule = body.get("routine")
+    if not isinstance(rule, dict): raise HTTPException(422, wording("api.unknownRule"))
+    try:
+        if body.get("bedtime"): hub.engine.set_bedtime(str(body["bedtime"]))
+        from .commands import _slug
+        return hub.engine.add({**rule, "id": _slug(str(rule.get("name") or ""))})
+    except ValueError as e: raise HTTPException(422, str(e))
+
+
+@app.post("/rules/bedtime")
+def set_bedtime(body: dict):
+    """{"at": "22:30"}: the house's bedtime, which every routine "at bedtime" and the TV's night face follow."""
+    try: hub.engine.set_bedtime(str(body.get("at") or ""))
+    except ValueError as e: raise HTTPException(422, str(e))
+    return hub.engine.bedtime_info()
+
+
+@app.put("/rules/{rule_id}")
+def change_rule(rule_id: str, body: dict):
+    """{"routine": {...}}: the routine as the card now has it, in place of what it was."""
+    rule = body.get("routine")
+    if not isinstance(rule, dict): raise HTTPException(422, wording("api.unknownRule"))
+    try:
+        if body.get("bedtime"): hub.engine.set_bedtime(str(body["bedtime"]))
+        return hub.engine.replace(rule_id, rule)
+    except KeyError: raise HTTPException(404, wording("api.unknownRule"))
+    except ValueError as e: raise HTTPException(422, str(e))
+
+
+@app.delete("/rules/{rule_id}")
+def remove_rule(rule_id: str):
+    """Take one routine away. The panel keeps its row, drained, as the way to put it back until the screen rests."""
+    try: return {"removed": hub.engine.remove(rule_id)}
+    except KeyError: raise HTTPException(404, wording("api.unknownRule"))
 
 
 @app.get("/rules/{rule_id}/dry-run")

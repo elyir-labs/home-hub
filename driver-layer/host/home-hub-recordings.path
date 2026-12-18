@@ -1,0 +1,10 @@
+# Watches for the file the brain writes when somebody starts or stops camera recording, or deletes the clips.
+[Unit]
+Description=Home Hub: watch for a request about camera recordings
+
+[Path]
+PathExists=/opt/home-hub/driver-layer/brain-data/recordings.request
+Unit=home-hub-recordings.service
+
+[Install]
+WantedBy=multi-user.target

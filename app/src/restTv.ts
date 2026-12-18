@@ -35,19 +35,20 @@ export const ART_LOOK = 7_000
 export const ART_HOLD = 10 * 60_000
 export const ART_A_DAY = 2
 export const MOVES = 4                       // the ways a photo can move: in, across, out, up; each photo keeps its own
-const BEDTIME_FROM = 22 * 60 + 30             // 10:30 PM, until
 const BEDTIME_TO = 4 * 60                     // 4 AM
 
-export function atBedtime(now: Date): boolean {
-  const m = now.getHours() * 60 + now.getMinutes()
-  return m >= BEDTIME_FROM || m < BEDTIME_TO
+/** From the house's bedtime (10:30 PM until somebody says another, design/routines/) until 4 AM. */
+export function atBedtime(now: Date, bedtime = '22:30'): boolean {
+  const [h, mm] = bedtime.split(':').map(Number)
+  const from = (h || 0) * 60 + (mm || 0), m = now.getHours() * 60 + now.getMinutes()
+  return from >= BEDTIME_TO ? m >= from || m < BEDTIME_TO : m >= from && m < BEDTIME_TO
 }
 
 /** Which face, in the board's order of who wins: music, then bedtime, then photos, then the sky. */
-export function faceFor(o: { playing: boolean; stillOn: number; photos: number; now: Date; notYet: boolean; board?: boolean; art?: boolean; morning?: boolean; night?: boolean }): Face {
+export function faceFor(o: { playing: boolean; stillOn: number; photos: number; now: Date; notYet: boolean; board?: boolean; art?: boolean; morning?: boolean; night?: boolean; bedtime?: string }): Face {
   if (o.night) return 'night'
   if (o.playing) return 'playing'
-  if (o.stillOn && atBedtime(o.now) && !o.notYet) return 'bedtime'
+  if (o.stillOn && atBedtime(o.now, o.bedtime) && !o.notYet) return 'bedtime'
   if (o.morning) return 'morning'
   if (o.board) return 'board'
   if (o.art) return 'art'

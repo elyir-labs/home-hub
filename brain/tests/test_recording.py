@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Run from brain/: .venv/bin/python -m unittest -v tests.test_recording"""
-import json, tempfile, unittest
+import asyncio, json, os, tempfile, unittest
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -129,7 +129,7 @@ class Off(unittest.TestCase):
     def test_no_recorder_answers_off(self):
         with tempfile.TemporaryDirectory() as d:
             r = Recording(SimpleNamespace(), Path(d) / "frigate", base="http://127.0.0.1:9")
-            self.assertEqual(r.listing("today"), {"on": False, "day": "today", "moments": [], "cameras": []})
+            self.assertEqual(r.listing("today"), {"on": False, "day": "today", "moments": [], "cameras": [], "unplugged": False})
             self.assertIsNone(r.line(0))
 
     def test_seen_is_remembered(self):
@@ -137,6 +137,117 @@ class Off(unittest.TestCase):
             r = Recording(SimpleNamespace(), Path(d) / "frigate")
             r.seen(["1.5-a"])
             self.assertIn("1.5-a", r._seen())
+
+
+class Settings(dict):
+    def set(self, **kw): self.update(kw)
+
+
+class FakeHA:
+    async def send(self, kind):
+        return [{"entry_id": "e1", "domain": "generic", "title": "Front door"},
+                {"entry_id": "e2", "domain": "onvif", "title": "Driveway"},
+                {"entry_id": "e3", "domain": "ring", "title": "Ring"}]
+
+
+def house(d: str) -> Recording:
+    dev = lambda i, name, room, entry: SimpleNamespace(id=i, name=name, room_id=room, capability="camera", entry=entry)
+    hub = SimpleNamespace(
+        settings=Settings(), ha=FakeHA(), log=SimpleNamespace(add=lambda *a, **k: None),
+        home=SimpleNamespace(
+            devices={"camera.front_door": dev("camera.front_door", "Front door", "porch", "e1"),
+                     "camera.drive": dev("camera.drive", "Driveway", "unassigned", "e2"),
+                     "camera.side_gate": dev("camera.side_gate", "Side gate", "yard", "e3")},
+            rooms={"porch": SimpleNamespace(name="Front porch"), "yard": SimpleNamespace(name="Backyard")}))
+    r = Recording(hub, Path(d) / "frigate", base="http://127.0.0.1:9")
+    r.host_file.write_text(json.dumps({"can": True, "on": False, "mounted": False, "drives": [
+        {"name": "sdb", "serial": "SN1", "model": "SanDisk Extreme", "bytes": 10**12, "free": 931 * 10**9, "fs": "exfat", "writable": True},
+        {"name": "sdc", "serial": "SN2", "model": "Old drive", "bytes": 5 * 10**11, "free": 0, "fs": None, "writable": False}]}))
+    return r
+
+
+def run(c): return asyncio.run(c)
+
+
+class TurningOn(unittest.TestCase):
+    """design/recording-on/, A: the drive, how long clips are kept, and which cameras, asked on the Cameras tab."""
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory(); (Path(self.dir.name) / "frigate").mkdir()
+        self.r = house(self.dir.name)
+        os.environ["HOST_CAN"] = "music,cameras"
+
+    def tearDown(self):
+        self.dir.cleanup(); os.environ.pop("HOST_CAN", None)
+
+    def request(self): return json.loads(self.r.request.read_text())
+
+    def written(self): return json.loads((self.r.folder / "config.yml").read_text())
+
+    def test_the_offer_names_the_drives_the_cameras_and_who_a_camera_that_cant_be_recorded_sends_its_video_to(self):
+        o = run(self.r.offer())
+        self.assertTrue(o["can"]); self.assertFalse(o["on"])
+        self.assertEqual([d["model"] for d in o["drives"]], ["SanDisk Extreme", "Old drive"])
+        self.assertEqual(o["days"], 14); self.assertEqual(o["offered"], [7, 14, 30])
+        cams = {c["id"]: c for c in o["cameras"]}
+        self.assertEqual((cams["camera.front_door"]["can"], cams["camera.front_door"]["on"], cams["camera.front_door"]["room"]), (True, True, "Front porch"))
+        self.assertEqual(cams["camera.drive"]["room"], "")
+        self.assertEqual((cams["camera.side_gate"]["can"], cams["camera.side_gate"]["maker"], cams["camera.side_gate"]["on"]), (False, "Ring", False))
+
+    def test_start_names_the_drive_by_its_serial_and_records_only_the_cameras_left_on(self):
+        o = run(self.r.start("SN1", 7, ["camera.drive"]))
+        self.assertTrue(o["busy"])
+        self.assertEqual({k: v for k, v in self.request().items() if k != "at"}, {"want": "on", "serial": "SN1", "erase": False})
+        cfg = self.written()
+        self.assertEqual(list(cfg["cameras"]), ["front_door"])
+        self.assertEqual(cfg["record"]["detections"]["retain"]["days"], 7)
+        self.assertEqual(cfg["snapshots"]["retain"]["default"], 7)
+
+    def test_a_drive_that_isnt_there_or_cant_be_written_is_refused_unless_erase_was_typed(self):
+        with self.assertRaises(ValueError): run(self.r.start("NOPE", 14, []))
+        with self.assertRaises(ValueError): run(self.r.start("SN2", 14, []))
+        self.assertFalse(self.r.request.exists())
+        run(self.r.start("SN2", 14, [], erase=True))
+        self.assertTrue(self.request()["erase"])
+        run(self.r.start("SN1", 14, [], erase=True))
+        self.assertFalse(self.request()["erase"], "a drive the hub can write to is never erased")
+
+    def test_changing_how_long_and_which_cameras_rewrites_the_config(self):
+        run(self.r.start("SN1", 14, []))
+        run(self.r.change(30, {"camera.front_door": False}))
+        cfg = self.written()
+        self.assertEqual(list(cfg["cameras"]), ["drive"])
+        self.assertEqual(cfg["record"]["alerts"]["retain"]["days"], 30)
+        run(self.r.change(None, {"camera.front_door": True}))
+        self.assertEqual(sorted(self.written()["cameras"]), ["drive", "front_door"])
+        with self.assertRaises(ValueError): run(self.r.change(9, None))
+
+    def test_stop_and_delete_all_clips_are_asked_of_the_host(self):
+        run(self.r.stop()); self.assertEqual(self.request()["want"], "off")
+        self.r.clips.mkdir(parents=True); (self.r.clips / "1.5-a.mp4").write_bytes(b"x"); self.r.seen(["1.5-a"])
+        run(self.r.clear()); self.assertEqual(self.request()["want"], "clear")
+        self.assertEqual(list(self.r.clips.glob("*.mp4")), []); self.assertFalse(self.r.seen_file.exists())
+
+    def test_not_now_is_remembered_and_starting_takes_it_back(self):
+        self.r.decline(); self.assertTrue(run(self.r.offer())["declined"])
+        run(self.r.start("SN1", 14, [])); self.assertFalse(run(self.r.offer())["declined"])
+
+    def test_what_the_host_refused_is_said_in_the_hubs_words(self):
+        h = json.loads(self.r.host_file.read_text()); h["asked"] = {"refused": "unwritable"}
+        self.r.host_file.write_text(json.dumps(h))
+        self.assertEqual(run(self.r.offer())["refused"], "The hub can’t write to that drive as it is.")
+
+    def test_the_drive_unplugged_is_said_on_the_tab(self):
+        self.r.host_file.write_text(json.dumps({"on": True, "mounted": False, "drive": {"serial": "SN1", "model": "SanDisk Extreme"}, "drives": []}))
+        self.assertTrue(self.r.listing("today")["unplugged"])
+        self.assertEqual(run(self.r.offer())["drive"]["model"], "SanDisk Extreme")
+
+    def test_every_change_needs_the_passcode_but_not_now(self):
+        from hub.lock import needs_code
+        for m, p in (("POST", "/cameras/recording"), ("POST", "/cameras/recording/settings"), ("DELETE", "/cameras/recording"),
+                     ("POST", "/cameras/recording/clear")):
+            self.assertTrue(needs_code(m, p), p)
+        self.assertFalse(needs_code("POST", "/cameras/recording/later"))
+        self.assertFalse(needs_code("GET", "/cameras/recording"))
 
 
 if __name__ == "__main__":

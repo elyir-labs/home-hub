@@ -155,6 +155,14 @@ More than one session works in this tree at a time, and the git index is shared 
 
 Branch off `development`; pull requests target `development`, not `main`.
 
+**A session finishes its own pull request** (18 December 2026). Once its checks are green, the session that
+opened it merges it, deletes the branch on the remote and locally, and removes the worktree it made
+(`git worktree remove <path>`, then `git worktree prune`). A merged branch or a forgotten worktree left behind is
+clutter that `tools/dev.sh` then has to report on every session. On red, fix it or say why it can't be fixed
+there. The one wait is a pull request that is waiting on a person: boards with no pick yet, or a question still
+open. Say that is why it is open. Push to a branch only while its pull request is still open
+(`gh pr view <n> --json state`): once it is merged, a follow-up is a new branch and a new pull request.
+
 ---
 
 ## 4. Panel rules that nothing catches for you
@@ -586,6 +594,18 @@ Do not reopen these, and do not propose around them.
   loading, only instead of one. The kinds are `KINDS` in `brain/hub/backgrounds.py` and `app/src/roomPictures.ts`, held
   together by `app/tests/roomPictures.test.ts`. Pinned by that test, `app/e2e/room-pictures.spec.ts` and `brain/tests/test_backgrounds.py`.
 
+- **A routine is said, built or set on its thing, and every way ends on one card** (18 December 2026, `design/routines/`,
+  all three together, Tonight on Routines). A sentence with a time in it is never done now: the fixed grammar reads the
+  time, the end, the days and any condition (`brain/hub/when.py`) and answers with a routine, read back on a card whose
+  every changeable word is a tap, with the evening drawn under it; nothing is kept until Keep it, and the reply is the
+  undo. Routines has the same box at the top, New routine (a common shape, then the thing), Tonight, on its own (the
+  evening by the clock), and rows that open the same card in place; one removed keeps its row as Bring it back. A lamp's
+  or a plug's pane says On its own (comes on, goes off, which days) and writes the same routine. A routine's end undoes
+  only what its own start did. The house has one bedtime (10:30 PM until somebody sets another), which routines and the
+  TV's night face follow. Only what says bedtime follows it: a time somebody set stays that time, near bedtime or not,
+  and nothing is moved onto bedtime for them (the roofline's own 11 PM stays its own). The words are "At a specific time", never "At a time". `RoutineCard.vue`, `routine.ts`,
+  `OnItsOwn.vue`, `brain/hub/rules.py`; pinned by `app/tests/routine.test.ts`, `app/e2e/routines.spec.ts` and
+  `brain/tests/test_routines_said.py`.
 - **Home says one reminder, in one place** (4 December 2026, `design/polish/`, One reminder, MoreC). On every screen what
   needs a person now keeps its own line in the band (a phone asking, the power out, the hub updating, a knock in its
   first hour, the strip controller, a signal being tried, Needs a look). Everything else -- news, things found nearby,
@@ -608,6 +628,17 @@ Do not reopen these, and do not propose around them.
   Houses stays on This house for any phone opened outside the app, however often it has switched (`toAppDoor()` in
   `app/src/move.ts`). The wall never shows a code. Pinned by `brain/tests/test_ask_from_app.py`, `app/tests/move.test.ts`
   and `app/e2e/houses.spec.ts`.
+- **A room's line says a hand is holding it only when that kept a routine out** (18 December 2026, `design/room-head/`, C).
+  On a phone the readings run side by side across the screen's width, and the line saying what is on is gone inside a
+  room (the cards under it say it; a wall keeps it). A temperature or humidity named only for its kind is its icon and
+  its number. Under the name, "Used by hand", "by hand" and "by a routine" are gone on every screen: the one line is "A routine wanted
+  ... Left as you set it for ... more.", while the hold that kept it out still runs. `keptOut()` in `app/src/why.ts`,
+  `readings.ts`, `/rooms/{id}/why`; pinned by `app/e2e/room-head.spec.ts`, `app/tests/why.test.ts` and
+  `brain/tests/test_api_rest.py`.
+  **On a phone a card that needs the width takes it** (same day, Fit): a speaker offering Play something and an
+  appliance span both columns, and a card that would sit alone beside a gap takes the row. `across()` in
+  `RoomView.vue`; pinned by `app/e2e/room-head.spec.ts` and `app/e2e/cut.spec.ts`, which now opens the Kitchen and
+  the garage on a phone and fails on anything past its card's padding.
 - **A hub being worked on has a page for it, and a hub in a house does not show one** (22 October, `design/developer/`,
   B with C's rule). For working on the hub is a page on This house's list, there from the start on a hub following
   development, main or a branch, and on a release hub only after seven taps on the version and the passcode; Take this
@@ -729,11 +760,22 @@ Do not reopen these, and do not propose around them.
   A moment says what was seen and where, never who, and plays in the viewer with Earlier, Keep it and Watch live. What
   happened's first line counts what the cameras saw while you were out and opens the tab on that day. A tile says how
   old its picture is and never "Recording". A hub that keeps nothing draws the tab as before. Recording is Hub Plus's
-  (`cameras` in `HOST_CAN` plus a drive in `HUB_RECORDINGS`); Frigate is rented and never on screen. How recording is
-  turned on, and how a camera that can't be recorded says so, are not drawn yet. `brain/hub/recording.py`,
+  (`cameras` in `HOST_CAN` plus a drive in `HUB_RECORDINGS`); Frigate is rented and never on screen. Turning it on is the
+  next entry. `brain/hub/recording.py`,
   `app/src/moments.ts`, `views/CamerasView.vue`, `MomentViewer.vue`; pinned by `app/tests/moments.test.ts`,
   `app/e2e/camera-recording.spec.ts`, `brain/tests/test_recording.py` and the `tiers` group in
   `driver-layer/host/tests.sh`.
+- **Recording is offered where the clips will be, already answered, and only ever onto a USB drive** (18 December 2026,
+  `design/recording-on/`, A). On a Hub Plus that isn't recording, the Cameras tab's frames go to one row and the offer
+  takes the clips' place: with no drive it says what it does and waits, with one in it asks the drive, 1 week, 2 weeks
+  (chosen) or 1 month, and every camera that can be recorded (switched on), and Start recording asks for the passcode.
+  A camera whose video goes to its maker's cloud says so by name and has no switch. Not now puts it away; The hub's
+  Cameras row, after Updates, says what it records and is where it is changed, stopped, or set up again. Recordings go
+  in a folder of their own on the drive, never on the hub's own disk: the host mounts the drive by its id, the empty
+  mount point is immutable, and a drive the hub can't write to is erased only once erase is typed. No line in the band
+  for a drive. `driver-layer/host/recordings.sh`, `brain/hub/recording.py`, `app/src/RecordOffer.vue`, `recordOn.ts`;
+  pinned by `app/e2e/recording-on.spec.ts`, `app/tests/recordOn.test.ts`, `brain/tests/test_recording.py` and the
+  `recording` group in `driver-layer/host/tests.sh`.
 
 ---
 

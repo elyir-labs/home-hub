@@ -22,7 +22,7 @@ import { checkSwitches, findSwitchLinks, removeSwitches, restoreSwitches, switch
 import { printerNotes, printersAsked, printersRoute } from './printers.mjs'
 import { powerRoute } from './power.mjs'
 import { photosRoute } from './photos.mjs'
-import { momentsRoute } from './moments.mjs'
+import { momentsRoute, recordRoute } from './moments.mjs'
 import { roomBackgrounds } from './backgrounds.mjs'
 import { developerRoute, developerStatus } from './developer.mjs'
 
@@ -126,6 +126,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
     { id: 'backyard', name: 'Backyard', intent: 'occupied', set_by: null, hold_until: null, devices: [
       dev('y1', 'Backyard cam', 'backyard', 'camera', 'recording', { light: 'y1l' }),   // a floodlight cam: the viewer offers its lamp
       dev('y1l', 'Backyard cam Light', 'backyard', 'light', 'off', {}),
+      /* a Ring camera (design/recording-on/): its video goes to Ring, so the offer says it can't be recorded. RING=1 */
+      ...(env.RING === '1' ? [dev('y5', 'Side gate', 'backyard', 'camera', 'idle', {}, 'Ring')] : []),
       dev('y2', 'Robot mower', 'backyard', 'vacuum', 'docked', {}),
       dev('y3', 'Walkway Pathlight Light', 'backyard', 'light', 'on', { motion: 'y4' }, 'Ring', { hw: 'hw-ring-wp', hw_name: 'Walkway Pathlight', named_by_unit: true }),   // its motion sensor is on its tile, not the strip
       dev('y4', 'Walkway Pathlight Motion', 'backyard', 'motion', 'on', {}, 'Ring', { hw: 'hw-ring-wp', hw_name: 'Walkway Pathlight', named_by_unit: true }),
@@ -337,10 +339,13 @@ export function createHouse({ env = {}, qr = null } = {}) {
     { id: 'backyard-evening', name: 'Backyard light on when someone is out there after dark', room: 'backyard', when: { motion: true }, then: { light: 'on' }, enabled: true },
     /* a household's own signal, so "Your own" on What the lights tell you has a row */
     { id: 'garage-open', name: 'Garage left open', room: 'kitchen', when: { device: 'g2', state: 'open', for: 600 }, then: { signal: 'end', end: 'out', rgb: [30, 107, 255] }, enabled: true },
-  ], drafts: [], valid: true, errors: [] }
+  ], drafts: [], valid: true, errors: [], bedtime: { at: '22:30', set: false } }
   const why = [
     { ts: now - 900, kind: 'intent', subject: 'living', old: 'occupied', new: 'movie', source: 'rule:evening-lights', detail: JSON.stringify({ rule: 'evening-lights', when: { sun: 'set', offset: -1200 }, if: [] }) },
     { ts: now - 7200, kind: 'intent', subject: 'living', old: 'empty', new: 'occupied', source: 'panel', detail: null },
+    /* the kitchen's hand-hold kept a routine out, which is the one time the room says so (design/room-head/, C).
+       KEPT=0 is a hold that has not stopped anything yet. */
+    ...(env.KEPT === '0' ? [] : [{ ts: now - 1200, kind: 'held', subject: 'k1', old: null, new: 'off', source: 'rule', detail: JSON.stringify({ rule: 'kitchen-idle', until: now + 4700, set_by: null }) }]),
   ]
   /* The one pairing session a hub can have. It is a clock, not a machine: a few seconds after the door
      opens something joins, and a second later it is a device in the house with no room. */
@@ -676,6 +681,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (backgroundRoute(req, res, p)) return
     if (photosRoute(req, res, p, env)) return      // the photos a resting TV shows: mock/photos.mjs
     if (momentsRoute(req, res, p, url, env)) return   // what the cameras saw: mock/moments.mjs
+    if (recordRoute(req, res, p, env)) return      // turning recording on: mock/moments.mjs
     if (developerRoute(req, res, p)) return        // For working on the hub, ?dev= on the page: mock/developer.mjs
     if (p === '/setup/status') return json(res, developerStatus(req, status))
     if (p === '/update/notes') return json(res, { notes: releaseNotes[0], history: releaseNotes })
@@ -777,6 +783,24 @@ export function createHouse({ env = {}, qr = null } = {}) {
       json(res, { detail: 'That is not one of the things the lights can tell you.' }, 404)
     }) }
     if (p === '/rules') return json(res, rules)
+    /* one routine at a time, as the card keeps, changes and takes it away (design/routines/) */
+    const ruleAt = p.match(/^\/rules\/([^/]+)$/)
+    if ((p === '/rules/new' || p === '/rules/bedtime') && req.method === 'POST' || ruleAt && (req.method === 'PUT' || req.method === 'DELETE')) { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
+      let v = {}; try { v = JSON.parse(b || '{}') } catch {}
+      if (p === '/rules/bedtime' || v.bedtime) rules.bedtime = { at: v.at || v.bedtime, set: true }
+      if (p === '/rules/bedtime') return json(res, rules.bedtime)
+      if (p === '/rules/new') {
+        const base = (v.routine.name || 'routine').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'routine'
+        let id = base, n = 2; while (rules.rules.some(r => r.id === id)) id = `${base}-${n++}`
+        const r = { ...v.routine, id, enabled: true, created: Math.round(Date.now() / 1000) }
+        rules.rules.push(r); return json(res, r)
+      }
+      const i = rules.rules.findIndex(r => r.id === decodeURIComponent(ruleAt[1]))
+      if (i < 0) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"detail":"There is no routine by that name."}') }
+      if (req.method === 'DELETE') { const [gone] = rules.rules.splice(i, 1); return json(res, { removed: gone }) }
+      rules.rules[i] = { ...v.routine, id: rules.rules[i].id, created: rules.rules[i].created, enabled: rules.rules[i].enabled !== false }
+      return json(res, rules.rules[i])
+    }) }
     if (p === '/discovered') return json(res, printersAsked(req, env) ? [] : discovered)
   /* The bridges This hub lists, and what a household can change about one (docs/puck-light.md).
      BRIDGES=none empties the list, so the page can be seen without one. */
@@ -1209,7 +1233,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
       setTimeout(() => { outOfTheBox(); engine('fresh') }, 1500)
       return json(res, { ok: true })
     }
-    if (/^\/rooms\/[^/]+\/why/.test(p)) return json(res, why)
+    const whyOf = p.match(/^\/rooms\/([^/]+)\/why/)
+    if (whyOf) { const ids = new Set(['home', whyOf[1], ...(rooms.find(r => r.id === whyOf[1])?.devices ?? []).map(d => d.id)]); return json(res, why.filter(e => ids.has(e.subject))) }
     if (p === '/suggestions') return json(res, { items: [
       { id: 'u3', name: 'Garage Left Light', room: 'backyard', why: 'the same unit as Walkway Pathlight Light', source: 'house' },
       { id: 'u1', name: 'Color lamp', room: 'living', why: 'the same unit as the floor lamp', source: 'assistant' },
@@ -1406,6 +1431,14 @@ export function createHouse({ env = {}, qr = null } = {}) {
         const pace = (lk[2] || (lk[1] === 'still' ? '' : ' slowly')).trim(); const occ = /halloween/i.test(t) ? ['halloween', 'Halloween'] : ['christmas', 'Christmas']
         const words = [...new Set(cols)]; const said = (words.length < 2 ? words[0] : words.slice(0, -1).join(', ') + ' and ' + words.at(-1)) + ', ' + lk[1].toLowerCase() + (pace ? ' ' + pace : '')
         return json(res, { kind: 'look', occasion: occ[0], occasion_name: occ[1], colors: cols, motion: ms[lk[1].toLowerCase()], pace, words: said[0].toUpperCase() + said.slice(1), text: said, said: t }) }
+      /* a sentence with a time in it comes back as a routine to keep, never done now (design/routines/). The brain reads
+         many more shapes (brain/hub/when.py); this answers the coffee maker's so the card can be looked at */
+      const tm = t.match(/coffee maker on at (\d{1,2})(?::(\d\d))?\s*(am|pm)?(.*)/i)
+      if (tm) { let h = Number(tm[1]) % 12; if ((tm[3] || '').toLowerCase() === 'pm' || (!tm[3] && h < 7)) h += 12
+        const routine = { id: 'coffee-maker', name: 'Coffee maker', room: 'kitchen', when: { time: `${String(h).padStart(2, '0')}:${tm[2] || '00'}` }, if: /weekday/i.test(tm[4]) ? [['weekday', 'in', ['mon', 'tue', 'wed', 'thu', 'fri']]] : [],
+          then: [{ device: 'k3', action: 'on' }], enabled: true, by: 'said', said: t,
+          ...(/bedtime/i.test(tm[4]) ? { until: { bedtime: true }, after: [{ device: 'k3', action: 'off' }] } : /for an hour/i.test(tm[4]) ? { until: { for: 3600 }, after: [{ device: 'k3', action: 'off' }] } : {}) }
+        return json(res, { kind: 'routine', routine, bedtime: rules.bedtime, text: 'Here it is. Keep it, or change a word first.', said: t }) }
       if (/cosy|cozy|nice/i.test(t)) return json(res, { kind: 'action', device: 'l2', device_name: 'Floor lamp', action: 'on', data: { brightness_pct: 30 }, name: 'Floor lamp on, low', said: t })
       if (/when|every|whenever/i.test(t)) return json(res, { kind: 'rule', id: 'x', name: t, room: 'living', when: { time: '21:00' }, then: { intent: 'movie' }, said: t })
       if (t.length < 4) { res.writeHead(422, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'The house didn\'t catch that. Try ' + examples().map((s) => `"${s}"`).join(', ').replace(/, ([^,]*)$/, ' or $1') + '. Connect the assistant under Routines to ask in your own words.' })) }
