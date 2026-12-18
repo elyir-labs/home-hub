@@ -13,12 +13,14 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { claimAddress, forgetAddress, getAddress, payLink, qrUrl, type AddressState } from './api'
 import { browserFor, finishBy, price } from './address'
 import { shell } from './inapp'
+import { t } from './words'
 
 const props = defineProps<{ state: AddressState; name: string }>()
 const emit = defineEmits<{ on: []; cancel: [] }>()
 
 const how = computed(() => finishBy(props.state.offer, shell))
 const cost = computed(() => price(props.state.offer))
+const priced = computed(() => cost.value ? `${cost.value.amount} ${cost.value.rest}`.trim() : '')
 const pay = ref<string | null>(null)
 const error = ref('')
 let poll: number | undefined
@@ -45,19 +47,19 @@ async function notNow() {
 </script>
 
 <template>
-  <div class="away-ask" role="group" aria-label="Away from home">
+  <div class="away-ask" role="group" :aria-label="t('address.awayHead')">
     <div class="away-ask-text">
-      <p class="away-ask-t">Away from home isn&rsquo;t on for this house yet.</p>
-      <p class="away-ask-s" v-if="how === 'hand'">We are turning it on for this house. Until then, {{ name }} works at home.</p>
-      <p class="away-ask-s" v-else-if="how === 'browser' && shell">{{ cost ? `${cost.amount} ${cost.rest}` : 'It' }}, from an Elyir account, stop any time. Paying opens in {{ browserFor(shell) }}. Until then, {{ name }} works at home.</p>
-      <p class="away-ask-s" v-else>{{ cost ? `${cost.amount} ${cost.rest}` : 'It' }}, from an Elyir account, stop any time. Point a phone&rsquo;s camera here to turn it on: paying happens there, never on this screen. Until then, {{ name }} works at home.</p>
+      <p class="away-ask-t">{{ t('address.askNotOn') }}</p>
+      <p class="away-ask-s" v-if="how === 'hand'">{{ t('address.askByHand', { name }) }}</p>
+      <p class="away-ask-s" v-else-if="how === 'browser' && shell">{{ priced ? t('address.askPricedBrowser', { price: priced, browser: browserFor(shell), name }) : t('address.askPaidBrowser', { browser: browserFor(shell), name }) }}</p>
+      <p class="away-ask-s" v-else>{{ priced ? t('address.askPricedCode', { price: priced, name }) : t('address.askPaidCode', { name }) }}</p>
       <p class="away-ask-s error" v-if="error">{{ error }}</p>
       <div class="away-ask-acts">
-        <button class="button small" v-if="how === 'browser' && shell" @click="openPay">Continue in {{ browserFor(shell) }}</button>
-        <button class="button small ghost" @click="notNow">Not now</button>
+        <button class="button small" v-if="how === 'browser' && shell" @click="openPay">{{ t('address.takeInBrowser', { browser: browserFor(shell) }) }}</button>
+        <button class="button small ghost" @click="notNow">{{ t('common.notNow') }}</button>
       </div>
     </div>
-    <div class="away-ask-qr" v-if="how === 'code' && pay"><img :src="qrUrl(pay)" alt="A code a phone's camera opens the payment page from" width="132" height="132" /></div>
+    <div class="away-ask-qr" v-if="how === 'code' && pay"><img :src="qrUrl(pay)" :alt="t('address.payCodeAlt')" width="132" height="132" /></div>
   </div>
 </template>
 

@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4679 entries</span><span>287 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 68</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 115</span></div>
+  <div class="sum"><span>4688 entries</span><span>287 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 68</span><span>Stand-in for a name: 3</span><span>Personifies the house: 35</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 115</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>33</span></a>
@@ -75,7 +75,7 @@
     <a href="#panel-photos">photos <span>54</span></a>
     <a href="#panel-people">people <span>150</span></a>
     <a href="#panel-setup">setup <span>103</span></a>
-    <a href="#panel-address">address <span>19</span></a>
+    <a href="#panel-address">address <span>28</span></a>
     <a href="#panel-join">join <span>52</span></a>
     <a href="#panel-asks">asks <span>21</span></a>
     <a href="#panel-away">away <span>4</span></a>
@@ -14229,9 +14229,54 @@
     <p class="lede">Away from home: the box under a phone on People that asks for it the first time Anywhere is picked, with the price and how it is paid, and the Away from home row on The hub.</p>
     <table>
       <tr>
+        <td class="key">awayHead</td>
+        <td><div class="text">Away from home</div></td>
+        <td class="where">Screen reader label of the box under a phone on People that asks for away from home, the first time that phone is set to Anywhere</td>
+      </tr>
+      <tr>
+        <td class="key">askNotOn</td>
+        <td><div class="text">Away from home isn’t on for this house yet.</div></td>
+        <td class="where">First line of the box under a phone on People, shown when Anywhere is picked before the house works away from home<div class="note">design/one-address/, B: asked the first time somebody picks Anywhere, never as a setup step</div></td>
+      </tr>
+      <tr>
+        <td class="key">askByHand</td>
+        <td><div class="text">We’re turning it on for this house. Until then, <span class="hole">{name}</span> works at home only.</div></td>
+        <td class="where">Under Away from home isn’t on for this house yet., on a hub the maker turns on by hand; {name} is the phone's name</td>
+      </tr>
+      <tr>
+        <td class="key">askPricedCode</td>
+        <td><div class="text">It’s <span class="hole">{price}</span> from an Elyir account, and you can stop any time. To turn it on, point a phone’s camera at the code and pay on that phone. Until then, <span class="hole">{name}</span> works at home only.</div></td>
+        <td class="where">Under Away from home isn’t on for this house yet., in a browser or on the wall screen, beside a code to scan; {price} is like $3 a month, {name} the phone's name<div class="note">Paying never happens on the shared wall screen (AGENTS.md §5)</div></td>
+      </tr>
+      <tr>
+        <td class="key">askPaidCode</td>
+        <td><div class="text">It’s paid from an Elyir account, and you can stop any time. To turn it on, point a phone’s camera at the code and pay on that phone. Until then, <span class="hole">{name}</span> works at home only.</div></td>
+        <td class="where">As askPricedCode, when the service gives no price; {name} is the phone's name</td>
+      </tr>
+      <tr>
+        <td class="key">askPricedBrowser</td>
+        <td><div class="text">It’s <span class="hole">{price}</span> from an Elyir account, and you can stop any time. Paying opens in <span class="hole">{browser}</span>. Until then, <span class="hole">{name}</span> works at home only.</div></td>
+        <td class="where">Under Away from home isn’t on for this house yet., inside the phone app; {price} is like $3 a month, {browser} Safari or your browser, {name} the phone's name</td>
+      </tr>
+      <tr>
+        <td class="key">askPaidBrowser</td>
+        <td><div class="text">It’s paid from an Elyir account, and you can stop any time. Paying opens in <span class="hole">{browser}</span>. Until then, <span class="hole">{name}</span> works at home only.</div></td>
+        <td class="where">As askPricedBrowser, when the service gives no price</td>
+      </tr>
+      <tr>
+        <td class="key">takeInBrowser</td>
+        <td><div class="text">Continue in <span class="hole">{browser}</span></div></td>
+        <td class="where">Button under a phone on People, in the box asking for away from home, inside the phone app; opens the payment page in the browser. {browser} is Safari on an iPhone, your browser on Android</td>
+      </tr>
+      <tr>
         <td class="key">yourBrowser</td>
         <td><div class="text">your browser</div></td>
         <td class="where">Fills {browser} in the box asking for away from home, inside the Android app, where there is no one browser to name</td>
+      </tr>
+      <tr>
+        <td class="key">payCodeAlt</td>
+        <td><div class="text">A code the phone's camera opens the payment page from</div></td>
+        <td class="where">Alt text of the payment code in the box asking for away from home, under a phone on People</td>
       </tr>
       <tr>
         <td class="key">awayOn</td>
