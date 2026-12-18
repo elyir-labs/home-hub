@@ -15,7 +15,6 @@
  */
 import { reactive } from 'vue'
 import { carry } from './door'
-import { fillScreen } from './fullScreen'
 
 /** The app, and its dev server on its developer's own machine. */
 export const APP_ORIGINS = ['https://houses.elyir.app', 'http://localhost:5174']
@@ -36,7 +35,6 @@ export function fitFrame(root = document.documentElement) {
   return fit
 }
 if (inApp) fitFrame()
-else fillScreen()
 
 /** The store app around the Houses app, and its storefront as two letters ('' when it could not say). Read only
     inside the app: design/store-app/ (C) is about what the stores allow, and a browser is not a store. */
