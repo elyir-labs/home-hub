@@ -82,11 +82,13 @@ a drive the household plugs in, found and named in plain words during setup, the
 A hub with no such drive offers neither, rather than filling the drive the house runs from.
 
 Camera recording is built this way (17 December 2026, `design/camera-recording/`, B with C's line). The `cameras`
-profile runs only where `HOST_CAN` has `cameras` and `HUB_RECORDINGS` names a folder on that drive; until the screen
-that finds the drive is drawn, `HUB_RECORDINGS` is written into `.env` by hand. The brain writes Frigate's config
-(`brain/hub/recording.py`), keeps only sightings of somebody, a car or an animal, for two weeks, and records only
-cameras the house reaches on the network itself (a Generic Camera, ONVIF or HomeKit connection): a Ring or Nest camera
-comes through its maker's cloud and has nothing local to record.
+profile runs only where `HOST_CAN` has `cameras` and `HUB_RECORDINGS` names a folder on that drive. The drive is chosen
+on the Cameras tab (18 December 2026, `design/recording-on/`, A): `driver-layer/host/recordings.sh` lists the USB drives,
+mounts the chosen one by its id with `nofail`, writes `HUB_RECORDINGS` and starts the recorder, and stops it when the
+drive is pulled out. The empty mount point is immutable, so a missing drive never fills the hub's own disk. The brain
+writes Frigate's config (`brain/hub/recording.py`), keeps only sightings of somebody, a car or an animal, for one week,
+two or a month as chosen, and records only cameras the house reaches on the network itself (a Generic Camera, ONVIF or
+HomeKit connection): a Ring or Nest camera comes through its maker's cloud and has nothing local to record.
 
 ## What the panel says
 

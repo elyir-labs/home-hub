@@ -63,8 +63,8 @@ fi
 
 # What the house is offered becomes which extras run. COMPOSE_PROFILES is one line everybody shares
 # (radios.sh owns zigbee and zwave, host/away.sh owns away); only the extras' own names are touched here.
-# Recording also needs somewhere to keep it: HUB_RECORDINGS, a folder on a drive with room for two weeks. Until
-# the screen that turns recording on is drawn, it is written by hand, and a hub without it records nothing.
+# Recording also needs somewhere to keep it: HUB_RECORDINGS, a folder on the USB drive chosen on the screen, which
+# host/recordings.sh writes (design/recording-on/). A hub without it records nothing.
 EXTRAS="music cameras"
 extras() {
   local can p out=""

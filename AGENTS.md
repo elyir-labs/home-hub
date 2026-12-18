@@ -722,11 +722,22 @@ Do not reopen these, and do not propose around them.
   A moment says what was seen and where, never who, and plays in the viewer with Earlier, Keep it and Watch live. What
   happened's first line counts what the cameras saw while you were out and opens the tab on that day. A tile says how
   old its picture is and never "Recording". A hub that keeps nothing draws the tab as before. Recording is Hub Plus's
-  (`cameras` in `HOST_CAN` plus a drive in `HUB_RECORDINGS`); Frigate is rented and never on screen. How recording is
-  turned on, and how a camera that can't be recorded says so, are not drawn yet. `brain/hub/recording.py`,
+  (`cameras` in `HOST_CAN` plus a drive in `HUB_RECORDINGS`); Frigate is rented and never on screen. Turning it on is the
+  next entry. `brain/hub/recording.py`,
   `app/src/moments.ts`, `views/CamerasView.vue`, `MomentViewer.vue`; pinned by `app/tests/moments.test.ts`,
   `app/e2e/camera-recording.spec.ts`, `brain/tests/test_recording.py` and the `tiers` group in
   `driver-layer/host/tests.sh`.
+- **Recording is offered where the clips will be, already answered, and only ever onto a USB drive** (18 December 2026,
+  `design/recording-on/`, A). On a Hub Plus that isn't recording, the Cameras tab's frames go to one row and the offer
+  takes the clips' place: with no drive it says what it does and waits, with one in it asks the drive, 1 week, 2 weeks
+  (chosen) or 1 month, and every camera that can be recorded (switched on), and Start recording asks for the passcode.
+  A camera whose video goes to its maker's cloud says so by name and has no switch. Not now puts it away; The hub's
+  Cameras row, after Updates, says what it records and is where it is changed, stopped, or set up again. Recordings go
+  in a folder of their own on the drive, never on the hub's own disk: the host mounts the drive by its id, the empty
+  mount point is immutable, and a drive the hub can't write to is erased only once erase is typed. No line in the band
+  for a drive. `driver-layer/host/recordings.sh`, `brain/hub/recording.py`, `app/src/RecordOffer.vue`, `recordOn.ts`;
+  pinned by `app/e2e/recording-on.spec.ts`, `app/tests/recordOn.test.ts`, `brain/tests/test_recording.py` and the
+  `recording` group in `driver-layer/host/tests.sh`.
 
 ---
 

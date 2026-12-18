@@ -20,6 +20,9 @@ import { awayRow } from './address'
 import type { Reach } from './switchReach'
 import BridgeCard from './BridgeCard.vue'
 import SwitchReach from './SwitchReach.vue'
+import RecordingSheet from './RecordingSheet.vue'
+import { getRecording, type RecordOffer } from './api'
+import { hubRow } from './recordOn'
 import Icon from './Icon.vue'
 import { locale, languageName, LANGUAGES } from './lang'
 import { showDeveloper } from './api'
@@ -34,6 +37,16 @@ const drive = ref<DriveState | null>(null)
 const driveOpen = ref(false)
 const startOverOpen = ref(false)
 getDrive().then(s => (drive.value = s)).catch(() => {})
+/* Camera recordings (design/recording-on/, A, HubOn): on a hub that can record, what it is doing and Change; off, Set up
+   opens the Cameras tab, where the offer is. */
+const recording = ref<RecordOffer | null>(null)
+const recordingOpen = ref(false)
+getRecording().then(o => (recording.value = o)).catch(() => {})
+const recordingRow = computed(() => recording.value?.can ? hubRow(recording.value) : null)
+function recordingButton() {
+  if (recording.value?.on) recordingOpen.value = true
+  else { store.recordAsk = true; store.goCameras = 'today' }
+}
 const busy = ref(false)
 async function backup() {
   if (busy.value) return
@@ -362,6 +375,11 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
         <span class="hub-v">{{ update?.auto ? t('hub.autoOn') : t('hub.autoOff') }}<span class="hub-sub line">{{ update?.verified ? t('hub.verified') : t('hub.unverified') }}</span></span>
         <button class="toggle" role="switch" :aria-checked="!!update?.auto" :aria-label="t('hub.autoLabel')" :class="{ on: update?.auto, busy: autoBusy }" @click="flipAuto"><span class="knob"></span></button>
       </li>
+      <li v-if="recordingRow" class="hub-recording">
+        <span class="hub-k">{{ t('recordOn.hubRow') }}</span>
+        <span class="hub-v">{{ recordingRow.value }}<span class="hub-sub line">{{ recordingRow.sub }}</span></span>
+        <button class="button small" @click="recordingButton">{{ recordingRow.button }}</button>
+      </li>
       <li v-if="reach?.switches.length" class="hub-switches">
         <span class="hub-k">{{ t('hub.switchesRow') }}</span>
         <span class="hub-v">{{ reach.say }}</span>
@@ -453,6 +471,7 @@ const when = (ts?: number | null) => ts ? new Date(ts * 1000).toLocaleString(loc
     <NetworkSheet v-if="netOpen" @close="closeNet" />
     <DriveSheet v-if="driveOpen && drive" :state="drive" @close="driveOpen = false" />
     <StartOverSheet v-if="startOverOpen" @close="startOverOpen = false" />
+    <RecordingSheet v-if="recordingOpen && recording" :offer="recording" @close="recordingOpen = false" @changed="o => (recording = o)" />
     <SwitchReach v-if="reachOpen" @close="reachOpen = false; loadReach()" />
     <BridgeCard v-if="opened" :bridge="opened" @close="open = null; loadBridges()" @changed="changed" />
   </div>
