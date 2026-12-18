@@ -21,6 +21,7 @@
     "couldNotMove": {"text": "could not move it: {why}", "where": "Error toast when the home engine refused moving a device to another room; {why} is the engine's error, in English"},
     "deviceNameNeeded": {"text": "A name is needed.", "where": "Error toast when a device is renamed to nothing"},
     "couldNotRename": {"text": "could not rename it: {why}", "where": "Error toast when the home engine refused a new name for a device; {why} is the engine's error, in English"},
+    "limitChoices": { "text": "a plug cuts out above 1,200 W, 1,800 W, or never", "where": "Error toast when a plug's limit is something other than the three the pane offers", "note": "A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead." },
     "onHomeChoices": { "text": "on Home is never, or on", "where": "Error toast when a device's On Home choice is something other than the two the pane offers", "note": "A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead." },
     "kindLight": {"text": "Light", "where": "A choice in a device pane's Show as menu: show this as a light", "note": "Must match the panel's word for a light"},
     "kindPlug": {"text": "Plug", "where": "A choice in a device pane's Show as menu: show this as a plug", "note": "Must match the panel's word for a plug"},

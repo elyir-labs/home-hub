@@ -96,7 +96,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
       dev('o1', 'Desk lamp', 'office', 'light', 'on', { brightness: 180, color_mode: 'color_temp', color_temp_kelvin: 2700,
           supported_color_modes: ['color_temp', 'hs'] }, 'Philips Hue'),
       dev('o2', 'Monitor light', 'office', 'light', 'unavailable', { supported_color_modes: ['brightness'] }),
-      dev('o3', 'Office plug', 'office', 'switch', 'on', {}),
+      // a heater in it, measured (design/plug-power/): working, and set to cut out above 1,800 W
+      dev('o3', 'Office plug', 'office', 'switch', 'on', { metered: true, watts: 1240, working: true, working_since: Date.now() / 1000 - 480, today_kwh: 4.6, month_kwh: 61, cuts_out: 1800 }),
     ] },
     { id: 'front', name: 'Front door', intent: 'occupied', set_by: null, hold_until: null, devices: [
       dev('f1', 'Front door', 'front', 'lock', 'locked', {}),
@@ -911,6 +912,22 @@ export function createHouse({ env = {}, qr = null } = {}) {
       if (b.show === 'never') d.attrs.off_home = true; else delete d.attrs.off_home
       push({ type: 'device', device: d })
       return json(res, { ok: true, show: b.show })
+    }) }
+    /* A plug that measures what it draws (design/plug-power/): its day hour by hour, and what it cuts out above */
+    if (p.startsWith('/devices/') && p.endsWith('/day') && req.method === 'GET') {
+      const now = new Date().getHours(), shape = { 7: 0.72, 8: 0.96, 9: 0.99, 10: 0.88 }
+      const hours = Array.from({ length: 24 }, (_, h) => h > now ? null : h === now ? 0.14 : shape[h] ?? 0)
+      const midnight = new Date(); midnight.setHours(0, 0, 0, 0)
+      return json(res, { since: midnight.getTime() / 1000, hours })
+    }
+    if (p.startsWith('/devices/') && p.endsWith('/limit') && req.method === 'POST') { let raw = ''; req.on('data', c => (raw += c)); return req.on('end', () => {
+      let b = {}; try { b = JSON.parse(raw) } catch {}
+      const d = rooms.flatMap(r => r.devices).find(x => x.id === decodeURIComponent(p.split('/')[2]))
+      if (!d || typeof d.attrs.cuts_out !== 'number') return json(res, { detail: 'unknown device' }, 404)
+      if (![0, 1200, 1800].includes(b.watts)) return json(res, { detail: 'a plug cuts out above 1,200 W, 1,800 W, or never' }, 400)
+      d.attrs.cuts_out = b.watts
+      push({ type: 'device', device: d })
+      return json(res, { ok: true, watts: b.watts })
     }) }
     // the two ways out of a quiet thing, and the way back into a part that stopped
     if (p.startsWith('/devices/') && p.endsWith('/check') && req.method === 'POST') {
