@@ -628,6 +628,17 @@ Do not reopen these, and do not propose around them.
   Houses stays on This house for any phone opened outside the app, however often it has switched (`toAppDoor()` in
   `app/src/move.ts`). The wall never shows a code. Pinned by `brain/tests/test_ask_from_app.py`, `app/tests/move.test.ts`
   and `app/e2e/houses.spec.ts`.
+- **A room's line says a hand is holding it only when that kept a routine out** (18 December 2026, `design/room-head/`, C).
+  On a phone the readings run side by side across the screen's width, and the line saying what is on is gone inside a
+  room (the cards under it say it; a wall keeps it). A temperature or humidity named only for its kind is its icon and
+  its number. Under the name, "Used by hand", "by hand" and "by a routine" are gone on every screen: the one line is "A routine wanted
+  ... Left as you set it for ... more.", while the hold that kept it out still runs. `keptOut()` in `app/src/why.ts`,
+  `readings.ts`, `/rooms/{id}/why`; pinned by `app/e2e/room-head.spec.ts`, `app/tests/why.test.ts` and
+  `brain/tests/test_api_rest.py`.
+  **On a phone a card that needs the width takes it** (same day, Fit): a speaker offering Play something and an
+  appliance span both columns, and a card that would sit alone beside a gap takes the row. `across()` in
+  `RoomView.vue`; pinned by `app/e2e/room-head.spec.ts` and `app/e2e/cut.spec.ts`, which now opens the Kitchen and
+  the garage on a phone and fails on anything past its card's padding.
 - **A hub being worked on has a page for it, and a hub in a house does not show one** (22 October, `design/developer/`,
   B with C's rule). For working on the hub is a page on This house's list, there from the start on a hub following
   development, main or a branch, and on a release hub only after seven taps on the version and the passcode; Take this

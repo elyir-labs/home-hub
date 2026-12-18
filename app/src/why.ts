@@ -122,12 +122,21 @@ function triggerIcon(w: Record<string, any> | undefined): string {
   return 'sparkle'
 }
 
-/* ---------- the line on a room: who set it, and for how long a hand keeps routines away ---------- */
-export function setByLine(room: Room, now = Date.now()): { icon: string; text: string } | null {
-  const l = left(room.hold_until, now), state = label(room.intent)
-  if (room.set_by?.startsWith('rule:')) return { icon: 'sparkle', text: t('why.byRoutine', { state }) }
-  if (room.set_by === 'user') return { icon: 'check', text: l ? t('why.byHandLeft', { state, left: l }) : t('why.byHand', { state }) }
-  if (l) return { icon: 'check', text: t('why.heldOnly', { left: l }) }
+/* ---------- the line on a room: said only when a hand kept a routine out (design/room-head/, C) ---------- */
+/** The newest routine the room's hand-hold kept out, while that hold still runs; null the rest of the time, which is
+    nearly always. `events` is the room's story from /rooms/{id}/why, newest first. */
+export function keptOut(room: Room, events: Event[], now = Date.now()): { text: string } | null {
+  const s = now / 1000, l = left(room.hold_until, now)
+  if (!l) return null
+  const mine = new Set(room.devices.map(d => d.id))
+  for (const ev of events) {
+    if (ev.kind !== 'held' || (ev.subject !== room.id && !mine.has(ev.subject))) continue
+    let d: any = {}; try { d = ev.detail ? JSON.parse(ev.detail) : {} } catch {}
+    if (!(Number(d.until) > s)) continue
+    const dev = mine.has(ev.subject) ? room.devices.find(x => x.id === ev.subject) : undefined
+    return { text: dev ? t('why.keptOutDevice', { device: dev.name, state: ev.new ?? '', time: at(ev.ts), left: l })
+                       : t('why.keptOutRoom', { state: label(ev.new), time: at(ev.ts), left: l }) }
+  }
   return null
 }
 

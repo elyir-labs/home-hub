@@ -1096,6 +1096,12 @@ input:focus-visible {
   flex: 0 0 auto;
   margin: 0;
 }
+/* a sentence, so it is the one thing on the line that wraps rather than running past the edge */
+.room-line > .kept-line {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-align: left;
+}
 .tiles {
   flex: 1 1 auto;
   min-height: 0;
@@ -2466,9 +2472,16 @@ input:focus-visible {
   .tiles > .tile.wide {
     grid-column: span 2;
   }
+  /* the line takes the screen's width rather than the name's (design/room-head/, C): out from under the
+     name past the back button, and on under the pencil. Both are 44px and the head's gap is 14px. */
   .room-line {
     flex-wrap: wrap;
     overflow: visible;
+    gap: 8px;
+    margin: 14px calc(-44px - 14px) 0;
+  }
+  .room-line > .kept-line {
+    flex-basis: 100%;
   }
   .tile.media {
     grid-template-columns: 72px 1fr;
@@ -8525,6 +8538,10 @@ select.input {
   .tiles > .tile.wide[data-size='half'],
   .tiles > .tile.wide[data-size='third'] {
     grid-column: auto;
+  }
+  /* a card that needs the width, or would sit alone in its row, takes the row (design/room-head/, Fit; RoomView's across) */
+  .tiles > .tile[data-across][data-size] {
+    grid-column: 1 / -1;
   }
   .tiles > .tile[data-size='half'] {
     grid-row: span 2;

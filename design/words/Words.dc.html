@@ -38,12 +38,12 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>4938 entries</span><span>288 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 37</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 113</span></div>
+  <div class="sum"><span>4936 entries</span><span>288 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 37</span><span>Semicolon or dash: 69</span><span>Number spelled out: 36</span><span>Reassurance: 5</span><span>Intro over one sentence: 113</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>144</span></a>
     <a href="#panel-devices">devices <span>372</span></a>
-    <a href="#panel-why">why <span>115</span></a>
+    <a href="#panel-why">why <span>113</span></a>
     <a href="#panel-weather">weather <span>18</span></a>
     <a href="#panel-tiles">tiles <span>59</span></a>
     <a href="#panel-garage">garage <span>39</span></a>
@@ -3323,24 +3323,14 @@
         <td class="where">Part of a routine's line: a light strip lit at its near end</td>
       </tr>
       <tr>
-        <td class="key">byRoutine</td>
-        <td><div class="text"><span class="hole">{state}</span> · by a routine</div></td>
-        <td class="where">The line under a room's name saying a routine chose its scene; {state} is the scene name</td>
+        <td class="key">keptOutDevice</td>
+        <td><div class="text">A routine wanted <span class="hole">{device}</span> <span class="hole">{state}</span> at <span class="hole">{time}</span>. Left as you set it for <span class="hole">{left}</span> more.</div></td>
+        <td class="where">The line under a room's name, only while someone's use by hand is keeping a routine out of the room and a routine has tried; {device} is the thing, {state} the raw word (on, off), {time} a clock time, {left} how long the hold has left (like 1 h 20 min)<div class="note">Using a thing by hand holds its room for 2 hours (DEFAULT_HOLD in brain/hub/intents.py). The line stays away until a routine is actually kept out, because a hold that stops nothing is not news.</div></td>
       </tr>
       <tr>
-        <td class="key">byHand</td>
-        <td><div class="text"><span class="hole">{state}</span> · by hand</div></td>
-        <td class="where">The line under a room's name saying a person chose its scene, once routines are free to change it again</td>
-      </tr>
-      <tr>
-        <td class="key">byHandLeft</td>
-        <td><div class="text"><span class="hole">{state}</span> · by hand, <span class="hole">{left}</span> left</div></td>
-        <td class="where">The line under a room's name saying a person chose its scene and routines stay away for {left} more (like 1 h 20 min)<div class="note">A scene picked by hand holds the room for 2 hours (4 for Movie, 12 for Guests), from DEFAULT_HOLD in brain/hub/intents.py</div></td>
-      </tr>
-      <tr>
-        <td class="key">heldOnly</td>
-        <td><div class="text">Used by hand · routines stay out for <span class="hole">{left}</span></div></td>
-        <td class="where">The line under a room's name when someone used a device in it by hand; {left} is how long routines stay away</td>
+        <td class="key">keptOutRoom</td>
+        <td><div class="text">A routine wanted <span class="hole">{state}</span> at <span class="hole">{time}</span>. Left as you set it for <span class="hole">{left}</span> more.</div></td>
+        <td class="where">The line under a room's name, only while a scene picked by hand is keeping a routine from changing the room and a routine has tried; {state} is the scene the routine wanted, {time} a clock time, {left} how long the hold has left</td>
       </tr>
       <tr>
         <td class="key">removedRoutine</td>
