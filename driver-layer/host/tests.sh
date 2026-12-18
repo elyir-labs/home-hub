@@ -1945,6 +1945,14 @@ tiers() {
   printf 'HOST_PINNED=1\nHOST_CAN=films\nCOMPOSE_PROFILES=music\n' > "$d/.env"
   "$d/host-tier.sh" >/dev/null 2>&1
   is "...and stops where it cannot, leaving none rather than nothing" "$(grep '^COMPOSE_PROFILES=' "$d/.env")" "COMPOSE_PROFILES=none"
+  printf 'HOST_PINNED=1\nHOST_CAN=music,films,cameras\nCOMPOSE_PROFILES=zigbee\n' > "$d/.env"
+  "$d/host-tier.sh" >/dev/null 2>&1
+  is "a hub that can record records nothing until it has somewhere to keep it" "$(grep '^COMPOSE_PROFILES=' "$d/.env")" "COMPOSE_PROFILES=zigbee,music"
+  printf 'HOST_PINNED=1\nHOST_CAN=music,films,cameras\nHUB_RECORDINGS=/mnt/recordings\nCOMPOSE_PROFILES=zigbee,music\n' > "$d/.env"
+  "$d/host-tier.sh" >/dev/null 2>&1
+  is "...and records once it has" "$(grep '^COMPOSE_PROFILES=' "$d/.env")" "COMPOSE_PROFILES=zigbee,music,cameras"
+  sed -i.bak '/^HUB_RECORDINGS=/d' "$d/.env"; "$d/host-tier.sh" >/dev/null 2>&1
+  is "...and stops when the drive is taken away" "$(grep '^COMPOSE_PROFILES=' "$d/.env")" "COMPOSE_PROFILES=zigbee,music"
   rm -rf "$d"
 }
 

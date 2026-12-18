@@ -49,6 +49,7 @@ import keyboard from './keyboard.json'
 import tv from './tv.json'
 import rest from './rest.json'
 import scenes from './scenes.json'
+import cameras from './cameras.json'
 
 export const AREAS = {
   common,
@@ -98,6 +99,7 @@ export const AREAS = {
   tv,
   rest,
   scenes,
+  cameras,
 }
 
 export type WordKey = KeysOf<typeof AREAS>

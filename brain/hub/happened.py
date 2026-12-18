@@ -223,6 +223,10 @@ class Happened:
         still, over = self.findings(now)
         groups = []
         if still: groups.append({"id": "still", "label": self.heading(still), "items": still})
+        recording = getattr(self.hub, "recording", None)
+        try: seen = recording.line(since, now) if recording else None
+        except Exception: seen = None
+        if seen: over = [seen] + over
         if over:  groups.append({"id": "over", "label": wording("happened.groupOut") if self.away(now) else wording("happened.groupYesterday"), "items": over})
         people = self.people(now)
         if people: groups.append({"id": "people", "label": wording("happened.groupPeople"), "items": people})
