@@ -506,8 +506,8 @@ export const revisitStrip = (id: string, what: 'colors' | 'length', run: 1 | 2 =
  * (brain/hub/controller.py). `held` is set only when the light is dark for a reason; `quiet` is the one
  * muted line for running hot or holding under 5 A, which change nothing on the tile. */
 export type Held = {
-  held?: 'supply' | 'range' | 'trips' | 'wiring'
-  state?: 'Staying off' | 'Switched off'
+  held?: 'supply' | 'range' | 'trips' | 'wiring' | 'cut'
+  state?: string
   tile?: string; text?: string; next?: string; after?: string; row?: string; chip?: string
   set_up_on?: string | null; now_on?: string | null
   quiet?: string

@@ -17,7 +17,7 @@ import { makerWord } from '../telling'
 import { reach, stillLine } from '../reach'
 import { isGarage, moving, nextFor, raised, tileWords, watched } from '../garage'
 import { t } from '../words'
-import { tileUsing } from '../plugs'
+import { cutHeld, tileUsing } from '../plugs'
 
 const props = defineProps<{ device: Device; always?: boolean }>()
 const kind = computed(() => cap(props.device))
@@ -60,6 +60,7 @@ const label = computed(() => {
   return eye.value ? t('tiles.withMotion', { state: base }) : base       // a switch with its own motion sensor (units.ts) says so on its one line
 })
 const eye = computed(() => seeing(props.device))
+const cut = computed(() => dead.value ? null : cutHeld(props.device))   // design/plug-cutout/: held, in amber, until its own button is pressed
 const using = computed(() => dead.value ? null : tileUsing(props.device))   // a plug while what is in it is working (plugs.ts)
 /* a fan with a light in it, when the fan is the tile: the light is a row on it (units.ts) */
 const carried = computed(() => leadsFixture(props.device) ? partnerOf(props.device) : undefined)
@@ -81,6 +82,7 @@ const seen = computed(() => watched(props.device))   // a door the house can see
 const arming = computed(() => !!armed.value || door.value && !seen.value && moving(props.device))   // a door on its way wears the same edge: the next tap stops it
 function tap() {
   if (passive.value || dead.value) return
+  if (cut.value) { store.opened = props.device; return }
   /* a door the house can see and not move, or not move the way it is, opens its pane: never a tap that does nothing */
   if (seen.value || !next.value) { store.opened = props.device; return }
   const [action, state] = next.value
@@ -89,7 +91,7 @@ function tap() {
 </script>
 
 <template>
-  <button class="tile plain" :class="[kind, { on, dead, passive, pending, arming, garage: door, seeing: eye, unreached: !!still }]" :disabled="passive || dead" @click="tap" :aria-pressed="passive || seen ? undefined : on">
+  <button class="tile plain" :class="[kind, { on, dead, passive, pending, arming, garage: door, seeing: eye, unreached: !!still, cut: !!cut }]" :disabled="passive || dead" @click="tap" :aria-pressed="passive || seen || cut ? undefined : on">
     <!-- no artwork of its own, so the icon, oversized and faint, is the art: a shelf of no-name plugs reads composed rather than empty -->
     <DeviceArt v-if="shape" :kind="shape" :state="artState" />
     <!-- rung four: nothing drawn for this one, so the icon goes oversized and faint and becomes the art -->
@@ -99,7 +101,8 @@ function tap() {
     <div class="tile-body">
       <span class="tile-icon"><Icon :name="iconFor(device)" /></span>
       <span class="tile-name">{{ name }}</span>
-      <span class="tile-state" v-if="still"><span class="tile-said">{{ still.said }}</span><span class="tile-why">{{ still.why }}</span></span>
+      <span class="tile-state" v-if="cut"><span class="held-state">{{ cut.state }}</span><span class="held-why">{{ cut.next }}</span></span>
+      <span class="tile-state" v-else-if="still"><span class="tile-said">{{ still.said }}</span><span class="tile-why">{{ still.why }}</span></span>
       <span class="tile-state" v-else-if="using">{{ using.before }}<b>{{ using.amount }}</b>{{ using.after }}</span>
       <span class="tile-state" v-else :class="{ big: kind === 'sensor' }">{{ label }}</span>
       <!-- a cover says how far in a bar as well as in words: "70% open" is the
