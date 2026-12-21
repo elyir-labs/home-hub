@@ -276,10 +276,10 @@ def seed_own_names(registry: Registry, env=os.environ):
 
 
 def nearby_origins(zone: str, env=os.environ) -> tuple:
-    """Who may read /nearby from a page: the printer app and the Houses app, and each one's dev server on its
+    """Who may read /nearby from a page: the printer app and the Houses app (at both its addresses), and each one's dev server on its
     developer's own machine (5173 the printer app's, 5174 the Houses app's). The box sets the list itself
     (cloud-init) without the localhost ones; this default is for running the service anywhere else."""
-    default = f"https://printers.{zone},https://houses.{zone},http://localhost:5173,http://localhost:5174"
+    default = f"https://printers.{zone},https://houses.{zone},https://home.elyir.com,http://localhost:5173,http://localhost:5174"
     return tuple(o.strip() for o in env.get("RELAY_NEARBY_ORIGINS", default).split(",") if o.strip())
 
 

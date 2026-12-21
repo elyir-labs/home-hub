@@ -57,7 +57,7 @@ class Apps(unittest.TestCase):
     text = CLOUD_INIT.read_text()
 
     def site(self, name: str) -> str:
-        m = re.search(name + r"\.\$\{zone\}:9443 \{(.*?)\n      \}\n", self.text, re.S)
+        m = re.search(name + r"\.\$\{zone\}:9443(?:, [a-z.]+:9443)? \{(.*?)\n      \}\n", self.text, re.S)
         self.assertTrue(m, f"{name}.<zone> has no site in cloud-init")
         return m.group(1)
 
@@ -89,7 +89,11 @@ class Apps(unittest.TestCase):
     def test_both_apps_may_read_nearby_on_the_box(self):
         m = re.search(r"-e RELAY_NEARBY_ORIGINS=(\S+)", self.text)
         self.assertTrue(m, "the box does not say who may read /nearby")
-        self.assertEqual(m.group(1).split(","), ["https://printers.${zone}", "https://houses.${zone}"])
+        self.assertEqual(m.group(1).split(","), ["https://printers.${zone}", "https://houses.${zone}", "https://home.elyir.com"])
+
+    def test_the_houses_app_is_served_at_its_own_address_with_the_same_rules(self):
+        self.assertIn("houses.${zone}:9443, home.elyir.com:9443 {", self.text)
+        self.assertIn('customDomains = ["home.elyir.com"]', self.text)
 
     def test_each_apps_secret_is_handed_to_the_box(self):
         tf = (CLOUD_INIT.parent / "relay.tf").read_text()

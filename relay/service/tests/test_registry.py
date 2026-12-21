@@ -139,6 +139,16 @@ class Judging(Base):
         for domains in (["palace.elyir.app"], ["jordan.elyir.app", "palace.elyir.app"], [], ["jordan.elyir.app.evil.com"]):
             self.assertEqual(self.r.judge("NewProxy", proxy("jordan", self.secret, domains)), "a house is carried only under its own name", domains)
 
+    def test_a_house_is_never_carried_as_the_apps_own_address(self):
+        self.assertEqual(self.r.judge("NewProxy", proxy("jordan", self.secret, ["home.elyir.com"])), "a house is carried only under its own name")
+
+    def test_the_houses_app_is_carried_at_its_own_address_too(self):
+        self.r.seed("houses", "operator-chosen", note="the Houses app")
+        for domains in (["houses.elyir.app"], ["home.elyir.com"]):
+            self.assertIsNone(self.r.judge("NewProxy", proxy("houses", "operator-chosen", domains)), domains)
+        for domains in (["houses.elyir.app", "home.elyir.com"], ["home.elyir.com.evil.com"], ["bench.elyir.com"]):
+            self.assertEqual(self.r.judge("NewProxy", proxy("houses", "operator-chosen", domains)), "a house is carried only under its own name", domains)
+
     def test_only_raw_https_is_carried(self):
         for kind in ("tcp", "http", "udp", "stcp"):
             self.assertEqual(self.r.judge("NewProxy", proxy("jordan", self.secret, ["jordan.elyir.app"], kind=kind)), "only https is carried", kind)

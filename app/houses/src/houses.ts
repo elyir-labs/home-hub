@@ -52,10 +52,15 @@ function devHouse(): string {
   try { return localStorage.getItem('houses:dev') || 'http://localhost:8399' } catch { return 'http://localhost:8399' }
 }
 
-/** A house's own origin, from its label and this app's zone; on a developer's machine, the mock brain. */
+/** Where houses have their names, from where this app is served: houses.<zone> is under the zone itself, and the app's
+    own address (design/one-app/, A) is not, so it says. */
+const ZONES: Record<string, string> = { 'home.elyir.com': 'elyir.app' }
+export const zoneOf = (hostname: string) => ZONES[hostname] ?? hostname.split('.').slice(1).join('.')
+
+/** A house's own origin, from its label and the houses' zone; on a developer's machine, the mock brain. */
 export function originOf(label: string, here: { hostname: string; protocol: string }, dev = devHouse()): string {
   if (here.hostname === 'localhost' || here.hostname === '127.0.0.1') return dev
-  return `https://${label}.${here.hostname.split('.').slice(1).join('.')}`
+  return `https://${label}.${zoneOf(here.hostname)}`
 }
 
 /** Where the pretend house is (design/pretend-in-app/, B): the hub's own site, never a name under elyir.app, which
@@ -145,7 +150,7 @@ export async function stopAsking(base: string, id: string) {
 export async function nearby(here: { hostname: string }): Promise<string[]> {
   /* on a developer's machine there is no relay: a test names the houses "on this Wi-Fi" itself */
   if (here.hostname === 'localhost') { try { return JSON.parse(localStorage.getItem('houses:near') || '[]') } catch { return [] } }
-  const zone = here.hostname.split('.').slice(1).join('.')
+  const zone = zoneOf(here.hostname)
   let names: string[]
   try {
     const r = await fetch(`https://nearby.${zone}/nearby`, { cache: 'no-store', signal: AbortSignal.timeout(4000) })

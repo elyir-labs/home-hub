@@ -37,6 +37,7 @@ from .words import wording
 log = logging.getLogger("hub.address")
 
 API = os.environ.get("HUB_RELAY_API") or "https://api.elyir.app"
+APP_HOME = "https://home.elyir.com"   # the Elyir Home app's own address (design/one-app/, A)
 STATE = DATA / "address.json"      # {"house", "secret", "relay": {"addr", "token"}, "zone", "claimed", "want"}
 VALUES = DATA / "away.env"         # what host/away.sh writes into .env, checked again there
 REQUEST = DATA / "away.request"    # the host's home-hub-away.path is watching for exactly this
@@ -287,10 +288,15 @@ class Address:
         return f"https://{st['house']}.{st['zone']}" if st.get("house") and st.get("zone") else None
 
     def app_origin(self) -> str | None:
-        """https://houses.<zone>: the one app a phone keeps every house in (design/houses/, The app). Same zone as the
-        house's own name, so it exists exactly when the house has an address -- a house with none is never in it."""
+        """https://houses.<zone>: the one app a phone keeps every house in (design/houses/, The app). It exists exactly
+        when the house has an address -- a house with none is never in it. Where a phone is sent into the app."""
         st = self._state()
         return f"https://houses.{st['zone']}" if st.get("house") and st.get("zone") else None
+
+    def app_origins(self) -> set[str]:
+        """Every address the app is served from while it moves to home.elyir.com (design/one-app/, A): both are the
+        same app, and a phone may hold its houses in either until it has moved."""
+        return {self.app_origin(), APP_HOME} if self.app_origin() else set()
 
     def house(self) -> str | None:
         """The house's label in the zone (`jordan` of jordan.elyir.app): how the app names the house to claim from."""

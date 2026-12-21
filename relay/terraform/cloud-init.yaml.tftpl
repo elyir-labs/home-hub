@@ -10,7 +10,7 @@
 #   relay-api-frpc  how that Caddy is reached: through frps, exactly the way a house's door is
 #   relay-printers-frpc  the same for printers.elyir.app, the printer app's static files, which that
 #                   Caddy also serves (relay/README.md, *The printer app*)
-#   relay-houses-frpc    and for houses.elyir.app, the Houses app, served the same way (*The Houses app*)
+#   relay-houses-frpc    and for houses.elyir.app and home.elyir.com, the Houses app, served the same way (*The Houses app*)
 #   relay-turn      the video relay (coturn): a phone away whose camera can't be reached directly sends
 #                   the picture through here, still encrypted end to end (docs/away-video.md)
 #
@@ -132,6 +132,16 @@ write_files:
       name = "door"
       type = "https"
       customDomains = ["houses.${zone}"]
+      localIP = "127.0.0.1"
+      localPort = 9443
+      transport.proxyProtocolVersion = "v2"
+
+      # The same app at its own address (design/one-app/, A), outside the zone: the one name the service lets this
+      # seeded name carry besides its own (ALSO_CARRIED in relay/service/registry.py).
+      [[proxies]]
+      name = "home"
+      type = "https"
+      customDomains = ["home.elyir.com"]
       localIP = "127.0.0.1"
       localPort = 9443
       transport.proxyProtocolVersion = "v2"
@@ -259,7 +269,9 @@ write_files:
       # framed inside it from that house's own name, so the page may talk to and frame names under this
       # zone and nowhere else. It never uses the camera, the microphone or the location itself; it
       # only passes them on to the house it frames (voice, a camera, where home is), and to nothing else. Like the printer app, it may not be framed and runs no script it did not ship.
-      houses.${zone}:9443 {
+      # Served at both its addresses while it moves to home.elyir.com (design/one-app/, A): the same files and the
+      # same rules, and the houses are still under this zone whichever address the app is opened at.
+      houses.${zone}:9443, home.elyir.com:9443 {
         bind 127.0.0.1
         tls {
           issuer acme {
@@ -408,7 +420,7 @@ write_files:
         -e RELAY_PRINTERS_SECRET=${printers_secret} \
         -e RELAY_HOUSES_SECRET=${houses_secret} \
         -e RELAY_NEARBY_SECRET=${nearby_secret} \
-        -e RELAY_NEARBY_ORIGINS=https://printers.${zone},https://houses.${zone} \
+        -e RELAY_NEARBY_ORIGINS=https://printers.${zone},https://houses.${zone},https://home.elyir.com \
         -e RELAY_FRPS_TOKEN=${auth_token} \
         -e RELAY_TURN_SECRET=${turn_secret} \
         -e RELAY_OFFER_OPEN=${offer_open} \

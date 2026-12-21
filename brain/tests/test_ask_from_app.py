@@ -49,6 +49,10 @@ class Asking(Base):
         me = self.client.get("/phones/me", headers={"Authorization": f"Bearer {r['token']}"}).json()
         self.assertEqual((me["paired"], me["phone"]["name"]), (True, "Jordan's iPhone"))
 
+    def test_the_app_at_its_new_address_asks_the_same_way(self):
+        ask = self.ask(Origin="https://home.elyir.com").json()
+        self.assertEqual(ask["via"], "app")
+
     def test_a_phone_asking_from_its_own_page_is_not_marked_as_the_app(self):
         ask = self.client.post("/phones/ask", json={"name": "Guest"}).json()
         self.assertIsNone(ask["via"])

@@ -1019,7 +1019,7 @@ def across_origins() -> set[str]:
     """The origins that may call this hub from another name, and frame it: the house's own name, and the app every
     house lives in (design/houses/). Both follow from the house's address and nothing else, so no setting can talk
     a house into trusting some other site; the app's dev server talks to the mock brain, not to a house."""
-    return {o for o in (hub.address.public_origin(), hub.address.app_origin()) if o}
+    return {o for o in (hub.address.public_origin(), *hub.address.app_origins()) if o}
 
 
 @app.middleware("http")
@@ -3398,7 +3398,7 @@ def phones_move_claim(body: dict, request: Request):
     house's own name has to send it to the hub's name at home, where its cookie is not sent."""
     wait = hub.phones.move_wait()
     if wait > 0: raise HTTPException(429, wording("api.tooManyCodes", n=int(wait / 60) + 1))
-    got = hub.phones.claim_move(str(body.get("code") or ""), into_app=request.headers.get("origin") == hub.address.app_origin())
+    got = hub.phones.claim_move(str(body.get("code") or ""), into_app=request.headers.get("origin") in hub.address.app_origins())
     if not got: raise HTTPException(410, wording("api.codeExpired"))
     phone, token = got
     return _with_cookie({"token": token, "phone": hub.phones._public(phone, phone), "lan": hub.address.lan_name(),
@@ -3411,7 +3411,7 @@ def phones_list(request: Request): return hub.phones.list(request.state.phone)
 
 def _from_app(request: Request) -> bool:
     origin = request.headers.get("origin")
-    return bool(origin) and origin == hub.address.app_origin()
+    return bool(origin) and origin in hub.address.app_origins()
 
 
 @app.get("/phones/here")
