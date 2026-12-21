@@ -124,13 +124,14 @@ class Sender(unittest.TestCase):
         self.assertEqual(h["apns-expiration"], str(int(self.t) + 600))
         self.assertTrue(h["authorization"].startswith("bearer "))
         self.assertEqual(json.loads(req.content), {"aps": {"alert": {"title": "Elyir Home", "body": "One of your houses needs a look."}, "mutable-content": 1,
-                                                           "thread-id": "jordan"}, "h": "jordan", "s": sent["sealed"]})
+                                                           "thread-id": "jordan", "sound": "default", "interruption-level": "time-sensitive"}, "h": "jordan", "s": sent["sealed"]})
 
-    def test_normal_is_quiet_and_production_is_apples_own(self):
+    def test_normal_is_quiet_but_never_held_back_and_production_is_apples_own(self):
         self.push(env="production")
         req = self.apple.calls[0]
         self.assertEqual(req.url.host, "api.push.apple.com")
-        self.assertEqual(req.headers["apns-priority"], "5")
+        self.assertEqual(req.headers["apns-priority"], "10")
+        self.assertEqual(set(json.loads(req.content)["aps"]), {"alert", "mutable-content", "thread-id"})
 
     def test_apples_answers_as_the_house_hears_them(self):
         cases = [((410, "Unregistered"), 410), ((400, "BadDeviceToken"), 410), ((400, "DeviceTokenNotForTopic"), 410),

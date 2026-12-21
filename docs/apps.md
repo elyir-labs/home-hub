@@ -141,9 +141,10 @@ browser; on Android it stays hidden until FCM. The fine print names Apple, as it
   a house that proves itself with its secret and is carried, at most ten a minute and sixty an hour per house,
   counted in memory. It checks the fields (the sealed body at most 3 KB, `collapse` at most 64 characters, `ttl` at
   most a day) and hands Apple, with Elyir's key (ES256 provider token, kept 50 minutes), topic `com.elyir.home`,
-  push type `alert`, priority 10 for high and 5 for normal, the expiry and the collapse id:
-  `{"aps": {"alert": {"title": "Houses", "body": "One of your houses needs a look."}, "mutable-content": 1, "thread-id": <house>}, "h": <house>, "s": <sealed>}`.
-  The app's Notification Service Extension opens `s` with the phone's key and shows the house's own words, titled
+  push type `alert`, priority 10 (at 5 Apple may hold it back to save the battery), the expiry and the collapse id:
+  `{"aps": {"alert": {"title": "Elyir Home", "body": "One of your houses needs a look."}, "mutable-content": 1, "thread-id": <house>}, "h": <house>, "s": <sealed>}`.
+  A high one also carries `"sound": "default"` and `"interruption-level": "time-sensitive"`, which gets it through a
+  Focus and the scheduled summary, and needs the Time Sensitive Notifications capability on the app's ID. The app's Notification Service Extension opens `s` with the phone's key and shows the house's own words, titled
   with this phone's name for the house. Apple's 410, or 400 `BadDeviceToken` or `DeviceTokenNotForTopic`, is
   answered 410; Apple's 429 is 429; anything else 502; with no key configured, 503. It logs nothing of what it
   carries and keeps no token past the request. The key is Terraform's like the rest (`relay/README.md`, *Turning
