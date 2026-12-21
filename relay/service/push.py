@@ -83,9 +83,11 @@ class Apns:
     def send(self, house: str, body: dict) -> int:
         """Hand one sealed notification to Apple. What the house is answered: 200, 410 gone, 429, or 502."""
         headers = {"authorization": f"bearer {self.jwt()}", "apns-topic": TOPIC, "apns-push-type": "alert",
-                   "apns-priority": "10" if body["urgency"] == "high" else "5",
+                   "apns-priority": "10",   # at 5 Apple may hold it back to save the phone's battery
                    "apns-expiration": str(int(self.now()) + body["ttl"]), "apns-collapse-id": body["collapse"]}
-        payload = {"aps": {"alert": ALERT, "mutable-content": 1, "thread-id": house}, "h": house, "s": body["sealed"]}
+        aps = {"alert": ALERT, "mutable-content": 1, "thread-id": house}
+        if body["urgency"] == "high": aps |= {"sound": "default", "interruption-level": "time-sensitive"}
+        payload = {"aps": aps, "h": house, "s": body["sealed"]}
         try:
             r = self.client.post(f"{HOSTS[body['env']]}/3/device/{body['token']}", headers=headers,
                                  content=json.dumps(payload, separators=(",", ":")).encode())
