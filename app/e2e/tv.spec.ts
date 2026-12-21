@@ -25,7 +25,8 @@ async function tv(page: Page, rest = false) {
     }
     await r.fulfill({ response: res, json: home })
   })
-  await page.goto(`/?tv=1&room=living&at=19:40${rest ? '&rest=1' : ''}`, { waitUntil: 'networkidle' })
+  // held on a photo: the cards between photos follow the real clock, and on a question OK is its answer (cards.spec.ts)
+  await page.goto(`/?tv=1&room=living&at=19:40${rest ? '&rest=1&beat=photo' : ''}`, { waitUntil: 'networkidle' })
 }
 const lit = (page: Page) => page.locator('[data-lit]')
 
