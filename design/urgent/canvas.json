@@ -1,0 +1,168 @@
+{
+ "name": "What may wake you",
+ "areas": [
+  "Phones and away"
+ ],
+ "reading": [
+  "why",
+  "today",
+  "Today.dc.html",
+  "a",
+  "TwoA.dc.html",
+  "b",
+  "ListB.dc.html",
+  "c",
+  "ThingC.dc.html",
+  "night",
+  "Night.dc.html",
+  "morning",
+  "Morning.dc.html",
+  "rec",
+  "else"
+ ],
+ "pages": [
+  {
+   "id": "urgent",
+   "name": "What may wake you"
+  }
+ ],
+ "artboards": [
+  {
+   "file": "Today.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today: the morning after the back door was left open",
+   "page": "urgent"
+  },
+  {
+   "file": "TwoA.dc.html",
+   "x": 560,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A: two kinds, each with its own switch",
+   "page": "urgent"
+  },
+  {
+   "file": "ListB.dc.html",
+   "x": 1120,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B: the household picks what is urgent",
+   "page": "urgent"
+  },
+  {
+   "file": "ThingC.dc.html",
+   "x": 1680,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C: asked on the thing itself",
+   "page": "urgent"
+  },
+  {
+   "file": "Night.dc.html",
+   "x": 2240,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "What arrives at 2:14 AM (the same in all three)",
+   "page": "urgent"
+  },
+  {
+   "file": "Morning.dc.html",
+   "x": 2800,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "What is there in the morning (the same in all three)",
+   "page": "urgent"
+  }
+ ],
+ "annotations": [
+  {
+   "id": "why",
+   "page": "urgent",
+   "x": -620,
+   "y": 0,
+   "w": 500,
+   "h": 844,
+   "text": "WHY THIS EXISTS (21 DECEMBER 2026)\n\nTemi finds notifications 12 to 24 hours after they came, with nothing at the time to say so.\n\nThe store app can now make a sound and get through a Focus for an urgent notice (built with this page). But the house has no urgent notices: every line it sends is the ordinary kind, which has no sound in the store app and is held from 10 PM to 7 AM. A door left open or unlocked is never sent at all.\n\nSo the question here is what counts as urgent, and who decides. docs/messages.md says the urgent list is the household's and none ship switched on; A and B change the second half of that."
+  },
+  {
+   "id": "today",
+   "page": "urgent",
+   "x": 0,
+   "y": 900,
+   "w": 390,
+   "h": 360,
+   "text": "TODAY\n\n1. Both were held overnight and came together at 7:00. The lamp had been out since 10:48 PM.\n\n2. The back door is not there. The house knew within seconds and only a screen on the wall could have said so."
+  },
+  {
+   "id": "a",
+   "page": "urgent",
+   "x": 560,
+   "y": 900,
+   "w": 390,
+   "h": 620,
+   "text": "A. TWO KINDS\n\n1. Urgent: the house's own short list, on from the moment notifications are. Sounds at any hour, and gets through a Focus.\n\n2. Needs a look: today's notices, now with a sound in the daytime. Still held overnight.\n\nFOR: nothing to set up, and two switches anybody can read. It works on the first night.\n\nAGAINST: a household that opens the back door for the dog at 2 AM can only turn all of Urgent off."
+  },
+  {
+   "id": "b",
+   "page": "urgent",
+   "x": 1120,
+   "y": 900,
+   "w": 390,
+   "h": 620,
+   "text": "B. THE HOUSEHOLD PICKS\n\n1. Every kind of urgent thing on a row of its own, per phone. Doors start on; the doorbell starts off.\n\n2. What nothing in the house can report is listed and says so, as What the lights tell you does.\n\nFOR: the 2 AM dog is one switch. The list also says what the house could watch for.\n\nAGAINST: on its own it is a page of settings before the first useful notice, and it is a list per house for a phone with two houses."
+  },
+  {
+   "id": "c",
+   "page": "urgent",
+   "x": 1680,
+   "y": 900,
+   "w": 390,
+   "h": 620,
+   "text": "C. ON THE THING ITSELF\n\n1. Each door, lock and garage asks when to tell this phone.\n\nFOR: the most exact, and found where somebody is already looking at the door.\n\nAGAINST: a house with six doors is asked six times, and a door nobody opened the page for stays silent. That is today's problem again."
+  },
+  {
+   "id": "night",
+   "page": "urgent",
+   "x": 2240,
+   "y": 900,
+   "w": 390,
+   "h": 360,
+   "text": "AT NIGHT\n\n1. Ten minutes after it was left open, with a sound. Apple writes TIME SENSITIVE itself.\n\n2. The phone is in its Sleep Focus, and this still arrives. It is not a critical alert: a phone switched to silent stays silent."
+  },
+  {
+   "id": "morning",
+   "page": "urgent",
+   "x": 2800,
+   "y": 900,
+   "w": 390,
+   "h": 360,
+   "text": "IN THE MORNING\n\n1. When it is put right the same notice changes to say so, without a sound. Nobody reads an old worry as a new one.\n\n2. An ordinary notice held overnight still says when it began."
+  },
+  {
+   "id": "rec",
+   "page": "urgent",
+   "x": -620,
+   "y": 900,
+   "w": 500,
+   "h": 620,
+   "text": "RECOMMENDED: A, WITH B'S LIST BEHIND ITS URGENT ROW\n\nTwo switches to live with, and a tap on Urgent opens the list for the household that wants to change it. It works on the first night with nothing to set up, and the 2 AM dog has an answer.\n\nBuilt in this order: doors, locks and the garage, which the house already watches; then the doorbell; then smoke, carbon monoxide and water, which the house does not read from a sensor yet.\n\nThis is for telling you sooner. It does not replace a smoke alarm that sounds by itself."
+  },
+  {
+   "id": "else",
+   "page": "urgent",
+   "x": 3360,
+   "y": 0,
+   "w": 390,
+   "h": 200,
+   "text": "OR SOMETHING ELSE\n\nDescribe it."
+  }
+ ]
+}
