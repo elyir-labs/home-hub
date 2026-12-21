@@ -38,9 +38,13 @@ export function withoutCode(href: string): string {
   return u.pathname + (u.search === '?' ? '' : u.search) + u.hash
 }
 
-/** Whether a phone row on People gets the Home only | Anywhere choice: a phone, not the wall; a house with an address;
-    and only on a screen that keeps the house -- letting a phone out is the owner's to do. */
-export const switchFor = (p: Phone, hasAddress: boolean, keys: boolean) => hasAddress && keys && p.kind !== 'wall'
+/** The wall stays home. The hub calls any computer a wall, going by its browser, but a wall is never in the Elyir Home
+    app, so a pass that is in the app belongs to a computer somebody carries. */
+export const staysHome = (p: Phone) => p.kind === 'wall' && !p.in_app
+
+/** Whether a phone row on People gets the Home only | Anywhere choice: a phone or a computer, not the wall; a house
+    with an address; and only on a screen that keeps the house -- letting a phone out is the owner's to do. */
+export const switchFor = (p: Phone, hasAddress: boolean, keys: boolean) => hasAddress && keys && !staysHome(p)
 
 /** The away screen waits, and opens by itself, only for a phone the house knows -- told so by the brain's own words. */
 export const waitsToBeLetOut = (said: string | null | undefined) => !!said && said.startsWith('This phone works on your home')
