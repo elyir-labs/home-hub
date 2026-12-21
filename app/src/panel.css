@@ -238,6 +238,19 @@ body {
   overscroll-behavior: none;
   user-select: none;
 }
+/* A Home Screen app on an iPhone opens one status bar short, with an empty band under the dock, and iOS
+   grows it to the whole screen only when the page itself asks for that much (17 December): a root of
+   100%, or of the dynamic height, is the short height and keeps it; 100vh is the screen's. Only there: in a browser tab
+   100vh is taller than what shows. Inside the Houses app the frame's own height wins (inapp.ts). */
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  html,
+  body {
+    height: 100vh;
+  }
+  :root {
+    --app-h: 100vh;
+  }
+}
 button {
   font: inherit;
   color: inherit;
