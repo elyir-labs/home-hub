@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 # SPDX-License-Identifier: AGPL-3.0-or-later
-import asyncio, json, logging, re, shutil, time, urllib.parse, urllib.request
+import asyncio, json, logging, os, re, shutil, time, urllib.parse, urllib.request
 from contextlib import asynccontextmanager
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
@@ -47,6 +47,7 @@ from .voice import Voice
 from .ear import Ear, EarError, MAX_BYTES as HEAR_MAX
 from .suggest import Suggestions
 from .settings import Settings, DATA, env_file
+from .nest_setup import NestSetup, COOKIE as NEST_COOKIE
 from .lock import Lock, needs_code
 from .pairing import Pairing
 from .bridge import Bridges
@@ -168,6 +169,7 @@ class Hub:
         self.add = Onboarding(self)
         self.lock = Lock(self.settings)
         self.pair = Pairing(self)
+        self.nest_setup = NestSetup(self)
         self.ears = Ears()                 # who can hear a strip knocking: the hub's radio and every puck's
         self.errand = None                 # the one errand a bridge is running for us, if any: hub/errand.py
         self.bridge = Bridges(self)        # a puck on the cable, and the ones the house has
@@ -945,6 +947,14 @@ async def settings_lock(request: Request, call_next):
     # than guessing -- which is what `Who changed what` draws its "before the code was set" line from.
     if phone: asked_by.set(phone["name"])
     let_out = bool(phone and phone.get("remote"))
+    # The Nest steps on a computer (design/nest/): a grant for that one job, from the passcode at home or a helper's
+    # link from anywhere, opens /nest/setup and nothing else, and stands in for the phone and the passcode there.
+    request.state.nest = None
+    if path.startswith("/nest/setup/") or path == "/nest/setup":
+        grant = hub.nest_setup.grant_for(request.cookies.get(NEST_COOKIE))
+        if grant and (grant["helper"] or not request.state.away):
+            request.state.nest = grant
+            return await call_next(request)
     if request.state.away and away_refused(m, path, let_out):
         return JSONResponse(away_refusal(phone, let_out), status_code=403)
     # The Matter bridge is a container on this host, not a phone. It comes in on its own routes with
@@ -1654,6 +1664,95 @@ async def set_credentials(body: dict):
     hints = body.get("hints") if isinstance(body.get("hints"), dict) else None
     try: return await hub.add.set_credentials(h, cid, sec, hints)
     except Exception as e: raise HTTPException(502, str(e))
+
+
+# ---------- adding Nest on a computer (design/nest/, A with B's button) ----------
+def _nest_helper(request: Request) -> bool:
+    return bool(getattr(request.state, "nest", None) and request.state.nest.get("helper"))
+
+
+@app.get("/nest")
+def nest_page():
+    """The Nest steps are the panel's own page, at an address short enough to type on a computer."""
+    if not (DIST / "index.html").exists(): raise HTTPException(404)
+    return FileResponse(DIST / "index.html", headers={"Cache-Control": PANEL_FRESH})
+
+
+@app.get("/nest/setup")
+async def nest_setup(request: Request):
+    hub.ready()
+    return await hub.nest_setup.state(helper=_nest_helper(request))
+
+
+@app.post("/nest/setup/open")
+async def nest_setup_open(request: Request, body: dict | None = None):
+    """A computer asks to do the Nest steps: with a helper's link from anywhere, or at home with the passcode, a phone
+    that may change the house, or nothing at all in a house with no passcode. What it gets is a grant for this job."""
+    body, who = body or {}, request.client.host if request.client else ""
+    link = (body.get("link") or "").strip() or None
+    if link:
+        got = hub.nest_setup.open(link)
+        if not got: raise HTTPException(403, wording("nest_setup.linkSpent"))
+    else:
+        if request.state.away: raise HTTPException(403, wording("nest_setup.notHere"))
+        phone = hub.phones.identify(_phone_token(request)) if hub.lock.locked else None
+        if hub.lock.locked and not signed_in_to_change(phone):
+            if (wait := hub.lock.waiting(who)) > 0: raise HTTPException(429, wording("api.tooManyTries", n=int(wait) + 1))
+            if not hub.lock.check(body.get("code"), who): raise HTTPException(401, "code")
+        got = hub.nest_setup.open()
+    token, grant = got
+    r = JSONResponse({"helper": grant["helper"], "until": grant["until"]})
+    https = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
+    r.set_cookie(NEST_COOKIE, token, max_age=int(grant["until"] - time.time()), httponly=True, samesite="lax", secure=https, path="/nest/setup")
+    return r
+
+
+@app.post("/nest/setup/said")
+async def nest_setup_said(request: Request, body: dict):
+    hub.ready()
+    try: await hub.nest_setup.said(body.get("step") or "")
+    except ValueError as e: raise HTTPException(400, str(e))
+    return await hub.nest_setup.state(helper=_nest_helper(request))
+
+
+@app.post("/nest/setup/key")
+async def nest_setup_key(request: Request, body: dict):
+    hub.ready()
+    cid, sec = (body.get("client_id") or "").strip(), (body.get("client_secret") or "").strip()
+    if not (cid and sec): raise HTTPException(400, wording("api.clientIdAndSecret"))
+    hints = body.get("hints") if isinstance(body.get("hints"), dict) else None
+    try: await hub.add.set_credentials("nest", cid, sec, hints)
+    except Exception as e: raise HTTPException(502, str(e))
+    return await hub.nest_setup.state(helper=_nest_helper(request))
+
+
+@app.post("/nest/setup/answer")
+async def nest_setup_answer(request: Request, body: dict | None = None):
+    """An answer to the Nest conversation where it stands: the project IDs, or a topic pasted into Google's console."""
+    hub.ready()
+    st = await hub.nest_setup.state(helper=_nest_helper(request))
+    step = st.get("flow")
+    if not step or not step.get("flow_id") or step.get("type") != "form": raise HTTPException(409, wording("api.whatToAdd"))
+    try: await hub.add.submit(step["flow_id"], (body or {}).get("data") or {})
+    except Exception as e: raise HTTPException(502, str(e))
+    return await hub.nest_setup.state(helper=_nest_helper(request))
+
+
+@app.post("/nest/setup/helper")
+async def nest_setup_helper(request: Request):
+    """Ask someone to do it: a link that opens these steps and nothing else, once, for a day. On the house's web
+    address when it has one, so the helper can be anywhere; otherwise at home only."""
+    if _nest_helper(request) or getattr(request.state, "nest", None): raise HTTPException(403, wording("nest_setup.helperOnly"))
+    token, until = hub.nest_setup.make_link()
+    origin = hub.address.public_origin()
+    return {"url": f"{origin or 'http://' + (os.environ.get('HUB_HOST') or 'hub.local')}/nest?h={token}", "until": until, "anywhere": bool(origin)}
+
+
+@app.delete("/nest/setup/helper")
+async def nest_setup_stop(request: Request):
+    if getattr(request.state, "nest", None): raise HTTPException(403, wording("nest_setup.helperOnly"))
+    hub.nest_setup.stop_helping()
+    return {"ok": True, "text": wording("nest_setup.stopped")}
 
 
 @app.delete("/flows/{flow_id}")

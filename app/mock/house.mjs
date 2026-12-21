@@ -350,6 +350,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
   /* The one pairing session a hub can have. It is a clock, not a machine: a few seconds after the door
      opens something joins, and a second later it is a device in the house with no room. */
   let pairing = null
+  const nest = { at: { signin: 4, done: 6 }[env.NEST] ?? 0, open: env.NEST !== 'shut', helper: env.NEST === 'helper', helping: null, wrong: false, signedAt: 0 }
   function pairStatus() {
     if (!pairing) return { state: 'idle' }
     if (pairing.state !== 'listening') return { ...pairing, at: undefined, joined: undefined }
@@ -1212,6 +1213,41 @@ export function createHouse({ env = {}, qr = null } = {}) {
       if (env.PAIR === 'fail') { pairing = { state: 'failed', text: 'That radio is not answering.' }; return json(res, pairing) }
       pairing = { state: 'listening', at: Date.now(), text: 'Listening. Put the device in pairing mode.' }
       return json(res, pairStatus())
+    }
+    /* NEST on a computer (design/nest/ComputerA): the six steps, walked by hand. NEST=shut asks for the passcode
+       first (or a link, ?h=...); NEST=helper opens as somebody the household asked; NEST=signin starts at the
+       household's sign-in; NEST=done is finished. */
+    if (p === '/nest/setup' || p.startsWith('/nest/setup/')) {
+      const NEST = ['project', 'services', 'key', 'nest', 'signin', 'hear']
+      const nestNow = () => {
+        const at = nest.at < NEST.length ? NEST[nest.at] : null
+        const flow = at === 'nest' ? { type: 'form', flow_id: 'n1', step_id: 'device_project', fields: [{ name: 'project_id', label: 'Device Access project ID', type: 'string' }], errors: nest.wrong ? { project_id: 'That ID was not found in Device Access.' } : undefined }
+          : at === 'signin' ? { type: 'external', flow_id: 'n1', step_id: 'auth', url: nest.helper ? null : 'https://accounts.google.com/o/oauth2/v2/auth?pretend=1', ha_url: 'http://hub.local:8123' }
+          : null
+        return { steps: NEST.map((id, i) => ({ id, state: i < nest.at ? (i < 2 ? 'said' : 'seen') : i === nest.at ? 'now' : 'later' })),
+          at, done: Math.min(nest.at, NEST.length), of: NEST.length, flow, heard: at === null ? 2 : 0, helper: nest.helper, helping: nest.helping }
+      }
+      if (p === '/nest/setup/open' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
+        let v = {}; try { v = JSON.parse(b || '{}') } catch {}
+        if (v.link) { if (v.link !== 'good') { res.writeHead(403, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'This link has been used. Ask for a new one.' })) } nest.helper = true }
+        else if (v.code !== '1234') { res.writeHead(403, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'code' })) }
+        nest.open = true
+        json(res, { helper: nest.helper, until: Date.now() / 1000 + 86400 })
+      }) }
+      if (p === '/nest/setup/helper' && req.method === 'POST') { nest.helping = { until: Date.now() / 1000 + 86400 }; return json(res, { url: 'http://hub.local/nest?h=good', until: nest.helping.until, anywhere: false }) }
+      if (p === '/nest/setup/helper' && req.method === 'DELETE') { nest.helping = null; return json(res, { ok: true, text: 'The link no longer opens anything.' }) }
+      if (!nest.open) { res.writeHead(401, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'Open these steps with the passcode first.' })) }
+      if (req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
+        let v = {}; try { v = JSON.parse(b || '{}') } catch {}
+        nest.wrong = false
+        if (p === '/nest/setup/said' && NEST[nest.at] === v.step && nest.at < 2) nest.at++
+        if (p === '/nest/setup/key' && nest.at === 2 && v.client_id && v.client_secret) nest.at++
+        if (p === '/nest/setup/answer' && nest.at === 3) { if (v.data?.project_id) nest.at++; else nest.wrong = true }
+        json(res, nestNow())
+      }) }
+      if (nest.at >= 4 && nest.at < 6 && nest.signedAt && Date.now() - nest.signedAt > 1500) { nest.at++; nest.signedAt = Date.now() }
+      if (nest.at === 4 && !nest.helper && !nest.signedAt) nest.signedAt = Date.now()
+      return json(res, nestNow())
     }
     if (p === '/pretend/switch-on' && req.method === 'POST') {
       if (pairing?.state === 'listening' && pairing.joined === undefined) pairing.joined = Date.now()

@@ -60,7 +60,7 @@ test('Use my Google account goes on to the key, without asking for the code agai
   await page.getByPlaceholder('Hue, Nest, Roku, Ring, Sonos…').fill('nest')
   await page.locator('.results button', { hasText: 'Google Nest' }).click()
   await page.getByRole('button', { name: 'Use my Google account' }).click()
-  await expect(page.locator('.flow-title')).toHaveText('Google Nest needs a key of its own')
+  await expect(page.locator('.flow-title')).toHaveText('This part needs a computer')
   expect(started).toEqual(['nest'])
 })
 
@@ -82,5 +82,5 @@ test('without a way to take the code, Nest goes straight to its sign-in and ther
   await expect(page.locator('.shared-row')).toHaveCount(0)
   await page.getByPlaceholder('Hue, Nest, Roku, Ring, Sonos…').fill('nest')
   await page.locator('.results button', { hasText: 'Google Nest' }).click()
-  await expect(page.locator('.flow-title')).toHaveText('Google Nest needs a key of its own')
+  await expect(page.locator('.flow-title')).toHaveText('This part needs a computer')
 })

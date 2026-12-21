@@ -93,6 +93,8 @@ describe('the word list', () => {
     // the undo on a row the house placed by its name, at the end of an add that brought several things (design/arrived/, C)
     'Change',
     'Copy',   // not a beat: it copies the address in the box beside it
+    // Nest's key is a computer's job (design/nest/, A with B's button): go to the steps, or hand them over
+    'Open the steps', 'Ask someone to do it', 'Share',
     // the bridge's own two answers, which are answers and not ways out
     'Not mine', 'Leave it on', 'No, dark', 'Leave it here',
   ])

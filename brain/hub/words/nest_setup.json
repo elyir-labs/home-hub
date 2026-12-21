@@ -1,0 +1,10 @@
+{
+  "about": "Adding Nest through the Google account on a computer, in six steps the house keeps count of (design/nest/, A with B's button).",
+  "words": {
+    "notSaid": { "text": "Only the first two steps are ticked by hand.", "where": "Error toast if the Nest steps page asks to tick a step the house checks itself; not expected to be seen" },
+    "linkSpent": { "text": "This link has been used, or it ran out. Ask for a new one.", "where": "On the Nest steps page opened from a helper's link that was already used or is over a day old" },
+    "notHere": { "text": "Open this on the house's Wi‑Fi, or use the link somebody in the house sent you.", "where": "On the Nest steps page opened from away without a helper's link" },
+    "stopped": { "text": "Stopped. The link no longer opens anything.", "where": "Toast after Stop on the Google Nest row under Accounts, while somebody was asked to help" },
+    "helperOnly": { "text": "A helper can't ask somebody else to help.", "where": "Error if a helper's page asks for another helper's link; not expected to be seen" }
+  }
+}

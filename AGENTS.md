@@ -767,10 +767,14 @@ Do not reopen these, and do not propose around them.
   (cameras, doorbells, smoke alarms, older thermostats). The row above the brand search, Already in Google Home?, opens
   the same screen for anything set up there; Apple Home and Alexa join it once each is tried on a real device. A shared
   code is looked for on the network only. Google's consent screen is published in the guide, never left in testing,
-  where Google ends the sign-in after seven days. The account itself is done on a computer, in six steps ticked by the
-  house where it can check, with Ask someone to do it beside them: not built yet. `sharedFirst()` in `app/src/adding.ts`,
-  the shared half of `prove/Code.vue`; pinned by `app/tests/adding.test.ts`, `app/e2e/nest.spec.ts` and
-  `brain/tests/test_pairing.py`.
+  where Google ends the sign-in after seven days. The account itself is a computer's job: the wall says so and gives
+  the address, and `/nest` shows six steps, one open at a time, ticked by the house where it can check and on the
+  person's word for the two it can't. Ask someone to do it makes a link that opens those steps and nothing else, once,
+  for a day; a helper never sees the Google sign-in, which waits on the house's own screens for the household, and
+  Accounts shows the job with Stop. `sharedFirst()` in `app/src/adding.ts`, the shared half of `prove/Code.vue`,
+  `app/src/nest.ts`, `NestPage.vue` and `brain/hub/nest_setup.py`; pinned by `app/tests/adding.test.ts`,
+  `app/tests/nest.test.ts`, `app/e2e/nest.spec.ts`, `app/e2e/nest-computer.spec.ts`, `brain/tests/test_pairing.py` and
+  `brain/tests/test_nest_setup.py`.
 - **A switch that is gone is taken out by a person, on the Light switches sheet** (1 December 2026, `design/switch-remove/`, B with
   A's button). An address a switch had before it was added again is forgotten by the hub itself, because it knows it is the
   same switch (`WallSwitches.tidy()`). Anything else the hub cannot tell from a switch that is out of reach or has lost

@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>5116 entries</span><span>274 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 16</span><span>Semicolon or dash: 69</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 112</span></div>
+  <div class="sum"><span>5186 entries</span><span>274 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 16</span><span>Semicolon or dash: 69</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 112</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>144</span></a>
@@ -90,6 +90,7 @@
     <a href="#panel-elyir">elyir <span>52</span></a>
     <a href="#panel-cameras">cameras <span>38</span></a>
     <a href="#panel-recordon">recordOn <span>45</span></a>
+    <a href="#panel-nest">nest <span>65</span></a>
     <a href="#houses-app-houses">Houses app · houses <span>16</span></a>
     <a href="#houses-app-notifications">Houses app · notifications <span>12</span></a>
     <a href="#houses-app-adding">Houses app · adding <span>51</span></a>
@@ -120,6 +121,7 @@
     <a href="#hub-lock">Hub · lock <span>1</span></a>
     <a href="#hub-model">Hub · model <span>10</span></a>
     <a href="#hub-music">Hub · music <span>2</span></a>
+    <a href="#hub-nest-setup">Hub · nest_setup <span>5</span></a>
     <a href="#hub-network">Hub · network <span>2</span></a>
     <a href="#hub-onboarding">Hub · onboarding <span>14</span></a>
     <a href="#hub-pairing">Hub · pairing <span>48</span></a>
@@ -18795,6 +18797,338 @@
       </tr>
     </table>
   </section>
+  <section id="panel-nest">
+    <h2>nest</h2>
+    <div class="cat">Panel</div>
+    <p class="lede">Adding Nest through the Google account on a computer, at /nest, and asking somebody to help with it (design/nest/, A with B's button).</p>
+    <table>
+      <tr>
+        <td class="key">title</td>
+        <td><div class="text">Google Nest</div></td>
+        <td class="where">Heading of the Nest steps page at /nest on a computer</td>
+      </tr>
+      <tr>
+        <td class="key">stepOf</td>
+        <td><div class="text">Step <span class="hole">{n}</span> of <span class="hole">{of}</span></div></td>
+        <td class="where">Small capitals over the open step on the Nest steps page</td>
+      </tr>
+      <tr>
+        <td class="key">stepProject</td>
+        <td><div class="text">Make a Google project</div></td>
+        <td class="where">First of the six steps on the Nest steps page, in its list and as its heading</td>
+      </tr>
+      <tr>
+        <td class="key">stepServices</td>
+        <td><div class="text">Turn on Nest’s two services</div></td>
+        <td class="where">Second of the six steps on the Nest steps page</td>
+      </tr>
+      <tr>
+        <td class="key">stepKey</td>
+        <td><div class="text">Make the key</div></td>
+        <td class="where">Third of the six steps on the Nest steps page</td>
+      </tr>
+      <tr>
+        <td class="key">stepNest</td>
+        <td><div class="text">Pay Google and make the Nest project</div></td>
+        <td class="where">Fourth of the six steps on the Nest steps page</td>
+      </tr>
+      <tr>
+        <td class="key">stepSignIn</td>
+        <td><div class="text">Sign in with Google</div></td>
+        <td class="where">Fifth of the six steps on the Nest steps page</td>
+      </tr>
+      <tr>
+        <td class="key">stepHear</td>
+        <td><div class="text">Hear from your Nest devices</div></td>
+        <td class="where">Last of the six steps on the Nest steps page</td>
+      </tr>
+      <tr>
+        <td class="key">tickNote</td>
+        <td><div class="text">A green tick is one the house checked itself. A white one is your word for it, because Google doesn’t let the house see those two.</div></td>
+        <td class="where">Under the list of six steps on the Nest steps page</td>
+      </tr>
+      <tr>
+        <td class="key">projectDo</td>
+        <td><div class="text">Open Google’s page for a new project and create one. Any name will do.</div></td>
+        <td class="where">The open step, Make a Google project</td>
+      </tr>
+      <tr>
+        <td class="key">projectHelper</td>
+        <td><div class="text">Make it with the household’s own Google account, or add theirs to it as an Owner afterward. Nest’s news reaches the house through this project.</div></td>
+        <td class="where">Under the first step on the Nest steps page, only for a helper who came in by a link</td>
+      </tr>
+      <tr>
+        <td class="key">servicesDo</td>
+        <td><div class="text">In the same project, turn on these two, one after the other.</div></td>
+        <td class="where">The open step, Turn on Nest’s two services; the two links follow</td>
+      </tr>
+      <tr>
+        <td class="key">servicesSdm</td>
+        <td><div class="text">Smart Device Management</div></td>
+        <td class="where">Link to Google's page for the first service on Turn on Nest’s two services; Google's own name for it</td>
+      </tr>
+      <tr>
+        <td class="key">servicesPubsub</td>
+        <td><div class="text">Cloud Pub/Sub</div></td>
+        <td class="where">Link to Google's page for the second service; Google's own name for it</td>
+      </tr>
+      <tr>
+        <td class="key">openGoogle</td>
+        <td><div class="text">Open Google’s page</div></td>
+        <td class="where">Button on the Nest steps that opens Google's page for the open step in a new tab</td>
+      </tr>
+      <tr>
+        <td class="key">doneThat</td>
+        <td><div class="text">Done</div></td>
+        <td class="where">Button that ticks a step the house can't see (the first two) on the person's word</td>
+      </tr>
+      <tr>
+        <td class="key">keyConsent</td>
+        <td><div class="text">On <span class="hole">{page}</span>, choose External and save, then choose Publish app. Left in testing, Google signs the house out every week.</div></td>
+        <td class="where">First line of Make the key; {page} is a link, Google’s consent page</td>
+      </tr>
+      <tr>
+        <td class="key">consentPage</td>
+        <td><div class="text">Google’s consent page</div></td>
+        <td class="where">The link in the first line of Make the key</td>
+      </tr>
+      <tr>
+        <td class="key">keyClient</td>
+        <td><div class="text">On <span class="hole">{page}</span>, choose Create credentials, then OAuth client ID, type Web application.</div></td>
+        <td class="where">Second line of Make the key; {page} is a link, Google’s key page</td>
+      </tr>
+      <tr>
+        <td class="key">keyPage</td>
+        <td><div class="text">Google’s key page</div></td>
+        <td class="where">The link in the second line of Make the key</td>
+      </tr>
+      <tr>
+        <td class="key">keyRedirect</td>
+        <td><div class="text">Under the redirect, paste this.</div></td>
+        <td class="where">Third line of Make the key, above the address to paste and its Copy button</td>
+      </tr>
+      <tr>
+        <td class="key">keyFile</td>
+        <td><div class="text">Download the key file and drop it here, or <span class="hole">{choose}</span>.</div></td>
+        <td class="where">The drop area on Make the key</td>
+      </tr>
+      <tr>
+        <td class="key">keyChoose</td>
+        <td><div class="text">choose it</div></td>
+        <td class="where">The button inside Download the key file and drop it here, or choose it.</td>
+      </tr>
+      <tr>
+        <td class="key">keyFilled</td>
+        <td><div class="text">Filled in from <span class="hole">{file}</span>.</div></td>
+        <td class="where">The drop area once a key file was read</td>
+      </tr>
+      <tr>
+        <td class="key">clientId</td>
+        <td><div class="text">Client ID</div></td>
+        <td class="where">Label over the first box on Make the key, Google's own word for it</td>
+      </tr>
+      <tr>
+        <td class="key">clientSecret</td>
+        <td><div class="text">Client secret</div></td>
+        <td class="where">Label over the second box on Make the key, Google's own word for it</td>
+      </tr>
+      <tr>
+        <td class="key">bothNeeded</td>
+        <td><div class="text">Both are needed: the client ID and the client secret.</div></td>
+        <td class="where">Error on Make the key when one box is empty</td>
+      </tr>
+      <tr>
+        <td class="key">keyChecks</td>
+        <td><div class="text">The house checks the key when you continue.</div></td>
+        <td class="where">Line beside a dot under the boxes on Make the key</td>
+      </tr>
+      <tr>
+        <td class="key">continue</td>
+        <td><div class="text">Continue</div></td>
+        <td class="where">Button that sends what was typed on the open step of the Nest steps page</td>
+      </tr>
+      <tr>
+        <td class="key">copy</td>
+        <td><div class="text">Copy</div></td>
+        <td class="where">Button beside an address to paste, on the Nest steps page and beside a helper's link</td>
+      </tr>
+      <tr>
+        <td class="key">copied</td>
+        <td><div class="text">Copied</div></td>
+        <td class="where">Toast after Copy</td>
+      </tr>
+      <tr>
+        <td class="key">nestPay</td>
+        <td><div class="text">On <span class="hole">{page}</span>, pay Google’s one-time US $5 and create a project. Give it the client ID from the key, and turn on events when it asks.</div></td>
+        <td class="where">The open step, Pay Google and make the Nest project; {page} is a link</td>
+      </tr>
+      <tr>
+        <td class="key">deviceAccess</td>
+        <td><div class="text">Google’s Device Access page</div></td>
+        <td class="where">The link in Pay Google and make the Nest project</td>
+      </tr>
+      <tr>
+        <td class="key">nestThen</td>
+        <td><div class="text">Then type the two project IDs here.</div></td>
+        <td class="where">Under the line about paying Google, above the two boxes the engine asks for</td>
+      </tr>
+      <tr>
+        <td class="key">signInDo</td>
+        <td><div class="text">Sign in with the Google account your Nest devices are on, and choose which ones to share.</div></td>
+        <td class="where">The open step, Sign in with Google</td>
+      </tr>
+      <tr>
+        <td class="key">signInWarn</td>
+        <td><div class="text">Google will say it hasn’t verified this app. That’s expected, because it’s your own. Choose Advanced, then go on.</div></td>
+        <td class="where">Under Sign in with Google, before the button</td>
+      </tr>
+      <tr>
+        <td class="key">signInAddress</td>
+        <td><div class="text">On the way back, a page may ask for this hub’s address (it may call it a Home Assistant URL). It is <span class="hole">{address}</span>.</div></td>
+        <td class="where">Under Sign in with Google; {address} is the hub's engine address like http://hub.local:8123</td>
+      </tr>
+      <tr>
+        <td class="key">signInButton</td>
+        <td><div class="text">Sign in with Google</div></td>
+        <td class="where">Button that opens Google's sign-in in a new tab</td>
+      </tr>
+      <tr>
+        <td class="key">checkAgain</td>
+        <td><div class="text">Check again</div></td>
+        <td class="where">Button on Sign in with Google once somebody is back from Google's page</td>
+      </tr>
+      <tr>
+        <td class="key">signInHelper</td>
+        <td><div class="text">The household’s part comes last. They sign in on the house’s own screen, where it’s waiting for them now. This page ticks it when they’re done.</div></td>
+        <td class="where">The open step Sign in with Google, for a helper who came in by a link</td>
+      </tr>
+      <tr>
+        <td class="key">hearConfirm</td>
+        <td><div class="text">One more thing on Google’s page for your Nest project: paste this as its topic, then continue.</div></td>
+        <td class="where">The open step Hear from your Nest devices, when the house had to make the news topic itself</td>
+      </tr>
+      <tr>
+        <td class="key">hearWaiting</td>
+        <td><div class="text">Waiting to hear from your Nest devices…</div></td>
+        <td class="where">The open step Hear from your Nest devices, until they arrive</td>
+      </tr>
+      <tr>
+        <td class="key">hearDone</td>
+        <td><div class="text">Done. Your Nest devices are in the house, waiting in New devices to be given rooms.</div></td>
+        <td class="where">The Nest steps page once every step is ticked</td>
+      </tr>
+      <tr>
+        <td class="key">hearDoneHelper</td>
+        <td><div class="text">Done. Thank you for helping.</div></td>
+        <td class="where">The Nest steps page once every step is ticked, for a helper</td>
+      </tr>
+      <tr>
+        <td class="key">openLede</td>
+        <td><div class="text">Type the house’s passcode to add Nest from this computer.</div></td>
+        <td class="where">The Nest steps page on a computer that hasn't been let in yet, in a house with a passcode</td>
+      </tr>
+      <tr>
+        <td class="key">codeLabel</td>
+        <td><div class="text">The house’s passcode</div></td>
+        <td class="where">Label over the passcode box on the Nest steps page</td>
+      </tr>
+      <tr>
+        <td class="key">start</td>
+        <td><div class="text">Start</div></td>
+        <td class="where">Button under the passcode on the Nest steps page</td>
+      </tr>
+      <tr>
+        <td class="key">wrongCode</td>
+        <td><div class="text">That passcode wasn’t right.</div></td>
+        <td class="where">Error under the passcode on the Nest steps page</td>
+      </tr>
+      <tr>
+        <td class="key">notAnswering</td>
+        <td><div class="text">The house isn’t answering. Check this computer is on the house’s Wi‑Fi.</div></td>
+        <td class="where">Error on the Nest steps page when the hub can't be reached</td>
+      </tr>
+      <tr>
+        <td class="key">opening</td>
+        <td><div class="text">Opening…</div></td>
+        <td class="where">The Nest steps page while a helper's link is checked</td>
+      </tr>
+      <tr>
+        <td class="key">needsComputerHead</td>
+        <td><div class="text">This part needs a computer</div></td>
+        <td class="where">Heading on Add when Nest needs the Google account, instead of Google's key steps</td>
+      </tr>
+      <tr>
+        <td class="key">needsComputer</td>
+        <td><div class="text">Google asks every home to make a key of its own, once. It takes about 20 minutes on a computer and a one-time US $5 fee to Google, and then every Nest in the house comes in together.</div></td>
+        <td class="where">Under This part needs a computer</td>
+      </tr>
+      <tr>
+        <td class="key">onComputerLabel</td>
+        <td><div class="text">On a computer at home, open</div></td>
+        <td class="where">Label over the address to type, under This part needs a computer</td>
+      </tr>
+      <tr>
+        <td class="key">anyScreen</td>
+        <td><div class="text">It picks up where you left off, on any screen.</div></td>
+        <td class="where">Under the address on This part needs a computer</td>
+      </tr>
+      <tr>
+        <td class="key">askSomeone</td>
+        <td><div class="text">Ask someone to do it</div></td>
+        <td class="where">Button on This part needs a computer: makes a link for somebody helping</td>
+      </tr>
+      <tr>
+        <td class="key">openSteps</td>
+        <td><div class="text">Open the steps</div></td>
+        <td class="where">Button on This part needs a computer, offered when this screen is a computer</td>
+      </tr>
+      <tr>
+        <td class="key">sendHead</td>
+        <td><div class="text">Send this to whoever is helping</div></td>
+        <td class="where">Heading after Ask someone to do it</td>
+      </tr>
+      <tr>
+        <td class="key">sendLede</td>
+        <td><div class="text">It opens these steps and nothing else in the house, once, until this time tomorrow.</div></td>
+        <td class="where">Under Send this to whoever is helping</td>
+      </tr>
+      <tr>
+        <td class="key">linkLabel</td>
+        <td><div class="text">The link</div></td>
+        <td class="where">Label over the helper's link</td>
+      </tr>
+      <tr>
+        <td class="key">share</td>
+        <td><div class="text">Share</div></td>
+        <td class="where">Button that opens the phone's share sheet with the helper's link</td>
+      </tr>
+      <tr>
+        <td class="key">atHomeOnly</td>
+        <td><div class="text">Without the house’s web address it works only on your Wi‑Fi, so the helper has to be here.</div></td>
+        <td class="where">Under the helper's link, when the house has no web address</td>
+      </tr>
+      <tr>
+        <td class="key">settingUp</td>
+        <td><div class="text">Being set up</div></td>
+        <td class="where">The Google Nest row under Accounts while the Nest steps are under way</td>
+      </tr>
+      <tr>
+        <td class="key">byHelper</td>
+        <td><div class="text">Being set up by your helper</div></td>
+        <td class="where">The Google Nest row under Accounts while somebody asked to help can still do the steps</td>
+      </tr>
+      <tr>
+        <td class="key">doneOf</td>
+        <td><div class="text"><span class="hole">{done}</span> of <span class="hole">{of}</span> done</div></td>
+        <td class="where">After Being set up, on the Google Nest row under Accounts</td>
+      </tr>
+      <tr>
+        <td class="key">stop</td>
+        <td><div class="text">Stop</div></td>
+        <td class="where">Button on the Google Nest row under Accounts that shuts a helper's link and the helper out at once</td>
+      </tr>
+    </table>
+  </section>
   <section id="houses-app-houses">
     <h2>houses</h2>
     <div class="cat">Houses app</div>
@@ -23152,6 +23486,38 @@
         <td class="key">noSpeaker</td>
         <td><div class="text">There's no speaker there that can play music.</div></td>
         <td class="where">Error toast when playing music in a room, or adding a room to music already playing, if a room chosen has no speaker that can play</td>
+      </tr>
+    </table>
+  </section>
+  <section id="hub-nest-setup">
+    <h2>nest_setup</h2>
+    <div class="cat">Hub</div>
+    <p class="lede">Adding Nest through the Google account on a computer, in six steps the house keeps count of (design/nest/, A with B's button).</p>
+    <table>
+      <tr>
+        <td class="key">notSaid</td>
+        <td><div class="text">Only the first two steps are ticked by hand.</div></td>
+        <td class="where">Error toast if the Nest steps page asks to tick a step the house checks itself; not expected to be seen</td>
+      </tr>
+      <tr>
+        <td class="key">linkSpent</td>
+        <td><div class="text">This link has been used, or it ran out. Ask for a new one.</div></td>
+        <td class="where">On the Nest steps page opened from a helper's link that was already used or is over a day old</td>
+      </tr>
+      <tr>
+        <td class="key">notHere</td>
+        <td><div class="text">Open this on the house's Wi‑Fi, or use the link somebody in the house sent you.</div></td>
+        <td class="where">On the Nest steps page opened from away without a helper's link</td>
+      </tr>
+      <tr>
+        <td class="key">stopped</td>
+        <td><div class="text">Stopped. The link no longer opens anything.</div></td>
+        <td class="where">Toast after Stop on the Google Nest row under Accounts, while somebody was asked to help</td>
+      </tr>
+      <tr>
+        <td class="key">helperOnly</td>
+        <td><div class="text">A helper can't ask somebody else to help.</div></td>
+        <td class="where">Error if a helper's page asks for another helper's link; not expected to be seen</td>
       </tr>
     </table>
   </section>
