@@ -6,7 +6,7 @@
    only for a phone the house knows, and a page only ever looks for the hub at home once it carries a token. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Me, Phone } from '../src/api'
-import { appHost, offerMove, moveCode, switchFor, toAppDoor, waitsToBeLetOut, withoutCode } from '../src/move'
+import { appHost, offerMove, moveCode, staysHome, switchFor, toAppDoor, waitsToBeLetOut, withoutCode } from '../src/move'
 import { apiUrl, door, learnLan, look, looks, moved, withToken, wsProtocols, wsUrl } from '../src/door'
 
 const phone = (over: Partial<Phone> = {}): Phone => ({ id: 'p1', name: "Jordan's iPhone", kind: 'phone', joined: 0, expires: null, remote: false, last_seen: null, how: 'code', me: true, ...over })
@@ -60,6 +60,12 @@ describe('Home only or Anywhere, on People', () => {
     expect(switchFor(phone({ kind: 'wall' }), true, true)).toBe(false)
     expect(switchFor(phone(), false, true)).toBe(false)
     expect(switchFor(phone(), true, false)).toBe(false)
+  })
+  it('is for a computer in the app too, which the hub takes for a wall by its browser', () => {
+    const mac = phone({ kind: 'wall', how: 'wall', in_app: true })
+    expect(staysHome(mac)).toBe(false)
+    expect(switchFor(mac, true, true)).toBe(true)
+    expect(staysHome(phone({ kind: 'wall', how: 'setup' }))).toBe(true)
   })
 })
 
