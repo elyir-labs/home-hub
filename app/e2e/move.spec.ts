@@ -114,4 +114,19 @@ test.describe('on the wall', () => {
     await pick.getByRole('radio', { name: 'Home only' }).click()        // and back, so the mock reads the same next run
     await expect(pick.getByRole('radio', { name: 'Home only' })).toHaveAttribute('aria-checked', 'true')
   })
+
+  test('a computer in the app can be set to Anywhere, like a phone, while the wall still cannot', async ({ page }) => {
+    await withAddress(page, { ...ME, phone: { ...ME.phone, id: 'w', name: 'This wall', kind: 'wall', how: 'setup' } })
+    await page.route('**/status', async r => { const res = await r.fetch(); const j = await res.json(); await r.fulfill({ json: { ...j, locked: true } }) })
+    const mac = { id: 'mac', name: "Jordan's Mac", kind: 'wall', joined: Date.now() / 1000 - 86400, expires: null, remote: false, last_seen: Date.now() / 1000, how: 'wall', me: false, in_app: true }
+    let asked: unknown = null
+    await page.route('**/phones', async r => { const j = await (await r.fetch()).json(); await r.fulfill({ json: { ...j, phones: [...j.phones, mac] } }) })
+    await page.route('**/phones/mac/remote', r => { asked = r.request().postDataJSON(); mac.remote = true; return r.fulfill({ json: mac }) })
+    await page.goto('/?sheet=people')
+    const row = page.locator('.phones li', { hasText: "Jordan's Mac" })
+    await row.getByRole('radio', { name: 'Anywhere' }).click()
+    await expect(row.getByRole('radio', { name: 'Anywhere' })).toHaveAttribute('aria-checked', 'true')
+    expect(asked).toEqual({ remote: true })
+    await expect(page.locator('.phones li').filter({ has: page.locator('.phones-name', { hasText: 'Wall screen' }) }).locator('.phones-where')).toHaveText('Home only')
+  })
 })

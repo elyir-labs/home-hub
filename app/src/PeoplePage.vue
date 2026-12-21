@@ -19,7 +19,7 @@ import { CANCELED } from './code'
 import { computed, onMounted, ref } from 'vue'
 import { store, notify, holdsKeys, loadMe, loadPhones } from './store'
 import { getAddress, letOut, removePhone, type AddressState, type Phone } from './api'
-import { switchFor } from './move'
+import { staysHome, switchFor } from './move'
 import { offersOutside } from './address'
 import { shell } from './inapp'
 import AwayAsk from './AwayAsk.vue'
@@ -193,9 +193,9 @@ async function putOnAccount() {
       <li class="hub-wide" v-if="store.status?.locked && store.phones.length">
         <ul class="phones">
           <li v-for="p in store.phones" :key="p.id">
-            <span class="phones-icon"><Icon :name="p.kind === 'wall' ? 'home' : 'phone'" :size="16" /></span>
+            <span class="phones-icon"><Icon :name="staysHome(p) ? 'home' : 'phone'" :size="16" /></span>
             <span class="phones-text"><span class="phones-name">{{ phoneName(p) }}<span class="phones-me" v-if="p.me"> · {{ t('people.thisOne') }}</span></span><span class="phones-sub">{{ phoneLine(p) }}</span></span>
-            <span class="phones-where" v-if="awayOn && keys && p.kind === 'wall'"><span class="where-fixed">{{ t('people.homeOnly') }}</span></span>
+            <span class="phones-where" v-if="awayOn && keys && staysHome(p)"><span class="where-fixed">{{ t('people.homeOnly') }}</span></span>
             <span class="phones-where" v-else-if="outside(p)"><span class="where-pick" :class="{ busy: letting === p.id }" role="radiogroup" :aria-label="t('people.whereWorks', { name: phoneName(p) })"><button role="radio" :aria-checked="!p.remote" @click="pick(p, false)">{{ t('people.homeOnly') }}</button><button role="radio" :aria-checked="p.remote" @click="pick(p, true)">{{ t('people.anywhere') }}</button></span></span>
             <button class="button small ghost" :class="{ busy: removing === p.id, warn: sure === p.id }" @click="remove(p)">{{ sure === p.id ? (p.me ? t('people.removeMeSure') : t('people.removeSure')) : t('common.remove') }}</button>
             <AwayAsk class="phones-ask" v-if="asking === p.id && away" :state="away" :name="phoneName(p)" @on="awayIsOn(p)" @cancel="asking = ''" />
