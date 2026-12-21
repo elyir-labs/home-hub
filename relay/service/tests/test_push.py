@@ -120,7 +120,7 @@ class Sender(unittest.TestCase):
         [req] = self.apple.calls
         self.assertEqual(str(req.url), f"https://api.sandbox.push.apple.com/3/device/{sent['token']}")
         h = req.headers
-        self.assertEqual((h["apns-topic"], h["apns-push-type"], h["apns-priority"], h["apns-collapse-id"]), ("app.elyir.houses", "alert", "10", "a" * 32))
+        self.assertEqual((h["apns-topic"], h["apns-push-type"], h["apns-priority"], h["apns-collapse-id"]), ("com.elyir.home", "alert", "10", "a" * 32))
         self.assertEqual(h["apns-expiration"], str(int(self.t) + 600))
         self.assertTrue(h["authorization"].startswith("bearer "))
         self.assertEqual(json.loads(req.content), {"aps": {"alert": {"title": "Elyir Home", "body": "One of your houses needs a look."}, "mutable-content": 1,
