@@ -813,6 +813,16 @@ Do not reopen these, and do not propose around them.
   for a drive. `driver-layer/host/recordings.sh`, `brain/hub/recording.py`, `app/src/RecordOffer.vue`, `recordOn.ts`;
   pinned by `app/e2e/recording-on.spec.ts`, `app/tests/recordOn.test.ts`, `brain/tests/test_recording.py` and the
   `recording` group in `driver-layer/host/tests.sh`.
+- **What may wake somebody is a short list with a switch for each, on each phone** (21 December 2026, `design/urgent/`, A
+  with B's list behind its Urgent row). Under a phone's Notifications switch are two: Urgent, which sounds at any hour and
+  gets through a Focus in the store app, and Needs a look, which sounds from 7 AM to 10 PM and waits for morning otherwise.
+  Both start on. Urgent is a door left open, a door unlocked or the garage left open for ten minutes, at night (from
+  Bedtime, or 10 PM, until 7 AM) or with nobody home; somebody at the door, off to start; and smoke, carbon monoxide or
+  water, at once. Windows are not doors. One put right says so in the same notification, without a sound, and a thing that
+  stops answering has not been put right. A kind nothing in the house reports says so. Not a critical alert: a silenced
+  phone stays silent, and this never stands in for a smoke alarm. Adding to the list is a decision, not a call site.
+  `brain/hub/urgent.py`, `app/houses/src/tells.ts`, `TellsPart.vue`; pinned by `brain/tests/test_urgent.py`,
+  `app/tests/tells.test.ts` and `app/e2e/houses.spec.ts`.
 
 ---
 

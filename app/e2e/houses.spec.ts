@@ -372,7 +372,7 @@ test('Houses has a part for this phone under Add a house, drawn as the board dra
   await expect(part.locator('.hs-phone-cap')).toHaveText('This phone')
   await expect(part.locator('.hs-phone-t')).toHaveText('Notifications')
   await expect(part.locator('.hs-phone-s')).toHaveText('Your houses can tell this phone when something needs you.')
-  await expect(part.locator('.hs-phone-fine')).toHaveText('Each house decides what is worth telling you. Your browser’s maker sees that one of your houses sent this phone something, and when, never what.')
+  await expect(part.locator('.hs-phone-fine')).toHaveText(/^Notifications are delivered by (\w+)\. \1 can see when one arrives, but not what it says\.$/)
   const toggle = part.getByRole('switch', { name: 'Notifications' })
   await expect(toggle).toHaveAttribute('aria-checked', 'false')
 
@@ -428,7 +428,7 @@ test('in the iOS app the switch asks the app, and every house is handed what it 
   const sheet = await houses(page)
   const part = sheet.getByRole('region', { name: 'This phone' })
   await expect(part.locator('.hs-phone-s')).toHaveText('Your houses can tell this phone when something needs you.')
-  await expect(part.locator('.hs-phone-fine')).toHaveText('Each house decides what is worth telling you. Apple sees that one of your houses sent this phone something, and when, never what.')
+  await expect(part.locator('.hs-phone-fine')).toHaveText('Notifications are delivered by Apple. Apple can see when one arrives, but not what it says.')
   const toggle = part.getByRole('switch', { name: 'Notifications' })
   await expect(toggle).toHaveAttribute('aria-checked', 'false')
   await toggle.click()
@@ -437,7 +437,7 @@ test('in the iOS app the switch asks the app, and every house is handed what it 
   const identity = await page.evaluate(() => (window as any).identity)
   for (const { auth, body } of asked) {
     expect(auth).toBe('Bearer mocktoken')
-    expect(body).toEqual({ apns: { token: identity.token, env: 'sandbox', p256dh: identity.p256dh, auth: identity.auth }, tz: 'America/Chicago' })
+    expect(body).toEqual({ apns: { token: identity.token, env: 'sandbox', p256dh: identity.p256dh, auth: identity.auth }, tz: 'America/Chicago', tells: { urgent: true, look: true, kinds: { door_open: true, door_unlocked: true, garage_open: true, doorbell: false, smoke: true, water: true } } })
   }
   expect(await page.evaluate(() => (window as any).toShell.filter((m: any) => m.type === 'houses:push-identity').length)).toBe(1)
 
@@ -446,6 +446,44 @@ test('in the iOS app the switch asks the app, and every house is handed what it 
   await expect(toggle).toHaveAttribute('aria-checked', 'false')
   await expect.poll(() => asked.filter(a => a.method === 'DELETE').length).toBe(2)
   expect(await page.evaluate(() => (window as any).toShell.at(-1))).toEqual({ type: 'houses:push-off' })
+})
+
+test('what this phone is told: two kinds, each with a switch, and the list behind Urgent', async ({ page }) => {
+  await page.addInitScript(IOS_PUSH, 'identity')
+  await fresh(page)
+  await addHouse(page, 'maple-court', 'Home')
+  await addHouse(page, 'lake', 'Lake house')
+  await page.goto(`${APP}/?shell=ios&store=US`)
+  const told: any[] = []
+  page.on('request', r => { if (r.url().endsWith('/phones/me/tells') && r.method() === 'POST') told.push(r.postDataJSON()) })
+
+  const part = (await houses(page)).getByRole('region', { name: 'This phone' })
+  await expect(part.locator('.hs-set')).toHaveCount(0)                      // nothing to choose while they are off
+  await part.getByRole('switch', { name: 'Notifications' }).click()
+  await expect(part.locator('.hs-set li')).toHaveText([
+    'UrgentSounds day or night, even in a Focus. A door open or unlocked at night, or with nobody home.',
+    'Needs a lookSounds from 7 AM to 10 PM, and waits for morning otherwise.'])
+  await expect(part.getByRole('switch', { checked: true })).toHaveCount(3)
+
+  await part.getByRole('button', { name: /^Urgent/ }).click()
+  const list = page.getByRole('dialog', { name: 'Urgent' })
+  await expect(list.locator('.hs-set-t')).toHaveText(['A door left open', 'A door unlocked', 'The garage left open', 'Somebody at the door', 'Smoke or carbon monoxide', 'A water leak'])
+  await expect(list.locator('.none .hs-set-s')).toHaveText(['Nothing in your houses reports it', 'Nothing in your houses reports it'])
+  await expect(list.getByRole('switch', { name: 'A water leak' })).toBeDisabled()
+  await expect(list.getByRole('switch', { name: 'Somebody at the door' })).toHaveAttribute('aria-checked', 'false')
+  await list.getByRole('switch', { name: 'Somebody at the door' }).click()
+  await expect.poll(() => told.length, 'both houses hear of it').toBe(2)
+  for (const b of told) expect(b.kinds).toMatchObject({ doorbell: true, door_open: true })
+  await list.getByRole('button', { name: '‹ Your houses' }).click()
+  await expect(list).toHaveCount(0)
+
+  await part.getByRole('switch', { name: 'Urgent' }).click()
+  await expect(part.getByRole('button', { name: /^Urgent/ })).toHaveCount(0)      // off, its list has nothing to say
+  await expect.poll(() => told.at(-1)).toMatchObject({ urgent: false, look: true, kinds: { doorbell: true } })
+
+  await page.reload()                                                              // kept on the phone
+  const again = (await houses(page)).getByRole('region', { name: 'This phone' })
+  await expect(again.getByRole('switch', { name: 'Urgent' })).toHaveAttribute('aria-checked', 'false')
 })
 
 test('in the iOS app a phone set not to allow them says so, and no house is asked', async ({ page }) => {

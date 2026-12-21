@@ -16,17 +16,18 @@ const phone = (extra: Partial<Phone> = {}): Phone =>
   ({ ua: PIXEL, touch: 5, secure: true, standalone: false, worker: true, push: true, notify: true, ...extra })
 
 describe('who carries it, said in the fine print', () => {
-  it('is Apple on an iPhone or iPad, Google on Android, and otherwise the browser’s maker', () => {
+  it('is Apple on an iPhone or iPad, and otherwise whoever made the browser in use', () => {
     expect(makerOf(IPHONE)).toBe('Apple')
     expect(makerOf(IPAD, 5)).toBe('Apple')
     expect(makerOf(PIXEL)).toBe('Google')
-    expect(makerOf(FIREFOX_ANDROID)).toBe('your browser’s maker')
-    expect(makerOf(MAC_CHROME)).toBe('your browser’s maker')
-    expect(makerOf(IPAD, 0), 'a Mac with no touch screen is a Mac').toBe('your browser’s maker')
+    expect(makerOf(FIREFOX_ANDROID)).toBe('Mozilla')
+    expect(makerOf(MAC_CHROME)).toBe('Google')
+    expect(makerOf(`${MAC_CHROME} Edg/140.0.0.0`)).toBe('Microsoft')
+    expect(makerOf(IPAD, 0), 'Safari on a Mac').toBe('Apple')
   })
-  it('as the board writes it, starting a sentence', () => {
-    expect(fineFor(IPHONE)).toBe('Each house decides what is worth telling you. Apple sees that one of your houses sent this phone something, and when, never what.')
-    expect(fineFor(MAC_CHROME)).toContain('. Your browser’s maker sees that one of your houses')
+  it('says who, and what they can see', () => {
+    expect(fineFor(IPHONE)).toBe('Notifications are delivered by Apple. Apple can see when one arrives, but not what it says.')
+    expect(fineFor(MAC_CHROME)).toContain('Google can see when one arrives')
   })
 })
 

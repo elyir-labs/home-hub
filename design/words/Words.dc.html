@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>5186 entries</span><span>274 flagged</span><span>Twist at the end: 3</span><span>Describes by negation: 13</span><span>Vague amount or time: 69</span><span>Stand-in for a name: 3</span><span>Personifies the house: 16</span><span>Semicolon or dash: 69</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 112</span></div>
+  <div class="sum"><span>5214 entries</span><span>272 flagged</span><span>Twist at the end: 2</span><span>Describes by negation: 13</span><span>Vague amount or time: 68</span><span>Stand-in for a name: 2</span><span>Personifies the house: 16</span><span>Semicolon or dash: 69</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 112</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>144</span></a>
@@ -92,7 +92,7 @@
     <a href="#panel-recordon">recordOn <span>45</span></a>
     <a href="#panel-nest">nest <span>65</span></a>
     <a href="#houses-app-houses">Houses app · houses <span>16</span></a>
-    <a href="#houses-app-notifications">Houses app · notifications <span>12</span></a>
+    <a href="#houses-app-notifications">Houses app · notifications <span>33</span></a>
     <a href="#houses-app-adding">Houses app · adding <span>51</span></a>
     <a href="#houses-app-account">Houses app · account <span>32</span></a>
     <a href="#houses-app-setup">Houses app · setup <span>60</span></a>
@@ -153,6 +153,11 @@
     <a href="#brain-messages-entry">Brain messages · entry <span>1</span></a>
     <a href="#brain-messages-hub">Brain messages · hub <span>4</span></a>
     <a href="#brain-messages-update">Brain messages · update <span>4</span></a>
+    <a href="#brain-messages-door">Brain messages · door <span>3</span></a>
+    <a href="#brain-messages-garage">Brain messages · garage <span>1</span></a>
+    <a href="#brain-messages-smoke">Brain messages · smoke <span>1</span></a>
+    <a href="#brain-messages-co">Brain messages · co <span>1</span></a>
+    <a href="#brain-messages-water">Brain messages · water <span>1</span></a>
     <a href="#brain-messages-strip">Brain messages · strip <span>1</span></a>
     <a href="#brain-messages-printer">Brain messages · printer <span>1</span></a>
     <a href="#brain-messages-rule">Brain messages · rule <span>1</span></a>
@@ -19219,7 +19224,7 @@
   <section id="houses-app-notifications">
     <h2>notifications</h2>
     <div class="cat">Houses app</div>
-    <p class="lede">This phone's notifications, at the foot of the houses sheet: one switch that lets every house on this phone send it notifications, the line under it saying where that stands, and the fine print on who can see what.</p>
+    <p class="lede">This phone's notifications, at the foot of the houses sheet: one switch that lets every house on this phone send it notifications, the line under it saying where that stands, the two kinds it is sent with a switch each, the list of what counts as urgent, and the fine print on who can see what.</p>
     <table>
       <tr>
         <td class="key">phoneCap</td>
@@ -19271,15 +19276,120 @@
         <td><div class="text">This phone couldn’t turn them on just now. Try again in a moment.</div></td>
         <td class="where">Line under Notifications when turning them on in the iOS app failed: the app answered with an error, or gave no answer within 2 minutes</td>
       </tr>
-      <tr class="flagged">
-        <td class="key">fine</td>
-        <td><div class="text">Each house decides what is worth telling you. <span class="hole">{maker}</span> sees that one of your houses sent this phone something, and when, never what.</div><div class="flags"><span class="flag">Twist at the end</span><span class="flag">Vague amount or time</span></div></td>
-        <td class="where">Small print at the very foot of the houses sheet; {maker} is Apple, Google, or makerBrowser, with its first letter capitalized<div class="note"><span class="hole">{maker}</span> runs the push service the notification travels through: Apple for any browser on an iPhone or iPad and for the iOS app, Google for Android browsers other than Firefox, otherwise the browser's maker (Mozilla for Firefox). Notifications from the iOS app are sealed, so Apple and Elyir's sender see only that one was sent</div></td>
+      <tr>
+        <td class="key">urgent</td>
+        <td><div class="text">Urgent</div></td>
+        <td class="where">Row under Notifications at the foot of the houses sheet, shown while Notifications is on; also the title of the list it opens, and its switch's screen reader label<div class="note">Its switch covers the whole list at once</div></td>
       </tr>
-      <tr class="flagged">
-        <td class="key">makerBrowser</td>
-        <td><div class="text">your browser’s maker</div><div class="flags"><span class="flag">Stand-in for a name</span></div></td>
-        <td class="where">Fills {maker} in the small print at the foot of the houses sheet when the push service is neither Apple's nor Google's<div class="note">Lowercase here: the code capitalizes it at the start of the sentence</div></td>
+      <tr>
+        <td class="key">urgentSub</td>
+        <td><div class="text">Sounds day or night. A door open or unlocked at night, or with nobody home.</div></td>
+        <td class="where">Line under Urgent in a browser or a Home Screen app<div class="note">These can't get through a Focus, so this line doesn't say they do</div></td>
+      </tr>
+      <tr>
+        <td class="key">urgentSubApp</td>
+        <td><div class="text">Sounds day or night, even in a Focus. A door open or unlocked at night, or with nobody home.</div></td>
+        <td class="where">Line under Urgent in the iOS app<div class="note">Focus is Apple's name for Do Not Disturb and its kin</div></td>
+      </tr>
+      <tr>
+        <td class="key">look</td>
+        <td><div class="text">Needs a look</div></td>
+        <td class="where">Row under Notifications at the foot of the houses sheet, shown while Notifications is on; also its switch's screen reader label<div class="note">The same words the panel uses for its list of things that need somebody</div></td>
+      </tr>
+      <tr>
+        <td class="key">lookSub</td>
+        <td><div class="text">Sounds from 7 AM to 10 PM, and waits for morning otherwise.</div></td>
+        <td class="where">Line under Needs a look</td>
+      </tr>
+      <tr>
+        <td class="key">back</td>
+        <td><div class="text">‹ Your houses</div></td>
+        <td class="where">Button at the top of the Urgent list, back to the houses sheet</td>
+      </tr>
+      <tr>
+        <td class="key">listLede</td>
+        <td><div class="text">These sound on this phone day or night.</div></td>
+        <td class="where">Line under the title of the Urgent list in a browser or a Home Screen app</td>
+      </tr>
+      <tr>
+        <td class="key">listLedeApp</td>
+        <td><div class="text">These sound on this phone day or night, even in a Focus.</div></td>
+        <td class="where">Line under the title of the Urgent list in the iOS app</td>
+      </tr>
+      <tr>
+        <td class="key">doorOpen</td>
+        <td><div class="text">A door left open</div></td>
+        <td class="where">Row in the Urgent list, opened from the Urgent row at the foot of the houses sheet<div class="note">Sent when a door has been open for 10 minutes</div></td>
+      </tr>
+      <tr>
+        <td class="key">doorUnlocked</td>
+        <td><div class="text">A door unlocked</div></td>
+        <td class="where">Row in the Urgent list, opened from the Urgent row at the foot of the houses sheet<div class="note">Sent when a lock has been unlocked for 10 minutes</div></td>
+      </tr>
+      <tr>
+        <td class="key">garageOpen</td>
+        <td><div class="text">The garage left open</div></td>
+        <td class="where">Row in the Urgent list, opened from the Urgent row at the foot of the houses sheet</td>
+      </tr>
+      <tr>
+        <td class="key">doorbell</td>
+        <td><div class="text">Somebody at the door</div></td>
+        <td class="where">Row in the Urgent list, opened from the Urgent row at the foot of the houses sheet<div class="note">Off until somebody turns it on</div></td>
+      </tr>
+      <tr>
+        <td class="key">smoke</td>
+        <td><div class="text">Smoke or carbon monoxide</div></td>
+        <td class="where">Row in the Urgent list, opened from the Urgent row at the foot of the houses sheet</td>
+      </tr>
+      <tr>
+        <td class="key">water</td>
+        <td><div class="text">A water leak</div></td>
+        <td class="where">Row in the Urgent list, opened from the Urgent row at the foot of the houses sheet</td>
+      </tr>
+      <tr>
+        <td class="key">whenLeft</td>
+        <td><div class="text">At night, or with nobody home</div></td>
+        <td class="where">Line under the door, lock and garage rows of the Urgent list</td>
+      </tr>
+      <tr>
+        <td class="key">whenRung</td>
+        <td><div class="text">Whenever the doorbell is pressed</div></td>
+        <td class="where">Line under Somebody at the door in the Urgent list</td>
+      </tr>
+      <tr>
+        <td class="key">whenFound</td>
+        <td><div class="text">The moment a sensor reports it</div></td>
+        <td class="where">Line under the smoke and water rows of the Urgent list, in a house with such a sensor</td>
+      </tr>
+      <tr>
+        <td class="key">nothingReportsOne</td>
+        <td><div class="text">Nothing in the house reports it</div></td>
+        <td class="where">Line under a row of the Urgent list when the house has nothing that could tell; its switch is dimmed</td>
+      </tr>
+      <tr>
+        <td class="key">nothingReportsMany</td>
+        <td><div class="text">Nothing in your houses reports it</div></td>
+        <td class="where">As nothingReportsOne, on a phone with two or more houses, when none of them could tell</td>
+      </tr>
+      <tr>
+        <td class="key">nightIs</td>
+        <td><div class="text">Night is from Bedtime, or 10 PM, until 7 AM.</div></td>
+        <td class="where">Small print under the Urgent list<div class="note">Bedtime is the house's own, set on Routines; 10 PM when nobody has set one</div></td>
+      </tr>
+      <tr>
+        <td class="key">missedOne</td>
+        <td><div class="text"><span class="hole">{names}</span> didn’t get this change. It will be sent again the next time you open this list.</div></td>
+        <td class="where">Small print under these switches when one house could not be told of a change; {names} is that house's name</td>
+      </tr>
+      <tr>
+        <td class="key">missedMany</td>
+        <td><div class="text"><span class="hole">{names}</span> didn’t get this change. It will be sent again the next time you open this list.</div></td>
+        <td class="where">As missedOne, for two or more houses; {names} is their names, as built by listAnd</td>
+      </tr>
+      <tr>
+        <td class="key">fine</td>
+        <td><div class="text">Notifications are delivered by <span class="hole">{maker}</span>. <span class="hole">{maker}</span> can see when one arrives, but not what it says.</div></td>
+        <td class="where">Small print at the very foot of the houses sheet; {maker} is Apple, Google, Mozilla or Microsoft<div class="note"><span class="hole">{maker}</span> runs the push service the notification travels through: Apple for any browser on an iPhone or iPad, Safari on a Mac and the iOS app, Mozilla for Firefox, Microsoft for Edge, otherwise Google. Notifications from the iOS app are sealed, so Apple and Elyir's sender see only that one was sent</div></td>
       </tr>
     </table>
   </section>
@@ -26881,6 +26991,76 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td class="key">update.unfinished</td>
         <td><div class="text">You can try it again from here.</div></td>
         <td class="where">Shown as the band until somebody answers it; about a hub<div class="note">Buttons and questions: Try again</div></td>
+      </tr>
+    </table>
+  </section>
+  <section id="brain-messages-door">
+    <h2>door</h2>
+    <div class="cat">Brain messages</div>
+    <p class="lede">What the hub says on its own, from brain/hub/messages.py</p>
+    <table>
+      <tr>
+        <td class="key">door.left_open</td>
+        <td><div class="text"></div><div class="text">[object Object]</div></td>
+        <td class="where">Shown as the band and a notification; about a door</td>
+      </tr>
+      <tr>
+        <td class="key">door.unlocked</td>
+        <td><div class="text"></div><div class="text">[object Object]</div></td>
+        <td class="where">Shown as the band and a notification; about a door</td>
+      </tr>
+      <tr>
+        <td class="key">door.rang</td>
+        <td><div class="text"></div></td>
+        <td class="where">Shown as the band and a notification; about a door</td>
+      </tr>
+    </table>
+  </section>
+  <section id="brain-messages-garage">
+    <h2>garage</h2>
+    <div class="cat">Brain messages</div>
+    <p class="lede">What the hub says on its own, from brain/hub/messages.py</p>
+    <table>
+      <tr>
+        <td class="key">garage.left_open</td>
+        <td><div class="text"></div><div class="text">[object Object]</div></td>
+        <td class="where">Shown as the band and a notification; about a door</td>
+      </tr>
+    </table>
+  </section>
+  <section id="brain-messages-smoke">
+    <h2>smoke</h2>
+    <div class="cat">Brain messages</div>
+    <p class="lede">What the hub says on its own, from brain/hub/messages.py</p>
+    <table>
+      <tr>
+        <td class="key">smoke.found</td>
+        <td><div class="text"></div><div class="text">[object Object]</div></td>
+        <td class="where">Shown as the band and a notification; about a sensor</td>
+      </tr>
+    </table>
+  </section>
+  <section id="brain-messages-co">
+    <h2>co</h2>
+    <div class="cat">Brain messages</div>
+    <p class="lede">What the hub says on its own, from brain/hub/messages.py</p>
+    <table>
+      <tr>
+        <td class="key">co.found</td>
+        <td><div class="text"></div><div class="text">[object Object]</div></td>
+        <td class="where">Shown as the band and a notification; about a sensor</td>
+      </tr>
+    </table>
+  </section>
+  <section id="brain-messages-water">
+    <h2>water</h2>
+    <div class="cat">Brain messages</div>
+    <p class="lede">What the hub says on its own, from brain/hub/messages.py</p>
+    <table>
+      <tr>
+        <td class="key">water.found</td>
+        <td><div class="text"></div><div class="text">[object Object]</div></td>
+        <td class="where">Shown as the band and a notification; about a sensor</td>
       </tr>
     </table>
   </section>

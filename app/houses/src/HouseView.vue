@@ -12,6 +12,7 @@
  * each one is, and the way to add another. Under them, the phone's own part (design/notify/, B): one switch that
  * lets every house tell this phone what needs it. In the iOS app, whose web view has no web push, the switch asks
  * the app instead and the houses go through the sealed sender (docs/apps.md, Decided); hidden on Android until FCM.
+ * On, it has two kinds under it, each with a switch of its own (TellsPart.vue).
  */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { baseOf, glance, reach, save, state, type House } from './houses'
@@ -21,6 +22,7 @@ import { linkCode } from './account'
 import { mine, signOut } from './mine'
 import AccountHouses from './AccountHouses.vue'
 import SignIn from './SignIn.vue'
+import TellsPart from './TellsPart.vue'
 import { t } from './words'
 
 const props = defineProps<{ id: string; base: string }>()
@@ -148,6 +150,7 @@ function line(h: House): { here: boolean; text: string; needs: boolean } {
           <span><span class="hs-phone-t">{{ t('notifications.title') }}</span><span class="hs-phone-s">{{ lineFor(pushing.state, pushing.missing, ua, touch) }}</span></span>
           <button v-if="switchable" class="hs-toggle" :class="{ on: pushOn }" role="switch" :aria-checked="pushOn" :aria-label="t('notifications.title')" :aria-busy="pushing.busy" @click="flip"><i></i></button>
         </div>
+        <TellsPart v-if="pushOn" :in-app="os === 'ios'" />
         <p class="hs-phone-fine">{{ fineFor(ua, touch, os) }}</p>
       </section>
     </section>
