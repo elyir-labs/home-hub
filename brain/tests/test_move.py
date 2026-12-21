@@ -14,6 +14,7 @@ from tests.apptest import ApiTest
 AWAY = {"X-Hub-Via": "relay"}
 ORIGIN = "https://maple-court.elyir.app"
 APP = "https://houses.elyir.app"
+HOME = "https://home.elyir.com"      # where the app is moving (design/one-app/, A)
 
 
 class Base(ApiTest):
@@ -167,6 +168,12 @@ class AcrossNames(Base):
         self.client.post("/phones/move/claim", json={"code": code}, headers={"Origin": APP})
         self.assertTrue(self.client.get("/phones/me").json()["phone"]["in_app"])
 
+    def test_the_app_at_its_new_address_is_the_same_app(self):
+        code = self.move().json()["code"]
+        self.client.post("/phones/move/claim", json={"code": code}, headers={"Origin": HOME})
+        self.assertTrue(self.client.get("/phones/me").json()["phone"]["in_app"])
+        self.assertEqual(self.preflight(HOME).headers["access-control-allow-origin"], HOME)
+
     def test_the_app_every_house_lives_in_may_call_it_too(self):
         r = self.preflight(APP)
         self.assertEqual(r.headers["access-control-allow-origin"], APP)
@@ -179,7 +186,7 @@ class Framing(Base):
     """Who may show the panel inside a page of their own (found 3 October: until then, anybody)."""
     def test_only_the_house_and_the_app_may_frame_the_panel(self):
         csp = self.client.get("/alive").headers["content-security-policy"]
-        self.assertEqual(csp, f"frame-ancestors 'self' {APP} {ORIGIN}")
+        self.assertEqual(csp, f"frame-ancestors 'self' {HOME} {APP} {ORIGIN}")
 
     def test_a_house_with_no_address_frames_only_itself(self):
         (self.data / "address.json").unlink()

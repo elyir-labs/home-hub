@@ -20,6 +20,7 @@ describe('the code', () => {
 describe('where a house is', () => {
   it('is its own name in the app\'s zone, and the mock on a developer\'s machine', () => {
     expect(originOf('jordan', { hostname: 'houses.elyir.app', protocol: 'https:' })).toBe('https://jordan.elyir.app')
+    expect(originOf('jordan', { hostname: 'home.elyir.com', protocol: 'https:' })).toBe('https://jordan.elyir.app')
     expect(originOf('jordan', { hostname: 'localhost', protocol: 'http:' })).toBe('http://localhost:8399')
   })
 })
@@ -61,6 +62,7 @@ describe('the houses on this Wi-Fi', () => {
       return a()
     })
     expect(await nearby({ hostname: 'houses.elyir.app' })).toEqual(['maple-court'])
+    expect(await nearby({ hostname: 'home.elyir.com' })).toEqual(['maple-court'])
   })
 })
 

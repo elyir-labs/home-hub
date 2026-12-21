@@ -317,7 +317,7 @@ class OwnNames(unittest.TestCase):
         self.assertIsNotNone(self.r.judge("Login", {"user": "houses", "metas": {"house": "houses", "secret": ""}}))
 
     def test_both_apps_may_read_nearby_and_their_dev_servers_too(self):
-        self.assertEqual(nearby_origins("elyir.app", {}), ("https://printers.elyir.app", "https://houses.elyir.app",
+        self.assertEqual(nearby_origins("elyir.app", {}), ("https://printers.elyir.app", "https://houses.elyir.app", "https://home.elyir.com",
                                                            "http://localhost:5173", "http://localhost:5174"))
         self.assertEqual(nearby_origins("elyir.app", {"RELAY_NEARBY_ORIGINS": " https://houses.elyir.app , "}), ("https://houses.elyir.app",))
         app = make(self.r, nearby_origins=nearby_origins("elyir.app", {}))

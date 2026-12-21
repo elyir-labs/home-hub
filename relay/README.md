@@ -140,6 +140,13 @@ that house's own name, so its `Content-Security-Policy` is the printer app's -- 
 names under the zone, and never framed itself -- and it uses no camera, microphone or location of its own, only passing them on to a house it frames. It may read
 `/nearby` from a page too.
 
+**Elyir Home at `home.elyir.com`** (design/one-app/, A, decided 18 December 2026) is the same app at its own address,
+outside the zone. The box serves both names from the same Caddy site, with the same files and rules, and the `houses`
+name carries `home.elyir.com` as a second proxy, the one name the service lets a seeded name hold outside the zone
+(`ALSO_CARRIED` in `service/registry.py`). Its DNS record is a gray-cloud CNAME to `houses.elyir.app`, made by
+`site/terraform/home.tf` because that directory owns `elyir.com`. Hubs, the account and Bench Cloud accept the app
+from either address while phones move.
+
 **Which printers are on this Wi-Fi** (`nearby.elyir.app`, since 2 October 2026): the service notes the public
 address each house's tunnel logs in from, and `GET https://nearby.elyir.app/nearby` answers with the carried
 names behind the asker's own address, so the printer app can list a house's printers without anybody typing

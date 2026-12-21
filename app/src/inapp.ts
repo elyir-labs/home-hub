@@ -3,7 +3,7 @@
 /*
  * The panel inside the Houses app (design/houses/, B and The app, decided 2 and 3 October).
  *
- * A phone keeps every house it has joined in one app at houses.elyir.app, and each house's own panel is
+ * A phone keeps every house it has joined in one app at home.elyir.com, and each house's own panel is
  * framed inside it, loaded from that house's own name. The app holds the house's pass; the panel asks for
  * it once it has loaded and keeps it in memory only, because the app is where the phone keeps it -- on an
  * iPhone, the Home Screen app's storage is its own, and this frame's is somewhere else again.
@@ -17,8 +17,9 @@ import { reactive } from 'vue'
 import { carry } from './door'
 import { t } from './words'
 
-/** The app, and its dev server on its developer's own machine. */
-export const APP_ORIGINS = ['https://houses.elyir.app', 'http://localhost:5174']
+/** The app at its own address and at the one it is moving from (design/one-app/, A), and its dev server on its
+    developer's own machine. */
+export const APP_ORIGINS = ['https://home.elyir.com', 'https://houses.elyir.app', 'http://localhost:5174']
 
 /** Framed by the app: it loads each house with ?app=1. */
 export const inApp = (() => {
