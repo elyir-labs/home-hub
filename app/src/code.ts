@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { reactive } from 'vue'
 import { apiUrl, withToken } from './door'
+import { carried, inApp } from './inapp'
 import { t } from './words'
 
 /* The code on the settings. Kept for this tab only; asked for the first time something needs it. */
@@ -43,6 +44,7 @@ export async function request(url: string, init: RequestInit = {}): Promise<Resp
     if (code) headers.set('X-Hub-Code', code)
     return fetch(apiUrl(url), { ...init, headers }).catch(() => { throw Object.assign(new Error(NOT_ANSWERING), { plain: true, unreached: true }) })   // the hub's name at home when it answers, else this page's own (door.ts)
   }
+  if (inApp) await carried()
   let r = await go(), wrong = false
   for (let tries = 0; r.status === 401 && tries < 4; tries++) {
     let detail = ''
