@@ -14,7 +14,7 @@
  * Signed in with the Elyir account and no house on this phone yet: the account's houses, each opened with a tap
  * (design/account-signin/, B). Back from signing in, the account's code is on the address once: ?elyir_code=.
  */
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { houseToOpen, load, reach, state, type House } from './houses'
 import { askedFor } from './push'
 import { codeFromAddress, finishSignIn } from './account'
@@ -24,8 +24,34 @@ import AddView from './AddView.vue'
 import DoorsView from './DoorsView.vue'
 import PretendView from './PretendView.vue'
 import HouseView from './HouseView.vue'
+import SetupView from './SetupView.vue'
+import { canLook, looker, newHubs, shellBridge, type Found, type Looking } from './nearby'
+import { osOf, shell } from './shell'
 
-const view = ref<'loading' | 'doors' | 'mine' | 'pretend' | 'add' | 'house'>('loading')
+const view = ref<'loading' | 'doors' | 'mine' | 'pretend' | 'add' | 'house' | 'setup'>('loading')
+
+/* Setting up a new hub (design/app-setup/, A): in the store app, the screens with no house look for one by
+   themselves, and a hub that turns up is offered in a sheet over them; Set up a new hub looks on purpose. */
+const os = osOf(shell)
+const bridge = shellBridge(os)
+const looking = reactive<Looking>({ found: [], denied: false, off: false, since: 0 })
+const quietly = looker(bridge, looking)
+const offered = ref<Found | null>(null)
+const waved = new Set<string>()
+watch(view, v => {
+  if (v === 'setup') return
+  if (canLook(os) && (v === 'doors' || v === 'mine')) quietly.start(); else quietly.stop()
+})
+watch(() => looking.found, f => {
+  if (view.value !== 'doors' && view.value !== 'mine') return
+  offered.value = newHubs(f).find(h => !waved.has(h.id)) ?? null
+})
+function settingUp() { quietly.stop(); offered.value = null; view.value = 'setup' }
+function setUpDone() {
+  if (offered.value) waved.add(offered.value.id)
+  offered.value = null
+  view.value = state.houses.length ? 'house' : mine.session ? 'mine' : 'doors'
+}
 const signInError = ref('')
 const current = ref<string | null>(null)
 const bases = ref<Record<string, string>>({})
@@ -74,9 +100,10 @@ function backToDoors() { view.value = mine.session ? 'mine' : 'doors'; history.r
 </script>
 
 <template>
-  <DoorsView v-if="view === 'doors'" :error="signInError" @add="adding" @pretend="view = 'pretend'" />
-  <MineView v-else-if="view === 'mine'" @opened="open" @add="adding" @out="view = state.houses.length ? 'house' : 'doors'" />
+  <DoorsView v-if="view === 'doors'" :error="signInError" :can-set-up="canLook(os)" @add="adding" @pretend="view = 'pretend'" @set-up="settingUp()" />
+  <MineView v-else-if="view === 'mine'" :can-set-up="canLook(os)" @opened="open" @add="adding" @set-up="settingUp()" @out="view = state.houses.length ? 'house' : 'doors'" />
   <PretendView v-else-if="view === 'pretend'" @leave="view = 'doors'" />
   <AddView v-else-if="view === 'add'" :back="!state.houses.length" @added="open" @cancel="state.houses.length ? open(houseToOpen(state.houses)!) : backToDoors()" />
   <HouseView v-else-if="view === 'house' && current" :key="current" :id="current" :base="bases[current] ?? ''" @switch="open" @add="adding" @reached="(id, b) => (bases[id] = b)" />
+  <SetupView v-if="view === 'setup' || (offered && (view === 'doors' || view === 'mine'))" :key="offered?.id ?? 'look'" :bridge="bridge" :looking="looking" :hub="offered" @whole="view = 'setup'" @done="setUpDone" />
 </template>

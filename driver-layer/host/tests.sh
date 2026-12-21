@@ -1365,6 +1365,24 @@ print("" if v is None else str(v).lower())' "$data/network.json" "$1"; }
   fresh; ROUTE=enp3s0 CABLE=1 tick
   is "...and the machine's own when nothing can say otherwise" "$(field hostname)" "hub"
 
+  # Findable over Bluetooth by a phone holding the label (design/app-setup/, A), whether or not its own Wi-Fi came up.
+  fresh; DEAD=1 tick
+  is "on nothing: offered over Bluetooth by the label's name, even when its own Wi-Fi would not start" \
+    "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["name"])' "$data/network.nearby")" "Elyir Hub 4F2A"
+  is "...with the label's password for the brain alone" \
+    "$(cat "$data/network.label-key") $(stat -c %a "$data/network.label-key" 2>/dev/null || stat -f %Lp "$data/network.label-key")" "kite-maple-41 600"
+  is "...and never in the picture anything can read" "$(grep -c kite-maple "$data/network.json")" "0"
+  ROUTE=wlp1s0 tick
+  is "home: still offered a little while, so the phone that gave it the Wi-Fi is told" "$([ -f "$data/network.label-key" ] && echo kept) $(grep -c '"home"' "$data/network.nearby")" "kept 1"
+  python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); d["home"]=1; json.dump(d,open(sys.argv[1],"w"))' "$data/network.nearby"
+  ROUTE=wlp1s0 tick
+  is "...and then not at all" "$([ -e "$data/network.nearby" ] || [ -e "$data/network.label-key" ] && echo kept || echo gone)" "gone"
+  fresh; ROUTE=enp3s0 CABLE=1 tick
+  is "plugged into the router, never offered over Bluetooth" "$([ -e "$data/network.nearby" ] && echo offered || echo not)" "not"
+  printf '' > "$root/conf"; fresh; tick
+  is "a hub with no label is not offered this way" "$([ -e "$data/network.nearby" ] && echo offered || echo not)" "not"
+  conf
+
   fresh; SAVED=Bluebell HOME_HUB_SETUP_LOST=300 PATH="$bin:$PATH" ROOT="$root" HUB_NET="$net" HUB_CONF="$root/conf" HOME_HUB_DIR="$dir" HOME_HUB_SETUP_FIRST=0 "$HERE/network.sh"
   is "a hub that had a Wi-Fi waits before offering its own: a router rebooting is not a reason" "$(grep -c 'con-name home-hub-setup' "$root/asked")" "0"
 

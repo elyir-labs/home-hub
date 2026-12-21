@@ -227,10 +227,12 @@ watch(() => store.sayStart, async (start) => {
 }, { immediate: true })
 
 /* A sentence with a time in it is never done now: it comes back as a routine on the card, kept only when told
-   (design/routines/). Once kept, the reply says what was kept and is its undo. */
+   (design/routines/). The sentence stays in the box while the card is up, as the board has it, so the card reads as
+   its answer; keeping it or Not now empties the box. Once kept, the reply says what was kept and is its undo. */
 const drafted = ref<Routine | null>(null)
 const kept = ref<{ id: string; text: string } | null>(null)
-function onKept(r: Routine) { drafted.value = null; kept.value = { id: r.id, text: t('command.routineKept', { name: r.name, sentence: sentenceText(r) }) } }
+function dropDraft() { drafted.value = null; text.value = '' }
+function onKept(r: Routine) { dropDraft(); kept.value = { id: r.id, text: t('command.routineKept', { name: r.name, sentence: sentenceText(r) }) } }
 async function undoKept() {
   const k = kept.value; if (!k) return
   try { await removeRoutine(k.id); kept.value = null; loadRoutines(); notify(t('command.routineUndone')) } catch (e: any) { notify(e.message, 'error') }
@@ -243,7 +245,7 @@ async function go(spoken = false, after?: SayAfter) {
   busy.value = true; note.value = ''; answer.value = ''; proposal.value = null; look.value = null; heard.value = null; typedOptions.value = []; elsewhere.value = false; drafted.value = null; kept.value = null
   try {
     const r = await say(said, props.room, spoken, after)
-    text.value = ''
+    if (r.kind !== 'routine') text.value = ''
     let then: (() => void) | undefined
     if (r.kind === 'ask' || r.kind === 'again') {
       if (r.kind === 'ask') asked.value = { said: r.said, options: r.options, spoken }
@@ -289,7 +291,7 @@ async function go(spoken = false, after?: SayAfter) {
        you reads as being ignored, which is the lesson the note above already learned on the screen. */
     if (spoken) speak(e)
   } finally {
-    if (spoken) text.value = ''
+    if (spoken && !drafted.value) text.value = ''
     busy.value = false
   }
   /* and put the cursor back where it was. `busy` disables the input, which drops focus, and nothing
@@ -298,6 +300,8 @@ async function go(spoken = false, after?: SayAfter) {
      plainly still talking to the house. Not after a routine read back: what comes next is a tap on its card, and
      the bar lays itself out again when the box lets go of the keyboard, which moved the card out from under it. */
   if (!spoken && !drafted.value) { await nextTick(); field.value?.focus() }
+  /* the box shows the sentence from its start, as the card above reads it, not from where the typing ended */
+  else if (drafted.value) { await nextTick(); if (field.value) field.value.scrollLeft = 0 }
 }
 async function doIt() {
   const p = proposal.value; if (!p || doing.value) return
@@ -354,7 +358,7 @@ async function doIt() {
       </li>
     </ul>
     <!-- While listening this is the words as they are heard, on the sheet above the bar; otherwise the hint. -->
-    <RoutineCard class="say-look say-routine" v-if="drafted" :routine="drafted" fresh @kept="onKept" @close="drafted = null" />
+    <RoutineCard class="say-look say-routine" v-if="drafted" :routine="drafted" fresh @kept="onKept" @close="dropDraft" />
     <p class="say-answer say-kept" v-if="kept" role="status"><Icon name="check" :size="14" /><span>{{ kept.text }}</span><button class="linkish" type="button" @click.stop="undoKept">{{ t('common.undo') }}</button></p>
     <p class="say-hint" v-if="!note && !answer && !proposal && !look && !elsewhere && !answering && !drafted && !kept" :aria-live="listening ? 'polite' : undefined">
       <template v-if="listening">

@@ -116,3 +116,27 @@ test('a plug that shows its day of use keeps On its own behind the clock, so the
   await page.getByRole('button', { name: 'Set it to come on or go off by itself' }).click()
   await expect(page.locator('.own')).toBeVisible()
 })
+
+test('while a routine is read back the box keeps the sentence and the bar to itself, under a centered card over a veiled page (SayA)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/?at=14:14', { waitUntil: 'networkidle' })
+  const said = 'coffee maker on at 6:30 am on weekdays for an hour'
+  await page.locator('.say-box input').fill(said)
+  await page.keyboard.press('Enter')
+  const card = page.locator('.say-routine')
+  await expect(card).toBeVisible()
+  await page.waitForTimeout(700)
+
+  await expect(page.locator('.say-box input')).toHaveValue(said)
+  expect(await page.locator('.dock-body > :not(.say)').evaluateAll(els => els.filter(e => e.getBoundingClientRect().width > 0).length), 'the rest of the dock steps aside').toBe(0)
+  const c = (await card.boundingBox())!, box = (await page.locator('.say-box').boundingBox())!
+  expect(Math.abs(c.x + c.width / 2 - 720), 'the card is centered').toBeLessThan(2)
+  expect(c.y + c.height, 'the card stands over the box').toBeLessThanOrEqual(box.y)
+  const veil = await page.locator('.bottombar').evaluate(el => { const v = getComputedStyle(el, '::before'); return [v.position, v.backdropFilter] })
+  expect(veil).toEqual(['fixed', 'blur(5px)'])
+
+  await card.getByRole('button', { name: 'Not now' }).click()
+  await expect(card).toHaveCount(0)
+  await expect(page.locator('.say-box input')).toHaveValue('')
+  await expect(page.locator('.dock-place').first()).toBeVisible()
+})

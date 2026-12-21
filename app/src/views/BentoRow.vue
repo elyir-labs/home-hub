@@ -183,11 +183,32 @@ let placed: ResizeObserver | undefined
 watch(restGrid, el => {
   placed?.disconnect()
   if (!el) return
-  placed = new ResizeObserver(() => (places.value = chipPlaces(el.clientWidth, el.clientHeight)))
+  placed = new ResizeObserver(() => {
+    const p = chipPlaces(el.clientWidth, el.clientHeight)
+    if (p.across !== places.value.across || p.rows !== places.value.rows) { given.value = 0; places.value = p }
+  })
   placed.observe(el)
 })
 onUnmounted(() => placed?.disconnect())
-const chips = computed(() => chipFit(fitted.value.left, places.value.across * places.value.rows))
+/* rows given back because a long name needs more height than its row has: the name is never cut off, so the card
+   shows fewer and the last place says how many more */
+const given = ref(0)
+const chipRows = computed(() => Math.max(1, places.value.rows - given.value))
+const chips = computed(() => chipFit(fitted.value.left, places.value.across * chipRows.value))
+watch(() => fitted.value.left.map(d => d.name).join('\n'), () => (given.value = 0))
+/* the words must end above the level bar along the chip's foot (8px of padding there) */
+function spills(grid: HTMLElement) {
+  if (grid.scrollHeight > grid.clientHeight + 1) return true
+  return [...grid.querySelectorAll('.rest-chip')].some(c => {
+    const r = c.getBoundingClientRect(), w = c.querySelector('.rest-chip-words')?.getBoundingClientRect()
+    return !!w && (w.top < r.top - 1 || w.bottom > r.bottom - 7)
+  })
+}
+watch(chips, async () => {
+  await nextTick()
+  const el = restGrid.value
+  if (el && chipRows.value > 1 && spills(el)) given.value++
+}, { flush: 'post' })
 const chipLine = (d: Device) => keptLine(d) ? doneLine(d.id, tick.value) : roomOf(d)?.name ?? ''
 function chipTap(d: Device) {
   const act = chipAct(d)

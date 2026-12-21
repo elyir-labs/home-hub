@@ -6,12 +6,14 @@ import houses from './houses.json'
 import notifications from './notifications.json'
 import adding from './adding.json'
 import account from './account.json'
+import setup from './setup.json'
 
 export const AREAS = {
   houses,
   notifications,
   adding,
   account,
+  setup,
 }
 
 export type WordKey = KeysOf<typeof AREAS>

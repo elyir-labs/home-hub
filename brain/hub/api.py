@@ -35,6 +35,7 @@ from .healed import Healed
 from .backup import Backup
 from .handover import Handover
 from .network import Network
+from .nearby import Nearby
 from .drive import Drive
 from .restart import Restart
 from .developer import Developer
@@ -187,6 +188,7 @@ class Hub:
         self.power = Power()               # the sun on the roof, the battery and the grid: hub/power.py
         self._power_sent: tuple[float, tuple | None] = (0.0, None)
         self.net = Network(self)           # how this hub is connected, and what it hands out: docs/network.md
+        self.nearby = Nearby(self)         # set up from a phone beside it, over Bluetooth, while on no network: design/app-setup/
         self.drive = Drive(self)           # what it runs from, and the drive beside it: design/move-to-drive/
         self.share = Share(self)           # what this house lets a Matter bridge publish: docs/matter.md
         self.share_status: dict = {}       # what the bridge last said about itself (pairing codes, who holds it)
@@ -907,6 +909,7 @@ async def lifespan(app):
     hub._forecast_ticker = asyncio.create_task(hub._forecast_loop())
     hub._update_task = asyncio.create_task(hub.updates.run())
     hub._suggest_task = asyncio.create_task(hub.assistant.run())
+    hub._nearby_task = asyncio.create_task(hub.nearby.run())
     hub._prune_task = asyncio.create_task(hub.log.run())      # the diary, kept a diary: events.py
     hub._roofline_task = asyncio.create_task(hub._roofline_loop())
     hub._address_task = asyncio.create_task(hub._address_loop())
@@ -914,7 +917,8 @@ async def lifespan(app):
     hub._art_task = asyncio.create_task(hub.art.run(hub.screens.want_art))
     yield
     for t in (hub._loop_task, hub._tick_task, hub._signals_task, hub._drivers_task, hub._comfort_task, hub._update_task,
-              hub._suggest_task, hub._prune_task, hub._roofline_task, hub._printers_task, hub._art_task): t.cancel()
+              hub._suggest_task, hub._nearby_task, hub._prune_task, hub._roofline_task, hub._printers_task, hub._art_task): t.cancel()
+    await hub.nearby.stop()
     if hub.ha: await hub.ha.close()
 
 
