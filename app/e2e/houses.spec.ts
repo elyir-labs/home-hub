@@ -201,6 +201,23 @@ test('inside the app the house fills its frame to the bottom, with the dock at t
   expect(got.frame - got.dock, 'the dock sits at the foot, not over an empty band').toBeLessThan(24)
 })
 
+/* 20 December 2026: the command box asked for its examples before the app had handed the pass over. Away from home the
+   house refuses that, and one refusal covers the whole house with "Not open to this phone." */
+test('away from home, nothing is asked of the house before the pass is handed over', async ({ page, baseURL }) => {
+  const bare: string[] = []
+  await page.route(u => u.pathname.startsWith('/say/') || u.pathname === '/home', r => {
+    if (r.request().headers().authorization) return r.continue()
+    bare.push(new URL(r.request().url()).pathname)
+    return r.fulfill({ status: 403, json: { detail: 'away', message: 'This house isn’t open to this phone.' } })
+  })
+  await app(page, APP, baseURL!)
+  const frame = page.frameLocator('#f')
+  await expect(frame.locator('.house-switch')).toContainText('Lake house')
+  await page.waitForTimeout(1000)
+  await expect(frame.getByRole('heading', { name: 'Not open to this phone.' })).toHaveCount(0)
+  expect(bare).toEqual([])
+})
+
 test('the panel takes a pass only from the app', async ({ page, baseURL }) => {
   await app(page, ELSE, baseURL!)
   const frame = page.frameLocator('#f')

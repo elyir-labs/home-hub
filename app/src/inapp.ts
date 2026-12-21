@@ -59,11 +59,13 @@ function house(m: any) {
   app.others = !!m?.others
 }
 
+let handing: Promise<void> | null = null
 /** Wait for the app to hand over the house's pass. Says it is ready every half second, for eight seconds;
-    after that the panel goes on without one, and the house shows the way in, as it would to anybody. */
+    after that the panel goes on without one, and the house shows the way in, as it would to anybody. Every
+    request waits here (code.ts): one sent without the pass is refused away from home, and that shuts the panel. */
 export function carried(): Promise<void> {
   if (!inApp) return Promise.resolve()
-  return new Promise(resolve => {
+  return handing ??= new Promise(resolve => {
     const ready = () => window.parent.postMessage({ type: 'houses:ready' }, '*')
     const every = window.setInterval(ready, 500)
     const giveUp = window.setTimeout(() => { window.clearInterval(every); resolve() }, 8000)
