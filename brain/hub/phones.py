@@ -320,6 +320,13 @@ class Phones:
         self._save(); self._changed()
         return self._public(p)
 
+    def set_tells(self, phone_id: str, tells: dict):
+        """What this phone is told (urgent.py, `checked`). Kept apart from `push`, so off and on again forgets nothing."""
+        p = self.get(phone_id)
+        if not p: raise KeyError(wording("phones.noSuchPhone"))
+        p["tells"] = tells
+        self._save()
+
     # ---- where a screen hangs (design/companion/, C) ----
     GENERIC = ("A screen", "Wall screen")
 

@@ -9,7 +9,7 @@ import re, time
 from dataclasses import dataclass, field, asdict
 from datetime import datetime
 
-from . import boxes, camera, doorbell, meter
+from . import boxes, camera, doorbell, hazards, meter
 from .words import wording
 
 # Things we make answer to the maker's name, whatever older firmware still calls itself. A bridge
@@ -271,6 +271,7 @@ class Home:
         self._airplay: dict[str, str] = {}        # network address -> speaker id
         self.room_colors: dict[str, list] = {}   # kept per room, from settings, so a restore brings them back
         self.bells: dict[str, str] = {}    # a doorbell's button entity -> the camera in the same unit (doorbell.py)
+        self.hazards: dict[str, dict] = {}   # a smoke, carbon monoxide or water sensor -> {"what", "name", "state", "since"} (urgent.py)
         self.lamps: dict[str, str] = {}    # camera id -> the light built into the same unit (Ring floodlight and spotlight cams)
         self.smaller: dict[str, str] = {}  # camera id -> the same camera's smaller stream (camera.smaller_streams)
         self.eyes: dict[str, str] = {}     # light/switch/fan id -> the motion sensor built into the same unit (a Brilliant switch, a Ring pathlight): docs/units.md
@@ -358,7 +359,7 @@ class Home:
                 "cover": ("current_position", "device_class", "watches", "box", "find", "door", "beam", "next", "stuck"),
                 "climate": ("temperature", "current_temperature", "hvac_modes", "hvac_action", "target_temp_low", "target_temp_high",
                             "min_temp", "max_temp", "current_humidity", "preset_mode", "preset_modes", "fan_mode", "fan_modes"),
-                "fan": ("percentage",), "sensor": ("unit_of_measurement",)}.get(cap.split(".")[0], ())
+                "fan": ("percentage",), "contact": ("device_class",), "sensor": ("unit_of_measurement",)}.get(cap.split(".")[0], ())
         out = {k: a[k] for k in keys if k in a}
         # A garage door that can be seen and not moved (design/garage-door-watched/): our own board says
         # so, and any other driver says it by offering neither open nor close. The panel then never
@@ -493,6 +494,13 @@ class Home:
         for cid, lid in self.lamps.items(): self.devices[cid].attrs["light"] = lid
         # A doorbell's button, beside the camera in the same unit, so a ring can bring that picture up (doorbell.py).
         self.bells = doorbell.buttons(entities, states, {d.hw: d.id for d in self.devices.values() if d.capability == "camera" and d.hw})
+        self.hazards = {}
+        for eid, s in st.items():
+            e, a = reg.get(eid, {}), s.get("attributes") or {}
+            name = a.get("friendly_name") or eid
+            if e.get("disabled_by") or e.get("hidden_by"): continue
+            if what := hazards.hazard(eid, a.get("device_class") or e.get("original_device_class"), name):
+                self.hazards[eid] = {"what": what, "name": name, "state": s["state"], "since": changed_at(s)}
         # A switch with a motion sensor built in -- a Brilliant dimmer, a Ring pathlight, a motion switch --
         # is one thing on the wall, and its tile is where its motion belongs. The sensor stays a device of
         # its own as well, so rules and the room's line read it as they always did. docs/units.md.

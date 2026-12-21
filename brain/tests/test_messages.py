@@ -40,6 +40,13 @@ SAMPLES = {
     "update.unfinished": {},
     "strip.held": {"row": "The kitchen strip is staying off."},
     "printer.needs_you": {"headline": "The spool ran out", "name": "Workshop printer"},
+    "door.left_open": {"name": "Back door", "when": "2:04 AM", "lasted": "17 minutes"},
+    "door.unlocked": {"name": "Front door", "when": "2:04 AM", "lasted": "17 minutes"},
+    "garage.left_open": {"name": "Garage door", "when": "2:04 AM", "lasted": "17 minutes"},
+    "door.rang": {"name": "Front door"},
+    "smoke.found": {"name": "Hall alarm", "when": "2:04 AM", "lasted": "17 minutes"},
+    "co.found": {"name": "Hall alarm", "when": "2:04 AM", "lasted": "17 minutes"},
+    "water.found": {"name": "Under the sink", "when": "2:04 AM", "lasted": "17 minutes"},
     "rule.note": {"note": "The garage door has been open for ten minutes."},
 }
 
@@ -58,9 +65,11 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(messages.CLASSES, ("receipt", "house", "attention", "alert"))
         for m in messages.TABLE: self.assertIn(m.cls, messages.CLASSES, m.id)
 
-    def test_alert_ships_empty(self):
-        """Alert-class is the household's list, not ours."""
-        self.assertEqual([m.id for m in messages.TABLE if m.cls == "alert"], [])
+    def test_the_urgent_list_is_short_and_every_one_has_a_switch(self):
+        """What may sound at 2 AM (design/urgent/, A with B's list). Adding to it is a decision, not a call site."""
+        from hub import urgent
+        self.assertEqual({m.id for m in messages.TABLE if m.cls == "alert"}, {*urgent.MESSAGE.values(), "door.rang"})
+        self.assertEqual({urgent.KIND_OF.get(w, w) for w in urgent.MESSAGE} | {"doorbell"}, set(urgent.KINDS))
 
     def test_an_update_that_was_refused_is_news_and_tells_no_phone(self):
         """Decided 20 October 2026: nothing changed and nothing is asked of anybody, so it is never pushed."""

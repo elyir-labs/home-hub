@@ -330,8 +330,9 @@ class SealedTests(unittest.IsolatedAsyncioTestCase):
         [call] = self.sealed.calls
         self.assertEqual(call["secret"], "the-houses-relay-secret")
         body = call["body"]
-        self.assertEqual(set(body), {"house", "token", "env", "sealed", "urgency", "collapse", "ttl"})
+        self.assertEqual(set(body), {"house", "token", "env", "sealed", "urgency", "sound", "collapse", "ttl"})
         self.assertEqual((body["house"], body["token"], body["env"], body["urgency"], body["ttl"]), ("maple", self.apns["token"], "sandbox", "normal", 12 * 3600))
+        self.assertIs(body["sound"], True)                                               # it only ever goes out in the daytime
         self.assertEqual(body["collapse"], self.web.calls[0]["headers"]["Topic"])
         self.assertEqual(len(body["collapse"]), 32)
         self.assertRegex(body["sealed"], r"^[A-Za-z0-9_-]+$")

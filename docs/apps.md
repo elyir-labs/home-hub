@@ -126,10 +126,15 @@ browser; on Android it stays hidden until FCM. The fine print names Apple, as it
   web variant: a phone of the house's own, never a wall. The house checks the token is 64 to 200 hex characters,
   the environment one of the two, the key a real point on P-256 and the secret 16 bytes, and keeps
   `push = {apns, tz, since}` on the phone's record; `/phones/me` says `push: true` as for web push.
+- **What the phone is told is the phone's** (built 21 December 2026, `design/urgent/`, A with B's list). The page keeps it and
+  hands it to every house, in `tells` on the same `POST` or by itself:
+  `POST /phones/me/tells {urgent, look, kinds: {door_open, door_unlocked, garage_open, doorbell, smoke, water}}`, each on
+  or off, by a phone of the house's own and without the passcode. `GET /phones/me/tells` answers `{tells, has}`, where
+  `has` says which of the kinds anything in the house reports. The list and its rules are `brain/hub/urgent.py`'s.
 - **The house seals and hands it over** (`brain/hub/pusher.py`). The same payload web push carries, encrypted to
   (p256dh, auth) exactly as web push is (RFC 8291, aes128gcm, one record), is posted to `https://api.elyir.app/push`
   with the house's relay secret as `Authorization: Bearer`:
-  `{house: <its label>, token, env, sealed: <base64url>, urgency: "normal"|"high", collapse: <the 32-character topic web push uses>, ttl: <seconds>}`.
+  `{house: <its label>, token, env, sealed: <base64url>, urgency: "normal"|"high", sound: true|false, collapse: <the 32-character topic web push uses>, ttl: <seconds>}`.
   200 `{sent: true}` is done; 410 `{gone: true}` drops the phone's push, as a web push 404 or 410 does; 429, any
   other answer, or none at all is tried again on the next look while the TTL lasts; 503 means the sender has no
   key yet, and the house keeps the phone, logs it once, and does not try that one again. Quiet hours, the two-look
@@ -144,7 +149,9 @@ browser; on Android it stays hidden until FCM. The fine print names Apple, as it
   push type `alert`, priority 10 (at 5 Apple may hold it back to save the battery), the expiry and the collapse id:
   `{"aps": {"alert": {"title": "Elyir Home", "body": "One of your houses needs a look."}, "mutable-content": 1, "thread-id": <house>}, "h": <house>, "s": <sealed>}`.
   A high one also carries `"sound": "default"` and `"interruption-level": "time-sensitive"`, which gets it through a
-  Focus and the scheduled summary, and needs the Time Sensitive Notifications capability on the app's ID. The app's Notification Service Extension opens `s` with the phone's key and shows the house's own words, titled
+  Focus and the scheduled summary, and needs the Time Sensitive Notifications capability on the app's ID. A normal one
+  carries `"sound": "default"` when the house says `sound: true`, and `"interruption-level": "passive"` when it says
+  `false`, which is something urgent that was put right; a house from before 21 December 2026 says neither. The app's Notification Service Extension opens `s` with the phone's key and shows the house's own words, titled
   with this phone's name for the house. Apple's 410, or 400 `BadDeviceToken` or `DeviceTokenNotForTopic`, is
   answered 410; Apple's 429 is 429; anything else 502; with no key configured, 503. It logs nothing of what it
   carries and keeps no token past the request. The key is Terraform's like the rest (`relay/README.md`, *Turning

@@ -19,6 +19,7 @@ import { reactive } from 'vue'
 import { keep, kept } from './db'
 import { baseOf, save, state, type House } from './houses'
 import { osOf, postToShell, shell, type Native, type ShellOs } from './shell'
+import { loadTells } from './tells'
 import { t } from './words'
 
 export type PushState = 'unsupported' | 'needs-install' | 'blocked' | 'off' | 'on' | 'partial' | 'failed'
@@ -32,12 +33,13 @@ type Vapid = { publicKey: string; privateKey: string }
 /** iPadOS Safari calls itself a Mac; the touch screen gives it away. */
 export const onApple = (ua: string, touch = 0) => /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1)
 
-/** Whose push service carries a notification to this phone: every browser on an iPhone uses Apple's, Chrome on
-    Android uses Google's, and Firefox anywhere uses Mozilla's, which is named only as the browser's maker. */
+/** Whose push service carries a notification to this phone: every browser on an iPhone uses Apple's, Firefox
+    anywhere uses Mozilla's, Edge uses Microsoft's, and the rest are Chrome underneath and use Google's. */
 export function makerOf(ua: string, touch = 0): string {
   if (onApple(ua, touch)) return 'Apple'
-  if (/Android/.test(ua) && !/Firefox/.test(ua)) return 'Google'
-  return t('notifications.makerBrowser')
+  if (/Firefox/.test(ua)) return 'Mozilla'
+  if (/Edg\//.test(ua)) return 'Microsoft'
+  return /Safari/.test(ua) && !/Chrom/.test(ua) ? 'Apple' : 'Google'
 }
 
 /** What the phone itself rules out before any house is asked, or null when the switch can work. */
@@ -53,7 +55,7 @@ export function ruledOut(p: Phone, permission: NotificationPermission | null): P
 export const overall = (subscribed: boolean, told: boolean[]): PushState =>
   !subscribed ? 'off' : told.every(Boolean) ? 'on' : 'partial'
 
-const listed = (names: string[]) => names.length < 2 ? names.join('') : t('notifications.listAnd', { rest: names.slice(0, -1).join(', '), last: names[names.length - 1] })
+export const listed = (names: string[]) => names.length < 2 ? names.join('') : t('notifications.listAnd', { rest: names.slice(0, -1).join(', '), last: names[names.length - 1] })
 
 /** The line under Notifications. */
 export function lineFor(s: PushState, missing: string[] = [], ua = '', touch = 0): string {
@@ -67,10 +69,8 @@ export function lineFor(s: PushState, missing: string[] = [], ua = '', touch = 0
   }
 }
 
-export const fineFor = (ua: string, touch = 0, os: ShellOs | null = null) => {
-  const maker = os === 'ios' ? 'Apple' : makerOf(ua, touch)
-  return t('notifications.fine', { maker: `${maker[0].toUpperCase()}${maker.slice(1)}` })
-}
+export const fineFor = (ua: string, touch = 0, os: ShellOs | null = null) =>
+  t('notifications.fine', { maker: os === 'ios' ? 'Apple' : makerOf(ua, touch) })
 
 /** Where the part is drawn: everywhere but the Android app, which has no way to be told until FCM. */
 export const pushShown = (os: ShellOs | null) => os !== 'android'
@@ -161,7 +161,7 @@ const webBody = (sub: PushSubscription, key: Vapid) => ({ subscription: sub.toJS
 
 async function tell(h: House, body: object) {
   try {
-    const r = await ask(h, { method: 'POST', body: JSON.stringify(body) })
+    const r = await ask(h, { method: 'POST', body: JSON.stringify({ ...body, tells: await loadTells() }) })
     if (r.ok) { h.push = true; await save(h) }
   } catch { /* not answering: asked again the next time Houses opens */ }
 }

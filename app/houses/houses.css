@@ -147,14 +147,25 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .hs-phone-cap { margin: 0; font-size: 12px; line-height: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .hs-phone-row { display: grid; grid-template-columns: 36px 1fr auto; gap: 14px; align-items: center; margin-top: 14px; }
 .hs-phone-row .hs-icon { width: 36px; height: 36px; }
-.hs-phone-t { display: block; font-size: 16px; line-height: 22px; }
-.hs-phone-s { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
+.hs-phone-t, .hs-set-t { display: block; font-size: 16px; line-height: 22px; }
+.hs-phone-s, .hs-set-s { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
 .hs-phone-fine { margin: 18px 0 0; font-size: 13px; line-height: 18px; color: var(--muted); }
 .hs-toggle { position: relative; width: 50px; height: 30px; border-radius: 999px; background: var(--surface-hi); border: 1px solid var(--edge-hi); }
 .hs-toggle i { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--ink-2); transition: left 0.18s ease, background-color 0.18s ease; }
 .hs-toggle.on { background: var(--lamp); border-color: transparent; }
 .hs-toggle.on i { left: 23px; background: var(--lamp-ink); }
 .hs-toggle[aria-busy="true"] { opacity: 0.6; }
+.hs-toggle:disabled { opacity: 0.4; }
+
+/* what this phone is told, and the list behind Urgent (design/urgent/, A with B's list) */
+.hs-set { list-style: none; margin: 20px -10px 0; padding: 0; border-radius: 20px; background: var(--surface); border: 1px solid var(--edge); }
+.hs-set li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 13px 14px 13px 16px; }
+.hs-set li + li { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+.hs-set .none .hs-set-t, .hs-set-t { color: var(--ink-2); }
+.hs-set-open { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 44px; text-align: left; }
+.hs-urgent { z-index: 11; padding-left: 20px; padding-right: 20px; }
+.hs-urgent .hs-back { margin-bottom: 0; }
+.hs-urgent .hs-set { margin: 24px -4px 0; }
 
 /* asking a house on this Wi-Fi, with no code (design/houses-code/, B) */
 .hs-near-words { min-width: 0; }

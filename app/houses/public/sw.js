@@ -5,7 +5,8 @@
 
    It shows what a house tells this phone -- one notification key for every house (src/push.ts) -- under the
    phone's own name for that house, and opens that house when one is tapped. What a house sends is
-   brain/hub/pusher.py's: {id, class, text, subject, house, label, at, tag}; `label` is the house's own name in
+   brain/hub/pusher.py's: {id, class, text, subject, house, label, at, tag}, and `right` when
+   something urgent was put right, which takes the first one's place without a sound; `label` is the house's own name in
    the zone, which is how this app keeps it, and a house with no address yet sends none. */
 
 const titleFor = (houses, data) => houses.find(h => data.label && h.id === data.label)?.name || data.house || 'Your house'
@@ -39,8 +40,9 @@ self.addEventListener('push', e => {
   e.waitUntil(houses().then(list => self.registration.showNotification(titleFor(list, data), {
     body: data.text || '',
     tag: data.tag || undefined,
-    renotify: !!data.tag,
-    requireInteraction: data.class === 'alert',
+    renotify: !!data.tag && !data.right,
+    silent: !!data.right,
+    requireInteraction: data.class === 'alert' && !data.right,
     icon: '/apple-touch-icon.png',
     data: { label: data.label || null, target: targetFor(data) },
   })))

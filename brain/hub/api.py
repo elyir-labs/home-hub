@@ -11,7 +11,7 @@ from fastapi.responses import Response, JSONResponse, FileResponse, StreamingRes
 from starlette.background import BackgroundTask
 from fastapi import Request
 from . import ha_setup
-from . import boxes, doorbell, meter
+from . import boxes, doorbell, meter, urgent
 from .ha_adapter import HAAdapter, AuthError
 from .rekey import Rekey
 from . import forecast as forecast_of
@@ -197,6 +197,8 @@ class Hub:
         self.switch_reach = SwitchReach(self, self.bridge, self.wallswitch)   # which switches are getting through: design/switch-reach/
         self.nightlight = Nightlight(self)  # a bridge's own light, lifted when somebody walks past it
         self.phones = Phones(self)                     # which phones belong to the house, once it has a code
+        self._soon_tasks: set = set()
+        self.urgent = urgent.Urgent(self)              # what may wake somebody
         self.pusher = Pusher(self)                     # what needs a look, told once to the phones that can act on it
         self.engine = Engine(self)                     # rules: signals in, room intents out
         self.signals = Signals(self)                   # what the lights tell you: arriving, leaving, a door left open
@@ -601,6 +603,13 @@ class Hub:
         """Somebody pressed a doorbell: every screen shows that door (design/tv-doorbell/, A)."""
         self.log.add("camera", camera, None, "rang", source="device")
         self._broadcast(json.dumps({"type": "ring", "ring": {"camera": camera, "at": time.time()}}))
+        self._soon(self.pusher.rang(camera))
+
+    def _soon(self, coro):
+        try: task = asyncio.get_running_loop().create_task(coro)
+        except RuntimeError: return coro.close()
+        self._soon_tasks.add(task)
+        task.add_done_callback(self._soon_tasks.discard)
 
     POWER_EVERY = 10.0   # the gateway reports every few seconds; the panel is told at most this often unless the band changes
 
@@ -631,6 +640,11 @@ class Hub:
         if d["entity_id"] in self.home.bells:
             # The doorbell's button is not a thing of its own: a press brings its camera up on the screens.
             if doorbell.rang(d["entity_id"], d.get("old_state"), d.get("new_state")): self.ring(self.home.bells[d["entity_id"]])
+            return
+        if (h := self.home.hazards.get(d["entity_id"])) is not None:
+            if new := d.get("new_state"):
+                if new["state"] != h["state"]: h.update(state=new["state"], since=time.time())
+                if new["state"] == "on": self._soon(self.pusher.look())     # smoke and water do not wait for the half-minute look
             return
         if d["entity_id"] in self.home.companions:
             # Away, Sleep or the air, said beside a thermostat: news for the pane, and not a change in the
@@ -3330,16 +3344,35 @@ def phones_me_push(body: dict, request: Request):
     key, the one it hands every house it joins (docs/apps.md, Decided). A new one replaces the old.
 
     Or {apns: {token, env, p256dh, auth}, tz} from the store app: its APNs token and the key the house seals to,
-    handed to the sender Elyir runs (pusher.py)."""
+    handed to the sender Elyir runs (pusher.py). Either may carry `tells`, as the route below takes it."""
     phone = _told(request)
-    try: push = push_checked(body, time.time())
+    try:
+        push = push_checked(body, time.time())
+        tells = urgent.checked(body["tells"]) if "tells" in body else None
     except ValueError as e: raise HTTPException(400, str(e))
+    if tells: hub.phones.set_tells(phone["id"], tells)
     return {"phone": hub.phones.set_push(phone["id"], push)}
 
 
 @app.delete("/phones/me/push")
 def phones_me_push_off(request: Request):
     return {"phone": hub.phones.set_push(_told(request)["id"], None)}
+
+
+@app.get("/phones/me/tells")
+def phones_me_tells(request: Request):
+    """What this phone is told, and which of it anything in the house reports (design/urgent/, A with B's list)."""
+    return {"tells": urgent.checked(_told(request).get("tells") or {}), "has": hub.urgent.has()}
+
+
+@app.post("/phones/me/tells")
+def phones_me_tells_set(body: dict, request: Request):
+    """{urgent, look, kinds: {door_open, ...}}, each on or off. What is left out is as every phone starts."""
+    phone = _told(request)
+    try: tells = urgent.checked(body)
+    except ValueError as e: raise HTTPException(400, str(e))
+    hub.phones.set_tells(phone["id"], tells)
+    return {"tells": tells, "has": hub.urgent.has()}
 
 
 @app.post("/phones/move")

@@ -514,6 +514,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
       paid: carried && offer.pay ? { payer: 't•••i@example.com', price: '$3 a month', paid_until: Date.UTC(2026, 10, 1) / 1000, cancels: false } : null }
   }
   const appAsk = { looks: 0, withdrawn: false }
+  let mockTells = { urgent: true, look: true, kinds: { door_open: true, door_unlocked: true, garage_open: true, doorbell: false, smoke: true, water: true } }
   const phones = { phones: [
     { id: 'w', name: 'This wall', kind: 'wall', joined: now - 86400 * 30, expires: null, remote: false, last_seen: now, how: 'setup', me: true },
     { id: 'p1', name: "Jordan's iPhone", kind: 'phone', joined: now - 86400 * 20, expires: null, remote: false, last_seen: now - 3600, how: 'code', me: false, push: false },
@@ -1311,6 +1312,13 @@ export function createHouse({ env = {}, qr = null } = {}) {
       json(res, { phone: { ...phones.phones[1], me: true } })
     }); return }
     if (p === '/phones/me/push' && req.method === 'DELETE') { phones.phones[1].push = false; return json(res, { phone: { ...phones.phones[1], me: true } }) }
+    /* What this phone is told (design/urgent/, A with B's list): a house with doors, a lock, a garage and a doorbell. */
+    if (p === '/phones/me/tells') {
+      const said = { tells: mockTells, has: { door_open: true, door_unlocked: true, garage_open: true, doorbell: true, smoke: false, water: false } }
+      if (req.method !== 'POST') return json(res, said)
+      let b = ''; req.on('data', c => { b += c }); req.on('end', () => { mockTells = JSON.parse(b); json(res, { ...said, tells: mockTells }) })
+      return
+    }
     /* A wall screen saying which room it hangs in (design/companion/, C). The mock house has no passcode, so no record. */
     if (p === '/phones/me/room' && req.method === 'POST') { let b = ''; req.on('data', c => { b += c }); req.on('end', () => {
       let room = ''; try { room = JSON.parse(b).room } catch {}

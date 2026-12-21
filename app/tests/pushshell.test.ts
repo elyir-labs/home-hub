@@ -17,6 +17,8 @@ type Push = typeof import('../houses/src/push')
 type Houses = typeof import('../houses/src/houses')
 let push: Push, houses: Houses
 
+const STARTS = { urgent: true, look: true, kinds: { door_open: true, door_unlocked: true, garage_open: true, doorbell: false, smoke: true, water: true } }
+
 const identity = (extra: Record<string, unknown> = {}) => {
   const ecdh = createECDH('prime256v1'); ecdh.generateKeys()
   return { kind: 'apns', token: randomBytes(32).toString('hex'), env: 'sandbox', p256dh: ecdh.getPublicKey('base64url'), auth: randomBytes(16).toString('base64url'), ...extra }
@@ -101,7 +103,7 @@ describe('the part, in the apps', () => {
     expect(push.pushShown('android')).toBe(false)
   })
   it('names Apple in the fine print in the iOS app, whatever the web view calls itself', () => {
-    expect(push.fineFor('Mozilla/5.0 (Macintosh)', 0, 'ios')).toContain('. Apple sees that one of your houses sent this phone something')
+    expect(push.fineFor('Mozilla/5.0 (Macintosh)', 0, 'ios')).toContain('Notifications are delivered by Apple.')
   })
 })
 
@@ -113,7 +115,7 @@ describe('the switch, in the iOS app', () => {
     const posts = asked.filter(a => a.method === 'POST')
     expect(posts.map(a => [a.url, a.auth]).sort()).toEqual([
       ['https://lake.elyir.app/phones/me/push', 'Bearer pass-lake'], ['https://maple-court.elyir.app/phones/me/push', 'Bearer pass-maple-court']])
-    for (const p of posts) expect(p.body).toEqual({ apns: { token: id.token, env: 'sandbox', p256dh: id.p256dh, auth: id.auth }, tz: 'America/Chicago' })
+    for (const p of posts) expect(p.body).toEqual({ apns: { token: id.token, env: 'sandbox', p256dh: id.p256dh, auth: id.auth }, tz: 'America/Chicago', tells: STARTS })
     expect(push.pushing.state).toBe('on')
     expect(houses.state.houses.every(h => h.push)).toBe(true)
   })
