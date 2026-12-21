@@ -103,7 +103,7 @@ def needs_code(method: str, path: str) -> bool:
     if path.startswith("/elyir/") and m in ("POST", "PATCH", "DELETE"): return True
     if path.startswith("/phones/claim/") and m == "DELETE": return False
     if path.startswith("/phones") and m != "GET":
-        return path not in ("/phones/ask", "/phones/code", "/phones/account", "/phones/plugged-in", "/phones/move", "/phones/move/claim", "/phones/me/room", "/phones/me/push")
+        return path not in ("/phones/ask", "/phones/code", "/phones/account", "/phones/plugged-in", "/phones/move", "/phones/move/claim", "/phones/me/room", "/phones/me/push", "/phones/me/tells")
     return False
 
 

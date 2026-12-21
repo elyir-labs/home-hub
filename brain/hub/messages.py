@@ -14,7 +14,8 @@ The class is the one thing that will decide where a message goes, never the call
   receipt    the screen that asked, for a breath. The only class the panel may raise on its own
   house      a toast on every screen at home, and the log
   attention  the band until somebody answers it, and the log
-  alert      the band, the log, and a push with a sound. The household's list, not ours: none ship
+  alert      a push that sounds at any hour, to the phones that want it. A short list of the house's own, each with
+             a switch on every phone (design/urgent/, A with B's list; urgent.py)
 
 A message with more than one way of being said keeps them together under `also`, because they are one
 message -- a light that has gone quiet is the same news whether or not the house knows since when.
@@ -121,6 +122,20 @@ TABLE = (
             also={"unnamed": {"head": "The last update"}}),
     Message("update.unfinished", "attention", "You can try it again from here.", "hub", head="The last update", state="Didn’t finish",
             back=UPDATE_AGAIN),
+    # What may wake somebody (urgent.py). `right` is said in the same notification, without a sound, once it is put right.
+    Message("door.left_open", "alert", "", "door", head="{name}", state="Open since {when}",
+            also={"right": {"state": "Closed at {when}", "text": "It was open for {lasted}."}}),
+    Message("door.unlocked", "alert", "", "door", head="{name}", state="Unlocked since {when}",
+            also={"right": {"state": "Locked at {when}", "text": "It was unlocked for {lasted}."}}),
+    Message("garage.left_open", "alert", "", "door", head="{name}", state="Open since {when}",
+            also={"right": {"state": "Closed at {when}", "text": "It was open for {lasted}."}}),
+    Message("door.rang", "alert", "", "door", head="{name}", state="Somebody is at the door"),
+    Message("smoke.found", "alert", "", "sensor", head="{name}", state="Smoke since {when}",
+            also={"right": {"state": "Clear at {when}", "text": "It reported smoke for {lasted}."}}),
+    Message("co.found", "alert", "", "sensor", head="{name}", state="Carbon monoxide since {when}",
+            also={"right": {"state": "Clear at {when}", "text": "It reported carbon monoxide for {lasted}."}}),
+    Message("water.found", "alert", "", "sensor", head="{name}", state="Water since {when}",
+            also={"right": {"state": "Dry at {when}", "text": "It reported water for {lasted}."}}),
     # The words of these three are somebody else's: the controller's (controller.py), the printer's own
     # screen, and the person who wrote the routine. The catalog gives them an id and a class, not a sentence.
     Message("strip.held", "attention", "{row}", "strip", back={"open": {"do": "Show me", "act": "open"}}),

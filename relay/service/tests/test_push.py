@@ -133,6 +133,13 @@ class Sender(unittest.TestCase):
         self.assertEqual(req.headers["apns-priority"], "10")
         self.assertEqual(set(json.loads(req.content)["aps"]), {"alert", "mutable-content", "thread-id"})
 
+    def test_an_ordinary_one_sounds_when_the_house_says_so_and_a_thing_put_right_never_does(self):
+        self.push(sound=True)
+        self.push(sound=False)
+        said = [json.loads(c.content)["aps"] for c in self.apple.calls]
+        self.assertEqual([(a.get("sound"), a.get("interruption-level")) for a in said], [("default", None), (None, "passive")])
+        self.assertEqual(self.push(sound="loud").status_code, 422)
+
     def test_apples_answers_as_the_house_hears_them(self):
         cases = [((410, "Unregistered"), 410), ((400, "BadDeviceToken"), 410), ((400, "DeviceTokenNotForTopic"), 410),
                  ((429, "TooManyRequests"), 429), ((400, "PayloadTooLarge"), 502), ((500, "InternalServerError"), 502), ((503, None), 502)]

@@ -202,6 +202,7 @@ def make(registry: Registry, now=time.time, relay: dict | None = None, offer: di
         urgency: str
         collapse: str
         ttl: int
+        sound: bool | None = None       # a house from before 21 December 2026 does not say
 
     @app.post("/push")
     def push(body: Push, authorization: str | None = Header(default=None)):
@@ -210,11 +211,12 @@ def make(registry: Registry, now=time.time, relay: dict | None = None, offer: di
         if body.house in RESERVED: raise HTTPException(404, "No house by that name holds that key.")
         owner(body.house, authorization)
         if not registry.status(body.house)["carried"]: raise HTTPException(403, "This house isn't carried by the relay.")
-        why = problem(body.model_dump())
+        sent = body.model_dump(exclude_none=True)
+        why = problem(sent)
         if why: raise HTTPException(422, why)
         if not apns: raise HTTPException(503, "The sender isn't set up yet.")
         if not limit.allow(body.house): raise HTTPException(429, "Too many from this house just now.")
-        status = apns.send(body.house, body.model_dump())
+        status = apns.send(body.house, sent)
         tally["pushes_sent" if status == 200 else "pushes_failed"] += 1
         if status == 200: return {"sent": True}
         if status == 410: return JSONResponse({"gone": True}, status_code=410)

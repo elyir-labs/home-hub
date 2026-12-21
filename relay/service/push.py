@@ -35,6 +35,7 @@ def problem(body: dict) -> str | None:
     if body.get("env") not in HOSTS: return "env must be sandbox or production"
     if not SEALED.match(str(body.get("sealed") or "")): return "sealed must be base64url, at most 3 KB"
     if body.get("urgency") not in ("normal", "high"): return "urgency must be normal or high"
+    if not isinstance(body.get("sound", False), bool): return "sound must be true or false"
     if not COLLAPSE.match(str(body.get("collapse") or "")): return "collapse must be at most 64 base64url characters"
     ttl = body.get("ttl")
     if not isinstance(ttl, int) or isinstance(ttl, bool) or not 0 <= ttl <= MAX_TTL: return "ttl must be seconds, at most a day"
@@ -87,6 +88,8 @@ class Apns:
                    "apns-expiration": str(int(self.now()) + body["ttl"]), "apns-collapse-id": body["collapse"]}
         aps = {"alert": ALERT, "mutable-content": 1, "thread-id": house}
         if body["urgency"] == "high": aps |= {"sound": "default", "interruption-level": "time-sensitive"}
+        elif body.get("sound"): aps["sound"] = "default"
+        elif "sound" in body: aps["interruption-level"] = "passive"     # a thing put right, said without lighting the screen
         payload = {"aps": aps, "h": house, "s": body["sealed"]}
         try:
             r = self.client.post(f"{HOSTS[body['env']]}/3/device/{body['token']}", headers=headers,
