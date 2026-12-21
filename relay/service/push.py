@@ -18,7 +18,7 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 
-TOPIC = "app.elyir.houses"
+TOPIC = "com.elyir.home"
 HOSTS = {"sandbox": "https://api.sandbox.push.apple.com", "production": "https://api.push.apple.com"}
 JWT_KEEP = 50 * 60              # Apple refuses a token older than an hour, and one made more often than every 20 minutes
 ALERT = {"title": "Elyir Home", "body": "One of your houses needs a look."}

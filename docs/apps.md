@@ -140,7 +140,7 @@ browser; on Android it stays hidden until FCM. The fine print names Apple, as it
 - **The sender** (`relay/service/push.py`, `POST /push` on the registration service) takes a notification only from
   a house that proves itself with its secret and is carried, at most ten a minute and sixty an hour per house,
   counted in memory. It checks the fields (the sealed body at most 3 KB, `collapse` at most 64 characters, `ttl` at
-  most a day) and hands Apple, with Elyir's key (ES256 provider token, kept 50 minutes), topic `app.elyir.houses`,
+  most a day) and hands Apple, with Elyir's key (ES256 provider token, kept 50 minutes), topic `com.elyir.home`,
   push type `alert`, priority 10 for high and 5 for normal, the expiry and the collapse id:
   `{"aps": {"alert": {"title": "Houses", "body": "One of your houses needs a look."}, "mutable-content": 1, "thread-id": <house>}, "h": <house>, "s": <sealed>}`.
   The app's Notification Service Extension opens `s` with the phone's key and shows the house's own words, titled
