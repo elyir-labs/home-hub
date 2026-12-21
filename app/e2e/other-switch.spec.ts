@@ -52,6 +52,7 @@ test('a switch on the wall is one row in a house with a radio and no bridge, and
 })
 
 test('a first try that hears nothing changes the sentence, frees the switch, then adds it', async ({ page }) => {
+  test.slow()   // half a minute of the panel's timers run on the fake clock: ~18s here, ~30s on CI
   await page.clock.install()
   await aRadio(page)
   const asked = await session(page, { free: [{ state: 'freeing' }, { state: 'freed', text: 'It has let go of where it was.' }] })
@@ -84,6 +85,7 @@ test('one of this house’s own that answered by mistake is told it goes back', 
 })
 
 test('taps that are never heard end on the hub’s own sentence, with a way to try again', async ({ page }) => {
+  test.slow()   // half a minute of the panel's timers run on the fake clock: ~18s here, ~30s on CI
   await page.clock.install()
   await aRadio(page)
   const unheard = 'The house did not hear it. Tap the top of the switch three times, quickly; some want one press or a small button, and the leaflet in its box says.'
