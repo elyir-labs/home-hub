@@ -3,6 +3,8 @@
 /* The store app (docs/apps.md) opens this app as houses.elyir.app/?shell=ios&store=US, the storefront as two
    letters. Each house's panel is told the same, because what the stores allow is decided there
    (design/store-app/, C). Kept for the session: the address loses its query once the app moves on. */
+import { shallowRef } from 'vue'
+
 export function shellQuery(search: string): string {
   const q = new URLSearchParams(search)
   const os = q.get('shell')
@@ -42,6 +44,25 @@ export function postToShell(m: ToShell, os: ShellOs | null = osOf(shell), w: Nat
   if (os === 'android' && w.HousesShell) { w.HousesShell.postMessage(JSON.stringify(m)); return true }
   return false
 }
+
+/* The store app says where a phone keeps its side column (the iPhone Duo; design/duo/, A) on the Houses app's own
+   window, and each house is told it, since a framed house hears no safe area of its own. */
+export const sideColumn = shallowRef<unknown>((globalThis as { shellColumn?: unknown }).shellColumn ?? null)
+
+/** The app's own pages keep clear of the column: --side-left and --side-right, in houses.css. */
+export function sideInsets(c: unknown): { left: string; right: string } {
+  const v = c as { side?: unknown; width?: unknown } | null
+  const w = Number(v?.width)
+  const px = w > 0 && w < 400 ? `${Math.round(w)}px` : '0px'
+  return { left: v?.side === 'left' ? px : '0px', right: v?.side === 'right' ? px : '0px' }
+}
+function keepClear(c: unknown) {
+  const s = sideInsets(c), root = globalThis.document?.documentElement
+  root?.style.setProperty('--side-left', s.left)
+  root?.style.setProperty('--side-right', s.right)
+}
+keepClear(sideColumn.value)
+globalThis.addEventListener?.('shell:column', ev => { sideColumn.value = (ev as CustomEvent).detail ?? null; keepClear(sideColumn.value) })
 
 let handed = ''
 export function handHouses(houses: ShellHouse[], os: ShellOs | null = osOf(shell), w: Native = window as Native) {

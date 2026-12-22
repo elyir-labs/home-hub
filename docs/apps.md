@@ -73,6 +73,13 @@ Decided with `design/store-app/` (C, 19 October 2026), so the web half could be 
   the shell allows it without a fresh tap (`javaScriptCanOpenWindowsAutomatically` on iOS): the panel opens the
   payment page right after the claim comes back, which is a beat after the tap. Paying never happens inside the
   app.
+- **It says where a phone keeps its own side column** (the iPhone Duo; `design/duo/`, A, 21 December 2026). On the
+  main frame, whenever the column changes and on every new page, the shell sets
+  `window.shellColumn = {side: 'left' | 'right', width, top}` (or `null`) and fires a `shell:column` event. `width` is
+  the column's inset, `top` how far down the system draws in it (the clock and island), both in CSS pixels. The
+  Houses app keeps its own pages clear of it and passes it to the house it frames as `{type: 'houses:column',
+  column}`; the panel puts its bar there (`app/src/column.ts`). iOS takes it from the web view's safe area and its
+  occluded reserved regions (iOS 27.1); a phone with insets at both ends has no column.
 
 ### What the page gives the shell
 

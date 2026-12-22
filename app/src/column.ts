@@ -6,12 +6,15 @@
    closed, and an app made for it draws its picture under that column and puts its own way around in it.
    The panel's bar goes there, turned on its side, and everything else keeps clear of it.
 
-   The phone says so the only way a page can hear it: a safe-area inset on one side and not the other.
+   A browser says so the only way a page can hear it: a safe-area inset on one side and not the other.
    A phone on its side reports the same inset on both sides (the notch could be at either end), so that
-   is not a column, and nothing changes there. */
+   is not a column, and nothing changes there. The Elyir app says so outright, because the house is framed
+   inside the Houses app and a frame hears no safe area: the app sets window.shellColumn and fires
+   shell:column, and the Houses app passes it on to the house as houses:column. What the app says wins. */
 import { ref } from 'vue'
+import { APP_ORIGINS } from './inapp'
 
-export type Column = { side: 'left' | 'right'; width: number }
+export type Column = { side: 'left' | 'right'; width: number; top?: number }
 export type Insets = { top: number; right: number; bottom: number; left: number }
 
 const AT_LEAST = 40     // a column, not a rounded corner
@@ -40,12 +43,39 @@ function measure(): Insets {
   return i
 }
 
+/** What the app said, checked: undefined when it said nothing usable, null when it said there is no column. */
+export function toldColumn(v: unknown): Column | null | undefined {
+  if (v === null) return null
+  const c = v as Partial<Column> | undefined
+  if (!c || (c.side !== 'left' && c.side !== 'right')) return undefined
+  const width = Number(c.width), top = Number(c.top ?? 0)
+  if (!(width > 0 && width < 400) || !(top >= 0 && top < 1000)) return undefined
+  return { side: c.side, width: Math.round(width), top: Math.round(top) }
+}
+
 export const column = ref<Column | null>(null)
 
+let told: Column | null | undefined = toldColumn((globalThis as { shellColumn?: unknown }).shellColumn)
+let read = () => {}
+
+const same = (a: Column | null, b: Column | null) => a?.side === b?.side && a?.width === b?.width && a?.top === b?.top
+
+if (typeof window !== 'undefined') {
+  addEventListener('shell:column', ev => {
+    const got = toldColumn((ev as CustomEvent).detail)
+    if (got !== undefined) { told = got; read() }
+  })
+  addEventListener('message', ev => {
+    if (ev.source !== window.parent || ev.source === window || !APP_ORIGINS.includes(ev.origin) || ev.data?.type !== 'houses:column') return
+    const got = toldColumn(ev.data.column)
+    if (got !== undefined) { told = got; read() }
+  })
+}
+
 export function watchColumn() {
-  const read = () => {
-    const c = columnOf(measure())
-    if (c?.side !== column.value?.side || c?.width !== column.value?.width) column.value = c
+  read = () => {
+    const c = told !== undefined ? told : columnOf(measure())
+    if (!same(c, column.value)) column.value = c
   }
   read()
   addEventListener('resize', read)

@@ -461,7 +461,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="shell" :data-column="column?.side" :data-wide="column && wide ? '' : null" :data-tall="tall ? '' : null" :data-room-photo="backgroundMark" :data-ringing="tv && store.ringing ? '' : null" :data-held="wall && !idle ? '' : null" :data-ambient="ambient" :data-nav="nav" :data-face="face" :data-layout="layout" :data-flat="face === 'glass' && flat ? '' : null" :style="[tone, glass, openTint, backgroundStyle, column ? { '--column': `${column.width}px` } : {}]" :class="{ resting: idle, 'in-setup': (setup && !previewingSetup) || shut, 'opened-shell': !!store.opened || !!store.printer || store.outside || panel || asking, 'house-open': panel && docked, 'pane-open': !!store.opened && docked }">
+  <div class="shell" :data-column="column?.side" :data-wide="column && wide ? '' : null" :data-tall="tall ? '' : null" :data-room-photo="backgroundMark" :data-ringing="tv && store.ringing ? '' : null" :data-held="wall && !idle ? '' : null" :data-ambient="ambient" :data-nav="nav" :data-face="face" :data-layout="layout" :data-flat="face === 'glass' && flat ? '' : null" :style="[tone, glass, openTint, backgroundStyle, column ? { '--column': `${column.width}px`, ...(column.top ? { '--column-top': `${column.top}px` } : {}) } : {}]" :class="{ resting: idle, 'in-setup': (setup && !previewingSetup) || shut, 'opened-shell': !!store.opened || !!store.printer || store.outside || panel || asking, 'house-open': panel && docked, 'pane-open': !!store.opened && docked }">
     <Sky :quiet="!idle && !setup" :held="wall && !idle" :resting="idle" />
     <!-- glass lays its blooms on the sky the canvas just painted, under the veil -->
     <div class="sky-bloom" v-if="face === 'glass'"></div>

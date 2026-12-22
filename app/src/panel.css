@@ -11567,7 +11567,7 @@ select.input {
 }
 .shell[data-column] .bottombar.dock {
   position: absolute;
-  top: 168px; /* under the phone's clock and Wi-Fi, where the Duo's own apps put theirs */
+  top: calc(var(--column-top, 156px) + 12px); /* under the phone's clock and island, where the Duo's own apps put theirs */
   width: var(--column);
   padding: 0;
   justify-content: center;

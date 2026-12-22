@@ -21,10 +21,13 @@
   --edge-hi: rgba(255, 255, 255, 0.18);
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --side-left: 0px;     /* a phone's own side column, as the store app says it (src/shell.ts) */
+  --side-right: 0px;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+body { padding-left: var(--side-left); padding-right: var(--side-right); }
 body {
   font: 17px/1.4 "Plus Jakarta Sans Variable", -apple-system, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -121,7 +124,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .hs-sheet {
   position: fixed; inset: 0; z-index: 10; overflow-y: auto;
   background: linear-gradient(#1b2232 0%, #171b26 50%, #12141b 100%);
-  padding: calc(var(--safe-top) + 18px) 0 calc(var(--safe-bottom) + 24px);
+  padding: calc(var(--safe-top) + 18px) var(--side-right) calc(var(--safe-bottom) + 24px) var(--side-left);
 }
 .hs-sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 20px; }
 .hs-sheet-title { font-size: 30px; font-weight: 400; letter-spacing: -0.025em; margin: 0; }
@@ -211,7 +214,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; }
 .hs-back { align-self: flex-start; color: var(--ink-2); font-size: 17px; margin: 0 0 22px -2px; min-height: 44px; }
 .hs-chev { color: var(--muted); }
 .hs-quiet { color: var(--ink-2); }
-.hs-tray-back { position: fixed; inset: 0; z-index: 10; background: rgba(6, 7, 10, 0.55); display: flex; align-items: flex-end; }
+.hs-tray-back { position: fixed; inset: 0; z-index: 10; background: rgba(6, 7, 10, 0.55); display: flex; align-items: flex-end; padding: 0 var(--side-right) 0 var(--side-left); }
 .hs-tray {
   position: relative; width: 100%; padding: 34px 20px calc(20px + var(--safe-bottom)); display: flex; flex-direction: column;
   border-radius: 28px 28px 0 0; background: #1b1d26; border-top: 1px solid var(--edge-hi); box-shadow: 0 -30px 80px -20px rgba(0, 0, 0, 0.7);
