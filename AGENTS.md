@@ -658,6 +658,14 @@ Do not reopen these, and do not propose around them.
   appliance span both columns, and a card that would sit alone beside a gap takes the row. `across()` in
   `RoomView.vue`; pinned by `app/e2e/room-head.spec.ts` and `app/e2e/cut.spec.ts`, which now opens the Kitchen and
   the garage on a phone and fails on anything past its card's padding.
+- **A phone that keeps its own column down one side gets the dock in that column** (21 December 2026, `design/duo/`,
+  A closed, A with C's Rooms open). The iPhone Duo keeps its clock, Wi-Fi and Dynamic Island down the right edge, open
+  and closed. The panel draws under that column, the dock stands on its side in it under the phone's clock (the same
+  six in the same order, the first tab's word shortened to Evening), and everything else keeps clear of it. The
+  command box, while somebody is in it, comes down to the foot beside the column. Open, Home is the tall screen's grid
+  of whole cards and Rooms is two panes: every room down the left, the one picked beside it. A column is an inset on
+  one side only (`columnOf` in `app/src/column.ts`); a phone on its side has one at both ends and is unchanged.
+  Pinned by `app/tests/column.test.ts` and `app/e2e/duo.spec.ts`, which give Chromium the real inset over CDP.
 - **A hub being worked on has a page for it, and a hub in a house does not show one** (22 October, `design/developer/`,
   B with C's rule). For working on the hub is a page on This house's list, there from the start on a hub following
   development, main or a branch, and on a release hub only after seven taps on the version and the passcode; Take this

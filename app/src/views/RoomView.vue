@@ -28,7 +28,8 @@ import { shortName, done, markDone, perform } from '../store'
 import { closeAllLine, isGarage, openDoors, watched } from '../garage'
 import { t } from '../words'
 
-const props = defineProps<{ room: Room }>()
+/* beside: shown next to the list of rooms on a wide screen (design/duo/, C), where the list is the way out */
+const props = defineProps<{ room: Room; beside?: boolean }>()
 /* Close every door (garage.ts). The line that was tapped stays, drained, saying what it did: it goes
    when the wall rests, like everything else somebody has just touched (store.ts, `done`). */
 const doorsLine = computed(() => closeAllLine(props.room))
@@ -125,8 +126,10 @@ type Cell = { key: string; size: Size; quiet?: boolean; across?: boolean }
    room's name rather than a card in it. */
 const PILLS = '(max-width: 860px), (orientation: portrait)'
 const pillsMq = window.matchMedia(PILLS)
-const pills = ref(pillsMq.matches)
-const onPills = () => (pills.value = pillsMq.matches)
+const pillsNow = ref(pillsMq.matches)
+const onPills = () => (pillsNow.value = pillsMq.matches)
+/* beside the list of rooms the room has a tall screen's width, whatever the screen's own (design/duo/, C) */
+const pills = computed(() => pillsNow.value || !!props.beside)
 onMounted(() => pillsMq.addEventListener('change', onPills))
 onUnmounted(() => pillsMq.removeEventListener('change', onPills))
 /* A phone's two columns (panel.css, the same query): 174px each, and some cards need more than that. */
@@ -266,7 +269,7 @@ onUnmounted(() => resized?.disconnect())
   <SortView v-else-if="editing" :room="room" editing @back="editing = false" />
   <section class="room" v-else>
     <header class="stage-head room-head">
-      <button class="back" @click="$emit('back')" :aria-label="t('common.back')"><Icon name="back" :size="22" /></button>
+      <button v-if="!beside" class="back" @click="$emit('back')" :aria-label="t('common.back')"><Icon name="back" :size="22" /></button>
       <div>
         <h1 class="display">{{ room.name }}</h1>
         <p class="lede" v-if="!pills">{{ activity(room) }}</p>

@@ -6,11 +6,27 @@
   "pages": [
     {
       "id": "closed",
-      "name": "The Duo closed: 466×678"
+      "name": "The Duo closed: 466×678",
+      "decided": {
+        "on": "2026-12-21",
+        "chose": "A — the bar moves into the phone’s column"
+      }
+    },
+    {
+      "id": "closed-held",
+      "name": "The Duo closed: 466×678: not chosen"
     },
     {
       "id": "open",
-      "name": "The Duo open: 890×626"
+      "name": "The Duo open: 890×626",
+      "decided": {
+        "on": "2026-12-21",
+        "chose": "A, with C’s rooms and the open room side by side"
+      }
+    },
+    {
+      "id": "open-held",
+      "name": "The Duo open: 890×626: not chosen"
     }
   ],
   "artboards": [
@@ -37,9 +53,9 @@
       "title": "B: the picture runs under the column, the bar stays",
       "w": 466,
       "h": 678,
-      "x": 1132,
+      "x": 0,
       "y": 0,
-      "page": "closed"
+      "page": "closed-held"
     },
     {
       "file": "Today-Open.dc.html",
@@ -65,8 +81,8 @@
       "w": 890,
       "h": 626,
       "x": 0,
-      "y": 1060,
-      "page": "open"
+      "y": 0,
+      "page": "open-held"
     },
     {
       "file": "PanesC-Open.dc.html",
@@ -85,7 +101,7 @@
       "y": 0,
       "w": 560,
       "page": "closed",
-      "text": "WHY THIS COLLECTION\n\nOn the iPhone Duo the phone keeps a column down the right edge, open and closed, for its clock, Wi-Fi and Dynamic Island. Apps that fit the Duo draw their picture under that column and put their own buttons in it, below the clock (the Tesla app does: a chat and a menu pill). Ours gets a black bar there, and the panel squeezes into what is left.\n\nThe owner also said the phone and the tablet are where the house is used first and the wall second. These boards are the first piece of that: the phone that showed the problem.\n\nRECOMMENDED: A on the closed screen, and on the open screen A with C’s side-by-side Rooms (C is A plus one change). The column is where this phone puts the things you go back to, so that is where our bar belongs; it also gives the cards the whole height of the screen."
+      "text": "WHY THIS COLLECTION\n\nOn the iPhone Duo the phone keeps a column down the right edge, open and closed, for its clock, Wi-Fi and Dynamic Island. Apps that fit the Duo draw their picture under that column and put their own buttons in it, below the clock (the Tesla app does: a chat and a menu pill). Ours gets a black bar there, and the panel squeezes into what is left.\n\nThe owner also said the phone and the tablet are where the house is used first and the wall second. These boards are the first piece of that: the phone that showed the problem.\n\nDECIDED 21 DECEMBER 2026: A on the closed screen, and on the open screen A with C’s side-by-side Rooms (C is A plus one change). Recommended, and picked as recommended. The column is where this phone puts the things you go back to, so that is where our bar belongs; it also gives the cards the whole height of the screen."
     },
     {
       "id": "today-c",
@@ -105,10 +121,10 @@
     },
     {
       "id": "b-c",
-      "x": 1132,
+      "x": 0,
       "y": 720,
       "w": 466,
-      "page": "closed",
+      "page": "closed-held",
       "text": "B — THE PICTURE RUNS UNDER THE COLUMN, THE BAR STAYS\n\nThe smallest change: the black bar goes, the photo shows through behind the clock, and everything else is where it is today.\n\nFor: one change, and nothing moves for anybody who knows the panel. Against: the column is empty, which is the dead space that felt wrong, only no longer black, and the bar still takes the bottom of a short screen."
     },
     {
@@ -130,9 +146,9 @@
     {
       "id": "b-o",
       "x": 0,
-      "y": 1710,
+      "y": 650,
       "w": 890,
-      "page": "open",
+      "page": "open-held",
       "text": "B — THE PICTURE UNDER THE COLUMN, THE BAR STAYS\n\nThe same fitted cards as A, with the bar kept along the bottom.\n\nFor: the bar is where it is on every other screen. Against: it covers the bottom of a screen that is wider than it is tall, and the column is empty."
     },
     {

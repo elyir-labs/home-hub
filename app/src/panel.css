@@ -8443,83 +8443,79 @@ select.input {
 /* A screen hung tall (design/every-screen/, Tall10, DockB-Tall7): the row is a grid three across that fits the
    screen, two on a 7-inch, what is playing two places wide, and nothing past an edge. BentoRow measures how many
    rows fit and sets --cell and --across; the last place is .bento-left, which says what is left and opens Rooms. */
-@media (min-width: 480px) and (orientation: portrait) {
-  .rail-home.top-nav {
-    height: 100%;
-    min-height: 0;
-  }
-  .rail-home.top-nav .rail-stage {
-    flex: 1;
-    min-height: 0;
-    margin-block: 8px 0;
-  }
-  .rail-home.top-nav .bento {
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    grid-auto-flow: row dense;
-    grid-template-columns: repeat(var(--across, 3), minmax(0, 1fr));
-    grid-template-rows: none;
-    grid-auto-rows: var(--cell, 200px);
-    grid-auto-columns: auto;
-    align-content: start;
-    scroll-snap-type: none;
-  }
-  .rail-home.top-nav .bento::after {
-    display: none;
-  }
-  .rail-home.top-nav .bento-card {
-    animation: none;
-  }
-  .rail-home.top-nav .bento .tile.light,
-  .rail-home.top-nav .bento .tile.media,
-  .rail-home.top-nav .bento .tile.plain,
-  .rail-home.top-nav .bento .tile.camera,
-  .rail-home.top-nav .bento .tile.climate,
-  .rail-home.top-nav .bento .scene-card {
-    grid-row: span 1;
-    width: auto;
-    height: auto;
-    min-height: 0;
-    aspect-ratio: auto;
-    align-self: stretch;
-  }
-  .rail-home.top-nav .bento .tile.media,
-  .rail-home.top-nav .bento .scene-card {
-    grid-column: span 2;
-  }
+:where(.shell[data-tall]) .rail-home.top-nav {
+  height: 100%;
+  min-height: 0;
+}
+:where(.shell[data-tall]) .rail-home.top-nav .rail-stage {
+  flex: 1;
+  min-height: 0;
+  margin-block: 8px 0;
+}
+:where(.shell[data-tall]) .rail-home.top-nav .bento {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  grid-auto-flow: row dense;
+  grid-template-columns: repeat(var(--across, 3), minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-auto-rows: var(--cell, 200px);
+  grid-auto-columns: auto;
+  align-content: start;
+  scroll-snap-type: none;
+}
+:where(.shell[data-tall]) .rail-home.top-nav .bento::after {
+  display: none;
+}
+:where(.shell[data-tall]) .rail-home.top-nav .bento-card {
+  animation: none;
+}
+:where(.shell[data-tall]) .rail-home.top-nav .bento .tile.light,
+:where(.shell[data-tall]) .rail-home.top-nav .bento .tile.media,
+:where(.shell[data-tall]) .rail-home.top-nav .bento .tile.plain,
+:where(.shell[data-tall]) .rail-home.top-nav .bento .tile.camera,
+:where(.shell[data-tall]) .rail-home.top-nav .bento .tile.climate,
+:where(.shell[data-tall]) .rail-home.top-nav .bento .scene-card {
+  grid-row: span 1;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: auto;
+  align-self: stretch;
+}
+:where(.shell[data-tall]) .rail-home.top-nav .bento .tile.media,
+:where(.shell[data-tall]) .rail-home.top-nav .bento .scene-card {
+  grid-column: span 2;
 }
 .bento-left {
   display: none;
 }
-@media (min-width: 480px) and (orientation: portrait) {
-  .rail-home.top-nav .rail-head {
-    flex-direction: row;
-  }
-  .rail-home.top-nav .bento-left {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    padding: 22px;
-    text-align: left;
-    border: 1px dashed var(--edge-hi);
-    background: transparent;
-    color: var(--ink);
-    font: inherit;
-  }
-  .bento-left-count {
-    font-size: 19px;
-  }
-  .bento-left-go {
-    font-size: 15px;
-    color: var(--lamp);
-  }
-  .bento-left-names {
-    font-size: 14px;
-    color: var(--ink-2);
-  }
+:where(.shell[data-tall]) .rail-home.top-nav .rail-head {
+  flex-direction: row;
+}
+:where(.shell[data-tall]) .rail-home.top-nav .bento-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 22px;
+  text-align: left;
+  border: 1px dashed var(--edge-hi);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+:where(.shell[data-tall]) .bento-left-count {
+  font-size: 19px;
+}
+:where(.shell[data-tall]) .bento-left-go {
+  font-size: 15px;
+  color: var(--lamp);
+}
+:where(.shell[data-tall]) .bento-left-names {
+  font-size: 14px;
+  color: var(--ink-2);
 }
 /* A room on a tall screen or a phone (design/every-screen/, room A): the scenes are a row of pills under the
    room's name, what is playing goes across the top, the lamp doing the lighting is two rows tall, and on a
@@ -11552,6 +11548,213 @@ select.input {
     width: calc(100vw - 32px);
   }
 }
+/* ---------- a phone's own column (design/duo/, A, chosen 21 December 2026) ----------
+   The iPhone Duo keeps its clock, Wi-Fi and Dynamic Island in a column down one side (column.ts finds it, and
+   App.vue sets data-column and --column). The picture runs under that column; everything else keeps clear of it,
+   and the dock stands on its side in it, under the phone's clock, the same six in the same order. With the dock
+   gone from the foot, the page runs to the bottom of the screen. */
+.shell[data-column] {
+  grid-template-rows: auto 1fr;
+}
+.shell[data-column='right'] {
+  padding-right: var(--column);
+}
+.shell[data-column='left'] {
+  padding-left: var(--column);
+}
+.shell[data-column][data-nav='top'] .stage {
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+.shell[data-column] .bottombar.dock {
+  position: absolute;
+  top: 168px; /* under the phone's clock and Wi-Fi, where the Duo's own apps put theirs */
+  width: var(--column);
+  padding: 0;
+  justify-content: center;
+  z-index: 30;
+}
+.shell[data-column='right'] .bottombar.dock {
+  right: 0;
+}
+.shell[data-column='left'] .bottombar.dock {
+  left: 0;
+}
+.shell[data-column] .dock-body {
+  flex-direction: column;
+  gap: 2px;
+  width: 60px;
+  padding: 6px 0;
+  border-radius: 30px;
+}
+.shell[data-column] .dock-places {
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 0;
+  padding: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--edge);
+  border-bottom: 1px solid var(--edge);
+}
+.shell[data-column] .dock-place {
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  width: 52px;
+  height: 54px;
+  padding: 0;
+  border-radius: var(--r-lg);
+  font-size: 10px;
+}
+.shell[data-column] .dock-door {
+  width: 52px;
+  height: 46px;
+  border-radius: var(--r-lg);
+}
+.shell[data-column] .dock-door.attention::after {
+  top: 9px;
+  right: 10px;
+}
+.shell[data-column] .dock-now {
+  display: none;
+}
+/* The command box, while somebody is in it, is too wide for a column: the dock comes down to the foot beside
+   the column, the box across it, and goes back up the column when the box shuts. */
+.shell[data-column] .bottombar.dock:has(.say.open) {
+  top: auto;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  width: auto;
+  padding: 0 12px;
+}
+.shell[data-column='right'] .bottombar.dock:has(.say.open) {
+  left: 0;
+  right: var(--column);
+}
+.shell[data-column='left'] .bottombar.dock:has(.say.open) {
+  left: var(--column);
+  right: 0;
+}
+.shell[data-column] .dock-body:has(.say.open) {
+  flex-direction: row;
+  width: 100%;
+  padding: 5px;
+  border-radius: 999px;
+}
+.shell[data-column] .dock-body:has(.say.open) > :not(.say) {
+  display: none;
+}
+.shell[data-column] .bottombar.dock .say:is(.open) {
+  flex: 1 1 auto;
+}
+.shell[data-column] .bottombar.dock .say.open .say-box {
+  width: 100%;
+}
+/* what the box says back stands over the box, as wide as it and no wider, so it stays clear of the column */
+.shell[data-column] .bottombar.dock .say :is(.say-hint, .say-note, .say-answer, .drafts, .say-look) {
+  right: 0;
+  white-space: normal;
+}
+/* This house and a device's pane keep the dock in front of them, lit, and in the column it stays */
+[data-face].shell[data-column]:is(.house-open, .pane-open) > .bottombar.dock {
+  position: absolute;
+}
+/* what stood above the dock at the foot stands on the foot now, and clear of the column */
+.shell[data-column] .house.docked {
+  --dock-h: 10px;
+}
+.shell[data-column='right'] .house.docked .house-panel,
+.shell[data-column='right'] .opened.docked .opened-panel {
+  right: calc(var(--column) + 8px);
+}
+.shell[data-column='left'] .house.docked .house-panel,
+.shell[data-column='left'] .opened.docked .opened-panel {
+  left: calc(var(--column) + 8px);
+}
+.shell[data-column] .toast {
+  margin-left: calc(var(--column) / -2);
+}
+.shell[data-column='left'] .toast {
+  margin-left: calc(var(--column) / 2);
+}
+
+/* The open Duo's Rooms (design/duo/, C): every room down the left with what is on in it, and the room picked
+   beside it on a pane of its own. The list keeps its place while the room beside it changes. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(220px, 290px) minmax(0, 1fr);
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+.split-rooms {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px 2px 12px;
+}
+.split-room {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 11px 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--edge);
+  background: rgba(var(--surface-rgb), 0.55);
+  backdrop-filter: var(--frost);
+  text-align: left;
+  color: var(--ink);
+}
+.split-room b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.split-room small {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.split-room.active {
+  background: rgba(var(--surface-rgb), 0.92);
+  border-color: var(--edge-hi);
+  box-shadow: inset 3px 0 0 var(--lamp);
+}
+.split-room:active {
+  background: var(--surface-press);
+}
+.split-pane {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 18px 12px;
+  border-radius: 26px;
+  border: 1px solid var(--edge);
+  background: rgba(var(--surface-rgb), 0.45);
+  backdrop-filter: var(--frost);
+}
+.split-pane .room-head {
+  margin-bottom: 14px;
+}
+/* the room beside the list is laid out as a tall screen lays it out, two across in the pane's width */
+.split-pane .tiles {
+  margin-right: 0;
+  padding-right: 0;
+  grid-auto-flow: row dense;
+  grid-template-rows: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-columns: auto;
+  grid-auto-rows: minmax(190px, auto);
+  overflow: visible;
+  scroll-snap-type: none;
+}
+.split-pane .tiles > .tile[data-size='full'] {
+  grid-column: span 2;
+  grid-row: span 1;
+}
+.shell[data-wide] .stage:has(> .split) {
+  overflow: hidden;
+}
+
 .household {
   display: flex;
   align-items: center;

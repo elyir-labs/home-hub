@@ -94,3 +94,8 @@ export function isFace(v: unknown): v is FaceName {
 export function homeTab(hour: number): string {
   return hour < 5 ? t('app.tabNight') : hour < 12 ? t('app.tabMorning') : hour < 17 ? t('app.tabAfternoon') : hour < 21 ? t('app.tabEvening') : t('app.tabNight')
 }
+
+/** The same, where the word has to fit under its picture in a phone's own column (design/duo/, A): "Evening". */
+export function homeTabShort(hour: number): string {
+  return hour < 5 ? t('app.tabNightShort') : hour < 12 ? t('app.tabMorningShort') : hour < 17 ? t('app.tabAfternoonShort') : hour < 21 ? t('app.tabEveningShort') : t('app.tabNightShort')
+}

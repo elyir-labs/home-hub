@@ -1,0 +1,53 @@
+// SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+// SPDX-License-Identifier: AGPL-3.0-or-later
+/* A phone that keeps its own column down one side (design/duo/, A, chosen 21 December 2026).
+
+   The iPhone Duo puts its clock, Wi-Fi and Dynamic Island in a column down the right edge, open and
+   closed, and an app made for it draws its picture under that column and puts its own way around in it.
+   The panel's bar goes there, turned on its side, and everything else keeps clear of it.
+
+   The phone says so the only way a page can hear it: a safe-area inset on one side and not the other.
+   A phone on its side reports the same inset on both sides (the notch could be at either end), so that
+   is not a column, and nothing changes there. */
+import { ref } from 'vue'
+
+export type Column = { side: 'left' | 'right'; width: number }
+export type Insets = { top: number; right: number; bottom: number; left: number }
+
+const AT_LEAST = 40     // a column, not a rounded corner
+const NONE = 8          // the other side, which has to be clear
+
+export function columnOf(i: Insets): Column | null {
+  if (i.right >= AT_LEAST && i.left <= NONE) return { side: 'right', width: Math.round(i.right) }
+  if (i.left >= AT_LEAST && i.right <= NONE) return { side: 'left', width: Math.round(i.left) }
+  return null
+}
+
+/* The open Duo beside its column is about a small tablet on its side: whole cards in a grid, and Rooms as two
+   panes. Measured on what is left beside the column, at the seam a tablet held tall stops being a phone. */
+export const WIDE_BESIDE = 640
+export const wideBeside = (width: number, c: Column | null) => !!c && width - c.width >= WIDE_BESIDE
+
+/* Read off the page, because env() is the only place the phone says it: an element padded by the insets,
+   measured, and measured again when the screen turns or unfolds. */
+function measure(): Insets {
+  const probe = document.createElement('div')
+  probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'
+  document.body.appendChild(probe)
+  const s = getComputedStyle(probe)
+  const i = { top: parseFloat(s.paddingTop) || 0, right: parseFloat(s.paddingRight) || 0, bottom: parseFloat(s.paddingBottom) || 0, left: parseFloat(s.paddingLeft) || 0 }
+  probe.remove()
+  return i
+}
+
+export const column = ref<Column | null>(null)
+
+export function watchColumn() {
+  const read = () => {
+    const c = columnOf(measure())
+    if (c?.side !== column.value?.side || c?.width !== column.value?.width) column.value = c
+  }
+  read()
+  addEventListener('resize', read)
+  screen.orientation?.addEventListener?.('change', read)
+}

@@ -20,6 +20,7 @@
  * the difference between that and a room is the one small column.
  */
 import { TALL_AT, TALL_ROW } from '../look'
+import { column, wideBeside } from '../column'
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { ago, cap, deviceById, done, doneLine, iconFor, justDone, keptPrints, perform, roomOf, scenesFor, shortName, store, whatsOn } from '../store'
 import { chipAct, chipFit, chipLevel, chipLook, chipPlaces, restHead } from '../restcard'
@@ -132,16 +133,20 @@ const empty = computed(() => !cards.value.length)
    and the last place says what is left and opens Rooms. How many rows fit is measured, because what is
    above the row (a nudge, a longer sentence) changes it; each row is about as tall as a card is wide. */
 const tallMq = window.matchMedia(TALL_ROW)
-const tall = ref(tallMq.matches)
-const onTall = () => (tall.value = tallMq.matches)
-const GAP = 18, CELL = 200
+const tallNow = ref(tallMq.matches)
+const onTall = () => (tallNow.value = tallMq.matches)
+/* ...and the open Duo beside its column, which is held wide but arranged as a tall screen is (design/duo/, A) */
+const tall = computed(() => tallNow.value || wideBeside(window.innerWidth, column.value))
+const GAP = 18, CELL = 200, WIDE_CELL = 150
 const rows = ref(0), across = ref(3)
 let sized: ResizeObserver | undefined
 function measure() {
   const h = bento.value?.parentElement?.clientHeight ?? 0
   across.value = window.innerWidth < TALL_AT ? 2 : 3   // a 7-inch hung tall is two across; the size rule counts the screen, not the row
   bento.value?.style.setProperty('--across', String(across.value))
-  rows.value = Math.max(1, Math.floor((h + GAP) / (CELL + GAP)))
+  /* a screen held wide is short: its cards are smaller so two rows of them fit (design/duo/, A) */
+  const cell = wideBeside(window.innerWidth, column.value) ? WIDE_CELL : CELL
+  rows.value = Math.max(1, Math.floor((h + GAP) / (cell + GAP)))
   bento.value?.style.setProperty('--cell', `${Math.floor((h - GAP * (rows.value - 1)) / rows.value)}px`)
 }
 /* On a wall the row ends at the screen's edge: as many cards as fit whole, then a card listing the rest, in the
