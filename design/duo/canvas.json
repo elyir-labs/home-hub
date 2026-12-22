@@ -1,0 +1,147 @@
+{
+  "name": "The iPhone Duo, and phones and tablets first",
+  "areas": [
+    "Phones and away"
+  ],
+  "pages": [
+    {
+      "id": "closed",
+      "name": "The Duo closed: 466×678"
+    },
+    {
+      "id": "open",
+      "name": "The Duo open: 890×626"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today-Closed.dc.html",
+      "title": "Today, closed",
+      "w": 466,
+      "h": 678,
+      "x": 0,
+      "y": 0,
+      "page": "closed"
+    },
+    {
+      "file": "RailA-Closed.dc.html",
+      "title": "A: the bar moves into the phone’s column",
+      "w": 466,
+      "h": 678,
+      "x": 566,
+      "y": 0,
+      "page": "closed"
+    },
+    {
+      "file": "BleedB-Closed.dc.html",
+      "title": "B: the picture runs under the column, the bar stays",
+      "w": 466,
+      "h": 678,
+      "x": 1132,
+      "y": 0,
+      "page": "closed"
+    },
+    {
+      "file": "Today-Open.dc.html",
+      "title": "Today, open",
+      "w": 890,
+      "h": 626,
+      "x": 0,
+      "y": 0,
+      "page": "open"
+    },
+    {
+      "file": "RailA-Open.dc.html",
+      "title": "A: the bar in the column, cards fitted whole",
+      "w": 890,
+      "h": 626,
+      "x": 990,
+      "y": 0,
+      "page": "open"
+    },
+    {
+      "file": "BleedB-Open.dc.html",
+      "title": "B: the picture under the column, the bar stays",
+      "w": 890,
+      "h": 626,
+      "x": 0,
+      "y": 1060,
+      "page": "open"
+    },
+    {
+      "file": "PanesC-Open.dc.html",
+      "title": "C: A’s column, with rooms and the open room side by side",
+      "w": 890,
+      "h": 626,
+      "x": 990,
+      "y": 1060,
+      "page": "open"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "x": -620,
+      "y": 0,
+      "w": 560,
+      "page": "closed",
+      "text": "WHY THIS COLLECTION\n\nOn the iPhone Duo the phone keeps a column down the right edge, open and closed, for its clock, Wi-Fi and Dynamic Island. Apps that fit the Duo draw their picture under that column and put their own buttons in it, below the clock (the Tesla app does: a chat and a menu pill). Ours gets a black bar there, and the panel squeezes into what is left.\n\nThe owner also said the phone and the tablet are where the house is used first and the wall second. These boards are the first piece of that: the phone that showed the problem.\n\nRECOMMENDED: A on the closed screen, and on the open screen A with C’s side-by-side Rooms (C is A plus one change). The column is where this phone puts the things you go back to, so that is where our bar belongs; it also gives the cards the whole height of the screen."
+    },
+    {
+      "id": "today-c",
+      "x": 0,
+      "y": 720,
+      "w": 466,
+      "page": "closed",
+      "text": "TODAY\n\nRedrawn from a screenshot of the closed Duo (5:56 PM). The column is 84px; the app is given the 382px beside it and the column stays black. The bar sits along the bottom and takes 70px of the height.\n\nTwo halves to the fix: the app shell has to let the panel draw under the column (built against the iOS 27 SDK), and the panel has to know what to put there. These boards are the second half."
+    },
+    {
+      "id": "a-c",
+      "x": 566,
+      "y": 720,
+      "w": 466,
+      "page": "closed",
+      "text": "A — THE BAR MOVES INTO THE PHONE’S COLUMN\n\nThe picture runs to the edge. The bar turns on its side and sits in the column under the phone’s clock: ask, Evening, Rooms, Cameras, then Add and the menu, the same six in the same order. The cards get the whole height, so what is on starts on the first screen.\n\nFor: what every app made for this phone does; nothing new to learn, it is the same bar turned. Against: the tab words shrink to 9.5px under their icons. Your evening becomes Evening."
+    },
+    {
+      "id": "b-c",
+      "x": 1132,
+      "y": 720,
+      "w": 466,
+      "page": "closed",
+      "text": "B — THE PICTURE RUNS UNDER THE COLUMN, THE BAR STAYS\n\nThe smallest change: the black bar goes, the photo shows through behind the clock, and everything else is where it is today.\n\nFor: one change, and nothing moves for anybody who knows the panel. Against: the column is empty, which is the dead space that felt wrong, only no longer black, and the bar still takes the bottom of a short screen."
+    },
+    {
+      "id": "today-o",
+      "x": 0,
+      "y": 650,
+      "w": 890,
+      "page": "open",
+      "text": "TODAY, OPEN\n\nThe panel at 806×626, what is left beside the column if the open screen behaves like the closed one. 806 is under the panel’s 860px line for a wall, so it draws the phone’s column stretched sideways: rows of small chips, a lot of sky and the cameras under the fold. (At the full 890 it switched to the wall’s layout, with a row of cards cut off at the edge.) Drawn from the mock house; not photographed on the Duo."
+    },
+    {
+      "id": "a-o",
+      "x": 990,
+      "y": 650,
+      "w": 890,
+      "page": "open",
+      "text": "A — THE BAR IN THE COLUMN, CARDS FITTED WHOLE\n\nThe same column as closed. The greeting and the two scenes share a row, the reminders are one row, and what is on is three columns of whole cards ending in And 7 more, as an iPad held upright already does.\n\nFor: one arrangement for the closed and open screens, so unfolding moves nothing you just reached for. Against: Rooms is still a separate page a tap away."
+    },
+    {
+      "id": "b-o",
+      "x": 0,
+      "y": 1710,
+      "w": 890,
+      "page": "open",
+      "text": "B — THE PICTURE UNDER THE COLUMN, THE BAR STAYS\n\nThe same fitted cards as A, with the bar kept along the bottom.\n\nFor: the bar is where it is on every other screen. Against: it covers the bottom of a screen that is wider than it is tall, and the column is empty."
+    },
+    {
+      "id": "c-o",
+      "x": 990,
+      "y": 1710,
+      "w": 890,
+      "page": "open",
+      "text": "C — A’S COLUMN, WITH THE ROOMS AND THE OPEN ROOM SIDE BY SIDE\n\nOn the open screen Rooms becomes two panes, the way Settings is on an iPad: every room down the left with what is on in it, the room you picked on the right with its things and its scenes. Home stays as in A. When the phone folds, the open room is what you see.\n\nFor: the open Duo is about the size of a small tablet held sideways, and this is what tablets do with that width. Against: a second arrangement of Rooms to build and keep, used only on wide screens held in the hand."
+    }
+  ]
+}
