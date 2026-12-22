@@ -12,5 +12,5 @@ resource "cloudflare_dns_record" "home" {
   content = "houses.elyir.app"
   ttl     = 300
   proxied = false
-  comment = "The Elyir Home app, on the relay box. Gray cloud on purpose: proxying would terminate TLS at Cloudflare."
+  comment = "The Elyir Home app, on the relay box. Gray cloud: proxying would end TLS at Cloudflare."
 }
