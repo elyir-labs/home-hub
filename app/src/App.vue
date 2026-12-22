@@ -60,7 +60,8 @@ import { clockParts, restingFacts, restWeather } from './resting'
 import WeatherArt from './WeatherArt.vue'
 import { glassVars, isTone, toneVars, type ToneName } from './tone'
 import { isFace, isLayout, isNav, type FaceName, type LayoutName, type NavName } from './layout'
-import { placeOf, TOUCHED_AT, READ_AT, TALL_AT } from './look'
+import { placeOf, TOUCHED_AT, READ_AT, TALL_AT, TALL_ROW } from './look'
+import { column, watchColumn, wideBeside } from './column'
 import { isNightAnswer, nightFrom, own, setupLookPreview, styleFrom, trying, veilAt } from './style'
 import TryStyle from './TryStyle.vue'
 import { picked, shade, shadeOf } from './shade'
@@ -212,6 +213,18 @@ const measure = () => { width.value = window.innerWidth; height.value = window.i
 /* ...except that a wall screen narrower than 861 is a 7-inch hung tall, not a phone, and gets the home's
    grid two across rather than the phone's page (design/every-screen/, DockB-Tall7) */
 const place = computed(() => { const p = placeOf(width.value, height.value); return wall && p.layout === 'stack' ? { layout: 'rail' as LayoutName, nav: 'top' as NavName } : p })
+/* A phone with its own column down one side (design/duo/, A with C's Rooms): the panel draws under it, the dock
+   moves into it, and what is left beside it is what gets arranged. The open Duo is a small tablet on its side
+   there: Home's grid of whole cards, which is the shape a screen held tall already has. */
+const wide = computed(() => wideBeside(width.value, column.value))
+const atTallRow = window.matchMedia(TALL_ROW)
+const tallRow = ref(atTallRow.matches)
+const onTallRow = () => (tallRow.value = atTallRow.matches)
+const tall = computed(() => tallRow.value || wide.value)
+/* ...and its Rooms is two panes, the way a tablet held wide has it (design/duo/, C): every room down the left, the
+   one picked beside it. A room opened from Home opens here too, with the list beside it as the way to another. */
+const split = computed(() => !!column.value && wide.value && nav.value === 'top' && (!!room.value || tab.value === 'rooms'))
+const shownRoom = computed(() => room.value ?? rooms.value.find(r => r.id !== 'unassigned' && roomActive(r)) ?? rooms.value.find(r => r.id !== 'unassigned') ?? null)
 
 /* Light or dark, the one part of the look that is this screen's own (shade.ts). It lands on <html>
    rather than the shell so a sheet or a toast drawn outside the shell takes it too, and it tells the
@@ -429,6 +442,9 @@ onMounted(() => {
   darkOS.addEventListener('change', onScheme)
   atRead.addEventListener('change', measure)
   atTall.addEventListener('change', measure)
+  atTallRow.addEventListener('change', onTallRow)
+  watchColumn()
+  addEventListener('resize', measure)
 })
 onUnmounted(() => {
   halt(); clearInterval(tick); clearInterval(idler); unremote?.()
@@ -439,11 +455,13 @@ onUnmounted(() => {
   darkOS.removeEventListener('change', onScheme)
   atRead.removeEventListener('change', measure)
   atTall.removeEventListener('change', measure)
+  atTallRow.removeEventListener('change', onTallRow)
+  removeEventListener('resize', measure)
 })
 </script>
 
 <template>
-  <div class="shell" :data-room-photo="backgroundMark" :data-ringing="tv && store.ringing ? '' : null" :data-held="wall && !idle ? '' : null" :data-ambient="ambient" :data-nav="nav" :data-face="face" :data-layout="layout" :data-flat="face === 'glass' && flat ? '' : null" :style="[tone, glass, openTint, backgroundStyle]" :class="{ resting: idle, 'in-setup': (setup && !previewingSetup) || shut, 'opened-shell': !!store.opened || !!store.printer || store.outside || panel || asking, 'house-open': panel && docked, 'pane-open': !!store.opened && docked }">
+  <div class="shell" :data-column="column?.side" :data-wide="column && wide ? '' : null" :data-tall="tall ? '' : null" :data-room-photo="backgroundMark" :data-ringing="tv && store.ringing ? '' : null" :data-held="wall && !idle ? '' : null" :data-ambient="ambient" :data-nav="nav" :data-face="face" :data-layout="layout" :data-flat="face === 'glass' && flat ? '' : null" :style="[tone, glass, openTint, backgroundStyle, column ? { '--column': `${column.width}px`, ...(column.top ? { '--column-top': `${column.top}px` } : {}) } : {}]" :class="{ resting: idle, 'in-setup': (setup && !previewingSetup) || shut, 'opened-shell': !!store.opened || !!store.printer || store.outside || panel || asking, 'house-open': panel && docked, 'pane-open': !!store.opened && docked }">
     <Sky :quiet="!idle && !setup" :held="wall && !idle" :resting="idle" />
     <!-- glass lays its blooms on the sky the canvas just painted, under the veil -->
     <div class="sky-bloom" v-if="face === 'glass'"></div>
@@ -544,7 +562,15 @@ onUnmounted(() => {
         </template>
       </div>
       <Transition v-else name="view" mode="out-in">
-        <RoomView v-if="room" :key="room.id" :room="room" @back="open(null)" @open="open" />
+        <div v-if="split" key="split" class="split">
+          <nav class="split-rooms" :aria-label="t('app.tabRooms')">
+            <button v-for="r in rooms" :key="r.id" class="split-room" :class="{ active: shownRoom?.id === r.id }" :aria-current="shownRoom?.id === r.id ? 'page' : undefined" @click="open(r.id)">
+              <b>{{ r.name }}</b><small>{{ activity(r) }}</small>
+            </button>
+          </nav>
+          <div class="split-pane" v-if="shownRoom"><RoomView :key="shownRoom.id" :room="shownRoom" beside @back="open(null)" @open="open" /></div>
+        </div>
+        <RoomView v-else-if="room" :key="room.id" :room="room" @back="open(null)" @open="open" />
         <RoomsView v-else-if="nav === 'top' && tab === 'rooms'" key="rooms" :rooms="rooms" :woke="woke" @open="open" />
         <CamerasView v-else-if="nav === 'top' && tab === 'cameras'" key="cameras" :rooms="rooms" :woke="woke" />
         <RailView v-else-if="layout === 'rail'" key="home-rail" :rooms="rooms" :now="shown" :top-nav="nav === 'top'" :woke="woke" @open="open" @rooms="go('rooms')" />

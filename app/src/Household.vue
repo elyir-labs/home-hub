@@ -15,6 +15,9 @@
  * While somebody is in the command box it has the dock to itself: the box opens across it and the rest steps
  * aside until they leave it, so what is being typed is never squeezed between the tabs.
  *
+ * On a phone that keeps its own column down one side (design/duo/, A) the dock stands on its side in that column,
+ * under the phone's clock, the same six in the same order; what is playing is left to its card there.
+ *
  * room: the room the panel is showing, so "lights off" said here means that room, the same as the box inside a
  * room would.
  */
@@ -23,7 +26,8 @@ import { cap, store, updateReady } from './store'
 import { waitingToAdd } from './adding'
 import { narrow, setupLeft, setupNow } from './band'
 import { isPage } from './pages'
-import { homeTab } from './layout'
+import { homeTab, homeTabShort } from './layout'
+import { column } from './column'
 import Icon from './Icon.vue'
 import Say from './Say.vue'
 import People from './People.vue'
@@ -34,7 +38,7 @@ const props = defineProps<{ room?: string | null; docked?: boolean; tab?: Tab; i
 const emit = defineEmits<{ go: [tab: Tab] }>()
 
 const places = computed(() => [
-  { id: 'home' as const, label: homeTab((props.now ?? new Date()).getHours()), icon: 'home' },
+  { id: 'home' as const, label: (column.value ? homeTabShort : homeTab)((props.now ?? new Date()).getHours()), icon: 'home' },
   { id: 'rooms' as const, label: t('people.dockRooms'), icon: 'rooms' },
   { id: 'cameras' as const, label: t('people.dockCameras'), icon: 'camera' },
 ])

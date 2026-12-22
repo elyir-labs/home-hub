@@ -270,6 +270,21 @@ test('the pretend house opens framed like a house, named so, and is never kept',
   expect(kept).toBe(0)
 })
 
+/* The iPhone Duo (design/duo/, A): the store app says where the phone keeps its side column, on the Houses app's own
+   window only, and the house it frames is told, because a frame hears no safe area. */
+test('the store app\'s word about the phone\'s side column reaches the house it frames', async ({ page }) => {
+  await page.addInitScript(() => { if (location.port === '5174') (window as any).shellColumn = { side: 'right', width: 84, top: 174 } })
+  await fresh(page)
+  await page.setViewportSize({ width: 466, height: 678 })
+  await page.goto(`${APP}/?shell=ios&store=US`)
+  await page.getByRole('button', { name: 'Try a pretend house' }).click()
+  const shell = page.frameLocator('.hs-frame').locator('.shell')
+  await expect(shell).toHaveAttribute('data-column', 'right')
+  await expect(shell).toHaveAttribute('style', /--column: 84px; --column-top: 174px/)
+  await page.evaluate(() => { (window as any).shellColumn = null; dispatchEvent(new CustomEvent('shell:column', { detail: null })) })
+  await expect(shell).not.toHaveAttribute('data-column', /./)
+})
+
 // ---- the store app around it (design/store-app/, C, chosen 19 October 2026) ------------------------
 
 test('the Houses app hands the store app\'s storefront on to the house it frames', async ({ page }) => {

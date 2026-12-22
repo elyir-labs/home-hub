@@ -17,7 +17,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { baseOf, glance, reach, save, state, type House } from './houses'
 import { fineFor, lineFor, look, pushShown, pushing, turnOff, turnOn } from './push'
-import { osOf, postToShell, shell } from './shell'
+import { osOf, postToShell, shell, sideColumn } from './shell'
 import { linkCode } from './account'
 import { mine, signOut } from './mine'
 import AccountHouses from './AccountHouses.vue'
@@ -47,6 +47,7 @@ function onMessage(ev: MessageEvent) {
   const m = ev.data
   if (m?.type === 'houses:ready') {
     tellHouse('houses:token', { token: house.value.token, lan: house.value.lan || null, name: house.value.name, others: others.value })
+    tellHouse('houses:column', { column: sideColumn.value })
   } else if (m?.type === 'houses:status') {
     connected.value = !!m.connected
   } else if (m?.type === 'houses:link') {
@@ -60,6 +61,7 @@ function onMessage(ev: MessageEvent) {
   }
 }
 watch(others, v => tellHouse('houses:house', { name: house.value.name, others: v }))
+watch(sideColumn, v => tellHouse('houses:column', { column: v }))
 
 /* At home a house's Wi-Fi name can answer /alive and still not carry the live link (a network that lets one
    through and not the other). Eight seconds without it, and the page goes the long way round, through the
