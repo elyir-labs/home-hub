@@ -101,6 +101,16 @@ test('a link from the house carries it in: named by the phone, then opened with 
   await expect(page.frameLocator('.hs-frame').locator('.house-switch')).toContainText('Lake house')
 })
 
+test('houses a browser tab carried from the old address arrive at the new one, and open (design/home-move/, A)', async ({ page }) => {
+  await fresh(page)
+  const carry = Buffer.from(JSON.stringify([{ id: 'maple-court', name: 'Lake house', code: 'K7Q4MPWR' }])).toString('base64url')
+  await page.goto("about:blank")
+  await page.goto(`${APP}/#carry=${carry}`)
+  await expect(page.frameLocator('.hs-frame').locator('.house-switch')).toContainText('Lake house')
+  await expect(page.frameLocator('.hs-frame').locator('.house-switch'), 'with a pass of its own').toHaveClass(/\bup\b/)
+  expect(new URL(page.url()).hash, 'the codes are not kept in the address').toBe('')
+})
+
 test('on an iPhone in Safari nothing is added: the code is shown to carry to the Home Screen app', async ({ browser }) => {
   const ctx = await browser.newContext({ userAgent: IPHONE, viewport: { width: 390, height: 844 } })
   const page = await ctx.newPage()

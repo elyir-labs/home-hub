@@ -58,7 +58,8 @@ export const CHECKS = [
   { name: 'The relay', url: 'https://api.elyir.app/alive', look: relay, keyed: true },
   { name: 'The address offer', url: 'https://api.elyir.app/offer', look: json },
   { name: 'Which houses are on this Wi-Fi', url: 'https://nearby.elyir.app/nearby', look: json },
-  { name: 'The Houses app', url: 'https://houses.elyir.app/', look: status(200) },
+  { name: 'Elyir Home', url: 'https://home.elyir.com/', look: status(200) },
+  { name: 'Elyir Home at its old address', url: 'https://houses.elyir.app/', look: status(200) },
   { name: 'The printer app', url: 'https://printers.elyir.app/', look: status(200) },
 ]
 

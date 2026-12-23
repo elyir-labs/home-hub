@@ -19,8 +19,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RELAY="${RELAY:-root@relay.elyir.app}"
-SITE=https://houses.elyir.app/
-HOME_SITE=https://home.elyir.com/
+SITES=(https://home.elyir.com/ https://houses.elyir.app/)
 PROJECT=elyir-home
 DIR=/var/lib/relay/houses
 KEEP=5
@@ -91,5 +90,4 @@ COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -czf - -C "$OUT" . |
     readlink current"
 
 echo "== check"
-curl -fsS -o /dev/null -w "$SITE -> %{http_code}\n" "$SITE"
-curl -fsS -o /dev/null -w "$HOME_SITE -> %{http_code}\n" "$HOME_SITE"
+for site in "${SITES[@]}"; do curl -fsS -o /dev/null -w "$site -> %{http_code}\n" "$site"; done

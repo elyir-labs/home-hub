@@ -81,7 +81,7 @@ test('what it does, what it works with and the questions are design/site-more\'s
 })
 
 test('nobody signs in to a house, and the page says "your household", not our "let in"', () => {
-  assert.match(page, /<a class="signin" href="https:\/\/houses\.elyir\.app">Open your house<\/a>/)
+  assert.match(page, /<a class="signin" href="https:\/\/home\.elyir\.com">Open your house<\/a>/)
   for (const phrase of ['Sign in', 'let in', 'from outside']) assert.ok(!text(page).includes(phrase), `the page says ${phrase}`)
 })
 

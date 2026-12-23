@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>5218 entries</span><span>272 flagged</span><span>Twist at the end: 2</span><span>Describes by negation: 13</span><span>Vague amount or time: 68</span><span>Stand-in for a name: 2</span><span>Personifies the house: 16</span><span>Semicolon or dash: 69</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 112</span></div>
+  <div class="sum"><span>5219 entries</span><span>272 flagged</span><span>Twist at the end: 2</span><span>Describes by negation: 13</span><span>Vague amount or time: 68</span><span>Stand-in for a name: 2</span><span>Personifies the house: 16</span><span>Semicolon or dash: 69</span><span>Number spelled out: 35</span><span>Reassurance: 5</span><span>Intro over one sentence: 112</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>144</span></a>
@@ -97,7 +97,7 @@
     <a href="#houses-app-account">Houses app · account <span>32</span></a>
     <a href="#houses-app-setup">Houses app · setup <span>60</span></a>
     <a href="#hub-address">Hub · address <span>7</span></a>
-    <a href="#hub-api">Hub · api <span>139</span></a>
+    <a href="#hub-api">Hub · api <span>140</span></a>
     <a href="#hub-assistant">Hub · assistant <span>28</span></a>
     <a href="#hub-backgrounds">Hub · backgrounds <span>1</span></a>
     <a href="#hub-backup">Hub · backup <span>3</span></a>
@@ -15297,7 +15297,7 @@
       <tr class="flagged">
         <td class="key">moveLede</td>
         <td><div class="text">Switch this phone to <span class="hole">{address}</span> once. This house is in it, and any other house you join goes there too.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
-        <td class="where">Under One app for your houses.; {address} is the Elyir Home app's address in bold, like houses.elyir.app</td>
+        <td class="where">Under One app for your houses.; {address} is the Elyir Home app's address in bold, like home.elyir.com</td>
       </tr>
       <tr>
         <td class="key">moveStep1</td>
@@ -16595,7 +16595,7 @@
       <tr>
         <td class="key">moveSub</td>
         <td><div class="text">Switch this phone to <span class="hole">{host}</span> once</div></td>
-        <td class="where">Under The house works away from home now; {host} is where to switch to, like houses.elyir.app</td>
+        <td class="where">Under The house works away from home now; {host} is where to switch to, like home.elyir.com</td>
       </tr>
       <tr>
         <td class="key">moreLabel</td>
@@ -20635,6 +20635,11 @@
         <td class="key">notAPhoneMove</td>
         <td><div class="text">Only a phone that belongs to the house can move to its address.</div></td>
         <td class="where">Error when a phone that hasn't joined the house tries to move to its web address</td>
+      </tr>
+      <tr>
+        <td class="key">carryFromApp</td>
+        <td><div class="text">Only Elyir Home can take this phone's houses to its new address.</div></td>
+        <td class="where">Error when something other than the Elyir Home app asks the house for a code to move this phone's houses to home.elyir.com; nobody should normally see it</td>
       </tr>
       <tr>
         <td class="key">noAddressYet</td>

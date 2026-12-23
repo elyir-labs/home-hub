@@ -7,8 +7,10 @@ and the reason it can wait is the whole of the first section below.*
 ## Renamed, 18 December 2026
 
 **The Houses app is called Elyir Home** on screen, in its install name and in the stores, beside Elyir Home Hub
-(`design/one-app/`, A). It is still served at `houses.elyir.app`; `home.elyir.com` comes with the relay change, and
-the old address keeps serving rather than forwarding, because a browser keeps each address's houses apart. Code,
+(`design/one-app/`, A), at `home.elyir.com` since 22 December 2026. `houses.elyir.app` keeps serving the same app
+rather than forwarding, because an iPhone keeps a Home Screen app's houses with the address it was added from: there
+nothing changes (`design/home-move/`, A), and a browser tab goes to the new address, carrying a one-time code per
+house rather than any pass (`app/houses/src/moving.ts`, `POST /phones/me/carry`). Code,
 paths and the shell's message names (`houses`, `HousesShell`) keep the old name. Below, "the Houses app" is this app.
 
 ## Decided, 19 October 2026
@@ -21,7 +23,7 @@ native panel.** Asked as "Capacitor, or native?", once the relay was carrying ho
   aid, not a way to ship. And it does not reach what an app is for: widgets, lock-screen controls, Siri, the Watch,
   Live Activities and critical alerts are WidgetKit and App Intents on iOS and Glance on Android whichever way the
   shell is built. A JavaScript bridge between two native layers buys nothing here.
-- **What the shell opens is `houses.elyir.app`**, not a house. Since 3 October that is where every phone lives
+- **What the shell opens is `home.elyir.com`**, not a house. Since 3 October that is where every phone lives
   (`design/houses/`, B): it already lists the houses, opens the one whose Wi-Fi the phone is on, and frames each
   house's own panel. The shell adds the native pieces around it and nothing inside it.
 - **The fork below is closed by the certificate.** Every house gets a real one on `elyir.app` (`docs/away.md`, step
@@ -65,7 +67,7 @@ native panel.** Asked as "Capacitor, or native?", once the relay was carrying ho
 
 Decided with `design/store-app/` (C, 19 October 2026), so the web half could be built before the shell exists:
 
-- **It opens `https://houses.elyir.app/?shell=ios&store=US`**: `shell` is `ios` or `android`, `store` is the
+- **It opens `https://home.elyir.com/?shell=ios&store=US`**: `shell` is `ios` or `android`, `store` is the
   storefront as two letters (StoreKit gives three; the shell converts). The Houses app keeps both for the session
   and hands them to every house it frames (`app/houses/src/shell.ts`), and the panel reads them only when it is
   framed by the app (`readShell` in `app/src/inapp.ts`). A storefront nobody could read counts as not the US.
@@ -105,7 +107,7 @@ server of ours. So the page hands the shell what it needs for that, and the hous
   keychain for the widget.
 - **The house opened.** `{type: 'houses:opened', id}`, the same two ways, each time a house is opened. The widget
   starts on the house opened last.
-- **Opening a house from the widget.** The shell loads `https://houses.elyir.app/?shell=ios&store=XX&open=<id>`.
+- **Opening a house from the widget.** The shell loads `https://home.elyir.com/?shell=ios&store=XX&open=<id>`.
   `open` is the same label a notification uses; it comes off the address once read, and `shell` and `store` stay.
 - **`GET /glance`** on the house, with the pass as `Authorization: Bearer` (or the cookie), behind the same door as
   `/health`: refused to a stranger, and from away answered only for a phone set to Anywhere. A starting hub
@@ -199,7 +201,7 @@ service on this Wi-Fi (`id` is `wifi:` and the service's name, `host` an IPv4 ad
 `setup_done` (null when it did not answer, or refused: a hub that is set up asks strangers for its code). `nearby:join-wifi` is the way without Bluetooth: iOS's
 `NEHotspotConfiguration`, Android's `WifiNetworkSpecifier`, for the hub's own Wi-Fi, left again on `nearby:stop` or a reload.
 `{joined: true}` is not proof (iOS can say it with a wrong password); the page believes the hub when it answers.
-**Not built:** a page on `https://houses.elyir.app` can't reach `http://10.42.0.1`, so once joined, the hub has to be
+**Not built:** a page on `https://home.elyir.com` can't reach `http://10.42.0.1`, so once joined, the hub has to be
 reached through the shell, the same way as over Bluetooth. Only the Houses app's own main frame is believed, as for the list.
 
 **The hub** (`brain/hub/nearby.py`, `nearby_bluez.py`) offers one GATT service while the host says it is on no
