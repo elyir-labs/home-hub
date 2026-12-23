@@ -11,7 +11,7 @@
     "startErased": { "text": "{label} everything. Rooms, routines, phones, the passcode, the services the hub signed into, what happened here and camera recordings.", "where": "First point on the Start over sheet; {label} is Erased: in bold" },
     "startLights": { "text": "Lights that joined through the hub itself have to be reset, one by one, before they can join again. Ones on your Wi‑Fi are found again.", "where": "Second point on the Start over sheet" },
     "wifiGoes": { "text": "The Wi‑Fi password goes too. A hub on a cable stays online. A hub on Wi‑Fi starts its own Wi‑Fi, which you join with the code on its label.", "where": "A point on both Start over and Hand this home over" },
-    "addressGoes": { "text": "If away from home is on, it stops, and so do its payments.", "where": "A point on both Start over and Hand this home over" },
+    "addressGoes": { "text": "If away from home is on, it stops, and its payments stop.", "where": "A point on both Start over and Hand this home over" },
     "startAfter": { "text": "Switches on the wall keep working. The hub restarts and opens on Welcome, in about 4 minutes.", "where": "Last point on the Start over sheet" },
     "holdToErase": { "text": "Hold to erase the hub", "where": "Hold button at the foot of the Start over sheet" },
     "needsPasscode": { "text": "Needs the passcode", "where": "Small line under the hold button on Start over and Hand this home over", "note": "Start over is refused outright on a hub with no passcode" },

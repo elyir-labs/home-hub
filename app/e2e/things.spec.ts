@@ -34,7 +34,7 @@ test('a thing set up here goes on its own, and is asked about by name first', as
   await expect(row.locator('.things-ask')).toHaveCount(0)   // nothing is armed until it is touched
   await row.locator('.button').click()
   const ask = row.locator('.things-ask')
-  await expect(ask).toContainText('Remove Backyard cam from the house?')
+  await expect(ask).toContainText('Remove Backyard cam from the home?')
   await expect(ask.locator('.button.warn')).toHaveText('Yes, remove Backyard cam')
   await expect(ask.locator('.button.ghost')).toHaveText('Keep it')
 })

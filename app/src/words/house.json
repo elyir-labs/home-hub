@@ -59,7 +59,7 @@
     "pageHub": { "text": "The hub", "where": "Row in the list, and the heading of the page it opens" },
     "updateReady": { "text": "an update is ready", "where": "After the hub's version on The hub row and on the front page's Software row, after a dot" },
     "pageHappened": { "text": "What happened", "where": "Row in the list, and the heading of the page it opens" },
-    "happenedHint": { "text": "What happened while you were out", "where": "Second line of What happened when the hub has not said anything more particular" },
+    "happenedHint": { "text": "What changed while you were out", "where": "Second line of What happened when the hub has not said anything more particular" },
     "pageChanges": { "text": "Who changed what", "where": "Heading of the page reached from inside What happened" },
     "heardLede": { "text": "Everything said to a screen today and yesterday, as the hub heard it, kept on the hub.", "where": "Top of What the hub heard" },
     "heardNone": { "text": "Nothing has been said to the hub today or yesterday.", "where": "What the hub heard, when nothing was said" },

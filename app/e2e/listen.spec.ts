@@ -163,7 +163,7 @@ test.describe('a panel that can hear', () => {
     await hear(page, 'uh')
     const card = page.locator('.say-heard')
     await expect(card.locator('.say-heard-said')).toHaveText('“uh”')
-    await expect(card.locator('.say-heard-did')).toContainText("didn't catch that")
+    await expect(card.locator('.say-heard-did')).toContainText("Didn't catch that")
     await expect(card.locator('.say-heard-tick')).toHaveCount(0)
     await expect(card.getByRole('button', { name: 'Try again' })).toBeVisible()
     await card.getByRole('button', { name: 'Type it' }).click()

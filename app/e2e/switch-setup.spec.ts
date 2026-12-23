@@ -250,7 +250,7 @@ async function inANewRoom(page: import('@playwright/test').Page) {
 test('started at the switch with the light, the other end is added from inside the step and joins paired', async ({ page }) => {
   const calls = await startAt(page, true)
   await page.getByRole('button', { name: /It got dimmer, smoothly/ }).click()
-  await expect(page.getByText('If the other one is already on the house, go and press it.')).toBeVisible()
+  await expect(page.getByText('If the other one is already added, go and press it.')).toBeVisible()
   await addTheOtherHere(page, /There is, but it isn’t added yet/)
   await expect(page.getByText('Two switches work this light now.')).toBeVisible()
   await expect(page.getByText('one other, just added')).toBeVisible()
