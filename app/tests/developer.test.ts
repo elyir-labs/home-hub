@@ -44,7 +44,7 @@ describe('what the hub follows', () => {
     const c = choices(dev({ channel: 'development', commit: '8c40702bc43e', behind: 2 }))
     expect(c.find(x => x.on)?.say).toBe('Every commit, once its build is ready. On 8c40702, 2 behind.')
     expect(c[3]).toMatchObject({ title: 'Another branch…', other: true, on: false })
-    expect(choices(dev({ channel: 'release', version: 'v0.6.4', behind: 0 }))[0].say).toBe('What a house runs. On v0.6.4, up to date.')
+    expect(choices(dev({ channel: 'release', version: 'v0.6.4', behind: 0 }))[0].say).toBe('What a hub in a home runs. On v0.6.4, up to date.')
   })
 })
 

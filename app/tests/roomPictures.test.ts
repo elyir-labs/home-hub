@@ -37,7 +37,7 @@ describe('room pictures (design/room-pictures/, B)', () => {
 
   it('say what a row shows, and save nothing when the name already matches the tap', () => {
     expect(pictureLine({}, 'room:k', 'Kitchen')).toBe('Built-in picture: a kitchen')
-    expect(pictureLine({}, 'home', '')).toBe('Built-in picture: a house')
+    expect(pictureLine({}, 'home', '')).toBe('Built-in picture: a home')
     expect(pictureLine({}, 'room:r', 'Robin’s room')).toBe('No picture matches this name, so it has a plain background')
     expect(pictureLine({ 'room:k': 'plain' }, 'room:k', 'Kitchen')).toBe('Plain background')
     expect(choiceFor('room:k', 'Kitchen', 'kitchen')).toBeNull()

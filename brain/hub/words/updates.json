@@ -20,6 +20,6 @@
     "titleVersion": { "text": "Install {version}?", "where": "Bold title of the update question on the Software row; {version} is the release, like v1.8.2" },
     "title": { "text": "Install the update?", "where": "Bold title of the update question on the Software row when the release has no version name" },
     "keeps": { "text": "Lights and switches keep working, and so does everything else while it downloads.", "where": "Start of the line under the update question, before 'It takes {howLong}, and the screen is away for {dark} of that.' (the panel's hub.updateTakes)" },
-    "awayWarn": { "text": "Nobody is home if it doesn’t come back. The hub puts the old version back by itself, but the house is away for a few minutes while it does.", "where": "Highlighted line under the update question on a phone away from home" }
+    "awayWarn": { "text": "Nobody is home if it doesn’t come back. The hub puts the old version back by itself, but it can’t be reached for a few minutes while it does.", "where": "Highlighted line under the update question on a phone away from home" }
   }
 }

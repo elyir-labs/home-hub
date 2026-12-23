@@ -117,7 +117,7 @@ describe('a whole routine in one line', () => {
 
   it('says the whole house when that is what it means', () => {
     const line = routineWords(routine({ room: 'home', when: { presence: 'nobody', for: 300 }, then: { intent: 'away' } }))
-    expect(line).toBe('When everyone has left for 5 minutes. Sets the whole house to Everything off.')
+    expect(line).toBe('When everyone has left for 5 minutes. Sets the whole home to Everything off.')
   })
 
   it('calls bedtime bedtime rather than Sleep when it is the whole house', () => {
@@ -151,7 +151,7 @@ describe('a whole routine in one line', () => {
 
 describe('naming a place', () => {
   it('says the whole house, the entrance, or the room by name', () => {
-    expect(placeName('home')).toBe('the whole house')
+    expect(placeName('home')).toBe('the whole home')
     expect(placeName('entry')).toBe('the entrance')
     expect(placeName('kitchen')).toBe('the Kitchen')
   })

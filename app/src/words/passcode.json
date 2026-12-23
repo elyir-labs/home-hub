@@ -1,7 +1,7 @@
 {
   "about": "The house's passcode: the Passcode page that sets, changes or removes it, the prompt that asks for it when a change needs it, and the sentences any screen shows when a request to the hub fails, is not answered, or is refused without the passcode.",
   "words": {
-    "lede": { "text": "Lights, scenes and locks never need it. Adding phones and devices, renaming, moving rooms and Advanced do. Pick 4 to 8 digits.", "where": "First line of the Passcode page under This house" },
+    "lede": { "text": "Lights, scenes and locks never need it. Adding phones and devices, renaming, moving rooms and Advanced do. Pick 4 to 8 digits.", "where": "First line of the Passcode page under This home" },
     "label": { "text": "Passcode", "where": "Label of the first box on the Passcode page" },
     "again": { "text": "Type it again", "where": "Label of the second box on the Passcode page" },
     "tooShort": { "text": "A passcode is 4 to 8 digits.", "where": "Error under the boxes when the passcode is not 4 to 8 digits" },
@@ -9,20 +9,20 @@
     "changeIt": { "text": "Change it", "where": "Main button on the Passcode page when one is set" },
     "set": { "text": "Set a passcode", "where": "Main button on the Passcode page when none is set" },
     "remove": { "text": "Remove the passcode", "where": "Second button on the Passcode page when one is set" },
-    "removed": { "text": "The passcode is removed. Anyone on your Wi‑Fi can change the house.", "where": "Toast after removing the passcode" },
+    "removed": { "text": "The passcode is removed. Anyone on your Wi‑Fi can change the home.", "where": "Toast after removing the passcode" },
     "saved": { "text": "The passcode is set.", "where": "Toast after setting or changing the passcode" },
 
     "promptLabel": { "text": "The passcode", "where": "Screen reader name of the passcode prompt" },
     "promptTitle": { "text": "What's the passcode?", "where": "Heading of the prompt that appears when something needs the passcode", "note": "The thing that asked carries on by itself once the right passcode is typed" },
-    "promptLede": { "text": "Changing the house needs the passcode that was set for it.", "where": "Under What's the passcode?, the first time" },
+    "promptLede": { "text": "Changing the home needs the passcode that was set for it.", "where": "Under What's the passcode?, the first time" },
     "promptWrong": { "text": "That wasn't it. Try again.", "where": "Under What's the passcode? after a wrong passcode", "note": "Four tries, then the change gives up" },
 
     "notAnswering": { "text": "The hub isn’t answering right now.", "where": "Error toast on any screen when a request never reached the hub" },
     "tryAgain": { "text": "That didn’t work. Try again in a moment.", "where": "Error toast on any screen when the hub failed without a reason written for a person" },
     "failedPlain": { "text": "{what}. Try again in a moment.", "where": "Error toast naming what failed, when the hub gave no reason; {what} is like Couldn't rename it" },
     "canceled": { "text": "That needs the passcode.", "where": "Error when somebody closes the passcode prompt without typing it", "note": "Most screens recognize this one and show nothing, since the person chose to stop" },
-    "notInHouse": { "text": "This phone is not in the house yet.", "where": "Error when a phone that has not joined the house tries to change something; the join screen opens with it" },
-    "notOpen": { "text": "This house isn’t open to this phone.", "where": "Screen shown instead of the house on a phone away from home, when the hub refused without saying why", "note": "Usually the hub sends its own sentence instead" },
+    "notInHouse": { "text": "This phone hasn’t been added to this home yet.", "where": "Error when a phone that has not joined the house tries to change something; the join screen opens with it" },
+    "notOpen": { "text": "This home isn’t open to this phone.", "where": "Screen shown instead of the house on a phone away from home, when the hub refused without saying why", "note": "Usually the hub sends its own sentence instead" },
     "awayPreview": { "text": "This phone works on your home Wi‑Fi. Someone with the passcode can set it to Anywhere, in People.", "where": "The same screen's sentence in the ?away=1 preview, standing in for the hub's" }
   }
 }

@@ -173,7 +173,7 @@ test.describe('letting a printer in (FoundLine, AddList, AddAsking, AddAnswers)'
     await expect(first.locator('.printer-asking-left')).toContainText('left')
     await expect(first.getByRole('button', { name: 'Stop asking' })).toBeVisible()
     // the mock's somebody at the printer taps Allow a few seconds later
-    await expect(first.locator('.printer-title')).toHaveText('Atlas is in the house', { timeout: 15_000 })
+    await expect(first.locator('.printer-title')).toHaveText('Atlas is in the home', { timeout: 15_000 })
     await expect(first).toContainText('Printing Phone stand, 42%. It’s on Your afternoon now.')
     expect((await first.boundingBox())!.y).toBe(before!.y)
   })
@@ -181,7 +181,7 @@ test.describe('letting a printer in (FoundLine, AddList, AddAsking, AddAnswers)'
   test('each way an ask ends is said in the row that asked, with what to do next', async ({ page }) => {
     await page.goto(at('answers') + '&sheet=add', { waitUntil: 'networkidle' })
     const rows = page.locator('.printer-row .printer-title')
-    await expect(rows).toHaveText(['Atlas is in the house', 'Juno said no', 'Nobody answered on Vega'])
+    await expect(rows).toHaveText(['Atlas is in the home', 'Juno said no', 'Nobody answered on Vega'])
     await expect(page.locator('.printer-row.refused').getByRole('button', { name: 'Ask again' })).toBeVisible()
     await expect(page.locator('.printer-row.allowed').getByRole('button', { name: 'Open' })).toBeVisible()
   })

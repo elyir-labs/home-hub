@@ -33,11 +33,11 @@ test('sun to spare is news in the band, and opens the pane', async ({ page }) =>
 test('the power out is a line of its own, first, and the pane says how long the battery lasts', async ({ page }) => {
   await home(page, 'out')
   const line = page.locator('.nudges > .nudge.power-out')
-  await expect(line.locator('.nudge-title')).toHaveText('The power is out, and the battery is running the house')
+  await expect(line.locator('.nudge-title')).toHaveText('The power is out, and the battery is running the home')
   await expect(line.locator('.nudge-sub')).toHaveText('84%, about 14 hours as things are')
   await line.click()
   const pane = page.getByRole('dialog', { name: 'Power' })
-  await expect(pane.locator('.pane-why')).toHaveText('The power is out. The battery has the house, and should last about 14 hours as things are.')
+  await expect(pane.locator('.pane-why')).toHaveText('The power is out. The battery is running the home, and should last about 14 hours as things are.')
   await expect(pane.locator('.power-grid small')).toHaveText('Out')
 })
 

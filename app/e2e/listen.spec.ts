@@ -135,8 +135,8 @@ test.describe('a panel that can hear', () => {
     await page.waitForTimeout(400)
     await page.evaluate(() => (window as any).__words('dim the den land'))
     await page.getByRole('button', { name: 'Type instead' }).click()
-    await expect(page.getByLabel('Tell the house')).toBeFocused()
-    await expect(page.getByLabel('Tell the house')).toHaveValue('dim the den land')
+    await expect(page.getByLabel('Tell this home')).toBeFocused()
+    await expect(page.getByLabel('Tell this home')).toHaveValue('dim the den land')
   })
 
   test('a sentence lands: one ring, and a card with what was heard above what was done', async ({ page }) => {
@@ -167,8 +167,8 @@ test.describe('a panel that can hear', () => {
     await expect(card.locator('.say-heard-tick')).toHaveCount(0)
     await expect(card.getByRole('button', { name: 'Try again' })).toBeVisible()
     await card.getByRole('button', { name: 'Type it' }).click()
-    await expect(page.getByLabel('Tell the house')).toBeFocused()
-    await expect(page.getByLabel('Tell the house')).toHaveValue('uh')
+    await expect(page.getByLabel('Tell this home')).toBeFocused()
+    await expect(page.getByLabel('Tell this home')).toHaveValue('uh')
     await expect(card).toHaveCount(0)
   })
 
@@ -177,7 +177,7 @@ test.describe('a panel that can hear', () => {
     await expect(page.locator('.say')).toHaveClass(/listening/)
     await page.getByRole('button', { name: 'Type instead' }).click()
     await expect(page.locator('.say')).not.toHaveClass(/listening/)
-    await expect(page.getByLabel('Tell the house')).toBeFocused()
+    await expect(page.getByLabel('Tell this home')).toBeFocused()
     await expect(page.locator('.say-wave')).toBeHidden()
   })
 

@@ -46,6 +46,7 @@ to clean it up.
 | Settings (The hub, Accounts, Share, the passcode, What this house has, Look, Routines, Signals) | **Done, 2 October 2026.** One name each; the restart says how deep, connections keep their standard names | `design/words-settings/` |
 | The band and its messages | **Done, 17 December 2026.** B chosen: the thing, its state, then what to do | `design/words-band-messages/` |
 | The brain's sentences outside the areas above | **Done, 17 December 2026.** What the house says back (A, the house, always), the hub's error replies, and a read of the sheets written after 1 October | `design/words-house-says/` |
+| Home or house | **Done, 23 December 2026.** A and A: the place is a *home* wherever it is named, and the hub speaks for the machine, with no subject in a reply | `design/home-word/` |
 
 ### The words People and phones settled, for every area after it
 
@@ -54,7 +55,7 @@ to clean it up.
 - The screen on the wall is the **wall screen** when it is named to a person. Never bare *the wall*,
   which also means plaster, and the switches in it.
 - **Someone with the passcode** is who can change phones. Never *keeps the house*, *holds the keys*.
-- A phone **can use the house**, is **added**, **allowed**, or **removed**. Never *belongs*, *let in*,
+- A phone **can use the home**, is **added**, **allowed**, or **removed**. Never *belongs*, *let in*,
   *is out*, *runs it*.
 - The house has a **web address**, or a **link**; a phone **switches** to it. Never bare *address*, never
   *move this phone*.
@@ -67,7 +68,7 @@ to clean it up.
 - **The machinery stays on This hub.** Radios, Matter, the message bus: a row shows outside This hub only
   when it needs the person, and then as a sentence ("Ring needs you to sign in"), never as a status
   ("Running", "Stick on USB").
-- **Name a place only by what it says on screen.** The command box is *Tell the house…*; there is no page
+- **Name a place only by what it says on screen.** The command box is *Tell this home…*; there is no page
   called *Home*. A tip that names a place has to be checked against the panel when the panel changes.
 - **Never *the engine*, never *Home Assistant*.** The way to its own settings is *Advanced*. One exception: when a sign-in's way back to the hub asks for a "Home Assistant
   URL" (a page that is not ours, once per browser), the panel may say so in brackets, because the person
@@ -150,10 +151,31 @@ to clean it up.
 
 ### What the house saying back settled
 
+*Taken back on 23 December 2026 by [Home and the hub](#what-home-and-the-hub-settled): the machine is the hub, and a
+reply has no subject. "I" is still the person's, and "we" still Elyir's.*
+
 - **The house speaks of itself as the house**, on screen and out loud: "The house didn't catch that.", "The house
   wrote that up as a routine." Out loud it says the screen's words with the punctuation read away, never different ones.
 - **"I" is the person's**, on the buttons they press ("I've done that", "I know the passcode"). **"We" is Elyir**,
   on the pages about the web address. `brain/tests/test_wording.py` keeps "I" out of the brain's sentences.
+
+### What home and the hub settled
+
+- **The place is a home, wherever a screen names it**: This home, Share this home, What this home has, Your homes,
+  Add a home, Try a pretend home, "4 phones can use the home." Never *house* for the place, on any screen, the website
+  included.
+- **Where the place and being there meet in one line, rewrite the line.** "Away from home is on", not "The home works
+  away from home now"; "Can use it · at home only"; *At home only* under Your homes, where *Home only* read as "only this
+  home"; *Location and devices* over Where home is, not *The home*. Where "home" would come twice in a short line, the
+  line is rebuilt.
+- **The machine is the hub**: "The hub will be back in a moment.", "The hub is moving to its own drive.", "The hub is in
+  Español now.", "The hub is watching the switches on the door's track." A home doesn't restart, hear or decide.
+- **A reply to the command box has no subject**: "Didn't catch that.", "Couldn't find “jazz” to play.", "Can't tell who
+  is home yet.", "Good night. Everything is off." The box says *Tell this home…*. If these ever read curt, the way back
+  is "The hub didn't catch that.", never "the home".
+- **What stays**: *at home*, *away from home*, *Home only* and *Anywhere* keep their meanings; a house's default name is
+  still *Home*; the grammar hears *house* as well as *home*; a building is still a house where the words mean the
+  building ("Christmas goes round the house").
 
 ### What the hub's error replies settled
 

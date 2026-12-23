@@ -1,6 +1,6 @@
 {
   "about": "Moving out (People): handing the house to the next people, and why it is refused.",
   "words": {
-    "passcodeFirst": { "text": "Set a passcode first. Without one, anyone on your Wi‑Fi could hand the house over.", "where": "Error on the Moving out sheet (People) in a house with no passcode", "note": "The panel normally refuses before asking; this answers an out-of-date page. The busy case uses backup.busy." }
+    "passcodeFirst": { "text": "Set a passcode first. Without one, anyone on your Wi‑Fi could hand the home over.", "where": "Error on the Moving out sheet (People) in a house with no passcode", "note": "The panel normally refuses before asking; this answers an out-of-date page. The busy case uses backup.busy." }
   }
 }

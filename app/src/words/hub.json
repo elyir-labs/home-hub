@@ -1,10 +1,10 @@
 {
   "about": "The hub page, under This house: the hub's software and updates, its network, its language, the bridges and light switches it reaches, restarting it, and its connections to other services.",
   "words": {
-    "lede": { "text": "The hub runs the house, and this page shows how it’s doing.", "where": "First line of The hub page" },
+    "lede": { "text": "The hub runs the home, and this page shows how it’s doing.", "where": "First line of The hub page" },
 
     "softwareRow": { "text": "Software", "where": "Label of the row with the hub's version and updates" },
-    "devBuild": { "text": "Development build", "where": "The hub's version on The hub and on This house's list, for a hub built from development code with no version name", "note": "Only on hubs being worked on; a house on releases shows a version number" },
+    "devBuild": { "text": "Development build", "where": "The hub's version on The hub and on This home's list, for a hub built from development code with no version name", "note": "Only on hubs being worked on; a house on releases shows a version number" },
     "updateTakes": { "text": "{keeps} It takes {howLong}, and the screen is away for {dark} of that.", "where": "Under an update's title once Install the update is tapped; {keeps} is the hub's own sentence about what keeps working, {howLong} the whole wait and {dark} how long the screen is gone, both from the hub (like 'about four minutes')" },
     "paused": { "text": "{version} was paused by the people who make the hub", "where": "After the version on the Software row, after a dot, when a release was withdrawn after it was published; {version} is that release" },
     "refused": { "text": "{name} couldn’t be checked, so it wasn’t installed", "where": "After the version on the Software row, after a dot, when an update's signature could not be verified; {name} is the release or That update" },
@@ -46,7 +46,7 @@
 
     "languageRow": { "text": "Language", "where": "Label of the row with the house's language" },
     "languageSub": { "text": "Dates, place names and device makers’ names follow it. The panel’s own words are English for now.", "where": "Second line of the Language row" },
-    "languageSet": { "text": "The house is in {language} now.", "where": "Toast after picking a language; {language} is its name in itself, like Español" },
+    "languageSet": { "text": "The hub is in {language} now.", "where": "Toast after picking a language; {language} is its name in itself, like Español" },
 
     "updatesRow": { "text": "Updates", "where": "Label of the row that says how updates are installed" },
     "autoOn": { "text": "Installed overnight, on their own.", "where": "Updates row when automatic updates are on" },
@@ -85,9 +85,9 @@
 
     "talkingValue": { "text": "Tap the round button at the foot of a screen and say what you'd like.", "where": "The Talking row on The hub" },
 
-    "talkingSub": { "text": "Check what the house heard, to see whether it is hearing you right.", "where": "Small line under the Talking row on The hub" },
+    "talkingSub": { "text": "Check what the hub heard, to see whether it is hearing you right.", "where": "Small line under the Talking row on The hub" },
 
-    "talkingButton": { "text": "What it heard", "where": "Button on the Talking row; opens What the house heard" },
+    "talkingButton": { "text": "What it heard", "where": "Button on the Talking row; opens What the hub heard" },
 
     "connections": { "text": "Connections", "where": "Heading over the list of services the hub talks to, near the foot of The hub" }
   }

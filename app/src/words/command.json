@@ -1,9 +1,9 @@
 {
   "about": "The command box at the foot of Home, where the house is told things in words or by voice: its placeholder and examples, what it says back, the roofline look it can try on, and what goes wrong with the microphone.",
   "words": {
-    "placeholder": { "text": "Tell the house…", "where": "Placeholder in the command box on Home" },
+    "placeholder": { "text": "Tell this home…", "where": "Placeholder in the command box on Home" },
     "placeholderRoom": { "text": "Tell this room…", "where": "Placeholder in the command box inside a room" },
-    "label": { "text": "Tell the house", "where": "Screen reader label for the command box" },
+    "label": { "text": "Tell this home", "where": "Screen reader label for the command box" },
     "go": { "text": "Go", "where": "Button beside the command box" },
     "doing": { "text": "Doing…", "where": "The Go button while the house works on a sentence" },
     "workingItOut": { "text": "Working it out…", "where": "Under the command box after a spoken sentence is sent, until the house answers" },
@@ -30,7 +30,7 @@
     "notThis": { "text": "Not this", "where": "Button under a roofline look; puts the roof back as it was" },
     "keptFor": { "text": "Kept for {occasion}.", "where": "Toast after Keep it; {occasion} is like Christmas" },
     "keptForRoofline": { "text": "Kept for the roofline.", "where": "Toast after Keep it, when the look has no occasion name" },
-    "talkInApp": { "text": "Talking to the house works in Elyir Home.", "where": "Over the command box on a phone opened at http://hub.local, after the orb is tapped in a house whose hub can hear", "note": "A browser never gives a microphone to http://hub.local. Shown only where moving to the Elyir Home app is offered (design/orb-at-home/, C)." },
+    "talkInApp": { "text": "Talking works in Elyir Home.", "where": "Over the command box on a phone opened at http://hub.local, after the orb is tapped in a house whose hub can hear", "note": "A browser never gives a microphone to http://hub.local. Shown only where moving to the Elyir Home app is offered (design/orb-at-home/, C)." },
     "talkInAppSub": { "text": "Switch this phone once. Elyir Home has everything this page has, at home and away.", "where": "Under Talking to the house works in the Elyir Home app." },
     "switchPhone": { "text": "Switch this phone", "where": "First button under Talking to the house works in the Elyir Home app.; opens the page that moves this phone into the Elyir Home app" },
     "micNotAllowed": { "text": "This screen is not allowed to use its microphone. Allow it and try again, or type instead.", "where": "Under the command box after the orb was tapped and the browser refused the microphone" },

@@ -10,7 +10,7 @@ for (const width of [1440, 390]) {
     await page.route('**/look', r => { writes.push(r.request().method()); return r.fulfill({ json: {} }) })
     await page.route('**/setup/done', r => { writes.push('done'); return r.fulfill({ json: {} }) })
     await page.goto('/?setup=1&page=done&at=19:40', { waitUntil: 'networkidle' })
-    await expect(page.getByRole('button', { name: 'Start using the house' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Start using the home' })).toBeVisible()
     await page.getByRole('button', { name: 'Choose a look' }).click()
     await expect(page.locator('.look-style')).toHaveCount(7)
     await page.getByRole('button', { name: 'Back to setup' }).click()
@@ -20,7 +20,7 @@ for (const width of [1440, 390]) {
     await expect(page.locator('.stage')).toBeVisible()
     await expect(page.locator('.stage')).toHaveAttribute('inert', '')
     await page.getByRole('button', { name: 'Go back' }).click()
-    await expect(page.getByRole('button', { name: 'Start using the house' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Start using the home' })).toBeVisible()
     expect(writes).toEqual([])
     await page.getByRole('button', { name: 'Choose a look' }).click()
     await page.locator('.look-style', { hasText: 'Clay' }).click()
@@ -42,7 +42,7 @@ test('timeout returns to ready without saving or completing', async ({ page }) =
   await page.locator('.look-style', { hasText: 'Warm' }).click()
   await page.clock.fastForward(61000)
   await expect(page.locator('.try-style')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Start using the house' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start using the home' })).toBeVisible()
   expect(writes.filter(u => /\/(look|setup\/done)$/.test(u))).toEqual([])
 })
 
@@ -62,7 +62,7 @@ test('a failed house save stays in preview; retry saves only the style', async (
   fail = false
   await page.getByRole('button', { name: 'Every screen' }).click()
   await expect(page.locator('.try-style')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Start using the house' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Start using the home' })).toBeVisible()
   expect(writes).toEqual([{ style: 'warm' }, { style: 'warm' }])
 })
 

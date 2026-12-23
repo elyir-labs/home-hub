@@ -1,12 +1,12 @@
 {
   "about": "For working on the hub, the page under This house for people developing the hub: which code it follows, SSH and its keys, the wall screens' software, and restarting at a chosen depth. Never needed to run a house, and hidden on a hub that follows releases.",
   "words": {
-    "lede": { "text": "Nothing here is needed to run a house.", "where": "First line of For working on the hub" },
-    "takeAway": { "text": "Take this page away", "where": "Button beside the first line; removes the page from This house's list" },
+    "lede": { "text": "Nothing here is needed to run a home.", "where": "First line of For working on the hub" },
+    "takeAway": { "text": "Take this page away", "where": "Button beside the first line; removes the page from This home's list" },
 
     "follows": { "text": "What this hub follows", "where": "Heading of the first card, listing which code the hub updates from" },
     "releases": { "text": "Releases", "where": "First choice on What this hub follows" },
-    "releasesSay": { "text": "What a house runs.", "where": "Under Releases" },
+    "releasesSay": { "text": "What a hub in a home runs.", "where": "Under Releases" },
     "mainSay": { "text": "What is about to be released.", "where": "Under main, the second choice (main is the branch's name and stays as it is)" },
     "developmentSay": { "text": "Every commit, once its build is ready.", "where": "Under development, the third choice (the branch's name)" },
     "onAt": { "text": "On {what}, {here}.", "where": "Added after the line under the choice the hub follows now; {what} is the version or commit, {here} is up to date or how many commits behind" },
@@ -24,10 +24,10 @@
     "moveIt": { "text": "Move it", "where": "Button under the move question" },
 
     "ssh": { "text": "SSH", "where": "Heading of the second card, and its screen reader name" },
-    "sshOn": { "text": "SSH on", "where": "Second line of For working on the hub in This house's list" },
-    "sshOff": { "text": "SSH off", "where": "Second line of For working on the hub in This house's list" },
-    "sshTurningOn": { "text": "SSH turning on", "where": "Second line of For working on the hub in This house's list" },
-    "sshTurningOff": { "text": "SSH turning off", "where": "Second line of For working on the hub in This house's list" },
+    "sshOn": { "text": "SSH on", "where": "Second line of For working on the hub in This home's list" },
+    "sshOff": { "text": "SSH off", "where": "Second line of For working on the hub in This home's list" },
+    "sshTurningOn": { "text": "SSH turning on", "where": "Second line of For working on the hub in This home's list" },
+    "sshTurningOff": { "text": "SSH turning off", "where": "Second line of For working on the hub in This home's list" },
     "copyLabel": { "text": "Copy the command", "where": "Screen reader label for the copy button beside the ssh command" },
     "copied": { "text": "Copied.", "where": "Toast after copying the ssh command" },
     "copyFailed": { "text": "Couldn’t copy it here.", "where": "Error toast when the browser refuses to copy" },
@@ -59,9 +59,9 @@
     "keyFoot": { "text": "It asks for the passcode, then SSH is on:", "where": "Under the Allow button, above the ssh command" },
     "sshIsOn": { "text": "SSH is on: {command}", "where": "Toast after a key is allowed; {command} is the ssh command to sign in" },
 
-    "screens": { "text": "Screens in this house", "where": "Heading of the third card, and its screen reader name" },
-    "screensSay": { "text": "Each keeps up with this hub by itself, overnight, after the hub’s own update.", "where": "Under Screens in this house when there are some" },
-    "noScreens": { "text": "No wall screens have joined this house yet.", "where": "Under Screens in this house when there are none" },
+    "screens": { "text": "Screens in this home", "where": "Heading of the third card, and its screen reader name" },
+    "screensSay": { "text": "Each keeps up with this hub by itself, overnight, after the hub’s own update.", "where": "Under Screens in this home when there are some" },
+    "noScreens": { "text": "No wall screens have joined this home yet.", "where": "Under Screens in this home when there are none" },
     "screenCol": { "text": "Screen", "where": "Column heading in the screens table" },
     "followsCol": { "text": "Follows", "where": "Column heading in the screens table: which code each screen updates from" },
     "lastSeen": { "text": "last seen {ago}", "where": "After a screen's name on the network, after a dot, when it has stopped answering; {ago} like 20 minutes ago", "note": "A screen counts as not answering after 15 minutes without reporting in" },

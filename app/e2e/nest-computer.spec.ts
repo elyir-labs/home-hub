@@ -45,11 +45,11 @@ test.describe('on a computer', () => {
   test('the passcode opens the steps, and the first two are ticked on the person’s word', async ({ page }) => {
     const h = house({ open: false })
     await nestPage(page, h)
-    await expect(page.getByText('Type the house’s passcode to add Nest from this computer.')).toBeVisible()
-    await page.getByLabel('The house’s passcode').fill('0000')
+    await expect(page.getByText('Type the home’s passcode to add Nest from this computer.')).toBeVisible()
+    await page.getByLabel('This home’s passcode').fill('0000')
     await page.getByRole('button', { name: 'Start' }).click()
     await expect(page.getByText('That passcode wasn’t right.')).toBeVisible()
-    await page.getByLabel('The house’s passcode').fill('1234')
+    await page.getByLabel('This home’s passcode').fill('1234')
     await page.getByRole('button', { name: 'Start' }).click()
 
     await expect(page.locator('.nest-step h2')).toHaveText('Make a Google project')
@@ -95,7 +95,7 @@ test.describe('on a computer', () => {
   test('a spent link says so', async ({ page }) => {
     await nestPage(page, house({ open: false }), '?h=old')
     await expect(page.getByText('This link has been used. Ask for a new one.')).toBeVisible()
-    await expect(page.getByLabel('The house’s passcode')).toHaveCount(0)
+    await expect(page.getByLabel('This home’s passcode')).toHaveCount(0)
   })
 })
 
@@ -127,7 +127,7 @@ test.describe('on the wall and the phone', () => {
     await page.getByRole('button', { name: 'Ask someone to do it' }).click()
     await expect(page.locator('.flow-title')).toHaveText('Send this to whoever is helping')
     await expect(page.getByLabel('The link')).toHaveValue('http://hub.local/nest?h=abc')
-    await expect(page.getByText('Without the house’s web address it works only on your Wi‑Fi', { exact: false })).toBeVisible()
+    await expect(page.getByText('Without a web address for this home it works only on your Wi‑Fi', { exact: false })).toBeVisible()
     await page.screenshot({ path: test.info().outputPath('helper-link.png') })
   })
 })

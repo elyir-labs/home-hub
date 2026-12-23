@@ -390,7 +390,7 @@ class AwayGateTests(ApiTest):
         self.admit()
         me = self.client.get("/phones/me", headers=self.AWAY).json()
         self.assertTrue(me["away"]); self.assertFalse(me["paired"])
-        self.assertEqual(me["home"], "the house")
+        self.assertEqual(me["home"], "the home")
         self.assertIsNone(me["phone"])
 
     def test_a_phone_it_has_let_out_sees_the_house_as_itself(self):
@@ -582,7 +582,7 @@ class ApnsPushTests(PushTests):
         self.assertEqual(self.client.post("/phones/me/push", json=self.body()).status_code, 200)
         me = self.client.get("/phones/me").json()["phone"]
         self.assertTrue(me["push"])
-        self.assertEqual(me["push_note"], "Notifications from this house reach this phone once away from home is on.")
+        self.assertEqual(me["push_note"], "Notifications reach this phone once away from home is on.")
         self.give_address()
         self.assertNotIn("push_note", self.client.get("/phones/me").json()["phone"])
 

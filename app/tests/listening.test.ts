@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /* Talking to the house, design/listening/ C: what the wave follows, how tall it stands in each state, and how
-   What the house heard words and groups the sentences. The bar itself is held by e2e/listen.spec.ts. */
+   What the hub heard words and groups the sentences. The bar itself is held by e2e/listen.spec.ts. */
 import { describe, expect, it } from 'vitest'
 import { endpointer } from '../src/hearing'
 import { amplitude } from '../src/wave'

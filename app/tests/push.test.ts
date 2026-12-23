@@ -63,13 +63,13 @@ describe('on, off, or not every house yet', () => {
 
 describe('the line under Notifications', () => {
   it('is the board’s, on or off', () => {
-    expect(lineFor('off')).toBe('Your houses can send this phone notifications.')
-    expect(lineFor('on')).toBe('Your houses can send this phone notifications.')
+    expect(lineFor('off')).toBe('Your homes can send this phone notifications.')
+    expect(lineFor('on')).toBe('Your homes can send this phone notifications.')
   })
   it('names the houses that cannot tell this phone yet, by this phone’s names for them', () => {
-    expect(lineFor('partial', ['Lake house'])).toBe('Lake house can’t send notifications to this phone yet. This phone will try again when you next open Your houses.')
-    expect(lineFor('partial', ['Lake house', 'Elm Street'])).toBe('Lake house and Elm Street can’t send notifications to this phone yet. This phone will try again when you next open Your houses.')
-    expect(lineFor('partial', ['Home', 'Lake house', 'Elm Street'])).toBe('Home, Lake house and Elm Street can’t send notifications to this phone yet. This phone will try again when you next open Your houses.')
+    expect(lineFor('partial', ['Lake house'])).toBe('Lake house can’t send notifications to this phone yet. This phone will try again when you next open Your homes.')
+    expect(lineFor('partial', ['Lake house', 'Elm Street'])).toBe('Lake house and Elm Street can’t send notifications to this phone yet. This phone will try again when you next open Your homes.')
+    expect(lineFor('partial', ['Home', 'Lake house', 'Elm Street'])).toBe('Home, Lake house and Elm Street can’t send notifications to this phone yet. This phone will try again when you next open Your homes.')
   })
   it('says what to do when the phone rules it out', () => {
     expect(lineFor('needs-install', [], IPHONE)).toBe('On iPhone, notifications only work once Elyir Home is on your Home Screen.')

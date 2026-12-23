@@ -231,7 +231,7 @@ describe('the line across the top of Home', () => {
 
   it('says what it is doing rather than lying about a house it has not read yet', () => {
     store.loaded = false
-    expect(houseLine()).toBe('Finding the house…')
+    expect(houseLine()).toBe('Finding the hub…')
     store.error = 'The hub is not answering.'
     expect(houseLine()).toBe('The hub is not answering.')
   })

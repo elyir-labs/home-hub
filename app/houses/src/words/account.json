@@ -1,31 +1,31 @@
 {
   "about": "Signing in to the Elyir Home app with the Elyir account, the same one as Elyir Bench: the first screen's sign-in buttons, the houses on the account and the invites waiting, and what goes wrong on the way.",
   "words": {
-    "doorsTitle": { "text": "Your houses on any phone", "where": "Large heading on the Elyir Home app's first screen, under a drawing of a house; shown only on a phone that has no house yet and isn't signed in", "note": "design/account-signin/, B, the first board" },
-    "doorsLede": { "text": "Sign in with your Elyir account, the same one as Elyir Bench, to see the houses on it and any you’re invited to.", "where": "Under the heading on the first screen of a phone with no house yet, above the three sign-in buttons" },
+    "doorsTitle": { "text": "Your homes on any phone", "where": "Large heading on the Elyir Home app's first screen, under a drawing of a house; shown only on a phone that has no house yet and isn't signed in", "note": "design/account-signin/, B, the first board" },
+    "doorsLede": { "text": "Sign in with your Elyir account, the same one as Elyir Bench, to see the homes on it and any you’re invited to.", "where": "Under the heading on the first screen of a phone with no house yet, above the three sign-in buttons" },
     "apple": { "text": "Continue with Apple", "where": "First sign-in button, on the first screen and on the houses sheet; goes to account.elyir.com and signs in with Apple" },
     "google": { "text": "Continue with Google", "where": "Second sign-in button, on the first screen and on the houses sheet; goes to account.elyir.com and signs in with Google" },
     "email": { "text": "Continue with email", "where": "Third sign-in button, on the first screen and on the houses sheet; goes to account.elyir.com and signs in with an email link" },
-    "noAccount": { "text": "No account?", "where": "Small line under the sign-in buttons on the first screen, before Add a house with its code and Try a pretend house" },
-    "addWithCode": { "text": "Add a house with a code", "where": "Link under the sign-in buttons on the first screen, after No account?; opens Add a house" },
+    "noAccount": { "text": "No account?", "where": "Small line under the sign-in buttons on the first screen, before Add a home with its code and Try a pretend home" },
+    "addWithCode": { "text": "Add a home with a code", "where": "Link under the sign-in buttons on the first screen, after No account?; opens Add a home" },
 
-    "mineTitle": { "text": "Your houses", "where": "Heading of the screen a signed-in phone with no house on it yet opens on; the account's email is under it" },
-    "mineNone": { "text": "No houses on this account yet. Houses you’re invited to show up here. To add a house you set up, open it in this app and tap Put it on my account on People.", "where": "On the signed-in screen when the account has no house this phone doesn't already have" },
-    "mineFoot": { "text": "Each house lists this phone on its People page, where anyone who can change things can remove it.", "where": "Under the list of houses on the signed-in screen" },
-    "mineAdd": { "text": "Add a house with a code", "where": "Button on the signed-in screen, under the list of houses; opens Add a house" },
+    "mineTitle": { "text": "Your homes", "where": "Heading of the screen a signed-in phone with no house on it yet opens on; the account's email is under it" },
+    "mineNone": { "text": "No homes on this account yet. Homes you’re invited to show up here. To add a home you set up, open it in this app and tap Put it on my account on People.", "where": "On the signed-in screen when the account has no house this phone doesn't already have" },
+    "mineFoot": { "text": "Each home lists this phone on its People page, where anyone who can change things can remove it.", "where": "Under the list of houses on the signed-in screen" },
+    "mineAdd": { "text": "Add a home with a code", "where": "Button on the signed-in screen, under the list of houses; opens Add a home" },
     "signOut": { "text": "Sign out", "where": "Link at the foot of the signed-in screen and of the houses sheet; forgets the account on this phone, never the houses already on it" },
     "yourAccount": { "text": "Your account", "where": "Link at the foot of the signed-in screen, beside Sign out; opens account.elyir.com" },
 
     "sheetLabel": { "text": "Your Elyir account", "where": "Screen reader label of the sign-in part of the houses sheet, on a phone that isn't signed in" },
-    "sheetTitle": { "text": "Your houses on any phone", "where": "Title of the sign-in part of the houses sheet, over the three sign-in buttons, on a phone that isn't signed in" },
-    "sheetSub": { "text": "Sign in with your Elyir account to open the houses on it without a code.", "where": "Under Your houses on any phone on the houses sheet" },
+    "sheetTitle": { "text": "Your homes on any phone", "where": "Title of the sign-in part of the houses sheet, over the three sign-in buttons, on a phone that isn't signed in" },
+    "sheetSub": { "text": "Sign in with your Elyir account to open the homes on it without a code.", "where": "Under Your homes on any phone on the houses sheet" },
 
     "invitedCap": { "text": "Invited", "where": "Small caption over the houses this account was invited to, on the signed-in screen and the houses sheet" },
-    "invitedByHome": { "text": "{name} invited you · Home only", "where": "Second line of an invite on the signed-in screen and the houses sheet; {name} is who invited you, like their email" },
+    "invitedByHome": { "text": "{name} invited you · At home only", "where": "Second line of an invite on the signed-in screen and the houses sheet; {name} is who invited you, like their email" },
     "invitedByAnywhere": { "text": "{name} invited you · Anywhere", "where": "Second line of an invite on the signed-in screen and the houses sheet, for an invite that works away from home; {name} is who invited you" },
-    "invitedHome": { "text": "You’re invited · Home only", "where": "Second line of an invite on the signed-in screen and the houses sheet, when the house didn't say who invited you" },
+    "invitedHome": { "text": "You’re invited · At home only", "where": "Second line of an invite on the signed-in screen and the houses sheet, when the house didn't say who invited you" },
     "invitedAnywhere": { "text": "You’re invited · Anywhere", "where": "Second line of an invite on the signed-in screen and the houses sheet, for an invite that works away from home, when the house didn't say who invited you" },
-    "opensHome": { "text": "Home only", "where": "Second line of a house on the account that isn't on this phone yet, when that person may use it at home only", "note": "Home only and Anywhere are the words People uses for the same choice (docs/wording.md)" },
+    "opensHome": { "text": "At home only", "where": "Second line of a house on the account that isn't on this phone yet, when that person may use it at home only", "note": "At home only and Anywhere are the words People uses for the same choice (docs/wording.md)" },
     "opensAnywhere": { "text": "Anywhere", "where": "Second line of a house on the account that isn't on this phone yet, when that person may use it away from home too" },
     "notNow": { "text": "Decline", "where": "Small link after an invite's second line; turns the invite down and takes it off the list", "note": "It tells the account the invite was declined (POST /v1/hubs/<id>/decline), so this is not a later: the old words, Not now, said it was" },
     "open": { "text": "Open", "where": "Button on a house on the account that isn't on this phone yet; opens it with no code" },
@@ -36,6 +36,6 @@
     "didntWork": { "text": "That didn’t work. Try again.", "where": "Error from the account when it gave no reason of its own, on the first screen, the signed-in screen or the houses sheet", "note": "Usually the account's own reason is shown instead" },
     "startedElsewhere": { "text": "That sign-in started in a different browser or app. Sign in again here.", "where": "Error on the first screen after signing in, when this phone has no record of starting it", "note": "On iPhone the Home Screen app and Safari keep separate storage, so a sign-in started in one can't finish in the other" },
     "signInAgain": { "text": "Your sign-in has ended. Sign in again.", "where": "Error on the signed-in screen or the houses sheet when the sign-in has ended, for example after signing out everywhere" },
-    "signInFirst": { "text": "Sign in with your Elyir account first: tap the house’s name at the top, then sign in.", "where": "Error toast on People after Put it on my account, when this phone has not signed in to the Elyir Home app yet" }
+    "signInFirst": { "text": "Sign in with your Elyir account first: tap the home’s name at the top, then sign in.", "where": "Error toast on People after Put it on my account, when this phone has not signed in to the Elyir Home app yet" }
   }
 }

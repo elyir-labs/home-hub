@@ -65,7 +65,7 @@ describe('turning, and putting it back', () => {
 describe('the door', () => {
   it('says where the screen is and what it does before anybody opens it', () => {
     expect(doorHint('Hallway', 'screen', 'Maple Court')).toBe('Hallway · shows Maple Court')
-    expect(doorHint('Hallway', 'hub', 'Maple Court')).toBe('Hallway · runs the house')
+    expect(doorHint('Hallway', 'hub', 'Maple Court')).toBe('Hallway · runs the home')
     expect(doorHint(null, null, 'Maple Court')).toBe('This screen')
   })
 })

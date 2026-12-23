@@ -23,12 +23,12 @@ test.describe('on a phone', () => {
   test('a phone that has not moved gets one line, and it opens the move', async ({ page }) => {
     await withAddress(page)
     await page.goto('/')
-    const line = page.locator('.nudge', { hasText: 'The house works away from home now' })
+    const line = page.locator('.nudge', { hasText: 'Away from home is on' })
     await expect(line).toHaveCount(1)
     await expect(line).toContainText('Switch this phone to home.elyir.com once')   // into the app since 3 October (design/houses/, MoveToApp), at home.elyir.com since 22 December
     await line.click()
     const move = page.locator('main.move')
-    await expect(move.locator('h1')).toHaveText('One app for your houses.')
+    await expect(move.locator('h1')).toHaveText('One app for your homes.')
     await expect(move.locator('.setup-lede')).toContainText('home.elyir.com')
     await expect(move.locator('.move-steps li')).toHaveCount(3)
     await expect(move.locator('.move-steps li').nth(1)).toContainText('Add it to your Home Screen')
@@ -46,7 +46,7 @@ test.describe('on a phone', () => {
     const door = page.getByRole('button', { name: /Add this phone to Elyir Home/ })
     await expect(door).toBeVisible()
     await door.click()
-    await expect(page.locator('main.move h1')).toHaveText('One app for your houses.')
+    await expect(page.locator('main.move h1')).toHaveText('One app for your homes.')
     // This house closes, so the page is what the tap shows and not something behind it (12 December).
     await expect(page.locator('.house-panel, [role="dialog"]')).toHaveCount(0)
     const go = page.locator('main.move').getByRole('button', { name: 'Switch this phone' })
@@ -59,7 +59,7 @@ test.describe('on a phone', () => {
     await withAddress(page, { ...ME, phone: { ...ME.phone, moved: true, in_app: true } })
     await page.goto('/')
     await expect(page.locator('.nudge').first()).toBeVisible()            // the band is up, so an absence means something
-    await expect(page.locator('.nudge', { hasText: 'The house works away from home now' })).toHaveCount(0)
+    await expect(page.locator('.nudge', { hasText: 'Away from home is on' })).toHaveCount(0)
   })
 
   test('People on a phone puts the two answers under the name, with Remove still on the first line', async ({ page }) => {

@@ -343,7 +343,7 @@ class TheRowThatAsked(Base):
         await self.sockets[-1].notify("notify_intent_update", PRINTING)
         await turn()
         ask = self.p.status()["asks"][0]
-        self.assertEqual((ask["state"], ask["title"], ask["detail"]), ("allowed", "Atlas is in the house", "Printing Phone stand, 42%."))
+        self.assertEqual((ask["state"], ask["title"], ask["detail"]), ("allowed", "Atlas is in the home", "Printing Phone stand, 42%."))
         self.p.clear_answers()
         self.assertEqual(self.p.status()["asks"], [])
 

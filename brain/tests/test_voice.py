@@ -63,14 +63,14 @@ class SpokenTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(why["kind"], "explain")
         self.assertEqual(why["spoken"], "The answer is on the screen.")
         self.assertNotIn("evening routine", why["spoken"])          # the paragraph itself, never
-        self.assertEqual(spoken_line({"kind": "rule", "text": "x"}), "The house wrote that up as a routine. It's waiting under Routines.")
+        self.assertEqual(spoken_line({"kind": "rule", "text": "x"}), "Wrote that up as a routine. It's waiting under Routines.")
 
     async def test_not_understood_says_so_and_never_reads_a_list_of_things_to_type(self):
         short = NotUnderstood("There is no lock in the house yet.")
         self.assertEqual(short.spoken, "There is no lock in the house yet.")
         long = NotUnderstood('The house didn\'t catch that. Try "kitchen lights off", "movie in the den" or '
                              '"is the front door locked?". Connect the assistant under Routines to ask in your own words.')
-        self.assertEqual(long.spoken, "The house didn't catch that.")
+        self.assertEqual(long.spoken, "Didn't catch that.")
 
     async def test_how_it_arrived_is_kept_with_the_sentence(self):
         """The log is what the grammar grows from, and people do not type the sentences they say."""

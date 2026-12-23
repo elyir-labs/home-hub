@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Privacy · Elyir Home Hub</title>
-<meta name="description" content="What leaves a house that runs Elyir Home Hub, what this website and the waitlist keep, and what our away-from-home service sees.">
+<meta name="description" content="What leaves a home that runs Elyir Home Hub, what this website and the waitlist keep, and what our away-from-home service sees.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -48,8 +48,8 @@
 
   <main>
     <p class="label">Privacy · 23 December 2026</p>
-    <h1>What leaves your house</h1>
-    <p class="lede">The hub runs in your house. Your rooms, your lights, your cameras and who is home are kept on the hub, not with us. Neither the hub nor this website tracks you.</p>
+    <h1>What leaves your home</h1>
+    <p class="lede">The hub runs in your home. Your rooms, your lights, your cameras and who is home are kept on the hub, not with us. Neither the hub nor this website tracks you.</p>
     <p>Below is everything that does leave, and why. The hub's code is public, so anyone can check this page against it: <a href="https://github.com/elyir-labs/home-hub">github.com/elyir-labs/home-hub</a>.</p>
 
     <h2>This website and the waitlist</h2>
@@ -59,12 +59,12 @@
     <h2>What the hub sends on its own</h2>
     <ul>
       <li><b>Updates.</b> Every 6 hours the hub asks GitHub whether there is a newer release, and downloads it from GitHub.</li>
-      <li><b>Weather.</b> The Norwegian weather service (MET Norway) is given the house's location, so the wall can show the weather there.</li>
-      <li><b>Paintings, only when you turn art on.</b> The first time one of your screens shows art, the hub downloads the paintings once from our own site, art.elyir.com. Like any request, it carries the house’s internet address, and nothing else about the house.</li>
-      <li><b>3D printers.</b> Every 5 minutes the hub asks our service which Elyir Bench printers share its internet connection. Like any request, it carries the house’s internet address.</li>
-      <li><b>Your Elyir account, only if the house is on one.</b> Every 5 minutes the hub tells the account the house’s name and the addresses the hub answers at, and the account replies with the people who belong to the house. When somebody opens the house signed in, the hub checks their one-time pass with the account.</li>
-      <li><b>Notifications, only on phones that turn them on.</b> A phone’s browser delivers them through its maker’s service: Apple, Google or Mozilla. For the Elyir Home app, the hub hands them to our service, which passes them to Apple. Each notification is encrypted for the phone, so these services can see that the house sent the phone a notification, and when, but not what it says.</li>
-      <li><b>Finding your town, only when you ask.</b> During setup, searching for a town asks Open-Meteo. <i>Use where I am</i> asks ipwho.is to place the house by its internet address. Naming a spot on the map asks OpenStreetMap.</li>
+      <li><b>Weather.</b> The Norwegian weather service (MET Norway) is given your home’s location, so the wall can show the weather there.</li>
+      <li><b>Paintings, only when you turn art on.</b> The first time one of your screens shows art, the hub downloads the paintings once from our own site, art.elyir.com. Like any request, it carries your internet address, and nothing else about your home.</li>
+      <li><b>3D printers.</b> Every 5 minutes the hub asks our service which Elyir Bench printers share its internet connection. Like any request, it carries your internet address.</li>
+      <li><b>Your Elyir account, only if your home is on one.</b> Every 5 minutes the hub tells the account your home’s name and the addresses the hub answers at, and the account replies with the people who belong to it. When somebody opens your home signed in, the hub checks their one-time pass with the account.</li>
+      <li><b>Notifications, only on phones that turn them on.</b> A phone’s browser delivers them through its maker’s service: Apple, Google or Mozilla. For the Elyir Home app, the hub hands them to our service, which passes them to Apple. Each notification is encrypted for the phone, so these services can see that your hub sent the phone a notification, and when, but not what it says.</li>
+      <li><b>Finding your town, only when you ask.</b> During setup, searching for a town asks Open-Meteo. <i>Use where I am</i> asks ipwho.is to place your home by its internet address. Naming a spot on the map asks OpenStreetMap.</li>
       <li><b>Accounts you connect.</b> A camera, doorbell or thermostat that you connect through its maker’s account talks to that company the way the maker’s own app would, and that company’s terms apply.</li>
     </ul>
 
@@ -77,19 +77,19 @@
     <p>Camera video goes from the camera to your screens through the hub. Away from home, it goes straight from the hub to your phone when it can, and otherwise through our service, encrypted so that we can’t see it.</p>
 
     <h2>Away from home</h2>
-    <p>When away from home is on, your phones reach the house through our service. The connection is encrypted from your phone to your hub, and our service passes it along without being able to read it. The service runs on a server we rent from Hetzner in Ashburn, Virginia, in the United States.</p>
-    <p>For each house the service keeps:</p>
+    <p>When away from home is on, your phones reach your hub through our service. The connection is encrypted from your phone to your hub, and our service passes it along without being able to read it. The service runs on a server we rent from Hetzner in Ashburn, Virginia, in the United States.</p>
+    <p>For each home the service keeps:</p>
     <ul>
-      <li>the name the hub made up for the house’s web address (never the name you gave the house), and a one-way fingerprint of the hub’s secret, never the secret itself</li>
-      <li>when that name was taken, and the date the house is paid up to</li>
+      <li>the name the hub made up for your home’s web address (never the name you gave your home), and a one-way fingerprint of the hub’s secret, never the secret itself</li>
+      <li>when that name was taken, and the date it is paid up to</li>
       <li>the internet address the hub last connected from, and when</li>
     </ul>
-    <p>Its connection logs say which house connected, when, and how much went through. They are kept for 7 days.</p>
+    <p>Its connection logs say which home connected, when, and how much went through. They are kept for 7 days.</p>
     <p>Paying isn't set up yet. When it is, this page will say who handles payments and what they keep.</p>
-    <p>If you stop paying, only using the house away from home stops. The name stays reserved for the house, so you can turn it back on later. To have it removed, write to <b>privacy@elyir.app</b>.</p>
+    <p>If you stop paying, only away from home stops. The name stays reserved for your home, so you can turn it back on later. To have it removed, write to <b>privacy@elyir.app</b>.</p>
 
     <h2>Phones</h2>
-    <p>The hub keeps a list of the phones that have joined the house, with a one-way fingerprint of each phone’s key. The Elyir Home app keeps the list of your houses on the phone. If you sign in with an Elyir account, the account also keeps your email address and which houses you belong to or were invited to. When the app asks which houses are on the Wi-Fi it’s using, our service sees the phone’s internet address.</p>
+    <p>The hub keeps a list of the phones that have joined your home, with a one-way fingerprint of each phone’s key. The Elyir Home app keeps the list of your homes on the phone. If you sign in with an Elyir account, the account also keeps your email address and which homes you belong to or were invited to. When the app asks which homes are on the Wi-Fi it’s using, our service sees the phone’s internet address.</p>
 
     <p class="fine">When what the hub sends changes, this page changes with it, and the date at the top moves. Questions: privacy@elyir.app.</p>
   </main>

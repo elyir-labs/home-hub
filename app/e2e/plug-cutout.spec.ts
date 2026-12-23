@@ -5,7 +5,7 @@
    pane, and the pane says what happened and the one step, with Switch it on left in place and disabled. */
 import { expect, test, type Page } from '@playwright/test'
 
-const AT = Date.parse('2026-12-18T12:52:00-06:00') / 1000   // the browser is in the house's zone (playwright.config.ts), the runner may not be
+const AT = Date.parse('2026-12-18T12:52:00-06:00') / 1000   // the browser is in the home's zone (playwright.config.ts), the runner may not be
 
 async function cutOff(page: Page) {
   await page.route('**/home', async r => {

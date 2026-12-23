@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/* What the house heard (design/listening/, Heard-Phone): each sentence said to a screen as the hub heard it,
+/* What the hub heard (design/listening/, Heard-Phone): each sentence said to a screen as the hub heard it,
    with what came of it, and the misheard ones plain to see. */
 import { expect, test } from '@playwright/test'
 

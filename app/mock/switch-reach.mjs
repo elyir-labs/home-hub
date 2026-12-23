@@ -21,7 +21,7 @@ function card(room, name, step, state, id) {
   if (state === 'waiting') return { title: label, rows: [], text: ['Asking it now.'] }
   if (state === 'none') return { title: `${label} isn’t reaching the hub`, bad: true, rows: [], text: ['No answer since Tuesday.',
     `It may have no power, or be too far from the other switches for them to pass its messages on. If its light works from the wall, a bridge nearer ${there} would bring it in.`],
-    remove: { button: 'Remove it from the house', text: `If this switch is gone, or was added again under a new name, take it out. Its light leaves ${there} and the hub stops waiting for it.` },
+    remove: { button: 'Remove it from the home', text: `If this switch is gone, or was added again under a new name, take it out. Its light leaves ${there} and the hub stops waiting for it.` },
     removed: { title: `${label} was removed`, button: 'Put it back', text: [`Just now. Its light is out of ${there}, and the hub no longer waits for it.`,
       'A switch still on the wall keeps working its light by hand. To use it from the hub, add it again.'] } }
   const rows = [['Last answered', state === 'slow' ? 'just now, on the third try' : 'just now'], ['Reaches the hub', STEPS[step]]]
@@ -75,10 +75,10 @@ export function checkSwitches() { started = Date.now(); return switchReach() }
 const NEVER = [['0031', 'Kitchen', 'Under cabinet'], ['0032', 'Dining room', 'Ceiling'], ['0033', null, 'A switch']]
 export function leftovers(reach, gone = new Set()) {
   const more = NEVER.filter(([id]) => !gone.has(id)).map(([id, room, name]) => {
-    const label = room ? `${room} · ${name}` : name, there = room ? `the ${room.toLowerCase()}` : 'the house'
+    const label = room ? `${room} · ${name}` : name, there = room ? `the ${room.toLowerCase()}` : 'the home'
     return { switch: id, room, name, state: 'none', step: null, hears: [], way: [], card: { title: `${label} isn’t reaching the hub`, bad: true, rows: [],
       text: ['It has not answered.', 'It may have no power, or be too far from the other switches for them to pass its messages on. If its light works from the wall, a bridge nearer would bring it in.'],
-      remove: { button: 'Remove it from the house', text: `If this switch is gone, or was added again under a new name, take it out. Its light leaves ${there} and the hub stops waiting for it.` },
+      remove: { button: 'Remove it from the home', text: `If this switch is gone, or was added again under a new name, take it out. Its light leaves ${there} and the hub stops waiting for it.` },
       removed: { title: `${label} was removed`, button: 'Put it back', text: [`Just now. Its light is out of ${there}, and the hub no longer waits for it.`,
         'A switch still on the wall keeps working its light by hand. To use it from the hub, add it again.'] } } }
   })

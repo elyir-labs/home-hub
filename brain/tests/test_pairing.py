@@ -147,7 +147,7 @@ class ZigbeeTests(unittest.TestCase):
         async def go():
             hub = FakeHub(); hub.ha.fail.add("mqtt/subscribe"); p = Pairing(hub)
             s = await p.start("zigbee")
-            self.assertEqual(s, s | {"state": "failed", "text": "The house couldn't start looking for it. Try again in a moment."})
+            self.assertEqual(s, s | {"state": "failed", "text": "The hub couldn't start looking for it. Try again in a moment."})
         run(go())
 
 
@@ -272,7 +272,7 @@ class ByItsCodeTests(unittest.TestCase):
         async def go():
             hub, p = self.hub(); hub.ha.fail.add("zwave_js/parse_qr_code_string")
             s = await p.start("zwave", QR)
-            self.assertEqual(s["state"], "failed"); self.assertIn("not one this house can use", s["text"])
+            self.assertEqual(s["state"], "failed"); self.assertIn("not one this hub can use", s["text"])
         run(go())
 
 

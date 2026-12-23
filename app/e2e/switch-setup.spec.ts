@@ -112,7 +112,7 @@ test('a switch that joined and was not finished is finished by Try again, not lo
 
   // design/adding-wait/, B: it joined, so the heading says so, and the list shows the part it stopped at
   await expect(page.getByText('It joined, but it isn’t set up yet.')).toBeVisible()
-  await expect(page.locator('.add-steps li.done')).toHaveText(['Found your switch', 'It joined the house'])
+  await expect(page.locator('.add-steps li.done')).toHaveText(['Found your switch', 'It joined the home'])
   await expect(page.locator('.add-steps li.stopped')).toContainText('Setting it up to work its light')
   await expect(page.locator('.add-steps li.stopped small')).toHaveText('The bridge could not reach the wall switches.')
   await expect(page.getByText(/Try again carries on from here/)).toBeVisible()
@@ -139,8 +139,8 @@ test('while a switch is added the screen ticks off each part as the house gets t
 
   await expect(page.getByText('Adding it…')).toBeVisible()
   await expect(page.locator('.adding .bridge-bar')).toHaveCount(0)
-  await expect(page.locator('.add-steps li')).toHaveText(['Found your switch', 'It joined the house', 'Setting it up to work its light', 'Finding its light'])
-  await expect(page.locator('.add-steps li.live')).toHaveText('It joined the house')
+  await expect(page.locator('.add-steps li')).toHaveText(['Found your switch', 'It joined the home', 'Setting it up to work its light', 'Finding its light'])
+  await expect(page.locator('.add-steps li.live')).toHaveText('It joined the home')
   at = 'setup'
   await expect(page.locator('.add-steps li.live')).toHaveText('Setting it up to work its light')
   await expect(page.locator('.add-steps li.done')).toHaveCount(2)

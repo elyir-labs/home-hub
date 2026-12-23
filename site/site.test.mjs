@@ -20,7 +20,7 @@ const at = (s) => { const i = page.indexOf(s); assert.notEqual(i, -1, `the page 
 
 test('the top is D: what it is, the computer first, then Try it live, then the line for one ready to plug in', () => {
   const hero = page.slice(at('<header class="hero">'), at('</header>'))
-  assert.match(hero, /<h1>Your house, on one screen\.<\/h1>/)
+  assert.match(hero, /<h1>Your home, on one screen\.<\/h1>/)
   const computer = hero.indexOf('Put it on a computer you have'), live = hero.indexOf('Try it live'), ask = hero.indexOf('Want one ready to plug in?')
   assert.ok(computer > 0 && computer < live && live < ask, 'the two buttons, then the line under them')
   assert.match(hero, /class="pill lamp door-get"/, 'on a computer, the computer is the lit button')
@@ -44,8 +44,8 @@ test('below the top: what it does, the day, the pretend house, what it works wit
 test("the command is the site's own, and the pretend house starts when asked, at /try", () => {
   assert.match(page, /curl -fsSL https:\/\/hub\.elyir\.com\/install \| sudo bash/)
   const pretend = page.slice(at('id="try"'), at('id="get"'))
-  assert.match(text(pretend), /A pretend house on the hub’s real screens\. Tap the lights, run Bedtime or type kitchen lights off ?\. Nothing loads until you start it\./)
-  assert.match(pretend, /<a class="veil" href="\/try\/"><span>Start the pretend house<\/span><\/a>/)
+  assert.match(text(pretend), /A pretend home on the hub’s real screens\. Tap the lights, run Bedtime or type kitchen lights off ?\. Nothing loads until you start it\./)
+  assert.match(pretend, /<a class="veil" href="\/try\/"><span>Start the pretend home<\/span><\/a>/)
   assert.ok(!pretend.includes('<iframe'), 'nothing of the house loads until somebody asks')
 })
 
@@ -81,7 +81,7 @@ test('what it does, what it works with and the questions are design/site-more\'s
 })
 
 test('nobody signs in to a house, and the page says "your household", not our "let in"', () => {
-  assert.match(page, /<a class="signin" href="https:\/\/home\.elyir\.com">Open your house<\/a>/)
+  assert.match(page, /<a class="signin" href="https:\/\/home\.elyir\.com">Open your home<\/a>/)
   for (const phrase of ['Sign in', 'let in', 'from outside']) assert.ok(!text(page).includes(phrase), `the page says ${phrase}`)
 })
 

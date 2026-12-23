@@ -42,9 +42,9 @@ test('a screen asked to run a house of its own says what that means first', asyn
   await page.goto('/?sheet=screen&at=19:40', { waitUntil: 'networkidle' })
   await page.locator('.page-screen li', { hasText: 'What it does' }).getByRole('button', { name: 'Change' }).click()
   const ask = page.getByRole('dialog', { name: 'What should this screen do?' })
-  await expect(ask.locator('.ts-choice.on')).toContainText('Run a house of its own')
-  await ask.getByRole('button', { name: 'Start a new house here' }).click()
-  await expect(ask).toContainText('Starting a new house here')
+  await expect(ask.locator('.ts-choice.on')).toContainText('Run a home of its own')
+  await ask.getByRole('button', { name: 'Start a new home here' }).click()
+  await expect(ask).toContainText('Starting a new home here')
   expect(sent).toEqual([{ path: '/role', body: { to: 'hub' } }])
 })
 
@@ -54,7 +54,7 @@ test('the hub\'s own screen offers to show another hub only when there is one', 
   await expect(page.locator('.page-screen li', { hasText: 'Restart' })).toContainText('restarting it restarts the house')
   await page.locator('.page-screen li', { hasText: 'What it does' }).getByRole('button', { name: 'Change' }).click()
   const ask = page.getByRole('dialog', { name: 'What should this screen do?' })
-  await expect(ask.getByRole('button', { name: /Show the house from another hub/ })).toBeDisabled()
+  await expect(ask.getByRole('button', { name: /Show a home from another hub/ })).toBeDisabled()
   await expect(ask).toContainText('There’s no other hub on your Wi‑Fi.')
 })
 

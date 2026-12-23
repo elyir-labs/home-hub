@@ -122,7 +122,7 @@ describe('a door the house only watches', () => {
   })
   it('says what to use instead, in a household\'s words', () => {
     expect(WATCHED.use).toBe('Opens and closes from its remote, or the button by the door')
-    expect(WATCHED.why).toBe("The house can see this door and can't move it.")
+    expect(WATCHED.why).toBe("The hub can see this door and can't move it.")
     for (const w of Object.values(WATCHED)) expect(w).not.toMatch(/listen|wire|state|sensor|beam|contact/i)
   })
 })

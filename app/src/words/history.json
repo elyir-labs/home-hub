@@ -10,11 +10,11 @@
     "changesSub": { "text": "Renames, rooms, accounts, routines and phones, and which phone asked for each.", "where": "Small line under Who changed what on What happened" },
 
     "changesLede": { "text": "Every change that needs the passcode, and which phone asked for it, kept for a year.", "where": "First line of the Who changed what page", "note": "Exactly what needs the passcode to do is what is listed here; 365 days (A_YEAR in brain/hub/events.py)" },
-    "changesEmpty": { "text": "Nothing has been changed about the house yet.", "where": "Who changed what when there is nothing to list" },
+    "changesEmpty": { "text": "Nothing has been changed about this home yet.", "where": "Who changed what when there is nothing to list" },
     "showOlder": { "text": "Show older changes", "where": "Button at the foot of Who changed what when more rows are folded away", "note": "Each tap shows 30 more" },
-    "showOlderSub": { "one": "1 more. The house keeps them for a year.", "other": "{n} more. The house keeps them for a year.", "where": "Small line under Show older changes; {n} is how many rows are still folded away" },
+    "showOlderSub": { "one": "1 more. The hub keeps them for a year.", "other": "{n} more. The hub keeps them for a year.", "where": "Small line under Show older changes; {n} is how many rows are still folded away" },
     "mostRecent": { "text": "Showing the most recent changes. Older ones are kept for a year.", "where": "Foot of Who changed what when the hub sent only the newest changes and has older ones" },
-    "beforeCode": { "text": "Before the passcode was set on {date} the house could not tell its phones apart, so changes from before then say {someone} and nothing more.", "where": "Note at the foot of Who changed what, on a house that has set a passcode; {date} is the day it was set, in bold; {someone} is the someone entry, in bold" },
+    "beforeCode": { "text": "Before the passcode was set on {date} the hub could not tell its phones apart, so changes from before then say {someone} and nothing more.", "where": "Note at the foot of Who changed what, on a house that has set a passcode; {date} is the day it was set, in bold; {someone} is the someone entry, in bold" },
     "someone": { "text": "Someone", "where": "Bold word inside the note at the foot of Who changed what", "note": "Must match the word the hub writes for an unknown person in each row (brain/hub/happened.py)" }
   }
 }

@@ -101,7 +101,7 @@ export function developerRoute(req, res, p) {
     else if (p === '/developer/screens/update') d.screens.forEach(s => { if (s.current === false) s.updating = true })
     else if (/^\/developer\/screens\/[^/]+\/update$/.test(p)) {
       const s = d.screens.find(x => x.id === decodeURIComponent(p.split('/')[3]))
-      if (!s) return send(res, { detail: 'That screen isn’t in this house.' }, 404)
+      if (!s) return send(res, { detail: 'That screen isn’t in this home.' }, 404)
       s.updating = true
     } else return send(res, { detail: 'Not Found' }, 404)
     send(res, d)

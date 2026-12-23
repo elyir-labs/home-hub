@@ -352,7 +352,7 @@ class Assistant:
         when = lambda ts: datetime.fromtimestamp(ts, self.hub.tz).strftime("%a %H:%M")
         out = []
         for e in sorted(told + seen, key=lambda e: e["ts"]):
-            who = names.get(e["subject"], "the whole house" if e["subject"] == "home" else e["subject"])
+            who = names.get(e["subject"], "the whole home" if e["subject"] == "home" else e["subject"])
             line = f"{when(e['ts'])}  {e['kind']}: {who} {e['old'] or '?'} -> {e['new']} (by {e['source']})"
             if e["kind"] != "state" and e.get("detail"):
                 try:
@@ -367,8 +367,8 @@ class Assistant:
         room = self.hub.home.rooms.get(room_id)
         if room_id != "home" and not room: raise AssistantError(wording("assistant.unknownRoom"), 404)
         question = " ".join((question or "").split()) or "Why is this room the way it is?"
-        name = room.name if room else "the whole house"
-        state = (f"It is set to {room.intent}, by {room.set_by or 'nobody yet'}" + (f", held until {datetime.fromtimestamp(room.hold_until, self.hub.tz).strftime('%H:%M')}" if room and room.hold_until else "")) if room else f"The house is set to {self.hub.home.intent}"
+        name = room.name if room else "the whole home"
+        state = (f"It is set to {room.intent}, by {room.set_by or 'nobody yet'}" + (f", held until {datetime.fromtimestamp(room.hold_until, self.hub.tz).strftime('%H:%M')}" if room and room.hold_until else "")) if room else f"The home is set to {self.hub.home.intent}"
         routines = [f"  {r.get('name')}" for r in self.hub.engine.raw.get("rules", [])
                     if isinstance(r, dict) and set(rules_mod.rooms_of(r)) & {room_id, "home"}]
         user = "\n".join([f"Room: {name}. {state}. Now: {datetime.now(self.hub.tz).strftime('%A %H:%M')}.",
