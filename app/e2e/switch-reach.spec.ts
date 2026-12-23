@@ -56,7 +56,7 @@ test('on a phone the rings are a list', async ({ page }) => {
   await page.locator('.hub-switches').getByRole('button', { name: 'Look' }).click()
   const sheet = page.getByRole('dialog', { name: 'Light switches' })
   await expect(sheet.locator('.sr-map')).toBeHidden()
-  await expect(sheet.locator('.sr-groups h3')).toHaveText(['The bridge talks to it directly', 'One switch passes it on', 'Two switches pass it on', 'Not reaching the hub'])
+  await expect(sheet.locator('.sr-groups h3')).toHaveText(['The bridge talks to it directly', '1 switch passes it on', '2 switches pass it on', 'Not reaching the hub'])
   await expect(sheet.locator('.sr-groups li')).toHaveCount(9)
 })
 
