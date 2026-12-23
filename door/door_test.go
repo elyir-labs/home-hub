@@ -22,6 +22,7 @@ import (
 
 // cloudflare stands in for cloud/api's door: the hub's socket, and a phone's call handed to it and answered.
 type cloudflare struct {
+	wmu     sync.Mutex
 	mu      sync.Mutex
 	ws      *websocket.Conn
 	waiting map[string]chan json.RawMessage
@@ -70,8 +71,14 @@ func (c *cloudflare) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		c.waiting[id] = ch
 		ws := c.ws
 		c.mu.Unlock()
+		if ws == nil {
+			http.Error(w, "nobody home", 503)
+			return
+		}
 		raw, _ := json.Marshal(map[string]any{"call": id, "from": "192.0.2.5", "body": json.RawMessage(body)})
+		c.wmu.Lock()
 		ws.Write(r.Context(), websocket.MessageText, raw)
+		c.wmu.Unlock()
 		select {
 		case b := <-ch:
 			w.Write(b)
@@ -114,6 +121,22 @@ func (b *brain) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintf(w, `{"got":%d}`, n)
 	case "/big":
 		w.Write([]byte(strings.Repeat("x", 3<<20)))
+	case "/stream":
+		ws, err := websocket.Accept(w, r, &websocket.AcceptOptions{Subprotocols: []string{"hub"}})
+		if err != nil {
+			return
+		}
+		defer ws.CloseNow()
+		fmt := map[string]string{"via": r.Header.Get("X-Hub-Via"), "origin": r.Header.Get("Origin"), "proto": r.Header.Get("Sec-WebSocket-Protocol")}
+		raw, _ := json.Marshal(fmt)
+		ws.Write(r.Context(), websocket.MessageText, raw)
+		for {
+			kind, data, err := ws.Read(r.Context())
+			if err != nil {
+				return
+			}
+			ws.Write(r.Context(), kind, append([]byte("echo:"), data...))
+		}
 	case "/events":
 		w.Header().Set("Content-Type", "text/event-stream")
 		for i := 0; ; i++ {
@@ -321,6 +344,46 @@ func TestAnEventStreamStopsWhenThePhoneLetsGo(t *testing.T) {
 		time.Sleep(50 * time.Millisecond)
 	}
 	t.Fatal("the brain kept streaming after the phone closed the channel")
+}
+
+func TestTheBrainsWebsocketsCrossToo(t *testing.T) {
+	r := start(t)
+	pc, _ := r.phone("good")
+	dc, err := pc.CreateDataChannel("ws", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := make(chan webrtc.DataChannelMessage, 8)
+	dc.OnOpen(func() {
+		raw, _ := json.Marshal(map[string]any{"path": "/stream", "protocols": []string{"hub", "pass"}, "headers": map[string]string{"Origin": "https://elsewhere.example"}})
+		dc.SendText(string(raw))
+		dc.SendText("hello")
+		dc.Send([]byte{1, 2, 3})
+	})
+	dc.OnMessage(func(m webrtc.DataChannelMessage) { got <- m })
+	next := func() webrtc.DataChannelMessage {
+		select {
+		case m := <-got:
+			return m
+		case <-time.After(10 * time.Second):
+			t.Fatal("the socket said nothing")
+		}
+		return webrtc.DataChannelMessage{}
+	}
+	if m := next(); string(m.Data) != `{"open":true,"protocol":"hub"}` {
+		t.Fatalf("open: %s", m.Data)
+	}
+	var first map[string]string
+	json.Unmarshal(next().Data, &first)
+	if first["origin"] != "" || strings.ReplaceAll(first["proto"], " ", "") != "hub,pass" {
+		t.Fatalf("the brain saw %v", first)
+	}
+	if m := next(); !m.IsString || string(m.Data) != "echo:hello" {
+		t.Fatalf("text: %v %q", m.IsString, m.Data)
+	}
+	if m := next(); m.IsString || string(m.Data) != "echo:\x01\x02\x03" {
+		t.Fatalf("binary: %v %q", m.IsString, m.Data)
+	}
 }
 
 func TestWhereAPhoneIs(t *testing.T) {

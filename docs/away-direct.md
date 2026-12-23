@@ -134,13 +134,17 @@ What `cloud/api/src/door.ts` passes, for `door` on the hub and the channel in th
 
 ## The channel's messages
 
-What `door/peer.go` carries, for the app's end to be built against. One request a data channel, labeled `http`; the
-connection's other channels are the app's own and are closed by the hub.
+What `door/peer.go` carries, for the app's end to be built against. One request a data channel, labeled `http`, or
+one of the brain's websockets (the live updates, a camera's signaling, the voice), labeled `ws`; a channel with any
+other label is closed by the hub.
 
 - The phone sends its request's head as text, `{"method", "path", "headers": {name: value}}`, then the body as binary
   messages of at most 16 KB, then the text `end`. A GET sends `end` straight away.
 - The hub answers `{"status", "headers": {name: [values]}}` as text, the body as binary messages, then `end`. An event
   stream is a body that doesn't end; the phone closes the channel to stop it, and the brain's request ends with it.
+- A `ws` channel starts with `{"path", "protocols": [...], "headers"}` as text and the hub's answer, `{"open": true,
+  "protocol"}` or `{"open": false, "status"}`. After that each message is the socket's own, text as text and binary as
+  binary, and closing either end closes the other. The pass goes as the `hub, <pass>` subprotocol, as it does today.
 - The brain sees the request as one that came through the house's own front door, with `X-Forwarded-For` set to the
   phone's address and `X-Hub-Via: relay` unless the connection arrived from the house's own network (a private address,
   or the `.local` name a browser gives its own network). Whatever the phone put in those headers, or in `Host`, is
