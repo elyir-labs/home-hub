@@ -11,7 +11,7 @@ one starts home-only: reaching the house from outside is a separate promotion (t
 exists, checks `remote`). Without a code the house is open on the LAN, as it always was; the join
 screen never appears, and setting a code is what turns the door on.
 """
-import hashlib, json, os, secrets, time, uuid
+import hashlib, json, os, re, secrets, time, uuid
 from pathlib import Path
 
 from .settings import DATA
@@ -374,7 +374,9 @@ class Phones:
 # /bridge/firmware/ is a puck, not a phone: it has broker credentials and no cookie. What it fetches
 # carries no secret -- the shipped image is blank until the cable writes to it -- and the only name
 # that answers is the hash the hub is offering today (hub/bridge_updates.py).
-OPEN_PREFIXES = ("/phones/claim/", "/assets/", "/sounds/", "/icons/", "/bridge/firmware/")
+OPEN_PREFIXES = ("/phones/claim/", "/assets/", "/sounds/", "/icons/", "/bridge/firmware/", "/looks/")
+# The rooms' built-in pictures (app/public/rooms/), which share /rooms/ with the house's own room routes.
+ROOM_PICTURE = re.compile(r"/rooms/(small/)?[a-z]+\.webp")
 OPEN_PATHS = {"/", "/nest", "/nest/setup/open", "/alive", "/phones/here", "/phones/me", "/phones/ask", "/phones/account", "/phones/code", "/phones/plugged-in", "/phones/move/claim", "/qr.svg", "/phone", "/index.html", "/manifest.webmanifest", "/sw.js", "/favicon.ico", "/favicon.svg", "/robots.txt",
               "/screens/report"}   # a screen's own unit, which has no cookie: hub/developer.py names it by a key of its own
 OPEN_SUFFIXES = (".js", ".css", ".svg", ".png", ".ico", ".woff2", ".webmanifest", ".json", ".html", ".txt", ".map")
@@ -467,7 +469,7 @@ def away_refusal(phone: dict | None, let_out: bool = False) -> dict:
 def open_to_strangers(method: str, path: str) -> bool:
     """What the panel needs before it is paired: the app itself, the join screen's own routes, and the sounds a speaker fetches."""
     if method.upper() in ("OPTIONS", "HEAD"): return True
-    if path in OPEN_PATHS or path.startswith(OPEN_PREFIXES): return True
+    if path in OPEN_PATHS or path.startswith(OPEN_PREFIXES) or ROOM_PICTURE.fullmatch(path): return True
     # The panel's own files by their extension -- but only at the top, where the build puts the few that are
     # not under /assets/ (manifest.json, the icons). Anywhere deeper it was a hole: an API path whose last
     # part happened to end in .js or .json passed without a phone, and a device id is shaped domain.name,
