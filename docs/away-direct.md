@@ -103,7 +103,11 @@ two and no house is ever without a way in.
    name made and released for it: a hub's socket, a phone's call answered through it, and Cloudflare's TURN logins.
 3. `door` on the hub and the channel in the Elyir Home app, the panel over it, video included. Tried on the maker's
    house against `api-next`, from a phone on mobile data and at home. `door` is built (`door/`, tests that carry a real
-   WebRTC connection end to end); it runs beside `frpc` behind its own compose profile until the switch.
+   WebRTC connection end to end); it runs beside `frpc` behind its own compose profile until the switch. The phone's
+   end is built too (`app/src/channel.ts`, held to the real `door` by `app/tests/channel.door.test.ts`), and the panel
+   sends every request, websocket and picture over it once Elyir Home hands it a channel. A phone tries it with
+   `home.elyir.com/?channel=next` (`=off` to stop). Until the panel's files come from Cloudflare, the panel itself still
+   loads the way it does today and only what it asks the house goes over the channel.
 4. The switch: the service's rows copied, `api.elyir.app` moved to the Worker, hubs swap `frpc` for `door` with their
    next update, and each phone uses the channel from its next open. Nothing to do on the phone. The box stops
    carrying houses.
@@ -152,3 +156,10 @@ other label is closed by the hub.
 - The knock's proof is HMAC-SHA256 of `knock:<ts>` keyed with the hex SHA-256 of the phone's pass (what the house keeps
   of it), with `ts` in seconds, good for two minutes either side. The hub answers a good knock with its fingerprint,
   which the phone checks against the one it pinned from `/phones/me` (`door`).
+
+The panel learns about the channel in the pass Elyir Home already hands it (`houses:token`, `app/src/inapp.ts`), which
+gains `channel: {"house", "api", "fingerprint"}`: the house's name at the door, the door (only `api.elyir.app` or
+`api-next.elyir.app` are believed) and the certificate the app keeps for the house. The app keeps the one the house says
+in `/phones/me` whenever it reaches the house the old way; a house the app has none for is pinned on its first knock,
+and the panel tells the app (`houses:pinned`) so the next open checks it. A camera over the channel is WebRTC only: the
+motion JPEG fallback is refused there, so the viewer falls back to the refreshing still.

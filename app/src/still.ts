@@ -22,6 +22,7 @@
  *     instead of last night -- and it ages honestly from the second it was grabbed.
  */
 import { computed, onUnmounted, reactive, ref, watch } from 'vue'
+import { send } from './door'
 import { t } from './words'
 
 export type Still = {
@@ -76,7 +77,7 @@ async function poll(id: string) {
   // A hidden panel is a resting panel: nothing is being looked at, and a camera should not be woken for it.
   if (document.hidden) return schedule(id, w.every)
   try {
-    const r = await fetch(`/devices/${encodeURIComponent(id)}/image`, {
+    const r = await send(`/devices/${encodeURIComponent(id)}/image`, {
       cache: 'no-store',
       headers: w.tag ? { 'If-None-Match': `"${w.tag}"` } : {},
     })

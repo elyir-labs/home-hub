@@ -4,7 +4,7 @@ import type { Reach } from './switchReach'
 import { request, plainError } from './code'
 import { t } from './words'
 import type { MusicItem } from './music'
-import { apiUrl, withToken, wsProtocols, wsUrl } from './door'
+import { pictured, send, socket, withToken } from './door'
 /* `capability` is the driver's word for what this is and it picks the Home Assistant service; `kind` is
    the owner's, where they have given one. Read the two together through cap() in store.ts, never the raw
    field: a lamp on a smart plug is a switch to the driver and a light to everybody who lives there. */
@@ -927,14 +927,14 @@ export type MusicCatalog = { ready: boolean; again: MusicItem[]; radio: MusicIte
 export async function getPhotos(): Promise<import('./restTv').Photo[]> {
   const r = await request('/photos'); if (!r.ok) await fail(r); return (await r.json()).photos
 }
-export const photoUrl = (id: string) => apiUrl(`/photos/${encodeURIComponent(id)}`)
+export const photoUrl = (id: string) => pictured(`/photos/${encodeURIComponent(id)}`)
 /** A painting from the hub's set (hub/art.py, design/tv-art/): `focus` is where the close look opens, as fractions. */
 export type Painting = { id: string; title: string; painter: string; year: string; museum: string; line: string; w: number; h: number; focus: [number, number] | null }
 export type ArtState = { paintings: Painting[]; have: number; of: number; bytes: number; getting: boolean; failed: boolean }
 export async function getArt(): Promise<ArtState> {
   const r = await request('/art'); if (!r.ok) await fail(r); return r.json()
 }
-export const paintingUrl = (id: string) => apiUrl(`/art/${encodeURIComponent(id)}`)
+export const paintingUrl = (id: string) => pictured(`/art/${encodeURIComponent(id)}`)
 /* What the cameras saw (hub/recording.py, design/camera-recording/, B with C's line). `on` is false on a hub that keeps
    nothing, and the Cameras tab is then the live pictures alone. A moment is one camera's overlapping sightings. */
 export type MomentDay = 'today' | 'yesterday' | 'week'
@@ -962,8 +962,8 @@ export async function stopRecording(): Promise<RecordOffer> {
 export const clearRecordings = () => post<RecordOffer>('/cameras/recording/clear')
 export const recordLater = () => post<{ declined: boolean }>('/cameras/recording/later')
 export type Moments = { on: boolean; day: MomentDay; moments: Moment[]; cameras: string[]; trouble?: boolean; unplugged?: boolean }
-export const momentPicture = (id: string) => apiUrl(`/cameras/moments/${encodeURIComponent(id)}/picture`)
-export const momentClip = (id: string) => apiUrl(`/cameras/moments/${encodeURIComponent(id)}/clip`)
+export const momentPicture = (id: string) => pictured(`/cameras/moments/${encodeURIComponent(id)}/picture`)
+export const momentClip = (id: string) => pictured(`/cameras/moments/${encodeURIComponent(id)}/clip`)
 export const keepMoment = (m: Moment, keep: boolean) => post<{ kept: boolean }>(`/cameras/moments/${encodeURIComponent(m.id)}/keep`, { events: m.events, keep })
 export const sawMoment = (m: Moment) => post(`/cameras/moments/${encodeURIComponent(m.id)}/seen`, { events: m.events })
 /** The family board: notes and countdowns left for the screens (hub/board.py, design/tv-moments/). */
@@ -1055,7 +1055,9 @@ export async function setHomeIntent(state: string) {
   const r = await request(`/home/intent/${state}`, { method: 'POST' })
   if (!r.ok) await fail(r)
 }
-export const imageUrl = (id: string) => `/devices/${encodeURIComponent(id)}/image?t=${Date.now()}`
+/** What a player is showing. `shown` is the picture it says it has, so the address changes only with the song. */
+export const imageUrl = (id: string, shown?: string) => pictured(`/devices/${encodeURIComponent(id)}/image?t=${shown ? tagOf(shown) : Date.now()}`)
+const tagOf = (s: string) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36) }
 
 /** A doorbell pressed: the camera in the same unit, and when, in the hub's seconds. */
 export type Ring = { camera: string; at: number }
@@ -1068,7 +1070,7 @@ export function kickStream() { live?.close() }
 export function connect(on: { device: (d: Device) => void; home: (h: Home) => void; ambient: (a: Ambient) => void; status: (s: Status) => void; intent: (i: Intent) => void; drafts: (d: Routine[]) => void; presence: (p: Presence) => void; phones: () => void; elyir?: () => void; share: () => void; rest?: () => void; signals: (t: TryBrief | null) => void; roofline?: (r: Roofline) => void; printers?: (p: Printers) => void; power?: (p: Power | null) => void; note?: (m: Message) => void; ring?: (r: Ring) => void; link: (up: boolean) => void }) {
   let delay = 1000, ws: WebSocket | null = null, closed = false
   const open = () => {
-    ws = live = new WebSocket(wsUrl('/stream'), wsProtocols())   // the token rides as a subprotocol, never in the URL (door.ts)
+    ws = live = socket('/stream')   // the token rides as a subprotocol, never in the URL (door.ts)
     ws.onopen = () => { delay = 1000; on.link(true) }
     ws.onmessage = (e) => {
       const m = JSON.parse(e.data)
@@ -1150,7 +1152,7 @@ export async function getSuggestions(): Promise<{ items: Suggestion[]; assistant
 export async function getPhone(): Promise<{ ip: string }> {
   const r = await request('/phone'); if (!r.ok) await fail(r); return r.json()
 }
-export const qrUrl = (text: string) => `/qr.svg?text=${encodeURIComponent(text)}`
+export const qrUrl = (text: string) => pictured(`/qr.svg?text=${encodeURIComponent(text)}`)
 
 /* The phones that belong to the house, once it has a code. A phone gets in by typing the code, or by asking and being
    allowed from a screen that is already in; the hub keeps a hash and the phone a cookie, so removing one is instant. */
@@ -1158,17 +1160,17 @@ export type Phone = { id: string; name: string; kind: 'wall' | 'phone' | 'screen
 export type Ask = { id: string; name: string; kind: string | null; asked: number; via?: 'app' | null }
 export type Me = { locked: boolean; paired: boolean; home: string; phone: Phone | null; away?: boolean; lan?: string | null; address?: string | null
   plugged_in?: boolean }   // this is the screen plugged into the hub itself
-export async function getMe(): Promise<Me> { const r = await fetch(apiUrl('/phones/me'), { headers: withToken(new Headers()) }); if (!r.ok) await fail(r); return r.json() }
+export async function getMe(): Promise<Me> { const r = await send('/phones/me', { headers: withToken(new Headers()) }); if (!r.ok) await fail(r); return r.json() }
 /** Moving this phone to the house's own name (design/away/, C): a one-time code minted here, at home. */
 export const startMove = () => post<{ code: string; url: string; ttl: number }>('/phones/move')
 /** ...and picked up on the other side, where the page has nothing yet but the code. */
 export async function claimMove(code: string): Promise<{ token: string; phone: Phone; lan: string | null }> {
-  const r = await fetch('/phones/move/claim', { method: 'POST', headers: json, body: JSON.stringify({ code }) }); if (!r.ok) await fail(r); return r.json()
+  const r = await send('/phones/move/claim', { method: 'POST', headers: json, body: JSON.stringify({ code }) }); if (!r.ok) await fail(r); return r.json()
 }
 export const letOut = (id: string, remote: boolean) => post<Phone>(`/phones/${encodeURIComponent(id)}/remote`, { remote })
 export async function getPhones(): Promise<{ phones: Phone[]; asks: Ask[] }> { const r = await request('/phones'); if (!r.ok) await fail(r); return r.json() }
 export const askToJoin = (name: string, kind?: 'screen') => post<Ask>('/phones/ask', { name, kind })
-export async function claimJoin(id: string): Promise<{ state: 'waiting' | 'allowed' | 'gone'; phone?: Phone }> { const r = await fetch(`/phones/claim/${encodeURIComponent(id)}`); if (!r.ok) await fail(r); return r.json() }
+export async function claimJoin(id: string): Promise<{ state: 'waiting' | 'allowed' | 'gone'; phone?: Phone }> { const r = await send(`/phones/claim/${encodeURIComponent(id)}`); if (!r.ok) await fail(r); return r.json() }
 /** The screen plugged into the hub joins without the passcode (design/tv-join/, C). */
 export const joinPluggedIn = () => post<{ ok: boolean; phone: Phone }>('/phones/plugged-in')
 export const joinWithCode = (code: string, name: string, kind?: 'screen') => post<{ ok: boolean; phone: Phone }>('/phones/code', { code, name, kind })
@@ -1221,7 +1223,7 @@ export const openShareWindow = () => post<Share>('/share/window', {})
 export const setDeviceShared = (id: string, shared: boolean) => post<Share>(`/devices/${encodeURIComponent(id)}/share`, { shared })
 /* Its own route, not qrUrl(): that one carries an http address and checks it is one, and a Matter
    payload is MT:… . The cache-buster is because the code changes every time the door opens again. */
-export const shareQrUrl = (n: number) => `/share/qr.svg?v=${n}`
+export const shareQrUrl = (n: number) => pictured(`/share/qr.svg?v=${n}`)
 
 /* Away from home (brain/hub/address.py; design/one-address/, B). `offer` is whether the panel may ask for it at all:
    closed until a household can actually pay, because a service nobody can pay for is a promise the house cannot keep.

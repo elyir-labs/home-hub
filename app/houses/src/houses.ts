@@ -9,6 +9,7 @@
  *
  * The rules a screen leans on are plain functions here, so tests/houses.test.ts can pin them to the boards.
  */
+import { DOORS } from '../../src/channel'
 import { reactive } from 'vue'
 import { all, put } from './db'
 import { handHouses } from './shell'
@@ -23,6 +24,7 @@ export type HouseRecord = {
   added: number
   opened: number      // when it was last opened here: where the app opens when no house answers at home
   push?: boolean      // the house holds this phone's notification key (push.ts)
+  door?: string       // the hub's own certificate, as the house said it (/phones/me), for the direct connection
 }
 
 /** Where a house was found: on its own Wi-Fi, over the internet, there but not letting this phone in from out there, or not at all. */
@@ -170,6 +172,23 @@ export async function isHouse(origin: string): Promise<boolean> {
   } catch { return false }
 }
 
+/* The direct connection (docs/away-direct.md) is tried on one phone before every house moves to it: `?channel=next`
+   turns it on against the door at api-next, `?channel=on` against the real one, `?channel=off` turns it off. */
+const CHANNEL = 'houses:channel'
+const CHANNELS: Record<string, string> = { next: DOORS[1], on: DOORS[0] }
+export function chooseChannel(asked: string | null) {
+  if (asked === null) return
+  try { CHANNELS[asked] ? localStorage.setItem(CHANNEL, CHANNELS[asked]) : localStorage.removeItem(CHANNEL) } catch { /* nothing kept */ }
+}
+export function channelAt(): string {
+  try { const v = localStorage.getItem(CHANNEL) || ''; return DOORS.includes(v) ? v : '' } catch { return '' }
+}
+/** What the panel is told about reaching this house directly, or nothing while it isn't being tried here. */
+export function channelFor(h: Pick<HouseRecord, 'id' | 'door'>): { house: string; api: string; fingerprint: string | null } | null {
+  const api = channelAt()
+  return api ? { house: h.id, api, fingerprint: h.door || null } : null
+}
+
 /** Where a house can be reached from here, and how it answers: its Wi-Fi name for a second and a half, then its own name. */
 export async function reach(h: House): Promise<{ reach: Reach; base: string }> {
   if (h.lan) {
@@ -183,7 +202,8 @@ export async function reach(h: House): Promise<{ reach: Reach; base: string }> {
     if (r.status === 403) return { reach: 'home-only', base: h.origin }
     if (r.ok) {
       const me = await r.json()
-      if (me.lan && me.lan !== h.lan) { h.lan = me.lan; await save(h) }
+      const door = typeof me.door === 'string' ? me.door : ''
+      if ((me.lan && me.lan !== h.lan) || (door && door !== h.door)) { h.lan = me.lan || h.lan; h.door = door || h.door; await save(h) }
       return { reach: 'away', base: h.origin }
     }
   } catch { /* nobody answered */ }
@@ -209,8 +229,8 @@ export async function glance(h: House, base: string): Promise<Glance | null> {
 // ---- the list ----------------------------------------------------------------------------------
 
 function record(h: HouseRecord): HouseRecord {
-  const { id, name, origin, lan, token, added, opened, push } = h
-  return { id, name, origin, lan, token, added, opened, push }
+  const { id, name, origin, lan, token, added, opened, push, door } = h
+  return { id, name, origin, lan, token, added, opened, push, door }
 }
 
 export async function save(h: HouseRecord) { await put(record(h)); handHouses(state.houses) }

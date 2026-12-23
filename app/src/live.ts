@@ -4,13 +4,13 @@
    the video comes straight from it. Motion JPEG: the brain passes HA's stream through an <img>. Each
    attempt reports once, playing or failed; the viewer decides what to try next. `smaller` asks for the camera's
    smaller stream, which the brain knows by its words (camera.smaller_streams). */
-import { wsProtocols, wsUrl } from './door'
+import { socket, viaChannel } from './door'
 
 export type Live = { stop(): void }
 const WAIT = 12000   // ms before an attempt that has shown nothing is given up on
 
 export function webrtc(id: string, video: HTMLVideoElement, on: { playing(): void; failed(why: string): void; audio?(): void }, smaller = false): Live {
-  const ws = new WebSocket(wsUrl(`/devices/${encodeURIComponent(id)}/webrtc${smaller ? '?stream=smaller' : ''}`), wsProtocols())
+  const ws = socket(`/devices/${encodeURIComponent(id)}/webrtc${smaller ? '?stream=smaller' : ''}`)
   const stream = new MediaStream()
   let pc: RTCPeerConnection | null = null, ended = false, played = false, remote = false
   const held: RTCIceCandidateInit[] = []     // HA's candidates that arrive before its answer
@@ -50,6 +50,8 @@ export function mjpeg(id: string, img: HTMLImageElement, on: { playing(): void; 
   const stop = () => { clearTimeout(timer); clearInterval(poll); img.onerror = null; img.removeAttribute('src') }
   const fail = (why: string) => { if (ended) return; ended = true; stop(); on.failed(why) }
   const timer = setTimeout(() => fail('timeout'), WAIT)
+  // Never over the channel: an <img> can't read a stream from it, and away is never motion JPEG (design/away-video/).
+  if (viaChannel()) { queueMicrotask(() => fail('channel')); return { stop: () => { ended = true; stop() } } }
   // load never fires reliably for a stream that has no end; a first frame does give the image a size.
   const poll = setInterval(() => { if (!ended && !played && img.naturalWidth > 0) { played = true; clearTimeout(timer); clearInterval(poll); on.playing() } }, 300)
   img.onerror = () => fail('error')

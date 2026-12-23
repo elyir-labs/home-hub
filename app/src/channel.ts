@@ -11,6 +11,9 @@
  * phone that never pinned one takes the first it is shown and keeps it.
  */
 
+/** Where a house's door is: the registration service, and the address it is tried at before it moves there. */
+export const DOORS = ['https://api.elyir.app', 'https://api-next.elyir.app']
+
 export type Pin = {
   house: string            // the house's id, as the API knows it
   api: string              // https://api.elyir.app
