@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/* Share this house: what Apple Home, Google Home and Alexa are allowed to see. docs/matter.md.
+/* Share this home: what Apple Home, Google Home and Alexa are allowed to see. docs/matter.md.
  *
  * The screen is mostly one switch, and the tests are about what the switch is guarding rather than
  * about the switch. Three things have to be true on the glass, and each of them is a decision that
@@ -34,8 +34,8 @@ test('the page says what the feature IS before it says how it stands', async ({ 
   await expect(map).toContainText('Kitchen lights')          // this house's own things, not an abstraction
   for (const app of ['Apple Home', 'Google Home', 'Alexa']) await expect(map).toContainText(app)
   await expect(page.locator('.page-lede')).toContainText('Matter devices')
-  // The door is the advertisement: nobody opens "Share this house" unless it says what it works with.
-  await expect(page.locator('.door', { hasText: 'Share this house' })).toContainText('Apple Home, Google Home, Alexa')
+  // The door is the advertisement: nobody opens "Share this home" unless it says what it works with.
+  await expect(page.locator('.door', { hasText: 'Share this home' })).toContainText('Apple Home, Google Home, Alexa')
 })
 
 test('the badge is ours, and nothing claims certification', async ({ page }) => {
@@ -48,9 +48,9 @@ test('the badge is ours, and nothing claims certification', async ({ page }) => 
 
 test('a house that has not been asked says so, and offers one switch', async ({ page }) => {
   await page.goto(HUB, { waitUntil: 'networkidle' })
-  const share = page.getByRole('switch', { name: 'Share this house' })
+  const share = page.getByRole('switch', { name: 'Share this home' })
   await expect(share).toHaveAttribute('aria-checked', 'false')
-  await expect(section(page)).toContainText('Off. Nothing about this house leaves it.')
+  await expect(section(page)).toContainText('Off. Nothing about this home leaves it.')
   // Nothing else is drawn until it is on: no code, no kinds, and no lock switch to catch a finger.
   await expect(page.getByRole('switch', { name: 'Share locks and garage doors' })).toHaveCount(0)
   await expect(section(page)).not.toContainText('Scan this')
@@ -58,7 +58,7 @@ test('a house that has not been asked says so, and offers one switch', async ({ 
 
 test('turning it on shows what is going out, and never the lock', async ({ page }) => {
   await page.goto(HUB, { waitUntil: 'networkidle' })
-  await page.getByRole('switch', { name: 'Share this house' }).click()
+  await page.getByRole('switch', { name: 'Share this home' }).click()
 
   await expect(section(page)).toContainText('None added yet.')
   for (const kind of ['Lights', 'Plugs and switches', 'Appliance features']) {
@@ -74,14 +74,14 @@ test('an alarm is never on offer, however the page is read', async ({ page }) =>
   // The refusal lives in the hub and is tested there; what is asserted here is that no screen ever
   // draws a way to ask for it. A switch nobody can reach is still worth not drawing.
   await page.goto(HUB, { waitUntil: 'networkidle' })
-  await page.getByRole('switch', { name: 'Share this house' }).click()
+  await page.getByRole('switch', { name: 'Share this home' }).click()
   await expect(section(page)).not.toContainText(/alarm|siren/i)
   await expect(page.getByRole('switch', { name: /alarm/i })).toHaveCount(0)
 })
 
 test('a kind switched off stops being described as going out', async ({ page }) => {
   await page.goto(HUB, { waitUntil: 'networkidle' })
-  await page.getByRole('switch', { name: 'Share this house' }).click()
+  await page.getByRole('switch', { name: 'Share this home' }).click()
   const plugs = page.getByRole('switch', { name: 'Plugs and switches' })
   await plugs.click()
   await expect(plugs).toHaveAttribute('aria-checked', 'false')
@@ -115,7 +115,7 @@ test('one lamp can be kept home, from its own page and not from a list', async (
   await expect(pane.locator('.opened-share')).toContainText('Shared with other apps')
   await pane.getByRole('button', { name: 'Kept home' }).click()
   await expect(pane.locator('.opened-share')).toContainText('Kept out of other apps')
-  await expect(pane.locator('.opened-share')).toContainText('This one stays in the house')
+  await expect(pane.locator('.opened-share')).toContainText('This one stays in the home')
 
   // ...and the Share page counts it without ever naming it: the exception is a number there, and the
   // decision lives on the page of the thing it is about.
@@ -147,7 +147,7 @@ test('with no bridge running it says so, instead of offering a door with nothing
 test('the code is behind a tap, and comes with the minutes it lasts', async ({ page }) => {
   // SHARED=held is a house an app already holds: the door is shut, so there is a button and no code.
   await page.goto(HUB, { waitUntil: 'networkidle' })
-  await page.getByRole('switch', { name: 'Share this house' }).click()
+  await page.getByRole('switch', { name: 'Share this home' }).click()
   await expect(section(page)).toContainText('Scan this')     // nothing holds it yet, so it is waiting to be scanned
   await expect(section(page)).toContainText('0033-033-8072')
   await expect(section(page)).toContainText('5 minutes')

@@ -15,7 +15,7 @@ veil.addEventListener('click', (e) => {
   if (matchMedia('(max-width: 960px)').matches) return
   e.preventDefault()
   const live = document.createElement('div'), frame = document.createElement('iframe')
-  live.className = 'live'; frame.src = veil.getAttribute('href'); frame.title = 'A pretend house'
+  live.className = 'live'; frame.src = veil.getAttribute('href'); frame.title = 'A pretend home'
   live.append(frame)
   veil.previousElementSibling.querySelector('picture').replaceWith(live)
   veil.remove()

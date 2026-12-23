@@ -18,7 +18,7 @@
  *  `failed` is the house having to say why it cannot listen, in words a person can act on. */
 import { ref } from 'vue'
 import { locale } from './lang'
-import { atHome, wsProtocols, wsUrl } from './door'
+import { atHome, socket } from './door'
 import { hear } from './api'
 import { endpointer, pcm16, resample, wav } from './hearing'
 import { t } from './words'
@@ -125,7 +125,7 @@ const NO_MIC = t('command.micDidntStart')
 function liveWords(rate: number, show: (sofar: string) => void) {
   if (!hubLive) return null
   let ws: WebSocket
-  try { ws = new WebSocket(wsUrl('/say/live'), wsProtocols()) } catch { return null }
+  try { ws = socket('/say/live') } catch { return null }
   ws.binaryType = 'arraybuffer'
   const per = Math.round(rate / 10)
   let held: Float32Array[] = [], n = 0, ending = false

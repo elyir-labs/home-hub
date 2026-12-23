@@ -62,6 +62,6 @@ test('a household that kept the drive finds it on This hub, and erases on a hold
   const box = (await hold.boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
   await page.mouse.down(); await page.waitForTimeout(1900); await page.mouse.up()
-  await expect(page.getByRole('heading', { name: 'The house is moving to its own drive.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'The hub is moving to its own drive.' })).toBeVisible()
   expect(sent.map(s => s.url)).toEqual(['/drive/move'])
 })

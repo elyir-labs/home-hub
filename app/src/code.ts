@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { reactive } from 'vue'
-import { apiUrl, withToken } from './door'
+import { send, withToken } from './door'
 import { carried, inApp } from './inapp'
 import { t } from './words'
 
@@ -42,7 +42,7 @@ export async function request(url: string, init: RequestInit = {}): Promise<Resp
     const code = saved()
     const headers = withToken(new Headers(init.headers ?? {}))
     if (code) headers.set('X-Hub-Code', code)
-    return fetch(apiUrl(url), { ...init, headers }).catch(() => { throw Object.assign(new Error(NOT_ANSWERING), { plain: true, unreached: true }) })   // the hub's name at home when it answers, else this page's own (door.ts)
+    return send(url, { ...init, headers }).catch(() => { throw Object.assign(new Error(NOT_ANSWERING), { plain: true, unreached: true }) })   // the channel, the hub's name at home, or this page's own origin (door.ts)
   }
   if (inApp) await carried()
   let r = await go(), wrong = false

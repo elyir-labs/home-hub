@@ -137,7 +137,7 @@ class HealthCarriesItsIdTests(unittest.TestCase):
         self.assertEqual((n["id"], n["class"]), ("device.offline", "attention"))
         self.assertTrue(n["text"].startswith("Hall light: not answering since "))
         self.assertEqual(n["acts"][1], {"do": "It’s gone, remove it", "act": "forget", "to": "light.hall", "yes": "Yes, remove Hall light",
-                                        "ask": "Remove Hall light from the house? It comes off the app or account it came from too."})
+                                        "ask": "Remove Hall light from the home? It comes off the app or account it came from too."})
 
     def test_an_offline_thing_nobody_knows_since_when_is_the_same_message(self):
         self.hub.light.state = "unavailable"

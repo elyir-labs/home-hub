@@ -15,6 +15,7 @@
  * it is never in a URL. A page on hub.local never has a token and never looks: it is already at home.
  */
 import { reactive } from 'vue'
+import type { Channel } from './channel'
 
 const TOKEN = 'hub-token', LAN = 'hub-lan'
 const read = (k: string) => { try { return localStorage.getItem(k) || '' } catch { return '' } }
@@ -46,7 +47,61 @@ export function learnLan(lan: string | null | undefined) {
 }
 
 /** Only a moved phone on the house's own name looks for the hub at home; hub.local is already there. */
-export const looks = () => !!door.token && !!door.lan && location.protocol === 'https:' && location.hostname !== door.lan
+export const looks = () => !channel && !!door.token && !!door.lan && location.protocol === 'https:' && location.hostname !== door.lan
+
+/*
+ * Inside Elyir Home the panel's files come from Cloudflare and everything that is the house comes over the
+ * channel (channel.ts, docs/away-direct.md): this page's own origin is not the hub, so every path the hub owns is
+ * sent along it -- requests, websockets, and pictures, which an <img> cannot fetch that way and so get a copy
+ * held in this page.
+ */
+let channel: Channel | null = null
+export function through(c: Channel | null) {
+  channel = c
+  door.base = ''
+  for (const u of pictures.values()) if (u) URL.revokeObjectURL(u)
+  pictures.clear(); asked.clear()
+}
+export const viaChannel = () => !!channel
+
+/** fetch() for a path the hub owns, whichever way this page reaches it. */
+export function send(path: string, init: RequestInit = {}): Promise<Response> {
+  const asked = { ...init, headers: withToken(new Headers(init.headers)) }
+  return channel && path.startsWith('/') ? channel.fetch(path, asked) : fetch(apiUrl(path), asked)
+}
+
+/** A websocket to the hub, whichever way this page reaches it. */
+export const socket = (path: string): WebSocket =>
+  channel ? channel.socket(path, wsProtocols()) as unknown as WebSocket : new WebSocket(wsUrl(path), wsProtocols())
+
+const KEPT = 120
+const pictures = reactive(new Map<string, string>())
+const asked = new Set<string>()
+
+/** What an <img> or <video> should load for a path the hub owns: the path itself, or over the channel a copy held
+ *  here ('' until it has come). Reactive, so a template that reads it draws the picture when it arrives. */
+export function pictured(path: string): string {
+  if (!channel || !path.startsWith('/')) return path
+  const got = pictures.get(path)
+  if (got === undefined && !asked.has(path)) { asked.add(path); void fetchPicture(path, channel) }
+  return got ?? ''
+}
+
+async function fetchPicture(path: string, via: Channel) {
+  try {
+    const r = await via.fetch(path, { headers: withToken(new Headers()) })
+    if (!r.ok) throw new Error(String(r.status))
+    const url = URL.createObjectURL(await r.blob())
+    if (channel !== via) return URL.revokeObjectURL(url)
+    pictures.set(path, url)
+    for (const [old, u] of pictures) {
+      if (pictures.size <= KEPT) break
+      pictures.delete(old); asked.delete(old); URL.revokeObjectURL(u)
+    }
+  } catch {
+    setTimeout(() => asked.delete(path), 30_000)
+  }
+}
 
 /** On the house's own network: hub.local, or the house's name while the hub answers there directly. */
 export const atHome = () => !looks() || !!door.base

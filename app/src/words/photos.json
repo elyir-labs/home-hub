@@ -35,7 +35,7 @@
     "playEach": { "text": "One after another", "where": "Button in the How the photos play row" },
     "playDays": { "text": "Day by day", "where": "Button in the How the photos play row (the default)" },
 
-    "funToday": { "text": "The house today", "where": "Name of a switch row on one screen's page: a card about the day between the photos; also its screen reader label", "note": "On to start" },
+    "funToday": { "text": "Today at home", "where": "Name of a switch row on one screen's page: a card about the day between the photos; also its screen reader label", "note": "On to start" },
     "funTodaySub": { "text": "Sunset, frost, the moon", "where": "Line under The house today" },
     "funFacts": { "text": "A fact or a trivia question", "where": "Name of a switch row on one screen's page; also its screen reader label", "note": "On to start. A card takes a turn after every 5 photos (CARD_EVERY in restTv.ts); on a TV, OK shows a trivia answer" },
     "funFactsSub": { "text": "One every few photos", "where": "Line under A fact or a trivia question" },

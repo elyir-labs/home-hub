@@ -13,7 +13,7 @@ describe('the doors of This house, grouped', () => {
     expect(names(grouped(all, true))).toEqual([
       'Every day: routines happened signals photos',
       'People: people share accounts',
-      'The house: location things printers power',
+      'Location and devices: location things printers power',
       'The hub and this screen: screen look hub code developer',
     ])
   })

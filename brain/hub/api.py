@@ -76,6 +76,7 @@ from .relay import Relay
 from .wallswitch import WallSwitches
 from .switch_reach import SwitchReach
 from .elyir import ElyirAccount, AccountError
+from .door import Door
 from .phones import Phones, COOKIE, holds_keys, signed_in_to_change, open_to_strangers, from_away, from_setup, from_screen, SETUP_OPEN, away_refused, away_refusal
 from .pusher import NEEDS_ADDRESS as PUSH_NEEDS_ADDRESS, Pusher, checked as push_checked
 from . import camera
@@ -197,6 +198,7 @@ class Hub:
         self.switch_reach = SwitchReach(self, self.bridge, self.wallswitch)   # which switches are getting through: design/switch-reach/
         self.nightlight = Nightlight(self)  # a bridge's own light, lifted when somebody walks past it
         self.phones = Phones(self)                     # which phones belong to the house, once it has a code
+        self.door = Door(self.phones, DATA / "door.json")   # the direct connection's end on this hub: door/
         self._soon_tasks: set = set()
         self.urgent = urgent.Urgent(self)              # what may wake somebody
         self.pusher = Pusher(self)                     # what needs a look, told once to the phones that can act on it
@@ -3310,7 +3312,33 @@ def phones_me(request: Request):
     if me and ((phone.get("push") or {}).get("apns")) and not hub.address.secret(): me["push_note"] = PUSH_NEEDS_ADDRESS
     return {"locked": hub.lock.locked, "paired": paired, "home": hub.settings.get("home_name") or wording("api.houseNameFallback"),
             "phone": me, "away": request.state.away, "plugged_in": request.state.screen,
-            "lan": hub.address.lan_name() if paired else None, "address": hub.address.public_origin() if paired else None}
+            "lan": hub.address.lan_name() if paired else None, "address": hub.address.public_origin() if paired else None,
+            "door": hub.door.fingerprint or None if paired else None}
+
+
+def _from_door(request: Request) -> bool:
+    """`door` runs on this machine and talks to the brain directly. Caddy and everything off the Wi-Fi come with a
+    forwarded address (which uvicorn puts in request.client), so loopback with none is the door and nothing else."""
+    host = request.client.host if request.client else ""
+    return host in ("127.0.0.1", "::1") and "x-forwarded-for" not in request.headers
+
+
+@app.post("/door/hello")
+def door_hello(body: dict, request: Request):
+    """{"fingerprint": "sha-256 AB:CD:..."}: the door's certificate, told once it starts, for phones to pin."""
+    if not _from_door(request): raise HTTPException(404)
+    hub.door.hello(str((body or {}).get("fingerprint") or ""))
+    return {"ok": True}
+
+
+@app.post("/door/knock")
+def door_knock(body: dict, request: Request):
+    """{"ts", "proof"}: is this one of the house's phones? `turn` says whether it may use the video relay, which only
+    a phone the house has let out needs, and a house with no code has no phones to say yes to."""
+    if not _from_door(request): raise HTTPException(404)
+    if not hub.lock.locked: return {"ok": True, "turn": False}   # open on the Wi-Fi, and nothing from away gets past the lock
+    phone = hub.door.knock((body or {}).get("ts"), (body or {}).get("proof"))
+    return {"ok": bool(phone), "turn": bool(phone and phone.get("remote"))}
 
 
 @app.post("/phones/me/room")

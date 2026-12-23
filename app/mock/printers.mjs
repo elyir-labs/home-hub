@@ -92,7 +92,7 @@ function askWords(h, id) {
   const state = h.asking[id], name = NAMES[id]
   const words = {
     waiting: [`Tap Allow on ${name}’s screen`, `Or on a phone that already has ${name}, if it’s at home.`],
-    allowed: [`${name} is in the house`, ''],
+    allowed: [`${name} is in the home`, ''],
     refused: [`${name} said no`, `Somebody tapped Not now on ${name}’s screen.`],
     expired: [`Nobody answered on ${name}`, `A request lasts 2 minutes. Ask again, then tap Allow on ${name}’s screen.`],
     failed: [`Couldn’t reach ${name}`, 'It’s on the Wi‑Fi but didn’t answer. Check it’s switched on, then ask again.'],

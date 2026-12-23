@@ -338,7 +338,7 @@ test.describe('the Roofline’s own pane: the roof, drawn (pane: C)', () => {
     await card.getByRole('button', { name: 'Kept home' }).click()
     await expect(card.getByRole('button', { name: 'Kept home' })).toHaveAttribute('aria-pressed', 'true')
     await expect(card).toBeVisible()
-    await expect(card).toContainText('This one stays in the house')
+    await expect(card).toContainText('This one stays in the home')
     await expect(chip).toHaveText('Kept out of other apps')
     await expect(chip.locator('.room-share-dot')).toHaveCount(0)
     const still = await box(page, '.room-share-card')

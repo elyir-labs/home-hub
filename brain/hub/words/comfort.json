@@ -2,6 +2,6 @@
   "about": "A thermostat steered by a temperature sensor in another room: what its card calls that sensor, and the error when the sensor chosen won't do.",
   "words": {
     "aSensor": { "text": "a sensor", "where": "The name of the room a thermostat is sensing from, on its card (\"a sensor 72°\") and in its pane's Sensing from line, when the sensor is in no room", "note": "Normally the sensor's room name, or the sensor's own name; this is the last resort" },
-    "notASensor": { "text": "not a temperature sensor in this house", "where": "Error toast when choosing which sensor a thermostat steers by, if the chosen thing isn't a temperature sensor the house has", "note": "Starts lowercase and has no full stop, unlike the panel's other error toasts" }
+    "notASensor": { "text": "not a temperature sensor in this home", "where": "Error toast when choosing which sensor a thermostat steers by, if the chosen thing isn't a temperature sensor the house has", "note": "Starts lowercase and has no full stop, unlike the panel's other error toasts" }
   }
 }

@@ -1,7 +1,7 @@
 {
   "about": "Photos sent from phones for TVs to show at rest: why a photo is refused.",
   "words": {
-    "empty": { "text": "That photo was empty.", "where": "Error toast on Photos (This house) when a photo arrives with nothing in it" },
+    "empty": { "text": "That photo was empty.", "where": "Error toast on Photos (This home) when a photo arrives with nothing in it" },
     "tooLarge": { "text": "That photo is too large to keep.", "where": "Error toast on Photos when a photo is over the size limit", "note": "The limit is 8 MB after the phone has shrunk the photo to the TV's size, so this normally means the phone sent the camera's original." },
     "notAPhoto": { "text": "That isn't a photo the TV can show.", "where": "Error toast on Photos when what was sent isn't a JPEG, PNG or WebP image", "note": "HEIC (the iPhone's own format) is refused unless the phone converts it first." }
   }

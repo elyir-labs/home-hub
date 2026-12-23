@@ -89,7 +89,7 @@ class Healed(ApiTest):
     def test_the_engine_takes_everything_with_it(self):
         self.knock(service="homeassistant")
         [row] = self.over()
-        self.assertIn("the hub's main software did not, so everything in the house was cut off", row["text"])
+        self.assertIn("the hub's main software did not, so everything in the home was cut off", row["text"])
 
     def test_a_half_written_file_does_not_take_the_page_down(self):
         (self.data / "healed.jsonl").write_text('{"at": 1, "parts": [{"serv')

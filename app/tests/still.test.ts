@@ -86,9 +86,9 @@ describe('asking for it again', () => {
   it('offers the frame it holds so the brain can answer with a header', async () => {
     watchStill('camera.door')
     await settle()
-    expect(fetching.mock.calls[0][1].headers['If-None-Match']).toBeUndefined()
+    expect(new Headers(fetching.mock.calls[0][1].headers).get('If-None-Match')).toBeNull()
     await vi.advanceTimersByTimeAsync(BASE)
-    expect(fetching.mock.calls[1][1].headers['If-None-Match']).toBe('"a"')
+    expect(new Headers(fetching.mock.calls[1][1].headers).get('If-None-Match')).toBe('"a"')
   })
 
   /* The age the brain quotes is "unchanged for", which a restart resets -- it has only just started

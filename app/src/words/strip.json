@@ -40,13 +40,13 @@
     "countedIt": { "text": "That’s it", "where": "Main button on the counting step, enabled once all four groups have a number" },
     "cantSeeEither": { "text": "I can’t see it either", "where": "Second button on the counting step; gives up on this strip" },
 
-    "wifiLede": { "text": "It needs the house’s Wi‑Fi, which the hub keeps for anything you add later.", "where": "Under One thing it needs. when the brain did not send a sentence of its own" },
+    "wifiLede": { "text": "It needs your Wi‑Fi, which the hub keeps for anything you add later.", "where": "Under One thing it needs. when the brain did not send a sentence of its own" },
     "wifiName": { "text": "Wi‑Fi name", "where": "Label of the Wi‑Fi name field in strip setup" },
     "password": { "text": "Password", "where": "Label of the Wi‑Fi password field in strip setup" },
     "needWifiName": { "text": "Which Wi‑Fi? The name is needed.", "where": "Error toast when Continue is tapped with the Wi‑Fi name empty" },
 
     "workingLede": { "text": "You can walk away while it’s added over Bluetooth, and the wall screen will say when it’s done.", "where": "Under Setting it up. while the hub adds the strip" },
-    "stepAdding": { "text": "Adding it to the house", "where": "The one step in the list under the drawn strip while it is being added" },
+    "stepAdding": { "text": "Adding it to the home", "where": "The one step in the list under the drawn strip while it is being added" },
 
     "secondLede": { "text": "Is the strip glowing now, on the same controller, part of the light you just set up?", "where": "Under There’s a second strip." },
     "partOfThis": { "text": "Part of this light", "where": "First of two big answers about a second strip, drawn as both strips lit" },

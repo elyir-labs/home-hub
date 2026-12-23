@@ -29,14 +29,14 @@
     "stripFallback": { "text": "the light strip", "where": "Fills {strip} in Which end … is nearer the door? when the strip has no light on the house to name it by" },
     "showNowLine": { "text": "Plays it once on its lights, even in daylight, then puts them back. Checks the lights.", "where": "Line under Show me now, the first of the two ways to try a signal" },
     "waitReal": { "text": "Wait for the real thing", "where": "The second of the two ways to try a signal" },
-    "waitRealLine": { "text": "For 10 minutes the house watches for it happening, and tells you each step it saw. Checks everything.", "where": "Line under Wait for the real thing", "note": "10 minutes is WATCH_FOR in brain/hub/signals.py; change both together" },
+    "waitRealLine": { "text": "For 10 minutes the hub watches for it happening, and tells you each step it saw. Checks everything.", "where": "Line under Wait for the real thing", "note": "10 minutes is WATCH_FOR in brain/hub/signals.py; change both together" },
     "afterDark": { "text": "“After dark” is set aside while you try, so a test at noon does not fail for being at noon.", "where": "Small line under the two ways to try a signal" },
     "foot": { "text": "To add another signal, ask for it in {link} in your own words, and it appears here once you approve it.", "where": "Foot of the What the lights tell you page; {link} is the Routines button" },
     "footLink": { "text": "Routines", "where": "Link-style button inside the foot of What the lights tell you; opens Routines", "note": "Must match the name of the Routines page" },
 
-    "doorLoading": { "text": "Arriving, leaving, a door left open", "where": "Line under the What the lights tell you row in This house, before the page's state has loaded" },
-    "doorOn": { "text": "{on} of {total} on", "where": "Line under the What the lights tell you row in This house; {on} is how many of the house's signals are on, {total} how many there are (4)" },
-    "doorNone": { "text": "None on yet", "where": "Line under the What the lights tell you row in This house when none of the house's signals is on" },
-    "doorOwn": { "text": "{four} · {own} of your own", "where": "Line under the What the lights tell you row in This house when the household has signals of its own; {four} is doorOn or doorNone, {own} the number of the household's own" }
+    "doorLoading": { "text": "Arriving, leaving, a door left open", "where": "Line under the What the lights tell you row in This home, before the page's state has loaded" },
+    "doorOn": { "text": "{on} of {total} on", "where": "Line under the What the lights tell you row in This home; {on} is how many of the house's signals are on, {total} how many there are (4)" },
+    "doorNone": { "text": "None on yet", "where": "Line under the What the lights tell you row in This home when none of the house's signals is on" },
+    "doorOwn": { "text": "{four} · {own} of your own", "where": "Line under the What the lights tell you row in This home when the household has signals of its own; {four} is doorOn or doorNone, {own} the number of the household's own" }
   }
 }

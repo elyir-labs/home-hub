@@ -14,14 +14,14 @@
     "styleNeon": { "text": "Neon", "where": "Name of the Neon style on its card in the style picker", "note": "Always dark; never dims" },
     "styleNeonHint": { "text": "Dark glass with glowing edges, brightest where things are on.", "where": "Line under Neon on its card in the style picker" },
     "styleEmber": { "text": "Ember", "where": "Name of the Ember style on its card in the style picker", "note": "Always dark; dims after sunset" },
-    "styleEmberHint": { "text": "Black, with an orange layer the house sits under.", "where": "Line under Ember on its card in the style picker" },
+    "styleEmberHint": { "text": "Black, with an orange layer everything sits under.", "where": "Line under Ember on its card in the style picker" },
     "recommended": { "text": "Recommended", "where": "Small tag on the Warm card in the style picker" },
     "whoseThisScreen": { "text": "This screen", "where": "Small tag on a style card in the picker marking the style this screen keeps for itself, when it differs from the house's" },
-    "whoseHouse": { "text": "House default", "where": "Small tag on a style card in the picker marking the house's style, when this screen keeps a different one" },
+    "whoseHouse": { "text": "This home’s", "where": "Small tag on a style card in the picker marking the house's style, when this screen keeps a different one" },
 
-    "ledeOwn": { "text": "This screen shows {style}, and the house’s style is {house}. {showHere}", "where": "First line of How it looks when this screen keeps a style of its own; {style} is this screen's style in bold, {house} is the house's style, {showHere} is the Show … here too button", "note": "A screen's own style is kept in that screen's browser and never sent to the hub" },
+    "ledeOwn": { "text": "This screen shows {style}, and the home’s style is {house}. {showHere}", "where": "First line of How it looks when this screen keeps a style of its own; {style} is this screen's style in bold, {house} is the house's style, {showHere} is the Show … here too button", "note": "A screen's own style is kept in that screen's browser and never sent to the hub" },
     "showHere": { "text": "Show {house} here too", "where": "Link-style button at the end of the first line of How it looks, when this screen keeps its own style; {house} is the house's style", "note": "Drops this screen's own style so it follows the house again" },
-    "ledeHouse": { "text": "The style you keep shows on every screen in the house, unless you keep it for just this one.", "where": "First line of How it looks when this screen shows the house's style" },
+    "ledeHouse": { "text": "The style you keep shows on every screen in the home, unless you keep it for just this one.", "where": "First line of How it looks when this screen shows the house's style" },
     "ledeShade": { "text": " With {style}, light or dark is the one thing each screen picks for itself.", "where": "Second sentence of the first line of How it looks, only for Warm and Sky; {style} is the style's name", "note": "Starts with a space because it follows the first sentence on the same line" },
     "photosDoor": { "text": "Background photos", "where": "Row on How it looks that opens the background photos page; also that page's heading", "note": "Only shown when the hub supports background photos" },
     "photosDoorHint": { "text": "For Glass · Home and each room", "where": "Small line under Background photos on the row that opens that page" },
@@ -88,7 +88,7 @@
     "kindGarage": { "text": "Garage", "where": "Label under a built-in picture in the set opened under a row" },
     "kindGarden": { "text": "Garden", "where": "Label under a built-in picture in the set opened under a row" },
     "kindBasement": { "text": "Basement", "where": "Label under a built-in picture in the set opened under a row" },
-    "kindHouse": { "text": "The house", "where": "Label under a built-in picture in the set opened under a row; Home's picture" },
+    "kindHouse": { "text": "The home", "where": "Label under a built-in picture in the set opened under a row; Home's picture" },
     "kindALiving": { "text": "a living room", "where": "Fills {kind} in Built-in picture: {kind}" },
     "kindAKitchen": { "text": "a kitchen", "where": "Fills {kind} in Built-in picture: {kind}" },
     "kindADining": { "text": "a dining room", "where": "Fills {kind} in Built-in picture: {kind}" },
@@ -101,6 +101,6 @@
     "kindAGarage": { "text": "a garage", "where": "Fills {kind} in Built-in picture: {kind}" },
     "kindAGarden": { "text": "a garden", "where": "Fills {kind} in Built-in picture: {kind}" },
     "kindABasement": { "text": "a basement", "where": "Fills {kind} in Built-in picture: {kind}" },
-    "kindAHouse": { "text": "a house", "where": "Fills {kind} in Built-in picture: {kind}; Home's picture" }
+    "kindAHouse": { "text": "a home", "where": "Fills {kind} in Built-in picture: {kind}; Home's picture" }
   }
 }

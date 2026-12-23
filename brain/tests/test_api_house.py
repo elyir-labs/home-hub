@@ -317,7 +317,7 @@ class ForgettingTests(ApiTest):
         self.ha.fail["config/device_registry/update"] = RuntimeError("nope")
         detail = self.client.delete("/devices/light.ceiling").json()["detail"]
         self.assertIn("It goes when Ring is removed", detail)
-        self.assertIn("What this house has", detail)
+        self.assertIn("What this home has", detail)
 
     def test_forgetting_something_that_is_not_there(self):
         self.assertEqual(self.client.delete("/devices/light.nowhere").status_code, 404)

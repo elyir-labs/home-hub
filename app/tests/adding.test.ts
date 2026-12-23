@@ -185,7 +185,7 @@ describe('the press, and the rung below it', () => {
     const at = sheet.indexOf(`b.state === 'seen'">`), seen = sheet.slice(at, sheet.indexOf('<template v-else', at + 20))
     expect(which).toContain('b.names') ; expect(which).toContain('b.rooms'); expect(which).toContain('DOOR.other')
     expect(seen).toContain('b.seen?.open'); expect(seen).toContain('b.seen?.shut'); expect(seen).toContain('DOOR.later')
-    expect([DOOR.title, DOOR.where, DOOR.seenTitle, DOOR.done('Left door')]).toEqual(['Which door is it for?', 'Where is that?', 'Use the door once.', 'Left door is in the house.'])
+    expect([DOOR.title, DOOR.where, DOOR.seenTitle, DOOR.done('Left door')]).toEqual(['Which door is it for?', 'Where is that?', 'Use the door once.', 'Left door is in the home.'])
     for (const w of Object.values(DOOR)) if (typeof w === 'string') expect(w).not.toMatch(/strip|sensor|beam|broker|state/i)
   })
 
@@ -410,7 +410,7 @@ describe('the line in the band', () => {
   it('leaves a house with nothing knocking exactly as it was', () => {
     /* The words for one thing found on the network are the panel's own and predate all of this. */
     expect(waitingBand([{ title: 'a Sonos speaker' }], null, now))
-      .toEqual([{ id: 'waiting', opens: 'add', title: 'Found a Sonos speaker', sub: 'Tap to add it to the house.' }])
+      .toEqual([{ id: 'waiting', opens: 'add', title: 'Found a Sonos speaker', sub: 'Tap to add it to the home.' }])
     expect(waitingBand([hue, { title: 'a Sonos speaker' }], null, now)[0].title)
       .toBe('Found 2 new things nearby')
   })
@@ -422,7 +422,7 @@ describe('the line in the band', () => {
     expect(waitingBand([], null, now, printers))
       .toEqual([{ id: 'waiting', opens: 'add', title: 'Found 3 new things nearby', sub: 'Atlas, Juno and Vega, 3D printers' }])
     expect(waitingBand([], null, now, [{ name: 'Atlas' }]))
-      .toEqual([{ id: 'waiting', opens: 'add', title: 'Found Atlas', sub: 'A 3D printer. Tap to add it to the house.' }])
+      .toEqual([{ id: 'waiting', opens: 'add', title: 'Found Atlas', sub: 'A 3D printer. Tap to add it to the home.' }])
   })
 
   it('counts printers with everything else found, and folds them in with a knock like anything else', () => {
@@ -471,7 +471,7 @@ describe('what arrived', () => {
    was said not to have been added. This fails on purpose if the parts or their words drift. */
 describe('waiting while a switch is added', () => {
   it('names four parts, in the order the house does them', () => {
-    expect(SWITCH_STAGES).toEqual(['Found your switch', 'It joined the house', 'Setting it up to work its light', 'Finding its light'])
+    expect(SWITCH_STAGES).toEqual(['Found your switch', 'It joined the home', 'Setting it up to work its light', 'Finding its light'])
     expect([SWITCH_AT.join, SWITCH_AT.setup, SWITCH_AT.find]).toEqual([1, 2, 3])
   })
   it('keeps what is done ticked, and has one part being worked on', () => {

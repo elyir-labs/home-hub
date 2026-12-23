@@ -358,7 +358,7 @@ class NothingIsDroppedQuietly(ApiTest):
         the wall asked to join the house" describes the wrong person entirely."""
         self.add("phone", "p9", "asked", detail={"name": "Ada's iPad"})
         rows = self.client.get("/happened/changes").json()["rows"]
-        self.assertEqual((rows[0]["who"], rows[0]["text"]), ("Ada's iPad", "asked to be added to the house."))
+        self.assertEqual((rows[0]["who"], rows[0]["text"]), ("Ada's iPad", "asked to be added to the home."))
 
     def test_a_stay_running_out_is_the_hubs_doing_and_says_the_name_once(self):
         self.add("phone", "p9", "left", source="hub", detail={"name": "Sam's phone", "why": "its stay was over"})

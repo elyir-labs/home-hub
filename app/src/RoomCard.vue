@@ -15,7 +15,7 @@
  * name and the line in the same place and in the same order, so a room that
  * changes size between visits is still the same object.
  */
-import { computed, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 import { imageUrl, type Room } from './api'
 import { activityParts, bare, cap, clockNow, isDead, perform, printersIn, restingLine, runScene, scenesFor, shortName, store } from './store'
 import { doneAt, percent, printerChip, printerOn, printerPart, timeLeft } from './printers'
@@ -92,8 +92,7 @@ const wantsStill = computed(() =>
   (filming.value || props.room.devices.every(d => cap(d) === 'camera')))
 const watched = useStill(() => wantsStill.value ? camera.value?.id : undefined, SLOW)
 const still = computed(() => watched.value.url)
-const art = ref('')
-onMounted(() => { if (media.value?.attrs.entity_picture) art.value = imageUrl(media.value.id) })
+const art = computed(() => { const pic = media.value?.attrs.entity_picture; return pic ? imageUrl(media.value!.id, String(pic)) : '' })
 </script>
 
 <template>

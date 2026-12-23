@@ -23,7 +23,7 @@
     "offEveryRoomLocked": { "text": "{what} off in every room, doors locked", "where": "Line under Bedtime in a house with locks" },
     "offDoorsLocked": { "text": "{what} off, doors locked", "where": "Line under Everything off in a house with locks" },
     "roomScene": { "text": "{room} · {scene}", "where": "Toast after a room's scene is started; {room} is the room, {scene} the scene name" },
-    "goodNight": { "text": "Good night. The house is off.", "where": "Toast after Bedtime is started" },
+    "goodNight": { "text": "Good night. Everything is off.", "where": "Toast after Bedtime is started" },
     "everythingIsOff": { "text": "Everything is off.", "where": "Toast after Everything off is started" }
   }
 }

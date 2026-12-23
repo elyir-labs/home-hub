@@ -53,7 +53,7 @@ costs the reader nothing. Inventing a fresher phrase for a standard thing makes 
 translate.
 
 **5. Talk to the person, about their things.** Use "you" and "your". Buttons are verbs: *Turn off*,
-*Add a house*, *Remove light*. The house or the hub can be the subject when it really does act on its
+*Add a home*, *Remove light*. The house or the hub can be the subject when it really does act on its
 own ("The hub restarts at 3 AM"). Don't give it feelings, judgment or intent ("the house decides", "the
 house knows", "keeps its own evenings").
 
@@ -96,7 +96,7 @@ marks them beside each entry.
 
 ## Mechanics
 
-- **Sentence case** for everything: headings, buttons, labels, tabs. "Add a house", not "Add a House".
+- **Sentence case** for everything: headings, buttons, labels, tabs. "Add a home", not "Add a Home".
 - **Periods**: full sentences end with one. Headings, buttons, labels and single-phrase states don't
   ("Not answering", "Turn off").
 - **Numbers** are digits: "5 minutes", "2 lights", "1 thing needs a look". Spell out only where a digit

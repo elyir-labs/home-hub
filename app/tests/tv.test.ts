@@ -186,8 +186,8 @@ describe('a streaming box beside the TV', () => {
     expect(boxAsleep(box('playing', { app_name: 'Netflix' }))).toBe(false)
   })
   it('says the way back before the TV switches: a colored button where one is heard, Input and sleep where not', () => {
-    expect(wayBack(true, 'Apple TV')).toBe('To come back to the house, press any colored button on the TV’s remote:')
-    expect(wayBack(false, 'Apple TV')).toBe('To come back to the house, press Input on the TV’s remote. When the Apple TV goes to sleep, the house comes back by itself.')
+    expect(wayBack(true, 'Apple TV')).toBe('To come back here, press any colored button on the TV’s remote:')
+    expect(wayBack(false, 'Apple TV')).toBe('To come back here, press Input on the TV’s remote. When the Apple TV goes to sleep, this screen comes back by itself.')
   })
   it('gives an app the same tint every time, from a quiet set, never a logo', () => {
     expect(appTint('Netflix')).toBe(appTint('Netflix'))

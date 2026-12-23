@@ -31,7 +31,7 @@ for (const width of [1440, 390]) test(`at ${width}, Other pictures changes a roo
   await page.setViewportSize({ width, height: width === 390 ? 844 : 900 })
   await page.goto('/?sheet=look&style=glass&night=as-is', { waitUntil: 'networkidle' })
   await page.getByRole('button', { name: /Background photos/ }).click()
-  await expect(page.locator('.background-photo-row', { hasText: 'Home' }).first()).toContainText('Built-in picture: a house')
+  await expect(page.locator('.background-photo-row', { hasText: 'Home' }).first()).toContainText('Built-in picture: a home')
   const row = page.locator('.background-photo-row', { hasText: 'Kitchen' })
   await expect(row).toContainText('Built-in picture: a kitchen')
   await row.getByRole('button', { name: 'Other pictures' }).click()

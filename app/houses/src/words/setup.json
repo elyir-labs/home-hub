@@ -43,7 +43,7 @@
     "tryAgain": { "text": "Try again", "where": "Button after a wrong password or a network that couldn't be reached" },
     "holding": { "text": "You won’t need to scan the code again.", "where": "Under Try again after a wrong password" },
     "onTitle": { "text": "Your hub is on {ssid}", "where": "Heading once the hub is on the house's Wi-Fi; {ssid} is the network" },
-    "onLede": { "text": "Next you’ll answer a few questions about your house.", "where": "Under Your hub is on …" },
+    "onLede": { "text": "Next you’ll answer a few questions about your home.", "where": "Under Your hub is on …" },
     "onNote": { "text": "Opens the rest of setup in your browser.", "where": "Under Continue on the last screen", "note": "Continue opens the hub's own setup at http://<hub>.local/, which the app hands to the system browser" },
     "notFoundTitle": { "text": "No hub found yet", "where": "Heading when nothing has been found after twenty seconds of looking, or Bluetooth isn't available" },
     "plugged": { "text": "Is it plugged in?", "where": "First check on No hub found yet" },

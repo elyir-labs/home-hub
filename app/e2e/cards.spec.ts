@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/* The day's fun cards between the photos (design/tv-moments/, decided 20 November 2026: cards A). The house today, a
+/* The day's fun cards between the photos (design/tv-moments/, decided 20 November 2026: cards A). Today at home, a
    fact, a trivia question whose answer OK brings, a joke and a quote; and each screen's switches for them. ?beat= holds
    the TV on the first card of a kind, the way ?at= holds the clock. */
 import { expect, test, type Page } from '@playwright/test'
@@ -13,7 +13,7 @@ test.describe('on the TV', () => {
 
   test('the house today says when the sun next sets or rises, and the moon', async ({ page }) => {
     await page.goto('/?tv=1&room=living&rest=1&at=14:00&beat=day', { waitUntil: 'networkidle' })
-    await expect(page.locator('.tvrest-card')).toContainText('The house today')
+    await expect(page.locator('.tvrest-card')).toContainText('Today at home')
     await expect(page.locator('.tvrest-card-big')).toContainText(/The sun (sets|rises) at/)
     await expect(page.locator('.tvrest-card-sub')).toContainText('moon tonight')
   })
@@ -45,7 +45,7 @@ test('a screen\'s own page has a switch for each kind of card, jokes and quotes 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/?sheet=photos&at=19:40', { waitUntil: 'networkidle' })
   await page.locator('.photos-screens li', { hasText: 'Kitchen' }).click()
-  await expect(page.getByRole('switch', { name: 'The house today' })).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByRole('switch', { name: 'Today at home' })).toHaveAttribute('aria-checked', 'true')
   await expect(page.getByRole('switch', { name: 'A fact or a trivia question' })).toHaveAttribute('aria-checked', 'true')
   await expect(page.getByRole('switch', { name: 'Jokes' })).toHaveAttribute('aria-checked', 'false')
   await expect(page.getByRole('switch', { name: 'Quotes' })).toHaveAttribute('aria-checked', 'false')

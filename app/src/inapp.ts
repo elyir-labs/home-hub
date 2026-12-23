@@ -12,14 +12,27 @@
  * parent is the app. The app hands a pass only to the house it loaded, at that house's origin (the app's
  * own side of this). Nothing secret ever goes out of here: the panel's own messages say it is ready, whether
  * it is connected, and that somebody tapped the house's name.
+ *
+ * When the app says how to reach the house directly (docs/away-direct.md), the panel was loaded from Cloudflare,
+ * not from the house, and opens its own channel to the hub with the pass: the app's message names the house, the
+ * door it knocks at and the certificate the app pinned, and the panel tells the app the one it pins if the app had
+ * none. Only the doors below are believed.
  */
 import { reactive } from 'vue'
-import { carry } from './door'
+import { Channel, DOORS, type Pin } from './channel'
+import { carry, through } from './door'
 import { t } from './words'
 
 /** The app at its own address and at the one it is moving from (design/one-app/, A), and its dev server on its
     developer's own machine. */
 export const APP_ORIGINS = ['https://home.elyir.com', 'https://houses.elyir.app', 'http://localhost:5174']
+
+/** The channel the app's message asks for, or null when it asks for none or for a door we don't know. */
+export function channelPin(token: string, m: any): Pin | null {
+  const c = m?.channel
+  if (!c || typeof c.house !== 'string' || !/^[a-z0-9-]{1,63}$/.test(c.house) || !DOORS.includes(c.api)) return null
+  return { house: c.house, api: c.api, token, fingerprint: typeof c.fingerprint === 'string' ? c.fingerprint : null }
+}
 
 /** Framed by the app: it loads each house with ?app=1. */
 export const inApp = (() => {
@@ -76,6 +89,12 @@ export function carried(): Promise<void> {
       if (m?.type === 'houses:token' && typeof m.token === 'string' && m.token) {
         appOrigin = ev.origin
         carry(m.token, typeof m.lan === 'string' ? m.lan : null)
+        const pin = channelPin(m.token, m)
+        if (pin) {
+          const c = new Channel(pin)
+          c.onpinned = fingerprint => tell('houses:pinned', { fingerprint })
+          through(c)
+        }
         house(m)
         window.clearInterval(every); window.clearTimeout(giveUp); resolve()
       } else if (m?.type === 'houses:house') house(m)

@@ -283,7 +283,7 @@ class Reaching(Setting):
         self.assertEqual(g["title"], "2 switches aren’t reaching the hub")
         self.assertEqual([(r["switch"], r["since"][:15]) for r in g["rows"]], [("0021", "No answer since"), ("0022", "Has never answe")])
         self.assertIsNone(g["all"])       # one never answered: it is removed by name, not by a button for several
-        self.assertEqual(self.of("0022")["card"]["remove"]["button"], "Remove it from the house")
+        self.assertEqual(self.of("0022")["card"]["remove"]["button"], "Remove it from the home")
         self.assertNotIn("remove", self.of("0020")["card"])
 
     def test_one_button_takes_out_only_the_ones_that_never_answered_a_check(self):

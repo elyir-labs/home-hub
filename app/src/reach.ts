@@ -14,7 +14,7 @@
  * says so itself: B's card under C's band.
  */
 import { reactive } from 'vue'
-import { apiUrl, withToken } from './door'
+import { send, withToken } from './door'
 import { t } from './words'
 
 export const PROBE_EVERY = 30_000
@@ -49,9 +49,9 @@ export function unreachedTap(id: string, now = Date.now()) {
 
 /* Any answer from the hub is an answer: a 404 from an older brain still came from it. A 5xx can be the
    relay standing in for a hub it cannot reach, so that is a miss. */
-export async function probe(go: typeof fetch = (...a) => fetch(...a)) {
+export async function probe(go: typeof fetch = (...a) => send(a[0] as string, a[1])) {
   try {
-    const r = await go(apiUrl('/alive'), { cache: 'no-store', headers: withToken(new Headers()), signal: AbortSignal.timeout(WAIT) })
+    const r = await go('/alive', { cache: 'no-store', headers: withToken(new Headers()), signal: AbortSignal.timeout(WAIT) })
     if (r.status < 500) reached(); else missed()
   } catch { missed() }
 }

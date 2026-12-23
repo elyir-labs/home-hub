@@ -106,7 +106,7 @@ describe('the words', () => {
   })
 
   it('on a phone at home, the likeliest fix is the Wi-Fi; on one that works anywhere, it is not', () => {
-    expect(bandFor({ ...base, out: true, phone: true })?.body).toBe('Since 4:12 PM. It uses the house on your home Wi‑Fi, so check that it’s connected. It keeps trying on its own.')
+    expect(bandFor({ ...base, out: true, phone: true })?.body).toBe('Since 4:12 PM. It works on your home Wi‑Fi, so check that it’s connected. It keeps trying on its own.')
     expect(bandFor({ ...base, out: true, phone: true, anywhere: true })?.body).toBe('Since 4:12 PM. It keeps trying on its own.')
     expect(bandFor({ ...base, out: true, phone: true })?.title).toBe('This phone can’t reach the hub')
   })

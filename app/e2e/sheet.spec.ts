@@ -10,8 +10,8 @@ const groups = (page: Page) => page.locator('.door-group-name').allTextContents(
 test('on a wall the doors are in their groups, Add is not one of them, and what needs you leads the front page', async ({ page }) => {
   await page.goto('/?face=paper&layout=wall&nav=top&at=19:40&sheet=house', { waitUntil: 'networkidle' })
   await expect(page.locator('.house-panel')).toBeVisible()
-  expect((await groups(page)).map(g => g.trim().toLowerCase())).toEqual(['every day', 'people', 'the house', 'the hub'])
-  await expect(page.locator('.doors .door', { hasText: 'Add to the house' })).toHaveCount(0)
+  expect((await groups(page)).map(g => g.trim().toLowerCase())).toEqual(['every day', 'people', 'location and devices', 'the hub'])
+  await expect(page.locator('.doors .door', { hasText: 'Add to this home' })).toHaveCount(0)
   const first = page.locator('.house-main .house-page .page > *').first()
   await expect(first).toHaveClass(/house-needs/)
   await expect(page.locator('.house-main .house-need').first()).toContainText('Accounts')

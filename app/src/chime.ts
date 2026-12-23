@@ -12,6 +12,7 @@
  * word. An AudioContext resumed inside the tap stays allowed for the rest of the page's life, so `wake()` is
  * called from the tap itself and the answer is played through the same context.
  */
+import { send } from './door'
 
 let ctx: AudioContext | null = null
 let playing: AudioBufferSourceNode | null = null
@@ -64,7 +65,7 @@ export function playClip(url: string, done?: () => void): boolean {
   const mine = asked
   void (async () => {
     try {
-      const bytes = await (await fetch(url)).arrayBuffer()
+      const bytes = await (await send(url)).arrayBuffer()
       const buf = await c.decodeAudioData(bytes)
       if (mine !== asked) return
       const src = c.createBufferSource()

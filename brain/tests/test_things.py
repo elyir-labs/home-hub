@@ -107,7 +107,7 @@ class TheDoor(ApiTest):
         t = self.row("Ceiling light")
         self.assertEqual(t["out"]["act"], "strip")
         self.assertEqual(t["out"]["to"], "c8ebba")
-        self.assertIn("forget the house too", t["out"]["ask"])
+        self.assertIn("forget this home too", t["out"]["ask"])
 
     # ---- and the shape of the page ----
 

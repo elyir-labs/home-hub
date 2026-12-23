@@ -37,7 +37,7 @@ ROOM_ALIASES = {"living room": ("lounge", "family room", "front room", "sitting 
                 "bathroom": ("bath", "loo", "toilet", "washroom", "ensuite", "en suite", "restroom"),
                 "office": ("study",), "dining room": ("dining",), "backyard": ("yard", "back yard", "garden", "patio"),
                 "basement": ("cellar",), "porch": ("front porch", "stoop"), "theatre": ("theater", "cinema"), "theater": ("theatre", "cinema")}
-EVERYWHERE = r"(everywhere|in every room|in all( the)? rooms|in the (whole )?house|(the )?whole house|all over( the house)?|downstairs and upstairs)"
+EVERYWHERE = r"(everywhere|in every room|in all( the)? rooms|in the (whole )?(house|home)|(the )?whole (house|home)|all over( the (house|home))?|downstairs and upstairs)"
 POLITE = r"^((hey|ok|okay|please|hi|house|hub|home|alexa|siri|computer)[, ]+|(can|could|would|will) you (please )?|i('?d| would) like (you )?to |i want (you )?to |let'?s |go ahead and )+"
 KINDS = (   # words for a kind of thing, in the order they are tried; the garage door is a cover before "door" is a lock
     (r"garage( door)?|blinds?|shades?|curtains?|shutters?|awnings?", "cover", None),
@@ -664,11 +664,11 @@ class Commands:
         # whole-house phrases first
         if re.fullmatch(r"(good ?night|bed ?time|night night|everyone to bed|time for bed|(i'?m |we'?re )?(going|off) to bed)", t):
             return await self._home(RoomState.asleep, said)
-        if re.fullmatch(r"((turn |switch |shut )?(everything|it all|all|the house) (off|down)|all off|(i'?m |we'?re )?(leaving|heading out|going out|off out|out of here)|goodbye|bye)( now)?", t):
+        if re.fullmatch(r"((turn |switch |shut )?(everything|it all|all|the house|the home) (off|down)|all off|(i'?m |we'?re )?(leaving|heading out|going out|off out|out of here)|goodbye|bye)( now)?", t):
             return await self._home(RoomState.away, said)
-        if re.fullmatch(r"(lock|secure) (the |all the |all |every )?(doors?|locks?|house|up)( please)?", t):
+        if re.fullmatch(r"(lock|secure) (the |all the |all |every )?(doors?|locks?|house|home|up)( please)?", t):
             return await self._all_locks("lock", said)
-        if re.fullmatch(r"unlock (the |all the |all )?(doors?|locks?|house)", t):
+        if re.fullmatch(r"unlock (the |all the |all )?(doors?|locks?|house|home)", t):
             return await self._all_locks("unlock", said)
         # starting, ending or un-starting an occasion on the roofline (design/roofline-early/)
         verb = None if reading else read_occasion_verb(t)

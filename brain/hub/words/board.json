@@ -1,7 +1,7 @@
 {
   "about": "The family board that TVs show at rest: errors when leaving a note, a countdown or a line for the morning, from Photos on a phone.",
   "words": {
-    "noteEmpty": { "text": "The note is empty.", "where": "Error toast on Photos (This house) when Leave a note is sent empty" },
+    "noteEmpty": { "text": "The note is empty.", "where": "Error toast on Photos (This home) when Leave a note is sent empty" },
     "noteLong": { "text": "A note fits {max} letters.", "where": "Error toast on Photos when a note is too long; {max} is 120", "note": "Counts characters, spaces included, after runs of spaces are squeezed to one." },
     "noteTooFar": { "text": "A note can stay up for a year at most.", "where": "Error toast on Photos when the time a note should come down is more than a year away" },
     "noteOver": { "text": "That note would already be over.", "where": "Error toast on Photos when the time a note should come down is already past" },

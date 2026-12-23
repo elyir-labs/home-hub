@@ -62,9 +62,9 @@ test('Just this screen keeps a style here alone, and the Look page says so and l
   await page.reload({ waitUntil: 'networkidle' })
   expect(await styleOf(page), 'it stays on this screen').toBe('clay')
   const lede = page.locator('.page-lede')
-  await expect(lede).toContainText('This screen shows Clay, and the house’s style is Sky')
+  await expect(lede).toContainText('This screen shows Clay, and the home’s style is Sky')
   await expect(page.locator('.look-style', { hasText: 'Clay' }).locator('.look-whose')).toHaveText('This screen')
-  await expect(page.locator('.look-style', { hasText: 'Sky' }).locator('.look-whose')).toHaveText('House default')
+  await expect(page.locator('.look-style', { hasText: 'Sky' }).locator('.look-whose')).toHaveText('This home’s')
 
   await page.locator('.look-style', { hasText: 'Sky' }).click()
   await expect(page.getByRole('button', { name: 'Just this screen' }), 'the house\'s own style needs no question').toHaveCount(0)

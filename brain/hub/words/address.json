@@ -2,11 +2,11 @@
   "about": "Away from home: errors while setting the house up for it on Elyir's service, paying for it, and turning it on or off. The house's own name there is the hub's and never shown.",
   "words": {
     "serviceDown": { "text": "Away from home isn't answering right now. Everything at home still works. Try again in a minute.", "where": "Error line under a phone on People, in the box asking for away from home, or toast on The hub's Away from home row, when Elyir's service could not be reached at all", "note": "The service is Elyir's relay at the maker's end; the request gives up after 8 seconds." },
-    "alreadyHas": { "text": "This house is already set up to work away from home.", "where": "Error under a phone on People if away from home is asked for a second time; only an out-of-date page reaches it" },
-    "notAnAddress": { "text": "Away from home couldn't be set up for this house.", "where": "Error under a phone on People when Elyir's service refuses the name the hub made up for the house and gave no reason of its own", "note": "The name is the hub's own and never shown (design/one-address/, B). The service's own reason is shown in its place when it gives one." },
+    "alreadyHas": { "text": "Away from home is already set up here.", "where": "Error under a phone on People if away from home is asked for a second time; only an out-of-date page reaches it" },
+    "notAnAddress": { "text": "Away from home couldn't be set up.", "where": "Error under a phone on People when Elyir's service refuses the name the hub made up for the house and gave no reason of its own", "note": "The name is the hub's own and never shown (design/one-address/, B). The service's own reason is shown in its place when it gives one." },
     "tooManyTries": { "text": "Too many tries today. Try again tomorrow.", "where": "Error under a phone on People when Elyir's service limits how many times a house may be set up, and gave no reason of its own", "note": "The service's own reason is shown in its place when it gives one." },
     "couldNotTake": { "text": "Away from home couldn't be set up just now. Try again in a minute.", "where": "Error under a phone on People when setting the house up for away from home failed on Elyir's side", "note": "The hub tries 4 made-up names before giving up" },
     "payDown": { "text": "The payment page is not answering right now. Try again later.", "where": "Error line under a phone on People, in the box asking for away from home, when the Elyir account's payment page could not give a code to scan" },
-    "noneYet": { "text": "This house isn't set up to work away from home yet.", "where": "Error toast if away from home is turned on or off on The hub before the house has it; only an out-of-date page reaches it" }
+    "noneYet": { "text": "Away from home isn't set up yet.", "where": "Error toast if away from home is turned on or off on The hub before the house has it; only an out-of-date page reaches it" }
   }
 }

@@ -58,7 +58,7 @@ class _Fill(string.Formatter):
 _FILL = _Fill()
 
 GONE_FOR_GOOD = {"do": "It’s gone, remove it", "act": "forget", "yes": "Yes, remove {name}",
-                 "ask": "Remove {name} from the house? It comes off the app or account it came from too."}
+                 "ask": "Remove {name} from the home? It comes off the app or account it came from too."}
 PART_WAYS = {"restart": {"do": "Restart {name}", "act": "part"},
              "quick": {"do": "Quick restart", "act": "restart", "ask": "{name} didn’t come back. Restart the hub? Lights and switches keep working.",
                        "yes": "Quick restart", "no": "Not now"}}
@@ -66,7 +66,7 @@ UPDATE_AGAIN = {"again": {"do": "Try again", "act": "update"}}
 BACK_UP = {"backup": {"do": "Back up", "act": "backup"}}
 BRIDGE_STILL = "Its switches still work, but the hub can’t see them. Plug it into the hub for a minute to fix it."
 SIGN_IN_SO = "Its devices don’t update until you do."
-NOT_INSTALLED = "The hub couldn’t check it, so it kept the version it has. Nothing has changed, and the house is working normally."
+NOT_INSTALLED = "The hub couldn’t check it, so it kept the version it has. Nothing has changed, and everything is working normally."
 
 TABLE = (
     Message("device.offline", "attention", "", "device", head="{name}", state="Not answering since {when}",

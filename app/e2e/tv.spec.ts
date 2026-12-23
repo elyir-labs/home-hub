@@ -33,7 +33,7 @@ const lit = (page: Page) => page.locator('[data-lit]')
 test('the TV opens on its own room, in the rows RowsB drew', async ({ page }) => {
   await tv(page)
   await expect(page.locator('.tv-title h1')).toHaveText('Living room')
-  await expect(page.locator('.tv-row h2')).toHaveText(['In the living room', 'Scenes here', 'Other rooms', 'Cameras', 'This house'])
+  await expect(page.locator('.tv-row h2')).toHaveText(['In the living room', 'Scenes here', 'Other rooms', 'Cameras', 'This home'])
   await expect(lit(page)).toContainText('Ceiling light')
   await expect(page.locator('.tv-hint')).toContainText('Turn off')
   // nothing a person must read from the sofa is under 22px

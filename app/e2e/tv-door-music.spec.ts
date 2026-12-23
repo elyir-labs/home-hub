@@ -184,7 +184,7 @@ test('a pause keeps the record on the resting TV, saying Paused, with Play on OK
   await page.waitForTimeout(600)
   await expect(page.locator('.rec-t')).toHaveText('Blue in Green')
   await expect(page.locator('.rec-w')).toHaveText('Paused')
-  await expect(page.locator('.rec-keys')).toContainText('Play, next, the room, the house')
+  await expect(page.locator('.rec-keys')).toContainText('Play, next, the room, the home')
   await page.keyboard.press('Enter')
   await expect(page.locator('.tvb-key').first()).toHaveText('Play')
 })

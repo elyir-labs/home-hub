@@ -88,6 +88,21 @@ jobs:
       - name: the image the relay box builds
         run: docker build -t relay-service:ci relay/service
 
+  door:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: door/go.mod
+          cache-dependency-path: door/go.sum
+      - name: vet
+        run: cd door && go vet ./...
+      - name: tests
+        run: cd door && go test -race -count=1 ./...
+      - name: the image a hub pulls
+        run: docker build -t home-hub-door:ci door
+
   api:
     runs-on: ubuntu-latest
     steps:
@@ -112,6 +127,11 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
+      # for tests/channel.door.test.ts, which carries the panel's requests through the hub's real door/
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: door/go.mod
+          cache-dependency-path: door/go.sum
       - run: cd app && npm ci --no-audit --no-fund
       - name: lint
         run: cd app && npm run lint
@@ -124,6 +144,8 @@ jobs:
       - name: types
         run: cd app && npm run typecheck
       - name: tests
+        env:
+          DOOR_INTEROP: '1'
         run: cd app && npm run test:coverage
       - name: coverage may not go down
         run: python3 .github/coverage-check.py panel app/coverage/coverage-summary.json

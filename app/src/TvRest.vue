@@ -124,7 +124,7 @@ const unlocked = computed(() => { const h = facts.value.find(f => f.key === 'hou
 
 const where = computed(() => (music.value ? playingRooms(music.value) : []))
 const played = computed(() => (music.value ? position(music.value, tick.value) : null))
-const art = computed(() => (music.value?.attrs.entity_picture ? imageUrl(music.value.id) : null))
+const art = computed(() => (music.value?.attrs.entity_picture ? imageUrl(music.value.id, String(music.value.attrs.entity_picture)) : null))
 
 const sleepsIn = computed(() => Math.max(1, Math.ceil((props.since + SLEEP_AFTER - tick.value) / 60000)))
 

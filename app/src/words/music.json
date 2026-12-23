@@ -42,7 +42,7 @@
     "volumeOf": { "text": "{name} volume", "where": "Screen reader label for the volume slider in a player's pane; {name} is the player" },
 
     "paneTitle": { "text": "Play in the {where}", "where": "Heading of the music pane, and its screen reader label; {where} is the room's name in lowercase (kept as is if it has a possessive like Ada's room)", "note": "Opened without a room, {where} is the house, so it reads Play in the the house" },
-    "theHouse": { "text": "house", "where": "Fills {where} in Play in the … when the music pane is opened without a room, so it reads Play in the house" },
+    "theHouse": { "text": "home", "where": "Fills {where} in Play in the … when the music pane is opened without a room, so it reads Play in the house" },
     "findPlaceholder": { "text": "Find a song, an artist or a station", "where": "Placeholder in the search box at the top of the music pane" },
     "findLabel": { "text": "Find music", "where": "Screen reader label for the search box in the music pane" },
     "starting": { "text": "Music is still starting on this hub. It takes a minute the first time.", "where": "Under the search box in the music pane while the hub's music engine starts" },
@@ -60,7 +60,7 @@
     "playItIn": { "text": "Play it in", "where": "Heading over the list of rooms on the right of the music pane" },
     "thisRoom": { "text": "This room", "where": "Under the room the music pane was opened from, at the top of Play it in" },
     "everywhere": { "text": "Everywhere", "where": "Last choice in Play it in, in the music pane" },
-    "everywhereNote": { "text": "Every speaker in the house", "where": "Under Everywhere in the music pane" },
+    "everywhereNote": { "text": "Every speaker in the home", "where": "Under Everywhere in the music pane" },
     "chooseRoom": { "text": "Choose a room to play it in.", "where": "Toast when something is tapped in the music pane with no room ticked" },
     "paneNote": { "text": "Radio and your own music play from the hub. Spotify plays on the speakers that have it built in.", "where": "Foot of the room list in the music pane", "note": "The hub never plays Spotify or AirPlay itself (AGENTS.md §5)" },
     "namesAnd": { "text": "{list} and {last}", "where": "Joins speaker names on the card of a speaker pair (Left and Right); {list} is every name but the last, comma separated" },
