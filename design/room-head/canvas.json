@@ -1,0 +1,167 @@
+{
+  "name": "The top of a room, and nothing cut off, on a phone",
+  "areas": [
+    "Phones"
+  ],
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "The top of a room on a phone",
+      "decided": {
+        "on": "2026-12-18",
+        "chose": "C, with the hand-held line only when it mattered"
+      }
+    },
+    {
+      "id": "page-3",
+      "name": "The top of a room on a phone: not chosen"
+    },
+    {
+      "id": "page-2",
+      "name": "Cards that need the width, on a phone",
+      "decided": {
+        "on": "2026-12-18",
+        "chose": "Fit"
+      }
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today — a garage on a phone",
+      "page": "page-1"
+    },
+    {
+      "file": "LineA.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "A — what the air is like, said under the name (not chosen, 18 December)",
+      "page": "page-3"
+    },
+    {
+      "file": "CardB.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "B — the sensors are a card among the room's things (not chosen, 18 December)",
+      "page": "page-3"
+    },
+    {
+      "file": "RowC.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "C — the readings side by side, the full width",
+      "page": "page-1"
+    },
+    {
+      "file": "RowC-Held.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "C, on the evening a routine was kept out",
+      "page": "page-1"
+    },
+    {
+      "file": "Kitchen-Today.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 1142,
+      "title": "Today — the Kitchen on a phone, scrolled whole",
+      "page": "page-2"
+    },
+    {
+      "file": "Kitchen-Fit.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 1296,
+      "title": "Fit — a card that needs the width takes it, with C's head",
+      "page": "page-2"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "page": "page-1",
+      "text": "THE QUESTION, 18 DECEMBER 2026: \"THE ITEMS HERE ARE NOT MAKING PROPER USE OF THE HORIZONTAL SPACE, AND THE TWO LINES AT THE TOP FEEL UNNECESSARY.\"\n\nOn a phone the head of a room is indented past the back button and stopped short of the pencil, which leaves the room's line about 256px. Every reading is a chip that will not shrink, so two of them never fit side by side, and each takes its own row. A garage with a temperature, a humidity and a dew point spends 340px of an 844px screen before the first thing in it.\n\nThe two lines above them repeat what is just below. \"Workbench plug on\" is the plug's own card, one scroll-free glance down. \"Used by hand, routines stay out for 2 h\" is true after every tap, so it is there nearly always and says nothing most of the time.\n\nDrawn at 390x844 in the Warm look over the room's photo, from a household's garage with the names changed."
+    },
+    {
+      "id": "today",
+      "x": 0,
+      "y": 900,
+      "w": 390,
+      "page": "page-1",
+      "text": "TODAY\n\nName, then what is on, then the hand-held line, then one reading per row, then All off, then the things. The plug is half the width with nothing beside it, and the door that is not answering is a row."
+    },
+    {
+      "id": "a",
+      "x": 0,
+      "y": 900,
+      "w": 390,
+      "page": "page-3",
+      "text": "NOT CHOSEN, 18 December 2026. C was built: the readings side by side across the width. Kept for the case it made.\n\nA -- ONE LINE OF WORDS\n\nThe line under the name stops saying what is on and says what the air is like: 47°, 45% humid, dew point 27°. No chips. Each number is still a target that opens its sensor when held.\n\nFOR: the shortest head of the three, and it reads as a sentence. Nothing new to learn.\n\nAGAINST: a room with a door contact and motion as well (the Kitchen's Back door Closed) has more to say than one line holds, and then it wraps to a paragraph. Words are a poor target for a hold. The empty half beside the plug stays empty."
+    },
+    {
+      "id": "b",
+      "x": 470,
+      "y": 900,
+      "w": 390,
+      "page": "page-3",
+      "text": "NOT CHOSEN, 18 December 2026. C was built: the readings side by side across the width. Kept for the case it made.\n\nB -- THE SENSORS ARE A CARD\n\nThe head is the name and nothing else. What the sensors say becomes one card among the things: the temperature large, the rest as lines under it. It takes the half beside the plug.\n\nFOR: the head is as short as it can be, and in this room the card fills the gap exactly.\n\nAGAINST: the gap is luck. With an even number of things the card starts a row of its own. On a wall it costs a card's place in the columns, where today the readings sit free on the head's line. Two kinds of thing (a door contact is a fact, a temperature a reading) share one card."
+    },
+    {
+      "id": "c",
+      "x": 470,
+      "y": 900,
+      "w": 390,
+      "page": "page-1",
+      "text": "C -- ONE ROW, THE FULL WIDTH\n\nOn a phone the room's line starts at the screen's edge rather than under the name, so it has 358px, not 256px. A reading whose icon says what it is drops its name (a thermometer and 47°, a drop and 45%); one that needs its name keeps it (Dew point, Back door). Three readings sit on one row; more wrap to a second, never cut. On a phone the line that said what is on is gone inside a room (the cards right under it say it); a wall keeps it, and Home and Rooms still say it.\n\nThe hand-held line is said only when it did something. See the board beside this one.\n\nFOR: the smallest change that answers both notes. The wall keeps its line as it is. Every reading stays a chip you can hold.\n\nAGAINST: the half beside the plug is still empty (page 2 answers that)."
+    },
+    {
+      "id": "held",
+      "x": 940,
+      "y": 900,
+      "w": 390,
+      "page": "page-1",
+      "text": "THE HAND-HELD LINE, ONLY WHEN IT MATTERED, ON EVERY SCREEN\n\nToday the line shows for two hours after any tap, so it is nearly always there and nearly never news. Drawn here, it shows only once a routine actually wanted to change the room during those hours and was kept out: \"A routine wanted this off at 10:00 PM. Left as you set it for 2 h more. Why?\" That is the one moment someone wonders why the house did not do what it usually does.\n\nThe brain already writes that moment to the log as a held event, which the Why sheet reads today. Without the line, the room's Why? is still one hold away: every thing's pane already has Why? among its buttons.\n\nThis takes the place of all three lines a room used to carry under its name: \"Used by hand, routines stay out\", \"Movie, by hand, 2 h left\" and \"Movie, by a routine\". Each was there nearly all the time, which is why the note called them unnecessary."
+    },
+    {
+      "id": "recommended",
+      "x": 1410,
+      "y": 0,
+      "w": 480,
+      "page": "page-1",
+      "text": "DECIDED 18 DECEMBER 2026: C, with the hand-held line only when it mattered\n\nThe readings use the width and the two lines go. A's sentence wraps as soon as a room has a door in it, and B's card fills the gap only when the count is odd.\n\nBuilt: RoomView.vue, readings.ts (a temperature or humidity named only for its kind shows its icon, a drop for humidity), keptOut() in why.ts, and /rooms/{id}/why now carrying a routine kept off one of the room's things. Pinned by app/e2e/room-head.spec.ts, app/tests/why.test.ts, app/tests/readings.test.ts and brain/tests/test_api_rest.py."
+    },
+    {
+      "id": "cut-why",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "page": "page-2",
+      "text": "THE SECOND QUESTION, SAME DAY: \"THESE QUIRKS IN THE UI LAYOUT WITH THEMES RENDERING PARTIALLY OR CUT OFF.\"\n\nChecked in the mock, every room at 360, 375, 390 and 430 wide, in all seven styles. Every cut is on a phone, and all of them are the same thing: a card or chip drawn for a part of a wall's column, given one of the phone's two columns (174px at 390).\n\n1. The hand-held chip does not wrap or shrink, so it runs 70px past the screen.\n2. A quiet speaker that can play is drawn for half a wall column: art, title, Play something and the last two things again. On a phone the button runs 40px past its card and the last thing is clipped.\n3. An appliance's features (Ice Maker, Power Freeze) end in an ellipsis in 174px.\n\nThe style changes the numbers a little (Clay's chips are widest), not whether it happens. app/e2e/cut.spec.ts missed it because it never opens the Kitchen on a phone, and it checks a card's edge, not what is inside the card."
+    },
+    {
+      "id": "fit",
+      "x": 470,
+      "y": 1360,
+      "w": 390,
+      "page": "page-2",
+      "text": "DECIDED 18 DECEMBER 2026: FIT -- A CARD THAT NEEDS THE WIDTH TAKES IT\n\nOn a phone, a speaker, an appliance and the room's lead light take both columns, as the scenes card and anything quiet already do. Nothing ends in an ellipsis and nothing crosses a card's edge; the lead light gets the lamp drawing at full width instead of half a card beside an empty half (the same hole as the plug in the garage). Drawn from the panel with the change applied, and C's head.\n\nThe cut test then opens the Kitchen and the garage on a phone in every style, and fails on text past its card's padding, not just on the card's edge.\n\nAs built, the rule for the hole is general rather than the lead light only: on a phone a card left alone in its row takes the row, so the garage's plug is the whole width too, not half of it beside nothing. RoomView.vue (`across`), pinned by app/e2e/cut.spec.ts and app/e2e/room-head.spec.ts."
+    }
+  ]
+}

@@ -14,8 +14,8 @@
 #      that already has a hub: become that hub's screen and stop there -- no second house
 #      (design/companion/, C). HUB_ROLE=hub in /etc/home-hub.conf skips the look. HUB_ROLE=screen makes any display the screen (an HDMI monitor too), looks for ten
 #      minutes instead of twenty seconds, and never installs a hub: finding none, it tries again at
-#      the next start. A unit that looked while on no network looks once more when it first has one
-#      (network.sh), since a look from nowhere proves nothing.
+#      the next start. A unit that looked while on no network, or with nothing to look with, looks
+#      once more when it first has one (network.sh), since a look from nowhere proves nothing.
 #   4. Run install.sh, which does everything a hand install would.
 #   5. On a unit with its own screen: startup/install.sh, the splash and the panel full screen, started
 #      now rather than at the next boot.
@@ -121,7 +121,8 @@ if screen_here && [ "${HUB_ROLE:-}" != hub ]; then
   command -v avahi-browse >/dev/null 2>&1 || apt-get install -y --no-install-recommends avahi-utils >/dev/null 2>&1 || true
   log "a screen of its own: is there already a hub on this Wi-Fi?"
   [ "${HUB_ROLE:-}" = screen ] && export FIND_FOR=600
-  if HUB=$("$DIR/startup/find-hub.sh"); then
+  LOOKED=0; HUB=$("$DIR/startup/find-hub.sh") || LOOKED=$?
+  if [ "$LOOKED" = 0 ]; then
     log "found the house's hub at $HUB: this unit is its screen, not a second house"
     # Its own name on the network, never the hub's. avahi makes a second one screen-2.
     hostnamectl set-hostname screen 2>/dev/null || echo screen > /etc/hostname
@@ -155,10 +156,11 @@ if screen_here && [ "${HUB_ROLE:-}" != hub ]; then
   log "no hub found: this unit will run the house"
   # On nothing yet, the look found no hub because it could see no house. A unit waiting to be told its
   # Wi-Fi on its own screen always starts this way, so it looks once more when it first gets onto a
-  # network (network.sh, look_again), before anybody has made a house on it.
-  if ! ip -4 route show default 2>/dev/null | grep -q .; then
+  # network (network.sh, look_again), before anybody has made a house on it. The same when it had nothing
+  # to look with (find-hub.sh says 2), which a first start with no internet cannot fetch.
+  if [ "$LOOKED" = 2 ] || ! ip -4 route show default 2>/dev/null | grep -q .; then
     : > "${HUB_LOOK_AGAIN:-/var/lib/home-hub/look-again}"
-    log "...it is on no network yet, so it will look once more when it is"
+    log "...it could not see the house's network yet, so it will look once more when it can"
   fi
 fi
 

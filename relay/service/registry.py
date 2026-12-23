@@ -63,8 +63,12 @@ RESERVED = frozenset("""
     api relay www mail smtp imap pop ftp ns ns1 ns2 dns home lan local localhost admin root operator
     status help support billing pay account accounts login signin auth app apps elyir hub hubs test
     selftest staging dev _acme-challenge printers nearby houses cloud cloud-staging printers-staging
-    bench bench-box elyir-bench
+    bench bench-box elyir-bench api-next
 """.split())
+
+# The one name carried outside the zone: the Houses app at its own address, home.elyir.com (design/one-app/, A).
+# Only this box's own seeded name can hold it, since "houses" is reserved above.
+ALSO_CARRIED = {"houses": ("home.elyir.com",)}
 
 SCHEMA = """
 create table if not exists houses (
@@ -349,7 +353,9 @@ class Registry:
             return None
         if op == "NewProxy":
             if content.get("proxy_type") != "https": return "only https is carried"
-            if list(content.get("custom_domains") or []) != [f"{house}.{self.zone}"]: return "a house is carried only under its own name"
+            domains = list(content.get("custom_domains") or [])
+            if domains != [f"{house}.{self.zone}"] and domains not in ([d] for d in ALSO_CARRIED.get(house, ())):
+                return "a house is carried only under its own name"
             if content.get("subdomain"): return "a house is carried only under its own name"
             return None
         return None

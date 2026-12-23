@@ -20,6 +20,7 @@ import DeviceArt from '../DeviceArt.vue'
 import BoxWatch from './BoxWatch.vue'
 import { isBox } from '../boxes'
 import { useSlide } from './slide'
+import { t } from '../words'
 
 const props = defineProps<{ device: Device }>()
 const a = computed(() => props.device.attrs)
@@ -52,7 +53,7 @@ const clock = (s: number) => {
   const t = Math.max(0, Math.round(s)), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sec = t % 60
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}` : `${m}:${String(sec).padStart(2, '0')}`
 }
-const left = computed(() => position.value != null && duration.value ? `${Math.max(1, Math.round((duration.value - position.value) / 60))} min left` : '')
+const left = computed(() => position.value != null && duration.value ? t('music.minLeft', { n: Math.max(1, Math.round((duration.value - position.value) / 60)) }) : '')
 
 const volume = computed(() => Math.round((a.value.volume_level ?? 0) * 100))
 const setVolume = (v: number) => perform(props.device, 'volume', { volume_level: v / 100 }, { attrs: { volume_level: v / 100 } })
@@ -92,19 +93,19 @@ const stopSound = () => perform(props.device, 'sound_off', undefined, { state: '
       </div>
 
       <div class="rig-transport" v-if="!off && !dead">
-        <button class="ctl" v-if="!isTv" @click="perform(device, 'previous')" aria-label="Skip back"><Icon name="prev" :size="24" /></button>
-        <button class="ctl primary big" @click="toggle" :aria-label="playing ? 'Pause' : 'Play'"><Icon :name="playing ? 'pause' : 'play'" :size="30" /></button>
-        <button class="ctl" v-if="!isTv" @click="perform(device, 'next')" aria-label="Skip on"><Icon name="next" :size="24" /></button>
-        <button class="button rig-else" v-if="box" @click="choosing = true">Something else</button>
+        <button class="ctl" v-if="!isTv" @click="perform(device, 'previous')" :aria-label="t('music.skipBack')"><Icon name="prev" :size="24" /></button>
+        <button class="ctl primary big" @click="toggle" :aria-label="playing ? t('music.pause') : t('music.play')"><Icon :name="playing ? 'pause' : 'play'" :size="30" /></button>
+        <button class="ctl" v-if="!isTv" @click="perform(device, 'next')" :aria-label="t('music.skipOn')"><Icon name="next" :size="24" /></button>
+        <button class="button rig-else" v-if="box" @click="choosing = true">{{ t('music.somethingElse') }}</button>
       </div>
       <div class="rig-transport" v-else-if="!dead">
-        <button class="ctl primary big" @click="perform(device, 'on', undefined, { state: 'idle' })" aria-label="Turn it on"><Icon name="power" :size="28" /></button>
-        <span class="rig-hint">It is off. Turn it on to see what is on it.</span>
+        <button class="ctl primary big" @click="perform(device, 'on', undefined, { state: 'idle' })" :aria-label="t('music.turnItOn')"><Icon name="power" :size="28" /></button>
+        <span class="rig-hint">{{ t('music.offHint') }}</span>
       </div>
 
       <div class="rig-volume" v-if="!off && !dead && a.volume_level != null">
         <Icon name="volume" :size="22" />
-        <div class="rig-slider" role="slider" :aria-label="`${device.name} volume`" tabindex="0" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="volume"
+        <div class="rig-slider" role="slider" :aria-label="t('music.volumeOf', { name: device.name })" tabindex="0" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="volume"
              @pointerdown="vol.down" @pointermove="vol.move" @pointerup="vol.up" @pointercancel="vol.cancel" @keydown="e => vol.key(e, volume)">
           <span class="rig-slider-fill" :style="{ width: volume + '%' }"></span>
           <span class="rig-slider-knob" :style="{ left: volume + '%' }"></span>

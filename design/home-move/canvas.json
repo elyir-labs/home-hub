@@ -1,0 +1,157 @@
+{
+ "name": "Elyir Home's new address",
+ "areas": [
+  "Phones and away"
+ ],
+ "reading": [
+  "why",
+  "today",
+  "Today.dc.html",
+  "a",
+  "StayA-1.dc.html",
+  "StayA-2.dc.html",
+  "b",
+  "AgainB-1.dc.html",
+  "AgainB-2.dc.html",
+  "c",
+  "StoreC.dc.html",
+  "rec",
+  "else"
+ ],
+ "pages": [
+  {
+   "id": "move",
+   "name": "Elyir Home's new address",
+   "decided": {
+    "on": "2026-12-22",
+    "chose": "A",
+    "board": "StayA-1.dc.html"
+   }
+  },
+  {
+   "id": "held",
+   "name": "Elyir Home's new address: not chosen"
+  }
+ ],
+ "artboards": [
+  {
+   "file": "Today.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today: the Home Screen app, at houses.elyir.app",
+   "page": "move"
+  },
+  {
+   "file": "StayA-1.dc.html",
+   "x": 560,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A: the Home Screen app stays where it is",
+   "page": "move"
+  },
+  {
+   "file": "StayA-2.dc.html",
+   "x": 1000,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A: a link in Safari opens home.elyir.com, houses and all",
+   "page": "move"
+  },
+  {
+   "file": "AgainB-1.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B: Your houses says it once",
+   "page": "held"
+  },
+  {
+   "file": "AgainB-2.dc.html",
+   "x": 440,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B: four steps, once",
+   "page": "held"
+  },
+  {
+   "file": "StoreC.dc.html",
+   "x": 1000,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C: wait for the App Store, then say so once",
+   "page": "held"
+  }
+ ],
+ "annotations": [
+  {
+   "id": "why",
+   "page": "move",
+   "x": -620,
+   "y": 0,
+   "w": 500,
+   "h": 844,
+   "text": "WHY THIS EXISTS (22 DECEMBER 2026)\n\nElyir Home is moving from houses.elyir.app to home.elyir.com (design/one-app/, A). Since 22 December both addresses serve the same app, and every hub, the account and the relay accept either. Nothing sends anybody to the new one yet.\n\nA browser can be moved without anybody noticing: a Safari tab at the old address hands its houses to the new one and goes there.\n\nAn app added to an iPhone's Home Screen cannot. iPhone keeps its houses, the passes to them and its notifications with the address it was added from, and nothing can move them. A link to home.elyir.com from inside it opens in a small browser on top, not in the app.\n\nSo the question is what somebody with the old Home Screen app sees after the switch."
+  },
+  {
+   "id": "today",
+   "page": "move",
+   "x": 0,
+   "y": 900,
+   "w": 390,
+   "h": 360,
+   "text": "TODAY\n\n1. The Home Screen app at houses.elyir.app: its houses, its notifications, and no way for the house or the app to move them somewhere else."
+  },
+  {
+   "id": "a",
+   "page": "move",
+   "x": 560,
+   "y": 900,
+   "w": 830,
+   "h": 520,
+   "text": "A. LEAVE IT WHERE IT IS\n\n1. Nothing changes in the Home Screen app. It keeps working at houses.elyir.app, notifications included, for as long as it is on the phone.\n\n2. Everything else goes to home.elyir.com: links, the houses' own screens, a new Add to Home Screen, and the store app. A Safari tab at the old address hands over its houses and goes there.\n\nFOR: nobody is asked to do anything, and nothing stops working.\n\nAGAINST: houses.elyir.app has to keep serving the app for years, and that phone keeps the old address until it gets the store app or is set up again."
+  },
+  {
+   "id": "b",
+   "page": "held",
+   "x": 0,
+   "y": 900,
+   "w": 830,
+   "h": 560,
+   "text": "B. ADD IT AGAIN, ONCE\n\n1. One row at the top of Your houses, never over the house itself.\n\n2. Four steps. The old app keeps working until it is removed, and stops getting notifications once the new one has them, so nobody gets two of each.\n\n3. Step 1 carries the houses across only if the small browser a Home Screen app opens a link in keeps them for Add to Home Screen. Not yet tried on an iPhone; if it does not, step 1 becomes adding each house again.\n\nFOR: one address, soon.\n\nAGAINST: four steps for something that was working, and a household with three phones does them three times."
+  },
+  {
+   "id": "c",
+   "page": "held",
+   "x": 1000,
+   "y": 900,
+   "w": 390,
+   "h": 560,
+   "text": "C. WAIT FOR THE APP STORE\n\n1. Nothing until the store app is out, then one row on Your houses pointing there.\n\nThe store app gets the houses back by signing in with the Elyir account, or by asking each house on its Wi‑Fi, as Add a house does today.\n\nFOR: people move once, to the thing they would move to anyway.\n\nAGAINST: until then it is A."
+  },
+  {
+   "id": "rec",
+   "page": "move",
+   "x": -620,
+   "y": 900,
+   "w": 500,
+   "h": 560,
+   "text": "RECOMMENDED: A NOW, WITH C'S ROW ONCE THE STORE APP IS OUT\n\nNothing a person has to do, and nothing stops working. The old address costs one Caddy site on a box that already serves it.\n\nB asks four steps of people whose app is fine, and its first step is not proven on an iPhone. C's row is the right time to ask, because the store app is where everybody ends up (design/one-app/, A).\n\nWith A, what is left to build is the browser handover, the store app opening home.elyir.com, and every link the house and the account give out."
+  },
+  {
+   "id": "else",
+   "page": "move",
+   "x": 1560,
+   "y": 0,
+   "w": 390,
+   "h": 200,
+   "text": "OR SOMETHING ELSE\n\nDescribe it."
+  }
+ ]
+}

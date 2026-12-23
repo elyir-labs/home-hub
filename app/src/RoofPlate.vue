@@ -22,6 +22,7 @@ import { calcOf, dotPitch, endOf, roofDots, roofDrawing, roofNext, type Pos, typ
 import { notify, store } from './store'
 import { useNarrow } from './panes/slide'
 import Icon from './Icon.vue'
+import { t } from './words'
 
 const props = defineProps<{ roof: Extract<Roofline, { exists: true }>; on: boolean }>()
 const narrow = useNarrow()
@@ -43,7 +44,7 @@ const pitch = computed(() => width.value ? dotPitch(props.roof.lights, width.val
 const dots = computed(() => roofDots(d.value, props.roof, pitch.value, props.on))
 const next = computed(() => roofNext(props.roof))
 const ring = computed(() => d.value.rings[0] ?? null)
-const head = computed(() => d.value.joined ? 'Round the house, left to right' : 'Each strip, from its own controller')
+const head = computed(() => d.value.joined ? t('roofline.headJoined') : t('roofline.headApart'))
 const count = computed(() => `${roofCount(props.roof)} · ${roofMeters(props.roof.lights)}`)
 const at = (p: Pos) => calcOf(p, d.value.fixed)
 const span = (from: Pos, to: Pos) => ({ left: at(from), width: `calc(${at(to)} - ${at(from)})` })
@@ -65,10 +66,10 @@ async function whichWay() {
 </script>
 
 <template>
-  <section class="roof-plate" :data-order="d.joined ? 'known' : 'unknown'" aria-label="The roof">
+  <section class="roof-plate" :data-order="d.joined ? 'known' : 'unknown'" :aria-label="t('roofline.plateLabel')">
     <div class="roof-plate-head">
       <span class="roof-plate-what"><span class="rig-lbl">{{ head }}</span><span class="roof-plate-count">{{ count }}</span></span>
-      <button class="chip-btn roof-way" v-if="roof.runs > 1" @click="whichWay"><Icon name="turn" :size="16" />Which way round</button>
+      <button class="chip-btn roof-way" v-if="roof.runs > 1" @click="whichWay"><Icon name="turn" :size="16" />{{ t('roofline.whichWayRound') }}</button>
     </div>
     <div class="roof-line" ref="line">
       <span v-for="(g, i) in d.apart" :key="`g${i}`" class="roof-group" :style="span(g.from, g.to)" aria-hidden="true"></span>
@@ -298,18 +299,18 @@ async function whichWay() {
 }
 .roof-box.dark .roof-box-state,
 .roof-box-label.dark .roof-box-state {
-  color: var(--danger);
+  color: var(--warn-text);
 }
 .roof-box.dark .roof-box-state i,
 .roof-box-label.dark .roof-box-state i {
-  background: var(--danger);
+  background: var(--warn);
 }
 .roof-ring {
   top: 0;
   height: 36px;
   border-radius: 18px;
-  border: 2px dashed rgba(var(--danger-rgb), 0.9);
-  box-shadow: 0 0 0 4px rgba(var(--danger-rgb), 0.1);
+  border: 2px dashed rgba(var(--warn-rgb), 0.9);
+  box-shadow: 0 0 0 4px rgba(var(--warn-rgb), 0.1);
   pointer-events: none;
 }
 .roof-group {
@@ -329,7 +330,7 @@ async function whichWay() {
   color: var(--muted);
 }
 .roof-said.wrong {
-  color: var(--danger);
+  color: var(--warn-text);
 }
 
 /* A shorter wall: the line moves up under the head, and the plate asks for less of the floor. */

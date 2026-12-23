@@ -46,6 +46,8 @@
 import { computed, onMounted, ref } from 'vue'
 import { loadChanges, store } from './store'
 import Icon from './Icon.vue'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 const page = computed(() => store.changes)
 /* A row with nothing to say draws as a bare icon with empty space beside it, which reads as the list
@@ -72,8 +74,7 @@ onMounted(loadChanges)
 <template>
   <div class="page">
     <p class="page-lede">
-      Every change to the house, and which phone asked for it. Turning a light on is not a change to
-      the house and is not here. Kept for a year.
+      {{ t('history.changesLede') }}
     </p>
 
     <ul class="recent happened-over" v-if="rows.length">
@@ -87,24 +88,23 @@ onMounted(loadChanges)
     </ul>
 
     <p class="page-lede happened-quiet" v-else-if="page">
-      Nothing has been changed about the house yet.
+      {{ t('history.changesEmpty') }}
     </p>
 
     <button class="happened-more" v-if="behind" @click="shown += PAGE">
       <span>
-        Show older changes
-        <small>{{ behind === 1 ? '1 more' : `${behind} more` }}. The house keeps them for a year.</small>
+        {{ t('history.showOlder') }}
+        <small>{{ t('history.showOlderSub', { n: behind }) }}</small>
       </span>
       <Icon name="back" :size="16" class="flip happened-open" />
     </button>
 
     <p class="page-lede happened-quiet" v-else-if="page?.more">
-      Showing the most recent changes. Older ones are kept for a year.
+      {{ t('history.mostRecent') }}
     </p>
 
     <div class="happened-note" v-if="page?.coded_when">
-      Before the passcode was set on <b>{{ page.coded_when }}</b> the house could not tell its phones
-      apart, so changes from before then say <b>Someone</b> and nothing more.
+      <Words k="history.beforeCode"><template #date><b>{{ page.coded_when }}</b></template><template #someone><b>{{ t('history.someone') }}</b></template></Words>
     </div>
   </div>
 </template>

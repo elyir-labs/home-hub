@@ -1,0 +1,11 @@
+## Three pieces that left ESP-IDF core or were never in it: mDNS, so the page is at elyir-mover.local;
+## cJSON, to read WLED's settings; and LittleFS, the file system WLED keeps them in.
+dependencies:
+  espressif/mdns:
+    version: "*"
+  espressif/cjson:
+    version: "*"
+  joltwallet/littlefs:
+    version: "*"
+  idf:
+    version: ">=6.0"

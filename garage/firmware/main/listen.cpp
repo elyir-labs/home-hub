@@ -11,17 +11,19 @@
 // Every byte is printed as it came, and then again as a message if it made one. The raw line is
 // the one to keep: if secplus2.h reads the patent wrongly, the bytes are what it is put right from.
 //
-// THREE THINGS HERE ARE GUESSES UNTIL A DOOR IS ON THE BENCH, each one a build option:
-//   BAUD       9600 is what is commonly reported for these openers. The patent gives no speed, only
-//              a sync byte for finding it.
-//   RX_INVERT  whether the wire idles high, as a UART expects. The input stage (README.md) may turn
-//              it over.
+// Each line starts with the seconds since the board started, so a log can be laid beside a note of
+// what was pressed when, and a quiet stretch shows as a jump.
+//
+// THREE BUILD OPTIONS, the first two as one door (2 December 2026) was heard to need them:
+//   BAUD       9600.
+//   RX_INVERT  0: the wire idles high, as a UART expects, through the README's divider.
 //   RX_PIN     wherever the divider's middle is wired.
 #include "secplus2.h"
 
 #include <stdio.h>
 
 #include "driver/uart.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -57,7 +59,7 @@ extern "C" void app_main(void) {
     for (;;) {
         int n = uart_read_bytes(PORT, heard, sizeof(heard), pdMS_TO_TICKS(50));
         if (n <= 0) continue;
-        printf("heard");
+        printf("%8.1f heard", esp_timer_get_time() / 1e6);
         for (int i = 0; i < n; i++) printf(" %02x", heard[i]);
         printf("\n");
         for (int i = 0; i < n; i++) {
@@ -65,10 +67,10 @@ extern "C" void app_main(void) {
             secplus2::Message m;
             secplus2::Result r = secplus2::decode(framer.frame, m);
             if (r == secplus2::OK)
-                printf("message rolling=%07lx fixed=%010llx data=%08lx\n", (unsigned long)m.rolling,
+                printf("         message rolling=%09lu fixed=%010llx data=%08lx\n", (unsigned long)m.rolling,
                        (unsigned long long)m.fixed, (unsigned long)m.data);
             else
-                printf("frame not read: %s\n", secplus2::word(r));
+                printf("         frame not read: %s\n", secplus2::word(r));
         }
     }
 }

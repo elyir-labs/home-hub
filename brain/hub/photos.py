@@ -24,6 +24,7 @@ import time
 from pathlib import Path
 
 from .settings import DATA
+from .words import wording
 
 ROOT = DATA / "photos"
 MAX_BYTES = 8 * 1024 * 1024     # one photo, already redrawn to the TV's size by the phone; a full camera original is refused
@@ -61,10 +62,10 @@ class Photos:
 
     def add(self, data: bytes, by: str | None = None, taken: float | None = None, size: tuple | None = None) -> dict:
         """Keep one photo. ValueError says why it was refused, in words a person can be shown."""
-        if not data: raise ValueError("That photo was empty.")
-        if len(data) > MAX_BYTES: raise ValueError("That photo is too large to keep.")
+        if not data: raise ValueError(wording("photos.empty"))
+        if len(data) > MAX_BYTES: raise ValueError(wording("photos.tooLarge"))
         kind = kind_of(data)
-        if not kind: raise ValueError("That isn't a photo the TV can show.")
+        if not kind: raise ValueError(wording("photos.notAPhoto"))
         now = self.now()
         # a taken date from the phone is believed only when it is a real moment, not from the future
         when = taken if isinstance(taken, (int, float)) and 0 < taken <= now + 86400 else None

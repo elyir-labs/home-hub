@@ -71,7 +71,7 @@ class Routes(ApiTest):
     def test_a_note_that_cannot_be_kept_is_a_400_that_says_why(self):
         r = self.client.post("/board/notes", json={"text": "  "})
         self.assertEqual(r.status_code, 400)
-        self.assertIn("written", r.json()["detail"])
+        self.assertIn("empty", r.json()["detail"])
 
     def test_a_screen_can_rest_on_the_board_and_turn_its_notes_off(self):
         sid = "a" * 16

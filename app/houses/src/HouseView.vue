@@ -12,11 +12,18 @@
  * each one is, and the way to add another. Under them, the phone's own part (design/notify/, B): one switch that
  * lets every house tell this phone what needs it. In the iOS app, whose web view has no web push, the switch asks
  * the app instead and the houses go through the sealed sender (docs/apps.md, Decided); hidden on Android until FCM.
+ * On, it has two kinds under it, each with a switch of its own (TellsPart.vue).
  */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { baseOf, glance, reach, save, state, type House } from './houses'
 import { fineFor, lineFor, look, pushShown, pushing, turnOff, turnOn } from './push'
-import { osOf, postToShell, shell } from './shell'
+import { osOf, postToShell, shell, sideColumn } from './shell'
+import { linkCode } from './account'
+import { mine, signOut } from './mine'
+import AccountHouses from './AccountHouses.vue'
+import SignIn from './SignIn.vue'
+import TellsPart from './TellsPart.vue'
+import { t } from './words'
 
 const props = defineProps<{ id: string; base: string }>()
 const emit = defineEmits<{ switch: [id: string]; add: []; reached: [id: string, base: string] }>()
@@ -40,8 +47,13 @@ function onMessage(ev: MessageEvent) {
   const m = ev.data
   if (m?.type === 'houses:ready') {
     tellHouse('houses:token', { token: house.value.token, lan: house.value.lan || null, name: house.value.name, others: others.value })
+    tellHouse('houses:column', { column: sideColumn.value })
   } else if (m?.type === 'houses:status') {
     connected.value = !!m.connected
+  } else if (m?.type === 'houses:link') {
+    // People asked to put this house on the account signed in here (design/account-signin/, B).
+    if (!mine.session) tellHouse('houses:link-code', { error: t('account.signInFirst') })
+    else linkCode(mine.session).then(code => tellHouse('houses:link-code', { code }), (e: any) => tellHouse('houses:link-code', { error: e.message }))
   } else if (m?.type === 'houses:open') {
     sheet.value = true
     look()
@@ -49,6 +61,7 @@ function onMessage(ev: MessageEvent) {
   }
 }
 watch(others, v => tellHouse('houses:house', { name: house.value.name, others: v }))
+watch(sideColumn, v => tellHouse('houses:column', { column: v }))
 
 /* At home a house's Wi-Fi name can answer /alive and still not carry the live link (a network that lets one
    through and not the other). Eight seconds without it, and the page goes the long way round, through the
@@ -84,21 +97,21 @@ const switchable = computed(() => pushOn.value || pushing.state === 'off' || pus
 const flip = () => (pushing.busy ? undefined : pushOn.value ? turnOff() : turnOn())
 
 function line(h: House): { here: boolean; text: string; needs: boolean } {
-  if (h.glance?.notes) return { here: h.reach === 'here', needs: true, text: h.glance.notes === 1 ? (h.glance.first || 'Something needs a look') : `${h.glance.notes} things need a look` }
-  const where = { here: '', away: 'Away from it', 'home-only': 'Only on its Wi‑Fi', offline: 'Not answering', checking: '…' }[h.reach]
+  if (h.glance?.notes) return { here: h.reach === 'here', needs: true, text: h.glance.notes === 1 ? (h.glance.first || t('houses.needsLookOne')) : t('houses.needsLookMany', { n: h.glance.notes }) }
+  const where = { here: '', away: t('houses.away'), 'home-only': t('houses.homeOnly'), offline: t('houses.offline'), checking: t('houses.checking') }[h.reach]
   return { here: h.reach === 'here', needs: false, text: where }
 }
 </script>
 
 <template>
   <div class="hs-house">
-    <iframe v-if="src" ref="frame" class="hs-frame" :src="src" :key="src" title="This house" allow="local-network-access; microphone; camera; geolocation; fullscreen" referrerpolicy="no-referrer"></iframe>
-    <p class="hs-wait" v-else>Finding {{ house.name }}…</p>
+    <iframe v-if="src" ref="frame" class="hs-frame" :src="src" :key="src" :title="t('houses.houseFrame')" allow="local-network-access; microphone; camera; geolocation; fullscreen" referrerpolicy="no-referrer"></iframe>
+    <p class="hs-wait" v-else>{{ t('houses.finding', { name: house.name }) }}</p>
 
-    <section class="hs-sheet" v-if="sheet" role="dialog" aria-label="Houses">
+    <section class="hs-sheet" v-if="sheet" role="dialog" :aria-label="t('houses.sheetTitle')">
       <div class="hs-sheet-head">
-        <h1 class="hs-sheet-title">Houses</h1>
-        <button class="hs-close" @click="sheet = false" aria-label="Close">
+        <h1 class="hs-sheet-title">{{ t('houses.sheetTitle') }}</h1>
+        <button class="hs-close" @click="sheet = false" :aria-label="t('houses.close')">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
@@ -108,30 +121,38 @@ function line(h: House): { here: boolean; text: string; needs: boolean } {
             <span class="hs-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 11l8-6 8 6v8a1 1 0 01-1 1H5a1 1 0 01-1-1z"/></svg></span>
             <span style="min-width: 0">
               <span class="hs-row-t">{{ h.name }}<span class="hs-row-temp" v-if="h.glance?.temp">{{ h.glance.temp }}</span></span>
-              <span class="hs-row-s"><span class="here" v-if="line(h).here">You’re here</span><template v-if="line(h).here && line(h).text"> · </template><span :class="{ needs: line(h).needs }">{{ line(h).text }}</span></span>
+              <span class="hs-row-s"><span class="here" v-if="line(h).here">{{ t('houses.youreHere') }}</span><template v-if="line(h).here && line(h).text"> · </template><span :class="{ needs: line(h).needs }">{{ line(h).text }}</span></span>
             </span>
             <svg v-if="h.id !== id" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color: var(--muted)"><path d="M9.5 6l6 6-6 6"/></svg>
             <span v-else></span>
           </button>
         </li>
       </ul>
+      <AccountHouses @opened="id => { sheet = false; emit('switch', id) }" />
       <div class="hs-rule"></div>
       <ul class="hs-rows" style="margin-top: 0">
         <li>
           <button class="hs-row" @click="emit('add')">
             <span class="hs-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
-            <span><span class="hs-row-t">Add a house</span><span class="hs-row-s">With the code a house’s screen shows you</span></span>
+            <span><span class="hs-row-t">{{ t('houses.addRow') }}</span><span class="hs-row-s">{{ t('houses.addRowSub') }}</span></span>
             <span></span>
           </button>
         </li>
       </ul>
-      <section class="hs-phone" v-if="pushShown(os)" aria-label="This phone">
-        <p class="hs-phone-cap">This phone</p>
+      <section class="hs-acct-in" v-if="!mine.session" :aria-label="t('account.sheetLabel')">
+        <span class="hs-row-t">{{ t('account.sheetTitle') }}</span>
+        <span class="hs-acct-s">{{ t('account.sheetSub') }}</span>
+        <SignIn />
+      </section>
+      <p class="hs-small hs-signin-else" v-else>{{ mine.session.email }} · <button class="hs-under" @click="signOut">{{ t('account.signOut') }}</button></p>
+      <section class="hs-phone" v-if="pushShown(os)" :aria-label="t('notifications.phoneCap')">
+        <p class="hs-phone-cap">{{ t('notifications.phoneCap') }}</p>
         <div class="hs-phone-row">
           <span class="hs-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 004 0"/></svg></span>
-          <span><span class="hs-phone-t">Notifications</span><span class="hs-phone-s">{{ lineFor(pushing.state, pushing.missing, ua, touch) }}</span></span>
-          <button v-if="switchable" class="hs-toggle" :class="{ on: pushOn }" role="switch" :aria-checked="pushOn" aria-label="Notifications" :aria-busy="pushing.busy" @click="flip"><i></i></button>
+          <span><span class="hs-phone-t">{{ t('notifications.title') }}</span><span class="hs-phone-s">{{ lineFor(pushing.state, pushing.missing, ua, touch) }}</span></span>
+          <button v-if="switchable" class="hs-toggle" :class="{ on: pushOn }" role="switch" :aria-checked="pushOn" :aria-label="t('notifications.title')" :aria-busy="pushing.busy" @click="flip"><i></i></button>
         </div>
+        <TellsPart v-if="pushOn" :in-app="os === 'ios'" />
         <p class="hs-phone-fine">{{ fineFor(ua, touch, os) }}</p>
       </section>
     </section>

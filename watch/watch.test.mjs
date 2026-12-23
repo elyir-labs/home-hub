@@ -58,10 +58,10 @@ test("the relay is asked with the watcher's key, and is down when its disk is ne
 })
 
 test('a check that cannot be reached, or answers wrongly, says why', async () => {
-  const r = await probe(check('The Houses app'), {}, {}, async () => { throw new TypeError('fetch failed') })
+  const r = await probe(check('Elyir Home'), {}, {}, async () => { throw new TypeError('fetch failed') })
   assert.equal(r.ok, false)
   assert.match(r.why, /couldn't be reached/)
-  assert.equal((await probe(check('The Houses app'), {}, {}, async () => new Response('', { status: 502 }))).why, 'answered 502')
+  assert.equal((await probe(check('Elyir Home'), {}, {}, async () => new Response('', { status: 502 }))).why, 'answered 502')
 })
 
 test('every check has its own name and is asked over https', () => {

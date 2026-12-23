@@ -10,6 +10,7 @@
  * <audio> -- a QR code, a camera's moving picture, a printer's camera -- is never seen here and does not draw.
  */
 import { createHouse } from '../mock/house.mjs'
+import { t } from './words'
 
 /* With a code already set, as a house in use has, so a visitor isn't greeted by a warning to go and set one. Or, from
    Set one up from the box (?box, design/try-setup/, A), a hub out of its box: first run whole, its Wi-Fi question
@@ -28,7 +29,7 @@ window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
   if (!forHouse(url)) return realFetch(input, init)
   const headers: Record<string, string> = { referer: location.href }   // printers and power read the page's own address off it
   req.headers.forEach((v, k) => { headers[k] = v })
-  const body = req.method === 'GET' || req.method === 'HEAD' ? '' : await req.text()
+  const body = req.method === 'GET' || req.method === 'HEAD' ? '' : url.pathname.startsWith('/backgrounds/') ? new Uint8Array(await req.arrayBuffer()) : await req.text()
   const answer = await house.handle({ method: req.method, url: url.pathname + url.search, headers, body })
   if (answer.pass) {
     /* A hub that does not know a route says 404, and the panel already reads that as an older hub. */
@@ -113,7 +114,7 @@ if (window.top === window) {
     html[data-try-bar] .shell, html[data-try-bar] .setup { height: calc(100dvh - var(--try-bar, 44px)) }`
   const bar = document.createElement('div')
   bar.className = 'try-bar'
-  bar.innerHTML = `<b>${box ? 'A pretend hub' : 'A pretend house'}</b><span class="try-say"></span><a href="/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>${box ? 'Leave' : 'Back to the site'}</a>`
+  bar.innerHTML = `<b>${box ? t('app.tryHub') : t('app.tryHouse')}</b><span class="try-say"></span><a href="/"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>${box ? t('app.tryLeave') : t('app.tryBack')}</a>`
   document.head.append(style)
   document.body.prepend(bar)
   document.documentElement.dataset.tryBar = ''
@@ -142,14 +143,14 @@ function narrate(bar: HTMLElement) {
   }
   const switchOn = document.createElement('button')
   switchOn.type = 'button'
-  switchOn.textContent = 'Switch one on'
+  switchOn.textContent = t('app.trySwitchOn')
   switchOn.onclick = () => { void house.handle({ method: 'POST', url: '/pretend/switch-on' }) }
   let said = ''
   const look = async () => {
     const [status, net, pair] = await Promise.all([ask('/setup/status'), ask('/network'), ask('/pair')])
-    const line = pair.state === 'listening' ? 'A plug or bulb joins when you switch it on, or press its button.'
-      : status.driver === 'down' && net.joined ? 'A real hub downloads the rest of itself the first time, which takes a few minutes. <em>This one takes a moment.</em>'
-      : status.driver === 'down' && net.setup ? 'On a real hub this is your own Wi‑Fi. <em>Here, any password joins.</em>'
+    const line = pair.state === 'listening' ? t('app.tryJoins')
+      : status.driver === 'down' && net.joined ? t('app.tryDownloads', { aside: `<em>${t('app.tryMoment')}</em>` })
+      : status.driver === 'down' && net.setup ? t('app.tryWifi', { aside: `<em>${t('app.tryAnyPassword')}</em>` })
       : ''
     if (line === said) return
     said = line

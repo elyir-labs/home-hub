@@ -18,9 +18,12 @@
    { pass: true, headers } when the path is not the house's (the page's own files). house.listen(fn) hears every push
    on the stream, as the text the hub would send, and returns the way to stop.
    Nothing here talks to a real device. */
+import { checkSwitches, findSwitchLinks, removeSwitches, restoreSwitches, switchReach } from './switch-reach.mjs'
 import { printerNotes, printersAsked, printersRoute } from './printers.mjs'
 import { powerRoute } from './power.mjs'
 import { photosRoute } from './photos.mjs'
+import { momentsRoute, recordRoute } from './moments.mjs'
+import { roomBackgrounds } from './backgrounds.mjs'
 import { developerRoute, developerStatus } from './developer.mjs'
 
 export function createHouse({ env = {}, qr = null } = {}) {
@@ -29,6 +32,14 @@ export function createHouse({ env = {}, qr = null } = {}) {
   const dev = (id, name, room_id, capability, state, attrs = {}, maker = null, more = {}) => ({ id, name, room_id, capability, state, attrs, maker, ...more })   // maker: what the registry knows, often nothing
   /* a feature of a machine: a switch the brain took for an appliance from the unit's name (docs/kinds.md), with the unit it belongs to */
   const feature = (id, name, room_id, state, hw, hw_name, maker = 'Samsung') => dev(id, name, room_id, 'switch', state, {}, maker, { guess: 'appliance', hw, hw_name })
+  const ago = (h) => Date.now() / 1000 - h * 3600
+  const heardHere = [
+    { at: ago(30), said: 'play dinner in the kitchen', understood: true, text: 'Playing Dinner in the kitchen.', who: "Jordan's phone", room: 'Kitchen' },
+    { at: ago(21), said: 'good night', understood: true, text: 'Good night. The house is off.', who: 'Bedroom screen', room: null },
+    { at: ago(1.2), said: 'movie in the living room', understood: true, text: 'Movie in the living room.', who: 'Kitchen screen', room: 'Living room' },
+    { at: ago(0.7), said: 'is the front door locked', understood: true, text: 'Front door is locked.', who: "Alex's phone", room: null },
+    { at: ago(0.5), said: 'dim the den land', understood: false, text: null, who: 'Kitchen screen', room: null },
+  ]
   const rooms = [
     { id: 'living', name: 'Living room', intent: 'movie', set_by: 'rule:evening-lights', hold_until: null, devices: [
       /* A bulb that can do color, IN a color, because until one existed here nobody saw that the
@@ -86,18 +97,25 @@ export function createHouse({ env = {}, qr = null } = {}) {
       dev('o1', 'Desk lamp', 'office', 'light', 'on', { brightness: 180, color_mode: 'color_temp', color_temp_kelvin: 2700,
           supported_color_modes: ['color_temp', 'hs'] }, 'Philips Hue'),
       dev('o2', 'Monitor light', 'office', 'light', 'unavailable', { supported_color_modes: ['brightness'] }),
-      dev('o3', 'Office plug', 'office', 'switch', 'on', {}),
+      // a heater in it, measured (design/plug-power/): working, and set to cut out above 1,800 W
+      dev('o3', 'Office plug', 'office', 'switch', 'on', { metered: true, watts: 1240, working: true, working_since: Date.now() / 1000 - 480, today_kwh: 4.6, month_kwh: 61, cuts_out: 1800 }),
     ] },
     { id: 'front', name: 'Front door', intent: 'occupied', set_by: null, hold_until: null, devices: [
       dev('f1', 'Front door', 'front', 'lock', 'locked', {}),
-      dev('f2', 'Doorbell', 'front', 'camera', 'streaming', {}),
+      dev('f2', 'Doorbell', 'front', 'camera', 'streaming', { smaller: true }),   // a second, smaller stream (design/away-video/)
       dev('f3', 'Porch light', 'front', 'light', 'off', { supported_color_modes: ['onoff'] }),
     ] },
     { id: 'garage', name: 'Garage', intent: 'occupied', set_by: null, hold_until: null, devices: [
       dev('g1', 'Garage View', 'garage', 'camera', 'idle', {}),
       /* DOORS=3 is the house the garage door was drawn for (design/garage-door/): three on one garage, two of
          them open, so the room's Close every door line has something to say. `since` is when each entered its state. */
-      ...(env.DOORS === '3' ? [
+      /* WATCHED=1 makes all three doors ones the house can see and can't move (design/garage-door-watched/):
+         one open, one closing, one not seen to move since the house started. */
+      ...(env.DOORS === '3' && env.WATCHED ? [
+        dev('g2', 'Left door', 'garage', 'cover', 'open', { device_class: 'garage', watches: true }, null, { since: Date.now() / 1000 - 40 * 60 }),
+        dev('g3', 'Middle door', 'garage', 'cover', 'closing', { device_class: 'garage', watches: true }, null, { since: Date.now() / 1000 - 5 }),
+        dev('g4', 'Right door', 'garage', 'cover', 'unknown', { device_class: 'garage', watches: true }),
+      ] : env.DOORS === '3' ? [
         dev('g2', 'Left door', 'garage', 'cover', 'closed', { device_class: 'garage' }, null, { since: Date.now() / 1000 - 9 * 3600 }),
         dev('g3', 'Middle door', 'garage', 'cover', 'open', { device_class: 'garage' }, null, { since: Date.now() / 1000 - 25 * 60 }),
         dev('g4', 'Right door', 'garage', 'cover', env.CLOSING ? 'closing' : 'open', { device_class: 'garage' }, null, { since: Date.now() / 1000 - 3 * 60 }),
@@ -108,6 +126,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
     { id: 'backyard', name: 'Backyard', intent: 'occupied', set_by: null, hold_until: null, devices: [
       dev('y1', 'Backyard cam', 'backyard', 'camera', 'recording', { light: 'y1l' }),   // a floodlight cam: the viewer offers its lamp
       dev('y1l', 'Backyard cam Light', 'backyard', 'light', 'off', {}),
+      /* a Ring camera (design/recording-on/): its video goes to Ring, so the offer says it can't be recorded. RING=1 */
+      ...(env.RING === '1' ? [dev('y5', 'Side gate', 'backyard', 'camera', 'idle', {}, 'Ring')] : []),
       dev('y2', 'Robot mower', 'backyard', 'vacuum', 'docked', {}),
       dev('y3', 'Walkway Pathlight Light', 'backyard', 'light', 'on', { motion: 'y4' }, 'Ring', { hw: 'hw-ring-wp', hw_name: 'Walkway Pathlight', named_by_unit: true }),   // its motion sensor is on its tile, not the strip
       dev('y4', 'Walkway Pathlight Motion', 'backyard', 'motion', 'on', {}, 'Ring', { hw: 'hw-ring-wp', hw_name: 'Walkway Pathlight', named_by_unit: true }),
@@ -157,7 +177,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
      and right in a house. */
   const out = (t, act, tail) => ({ do: 'Remove', act, to: t.id,
     ask: `Remove ${t.name} from the house? ${tail}`, yes: `Yes, remove ${t.name}`, no: 'Keep it' })
-  const status = { driver: env.ENGINE === 'down' ? 'down' : 'ready', reason: env.ENGINE === 'down' ? "The hub's engine is not answering yet." : '',
+  const status = { driver: env.ENGINE === 'down' ? 'down' : 'ready', reason: env.ENGINE === 'down' ? 'This takes a minute or two. Nothing needs doing.' : '',
     version: 'v0.3.0',   // the build this mock is: the panel reloads itself when a status answers with another (store.ts, newBuild)
     screens: 2, setup_done: env.FRESH !== '1', owner: 'Jordan', home: "Jordan's house", location: true, rooms: 8, devices: 30, locked: env.LOCKED === '1',
     drivers: [
@@ -266,11 +286,12 @@ export function createHouse({ env = {}, qr = null } = {}) {
                   { name: 'Maple Grove, MN', lat: 45.07, lon: -93.46, tz: 'America/Chicago' }]
   const ambient = { location: { name: 'Cedar Falls, IA', lat: 42.53, lon: -92.45 }, weather: { id: 'w', condition: env.WX || 'partlycloudy', temperature: 78, unit: '°F', humidity: 48, wind_speed: 6, wind_unit: 'mph' },
     forecast: env.FORECAST === '0' ? null : { hourly: forecastHours(), daily: forecastDays() },
-    look: { feel: env.FEEL || 'nightfall', tone: env.TONE || 'follow', face: env.FACE || 'glass', layout: env.LAYOUT || 'auto', nav: env.NAV || 'auto' } }   // the default a fresh house gets; FEEL=calm LAYOUT=rail TONE=pastel NAV=top FACE=paper start it somewhere else
+    look: { style: env.STYLE || 'sky', night: env.NIGHT || 'dim', feel: env.FEEL || 'nightfall', tone: env.TONE || 'follow', face: env.FACE || 'glass', layout: env.LAYOUT || 'auto', nav: env.NAV || 'auto' } }   // the default a fresh house gets; STYLE=clay FEEL=calm LAYOUT=rail TONE=pastel NAV=top FACE=paper start it somewhere else
+  const backgroundRoute = roomBackgrounds(ambient, rooms, push)
   if (env.FRESH === '1') {
     outOfTheBox()
     const offline = /^(setup|screen)/.test(env.NET ?? '')
-    Object.assign(status, offline ? { driver: 'down', reason: "The hub's engine is not answering yet." } : { driver: 'fresh', reason: '' })
+    Object.assign(status, offline ? { driver: 'down', reason: 'This takes a minute or two. Nothing needs doing.' } : { driver: 'fresh', reason: '' })
   }
   const scenes = { movie: [['light', 'off', {}], ['media', 'on', {}]], guests: [['light', 'on', {}]], asleep: [['light', 'off', {}], ['media', 'off', {}], ['lock', 'lock', {}]], empty: [['light', 'off', {}], ['media', 'pause', {}]], away: [['light', 'off', {}], ['media', 'off', {}], ['switch', 'off', {}], ['lock', 'lock', {}]] }
   const events = [
@@ -318,14 +339,18 @@ export function createHouse({ env = {}, qr = null } = {}) {
     { id: 'backyard-evening', name: 'Backyard light on when someone is out there after dark', room: 'backyard', when: { motion: true }, then: { light: 'on' }, enabled: true },
     /* a household's own signal, so "Your own" on What the lights tell you has a row */
     { id: 'garage-open', name: 'Garage left open', room: 'kitchen', when: { device: 'g2', state: 'open', for: 600 }, then: { signal: 'end', end: 'out', rgb: [30, 107, 255] }, enabled: true },
-  ], drafts: [], valid: true, errors: [] }
+  ], drafts: [], valid: true, errors: [], bedtime: { at: '22:30', set: false } }
   const why = [
     { ts: now - 900, kind: 'intent', subject: 'living', old: 'occupied', new: 'movie', source: 'rule:evening-lights', detail: JSON.stringify({ rule: 'evening-lights', when: { sun: 'set', offset: -1200 }, if: [] }) },
     { ts: now - 7200, kind: 'intent', subject: 'living', old: 'empty', new: 'occupied', source: 'panel', detail: null },
+    /* the kitchen's hand-hold kept a routine out, which is the one time the room says so (design/room-head/, C).
+       KEPT=0 is a hold that has not stopped anything yet. */
+    ...(env.KEPT === '0' ? [] : [{ ts: now - 1200, kind: 'held', subject: 'k1', old: null, new: 'off', source: 'rule', detail: JSON.stringify({ rule: 'kitchen-idle', until: now + 4700, set_by: null }) }]),
   ]
   /* The one pairing session a hub can have. It is a clock, not a machine: a few seconds after the door
      opens something joins, and a second later it is a device in the house with no room. */
   let pairing = null
+  const nest = { at: { signin: 4, done: 6 }[env.NEST] ?? 0, open: env.NEST !== 'shut', helper: env.NEST === 'helper', helping: null, wrong: false, signedAt: 0 }
   function pairStatus() {
     if (!pairing) return { state: 'idle' }
     if (pairing.state !== 'listening') return { ...pairing, at: undefined, joined: undefined }
@@ -340,7 +365,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     }
     if (pairing.joined === undefined && on > 5 && env.PAIR !== 'wait') pairing.joined = Date.now()
     if (pairing.joined === undefined) return { state: 'listening', text: 'Listening. Put the device in pairing mode.', seconds_left: Math.round(240 - on) }
-    if (Date.now() - pairing.joined < 2500) return { state: 'found', text: 'Something is joining… (Smart plug)', device: { id: 'new-plug', name: 'Smart plug' } }
+    if (Date.now() - pairing.joined < 2500) return { state: 'found', text: 'A device is joining… (Smart plug)', device: { id: 'new-plug', name: 'Smart plug' } }
     /* it is in: the house gains it, once, with no room of its own */
     if (!unassigned.devices.some(d => d.id === 'radio-new')) {
       const d = dev('radio-new', 'Smart plug', 'unassigned', 'plug', 'off', {})
@@ -363,37 +388,40 @@ export function createHouse({ env = {}, qr = null } = {}) {
     { id: 'l8', name: 'Porch light', where: 'Porch · a light' },
     { id: 'l9', name: 'Garage sensor', where: 'Garage · a plug' },
   ]
+  /* The brain's way of saying a problem (brain/hub/messages.py, design/words-band-messages/, B): the thing, its state,
+     the sentence under them, and the whole as one line. */
+  const said = (head, state, sub = '') => ({ head, state, sub, text: `${head}: ${state[0].toLowerCase()}${state.slice(1)}.${sub ? ' ' + sub : ''}` })
   const notes = env.NEEDSLOOK ? [
-    { kind: 'driver', subject: 'nest', since: null, text: 'Google Nest needs signing in again: home-hub.', with: [],
+    { kind: 'driver', subject: 'nest', since: null, ...said('Google Nest (home-hub)', 'Needs you to sign in', 'Its devices don’t update until you do.'), with: [],
       acts: [{ do: 'Sign in again', act: 'flow', to: 'r1' }] },
-    { kind: 'driver', subject: 'zwave', since: null, text: 'Z-Wave radio is not running: could not connect.', with: quietOnes,
+    { kind: 'driver', subject: 'zwave', since: null, ...said('Z-Wave radio', 'Stopped', 'It couldn’t connect.'), with: quietOnes,
       acts: [{ do: 'Try again', act: 'part', to: 'zwave' }] },
-    { kind: 'driver', subject: 'e-hue', since: null, text: 'Hue bridge could not connect: no route to host', with: [],
+    { kind: 'driver', subject: 'e-hue', since: null, ...said('Hue bridge', 'Couldn’t connect', 'It said: no route to host.'), with: [],
       acts: [{ do: 'Try again', act: 'entry', to: 'e-hue' }] },
     { kind: 'offline', subject: 'l1', name: 'Bedroom TV', where: 'Bedroom · a speaker', since: now - 86400 * 9,
-      text: 'Bedroom TV has been offline since Sep 6.',
+      ...said('Bedroom TV', 'Not answering since Sep 6'),
       acts: [{ do: 'Check again', act: 'check', to: 'l1' },
              { do: "It's gone, remove it", act: 'forget', to: 'l1', yes: 'Yes, remove Bedroom TV',
                ask: 'Remove Bedroom TV from the house? It comes off the account that brought it.' }] },
     // A bridge that never came back (docs/network.md, piece 6). The recovery is a walk to a socket, so
     // it is in the sentence; the one button is the only thing the panel can actually perform.
     { kind: 'bridge', subject: 'c8ebba', name: 'The Hallway bridge', where: 'Hallway', since: now - 86400,
-      text: 'The Hallway bridge hasn’t been heard from since the Wi‑Fi changed to Downstairs. Its switches still work on the wall — the hub just can’t see them. Plug it into the hub for a minute to set it right.',
+      ...said('The Hallway bridge', 'Not answering since the Wi‑Fi changed to Downstairs', 'Its switches still work, but the hub can’t see them. Plug it into the hub for a minute to fix it.'),
       acts: [{ do: 'It’s gone, remove it', act: 'bridge', to: 'c8ebba', yes: 'Yes, remove it', no: 'Keep it',
-               ask: 'Remove the Hallway bridge? Its switches stop appearing on the panel; they keep working on the wall.' }] },
-    { kind: 'storage', subject: null, since: null, acts: [], text: "The hub's storage is nearly full: 35.5 GB left." },
+               ask: 'Remove the Hallway bridge? Its switches stop showing here, but they still work.' }] },
+    { kind: 'storage', subject: null, since: null, acts: [], ...said('The hub', 'Storage nearly full', '35.5 GB left.') },
   ] : []
   // HEALED=1: the hub has had to start Messages itself for the third time this week (healed.py,
   // design/healed/ direction C). Once is a line on What happened and nothing here; this is the repeat.
   if (env.HEALED === '1') notes.push({ kind: 'healed', subject: null, since: now - 3600,
-    text: 'The hub has lost power 3 times this week, and each time Messages did not start again by itself.',
+    ...said('The hub', 'Lost power 3 times this week', 'Each time, Messages didn’t start again by itself.'),
     more: "A power cut can wear out the hub's memory card. A backup now means nothing is lost if it goes.",
     acts: [{ do: 'Back up', act: 'backup', to: null }] })
   // NEEDSLOOK=many: a house where a lot has gone quiet with nothing in common, for the fold on the page.
   if (env.NEEDSLOOK === 'many') {
     for (const q of quietOnes.concat(quietOnes.map(q => ({ ...q, id: q.id + 'b', name: q.name + ' 2' })))) {
       notes.splice(-1, 0, { kind: 'offline', subject: q.id, name: q.name, where: q.where, since: now - 86400,
-        text: `${q.name} has been offline since yesterday.`,
+        ...said(q.name, 'Not answering since yesterday'),
         acts: [{ do: 'Check again', act: 'check', to: q.id },
                { do: "It's gone, remove it", act: 'forget', to: q.id, yes: `Yes, remove ${q.name}`,
                  ask: `Remove ${q.name} from the house? It comes off the account that brought it.` }] })
@@ -471,12 +499,36 @@ export function createHouse({ env = {}, qr = null } = {}) {
       bridge: { running: share.on && !share.stopped, commissioned: !!share.holders.length, stale: !!share.stopped, error: null },
     }
   }
+  /* Away from home (brain/hub/address.py; design/one-address/, B). Offered unless OUTSIDE=closed, by hand with
+     OUTSIDE=hand; OUTSIDE=named starts the house with it on. Asked for on People, it is carried six seconds later,
+     as if a phone had paid. The name is the hub's own, made up, and never on a screen. */
   const mockAddress = { house: null, claimedAt: 0, want: 'on' }
+  const mockAwayOffer = () => env.OUTSIDE === 'closed' ? { open: false, price: null, pay: null } : env.OUTSIDE === 'hand' ? { open: true, price: null, pay: null, by_hand: true } : { open: true, price: '$3 a month', pay: 'https://pay.example/start' }
+  const mockCarried = () => !!mockAddress.house && Date.now() - mockAddress.claimedAt > 6000
+  function mockAway() {
+    if (env.OUTSIDE === 'named' && !mockAddress.house) Object.assign(mockAddress, { house: 'h-7f3k2qmx', claimedAt: Date.now() - 60000 })
+    const offer = mockAwayOffer()
+    if (!mockAddress.house) return { offer, house: null }
+    const carried = mockCarried()
+    return { offer, house: mockAddress.house, address: `${mockAddress.house}.elyir.app`, want: mockAddress.want, on: carried, waiting: false, carried, held_until: null, entitled_until: carried ? Date.UTC(2027, 9, 1) / 1000 : null,
+      paid: carried && offer.pay ? { payer: 't•••i@example.com', price: '$3 a month', paid_until: Date.UTC(2026, 10, 1) / 1000, cancels: false } : null }
+  }
+  const appAsk = { looks: 0, withdrawn: false }
+  let mockTells = { urgent: true, look: true, kinds: { door_open: true, door_unlocked: true, garage_open: true, doorbell: false, smoke: true, water: true } }
   const phones = { phones: [
     { id: 'w', name: 'This wall', kind: 'wall', joined: now - 86400 * 30, expires: null, remote: false, last_seen: now, how: 'setup', me: true },
     { id: 'p1', name: "Jordan's iPhone", kind: 'phone', joined: now - 86400 * 20, expires: null, remote: false, last_seen: now - 3600, how: 'code', me: false, push: false },
     { id: 'p2', name: "Robin's Android phone", kind: 'phone', joined: now - 3600, expires: now + 86400 * 2, remote: false, last_seen: now - 600, how: 'wall', me: false, push: true },
   ], asks: env.ASK ? [{ id: 'a1', name: "Sam's iPhone", kind: 'phone', asked: now - 30 }] : [] }
+  /* The house on an Elyir account (design/account-signin/, B). ELYIR=1 puts it on one, with a phone that came in
+     with an account a few minutes ago; without it the house is on none, as every house is until somebody adds it. */
+  const elyir = env.ELYIR ? { linked: true, checked: now, members: [
+    { email: 'jordan@example.com', role: 'owner', place: 'anywhere', state: 'member' },
+    { email: 'robin@example.com', role: 'change', place: 'home', state: 'member' },
+    { email: 'sam@example.com', role: 'use', place: 'home', state: 'invited', invited_by: 'Jordan' },
+  ] } : { linked: false, members: [] }
+  if (env.ELYIR) phones.phones.push({ id: 'p3', name: "Sam's iPhone", kind: 'phone', joined: now - 240, expires: null, remote: false,
+    last_seen: now - 60, how: 'account', me: false, push: false, account: { email: 'sam@example.com', role: 'use' } })
 
   /* ---------- a bridge being set up ----------
      The real brain watches a thing on a cable; this walks a clock, so the sheet can be seen moving.
@@ -502,6 +554,23 @@ export function createHouse({ env = {}, qr = null } = {}) {
     return SWITCHES.get(addr)
   }
   const deviceOf = id => rooms.flatMap(r => r.devices).find(x => x.id === id)
+  /* Two switches for one light are one light (design/switch-pair/, B), as hub/model.py does it: the end
+     with no light leaves its room, and the light's own screen lists both with what each last saw. */
+  const foldPairs = () => {
+    for (const [, v] of SWITCHES) {
+      if (v.st.light !== false || !v.st.partner) continue
+      const from = rooms.find(r => r.devices.some(x => x.id === v.id))
+      if (from) { from.devices.splice(from.devices.findIndex(x => x.id === v.id), 1); push({ type: 'home', home }) }
+    }
+  }
+  const pairRows = addr => {
+    const st = switchAt(addr).st
+    if (!st.partner) return []
+    return [addr, st.partner].sort((a, b) => (switchAt(a).st.light === false) - (switchAt(b).st.light === false)).map(a => {
+      const light = switchAt(a).st.light !== false
+      return { switch: a, light, name: switchAt(a).st.name ?? null, sees: light ? 'now' : 'before', since: light ? Date.now() / 1000 - 40 : Date.now() / 1000 - 38 * 60 }
+    })
+  }
   const HAVE = { bridges: Number(env.BRIDGES || (env.BRIDGE ? 1 : 0)), waiting: Number(env.WAITING || 0) }
   let bridgeAt = 0                      // when "yes, that's mine" was pressed; 0 = still knocking
   let bridgePinned = null               // set by dismiss/placed, or by a pinned BRIDGE value
@@ -588,7 +657,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
       return sig.trying
     }
     sigStep('heard', 'wait', of === 'leaving' ? 'Somebody moves by a door where you come in, then it opens' : 'A door or gate where you come in opens, or a phone comes home')
-    sigStep('decide', 'wait', of === 'leaving' ? 'The house decides: leaving' : 'The house decides: arriving')
+    sigStep('decide', 'wait', of === 'leaving' ? 'Counted as leaving' : 'Counted as arriving')
     sigStep('light:k2', 'wait', 'Under-cabinet strip')
     setTimeout(() => {
       if (sig.trying?.id !== id) return
@@ -596,7 +665,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
       setTimeout(() => {
         if (sig.trying?.id !== id) return
         if (of === 'leaving') {
-          sigStep('decide', 'no', 'The house decided: arriving', 'Because Back door opened with nobody moving by it first. Going out is motion by the door, then the door. Kitchen motion was last heard from 3 days ago; its battery is the likely reason.')
+          sigStep('decide', 'no', 'The house decided: arriving', 'Because Back door opened with nobody moving by it first. Going out is motion by the door, then the door. Kitchen motion was last heard from 3 days ago. Its battery is the likely reason.')
           return end(false)
         }
         sigStep('decide', 'ok', `The house decided: ${of === 'open' ? 'left open' : 'arriving'}`, 'Because Back door opened with nobody moving by it first.')
@@ -610,7 +679,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     const url = new URL(req.url, 'http://x')
     const p = url.pathname
     /* The Houses app's dev server (app/houses, on 5174) calls this mock across origins, the way the app calls a house
-       across names: answered for that one origin, as across_names answers houses.elyir.app. */
+       across names: answered for that one origin, as across_names answers home.elyir.com. */
     if (req.headers.origin === 'http://localhost:5174') {
       res.setHeader('Access-Control-Allow-Origin', req.headers.origin); res.setHeader('Vary', 'Origin')
       if (req.method === 'OPTIONS') {
@@ -620,7 +689,10 @@ export function createHouse({ env = {}, qr = null } = {}) {
     }
     if (printersRoute(req, res, p, env)) return    // 3D printers, only for a page that asked for them: mock/printers.mjs
     if (powerRoute(req, res, p, env)) return       // a Tesla gateway, the same way: mock/power.mjs
+    if (backgroundRoute(req, res, p)) return
     if (photosRoute(req, res, p, env)) return      // the photos a resting TV shows: mock/photos.mjs
+    if (momentsRoute(req, res, p, url, env)) return   // what the cameras saw: mock/moments.mjs
+    if (recordRoute(req, res, p, env)) return      // turning recording on: mock/moments.mjs
     if (developerRoute(req, res, p)) return        // For working on the hub, ?dev= on the page: mock/developer.mjs
     if (p === '/setup/status') return json(res, developerStatus(req, status))
     if (p === '/update/notes') return json(res, { notes: releaseNotes[0], history: releaseNotes })
@@ -682,7 +754,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (p === '/speakers/pair' && req.method === 'POST') { let raw = ''; req.on('data', c => (raw += c)); return req.on('end', () => {
       let b = {}; try { b = JSON.parse(raw) } catch {}
       const [x, y] = (b.speakers || []).map(id => home.rooms.flatMap(r => r.devices).find(d => d.id === id))
-      if (!x || !y) return json(res, { detail: 'No such speakers.' }, 404)
+      if (!x || !y) return json(res, { detail: 'Those speakers are no longer here.' }, 404)
       for (const [d, o] of [[x, y], [y, x]]) { delete d.attrs.pair; delete d.attrs.apart; if (b.pair) d.attrs.pair = o.id; else d.attrs.apart = [o.id]; push({ type: 'device', device: d }) }
       return json(res, { pairs: [] })
     }) }
@@ -719,9 +791,27 @@ export function createHouse({ env = {}, qr = null } = {}) {
       if (p === '/signals/ends') { sig.ends[b.strip] = b.house; sigNudge(); return json(res, sigPage()) }
       const m = p.match(/^\/signals\/([^/]+)\/on$/)
       if (m && m[1] in sig.on) { sig.on[m[1]] = !!b.on; sigNudge(); return json(res, sigPage()) }
-      json(res, { detail: 'That is not one of the things the lights can tell you.' }, 404)
+      json(res, { detail: 'That isn’t one of the 4 signals.' }, 404)
     }) }
     if (p === '/rules') return json(res, rules)
+    /* one routine at a time, as the card keeps, changes and takes it away (design/routines/) */
+    const ruleAt = p.match(/^\/rules\/([^/]+)$/)
+    if ((p === '/rules/new' || p === '/rules/bedtime') && req.method === 'POST' || ruleAt && (req.method === 'PUT' || req.method === 'DELETE')) { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
+      let v = {}; try { v = JSON.parse(b || '{}') } catch {}
+      if (p === '/rules/bedtime' || v.bedtime) rules.bedtime = { at: v.at || v.bedtime, set: true }
+      if (p === '/rules/bedtime') return json(res, rules.bedtime)
+      if (p === '/rules/new') {
+        const base = (v.routine.name || 'routine').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'routine'
+        let id = base, n = 2; while (rules.rules.some(r => r.id === id)) id = `${base}-${n++}`
+        const r = { ...v.routine, id, enabled: true, created: Math.round(Date.now() / 1000) }
+        rules.rules.push(r); return json(res, r)
+      }
+      const i = rules.rules.findIndex(r => r.id === decodeURIComponent(ruleAt[1]))
+      if (i < 0) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end('{"detail":"There is no routine by that name."}') }
+      if (req.method === 'DELETE') { const [gone] = rules.rules.splice(i, 1); return json(res, { removed: gone }) }
+      rules.rules[i] = { ...v.routine, id: rules.rules[i].id, created: rules.rules[i].created, enabled: rules.rules[i].enabled !== false }
+      return json(res, rules.rules[i])
+    }) }
     if (p === '/discovered') return json(res, printersAsked(req, env) ? [] : discovered)
   /* The bridges This hub lists, and what a household can change about one (docs/puck-light.md).
      BRIDGES=none empties the list, so the page can be seen without one. */
@@ -768,6 +858,13 @@ export function createHouse({ env = {}, qr = null } = {}) {
       json(res, { bridges: bridgeRows })
     }) }
     if (p === '/bridge/forget') return json(res, { forgotten: 'The Hallway bridge' })
+    if (p === '/bridge/reach') return json(res, switchReach())
+    if (p === '/bridge/reach/check') return json(res, checkSwitches())
+    if (p === '/bridge/reach/links') return json(res, findSwitchLinks())
+    if ((p === '/bridge/reach/remove' || p === '/bridge/reach/restore') && req.method === 'POST') { let raw = ''; req.on('data', c => (raw += c)); return req.on('end', () => {
+      let b = {}; try { b = JSON.parse(raw) } catch {}
+      json(res, (p.endsWith('remove') ? removeSwitches : restoreSwitches)(b.switches || []))
+    }) }
     if (p === '/health') return json(res, { notes: [...printerNotes(req, env), ...notes] })
     if (p === '/glance') return json(res, glanceOf(req))
     /* What happened, and who changed what. The brain measures these off the event log (happened.py);
@@ -788,6 +885,9 @@ export function createHouse({ env = {}, qr = null } = {}) {
             acts: [{ do: 'Turn off', act: 'device', to: 'k1', arg: 'off' }] },
         ] },
         { id: 'over', label: 'While you were out', items: [
+          ...(env.RECORDING !== '0' && env.PRETEND !== '1' ? [{ kind: 'cameras', subject: 'cameras', seconds: 0, ts: Date.now() / 1000 - 18 * 60,
+            when: '', text: `8 clips from the cameras, the last at ${new Date(Date.now() - 18 * 60000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase()}.`,
+            acts: [{ do: 'See them', act: 'cameras', to: 'today' }] }] : []),
           { kind: 'over', subject: 'f1', seconds: 27420, ts: Date.now() / 1000 - 12 * 3600, word: 'unlocked', when: 'last night',
             text: 'Front door was unlocked for 7 hours overnight, 11:03pm to 6:40am. It is locked now.',
             where: 'Front door · a lock', acts: [] },
@@ -861,10 +961,26 @@ export function createHouse({ env = {}, qr = null } = {}) {
       const id = decodeURIComponent(p.split('/')[2])
       const d = rooms.flatMap(r => r.devices).find(x => x.id === id)
       if (!d) return json(res, { detail: 'unknown device' }, 404)
-      if (b.show !== 'never' && b.show !== 'on') return json(res, { detail: "On Home is never, or when it's on." }, 400)
+      if (b.show !== 'never' && b.show !== 'on') return json(res, { detail: 'on Home is never, or on' }, 400)
       if (b.show === 'never') d.attrs.off_home = true; else delete d.attrs.off_home
       push({ type: 'device', device: d })
       return json(res, { ok: true, show: b.show })
+    }) }
+    /* A plug that measures what it draws (design/plug-power/): its day hour by hour, and what it cuts out above */
+    if (p.startsWith('/devices/') && p.endsWith('/day') && req.method === 'GET') {
+      const now = new Date().getHours(), shape = { 7: 0.72, 8: 0.96, 9: 0.99, 10: 0.88 }
+      const hours = Array.from({ length: 24 }, (_, h) => h > now ? null : h === now ? 0.14 : shape[h] ?? 0)
+      const midnight = new Date(); midnight.setHours(0, 0, 0, 0)
+      return json(res, { since: midnight.getTime() / 1000, hours })
+    }
+    if (p.startsWith('/devices/') && p.endsWith('/limit') && req.method === 'POST') { let raw = ''; req.on('data', c => (raw += c)); return req.on('end', () => {
+      let b = {}; try { b = JSON.parse(raw) } catch {}
+      const d = rooms.flatMap(r => r.devices).find(x => x.id === decodeURIComponent(p.split('/')[2]))
+      if (!d || typeof d.attrs.cuts_out !== 'number') return json(res, { detail: 'unknown device' }, 404)
+      if (![0, 1200, 1800].includes(b.watts)) return json(res, { detail: 'a plug cuts out above 1,200 W, 1,800 W, or never' }, 400)
+      d.attrs.cuts_out = b.watts
+      push({ type: 'device', device: d })
+      return json(res, { ok: true, watts: b.watts })
     }) }
     // the two ways out of a quiet thing, and the way back into a part that stopped
     if (p.startsWith('/devices/') && p.endsWith('/check') && req.method === 'POST') {
@@ -891,7 +1007,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
         push({ type: 'device', device: d })
       }
       step()
-      return setTimeout(() => json(res, { ok: true, text: 'Blinked three times. If you saw nothing, it is in another room — or it has no lamp on it.' }), 3150)
+      return setTimeout(() => json(res, { ok: true, text: 'Blinked 3 times. If you saw nothing, it’s in another room or can’t show it.' }), 3150)
     }
     if (p === '/drivers/zwave/retry' && req.method === 'POST') return json(res, { ok: true, drivers: status.drivers })
     if (p === '/flows/r1') {
@@ -946,6 +1062,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
       SWITCHES.clear(); joinedUuids.clear()
       return json(res, { ok: true })
     }
+    if (p === '/bridge/adding') return json(res, { at: null, switch: null })   // the pretend house lets a switch in at once
     if (p === '/bridge/switches' && req.method === 'POST') {
       let raw = ''; req.on('data', c => (raw += c))
       return req.on('end', () => {
@@ -1047,7 +1164,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (behind && req.method === 'GET') {
       const id = decodeURIComponent(behind[1]), hit = [...SWITCHES.entries()].find(([, v]) => v.id === id && v.st.light != null)
       if (!hit) { res.writeHead(404, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'This light has no wall switch the house set up.' })) }
-      return json(res, { switch: hit[0], ...hit[1].st, finished: true, device_id: id, name: deviceOf(id)?.name ?? null })
+      return json(res, { switch: hit[0], ...hit[1].st, finished: true, device_id: id, name: deviceOf(id)?.name ?? null, switches: pairRows(hit[0]) })
     }
     const sw = p.match(/^\/bridge\/switches\/([0-9a-f]{4})(?:\/([a-z]+))?$/)
     if (sw) {
@@ -1062,7 +1179,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
         const way = [100, 75, 50, 30, 15, 6, 2, 6, 15, 30, 50, 75, 100], levels = [...way, ...way.slice(1)]
         return json(res, { state: 'showing', seconds: Math.round(levels.length * 0.7), every: 0.7, levels })
       }
-      if (sw[2] === 'light') { st.light = !!body.light; return json(res, summary()) }
+      if (sw[2] === 'light') { st.light = !!body.light; foldPairs(); return json(res, summary()) }
+      if (sw[2] === 'name') { st.name = String(body.name || '').trim().slice(0, 40) || null; return json(res, { state: 'done', switches: pairRows(sw[1]) }) }
       if (sw[2] === 'dims') {
         if (body.found !== undefined) st.can_dim = !!body.found
         if (body.dims && st.can_dim === false) return json(res, { state: 'failed', text: 'Its bulbs can’t dim, so it stays on and off.' })
@@ -1072,7 +1190,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
         if (env.LISTEN === 'none') return setTimeout(() => json(res, { heard: null }), 1500)
         return setTimeout(() => json(res, { heard: { switch: '0021', device_id: null, name: 'the switch at the top of the stairs' } }), 1500)
       }
-      if (sw[2] === 'pair') { const w = String(body.with); st.partner = w; switchAt(w).st.partner = sw[1]; return json(res, { state: 'done' }) }
+      if (sw[2] === 'pair') { const w = String(body.with); st.partner = w; switchAt(w).st.partner = sw[1]; foldPairs(); return json(res, { state: 'done' }) }
       if (sw[2] === 'unpair') { if (st.partner) switchAt(st.partner).st.partner = null; st.partner = null; return json(res, { state: 'done' }) }
       if (sw[2] === 'walkin') { st.walkin = body.mode; return json(res, summary()) }
       if (sw[2] === 'finish') return json(res, { state: 'done', switch: sw[1], device_id: id, setup: true })
@@ -1096,6 +1214,41 @@ export function createHouse({ env = {}, qr = null } = {}) {
       if (env.PAIR === 'fail') { pairing = { state: 'failed', text: 'That radio is not answering.' }; return json(res, pairing) }
       pairing = { state: 'listening', at: Date.now(), text: 'Listening. Put the device in pairing mode.' }
       return json(res, pairStatus())
+    }
+    /* NEST on a computer (design/nest/ComputerA): the six steps, walked by hand. NEST=shut asks for the passcode
+       first (or a link, ?h=...); NEST=helper opens as somebody the household asked; NEST=signin starts at the
+       household's sign-in; NEST=done is finished. */
+    if (p === '/nest/setup' || p.startsWith('/nest/setup/')) {
+      const NEST = ['project', 'services', 'key', 'nest', 'signin', 'hear']
+      const nestNow = () => {
+        const at = nest.at < NEST.length ? NEST[nest.at] : null
+        const flow = at === 'nest' ? { type: 'form', flow_id: 'n1', step_id: 'device_project', fields: [{ name: 'project_id', label: 'Device Access project ID', type: 'string' }], errors: nest.wrong ? { project_id: 'That ID was not found in Device Access.' } : undefined }
+          : at === 'signin' ? { type: 'external', flow_id: 'n1', step_id: 'auth', url: nest.helper ? null : 'https://accounts.google.com/o/oauth2/v2/auth?pretend=1', ha_url: 'http://hub.local:8123' }
+          : null
+        return { steps: NEST.map((id, i) => ({ id, state: i < nest.at ? (i < 2 ? 'said' : 'seen') : i === nest.at ? 'now' : 'later' })),
+          at, done: Math.min(nest.at, NEST.length), of: NEST.length, flow, heard: at === null ? 2 : 0, helper: nest.helper, helping: nest.helping }
+      }
+      if (p === '/nest/setup/open' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
+        let v = {}; try { v = JSON.parse(b || '{}') } catch {}
+        if (v.link) { if (v.link !== 'good') { res.writeHead(403, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'This link has been used. Ask for a new one.' })) } nest.helper = true }
+        else if (v.code !== '1234') { res.writeHead(403, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'code' })) }
+        nest.open = true
+        json(res, { helper: nest.helper, until: Date.now() / 1000 + 86400 })
+      }) }
+      if (p === '/nest/setup/helper' && req.method === 'POST') { nest.helping = { until: Date.now() / 1000 + 86400 }; return json(res, { url: 'http://hub.local/nest?h=good', until: nest.helping.until, anywhere: false }) }
+      if (p === '/nest/setup/helper' && req.method === 'DELETE') { nest.helping = null; return json(res, { ok: true, text: 'The link no longer opens anything.' }) }
+      if (!nest.open) { res.writeHead(401, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'Open these steps with the passcode first.' })) }
+      if (req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
+        let v = {}; try { v = JSON.parse(b || '{}') } catch {}
+        nest.wrong = false
+        if (p === '/nest/setup/said' && NEST[nest.at] === v.step && nest.at < 2) nest.at++
+        if (p === '/nest/setup/key' && nest.at === 2 && v.client_id && v.client_secret) nest.at++
+        if (p === '/nest/setup/answer' && nest.at === 3) { if (v.data?.project_id) nest.at++; else nest.wrong = true }
+        json(res, nestNow())
+      }) }
+      if (nest.at >= 4 && nest.at < 6 && nest.signedAt && Date.now() - nest.signedAt > 1500) { nest.at++; nest.signedAt = Date.now() }
+      if (nest.at === 4 && !nest.helper && !nest.signedAt) nest.signedAt = Date.now()
+      return json(res, nestNow())
     }
     if (p === '/pretend/switch-on' && req.method === 'POST') {
       if (pairing?.state === 'listening' && pairing.joined === undefined) pairing.joined = Date.now()
@@ -1126,40 +1279,28 @@ export function createHouse({ env = {}, qr = null } = {}) {
       setTimeout(() => { outOfTheBox(); engine('fresh') }, 1500)
       return json(res, { ok: true })
     }
-    if (/^\/rooms\/[^/]+\/why/.test(p)) return json(res, why)
+    const whyOf = p.match(/^\/rooms\/([^/]+)\/why/)
+    if (whyOf) { const ids = new Set(['home', whyOf[1], ...(rooms.find(r => r.id === whyOf[1])?.devices ?? []).map(d => d.id)]); return json(res, why.filter(e => ids.has(e.subject))) }
     if (p === '/suggestions') return json(res, { items: [
       { id: 'u3', name: 'Garage Left Light', room: 'backyard', why: 'the same unit as Walkway Pathlight Light', source: 'house' },
       { id: 'u1', name: 'Color lamp', room: 'living', why: 'the same unit as the floor lamp', source: 'assistant' },
       { id: 'u2', name: 'Plug', room: '', why: 'a plainer name', source: 'house' }], assistant: true })
     if (p === '/phone') return json(res, { ip: '192.168.1.40' })
-    /* The house's own address (brain/hub/address.py). Offered unless OUTSIDE=closed; OUTSIDE=named starts the house
-       with one; `palace` is another house's, so the taken line and its three suggestions can be seen. */
-    if (p === '/address' && req.method === 'GET') {
-      if (env.OUTSIDE === 'named' && !mockAddress.house) Object.assign(mockAddress, { house: 'jordan', claimedAt: Date.now() - 60000 })
-      const offer = env.OUTSIDE === 'closed' ? { open: false, price: null, pay: null } : env.OUTSIDE === 'hand' ? { open: true, price: null, pay: null, by_hand: true } : { open: true, price: '$3 a month', pay: 'https://pay.example/start' }
-      if (!mockAddress.house) return json(res, { offer, guess: 'jordan', house: null })
-      const carried = Date.now() - mockAddress.claimedAt > 6000
-      return json(res, { offer, guess: 'jordan', house: mockAddress.house, address: `${mockAddress.house}.elyir.app`, want: mockAddress.want, on: carried, waiting: false, carried, held_until: null, entitled_until: carried ? Date.UTC(2027, 9, 1) / 1000 : null,
-        paid: carried && offer.pay ? { payer: 't•••i@example.com', price: '$3 a month', paid_until: Date.UTC(2026, 10, 1) / 1000, cancels: false } : null })
-    }
-    if (p.startsWith('/address/names/')) {
-      const n = decodeURIComponent(p.slice('/address/names/'.length))
-      return json(res, n === 'palace' ? { name: n, free: false, why: 'taken', suggestions: ['palace-house', 'palace-cedar', 'palace-lee'] } : { name: n, free: true, address: `${n}.elyir.app` })
-    }
+    if (p === '/address' && req.method === 'GET') return json(res, mockAway())
+    if (p === '/address' && req.method === 'DELETE') { Object.assign(mockAddress, { house: null, claimedAt: 0, want: 'on' }); return json(res, mockAway()) }
     if (p === '/address' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
       let name = ''; try { name = JSON.parse(b).name || '' } catch {}
-      if (name === 'palace') { res.writeHead(409, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: { why: 'taken', suggestions: ['palace-house'] } })) }
-      Object.assign(mockAddress, { house: name, claimedAt: Date.now(), want: 'on' })
-      json(res, { offer: { open: true, price: '$3 a month', pay: 'https://pay.example/start' }, guess: 'jordan', house: name, address: `${name}.elyir.app`, want: 'on', carried: false, pay: 'https://pay.example/start?c=hc_mock' })
+      Object.assign(mockAddress, { house: name || 'h-7f3k2qmx', claimedAt: Date.now(), want: 'on' })
+      json(res, { ...mockAway(), pay: mockAwayOffer().pay ? 'https://pay.example/start?c=hc_mock' : null })
     }) }
     if (p === '/address/pay' && req.method === 'POST') return json(res, { pay: 'https://pay.example/start?c=hc_mock' })
-    if ((p === '/address/on' || p === '/address/off') && req.method === 'POST') { mockAddress.want = p.endsWith('on') ? 'on' : 'off'; return json(res, { offer: { open: true, price: '$3 a month', pay: null }, guess: 'jordan', house: mockAddress.house, address: `${mockAddress.house}.elyir.app`, want: mockAddress.want, carried: true, on: mockAddress.want === 'on', entitled_until: Date.UTC(2027, 9, 1) / 1000 }) }
+    if ((p === '/address/on' || p === '/address/off') && req.method === 'POST') { mockAddress.want = p.endsWith('on') ? 'on' : 'off'; return json(res, { offer: { open: true, price: '$3 a month', pay: null }, house: mockAddress.house, address: `${mockAddress.house}.elyir.app`, want: mockAddress.want, carried: true, on: mockAddress.want === 'on', entitled_until: Date.UTC(2027, 9, 1) / 1000 }) }
     /* The house's own address and a phone that has not moved to it yet (design/away/, C). ADDRESS=1 gives the house
        one; the phone reading /phones/me is then Jordan's iPhone, so the band line and the Home only | Anywhere choice show. */
     if (p === '/phones/me') return json(res, env.ADDRESS
       ? { locked: !!env.LOCKED, paired: true, home: 'Maple Court', phone: { ...phones.phones[1], me: true, moved: !!env.MOVED }, away: false,
           lan: '192-168-1-53.maple-court.home.elyir.app', address: 'https://maple-court.elyir.app' }
-      : { locked: !!env.LOCKED, paired: true, home: 'Maple Court', phone: null })
+      : { locked: !!env.LOCKED, paired: true, home: 'Maple Court', phone: null, address: mockCarried() ? `https://${mockAddress.house}.elyir.app` : null })
     /* Being told things (design/notify/, B): the Houses app hands its subscription and key to every house, or in the
        iOS app its APNs token and the key to seal to, and the phone the move handed over is Jordan's iPhone. Kept in
        memory, like everything here. */
@@ -1171,15 +1312,24 @@ export function createHouse({ env = {}, qr = null } = {}) {
       json(res, { phone: { ...phones.phones[1], me: true } })
     }); return }
     if (p === '/phones/me/push' && req.method === 'DELETE') { phones.phones[1].push = false; return json(res, { phone: { ...phones.phones[1], me: true } }) }
+    /* What this phone is told (design/urgent/, A with B's list): a house with doors, a lock, a garage and a doorbell. */
+    if (p === '/phones/me/tells') {
+      const said = { tells: mockTells, has: { door_open: true, door_unlocked: true, garage_open: true, doorbell: true, smoke: false, water: false } }
+      if (req.method !== 'POST') return json(res, said)
+      let b = ''; req.on('data', c => { b += c }); req.on('end', () => { mockTells = JSON.parse(b); json(res, { ...said, tells: mockTells }) })
+      return
+    }
     /* A wall screen saying which room it hangs in (design/companion/, C). The mock house has no passcode, so no record. */
     if (p === '/phones/me/room' && req.method === 'POST') { let b = ''; req.on('data', c => { b += c }); req.on('end', () => {
       let room = ''; try { room = JSON.parse(b).room } catch {}
       if (rooms.some(r => r.id === room)) return json(res, { room, phone: null })
-      res.writeHead(404, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ detail: 'No such room.' }))
+      res.writeHead(404, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ detail: 'That room is no longer here.' }))
     }); return }
     /* Into the Houses app since 3 October (design/houses/, MoveToApp). K7Q4MPWR is the code that works; any other is
        the brain's 410, so the app's wrong-code line can be seen. */
-    if (p === '/phones/move' && req.method === 'POST') return json(res, { code: 'K7Q4MPWR', url: 'https://houses.elyir.app/add#h=maple-court&c=K7Q4MPWR', ttl: 600 })
+    if (p === '/phones/move' && req.method === 'POST') return json(res, { code: 'K7Q4MPWR', url: 'https://home.elyir.com/add#h=maple-court&c=K7Q4MPWR', ttl: 600 })
+    // A browser tab at the old address taking its houses to home.elyir.com (design/home-move/, A): the same code.
+    if (p === '/phones/me/carry' && req.method === 'POST') return json(res, { code: 'K7Q4MPWR', ttl: 600 })
     if (p === '/phones/move/claim' && req.method === 'POST') { let b = ''; req.on('data', c => { b += c }); req.on('end', () => {
       const code = String(JSON.parse(b || '{}').code || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
       if (code !== 'K7Q4MPWR') { res.writeHead(410, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: "That code has run out or isn't right. Get a new one on the house's screen." })) }
@@ -1190,6 +1340,19 @@ export function createHouse({ env = {}, qr = null } = {}) {
       const ph = phones.phones.find(x => x.id === remote[1]); let on = false; try { on = !!JSON.parse(b).remote } catch {}
       if (ph) ph.remote = on
       json(res, ph ?? {})
+    }) }
+    if (p === '/elyir' && req.method === 'GET') return json(res, elyir)
+    if (p.startsWith('/elyir/')) { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
+      let o = {}; try { o = JSON.parse(b || '{}') } catch {}
+      const gone = p.match(/^\/elyir\/members\/(.+)$/)
+      if (p === '/elyir/invites' && req.method === 'POST') elyir.members.push({ email: o.email, role: o.role, place: o.place, state: 'invited', invited_by: 'This wall' })
+      else if (p === '/elyir/members' && req.method === 'PATCH') Object.assign(elyir.members.find(x => x.email === o.email) ?? {}, o.role ? { role: o.role } : {}, o.place ? { place: o.place } : {})
+      else if (gone && req.method === 'DELETE') {
+        const email = decodeURIComponent(gone[1])
+        elyir.members = elyir.members.filter(x => x.email !== email)
+        phones.phones = phones.phones.filter(x => x.account?.email !== email)
+      }
+      json(res, elyir)
     }) }
     // the screen asking is seen as it asks, as on a hub, rather than when the mock started
     if (p === '/phones') return json(res, { ...phones, phones: phones.phones.map(x => x.me ? { ...x, last_seen: Math.floor(Date.now() / 1000) } : x) })
@@ -1268,6 +1431,22 @@ export function createHouse({ env = {}, qr = null } = {}) {
       share.opened = Date.now(); return json(res, shareState())
     }
     if (p === '/share/qr.svg') { res.writeHead(200, { 'Content-Type': 'image/svg+xml' }); return res.end(FAKE_QR) }
+    /* The Houses app asking with no code (design/houses-code/, B): it finds the house's name at home, asks, and the
+       mock says yes on its second look, as somebody at the wall would. Stop asking takes it back. Told apart from the
+       panel's own join screen by coming from the app's origin (the app's dev server, or houses.<zone>). */
+    if (p === '/phones/here') return json(res, { lan: '192-168-1-53.maple-court.home.elyir.app' })
+    const fromApp = /:5174$|^https:\/\/houses\./.test(String(req.headers.origin || ''))
+    if (p === '/phones/ask' && req.method === 'POST' && fromApp) { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
+      let name = 'A phone'; try { name = JSON.parse(b).name || name } catch {}
+      appAsk.looks = 0; appAsk.withdrawn = false
+      json(res, { id: 'fromapp', name, kind: 'phone', asked: now, via: 'app' })
+    }) }
+    if (p === '/phones/claim/fromapp' && req.method === 'DELETE') { appAsk.withdrawn = true; return json(res, { ok: true }) }
+    if (p === '/phones/claim/fromapp') {
+      if (appAsk.withdrawn) return json(res, { state: 'gone' })
+      if (++appAsk.looks < 2) return json(res, { state: 'waiting' })
+      return json(res, { state: 'allowed', token: 'mocktoken', lan: '192-168-1-53.maple-court.home.elyir.app', phone: { ...phones.phones[1], in_app: true } })
+    }
     if (p === '/phones/ask' && req.method === 'POST') return json(res, { id: 'ask1', name: "Sam's iPhone", kind: 'phone', asked: now })
     if (p.startsWith('/phones/claim/')) return json(res, { state: 'waiting' })
     /* A real code where the server around the house can draw one (brain.mjs says why), and a picture of one where it cannot. */
@@ -1278,18 +1457,36 @@ export function createHouse({ env = {}, qr = null } = {}) {
       return res.end(svg ?? FAKE_QR)
     }
     /* The wall keyboard's completions (design/keyboard/, C), the brain's way: the house's own sentences, typed words first. */
+    const sentences = (here) => rooms.filter((r) => r.id !== 'unassigned').sort((a, b) => (b.id === here) - (a.id === here)).flatMap((r) => {
+      const n = r.name.toLowerCase(), out = []
+      if (r.devices.some((d) => d.capability === 'light')) out.push(`${n} lights off`, `${n} lights on`, `dim the ${n} lights`)
+      if (r.devices.some((d) => d.capability === 'media' && /tv|roku|chromecast|apple tv/i.test(d.name))) out.push(`movie in the ${n}`, `${n} tv off`)
+      return out
+    }).concat('is anything on?')
+    /* The brain's examples: one sentence per kind of thing, the room on screen first, the question last. */
+    const examples = (here) => {
+      const all = sentences(here)
+      return [/ lights off$/, /^movie in the /].map((re) => all.find((s) => re.test(s))).filter(Boolean).concat('is anything on?')
+    }
+    if (p === '/say/examples') return json(res, { sentences: examples(url.searchParams.get('room')) })
     if (p === '/say/complete') {
-      const typed = (url.searchParams.get('text') || '').toLowerCase().replace(/\s+/g, ' ').trim(), here = url.searchParams.get('room')
-      const all = [...rooms].sort((a, b) => (b.id === here) - (a.id === here)).flatMap((r) => {
-        const n = r.name.toLowerCase(), out = []
-        if (r.devices.some((d) => d.capability === 'light')) out.push(`${n} lights off`, `${n} lights on`, `dim the ${n} lights`)
-        if (r.devices.some((d) => d.capability === 'media' && /tv|roku|chromecast|apple tv/i.test(d.name))) out.push(`movie in the ${n}`, `${n} tv off`)
-        return out
-      }).concat('is anything on?')
+      const typed = (url.searchParams.get('text') || '').toLowerCase().replace(/\s+/g, ' ').trim(), all = sentences(url.searchParams.get('room'))
       const hit = (s) => !typed ? 0 : s.startsWith(typed) ? 1 : new RegExp('\\b' + typed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(s) ? 2 : -1
       return json(res, { sentences: all.map((s, i) => [hit(s), i, s]).filter(([h]) => h >= 0).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(([, , s]) => s).slice(0, 6) })
     }
-    if (p === '/say' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => { let t = ''; try { t = JSON.parse(b).text || '' } catch {}
+    /* What the house heard (design/listening/): the spoken sentences of today and yesterday, newest first. A few are
+       made up so the page has something on it; anything said to the mock out loud joins them. */
+    if (p === '/say/heard') return json(res, { heard: [...heardHere].reverse() })
+    if (p === '/say' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => { let t = '', spoken = false, meant = null, answering = null; try { ({ text: t = '', spoken = false, meant = null, answering = null } = JSON.parse(b)) } catch {}
+      /* "Did you mean ...?" (design/listening/, B): a word no name has asks; a tap, a yes or a name answers it, and a no asks once more */
+      const lamp = { id: 'l2', name: 'Floor lamp', label: 'Floor lamp on' }, both = [lamp, { id: 'l1', name: 'Ceiling light', label: 'Ceiling light on' }]
+      if (meant) return json(res, { kind: 'done', text: (meant === 'l1' ? 'Ceiling light' : 'Floor lamp') + ' on.', said: t })
+      if (answering && /^(yes|yeah|yep)\b/i.test(t)) return answering.options.length > 1 ? json(res, { kind: 'again', text: 'Which one?', options: both, said: t, spoken: 'Which one?' }) : json(res, { kind: 'done', text: 'Floor lamp on.', said: answering.said })
+      if (answering && /^(no|nope|nah)\W*$/i.test(t)) return json(res, { kind: 'again', text: 'OK, what did you mean?', options: [], said: t, spoken: 'OK, what did you mean?' })
+      if (answering && /ceiling/i.test(t)) return json(res, { kind: 'done', text: 'Ceiling light on.', said: answering.said })
+      if (/disco/i.test(t)) return json(res, { kind: 'ask', text: 'Did you mean Floor lamp?', options: [lamp], said: t, spoken: 'Did you mean Floor lamp?' })
+      if (/sparkly/i.test(t)) return json(res, { kind: 'ask', text: 'Did you mean Floor lamp or Ceiling light?', options: both, said: t, spoken: 'Did you mean Floor lamp or Ceiling light?' })
+      if (spoken) heardHere.push({ at: Date.now() / 1000, said: t, understood: t.length >= 4, text: t.length >= 4 ? 'Kitchen lights off.' : null, who: 'Kitchen screen', room: 'Kitchen' })
       if (/^(is|are|what|who|how)\b/i.test(t)) return json(res, { kind: 'answer', text: 'Front door is locked.', said: t })
       /* C's sentences (design/roofline-early/): start the coming occasion, end it, or back to the dates */
       if (/^(start (the )?christmas|christmas (now|early))$/i.test(t.trim())) return json(res, { kind: 'done', text: 'Christmas has started on the roofline, until Jan 6.', said: t })
@@ -1302,9 +1499,17 @@ export function createHouse({ env = {}, qr = null } = {}) {
         const pace = (lk[2] || (lk[1] === 'still' ? '' : ' slowly')).trim(); const occ = /halloween/i.test(t) ? ['halloween', 'Halloween'] : ['christmas', 'Christmas']
         const words = [...new Set(cols)]; const said = (words.length < 2 ? words[0] : words.slice(0, -1).join(', ') + ' and ' + words.at(-1)) + ', ' + lk[1].toLowerCase() + (pace ? ' ' + pace : '')
         return json(res, { kind: 'look', occasion: occ[0], occasion_name: occ[1], colors: cols, motion: ms[lk[1].toLowerCase()], pace, words: said[0].toUpperCase() + said.slice(1), text: said, said: t }) }
+      /* a sentence with a time in it comes back as a routine to keep, never done now (design/routines/). The brain reads
+         many more shapes (brain/hub/when.py); this answers the coffee maker's so the card can be looked at */
+      const tm = t.match(/coffee maker on at (\d{1,2})(?::(\d\d))?\s*(am|pm)?(.*)/i)
+      if (tm) { let h = Number(tm[1]) % 12; if ((tm[3] || '').toLowerCase() === 'pm' || (!tm[3] && h < 7)) h += 12
+        const routine = { id: 'coffee-maker', name: 'Coffee maker', room: 'kitchen', when: { time: `${String(h).padStart(2, '0')}:${tm[2] || '00'}` }, if: /weekday/i.test(tm[4]) ? [['weekday', 'in', ['mon', 'tue', 'wed', 'thu', 'fri']]] : [],
+          then: [{ device: 'k3', action: 'on' }], enabled: true, by: 'said', said: t,
+          ...(/bedtime/i.test(tm[4]) ? { until: { bedtime: true }, after: [{ device: 'k3', action: 'off' }] } : /for an hour/i.test(tm[4]) ? { until: { for: 3600 }, after: [{ device: 'k3', action: 'off' }] } : {}) }
+        return json(res, { kind: 'routine', routine, bedtime: rules.bedtime, text: 'Here it is. Keep it, or change a word first.', said: t }) }
       if (/cosy|cozy|nice/i.test(t)) return json(res, { kind: 'action', device: 'l2', device_name: 'Floor lamp', action: 'on', data: { brightness_pct: 30 }, name: 'Floor lamp on, low', said: t })
       if (/when|every|whenever/i.test(t)) return json(res, { kind: 'rule', id: 'x', name: t, room: 'living', when: { time: '21:00' }, then: { intent: 'movie' }, said: t })
-      if (t.length < 4) { res.writeHead(422, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'The house didn\'t catch that. Try "kitchen lights off", "movie in the den" or "is the front door locked?". Connect the assistant under Routines to ask in your own words.' })) }
+      if (t.length < 4) { res.writeHead(422, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'The house didn\'t catch that. Try ' + examples().map((s) => `"${s}"`).join(', ').replace(/, ([^,]*)$/, ' or $1') + '. Connect the assistant under Routines to ask in your own words.' })) }
       return json(res, { kind: 'done', text: 'Kitchen lights off.', said: t, count: 2 }) }) }
     if (/^\/devices\/[^/]+\/stream/.test(p)) { res.writeHead(502); return res.end() }   // no video here: the viewer settles for stills
     const img = p.match(/^\/devices\/([^/]+)\/image/)
@@ -1321,7 +1526,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     }
     if (p === '/look' && req.method === 'POST') { let b = ''; req.on('data', c => (b += c)); return req.on('end', () => {
       let v = {}; try { v = JSON.parse(b) } catch {}
-      for (const k of ['feel', 'tone', 'layout', 'nav', 'face']) if (v[k]) ambient.look[k] = v[k]   // unknown keys dropped, as the brain does
+      for (const k of ['style', 'night', 'feel', 'tone', 'layout', 'nav', 'face']) if (v[k]) ambient.look[k] = v[k]   // unknown keys dropped, as the brain does
       json(res, ambient.look)
     }) }
     /* Show this as: the same rule the brain computes, so the pane can be read without a house behind it.
@@ -1602,7 +1807,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
   function handle({ method = 'GET', url = '/', headers = {}, body = '' }) {
     return new Promise((resolve) => {
       const req = {
-        method, url, headers,
+        method, url, headers, bytes: body instanceof Uint8Array ? body : null,
         on(event, fn) {
           if (event === 'data' && body) queueMicrotask(() => fn(body))
           if (event === 'end') queueMicrotask(fn)

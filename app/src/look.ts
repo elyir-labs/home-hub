@@ -137,6 +137,8 @@ export const READ_AT = 1280        // a big screen, read from across the room
 /* ...and a screen held tall stops being a phone at 640, so a tablet is arranged as the 10-inch hung tall
    (design/every-screen/, size rule 2, DockB-Tablet). Held on its side under 861 it is still a phone's. */
 export const TALL_AT = 640
+/* a screen hung tall, where Home's row is a grid that stops where the screen does (design/every-screen/, Tall10) */
+export const TALL_ROW = '(min-width: 480px) and (orientation: portrait)'
 export const PHONE = `(max-width: ${TALL_AT - 1}px), (max-width: ${TOUCHED_AT - 1}px) and (orientation: landscape)`
 
 export type Place = { layout: LayoutName; nav: NavName }

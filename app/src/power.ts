@@ -11,6 +11,7 @@
  */
 import type { Power, PowerDay } from './api'
 import { kw } from './chargers'
+import { t } from './words'
 
 export type PowerLine = { id: 'out' | 'low' | 'back' | 'spare'; title: string; sub: string; needs: boolean }
 
@@ -21,10 +22,10 @@ const pct = (v: number) => `${Math.round(v)}%`
 
 /** A stretch of hours, the way somebody would say it: "about 14 hours", "about 40 minutes". */
 export function aboutHours(h: number): string {
-  if (h >= 24) return 'more than a day'
-  if (h >= 1.5) return `about ${Math.round(h)} hours`
-  if (h >= 0.75) return 'about an hour'
-  return `about ${Math.max(5, Math.round(h * 12) * 5)} minutes`
+  if (h >= 24) return t('power.moreThanDay')
+  if (h >= 1.5) return t('power.aboutHours', { n: Math.round(h) })
+  if (h >= 0.75) return t('power.aboutHour')
+  return t('power.aboutMinutes', { n: Math.max(5, Math.round(h * 12) * 5) })
 }
 
 /** How long the battery would carry the house at what it is using now; '' where that cannot be known. */
@@ -36,8 +37,8 @@ export function lasts(p: Power): string {
 /** How long something lasted, exactly enough to be told: "2 hours 10 minutes". */
 export function lasted(seconds: number): string {
   const m = Math.round(seconds / 60), h = Math.floor(m / 60), mm = m % 60
-  if (!m) return 'less than a minute'
-  return [h ? `${h} hour${h === 1 ? '' : 's'}` : '', mm ? `${mm} minute${mm === 1 ? '' : 's'}` : ''].filter(Boolean).join(' ')
+  if (!m) return t('power.underMinute')
+  return [h ? t('power.hours', { n: h }) : '', mm ? t('power.minutes', { n: mm }) : ''].filter(Boolean).join(' ')
 }
 
 /** Home's band: what the house's power has to say right now, most urgent first. Empty most of the time. */
@@ -45,16 +46,16 @@ export function powerBand(p: Power | null): PowerLine[] {
   if (!p) return []
   if (p.grid_up === false) {
     if (p.has_battery && p.charge != null && p.charge <= LOW)
-      return [{ id: 'low', title: 'The battery is getting low', sub: `${pct(p.charge)} left, and the power is still out`, needs: true }]
-    if (!p.has_battery) return [{ id: 'out', title: 'The power is out', sub: 'The grid is down', needs: true }]
+      return [{ id: 'low', title: t('power.lowTitle'), sub: t('power.lowSub', { charge: pct(p.charge) }), needs: true }]
+    if (!p.has_battery) return [{ id: 'out', title: t('power.outTitle'), sub: t('power.gridDown'), needs: true }]
     const how = lasts(p)
-    return [{ id: 'out', title: 'The power is out — the battery has the house', needs: true,
-              sub: p.charge != null ? `${pct(p.charge)}${how ? `, ${how} as things are` : ''}` : 'The grid is down' }]
+    return [{ id: 'out', title: t('power.outBatteryTitle'), needs: true,
+              sub: p.charge != null ? (how ? t('power.outBatterySub', { charge: pct(p.charge), how }) : pct(p.charge)) : t('power.gridDown') }]
   }
   const lines: PowerLine[] = []
-  if (p.back) lines.push({ id: 'back', title: 'The power is back', sub: `It was out for ${lasted(p.back.lasted)}`, needs: false })
-  if (p.spare) lines.push({ id: 'spare', title: 'Sun to spare', needs: false,
-    sub: p.has_battery ? 'The battery is full: a good time for the dryer or the car' : 'A good time for the dryer or the car' })
+  if (p.back) lines.push({ id: 'back', title: t('power.backTitle'), sub: t('power.backSub', { lasted: lasted(p.back.lasted) }), needs: false })
+  if (p.spare) lines.push({ id: 'spare', title: t('power.spareTitle'), needs: false,
+    sub: p.has_battery ? t('power.spareFull') : t('power.spare') })
   return lines
 }
 
@@ -71,17 +72,20 @@ const some = (v: number | null | undefined, over = 0.05) => v != null && v > ove
 export function powerSentence(p: Power): string {
   if (p.grid_up === false) {
     const how = lasts(p)
-    return p.has_battery ? `The power is out. The battery has the house${how ? `, and should last ${how} as things are` : ''}.` : 'The power is out.'
+    return p.has_battery ? (how ? t('power.sayOutLasts', { how }) : t('power.sayOutBattery')) : t('power.sayOut')
   }
   const toGrid = some(p.grid == null ? null : -p.grid, 0.1), charging = some(p.battery, 0.1), giving = some(p.battery == null ? null : -p.battery, 0.1)
   const full = fullIn(p)
   if (some(p.solar) && p.house != null && p.solar! > p.house + 0.1) {
-    if (charging) return `The sun is making more than the house needs. The battery is charging${full ? ` and should be full in ${full}` : ''}${toGrid ? '; the rest is going to the grid' : ''}.`
-    return toGrid ? 'The sun is making more than the house needs, and the rest is going to the grid.' : 'The sun is making more than the house needs.'
+    if (charging) {
+      if (full) return toGrid ? t('power.saySpareChargingFullGrid', { full }) : t('power.saySpareChargingFull', { full })
+      return toGrid ? t('power.saySpareChargingGrid') : t('power.saySpareCharging')
+    }
+    return toGrid ? t('power.saySpareGrid') : t('power.saySpare')
   }
-  if (some(p.solar)) return `The sun is making some of what the house needs, and ${giving ? 'the battery' : 'the grid'} is making up the rest.`
-  if (giving) return `The battery has the house${p.charge != null ? `, at ${pct(p.charge)}` : ''}.`
-  if (some(p.grid, 0.1)) return 'The house is running on the grid.'
+  if (some(p.solar)) return giving ? t('power.saySomeBattery') : t('power.saySomeGrid')
+  if (giving) return p.charge != null ? t('power.sayBatteryAt', { charge: pct(p.charge) }) : t('power.sayBattery')
+  if (some(p.grid, 0.1)) return t('power.sayGrid')
   return ''
 }
 
@@ -94,9 +98,9 @@ export function fullIn(p: Power): string {
 
 /** The four circles' small lines in the pane's picture. */
 export function flowWords(p: Power) {
-  const battery = p.charge == null ? '' : `${pct(p.charge)}, ${some(p.battery) ? 'charging' : some(p.battery == null ? null : -p.battery) ? 'powering the house' : p.charge >= 99 ? 'full' : 'resting'}`
-  const grid = p.grid_up === false ? 'Out' : some(p.grid == null ? null : -p.grid) ? `sending ${kw(-p.grid!)}` : some(p.grid) ? `supplying ${kw(p.grid!)}` : 'Not in use'
-  return { sun: some(p.solar) ? kw(p.solar) : 'Nothing now', house: p.house != null ? `using ${kw(p.house)}` : '', battery, grid }
+  const battery = p.charge == null ? '' : `${pct(p.charge)}, ${some(p.battery) ? t('power.batteryCharging') : some(p.battery == null ? null : -p.battery) ? t('power.batteryPowering') : p.charge >= 99 ? t('power.batteryFull') : t('power.batteryResting')}`
+  const grid = p.grid_up === false ? t('power.gridOut') : some(p.grid == null ? null : -p.grid) ? t('power.gridSending', { kw: kw(-p.grid!) }) : some(p.grid) ? t('power.gridSupplying', { kw: kw(p.grid!) }) : t('power.gridIdle')
+  return { sun: some(p.solar) ? kw(p.solar) : t('power.sunNothing'), house: p.house != null ? t('power.houseUsing', { kw: kw(p.house) }) : '', battery, grid }
 }
 
 /** Where the power from the sun is going, as the three kW figures on the picture's lines. */

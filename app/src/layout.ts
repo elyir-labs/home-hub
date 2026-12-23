@@ -18,12 +18,14 @@
  * account without opening Home Assistant. Arrange them differently by all means.
  */
 
+import { t } from './words'
+
 export type LayoutName = 'stack' | 'rail' | 'wall'
 
 export const LAYOUTS: { id: LayoutName; label: string; hint: string }[] = [
-  { id: 'stack', label: 'Stack', hint: 'Everything in a column, newest first. Reads well on a phone.' },
-  { id: 'rail', label: 'Rail', hint: 'What is on now in one row you sweep through. Made for a wall.' },
-  { id: 'wall', label: 'Wall', hint: 'The weather large on the left, and what is on beside it. Made to be read from across a room.' },
+  { id: 'stack', label: t('app.layoutStack'), hint: t('app.layoutStackHint') },
+  { id: 'rail', label: t('app.layoutRail'), hint: t('app.layoutRailHint') },
+  { id: 'wall', label: t('app.layoutWall'), hint: t('app.layoutWallHint') },
 ]
 
 export function isLayout(v: unknown): v is LayoutName {
@@ -40,8 +42,8 @@ export function isLayout(v: unknown): v is LayoutName {
 export type NavName = 'side' | 'top'
 
 export const NAVS: { id: NavName; label: string; hint: string }[] = [
-  { id: 'side', label: 'Side', hint: 'Every room listed down the left, always in view.' },
-  { id: 'top', label: 'Top', hint: 'Tabs across the top, the command box and the household along the bottom. Room for what is on.' },
+  { id: 'side', label: t('app.navSide'), hint: t('app.navSideHint') },
+  { id: 'top', label: t('app.navTop'), hint: t('app.navTopHint') },
 ]
 
 export function isNav(v: unknown): v is NavName {
@@ -90,5 +92,10 @@ export function isFace(v: unknown): v is FaceName {
 /** The first tab's name, which is the time of day the way the greeting is: "Your afternoon". Said by the
     tab itself, and by anything that needs to tell somebody where on the wall a thing now is. */
 export function homeTab(hour: number): string {
-  return hour < 5 ? 'Your night' : hour < 12 ? 'Your morning' : hour < 17 ? 'Your afternoon' : hour < 21 ? 'Your evening' : 'Your night'
+  return hour < 5 ? t('app.tabNight') : hour < 12 ? t('app.tabMorning') : hour < 17 ? t('app.tabAfternoon') : hour < 21 ? t('app.tabEvening') : t('app.tabNight')
+}
+
+/** The same, where the word has to fit under its picture in a phone's own column (design/duo/, A): "Evening". */
+export function homeTabShort(hour: number): string {
+  return hour < 5 ? t('app.tabNightShort') : hour < 12 ? t('app.tabMorningShort') : hour < 17 ? t('app.tabAfternoonShort') : hour < 21 ? t('app.tabEveningShort') : t('app.tabNightShort')
 }

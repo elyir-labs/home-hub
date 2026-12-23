@@ -78,3 +78,37 @@ class PaneControlTests(ApiTest):
         self.client.post("/devices/switch.kettle/on")
         mine = self.client.get("/events?subject=light.ceiling").json()
         self.assertEqual([(e["kind"], e["new"]) for e in mine], [("action", "off")])
+
+
+class TheLightAGarageDoorBoardIsFoundBy(ApiTest):
+    """design/garage-board-light/: the house switches the low light on a board's box, and nothing else of it."""
+
+    def setUp(self):
+        super().setUp()
+        areas, devices, entities, states = house()
+        devices += [hardware("hw-door", "living", "Left door")]
+        entities += [entity("cover.left_door", "hw-door"), entity("cover.other_door", "hw-door")]
+        states += [state("cover.left_door", "closed", friendly_name="Left door", device_class="garage", watches=True, box="94a9902e4258", find=True),
+                   state("cover.other_door", "closed", friendly_name="Other door", device_class="garage")]
+        self.hub.home.build(areas, devices, entities, states)
+
+    def test_the_panel_is_told_the_box_has_one(self):
+        d = self.hub.home.devices["cover.left_door"]
+        self.assertEqual((d.attrs.get("box"), d.attrs.get("find")), ("94a9902e4258", True))
+        self.assertNotIn("find", self.hub.home.devices["cover.other_door"].attrs)
+
+    def test_off_and_on_go_to_that_box_and_are_kept_for_it(self):
+        for on, word in ((False, "OFF"), (True, "ON")):
+            r = self.client.post("/devices/cover.left_door/find", json={"on": on})
+            self.assertEqual((r.status_code, r.json()), (200, {"ok": True, "find": on}))
+            self.assertEqual(self.ha.called("mqtt", "publish")[-1][3], {"topic": "garage/94a9902e4258/find/set", "payload": word, "retain": True})
+
+    def test_a_door_with_no_such_light_is_refused_and_nothing_is_sent(self):
+        self.assertEqual(self.client.post("/devices/cover.other_door/find", json={"on": False}).status_code, 400)
+        self.assertEqual(self.client.post("/devices/light.nothing/find", json={"on": False}).status_code, 404)
+        self.assertEqual(self.ha.called("mqtt", "publish"), [])
+
+    def test_a_box_that_names_itself_oddly_is_never_put_in_a_topic(self):
+        self.hub.home.devices["cover.left_door"].attrs["box"] = "x/#"
+        self.assertEqual(self.client.post("/devices/cover.left_door/find", json={"on": False}).status_code, 400)
+        self.assertEqual(self.ha.called("mqtt", "publish"), [])

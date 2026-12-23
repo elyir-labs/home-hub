@@ -5,13 +5,14 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { complete } from './api'
+import { t } from './words'
 import { LETTERS, SYMBOLS, enter, erase, goLabel, lift, shapeOf, typable, type, wantsCapital, type Shape } from './keys'
 /* The wall's keyboard (design/keyboard/, C): docked along the bottom, in the shape the focused field wants, mounted
    only on the wall. Keys act on pointerdown and cancel it, so the field never loses its focus to a key; the keyboard
    goes when the field does, which is a tap outside or the field's own Enter moving on. */
 const field = ref<HTMLInputElement | HTMLTextAreaElement | null>(null)
 const shape = ref<Shape>('letters'), layer = ref<'letters' | 'symbols'>('letters')
-const shift = ref(false), capital = ref(false), go = ref('Done')
+const shift = ref(false), capital = ref(false), go = ref(t('keyboard.done'))
 const sentences = ref<string[]>([])
 const board = ref<HTMLElement | null>(null)
 let asking = 0, timer = 0
@@ -88,7 +89,7 @@ function space() { if (field.value) type(field.value, ' ') }
 function done() {
   const el = field.value; if (!el) return
   enter(el)
-  if (go.value === 'Search' || go.value === 'Done') el.blur()
+  if (go.value === t('keyboard.search') || go.value === t('keyboard.done')) el.blur()
 }
 function pick(s: string) {
   const el = field.value; if (!el) return
@@ -115,7 +116,7 @@ onBeforeUnmount(() => {
 <template>
   <Teleport to="body">
     <Transition name="wallkeys">
-      <div v-if="field" ref="board" class="wallkeys" :data-shape="shape" role="group" aria-label="Keyboard" @pointerdown.prevent>
+      <div v-if="field" ref="board" class="wallkeys" :data-shape="shape" role="group" :aria-label="t('keyboard.label')" @pointerdown.prevent>
         <div v-if="shape === 'command' && sentences.length" class="wallkeys-chips">
           <button v-for="(s, i) in sentences" :key="s" type="button" class="wallkeys-chip" :class="{ quiet: i >= 3 }" @pointerdown.prevent="pick(s)">{{ s }}</button>
         </div>
@@ -124,23 +125,23 @@ onBeforeUnmount(() => {
             <button v-for="c in r" :key="c" type="button" class="wallkey" @pointerdown.prevent="key(c)">{{ c }}</button>
           </div>
           <div class="wallkeys-row">
-            <button type="button" class="wallkey mod" aria-label="Delete" @pointerdown.prevent="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 5h11v14H9l-6-7z" /><path d="m12 9 5 6m0-6-5 6" /></svg></button>
+            <button type="button" class="wallkey mod" :aria-label="t('keyboard.delete')" @pointerdown.prevent="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 5h11v14H9l-6-7z" /><path d="m12 9 5 6m0-6-5 6" /></svg></button>
             <button type="button" class="wallkey" @pointerdown.prevent="key('0')">0</button>
             <button type="button" class="wallkey go" @pointerdown.prevent="done">{{ go }}</button>
           </div>
         </div>
         <div v-else class="wallkeys-rows">
           <div v-for="(r, i) in rows" :key="r" class="wallkeys-row">
-            <button v-if="i === 2" type="button" class="wallkey mod wide" :class="{ on: upper && layer === 'letters' }" :aria-label="layer === 'letters' ? 'Shift' : 'More symbols'"
+            <button v-if="i === 2" type="button" class="wallkey mod wide" :class="{ on: upper && layer === 'letters' }" :aria-label="layer === 'letters' ? t('keyboard.shift') : t('keyboard.moreSymbols')"
               @pointerdown.prevent="layer === 'letters' ? (shift = !shift) : null">
               <svg v-if="layer === 'letters'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4 4 12h4.5v7h7v-7H20z" /></svg>
             </button>
             <button v-for="c in r" :key="c" type="button" class="wallkey" @pointerdown.prevent="key(c)">{{ upper && layer === 'letters' ? c.toUpperCase() : c }}</button>
-            <button v-if="i === 2" type="button" class="wallkey mod wide" aria-label="Delete" @pointerdown.prevent="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 5h11v14H9l-6-7z" /><path d="m12 9 5 6m0-6-5 6" /></svg></button>
+            <button v-if="i === 2" type="button" class="wallkey mod wide" :aria-label="t('keyboard.delete')" @pointerdown.prevent="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M9 5h11v14H9l-6-7z" /><path d="m12 9 5 6m0-6-5 6" /></svg></button>
           </div>
           <div class="wallkeys-row">
-            <button type="button" class="wallkey mod wide" @pointerdown.prevent="layer = layer === 'letters' ? 'symbols' : 'letters'">{{ layer === 'letters' ? '123' : 'ABC' }}</button>
-            <button type="button" class="wallkey mod space" aria-label="Space" @pointerdown.prevent="space"></button>
+            <button type="button" class="wallkey mod wide" @pointerdown.prevent="layer = layer === 'letters' ? 'symbols' : 'letters'">{{ layer === 'letters' ? t('keyboard.toSymbols') : t('keyboard.toLetters') }}</button>
+            <button type="button" class="wallkey mod space" :aria-label="t('keyboard.space')" @pointerdown.prevent="space"></button>
             <button type="button" class="wallkey go wider" @pointerdown.prevent="done">{{ go }}</button>
           </div>
         </div>

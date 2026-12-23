@@ -1,0 +1,210 @@
+{
+  "name": "Getting a phone into the Houses app",
+  "areas": [
+    "Phones"
+  ],
+  "reading": [
+    "decided",
+    "why",
+    "today",
+    "Today-1.dc.html",
+    "Today-2.dc.html",
+    "Today-3.dc.html",
+    "Today-4.dc.html",
+    "a",
+    "KeepA-1.dc.html",
+    "b",
+    "AskB-1.dc.html",
+    "AskB-2.dc.html",
+    "AskB-3.dc.html",
+    "rec",
+    "c",
+    "KeepA-2.dc.html",
+    "WallC-1.dc.html",
+    "WallC-2.dc.html",
+    "WallC-3.dc.html"
+  ],
+  "artboards": [
+    {
+      "file": "Today-1.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today, in the Houses app: a code from somewhere it never is",
+      "page": "code"
+    },
+    {
+      "file": "Today-2.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today, the phone's old page once it has switched: the way to a code is gone",
+      "page": "code"
+    },
+    {
+      "file": "Today-3.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today, Open from the Houses app: the house's address refuses the phone",
+      "page": "code"
+    },
+    {
+      "file": "Today-4.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today, the house's screen: no code for a phone, anywhere",
+      "page": "code"
+    },
+    {
+      "file": "KeepA-1.dc.html",
+      "x": 0,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A, the phone's old page: Add this phone to Houses stays, however often it has switched",
+      "page": "code"
+    },
+    {
+      "file": "KeepA-2.dc.html",
+      "x": 470,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A, in the Houses app: the house on this Wi-Fi opens its page in Safari, where the code is made",
+      "page": "code-rejected"
+    },
+    {
+      "file": "AskB-1.dc.html",
+      "x": 0,
+      "y": 2200,
+      "w": 390,
+      "h": 844,
+      "title": "B, in the Houses app: ask the house on this Wi-Fi, no code",
+      "page": "code"
+    },
+    {
+      "file": "AskB-2.dc.html",
+      "x": 470,
+      "y": 2200,
+      "w": 390,
+      "h": 844,
+      "title": "B, waiting: the phone says where the yes is given",
+      "page": "code"
+    },
+    {
+      "file": "AskB-3.dc.html",
+      "x": 940,
+      "y": 2200,
+      "w": 1440,
+      "h": 900,
+      "title": "B, on the house's screen: the ask it already has, saying where it came from",
+      "page": "code"
+    },
+    {
+      "file": "WallC-1.dc.html",
+      "x": 0,
+      "y": 3300,
+      "w": 1440,
+      "h": 900,
+      "title": "C, on the house's screen: This house can show a code for a phone",
+      "page": "code-rejected"
+    },
+    {
+      "file": "WallC-2.dc.html",
+      "x": 1520,
+      "y": 3300,
+      "w": 1440,
+      "h": 900,
+      "title": "C, the code on the wall, after the passcode",
+      "page": "code-rejected"
+    },
+    {
+      "file": "WallC-3.dc.html",
+      "x": 3040,
+      "y": 3300,
+      "w": 390,
+      "h": 844,
+      "title": "C, in the Houses app: the hint is true now",
+      "page": "code-rejected"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "code",
+      "x": -620,
+      "y": -900,
+      "w": 520,
+      "text": "WHY THIS EXISTS (12 DECEMBER 2026)\n\nA phone gets into the Houses app with a code that only that phone's old page can make, on hub.local, under This house, Add this phone to Houses. The code shows once, for ten minutes. Miss it, or have the app lose the house, and there is no way back: the button goes away for good once a phone has switched, and both things the app points to lead nowhere.\n\nIt happened on a real iPhone on 12 December. The phone had switched twice, the Home Screen app had no house, and nothing on any screen could make a code."
+    },
+    {
+      "id": "today",
+      "page": "code",
+      "x": -620,
+      "y": 0,
+      "w": 520,
+      "text": "TODAY\n\n1. The app says to look on the house's screen. The house's screen (the wall, fourth board) has no such thing, and it can't: each code is made for the phone that asks for it.\n\n2. Open, beside a house on this Wi-Fi, opens the house's own web address in Safari. From inside the house that address goes out and back in through the internet, so the house treats the phone as away and refuses it (third board).\n\n3. On the phone's old page, Add this phone to Houses is only there until the phone has switched once. After that the page has no way to a code at all (second board)."
+    },
+    {
+      "id": "a",
+      "page": "code",
+      "x": -620,
+      "y": 1100,
+      "w": 520,
+      "text": "A: THE BUTTON STAYS\n\nAdd this phone to Houses stays on the phone's old page for as long as the page is open outside the app, however often the phone has switched before. In the app, the house on this Wi-Fi gets Get a code, which opens the house's page in Safari on that phone, and the hint says exactly that.\n\nThe case: the smallest change. Nothing new on the house's screen, and the code is still made only for a phone the house already knows.\n\nThe cost: still a trip out to Safari and back, and an eight-letter code to carry across in ten minutes. A phone the house has never seen still has no way in from the app."
+    },
+    {
+      "id": "b",
+      "page": "code",
+      "x": -620,
+      "y": 2200,
+      "w": 520,
+      "text": "B: ASK THE HOUSE, NO CODE\n\nIn the app, the house on this Wi-Fi gets Ask to join. The phone says what it is called and waits; the house's screen shows the ask it already shows for any new phone (Allow it, Not now), saying it came from the Houses app. A yes adds the house to the app.\n\nThe case: no code at all, and nothing to leave the app for. It is the same yes a second wall screen and any new phone already get, so there is nothing new to learn on the wall.\n\nThe cost: somebody has to be at a screen in the house to say yes. The house can't tell the app is the same iPhone it already knows, so People shows it as a phone of its own. A house with no passcode lets the phone in without asking, as it does any phone on its Wi-Fi today."
+    },
+    {
+      "id": "c",
+      "page": "code-rejected",
+      "x": -620,
+      "y": 3300,
+      "w": 520,
+      "text": "C: THE HOUSE'S SCREEN SHOWS A CODE\n\nThis house on the wall gets Add a phone to the Houses app. Behind the passcode it shows an eight-letter code, good once for ten minutes, that any phone types into the app. The app's hint becomes true, and Open goes away.\n\nThe case: the app's instructions are right as written, and a phone the house has never seen can be added from the wall.\n\nThe cost: a key to the house shown in big letters on the shared screen, where a guest can read it over a shoulder, and still eight letters to type in time."
+    },
+    {
+      "id": "rec",
+      "page": "code",
+      "x": -620,
+      "y": 4400,
+      "w": 520,
+      "text": "WHY B, WITH A'S BUTTON\n\nB takes the code out of the everyday path: ask from the app, say yes on the wall, done, with the yes the house already uses for every new phone. A's button stays on the phone's old page for a house with nobody at a screen, so there is always a way back. C puts a key to the house on the shared screen and still asks for typing.\n\nWhichever is picked, Open beside a house on this Wi-Fi goes, because it can only lead to the page that refuses the phone."
+    },
+    {
+      "id": "decided",
+      "page": "code",
+      "x": -620,
+      "y": -1500,
+      "w": 520,
+      "text": "DECIDED 12 DECEMBER 2026: B, WITH A'S BUTTON\n\nBuilt as drawn. In the Houses app, a house on this Wi-Fi has Ask to join: the app finds the house's name at home (/phones/here), asks there, and waits while a screen in the house says yes on the ask it already shows, now saying it came from the Houses app. Change asks again under the new name; Stop asking takes the ask off every screen at once. A house with no passcode lets the app in straight away, with no keys. Open is gone.\n\nA's button: Add this phone to Houses stays on This house for any phone opened outside the app, however often it has switched. The app names it on the waiting screen, and when no house is found on the Wi-Fi. A's Get a code in the app was not built.\n\nPinned by brain/tests/test_ask_from_app.py, app/tests/move.test.ts, app/tests/houses.test.ts and app/e2e/houses.spec.ts."
+    }
+  ],
+  "pages": [
+    {
+      "id": "code",
+      "name": "Getting a phone into the Houses app",
+      "decided": {
+        "on": "2026-12-12",
+        "chose": "B, with A's button",
+        "board": "AskB-1.dc.html"
+      }
+    },
+    {
+      "id": "code-rejected",
+      "name": "Getting a phone into the Houses app: not chosen"
+    }
+  ]
+}

@@ -11,10 +11,11 @@ one starts home-only: reaching the house from outside is a separate promotion (t
 exists, checks `remote`). Without a code the house is open on the LAN, as it always was; the join
 screen never appears, and setting a code is what turns the door on.
 """
-import hashlib, json, os, secrets, time, uuid
+import hashlib, json, os, re, secrets, time, uuid
 from pathlib import Path
 
 from .settings import DATA
+from .words import wording
 
 COOKIE = "hub_phone"
 ASK_TTL = 10 * 60          # an unanswered ask fades after ten minutes
@@ -37,8 +38,15 @@ KEYS = ("setup", "code")
 
 
 def holds_keys(p: dict | None) -> bool:
-    """May this phone hand out keys to the house, or only hold its own?"""
-    return bool(p) and p.get("how") in KEYS
+    """May this phone hand out keys to the house, or only hold its own? A phone somebody signed in on holds what
+    the house's owners gave that person: Change things too, or only Use the house (design/account-signin/, B)."""
+    return bool(p) and (p.get("how") in KEYS or (p.get("how") == "account" and signed_in_to_change(p)))
+
+
+def signed_in_to_change(p: dict | None) -> bool:
+    """A phone whose person was trusted to change the house, by their Elyir account: their sign-in stands in for the
+    passcode on that phone, the way the Today map's step 2 said it could. The wall still takes the passcode."""
+    return bool(p) and p.get("how") == "account" and (p.get("account") or {}).get("role") in ("owner", "change")
 
 
 def _hash(token: str) -> str:
@@ -80,6 +88,7 @@ class Phones:
     @staticmethod
     def _public(p: dict, me: dict | None = None) -> dict:
         return {k: p.get(k) for k in ("id", "name", "kind", "joined", "expires", "remote", "last_seen", "how", "room")} | {
+            "account": {k: (p.get("account") or {}).get(k) for k in ("email", "role")} if p.get("account") else None,
             "me": bool(me and me["id"] == p["id"]), "moved": bool((p.get("moved_to") or {}).get("at")),
             # in the Houses app: the move since 3 October. A phone that moved only to the house's own name is offered it once more.
             "in_app": bool((p.get("moved_to") or {}).get("app")),
@@ -127,21 +136,23 @@ class Phones:
 
     def with_code(self, name: str, kind: str = "phone") -> tuple[dict, str]:
         """The code was typed on the phone itself: it is the owner's, and it stays."""
-        return self._admit(self._clean(name) or "A phone", kind, "code")
+        return self._admit(self._clean(name) or wording("phones.aPhone"), kind, "code")
 
     def from_setup(self, kind: str = "wall") -> tuple[dict, str]:
         """The screen that set the code during setup is paired without asking; it is the wall."""
-        return self._admit("Wall screen" if kind == "wall" else "The phone that set up the house", kind, "setup")
+        return self._admit(wording("phones.wallScreen") if kind == "wall" else wording("phones.setupPhone"), kind, "setup")
 
     def plugged_in(self) -> tuple[dict, str]:
         """The screen plugged into the hub itself, which needs no passcode (design/tv-join/, C). It holds its own key
         and no others: reaching the HDMI port is proof enough to use the house, not to let other phones into it."""
-        return self._admit("A screen", "screen", "plugged in")
+        return self._admit(wording("phones.aScreen"), "screen", "plugged in")
 
-    def ask(self, name: str, kind: str = "phone") -> dict:
-        """A phone on the Wi‑Fi asks to join. Nothing is issued until a paired screen allows it."""
+    def ask(self, name: str, kind: str = "phone", via: str | None = None) -> dict:
+        """A phone on the Wi‑Fi asks to join. Nothing is issued until a paired screen allows it. `via` is "app" when
+        the Houses app asked (design/houses-code/, B), so the wall can say where it came from."""
         self._sweep()
-        a = {"id": uuid.uuid4().hex[:12], "name": self._clean(name) or "A phone", "kind": kind, "asked": time.time(), "token": None, "denied": False, "expires": None}
+        a = {"id": uuid.uuid4().hex[:12], "name": self._clean(name) or wording("phones.aPhone"), "kind": kind, "asked": time.time(), "token": None, "denied": False, "expires": None,
+             "via": via}
         self.asks[a["id"]] = a
         self.hub.log.add("phone", a["id"], None, "asked", source="user", detail={"name": a["name"]})
         self._changed()
@@ -149,8 +160,8 @@ class Phones:
 
     def allow(self, ask_id: str, span: str = "keep") -> dict:
         a = self.asks.get(ask_id)
-        if not a or a.get("token") or a.get("denied"): raise KeyError("That phone is no longer asking.")
-        if span not in SPANS: raise ValueError("For today, for the weekend, or keep.")
+        if not a or a.get("token") or a.get("denied"): raise KeyError(wording("phones.noLongerAsking"))
+        if span not in SPANS: raise ValueError(wording("phones.badSpan"))
         p, token = self._admit(a["name"], a.get("kind") or "phone", "wall", span)
         a["token"], a["phone"], a["allowed"] = token, p["id"], time.time()
         # _admit already said the phones changed, but it said it a line too early: the ask still had no
@@ -158,6 +169,67 @@ class Phones:
         # again now that the ask is answered, so the knock clears off the walls that did not answer it.
         self._changed()
         return self._public(p)
+
+    def open_to_app(self, name: str, kind: str = "phone") -> tuple[dict, str]:
+        """The Houses app joining a house with no passcode, where every phone on the Wi‑Fi can already use it: in at
+        once, with no keys, as a phone that is in the app (design/houses-code/, B)."""
+        p, token = self._admit(self._clean(name) or wording("phones.aPhone"), kind, "open")
+        p["moved_to"] = {"at": time.time(), "hashes": [], "app": True}
+        self._save()
+        return p, token
+
+    def with_account(self, name: str, kind: str, email: str, role: str, place: str, session: str) -> tuple[dict, str]:
+        """A phone its person signed in on, vouched for by their Elyir account (hub/elyir.py). The same sign-in coming
+        back -- the app opened again, or the house's name changed -- is the same phone with a fresh key, never a
+        second row."""
+        same = next((p for p in self.data if p.get("how") == "account" and session
+                     and (p.get("account") or {}).get("session") == session), None)
+        token = secrets.token_urlsafe(32)
+        if same:
+            same["hash"], same["last_seen"] = _hash(token), time.time()
+            same["account"].update(role=role)
+            same["remote"] = place == "anywhere"
+            self._save(); self._changed()
+            return same, token
+        p, token = self._admit(self._clean(name) or wording("phones.aPhone"), kind, "account")
+        p["account"] = {"email": email, "role": role, "session": session}
+        p["remote"] = place == "anywhere"
+        p["moved_to"] = {"at": time.time(), "hashes": [], "app": True}
+        self._save()
+        self.hub.log.add("phone", p["id"], None, "signed in", source="user", detail={"name": p["name"], "email": email})
+        self._changed()
+        return p, token
+
+    def follow_accounts(self, members: dict[str, dict], live: "list[str] | None"):
+        """Keep the phones people signed in on in step with the account: a person taken off the house, or a sign-in
+        that ended (signed out everywhere, the account deleted), takes its phones with it; what a person may do and
+        where follows what the owners set."""
+        changed = False
+        for p in [p for p in self.data if p.get("how") == "account"]:
+            acct = p.get("account") or {}
+            m = members.get(acct.get("email", ""))
+            if m is None:
+                self._drop(p, "taken off the house"); changed = True; continue
+            if live is not None and acct.get("session") and acct["session"] not in live:
+                self._drop(p, "signed out"); changed = True; continue
+            remote = m.get("place") == "anywhere"
+            if acct.get("role") != m.get("role") or p.get("remote") != remote:
+                acct["role"], p["remote"] = m.get("role"), remote; changed = True
+        if changed: self._save(); self._changed()
+
+    def drop_accounts(self, which, why: str):
+        gone = [p for p in self.data if p.get("how") == "account" and which(p)]
+        for p in gone: self._drop(p, why)
+        if gone: self._save(); self._changed()
+
+    def _drop(self, p: dict, why: str):
+        self.data.remove(p)
+        self.hub.log.add("phone", p["id"], None, "left", source="hub", detail={"name": p["name"], "why": why})
+
+    def withdraw(self, ask_id: str):
+        """The asking phone stopped asking: off every wall at once, not ten minutes later."""
+        a = self.asks.get(ask_id)
+        if a and not a.get("token"): self.asks.pop(ask_id, None); self._changed()
 
     def deny(self, ask_id: str):
         a = self.asks.pop(ask_id, None)
@@ -170,7 +242,11 @@ class Phones:
         if not a or a.get("denied"): return "gone", None, None
         if not a.get("token"): return "waiting", None, None
         self.asks.pop(ask_id, None)
-        return "allowed", self.get(a["phone"]), a["token"]
+        p = self.get(a["phone"])
+        if p and a.get("via") == "app":
+            p["moved_to"] = {"at": time.time(), "hashes": [], "app": True}
+            self._save()
+        return "allowed", p, a["token"]
 
     # ---- leaving ----
     # ---- moving to the house's own name (design/away/, C) ----
@@ -238,11 +314,18 @@ class Phones:
     # store app keeps {apns: {token, env, p256dh, auth}, tz, since} instead: the key the house seals to.
     def set_push(self, phone_id: str, push: dict | None) -> dict:
         p = self.get(phone_id)
-        if not p: raise KeyError("No such phone.")
+        if not p: raise KeyError(wording("phones.noSuchPhone"))
         if push: p["push"] = push
         else: p.pop("push", None)
         self._save(); self._changed()
         return self._public(p)
+
+    def set_tells(self, phone_id: str, tells: dict):
+        """What this phone is told (urgent.py, `checked`). Kept apart from `push`, so off and on again forgets nothing."""
+        p = self.get(phone_id)
+        if not p: raise KeyError(wording("phones.noSuchPhone"))
+        p["tells"] = tells
+        self._save()
 
     # ---- where a screen hangs (design/companion/, C) ----
     GENERIC = ("A screen", "Wall screen")
@@ -250,10 +333,10 @@ class Phones:
     def place(self, phone_id: str, room: str, room_name: str) -> dict:
         """The room this screen is in. A screen still called by what it is takes the room's name too."""
         p = self.get(phone_id)
-        if not p: raise KeyError("No such phone.")
+        if not p: raise KeyError(wording("phones.noSuchPhone"))
         p["room"] = room
         if p.get("name") in self.GENERIC or (p.get("kind") == "screen" and p.get("name", "").endswith(" screen")):
-            p["name"] = self._clean(f"{room_name} screen")
+            p["name"] = self._clean(wording("phones.roomScreen", room=room_name))
         self._save()
         self.hub.log.add("phone", p["id"], None, "placed", source="user", detail={"name": p["name"], "room": room_name})
         self._changed()
@@ -261,7 +344,7 @@ class Phones:
 
     def set_remote(self, phone_id: str, remote: bool) -> dict:
         p = self.get(phone_id)
-        if not p: raise KeyError("No such phone.")
+        if not p: raise KeyError(wording("phones.noSuchPhone"))
         p["remote"] = bool(remote); self._save()
         self.hub.log.add("phone", p["id"], None, "can reach the house from outside" if remote else "home only", source="user", detail={"name": p["name"]})
         self._changed()
@@ -274,7 +357,7 @@ class Phones:
 
     @staticmethod
     def _ask_public(a: dict) -> dict:
-        return {"id": a["id"], "name": a["name"], "kind": a.get("kind"), "asked": a["asked"]}
+        return {"id": a["id"], "name": a["name"], "kind": a.get("kind"), "asked": a["asked"], "via": a.get("via")}
 
     def _changed(self):
         """Tell the panels the phones changed -- and only that.
@@ -291,8 +374,10 @@ class Phones:
 # /bridge/firmware/ is a puck, not a phone: it has broker credentials and no cookie. What it fetches
 # carries no secret -- the shipped image is blank until the cable writes to it -- and the only name
 # that answers is the hash the hub is offering today (hub/bridge_updates.py).
-OPEN_PREFIXES = ("/phones/claim/", "/assets/", "/sounds/", "/icons/", "/bridge/firmware/")
-OPEN_PATHS = {"/", "/alive", "/phones/me", "/phones/ask", "/phones/code", "/phones/plugged-in", "/phones/move/claim", "/qr.svg", "/phone", "/index.html", "/manifest.webmanifest", "/sw.js", "/favicon.ico", "/favicon.svg", "/robots.txt",
+OPEN_PREFIXES = ("/phones/claim/", "/assets/", "/sounds/", "/icons/", "/bridge/firmware/", "/looks/")
+# The rooms' built-in pictures (app/public/rooms/), which share /rooms/ with the house's own room routes.
+ROOM_PICTURE = re.compile(r"/rooms/(small/)?[a-z]+\.webp")
+OPEN_PATHS = {"/", "/nest", "/nest/setup/open", "/alive", "/phones/here", "/phones/me", "/phones/ask", "/phones/account", "/phones/code", "/phones/plugged-in", "/phones/move/claim", "/qr.svg", "/phone", "/index.html", "/manifest.webmanifest", "/sw.js", "/favicon.ico", "/favicon.svg", "/robots.txt",
               "/screens/report"}   # a screen's own unit, which has no cookie: hub/developer.py names it by a key of its own
 OPEN_SUFFIXES = (".js", ".css", ".svg", ".png", ".ico", ".woff2", ".webmanifest", ".json", ".html", ".txt", ".map")
 NOT_THE_APP = {"/openapi.json"}
@@ -344,8 +429,8 @@ SETUP_OPEN = {("GET", "/network"), ("POST", "/network/scan"), ("POST", "/network
 
 # ---- and what may pass from outside it ----
 JOIN_AT_HOME = ("/phones/ask", "/phones/code", "/phones/plugged-in", "/phones/claim/")
-HOME_ONLY = "This phone works on your home Wi\u2011Fi. Someone with the passcode can set it to Anywhere, in People."
-NOT_YOURS = "This house isn\u2019t open to this phone."
+HOME_ONLY = wording("phones.homeOnly")
+NOT_YOURS = wording("phones.notYours")
 
 
 def open_from_away(method: str, path: str) -> bool:
@@ -377,14 +462,14 @@ def away_refusal(phone: dict | None, let_out: bool = False) -> dict:
     them. Anybody else is told nothing they could act on: from outside the house the join screen does not
     exist, so there is nothing to offer and no house to name.
     """
-    if let_out: return {"detail": "at-home", "message": "A phone can only join while it is at home, on the Wi\u2011Fi."}
+    if let_out: return {"detail": "at-home", "message": wording("phones.joinAtHome")}
     return {"detail": "remote", "message": HOME_ONLY} if phone else {"detail": "away", "message": NOT_YOURS}
 
 
 def open_to_strangers(method: str, path: str) -> bool:
     """What the panel needs before it is paired: the app itself, the join screen's own routes, and the sounds a speaker fetches."""
     if method.upper() in ("OPTIONS", "HEAD"): return True
-    if path in OPEN_PATHS or path.startswith(OPEN_PREFIXES): return True
+    if path in OPEN_PATHS or path.startswith(OPEN_PREFIXES) or ROOM_PICTURE.fullmatch(path): return True
     # The panel's own files by their extension -- but only at the top, where the build puts the few that are
     # not under /assets/ (manifest.json, the icons). Anywhere deeper it was a hole: an API path whose last
     # part happened to end in .js or .json passed without a phone, and a device id is shaped domain.name,

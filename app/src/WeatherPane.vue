@@ -34,6 +34,7 @@ import { ahead, changeLine, days, inside, listed, nextChange, openThings, range,
 import Icon from './Icon.vue'
 import WeatherArt from './WeatherArt.vue'
 import { locale } from './lang'
+import { t } from './words'
 
 /* the panel's clock rather than this pane's own: ?at= previews an hour and a
    pane that ignored it would put the forecast in a different afternoon from the
@@ -42,7 +43,7 @@ const props = defineProps<{ now: Date }>()
 const now = computed(() => props.now)
 
 const temp = computed(() => weatherParts().temp)
-const says = computed(() => weatherParts().label || 'Outside')
+const says = computed(() => weatherParts().label || t('weather.headFallback'))
 const unit = computed(() => (store.ambient.weather?.unit || '°').replace(/[^°]/g, '') || '°')
 const deg = (v: number | null | undefined) => v == null ? '—' : `${Math.round(v)}${unit.value}`
 
@@ -55,25 +56,25 @@ const why = computed(() => {
   const change = changeLine(now.value, undefined, undefined)
   const r = range(now.value)
   if (change) parts.push(change + '.')
-  else if (r) parts.push(`High ${deg(r.high)}, low ${deg(r.low)} today.`)
+  else if (r) parts.push(t('weather.range', { high: deg(r.high), low: deg(r.low) }))
   /* only where the weather is actually the house's business: rain coming, and something open to
      close. On a clear afternoon an open window is not news and this stays quiet. */
   const coming = nextChange(now.value)
   const open = openThings()
-  if (coming?.kind === 'starts' && open.length) parts.push(`${listed(open)} ${open.length === 1 ? 'is' : 'are'} open.`)
+  if (coming?.kind === 'starts' && open.length) { const s = t('weather.openOne', { things: listed(open), n: open.length }); parts.push(s[0].toUpperCase() + s.slice(1)) }
   return parts.join(' ')
 })
 
 const facts = computed(() => {
   const w = store.ambient.weather
   const out: { k: string; v: string }[] = []
-  if (w?.humidity != null) out.push({ k: 'Humidity', v: `${Math.round(w.humidity)}%` })
-  if (w?.wind_speed != null) out.push({ k: 'Wind', v: `${Math.round(w.wind_speed)} ${w.wind_unit ?? ''}`.trim() })
+  if (w?.humidity != null) out.push({ k: t('weather.humidity'), v: `${Math.round(w.humidity)}%` })
+  if (w?.wind_speed != null) out.push({ k: t('weather.wind'), v: `${Math.round(w.wind_speed)} ${w.wind_unit ?? ''}`.trim() })
   const up = store.sky.elevation > -0.833
   const at = nextSun(now.value, !up)
-  if (at) out.push({ k: up ? 'Sunset' : 'Sunrise', v: at.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' }) })
+  if (at) out.push({ k: up ? t('weather.sunset') : t('weather.sunrise'), v: at.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' }) })
   const warm = inside()
-  if (warm != null) out.push({ k: 'Inside', v: deg(warm) })
+  if (warm != null) out.push({ k: t('weather.inside'), v: deg(warm) })
   return out
 })
 
@@ -87,7 +88,7 @@ const hours = computed(() => {
   const lo = Math.min(...reads), hi = Math.max(...reads)
   return rows.map((h, i) => ({
     key: h.at,
-    when: i === 0 ? 'Now' : new Date(h.at).toLocaleTimeString(locale(), { hour: 'numeric' }),
+    when: i === 0 ? t('weather.now') : new Date(h.at).toLocaleTimeString(locale(), { hour: 'numeric' }),
     temp: h.temperature == null ? '' : deg(h.temperature),
     wet: WET.has(h.condition),
     /* 12px of bar even where every hour is the same reading, so a flat day is a row and not a gap */
@@ -104,7 +105,7 @@ const week = computed(() => {
   const place = (v: number | null) => v == null || hi === lo ? 50 : ((v - lo) / (hi - lo)) * 100
   return rows.map((d, i) => ({
     key: d.at,
-    name: i === 0 ? 'Today' : new Date(d.at).toLocaleDateString(locale(), { weekday: 'long' }),
+    name: i === 0 ? t('weather.today') : new Date(d.at).toLocaleDateString(locale(), { weekday: 'long' }),
     wet: WET.has(d.condition),
     says: WEATHER_LABEL[d.condition] ?? '',
     low: deg(d.low), high: deg(d.high),
@@ -130,15 +131,15 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <div class="opened outside" :class="{ shown, closing }" role="dialog" aria-label="Outside">
+  <div class="opened outside" :class="{ shown, closing }" role="dialog" :aria-label="t('weather.paneLabel')">
     <div class="opened-veil" @click="close"></div>
     <div class="opened-panel">
-      <button class="back opened-close" @click="close" aria-label="Close"><Icon name="close" :size="18" /></button>
+      <button class="back opened-close" @click="close" :aria-label="t('common.close')"><Icon name="close" :size="18" /></button>
 
       <div class="opened-body pane-body">
         <div class="pane-said">
           <div class="opened-step s0">
-            <div class="opened-room">Outside</div>
+            <div class="opened-room">{{ t('weather.above') }}</div>
             <h2 class="display opened-name">{{ says }}</h2>
           </div>
 

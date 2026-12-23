@@ -107,7 +107,7 @@ class PusherTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.sender.to(), ["https://push.example/sam", "https://push.example/setup"])
         sent = next(c for c in self.sender.calls if c["to"].endswith("/sam"))
         self.assertEqual({k: v for k, v in sent["payload"].items() if k != "at"},
-                         {"id": "storage.low", "class": "attention", "text": "The hub's storage is nearly full: 1.2 GB left.",
+                         {"id": "storage.low", "class": "attention", "text": "The hub: storage nearly full. 1.2 GB left.",
                           "subject": None, "house": "Maple Street", "label": "maple", "tag": "Maple Street|storage.low|"})
         self.assertEqual(sent["payload"]["at"], self.clock[0])
         self.assertEqual(sent["headers"]["Urgency"], "normal")
@@ -330,8 +330,9 @@ class SealedTests(unittest.IsolatedAsyncioTestCase):
         [call] = self.sealed.calls
         self.assertEqual(call["secret"], "the-houses-relay-secret")
         body = call["body"]
-        self.assertEqual(set(body), {"house", "token", "env", "sealed", "urgency", "collapse", "ttl"})
+        self.assertEqual(set(body), {"house", "token", "env", "sealed", "urgency", "sound", "collapse", "ttl"})
         self.assertEqual((body["house"], body["token"], body["env"], body["urgency"], body["ttl"]), ("maple", self.apns["token"], "sandbox", "normal", 12 * 3600))
+        self.assertIs(body["sound"], True)                                               # it only ever goes out in the daytime
         self.assertEqual(body["collapse"], self.web.calls[0]["headers"]["Topic"])
         self.assertEqual(len(body["collapse"]), 32)
         self.assertRegex(body["sealed"], r"^[A-Za-z0-9_-]+$")

@@ -91,7 +91,7 @@ test('a link from the house carries it in: named by the phone, then opened with 
   await expect(name).toContainText('Lake house')
   await expect(name, 'connected, with the pass the app handed over').toHaveClass(/\bup\b/)
   await name.click()
-  const sheet = page.getByRole('dialog', { name: 'Houses' })
+  const sheet = page.getByRole('dialog', { name: 'Your houses' })
   await expect(sheet).toBeVisible()
   await expect(sheet.locator('.hs-row', { hasText: 'Lake house' })).toBeVisible()
   await expect(sheet.locator('.hs-row', { hasText: 'Add a house' })).toBeVisible()
@@ -101,26 +101,86 @@ test('a link from the house carries it in: named by the phone, then opened with 
   await expect(page.frameLocator('.hs-frame').locator('.house-switch')).toContainText('Lake house')
 })
 
+test('houses a browser tab carried from the old address arrive at the new one, and open (design/home-move/, A)', async ({ page }) => {
+  await fresh(page)
+  const carry = Buffer.from(JSON.stringify([{ id: 'maple-court', name: 'Lake house', code: 'K7Q4MPWR' }])).toString('base64url')
+  await page.goto("about:blank")
+  await page.goto(`${APP}/#carry=${carry}`)
+  await expect(page.frameLocator('.hs-frame').locator('.house-switch')).toContainText('Lake house')
+  await expect(page.frameLocator('.hs-frame').locator('.house-switch'), 'with a pass of its own').toHaveClass(/\bup\b/)
+  expect(new URL(page.url()).hash, 'the codes are not kept in the address').toBe('')
+})
+
 test('on an iPhone in Safari nothing is added: the code is shown to carry to the Home Screen app', async ({ browser }) => {
   const ctx = await browser.newContext({ userAgent: IPHONE, viewport: { width: 390, height: 844 } })
   const page = await ctx.newPage()
   await page.goto(`${APP}/add#h=maple-court&c=K7Q4MPWR`)
-  await expect(page.getByRole('heading', { name: 'Add Houses to your Home Screen.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Add Elyir Home to your Home Screen.' })).toBeVisible()
   await expect(page.locator('.hs-carry .hs-code i:not(.gap)')).toHaveText(['K', '7', 'Q', '4', 'M', 'P', 'W', 'R'])
   const kept = await page.evaluate(() => new Promise(r => { const q = indexedDB.open('houses', 1); q.onsuccess = () => { const db = q.result; if (!db.objectStoreNames.contains('houses')) return r(0); const g = db.transaction('houses').objectStore('houses').count(); g.onsuccess = () => r(g.result) } }))
   expect(kept, 'nothing was added in Safari').toBe(0)
   await ctx.close()
 })
 
+/* design/houses-code/, B: with no code, the house on this Wi-Fi is asked, and somebody says yes on its screen. The mock
+   says yes on its second look. Open, which led to a page that refused the phone, is gone. */
+async function near(page: Page) {
+  await page.evaluate(() => localStorage.setItem('houses:near', JSON.stringify(['maple-court'])))
+  await page.goto(`${APP}/add`)
+  await expect(page.getByRole('heading', { name: 'Add a house' })).toBeVisible()
+}
+
 test('the Home Screen app asks for the code, and a wrong one says so', async ({ page }) => {
   await fresh(page)
   await page.goto(`${APP}/add`)
   await expect(page.getByRole('heading', { name: 'Add a house' })).toBeVisible()
-  await page.getByLabel('The house’s web address').fill('maple-court.elyir.app')
+  await expect(page.getByLabel('The house’s web address'), 'nobody types which house: design/one-address/, B').toHaveCount(0)
+  await page.getByLabel('The code').fill('AAAA BBBB')
+  await expect(page.locator('.hs-error')).toHaveText('No house found on this Wi‑Fi. Connect this phone to the house’s Wi‑Fi and try again.')
+  await near(page)
+  await expect(page.locator('.hs-near-t')).toHaveText('The house on this Wi‑Fi')
+  await expect(page.locator('main')).not.toContainText('maple-court')
   await page.getByLabel('The code').fill('AAAA BBBB')
   await expect(page.locator('.hs-error')).toContainText("isn't right")
   await page.getByLabel('The code').fill('k7q4-mpwr')
   await expect(page.getByRole('heading', { name: 'Added.' })).toBeVisible()
+})
+
+test('with no code the house on this Wi-Fi is asked, and a yes on its screen adds it', async ({ page }) => {
+  await fresh(page)
+  await near(page)
+  await expect(page.getByText('No code? Ask the house you’re in, and somebody says yes on its screen.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Open' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Ask to join' }).click()
+  await expect(page.getByRole('heading', { name: 'Say yes on the house’s screen.' })).toBeVisible()
+  await expect(page.getByText('Waiting for a yes')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Added.' })).toBeVisible({ timeout: 10_000 })
+  await page.getByRole('button', { name: 'Open Home' }).click()
+  await expect(page.frameLocator('.hs-frame').locator('.house-switch')).toHaveClass(/\bup\b/)
+})
+
+test('a new name is a new ask, and Stop asking takes it off the house\'s screen', async ({ page }) => {
+  await fresh(page)
+  await near(page)
+  await page.getByRole('button', { name: 'Ask to join' }).click()
+  await page.getByRole('button', { name: 'Change' }).click()
+  const back = page.waitForRequest(r => r.method() === 'DELETE' && r.url().includes('/phones/claim/'))
+  const asked = page.waitForRequest(r => r.method() === 'POST' && r.url().endsWith('/phones/ask'))
+  await page.getByLabel('Your first name').fill('Jordan')
+  await page.getByRole('button', { name: 'Ask', exact: true }).click()
+  await back
+  expect(JSON.parse((await asked).postData() || '{}').name).toMatch(/^Jordan’s /)
+  const stopped = page.waitForRequest(r => r.method() === 'DELETE' && r.url().includes('/phones/claim/'))
+  await page.getByRole('button', { name: 'Stop asking' }).click()
+  await stopped
+  await expect(page.getByRole('heading', { name: 'Add a house' })).toBeVisible()
+})
+
+test('with no house on this Wi-Fi the way to a code is said, on this phone in Safari', async ({ page }) => {
+  await fresh(page)
+  await page.evaluate(() => localStorage.removeItem('houses:near'))
+  await page.goto(`${APP}/add`)
+  await expect(page.getByText('No code? In Safari on this phone, open hub.local, then This house, then Add this phone to Elyir Home.')).toBeVisible()
 })
 
 // ---- the panel inside it -------------------------------------------------------------------------
@@ -134,6 +194,38 @@ test('inside the app, the house is named where Connected was, and the name opens
   await expect(name).toHaveClass(/others/)                         // another house wants somebody
   await name.click()
   await expect.poll(() => page.evaluate(() => (window as any).said)).toContain('houses:open')
+})
+
+test('inside the app the house fills its frame to the bottom, with the dock at the foot', async ({ page, baseURL }) => {
+  await app(page, APP, baseURL!)
+  const house = page.frameLocator('#f')
+  await expect(house.locator('.dock-body')).toBeVisible()
+  const got = await house.locator('html').evaluate(() => ({
+    frame: document.documentElement.clientHeight,
+    said: getComputedStyle(document.documentElement).getPropertyValue('--app-h'),
+    shell: document.querySelector('.shell')!.getBoundingClientRect().bottom,
+    dock: document.querySelector('.dock-body')!.getBoundingClientRect().bottom,
+  }))
+  expect(got.said).toBe(`${got.frame}px`)
+  expect(Math.round(got.shell)).toBe(got.frame)
+  expect(got.frame - got.dock, 'the dock sits at the foot, not over an empty band').toBeLessThan(24)
+})
+
+/* 20 December 2026: the command box asked for its examples before the app had handed the pass over. Away from home the
+   house refuses that, and one refusal covers the whole house with "Not open to this phone." */
+test('away from home, nothing is asked of the house before the pass is handed over', async ({ page, baseURL }) => {
+  const bare: string[] = []
+  await page.route(u => u.pathname.startsWith('/say/') || u.pathname === '/home', r => {
+    if (r.request().headers().authorization) return r.continue()
+    bare.push(new URL(r.request().url()).pathname)
+    return r.fulfill({ status: 403, json: { detail: 'away', message: 'This house isn’t open to this phone.' } })
+  })
+  await app(page, APP, baseURL!)
+  const frame = page.frameLocator('#f')
+  await expect(frame.locator('.house-switch')).toContainText('Lake house')
+  await page.waitForTimeout(1000)
+  await expect(frame.getByRole('heading', { name: 'Not open to this phone.' })).toHaveCount(0)
+  expect(bare).toEqual([])
 })
 
 test('the panel takes a pass only from the app', async ({ page, baseURL }) => {
@@ -151,22 +243,28 @@ test('outside the app, nothing changes', async ({ page }) => {
   await expect(page.locator('.house-switch')).toHaveCount(0)
 })
 
-// ---- a phone with no house (design/pretend-in-app/, B, chosen 19 October 2026) -----------------------
+// ---- a phone with no house, signed out (design/account-signin/, B; the pretend house is design/pretend-in-app/, B) ----
 
-test('with no house the app says what it is and offers two ways on, stacked', async ({ page }) => {
+test('with no house the app offers sign-in first, stacked, and a code or a pretend house under it', async ({ page }) => {
   await fresh(page)
   await page.goto(`${APP}/`)
-  await expect(page.getByRole('heading', { name: 'Your house, on this phone.' })).toBeVisible()
-  const [add, pretend] = [page.getByRole('button', { name: 'Add a house' }), page.getByRole('button', { name: 'Try a pretend house' })]
+  await expect(page.getByRole('heading', { name: 'Your houses on any phone' })).toBeVisible()
+  const ways = ['Continue with Apple', 'Continue with Google', 'Continue with email'].map(name => page.getByRole('button', { name }))
+  const boxes = await Promise.all(ways.map(async w => (await w.boundingBox())!))
+  for (let i = 1; i < boxes.length; i++) {
+    expect(boxes[i].y, 'each way under the one before').toBeGreaterThan(boxes[i - 1].y + boxes[i - 1].height)
+    expect(Math.abs(boxes[i].width - boxes[0].width)).toBeLessThan(2)
+  }
+  const add = page.getByRole('button', { name: 'Add a house with a code' })
+  const pretend = page.getByRole('button', { name: 'Try a pretend house' })
   const [a, p] = [(await add.boundingBox())!, (await pretend.boundingBox())!]
-  expect(p.y, 'Add a house first, the pretend house under it').toBeGreaterThan(a.y + a.height)
-  expect(Math.abs(a.width - p.width)).toBeLessThan(2)
+  expect(a.y, 'the code and the pretend house under the sign-in').toBeGreaterThan(boxes[2].y + boxes[2].height)
   expect(p.y + p.height).toBeLessThanOrEqual(844)
 
   await add.click()
   await expect(page.getByRole('heading', { name: 'Add a house' })).toBeVisible()
   await page.getByRole('button', { name: 'Not now' }).click()
-  await expect(page.getByRole('heading', { name: 'Your house, on this phone.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your houses on any phone' })).toBeVisible()
 })
 
 test('the pretend house opens framed like a house, named so, and is never kept', async ({ page }) => {
@@ -177,9 +275,24 @@ test('the pretend house opens framed like a house, named so, and is never kept',
   const name = page.frameLocator('.hs-frame').locator('.house-switch')
   await expect(name).toContainText('Pretend house')
   await name.click()
-  await expect(page.getByRole('heading', { name: 'Your house, on this phone.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your houses on any phone' })).toBeVisible()
   const kept = await page.evaluate(() => new Promise(r => { const q = indexedDB.open('houses', 1); q.onsuccess = () => { const db = q.result; if (!db.objectStoreNames.contains('houses')) return r(0); const g = db.transaction('houses').objectStore('houses').count(); g.onsuccess = () => r(g.result) } }))
   expect(kept).toBe(0)
+})
+
+/* The iPhone Duo (design/duo/, A): the store app says where the phone keeps its side column, on the Houses app's own
+   window only, and the house it frames is told, because a frame hears no safe area. */
+test('the store app\'s word about the phone\'s side column reaches the house it frames', async ({ page }) => {
+  await page.addInitScript(() => { if (location.port === '5174') (window as any).shellColumn = { side: 'right', width: 84, top: 174 } })
+  await fresh(page)
+  await page.setViewportSize({ width: 466, height: 678 })
+  await page.goto(`${APP}/?shell=ios&store=US`)
+  await page.getByRole('button', { name: 'Try a pretend house' }).click()
+  const shell = page.frameLocator('.hs-frame').locator('.shell')
+  await expect(shell).toHaveAttribute('data-column', 'right')
+  await expect(shell).toHaveAttribute('style', /--column: 84px; --column-top: 174px/)
+  await page.evaluate(() => { (window as any).shellColumn = null; dispatchEvent(new CustomEvent('shell:column', { detail: null })) })
+  await expect(shell).not.toHaveAttribute('data-column', /./)
 })
 
 // ---- the store app around it (design/store-app/, C, chosen 19 October 2026) ------------------------
@@ -195,53 +308,44 @@ test('the Houses app hands the store app\'s storefront on to the house it frames
   await expect(page.locator('.hs-frame')).toHaveAttribute('src', /\?app=1&shell=ios&store=US$/)
 })
 
-/* The last step of setup, reached the real way: from devices, inside the store app. The house is answered here
-   rather than by the mock, which remembers a name claimed by an earlier test and would then skip the step for
-   that reason instead of the one being tested. */
+/* Away from home inside the store app (design/store-app/, C; design/one-address/, B): asked on People the first time a
+   phone is set to Anywhere. The house is answered here rather than by the mock, which is one house shared by the suite. */
 const OFFER = { open: true, price: '$3 a month', pay: 'https://pay.example/start' }
-async function lastStep(page: Page, shell: string) {
+async function people(page: Page, shell: string) {
   await page.context().route(/\/address$/, r => r.request().method() === 'POST'
-    ? r.fulfill({ json: { offer: OFFER, guess: 'jordan', house: 'jordan', address: 'jordan.elyir.app', want: 'on', carried: false, pay: 'https://pay.example/start?c=hc_1' } })
-    : r.fulfill({ json: { offer: OFFER, guess: 'jordan', house: null } }))
+    ? r.fulfill({ json: { offer: OFFER, house: 'h-7f3k2qmx', address: 'h-7f3k2qmx.elyir.app', want: 'on', carried: false, pay: 'https://pay.example/start?c=hc_1' } })
+    : r.fulfill({ json: { offer: OFFER, house: null } }))
+  await page.context().route(/\/status$/, async r => { const res = await r.fetch(); await r.fulfill({ json: { ...(await res.json()), locked: true } }) })
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto(`${APP}/stand-in?q=${encodeURIComponent(`&setup=1&page=devices&${shell}`)}`)
-  const house = page.frameLocator('#f')
-  await house.locator('.setup-page .setup-actions .button.big').click()
-  return house
+  await page.goto(`${APP}/stand-in?q=${encodeURIComponent(`&sheet=people&${shell}`)}`)
+  return page.frameLocator('#f').locator('.phones > li').filter({ hasText: 'Jordan\'s iPhone' }).first()
 }
 
-test('on the US storefront the offer stays, and its button opens the payment page in the browser', async ({ page }) => {
-  const house = await lastStep(page, 'shell=ios&store=US')
-  const step = house.locator('.address-step')
-  await expect(step.locator('h1')).toHaveText('Use it anywhere?')
-  await expect(step.locator('.address-amount')).toHaveText('$3')
-  await expect(step.locator('.address-out')).toHaveText('Opens the payment page for jordan.elyir.app. You come back here when it’s done.')
-  // On a phone the verdict goes under the field instead of off the edge.
-  const [field, said] = [(await step.locator('.address-name').boundingBox())!, (await step.locator('.address-said').boundingBox())!]
-  expect(said.y).toBeGreaterThan(field.y + field.height - 1)
-  expect(said.x + said.width).toBeLessThanOrEqual(390)
-
+test('on the US storefront Anywhere asks, and paying opens in the browser', async ({ page }) => {
+  const row = await people(page, 'shell=ios&store=US')
   await page.context().route('https://pay.example/**', r => r.fulfill({ contentType: 'text/html', body: 'the payment page' }))
   const opened = page.context().waitForEvent('page')
-  await step.getByRole('button', { name: 'Continue in Safari' }).click()
+  await row.getByRole('radio', { name: 'Anywhere' }).click()
   expect((await opened).url()).toContain('pay.example/start?c=hc_1')
-  await expect(step.locator('h1')).toHaveText('Finish in Safari.')
-  await expect(step.locator('.setup-lede')).toHaveText('The payment page for jordan.elyir.app is open in Safari. This screen moves on by itself when it is done.')
-  await expect(step.locator('.setup-status')).toContainText('Waiting for the payment')
-  const [again, not] = [step.getByRole('button', { name: 'Open it again' }), step.getByRole('button', { name: 'Not now' })]
-  expect(Math.abs((await again.boundingBox())!.y - (await not.boundingBox())!.y)).toBeLessThan(4)
+  const ask = row.locator('.away-ask')
+  await expect(ask).toContainText('Paying opens in Safari.')
+  await expect(ask.getByRole('button', { name: 'Continue in Safari' })).toBeVisible()
+  await expect(ask.locator('img')).toHaveCount(0)
+  const box = (await ask.boundingBox())!
+  expect(box.x + box.width).toBeLessThanOrEqual(390)
 })
 
 test('on Android the browser is not named', async ({ page }) => {
-  const house = await lastStep(page, 'shell=android&store=US')
-  await expect(house.getByRole('button', { name: 'Continue in your browser' })).toBeVisible()
+  const row = await people(page, 'shell=android&store=US')
+  await row.getByRole('radio', { name: 'Anywhere' }).click()
+  await expect(row.getByRole('button', { name: 'Continue in your browser' })).toBeVisible()
 })
 
-test('on any other storefront there is no step: setup ends at ready', async ({ page }) => {
+test('on any other storefront there is nothing to ask: phones stay at home', async ({ page }) => {
   for (const shell of ['shell=ios&store=CA', 'shell=android&store=GB', 'shell=ios']) {
-    const house = await lastStep(page, shell)
-    await expect(house.locator('.setup-page h1')).toContainText('is ready', { timeout: 5000 })
-    await expect(house.locator('.address-step')).toHaveCount(0)
+    const row = await people(page, shell)
+    await expect(row).toBeVisible()
+    await expect(row.getByRole('radio', { name: 'Anywhere' })).toHaveCount(0)
   }
 })
 
@@ -278,7 +382,7 @@ async function addHouse(page: Page, label: string, name: string) {
 
 async function houses(page: Page) {
   await page.frameLocator('.hs-frame').locator('.house-switch').click()
-  const sheet = page.getByRole('dialog', { name: 'Houses' })
+  const sheet = page.getByRole('dialog', { name: 'Your houses' })
   await expect(sheet).toBeVisible()
   return sheet
 }
@@ -292,15 +396,17 @@ test('Houses has a part for this phone under Add a house, drawn as the board dra
   const part = sheet.getByRole('region', { name: 'This phone' })
   await expect(part.locator('.hs-phone-cap')).toHaveText('This phone')
   await expect(part.locator('.hs-phone-t')).toHaveText('Notifications')
-  await expect(part.locator('.hs-phone-s')).toHaveText('Your houses can tell this phone when something needs you.')
-  await expect(part.locator('.hs-phone-fine')).toHaveText('Each house decides what is worth telling you. Your browser’s maker sees that one of your houses sent this phone something, and when, never what.')
+  await expect(part.locator('.hs-phone-s')).toHaveText('Your houses can send this phone notifications.')
+  await expect(part.locator('.hs-phone-fine')).toHaveText(/^Notifications are delivered by (\w+)\. \1 can see when one arrives, but not what it says\.$/)
   const toggle = part.getByRole('switch', { name: 'Notifications' })
   await expect(toggle).toHaveAttribute('aria-checked', 'false')
 
   const add = (await sheet.locator('.hs-row', { hasText: 'Add a house' }).boundingBox())!
   const [box, row, sw] = [(await part.boundingBox())!, (await part.locator('.hs-phone-row').boundingBox())!, (await toggle.boundingBox())!]
-  expect(box.y, 'under Add a house').toBeGreaterThan(add.y + add.height)
-  expect(box.y - (add.y + add.height), 'close under it, as drawn').toBeLessThan(30)
+  const acct = (await sheet.getByRole('region', { name: 'Your Elyir account' }).boundingBox())!
+  expect(acct.y, 'signing in under Add a house (design/account-signin/, B)').toBeGreaterThan(add.y + add.height)
+  expect(box.y, 'this phone under signing in').toBeGreaterThan(acct.y + acct.height)
+  expect(box.y - (acct.y + acct.height), 'close under it, as drawn').toBeLessThan(30)
   expect(Math.abs(box.x - 26), 'on the rows’ left edge').toBeLessThan(2)
   expect([sw.width, sw.height]).toEqual([50, 30])
   expect(Math.abs(sw.x + sw.width - (row.x + row.width)), 'the switch at the row’s right').toBeLessThan(1)
@@ -346,8 +452,8 @@ test('in the iOS app the switch asks the app, and every house is handed what it 
 
   const sheet = await houses(page)
   const part = sheet.getByRole('region', { name: 'This phone' })
-  await expect(part.locator('.hs-phone-s')).toHaveText('Your houses can tell this phone when something needs you.')
-  await expect(part.locator('.hs-phone-fine')).toHaveText('Each house decides what is worth telling you. Apple sees that one of your houses sent this phone something, and when, never what.')
+  await expect(part.locator('.hs-phone-s')).toHaveText('Your houses can send this phone notifications.')
+  await expect(part.locator('.hs-phone-fine')).toHaveText('Notifications are delivered by Apple. Apple can see when one arrives, but not what it says.')
   const toggle = part.getByRole('switch', { name: 'Notifications' })
   await expect(toggle).toHaveAttribute('aria-checked', 'false')
   await toggle.click()
@@ -356,7 +462,7 @@ test('in the iOS app the switch asks the app, and every house is handed what it 
   const identity = await page.evaluate(() => (window as any).identity)
   for (const { auth, body } of asked) {
     expect(auth).toBe('Bearer mocktoken')
-    expect(body).toEqual({ apns: { token: identity.token, env: 'sandbox', p256dh: identity.p256dh, auth: identity.auth }, tz: 'America/Chicago' })
+    expect(body).toEqual({ apns: { token: identity.token, env: 'sandbox', p256dh: identity.p256dh, auth: identity.auth }, tz: 'America/Chicago', tells: { urgent: true, look: true, kinds: { door_open: true, door_unlocked: true, garage_open: true, doorbell: false, smoke: true, water: true } } })
   }
   expect(await page.evaluate(() => (window as any).toShell.filter((m: any) => m.type === 'houses:push-identity').length)).toBe(1)
 
@@ -365,6 +471,44 @@ test('in the iOS app the switch asks the app, and every house is handed what it 
   await expect(toggle).toHaveAttribute('aria-checked', 'false')
   await expect.poll(() => asked.filter(a => a.method === 'DELETE').length).toBe(2)
   expect(await page.evaluate(() => (window as any).toShell.at(-1))).toEqual({ type: 'houses:push-off' })
+})
+
+test('what this phone is told: two kinds, each with a switch, and the list behind Urgent', async ({ page }) => {
+  await page.addInitScript(IOS_PUSH, 'identity')
+  await fresh(page)
+  await addHouse(page, 'maple-court', 'Home')
+  await addHouse(page, 'lake', 'Lake house')
+  await page.goto(`${APP}/?shell=ios&store=US`)
+  const told: any[] = []
+  page.on('request', r => { if (r.url().endsWith('/phones/me/tells') && r.method() === 'POST') told.push(r.postDataJSON()) })
+
+  const part = (await houses(page)).getByRole('region', { name: 'This phone' })
+  await expect(part.locator('.hs-set')).toHaveCount(0)                      // nothing to choose while they are off
+  await part.getByRole('switch', { name: 'Notifications' }).click()
+  await expect(part.locator('.hs-set li')).toHaveText([
+    'UrgentSounds at any hour, even in a Focus. Smoke, water leaks, and doors left open or unlocked at night or with nobody home.',
+    'Needs a lookSounds from 7 AM to 10 PM. At night, it waits until 7 AM.'])
+  await expect(part.getByRole('switch', { checked: true })).toHaveCount(3)
+
+  await part.getByRole('button', { name: /^Urgent/ }).click()
+  const list = page.getByRole('dialog', { name: 'Urgent' })
+  await expect(list.locator('.hs-set-t')).toHaveText(['A door left open', 'A door unlocked', 'A garage door left open', 'Somebody at the door', 'Smoke or carbon monoxide', 'A water leak'])
+  await expect(list.locator('.none .hs-set-s')).toHaveText(['Nothing in your houses reports it', 'Nothing in your houses reports it'])
+  await expect(list.getByRole('switch', { name: 'A water leak' })).toBeDisabled()
+  await expect(list.getByRole('switch', { name: 'Somebody at the door' })).toHaveAttribute('aria-checked', 'false')
+  await list.getByRole('switch', { name: 'Somebody at the door' }).click()
+  await expect.poll(() => told.length, 'both houses hear of it').toBe(2)
+  for (const b of told) expect(b.kinds).toMatchObject({ doorbell: true, door_open: true })
+  await list.getByRole('button', { name: '‹ Your houses' }).click()
+  await expect(list).toHaveCount(0)
+
+  await part.getByRole('switch', { name: 'Urgent' }).click()
+  await expect(part.getByRole('button', { name: /^Urgent/ })).toHaveCount(0)      // off, its list has nothing to say
+  await expect.poll(() => told.at(-1)).toMatchObject({ urgent: false, look: true, kinds: { doorbell: true } })
+
+  await page.reload()                                                              // kept on the phone
+  const again = (await houses(page)).getByRole('region', { name: 'This phone' })
+  await expect(again.getByRole('switch', { name: 'Urgent' })).toHaveAttribute('aria-checked', 'false')
 })
 
 test('in the iOS app a phone set not to allow them says so, and no house is asked', async ({ page }) => {
@@ -376,7 +520,7 @@ test('in the iOS app a phone set not to allow them says so, and no house is aske
   page.on('request', r => { if (r.url().endsWith('/phones/me/push') && r.method() === 'POST') asked.push(r.url()) })
   const sheet = await houses(page)
   await sheet.getByRole('switch', { name: 'Notifications' }).click()
-  await expect(sheet.locator('.hs-phone-s')).toHaveText('This phone is set not to allow them. You can change that in Settings.')
+  await expect(sheet.locator('.hs-phone-s')).toHaveText('Notifications are blocked on this phone. You can allow them in Settings.')
   expect(asked).toEqual([])
 })
 
@@ -392,7 +536,7 @@ test('switched on, every house is handed the subscription and this phone’s key
   const toggle = sheet.getByRole('switch', { name: 'Notifications' })
   await toggle.click()
   await expect(toggle).toHaveAttribute('aria-checked', 'true')
-  await expect(sheet.locator('.hs-phone-s')).toHaveText('Your houses can tell this phone when something needs you.')
+  await expect(sheet.locator('.hs-phone-s')).toHaveText('Your houses can send this phone notifications.')
   await expect.poll(() => asked.filter(a => a.method === 'POST').length).toBe(2)
   const subscribedWith = await page.evaluate(() => (window as any).subscribedWith)
   for (const { auth, body } of asked) {
@@ -428,7 +572,7 @@ test('a house that could not be told is named, by this phone’s name for it', a
   const sheet = await houses(page)
   await sheet.getByRole('switch', { name: 'Notifications' }).click()
   await expect(sheet.getByRole('switch', { name: 'Notifications' })).toHaveAttribute('aria-checked', 'true')
-  await expect(sheet.locator('.hs-phone-s')).toHaveText(/^(Home|Lake house) can’t tell this phone yet\. It will be asked again\.$/)
+  await expect(sheet.locator('.hs-phone-s')).toHaveText(/^(Home|Lake house) can’t send notifications to this phone yet\. This phone will try again when you next open Your houses\.$/)
 })
 
 test('People shows which phones the house tells, read only', async ({ page }) => {
@@ -436,7 +580,7 @@ test('People shows which phones the house tells, read only', async ({ page }) =>
   await page.goto('/?sheet=people')
   const rows = page.locator('.phones li').filter({ has: page.locator('.phones-icon') })
   const robin = rows.filter({ hasText: "Robin's Android phone" })
-  await expect(robin.locator('.phones-sub')).toContainText(' · told when something needs it')
+  await expect(robin.locator('.phones-sub')).toContainText(' · gets notifications')
   await expect(rows.first().locator('.phones-sub'), 'the wall is never told; it shows').not.toContainText('told')
   await expect(robin.getByRole('switch')).toHaveCount(0)
 })
@@ -473,6 +617,6 @@ test('inside the store app the shell is handed every house and the one opened, a
   expect(said.filter(m => m.type === 'houses:opened')).toEqual([{ type: 'houses:opened', id: 'maple-court' }])
 
   await page.frameLocator('.hs-frame').locator('.house-switch').click()
-  await page.getByRole('dialog', { name: 'Houses' }).locator('.hs-row', { hasText: 'Lake house' }).click()
+  await page.getByRole('dialog', { name: 'Your houses' }).locator('.hs-row', { hasText: 'Lake house' }).click()
   await expect.poll(() => page.evaluate(() => (window as any).toShell.filter((m: any) => m.type === 'houses:opened').map((m: any) => m.id))).toEqual(['maple-court', 'lake'])
 })

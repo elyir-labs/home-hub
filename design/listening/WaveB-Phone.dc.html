@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<title>B on a phone: the wave where the thumb is</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="listen.css">
+<style>
+  .pill { left: 10px; right: 10px; bottom: 10px; height: 64px; background: transparent; box-shadow: none; transition: opacity 240ms; }
+  .pill .field, .pill .go { opacity: 0; }
+  .pill .orb { width: 52px; height: 52px; }
+  .pill .orb .cool { animation: turn 14s linear infinite; } .pill .orb .warm { animation: turn 19s linear infinite reverse; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  .pill .go { background: #2a2824; color: #f6f2ea; }
+  .open .pill { opacity: 0; }
+  .band { position: absolute; left: 0; right: 0; bottom: 0; height: 340px; opacity: 0; transition: opacity 320ms var(--ease);
+    background: linear-gradient(to top, rgba(248,245,239,1) 0%, rgba(248,245,239,.98) 45%, rgba(248,245,239,.85) 72%, rgba(248,245,239,0) 100%); }
+  .open .band, .band.on { opacity: 1; }
+  canvas { position: absolute; left: 0; bottom: 14px; width: 390px; height: 96px; }
+  .words { position: absolute; left: 24px; right: 24px; bottom: 124px; text-align: center; font-size: 27px; font-weight: 500; line-height: 1.2;
+    color: var(--ink); opacity: 0; transition: opacity 240ms; }
+  .words.on { opacity: 1; }
+  .words .ph { color: var(--ink-2); font-weight: 400; }
+  .said .tail { color: var(--ink-2); }
+  .sub { position: absolute; left: 0; right: 0; bottom: 98px; text-align: center; font-size: 14.5px; color: var(--ink-2); opacity: 0; }
+  .sub.on { opacity: 1; }
+  .heardBig { position: absolute; left: 20px; right: 20px; bottom: 166px; text-align: center; font-size: 15.5px; color: var(--ink-2); opacity: 0; transition: opacity 240ms; }
+  .didBig { position: absolute; left: 20px; right: 20px; bottom: 116px; display: flex; justify-content: center; align-items: center; gap: 10px;
+    font-size: 27px; font-weight: 500; color: var(--ink); opacity: 0; transition: opacity 240ms; }
+  .heardBig.on, .didBig.on { opacity: 1; }
+  .didBig .tick { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(60,150,105,.16); color: #2f8a5e; }
+  .againBig { position: absolute; left: 0; right: 0; bottom: 56px; display: flex; justify-content: center; gap: 8px; opacity: 0; }
+  .againBig.on { opacity: 1; }
+  .againBig span { height: 42px; padding: 0 18px; border-radius: 999px; display: grid; place-items: center; font-size: 15.5px; background: rgba(30,27,22,.08); color: var(--ink); }
+  .againBig span:first-child { background: #2a2824; color: #f6f2ea; }
+  .stop { position: absolute; right: 16px; bottom: 30px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(30,27,22,.08); color: var(--ink-2); opacity: 0; }
+  .open.asking .stop { opacity: 1; }
+  .answer.lightcard { left: 10px; right: 10px; bottom: 86px; background: rgba(252,250,246,.97); border-color: rgba(30,27,22,.12); box-shadow: 0 12px 30px -14px rgba(60,50,30,.35); }
+  .answer.lightcard .did { color: var(--ink); }
+  .answer.lightcard .did .tick { background: rgba(60,150,105,.16); color: #2f8a5e; }
+</style>
+</head>
+<body>
+<div class="screen phone light" id="s">
+  <div class="pill"><div class="orb"><i class="cool"></i><i class="warm"></i></div><div class="field"><span class="ph">Tell the house…</span></div><div class="go">Go</div></div>
+  <div class="band"></div>
+  <canvas id="c" width="780" height="192"></canvas>
+  <div class="words said" id="words"></div>
+  <div class="sub" id="sub">Working it out…</div>
+  <div class="heardBig" id="heardBig"></div>
+  <div class="didBig" id="didBig"><span class="tick" id="tick"><svg class="i" width="17" height="17" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="did"></span></div>
+  <div class="againBig" id="againBig"><span>Try again</span><span>Type it</span></div>
+  <div class="stop"><svg class="i" width="18" height="18" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
+  <div class="answer lightcard off" id="answer">
+    <div class="heard"><span id="heard"></span></div>
+    <div class="did"><span class="tick" id="tick2"><svg class="i" width="13" height="13" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span id="did2"></span></div>
+  </div>
+</div>
+<script src="listen.js"></script>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const s = $('s'), ctx = $('c').getContext('2d')
+  Turn.start((f) => {
+    const listening = f.state === 'listening', thinking = f.state === 'thinking', done = f.state === 'done'
+    s.classList.toggle('open', listening || thinking || done)
+    s.classList.toggle('asking', listening || thinking)
+    Turn.wave(ctx, 780, 192, f, { height: 0.5, light: true, line: 3, freq: 0.6 })
+    const w = f.words
+    $('words').classList.toggle('on', listening || thinking)
+    if (listening && !w.final && !w.tail) $('words').innerHTML = '<span class="ph">Listening…</span>'
+    else if (listening) $('words').innerHTML = `${w.final}<span class="tail">${w.tail}</span><span class="caret"></span>`
+    else if (thinking) $('words').innerHTML = w.final
+    $('sub').classList.toggle('on', thinking)
+    $('heardBig').classList.toggle('on', done && f.since > 120)
+    $('didBig').classList.toggle('on', done && f.since > 120)
+    $('againBig').classList.toggle('on', done && !f.answer.ok && f.since > 120)
+    $('heardBig').textContent = `“${f.heard}”`
+    $('did').textContent = f.answer.did
+    $('tick').style.display = f.answer.ok ? '' : 'none'
+    const after = f.state === 'rest' && f.rested
+    $('answer').classList.toggle('off', !after)
+    $('heard').textContent = `“${f.heard}”`
+    $('did2').textContent = f.answer.did
+    $('tick2').style.display = f.answer.ok ? '' : 'none'
+  })
+</script>
+</body>
+</html>

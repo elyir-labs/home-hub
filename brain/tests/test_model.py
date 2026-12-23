@@ -161,6 +161,24 @@ class ThermostatCompanionTests(unittest.TestCase):
         for k in ("own_sensors", "comfort", "air"): self.assertNotIn(k, a)
 
 
+class ZigbeeSettingsAreNotSwitches(unittest.TestCase):
+    """Reported 18 December 2026: every SONOFF plug came in as two switches, and only one worked the
+    plug. The other was its overload lock, which Zigbee2MQTT does not mark as a setting."""
+    def test_a_plug_is_one_switch_and_a_strip_keeps_its_outlets(self):
+        areas = [{"area_id": "living_room", "name": "Living Room"}]
+        devices = [{"id": "plug", "area_id": "living_room"}, {"id": "strip", "area_id": "living_room"}]
+        def sw(eid, dev, uid, name):
+            return {"entity_id": eid, "device_id": dev, "platform": "mqtt", "unique_id": uid, "original_name": name}
+        entities = [sw("switch.plug", "plug", "0xa4c1382c8075ffff_switch_zigbee2mqtt", None),
+                    sw("switch.plug_protect", "plug", "0xa4c1382c8075ffff_switch_outlet_control_protect_zigbee2mqtt", "Outlet control protect"),
+                    sw("switch.strip_l1", "strip", "0x00158d0001234567_switch_l1_zigbee2mqtt", "L1"),
+                    sw("switch.strip_l2", "strip", "0x00158d0001234567_switch_l2_zigbee2mqtt", "L2"),
+                    sw("switch.strip_lock", "strip", "0x00158d0001234567_switch_child_lock_zigbee2mqtt", "Child lock")]
+        states = [{"entity_id": e["entity_id"], "state": "off", "attributes": {"friendly_name": e["entity_id"]}} for e in entities]
+        home = Home().build(areas, devices, entities, states)
+        self.assertEqual(sorted(d for d in home.devices if d.startswith("switch.")), ["switch.plug", "switch.strip_l1", "switch.strip_l2"])
+
+
 class CameraLampTests(unittest.TestCase):
     """A Ring floodlight cam is one unit in HA with a camera entity and a light entity."""
     def snap(self, lamp="off"):
@@ -184,3 +202,134 @@ class CameraLampTests(unittest.TestCase):
         home = Home().build(*self.snap())
         home.apply_state("camera.yard", {"state": "recording", "attributes": {"friendly_name": "Backyard Live view"}})
         self.assertEqual(home.devices["camera.yard"].attrs.get("light"), "light.yard_light")
+
+
+class CameraStreams(unittest.TestCase):
+    """design/away-video/, B: a camera's smaller stream is the same camera, offered to a phone away."""
+    def build(self, *cams):
+        entities = [{"entity_id": eid, "device_id": hw, **e} for eid, hw, e in cams]
+        states = [{"entity_id": eid, "state": "idle", "attributes": {"friendly_name": eid}} for eid, _, _ in cams]
+        return Home().build([{"area_id": "porch", "name": "Porch"}], [{"id": hw, "area_id": "porch"} for hw in {c[1] for c in cams}],
+                            entities, states)
+
+    def test_reolinks_clear_and_fluent_are_one_camera(self):
+        home = self.build(("camera.door_clear", "rl1", {"translation_key": "main", "unique_id": "abc_0_main"}),
+                          ("camera.door_fluent", "rl1", {"translation_key": "sub", "unique_id": "abc_0_sub"}),
+                          ("camera.door_snapshots_fluent", "rl1", {"translation_key": "snapshots_sub", "unique_id": "abc_0_snapshots_sub"}))
+        self.assertEqual(home.smaller, {"camera.door_clear": "camera.door_fluent"})
+        self.assertTrue(home.devices["camera.door_clear"].attrs["smaller"])
+        self.assertNotIn("camera.door_fluent", home.devices)
+        self.assertEqual(sorted(d.id for d in home.rooms["porch"].devices), ["camera.door_clear", "camera.door_snapshots_fluent"])
+
+    def test_the_flag_survives_a_state_change(self):
+        home = self.build(("camera.yard_main", "o1", {"original_name": "MainStream"}), ("camera.yard_sub", "o1", {"original_name": "SubStream"}))
+        home.apply_state("camera.yard_main", {"state": "recording", "attributes": {"friendly_name": "Yard"}})
+        self.assertTrue(home.devices["camera.yard_main"].attrs["smaller"])
+
+    def test_one_stream_or_unclear_words_are_left_alone(self):
+        home = self.build(("camera.only", "g1", {"original_name": "Live view"}),
+                          ("camera.a", "u1", {"original_name": "High resolution channel"}), ("camera.b", "u1", {"original_name": "Medium resolution channel"}),
+                          ("camera.fluent_alone", "rl2", {"translation_key": "sub"}))
+        self.assertEqual(home.smaller, {})
+        self.assertEqual(len(home.rooms["porch"].devices), 4)
+
+    def test_a_two_lens_camera_is_paired_lens_by_lens(self):
+        home = self.build(*[(f"camera.duo_{size}_{lens}", "duo", {"translation_key": f"{size}_lens_{lens}"}) for size in ("main", "sub") for lens in (0, 1)])
+        self.assertEqual(home.smaller, {"camera.duo_main_0": "camera.duo_sub_0", "camera.duo_main_1": "camera.duo_sub_1"})
+
+
+class TwoSwitchesOneLight(unittest.TestCase):
+    """design/switch-pair/, B: the switch with no light is not a light in any room, and its sensor is its light's."""
+    def snap(self, far_room="hall"):
+        areas = [{"area_id": "stairs", "name": "Stairway"}, {"area_id": "hall", "name": "Upstairs hall"}]
+        devices = [{"id": "hw30", "area_id": "stairs", "name": "Stairway light", "identifiers": [["mqtt", "mesh_7dcd_0030"]]},
+                   {"id": "hw2f", "area_id": far_room, "name": "Brilliant switch 002f", "identifiers": [["mqtt", "mesh_7dcd_002f"]]}]
+        entities = [{"entity_id": f"{dom}.sw_{a}{tail}", "device_id": f"hw{a}"}
+                    for a in ("30", "2f") for dom, tail in (("light", ""), ("binary_sensor", "_occupancy"))]
+        states = [{"entity_id": e["entity_id"], "state": "off",
+                   "attributes": {"friendly_name": e["entity_id"], **({"device_class": "occupancy"} if "occupancy" in e["entity_id"] else {})}}
+                  for e in entities]
+        return areas, devices, entities, states
+
+    def test_unpaired_they_are_two_lights(self):
+        home = Home().build(*self.snap())
+        self.assertEqual([d.id for d in home.rooms["hall"].devices if d.capability == "light"], ["light.sw_2f"])
+
+    def test_paired_the_far_end_is_no_light_and_sees_for_the_one_it_works(self):
+        home = Home(); home.far_ends = {"002f": "0030"}
+        home.build(*self.snap())
+        self.assertEqual(home.rooms["hall"].devices, [])
+        self.assertEqual(sorted(d.id for d in home.rooms["stairs"].devices),
+                         ["binary_sensor.sw_2f_occupancy", "binary_sensor.sw_30_occupancy", "light.sw_30"])
+        self.assertEqual(home.devices["light.sw_30"].attrs["motions"], ["binary_sensor.sw_30_occupancy", "binary_sensor.sw_2f_occupancy"])
+        self.assertIn("light.sw_2f", home.devices)          # still a device: the house can find the switch behind it
+
+    def test_a_far_end_whose_light_is_gone_stays_where_it_was(self):
+        home = Home(); home.far_ends = {"002f": "0099"}
+        home.build(*self.snap())
+        self.assertEqual(len(home.rooms["hall"].devices), 2)
+
+
+class OurGarageDoorBoardIsAGarageDoor(unittest.TestCase):
+    """What the board in garage/firmware announces (main/said.h) is a cover with the class `garage`, and it
+    says a door stopped half way is open. The panel draws a door from exactly these (app/src/garage.ts)."""
+
+    def house(self, state, **more):
+        areas = [{"area_id": "shop", "name": "Shop"}]
+        devices = [{"id": "board", "area_id": "shop", "name": "Garage door", "manufacturer": "Elyir", "model": "Garage door board"}]
+        entities = [{"entity_id": "cover.garage_door", "device_id": "board"}]
+        states = [{"entity_id": "cover.garage_door", "state": state,
+                   "attributes": {"friendly_name": "Garage door", "device_class": "garage", **more}}]
+        return Home().build(areas, devices, entities, states)
+
+    def test_it_is_a_cover_that_says_it_is_a_garage_door(self):
+        d = self.house("closed").devices["cover.garage_door"]
+        self.assertEqual((d.capability, d.room_id, d.state, d.attrs.get("device_class")), ("cover", "shop", "closed", "garage"))
+
+    def test_every_word_the_board_sends_arrives_as_sent(self):
+        for word in ("closed", "opening", "open", "closing"):
+            self.assertEqual(self.house(word).devices["cover.garage_door"].state, word)
+
+    def test_only_what_the_panel_says_is_passed_on(self):
+        """design/garage-door-says/, A: the board's own word, whether it may close, the next way and a press
+        that moved nothing are shown; the warning and the last answer are the board's business."""
+        d = self.house("open", door="lost", warning=False, stuck=False, beam=True, answer="cannot tell").devices["cover.garage_door"]
+        self.assertEqual(sorted(k for k, v in d.attrs.items() if v is not None), ["beam", "device_class", "door", "stuck"])
+
+
+class AGarageDoorTheHouseCanOnlyWatch(unittest.TestCase):
+    """design/garage-door-watched/, A: seen, never moved, and not known is not the same as not answering."""
+
+    def door(self, state="open", **attrs):
+        areas = [{"area_id": "garage", "name": "Garage"}]
+        devices = [{"id": "d", "area_id": "garage", "name": "Left door"}]
+        entities = [{"entity_id": "cover.left_door", "device_id": "d"}]
+        states = [{"entity_id": "cover.left_door", "state": state, "attributes": {"friendly_name": "Left door", "device_class": "garage", **attrs}}]
+        home = Home().build(areas, devices, entities, states)
+        return home.devices["cover.left_door"]
+
+    def test_our_board_says_it_only_watches(self):
+        self.assertIs(self.door(watches=True).attrs.get("watches"), True)
+
+    def test_a_door_that_offers_neither_open_nor_close_is_watched_too(self):
+        self.assertIs(self.door(supported_features=0).attrs.get("watches"), True)
+        self.assertIs(self.door(supported_features=8).attrs.get("watches"), True)      # stop alone moves nothing
+
+    def test_an_ordinary_door_is_not(self):
+        for attrs in ({}, {"supported_features": 3}, {"supported_features": 11}, {"watches": False}):
+            self.assertNotIn("watches", self.door(**attrs).attrs, attrs)
+
+    def test_a_blind_is_never_watched(self):
+        areas, devices = [{"area_id": "garage", "name": "Garage"}], [{"id": "d", "area_id": "garage"}]
+        states = [{"entity_id": "cover.blind", "state": "open", "attributes": {"friendly_name": "Blind", "device_class": "blind", "supported_features": 0}}]
+        home = Home().build(areas, devices, [{"entity_id": "cover.blind", "device_id": "d"}], states)
+        self.assertNotIn("watches", home.devices["cover.blind"].attrs)
+
+    def test_a_door_part_way_and_whether_it_closes_reach_the_panel(self):
+        d = self.door(state="open", door="stopped", beam=False, next="open", stuck=False, warning=False)
+        self.assertEqual({k: d.attrs.get(k) for k in ("door", "beam", "next", "stuck")}, {"door": "stopped", "beam": False, "next": "open", "stuck": False})
+        self.assertNotIn("warning", d.attrs)
+
+    def test_not_known_reaches_the_panel_as_it_is(self):
+        d = self.door(state="unknown", watches=True)
+        self.assertEqual((d.state, d.attrs.get("watches")), ("unknown", True))

@@ -11,6 +11,7 @@
    The mock has no HomeKit, so the pairing is staged: a found thing, its code form, an entry, and the
    house's answer growing the four parts a thermostat and its sensor arrive as. */
 import { expect, test, type Page } from '@playwright/test'
+import { openBand } from './band'
 
 const part = (id: string, capability: string, hw: string, hw_name: string, name: string) =>
   ({ id, name, room_id: 'unassigned', capability, state: capability === 'climate' ? 'cool' : '70', attrs: {}, hw, hw_name })
@@ -45,6 +46,7 @@ async function pairAnEcobee(page: Page) {
   ] } }))
 
   await page.goto('/?at=19:40', { waitUntil: 'networkidle' })
+  await openBand(page, 'My ecobee')
   await page.locator('.nudge', { hasText: 'My ecobee' }).first().click()
   await page.getByRole('button', { name: 'Set up' }).click()
   await page.locator('input').last().fill('123-45-678')

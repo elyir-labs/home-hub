@@ -9,6 +9,8 @@ starts; setup offers one, and Home nudges until there is one.
 """
 import hashlib, hmac, json, os, time
 
+from .words import wording
+
 ROUNDS = 200_000
 TRIES, WINDOW = 5, 60.0     # five wrong codes in a minute and that address waits the minute out
 
@@ -23,6 +25,9 @@ def needs_code(method: str, path: str) -> bool:
     if path.startswith("/devices/") and path.endswith(("/move", "/rename", "/share")): return True   # what leaves the house is a change to it
     if path.startswith("/devices/") and m == "DELETE": return True           # forgetting one is a change to the house, not a tap
     if path.startswith(("/flows", "/credentials")): return True
+    # The Nest steps on a computer, and asking somebody to help with them (design/nest/). Opening them is how a
+    # computer proves itself -- with the passcode or a helper's link -- so it is the one that cannot ask for it.
+    if path.startswith("/nest/setup") and m in ("POST", "DELETE"): return path != "/nest/setup/open"
     if path.startswith("/accounts") and m == "DELETE": return True   # everything it brought goes with it
     if path in ("/location", "/home/entry") and m == "POST": return True
     # The house's language. /look is deliberately NOT on this list -- how the panel looks is taste,
@@ -47,6 +52,8 @@ def needs_code(method: str, path: str) -> bool:
     if path == "/signals/ends" or (path.startswith("/signals/") and path.endswith("/on")): return True
     if path == "/drafts/suggest": return False                                   # looking for habits changes nothing
     if path.startswith("/drafts/") and m in ("POST", "DELETE"): return True   # approving or discarding a suggestion; asking for one stays open
+    # Where the cameras' clips go and which cameras are recorded (design/recording-on/). Not now changes nothing.
+    if path.startswith("/cameras/recording") and m in ("POST", "DELETE"): return path != "/cameras/recording/later"
     if path == "/assistant/key": return True
     if path in ("/update", "/update/auto") and m == "POST": return True   # changing how the house updates itself is a setting
     if path == "/backup" or (path == "/restore" and m == "POST"): return True   # the archive carries the house's keys
@@ -66,7 +73,9 @@ def needs_code(method: str, path: str) -> bool:
     # ...and taking one off the house is the same size of decision as letting it on: its switches
     # stop appearing on the panel, and getting them back is the cable again.
     if path in ("/bridge/adopt", "/bridge/wifi", "/bridge/forget") and m == "POST": return True
+    if path in ("/bridge/reach/remove", "/bridge/reach/restore") and m == "POST": return True   # a light leaves a room, like DELETE /devices/
     if path.startswith("/strip/") and m == "DELETE": return True   # letting a strip go is a change to the house
+    if path.startswith("/door-sensor/") and m == "DELETE": return True   # and so is letting a door sensor go
     # Changing the network the house runs on is the same giveaway again, and worse in one way: it can
     # leave the hub somewhere nothing can reach it. Looking at what the hub is connected to is not
     # gated -- a household should be able to read its own situation without typing anything -- and
@@ -87,8 +96,15 @@ def needs_code(method: str, path: str) -> bool:
     # changes, and the page on the new name has no code yet to send with the claim. A screen saying which room it
     # hangs in changes only itself (design/companion/, C), and one let in from another screen has no code to send.
     # Nor is a phone asking to be told things, or to stop: it changes only how that one phone hears about the house.
+    # Nor is a phone giving up its own ask (design/houses-code/, B): it has nothing yet, and no code to send.
+    # Who the house belongs to, who is invited, and the house joining or leaving an Elyir account: the same size of
+    # decision as letting a phone in (design/account-signin/, B). A phone its person signed in on to change things
+    # sends no code; api.py says why, beside the gate.
+    if path.startswith("/elyir/") and m in ("POST", "PATCH", "DELETE"): return True
+    if path.startswith("/phones/claim/") and m == "DELETE": return False
     if path.startswith("/phones") and m != "GET":
-        return path not in ("/phones/ask", "/phones/code", "/phones/plugged-in", "/phones/move", "/phones/move/claim", "/phones/me/room", "/phones/me/push")
+        return path not in ("/phones/ask", "/phones/code", "/phones/account", "/phones/plugged-in", "/phones/move", "/phones/move/claim", "/phones/me/room", "/phones/me/push", "/phones/me/tells",
+                                "/phones/me/carry")
     return False
 
 
@@ -136,7 +152,7 @@ class Lock:
     def set(self, pin: str):
         if not pin:
             self.settings.set(pin=None); return
-        if not (pin.isdigit() and 4 <= len(pin) <= 8): raise ValueError("A passcode is 4 to 8 digits.")
+        if not (pin.isdigit() and 4 <= len(pin) <= 8): raise ValueError(wording("lock.passcodeDigits"))
         salt = os.urandom(16)
         self.settings.set(pin={"salt": salt.hex(), "hash": self._digest(pin, salt)})
 

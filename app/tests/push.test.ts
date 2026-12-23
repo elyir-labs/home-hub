@@ -16,17 +16,18 @@ const phone = (extra: Partial<Phone> = {}): Phone =>
   ({ ua: PIXEL, touch: 5, secure: true, standalone: false, worker: true, push: true, notify: true, ...extra })
 
 describe('who carries it, said in the fine print', () => {
-  it('is Apple on an iPhone or iPad, Google on Android, and otherwise the browser’s maker', () => {
+  it('is Apple on an iPhone or iPad, and otherwise whoever made the browser in use', () => {
     expect(makerOf(IPHONE)).toBe('Apple')
     expect(makerOf(IPAD, 5)).toBe('Apple')
     expect(makerOf(PIXEL)).toBe('Google')
-    expect(makerOf(FIREFOX_ANDROID)).toBe('your browser’s maker')
-    expect(makerOf(MAC_CHROME)).toBe('your browser’s maker')
-    expect(makerOf(IPAD, 0), 'a Mac with no touch screen is a Mac').toBe('your browser’s maker')
+    expect(makerOf(FIREFOX_ANDROID)).toBe('Mozilla')
+    expect(makerOf(MAC_CHROME)).toBe('Google')
+    expect(makerOf(`${MAC_CHROME} Edg/140.0.0.0`)).toBe('Microsoft')
+    expect(makerOf(IPAD, 0), 'Safari on a Mac').toBe('Apple')
   })
-  it('as the board writes it, starting a sentence', () => {
-    expect(fineFor(IPHONE)).toBe('Each house decides what is worth telling you. Apple sees that one of your houses sent this phone something, and when, never what.')
-    expect(fineFor(MAC_CHROME)).toContain('. Your browser’s maker sees that one of your houses')
+  it('says who, and what they can see', () => {
+    expect(fineFor(IPHONE)).toBe('Notifications are delivered by Apple. Apple can see when one arrives, but not what it says.')
+    expect(fineFor(MAC_CHROME)).toContain('Google can see when one arrives')
   })
 })
 
@@ -62,18 +63,18 @@ describe('on, off, or not every house yet', () => {
 
 describe('the line under Notifications', () => {
   it('is the board’s, on or off', () => {
-    expect(lineFor('off')).toBe('Your houses can tell this phone when something needs you.')
-    expect(lineFor('on')).toBe('Your houses can tell this phone when something needs you.')
+    expect(lineFor('off')).toBe('Your houses can send this phone notifications.')
+    expect(lineFor('on')).toBe('Your houses can send this phone notifications.')
   })
   it('names the houses that cannot tell this phone yet, by this phone’s names for them', () => {
-    expect(lineFor('partial', ['Lake house'])).toBe('Lake house can’t tell this phone yet. It will be asked again.')
-    expect(lineFor('partial', ['Lake house', 'Elm Street'])).toBe('Lake house and Elm Street can’t tell this phone yet. They will be asked again.')
-    expect(lineFor('partial', ['Home', 'Lake house', 'Elm Street'])).toBe('Home, Lake house and Elm Street can’t tell this phone yet. They will be asked again.')
+    expect(lineFor('partial', ['Lake house'])).toBe('Lake house can’t send notifications to this phone yet. This phone will try again when you next open Your houses.')
+    expect(lineFor('partial', ['Lake house', 'Elm Street'])).toBe('Lake house and Elm Street can’t send notifications to this phone yet. This phone will try again when you next open Your houses.')
+    expect(lineFor('partial', ['Home', 'Lake house', 'Elm Street'])).toBe('Home, Lake house and Elm Street can’t send notifications to this phone yet. This phone will try again when you next open Your houses.')
   })
   it('says what to do when the phone rules it out', () => {
-    expect(lineFor('needs-install', [], IPHONE)).toBe('On iPhone they work only from the Home Screen. Add Houses there first.')
-    expect(lineFor('needs-install', [], IPAD, 5)).toBe('On iPad they work only from the Home Screen. Add Houses there first.')
-    expect(lineFor('blocked')).toBe('This phone is set not to allow them. You can change that in Settings.')
+    expect(lineFor('needs-install', [], IPHONE)).toBe('On iPhone, notifications only work once Elyir Home is on your Home Screen.')
+    expect(lineFor('needs-install', [], IPAD, 5)).toBe('On iPad, notifications only work once Elyir Home is on your Home Screen.')
+    expect(lineFor('blocked')).toBe('Notifications are blocked on this phone. You can allow them in Settings.')
     expect(lineFor('unsupported')).toBe('This browser can’t show notifications.')
   })
 })

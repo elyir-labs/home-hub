@@ -56,7 +56,7 @@ export function photosRoute(req, res, p, env) {
   if (p === '/board' && req.method === 'GET') { send(200, BOARD); return true }
   if (p === '/board/notes' && req.method === 'POST') {
     body(req).then(b => { const n = { id: `n${Date.now()}`, text: String(b.text || '').trim(), by: 'This phone', added: Date.now() / 1000, until: b.until ?? null }
-      if (!n.text) return send(400, { detail: 'A note needs something written in it.' })
+      if (!n.text) return send(400, { detail: 'The note is empty.' })
       BOARD.notes.unshift(n); send(200, n) })
     return true
   }
@@ -66,7 +66,7 @@ export function photosRoute(req, res, p, env) {
   }
   if (p === '/board/mornings' && req.method === 'POST') {
     body(req).then(b => { const m = { id: `m${Date.now()}`, text: String(b.text || '').trim(), day: b.day, by: 'This phone', added: Date.now() / 1000 }
-      if (!m.text) return send(400, { detail: 'A line for the morning needs something written in it.' })
+      if (!m.text) return send(400, { detail: 'The line for the morning is empty.' })
       BOARD.mornings = [...BOARD.mornings.filter(x => x.day !== m.day), m]; send(200, m) })
     return true
   }
@@ -91,7 +91,7 @@ export function photosRoute(req, res, p, env) {
   }
   if (p.startsWith('/photos/screens/') && req.method === 'POST') {
     const s = SCREENS.find(x => x.id === p.slice('/photos/screens/'.length))
-    body(req).then(b => { if (s && typeof b.on === 'boolean') s.photos = b.on; if (s && (b.play === 'each' || b.play === 'days')) s.play = b.play; if (s && ['photos', 'board', 'art'].includes(b.shows)) s.shows = b.shows; if (s && typeof b.notes === 'boolean') s.notes = b.notes; if (s && typeof b.lines === 'boolean') s.lines = b.lines; for (const k of ['today', 'facts', 'jokes', 'quotes', 'art']) if (s && typeof b[k] === 'boolean') s[k] = b[k]; res.writeHead(s ? 200 : 404, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(s ?? { detail: 'No such screen.' })) })
+    body(req).then(b => { if (s && typeof b.on === 'boolean') s.photos = b.on; if (s && (b.play === 'each' || b.play === 'days')) s.play = b.play; if (s && ['photos', 'board', 'art'].includes(b.shows)) s.shows = b.shows; if (s && typeof b.notes === 'boolean') s.notes = b.notes; if (s && typeof b.lines === 'boolean') s.lines = b.lines; for (const k of ['today', 'facts', 'jokes', 'quotes', 'art']) if (s && typeof b[k] === 'boolean') s[k] = b[k]; res.writeHead(s ? 200 : 404, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(s ?? { detail: 'That screen is no longer here.' })) })
     return true
   }
   if (p !== '/photos' && !p.startsWith('/photos/')) return false

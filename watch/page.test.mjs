@@ -48,7 +48,7 @@ test("the page is the chosen board: the answer, every service's row, the week be
 test('it answers the question first, and an outage that took two services is one outage', () => {
   const html = page()
   assert.match(html, /<h1>Everything is up\.<\/h1>/)
-  assert.match(html, /All 9 answered in the last minute/)
+  assert.match(html, /All 10 answered in the last minute/)
   assert.match(html, /One outage this week: the relay and the address offer, 7 minutes, Tue 03:12 UTC\./)
   assert.match(page({ incidents: [] }), /Nothing was down this week\./)
 })
@@ -61,7 +61,7 @@ test('a service down changes the sentence, its row and its last mark, and nothin
   }))
   assert.equal(v.answer.headline, 'The relay is down.')
   assert.equal(v.answer.said, "The relay couldn't be reached (fetch failed), since 14:28 UTC.")
-  assert.deepEqual(v.answer.pill, { ok: false, text: '8 of 9 answered in the last minute' })
+  assert.deepEqual(v.answer.pill, { ok: false, text: '9 of 10 answered in the last minute' })
   const relay = v.services.find((s) => s.name === 'The relay')
   assert.equal(relay.up, false)
   assert.equal(relay.marks.at(-1), 'down')

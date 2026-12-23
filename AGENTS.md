@@ -155,6 +155,14 @@ More than one session works in this tree at a time, and the git index is shared 
 
 Branch off `development`; pull requests target `development`, not `main`.
 
+**A session finishes its own pull request** (18 December 2026). Once its checks are green, the session that
+opened it merges it, deletes the branch on the remote and locally, and removes the worktree it made
+(`git worktree remove <path>`, then `git worktree prune`). A merged branch or a forgotten worktree left behind is
+clutter that `tools/dev.sh` then has to report on every session. On red, fix it or say why it can't be fixed
+there. The one wait is a pull request that is waiting on a person: boards with no pick yet, or a question still
+open. Say that is why it is open. Push to a branch only while its pull request is still open
+(`gh pr view <n> --json state`): once it is merged, a follow-up is a new branch and a new pull request.
+
 ---
 
 ## 4. Panel rules that nothing catches for you
@@ -207,6 +215,19 @@ Do not reopen these, and do not propose around them.
   `elyir.app`.** Do not propose Tailscale, a VPN, or a cloud tunnel again — a second app and a
   vendor login make the hub feel inauthentic, and one app is the product. The LAN stays open when no
   code is set.
+- **Everything the maker runs moves to Cloudflare, and away from home becomes the app's own connection**
+  (22 December 2026, `docs/cloudflare.md`). No servers of our own: the apps' files on Pages, the account, Bench Cloud
+  and the registration service as Workers on D1, the video relay as Cloudflare's TURN. Away from home is paused until
+  somebody pays for it (the maker uses a VPN to their own gateway meanwhile, which is not advice for a household), then
+  is a WebRTC connection from the app to the hub, introduced by a Durable Object and checked against the hub's key from
+  pairing, so Cloudflare carries only encrypted bytes as the relay did. Not a Cloudflare Tunnel: it decrypts at the
+  edge. Once that is built, the certificate per hub, the hidden names on `elyir.app` and the at-home nameserver go.
+  Follow the order in that document; each step leaves everything working.
+  **The registration service moves together with that connection, and the relay's box carries houses until it does**
+  (23 December 2026, `docs/away-direct.md`, all four recommendations). The channel lives in the Elyir Home app's page,
+  not in the shells, so a browser signed in to Elyir Home gets away too; it is used at home as well, so the at-home
+  names and their nameserver go; the hub's end is `door`, a Go program (Pion) beside the brain, in place of `frpc`;
+  the printers follow in astromech, and the box waits for them.
 - **Maker-run infrastructure is Terraform, always.** Never propose a Cloudflare dashboard click, a
   hand-made DNS record, or a manually created API token as a step. Runtime work (a house
   registering a name) belongs in a service that calls an API, not in Terraform state. Prefer the
@@ -235,16 +256,17 @@ Do not reopen these, and do not propose around them.
   from its line; how many wires a strip has is the controller's to find out, and a person is asked only
   when it says it could not tell. Pinned by `app/e2e/controller.spec.ts`; the words are
   `brain/hub/controller.py`'s.
-- **A house gets its own web address once, at the end of setup, and the offer is said plainly** (1 October,
-  `design/address/`, C worded Plain; `design/away/`, C; the words are `design/words-people/` and
-  `design/words-setup/`'s). "Use it anywhere?" is the optional last step: the house is complete without
-  it, using it away from home is a service we run, separate from the house, with the price in the open,
-  stop any time, and what stopping does -- and paying happens on a phone, never on the shared wall screen.
-  It is offered only when the service says it can be paid for (`/offer`); a house that said Not now is
-  asked on People the first time a phone is set to Anywhere, and the web address then lives on The hub.
-  Every phone switches to the web address once rather than being handed over each time it is set to Anywhere.
-  The household chooses the name. Pinned by `app/tests/address.test.ts` and `app/e2e/address.spec.ts`; the
-  brain's half is `brain/hub/address.py`, the host's `driver-layer/host/away.sh`, the maker's `relay/service`.
+- **Away from home is asked for when somebody wants it, and a house's name is never on a screen** (13 December 2026,
+  `design/one-address/`, B; it replaces 1 October's address step, `design/address/` and `design/away/`). Setup has no
+  step for it. The first time somebody sets a phone to Anywhere on People, the house says away from home isn't on
+  yet, with the price in the open and stop any time, and a code to pay on a phone, never on the shared wall screen;
+  until then that phone works at home. It is offered only when the service says it can be paid for (`/offer`).
+  The hub's row is Away from home: On, or Off and how it turns on, with no button to turn it on. Underneath, each
+  house still has a name of its own on `elyir.app`, made up by the hub (`hidden_name()`), never chosen and never
+  shown: the relay carries by it without reading anything. Every phone switches to the Houses app once, and the
+  app adds a house from its code alone. Pinned by `app/tests/address.test.ts`, `app/e2e/address.spec.ts` and
+  `brain/tests/test_address.py`; the brain's half is `brain/hub/address.py`, the host's `driver-layer/host/away.sh`,
+  the maker's `relay/service`.
 - **A second screen joins the house's hub; it never builds a second house** (7 October, `design/companion/`, C).
   One home engine per house. A wall screen in a house that has a hub says whose house it found, asks for the
   passcode (or a yes from another screen), then asks which room it is in. It opens on that room and wakes to it.
@@ -286,6 +308,21 @@ Do not reopen these, and do not propose around them.
   storefront its button opens the payment page in the browser, on every other storefront setup has no such step.
   Pinned by `app/tests/storefront.test.ts` and `app/e2e/houses.spec.ts`.
 
+- **A phone uses one app, Elyir Home, and the browser is only for a guest** (18 December 2026, `design/one-app/`, A).
+  Every phone opens its houses in the store app, signed in with the Elyir account, and nowhere else: no Add to Home
+  Screen, no hub.local icon, no move, no eight letters. hub.local on a phone offers the app, or Just use it now for a
+  guest who installs nothing. A new phone at home asks to join the house on its Wi-Fi and a phone already in says yes
+  (or the wall, with its passcode); somebody beside you scans a square on your phone; an invite is for somebody who is
+  not there. Every house is in the app whether or not it pays for away; Anywhere is the paid switch, not the way in. The
+  app finds a new hub on the first evening and sets it up (`design/setup-network/`'s B). Houses is renamed **Elyir
+  Home**, beside Elyir Home Hub, at `home.elyir.com` (never on `elyir.app`; `home.elyir.app` holds the at-home names),
+  inside it a house is still a house. This takes back "nobody signs in to use the house" and "every phone switches to
+  the web address once". Not built yet.
+  **An old Home Screen app is left where it is** (22 December 2026, `design/home-move/`, A). An iPhone keeps a Home
+  Screen app's houses, passes and notifications with the address it was added from, so `houses.elyir.app` keeps serving
+  the same app and nothing inside it changes or asks anything. Everything else goes to `home.elyir.com`: links, the
+  houses' own screens, a new Add to Home Screen and the store app; a browser tab at the old address hands its houses
+  over and goes there. Both addresses are served by the relay, and hubs, the account and Bench Cloud accept either.
 - **We watch our own services from the outside, and never the visitor or the house** (25 October 2026). Uptime, the
   relay's health and the site's traffic are read from what Cloudflare, Hetzner and GitHub already see, with no new
   vendor: `watch/`, a Worker that checks each service every minute and mails the operator, and reads the relay's numbers
@@ -304,6 +341,13 @@ Do not reopen these, and do not propose around them.
   hub nor a puck ever hands one to the other (`Bridges.kind()`, `fwupdate.cpp`). A house's own names, keys
   and network scans never come into this tree either: the secret scan in CI and `tools/hooks/pre-commit`
   are there for that.
+  **Bluetooth Mesh as the standard defines it is public; what is Brilliant's stays private** (30 November 2026).
+  Devices we make will join the same mesh, so the standard's own parts live here in `puck/lib/mesh/`: key
+  derivation, the network and transport layers, the provisioner's handshake, each checked against the
+  standard's sample data. The private module builds on that library. Brilliant's vendor model, its fields,
+  how its switches are found and set up, and every note about them stay in `home-hub-brilliant`. The rule
+  above is unchanged: nothing here includes, imports or names a file there. Moved so far: the crypto and the
+  provisioner. Still to carve out of the private `mesh.cpp`: the proxy link and message handling.
 - **There are two hubs, one image, and the house always comes first** (20 October, `docs/host-tiers.md`). **Hub**
   (CM5 or Pi 5) runs the house, the voice and music to the speakers. **Hub Plus** is an off-the-shelf N100/N150 mini
   PC, 16 GB and 512 GB, flashed with our image, with no ODM. It adds films, camera recording and the assistant. A box is
@@ -325,6 +369,14 @@ Do not reopen these, and do not propose around them.
   touched says Still on rather than flipping back. A request that never arrived names the hub; only one the hub
   answered with a failure names the light. The band replaces the Reconnecting banner. Pinned by
   `app/tests/reach.test.ts` and `app/e2e/reach.spec.ts`; the rules and words are `app/src/reach.ts`.
+- **A hub whose engine refuses it lets itself back in, and asks for a person only when it can't** (17 December 2026,
+  `design/reconnecting/`, A). It signs in again with the password it made at setup and kept; if that is refused too,
+  the host sets a new one with the engine's own command and starts the engine again (`host/rekey.sh`, whose request
+  carries nothing), at most once an hour. Meanwhile every screen says only The hub is starting, and What happened keeps
+  one line after. Only when both fail does a screen say The hub can't get back into its records, with Restart the hub
+  (a full restart) and Start over. The corner never says Connected while the house behind the hub isn't working.
+  `brain/hub/rekey.py`; pinned by `brain/tests/test_rekey.py`, `app/e2e/reconnecting.spec.ts`, `app/tests/reach.test.ts`
+  and the `rekeying` group in `driver-layer/host/tests.sh`.
 - **A hub with no cable makes a Wi-Fi of its own, and the code on its label joins it** (19 October,
   `design/setup-network/`, A now, B once there is an app). Only while it is on nothing, never without the password
   printed under it, and gone once it is online. The phone's sign-in sheet opens on the panel's own Wi-Fi step, where
@@ -406,14 +458,29 @@ Do not reopen these, and do not propose around them.
   switched on and nothing on screen offers them, until there is a partnership. Pinned by `app/tests/music.test.ts`,
   `app/e2e/music.spec.ts` and `brain/tests/test_music.py`; the engine and its setup are `brain/hub/music.py` and
   `docs/music.md`.
-- **The Elyir account pays for a house's address, and the house belongs to it; nobody signs in to use the house**
-  (21 October, `design/account/`, B). It is the same account as Elyir Bench, at `account.elyir.com`. The code at the end
-  of the address step opens it instead of a bare payment page, and it pays the relay as a ticket payer beside Bench
-  Cloud, so the relay stays the only place that checks money. A house belongs to one or more accounts, which buys two
-  things only: getting back in when the code is forgotten -- a signed-in phone, at home only, said on the wall and told
-  to every phone that can change things -- and handing the house over when somebody moves out. A person in a house is
-  still a phone: phones at home and the wall never sign in, and the Houses app keeps its list without an account. On
-  the wall it is never called "Account", which is already the page for the services the house signed into. Not built yet.
+- **The Elyir account pays for a house's address, and the house belongs to it** (21 October, `design/account/`, B).
+  It is the same account as Elyir Bench, at `account.elyir.com`. The code at the end of the address step opens it
+  instead of a bare payment page, and it pays the relay as a ticket payer beside Bench Cloud, so the relay stays the
+  only place that checks money. On the wall it is never called "Account", which is already the page for the services
+  the house signed into; it is "Elyir account" in full.
+  **Signing in opens the house; the code stays for anyone without an account** (12 December 2026,
+  `design/account-signin/`, B; this takes back "nobody signs in to use the house"). In the Houses app, Continue with
+  Apple, Google or email lists every house the person belongs to or was invited to, and Open asks the account for a
+  pass good once for two minutes, which the house checks with the account before it lets the phone in. The account
+  remembers houses and vouches for people; each house decides, keeps its own list, and drops an account's phone only
+  on a list from the account, never on a failure to reach it. People says who the house belongs to and invites by
+  email (uses it, or changes things too; at home only, or anywhere); a phone that came in that way is said at the top
+  of People and in the band for an hour, with the way to take it out. Somebody who can change things skips the
+  passcode on their own phone; the wall still asks. The wall never signs in, and a house added with a code works with
+  no account at all. The account service is `bench-cloud`'s `cloud/hubs.py`; the hub's half is `brain/hub/elyir.py`,
+  the panel's `app/src/elyir.ts` and `PeoplePage.vue`, the app's `app/houses/src/account.ts` and `mine.ts`. Pinned by
+  `brain/tests/test_elyir.py` and `app/tests/signin.test.ts`.
+  **Signing in names only the unlock the app says this phone has** (22 December 2026, `design/sign-in-unlock/`, A). A
+  browser never tells a page whether a phone has Face ID, Touch ID or neither, so the account page never guesses from
+  the browser: the Elyir Home app adds `unlock=` and `unlock_ready=` to every link to it, and told nothing, the page
+  says passkey. Sign in with it shows only once this phone has made or used an Elyir passkey; a phone with no unlock,
+  or one not set up, is offered nothing, and Signing in says where in Settings to set it up. The page is
+  elyir-account's `web/app.js`, the links `Shell.outside` in home-hub-apps; `docs/apps.md` says what is sent.
 - **A TV is worked from the sofa with a remote: rows on its own room, and the room as a band over the picture**
   (19 November, `design/living-room/`, B with C's band). A screen for the hub that nobody can touch is a TV (`onTV` in
   `tv.ts`; `?tv=1` previews it). It opens on its room in rows -- this room's things, its scenes, the other rooms, the
@@ -521,6 +588,111 @@ Do not reopen these, and do not propose around them.
   and a routine that can't run without it goes with it, so rules.json always saves. The room's card stays on the Rooms
   tab, drained, as Bring it back, until the wall rests. `brain/hub/rooms.py`, `app/src/roomEdit.ts`; pinned by
   `brain/tests/test_rooms.py`, `app/tests/roomEdit.test.ts` and `app/e2e/room-edit.spec.ts`.
+- **A door sensor we make is not added until its door has been seen open and shut** (30 November 2026,
+  `design/door-sensor/`, B ending on its one line). It shows under Found nearby, one press on its button lets it in,
+  the house asks which door rather than a name, and the last screen is the door itself, live, on a phone at the door.
+  Finish later keeps it in its room saying Not on a door yet. The page ends by pointing at What the lights tell you
+  and switches nothing on. Not built yet: there is no sensor to add.
+- **Talking from a phone happens in the Houses app** (5 December, `design/orb-at-home/`, C). A browser never gives
+  `http://hub.local` a microphone, so on such a page, in a house whose hub can hear, the orb says talking works in the
+  Houses app and opens the switch already built; Type instead types. Only where the move is offered (never a wall, the
+  app, or a house with no address). Do not propose moving phones to the long at-home address by themselves. Pinned by
+  `app/tests/talkInApp.test.ts` and `app/e2e/orb-at-home.spec.ts`; the rule is `talkInApp()` in `app/src/move.ts`,
+  the words `command.talkInApp` and its neighbors in `app/src/words/command.json`.
+- **A house picks one of six styles, and a style restyles the house without rearranging it** (3 December 2026,
+  `design/polish/`: Sky, Glass, Clay and Midnight from Styles to choose from; Neon and Ember from Styles with depth,
+  Lime held). The Look page offers them in place of Calm, Daylight and Nightfall; a tap tries one on that screen for
+  a minute (Keep it, Go back, or it goes back on its own). Keeping one asks who it is for (5 December, A style for
+  just this screen, AskA): Every screen tells the hub; Just this screen keeps it in that screen's browser, never on the
+  hub, and it stays when the house changes. The Look page then says first that this screen differs, with the way
+  back beside it. Sky is the default and the only one that leaves light or dark to each screen.
+  Glass, Clay and Ember dim after sunset under a warm veil that deepens to dusk, unless the house says Stay as is
+  (At night, under the styles). Every
+  style draws the same markup, from `app/src/styles.css` alone, keeps Connected where the reach decision put it,
+  and leaves pictures unpainted; Ember's orange ends under the greeting, so cards are never read on it. A style
+  added later is drawn on the kit sheet first. Pinned by `app/tests/style.test.ts` and `app/e2e/style.spec.ts`;
+  the words are `app/src/style.ts`'s.
+  **Warm joins the six, and starts new houses** (6 December 2026, `design/home-experience/`, B invitation and Warm).
+  Existing house choices, screen overrides and older houses without a style remain as they were. Warm follows each
+  screen's light/dark choice and dims its surfaces at night without a veil over text. Setup's ready page offers
+  Choose a look without adding a required step or moving the address offer. The same picker is on Look later.
+  Trying is local for a minute; cancel or timeout returns to ready without saving. Keeping asks Every screen or
+  Just this screen, and never completes setup. A failed save stays in preview with an error and retry. The existing
+  device order, three destinations, Add door and ranked Rooms stay. Pinned by `app/e2e/setup-look.spec.ts` and
+  `brain/tests/test_settings.py`; the material kit is `design/home-experience/Warm-Kit.dc.html`.
+
+  **Glass looks through to the room** (6 December 2026, `design/glass-background/`, D; photo controls A).
+  An opened room uses its own optional photo; Home on an assigned wall uses that room's, and whole-house Home
+  uses a chosen house photo. A room with no photo never borrows another room's. Photos stay still, use a pale readability veil (stronger on phones), and follow the existing night
+  dimming timing. Background photos on How it looks uses compact room rows, optional uploads and Undo in place.
+  Photos stay on the hub, separate from the resting-screen album, travel in backups and leave with the people
+  at handover. `backgrounds.ts`, `BackgroundPhotos.vue`, `brain/hub/backgrounds.py`; pinned by the background
+  unit/browser tests and `brain/tests/test_backgrounds.py`.
+  **A room with no photo shows a built-in picture of its kind** (12 December 2026, `design/room-pictures/`, B,
+  Soft clay). Twelve kinds of room, matched from the room's name, the most particular first, and the house for Home. They
+  ship with the panel (`app/public/rooms/`), so they work without internet. A name that matches no kind, or a household that
+  chose Plain background, keeps Architectural light. Other pictures, under the row on Background photos, changes the
+  picture in place. Choosing the kind the name already matches goes back to following the name. The hub keeps only
+  those choices (`room-pictures.json`), which stay with the rooms at Moving out. A picture never shows while a photo is
+  loading, only instead of one. The kinds are `KINDS` in `brain/hub/backgrounds.py` and `app/src/roomPictures.ts`, held
+  together by `app/tests/roomPictures.test.ts`. Pinned by that test, `app/e2e/room-pictures.spec.ts` and `brain/tests/test_backgrounds.py`.
+
+- **A routine is said, built or set on its thing, and every way ends on one card** (18 December 2026, `design/routines/`,
+  all three together, Tonight on Routines). A sentence with a time in it is never done now: the fixed grammar reads the
+  time, the end, the days and any condition (`brain/hub/when.py`) and answers with a routine, read back on a card whose
+  every changeable word is a tap, with the evening drawn under it; nothing is kept until Keep it, and the reply is the
+  undo. Routines has the same box at the top, New routine (a common shape, then the thing), Tonight, on its own (the
+  evening by the clock), and rows that open the same card in place; one removed keeps its row as Bring it back. A lamp's
+  or a plug's pane says On its own (comes on, goes off, which days) and writes the same routine. A routine's end undoes
+  only what its own start did. The house has one bedtime (10:30 PM until somebody sets another), which routines and the
+  TV's night face follow. Only what says bedtime follows it: a time somebody set stays that time, near bedtime or not,
+  and nothing is moved onto bedtime for them (the roofline's own 11 PM stays its own). The words are "At a specific time", never "At a time". `RoutineCard.vue`, `routine.ts`,
+  `OnItsOwn.vue`, `brain/hub/rules.py`; pinned by `app/tests/routine.test.ts`, `app/e2e/routines.spec.ts` and
+  `brain/tests/test_routines_said.py`.
+- **Home says one reminder, in one place** (4 December 2026, `design/polish/`, One reminder, MoreC). On every screen what
+  needs a person now keeps its own line in the band (a phone asking, the power out, the hub updating, a knock in its
+  first hour, the strip controller, a signal being tried, Needs a look). Everything else -- news, things found nearby,
+  and on a wall the passcode and where home is -- folds into one chip, "3 more"; with nothing that needs anybody, the
+  first of them is the line. The chip opens the rest in place, not This house, because some of it has no row there,
+  and it stays open until the screen looks away (`done`). This takes back design/band/'s "the wall keeps its band".
+  `foldBand()` in `app/src/band.ts`, pinned by `app/tests/fold.test.ts` and `app/e2e/fold.spec.ts`.
+- **Nothing is cut off** (4 December 2026, `design/polish/`, Nothing cut off, MoreC). No text ends in "...": it wraps, and
+  on a wall a band line's sentence sits beside its title so the band keeps one chip's height. No card stops at the
+  screen's edge. On a wall, Home is one screen: as many cards as fit whole, then one card listing the rest ("And 9 more
+  on") that opens Rooms, under the last card or, given 230px, beside it. The house's scenes are buttons in the band
+  there. A room narrows its columns to fit, down to 200px; on a phone the cameras and a room's scenes wrap. This takes
+  back Home's sideways sweep on a wall, design/home-keep/'s place for the scenes card there, and design/room/'s
+  "the overflow goes sideways" down to the 200px floor. The card listing the rest is small switches, two across, each the thing's lit kind, name, room and level bar; a tap does what the big card's does (anything that needs a second tap or its own controls opens its pane) and keeps its place, drained, and the last place is the rest, opening Rooms (12 December 2026, `design/more-on/`, A; `app/src/restcard.ts`, pinned by `app/tests/restcard.test.ts` and `app/e2e/more-on.spec.ts`). On Home's card the thermostat says "Cooling, 74°F now"
+  (`glance` in `ClimateTile.vue`). The Rail (a 7-inch hung wide, a tablet) keeps its sweeping row for now. `BentoRow.vue` (`edgeFit`) and `RoomView.vue` (`fitColumns`),
+  pinned by `app/e2e/cut.spec.ts` in all six styles.
+- **A phone with no code asks the house from the Houses app** (12 December, `design/houses-code/`, B with A's button).
+  A house on this Wi-Fi has Ask to join: the app asks at the house's name at home (`/phones/here`, never through the
+  relay) and a screen in the house says yes on the ask it already shows, saying it came from the app. Add this phone to
+  Houses stays on This house for any phone opened outside the app, however often it has switched (`toAppDoor()` in
+  `app/src/move.ts`). The wall never shows a code. Pinned by `brain/tests/test_ask_from_app.py`, `app/tests/move.test.ts`
+  and `app/e2e/houses.spec.ts`.
+- **A room's line says a hand is holding it only when that kept a routine out** (18 December 2026, `design/room-head/`, C).
+  On a phone the readings run side by side across the screen's width, and the line saying what is on is gone inside a
+  room (the cards under it say it; a wall keeps it). A temperature or humidity named only for its kind is its icon and
+  its number. Under the name, "Used by hand", "by hand" and "by a routine" are gone on every screen: the one line is "A routine wanted
+  ... Left as you set it for ... more.", while the hold that kept it out still runs. `keptOut()` in `app/src/why.ts`,
+  `readings.ts`, `/rooms/{id}/why`; pinned by `app/e2e/room-head.spec.ts`, `app/tests/why.test.ts` and
+  `brain/tests/test_api_rest.py`.
+  **On a phone a card that needs the width takes it** (same day, Fit): a speaker offering Play something and an
+  appliance span both columns, and a card that would sit alone beside a gap takes the row. `across()` in
+  `RoomView.vue`; pinned by `app/e2e/room-head.spec.ts` and `app/e2e/cut.spec.ts`, which now opens the Kitchen and
+  the garage on a phone and fails on anything past its card's padding.
+- **A phone that keeps its own column down one side gets the dock in that column** (21 December 2026, `design/duo/`,
+  A closed, A with C's Rooms open). The iPhone Duo keeps its clock, Wi-Fi and Dynamic Island down the right edge, open
+  and closed. The panel draws under that column, the dock stands on its side in it under the phone's clock (the same
+  six in the same order, the first tab's word shortened to Evening), and everything else keeps clear of it. The
+  command box, while somebody is in it, comes down to the foot beside the column. Open, Home is the tall screen's grid
+  of whole cards and Rooms is two panes: every room down the left, the one picked beside it. A column is an inset on
+  one side only (`columnOf` in `app/src/column.ts`); a phone on its side has one at both ends and is unchanged.
+  The page cannot hear it inside the app (WebKit there reports no inset, and a framed house hears none anyway), so the
+  iOS app says it as `window.shellColumn` and the Houses app passes it to the house (`docs/apps.md`); the app's word
+  wins over the page's own measuring. Pinned by `app/tests/column.test.ts`, `app/e2e/duo.spec.ts` (which gives
+  Chromium the real inset over CDP), the column test in `app/e2e/houses.spec.ts`, and the app's `ColumnTests`.
 - **A hub being worked on has a page for it, and a hub in a house does not show one** (22 October, `design/developer/`,
   B with C's rule). For working on the hub is a page on This house's list, there from the start on a hub following
   development, main or a branch, and on a release hub only after seven taps on the version and the passcode; Take this
@@ -537,6 +709,155 @@ Do not reopen these, and do not propose around them.
   room's line, and there is no opening them together. Its countdown before a close, "Something is in the way", the
   opener's light and locking out the remotes wait for the garage door board (`garage/`) and are not to be faked from
   the panel. The rules are `app/src/garage.ts`; pinned by `app/tests/garage.test.ts` and `app/e2e/garage.spec.ts`.
+- **A garage door of ours is not finished being set up until the house has seen it shut, open, and stopped by its
+  safety sensors** (2 December 2026, `design/garage-door-setup/`, B ending on C's first step as a button). After the
+  press and which door, each is ticked as the household works the door with its own remote, on a phone at the door;
+  then one button, tapped by the person standing clear, opens it from the house. The house never moves a door on its
+  own during setup. Finish later leaves a door that opens and stops and says it is not closed from here yet, and a
+  door with no safety sensors stays that way for good. A board that only watches its door ends at seen open and shut.
+  The beats are `brain/hub/strip.py` (`door`, `heard_detail`, `no_beam`, `open_here`) and `app/src/knock.ts`'s
+  words, pinned by `brain/tests/test_strip.py` and `app/tests/adding.test.ts`. What a door the house cannot close
+  then says on its tile (`design/garage-door-says/`) is not built yet.
+- **Whether the switches are reaching the hub is a picture, and a check fills it in** (30 November 2026,
+  `design/switch-reach/`, B with A's check as its button). The hub › Light switches says how many are getting through;
+  Look opens the bridge in the middle and each switch as far out as the number of switches that pass its messages on,
+  the silent ones outside, and on a phone the rings are a list. A bridge talks through one switch, so the inner ring
+  holds one. No line is drawn between switches, because they repeat what they hear to everybody, and the rings are not
+  a floor plan. A switch is called reaching only on the bridge's own word (`reach`, never its republished state), and
+  one the hub cannot vouch for is drawn hollow. A switch is held at the nearest ring it has been on in ten minutes, an
+  address it had before being added again is left out, and one never finished is Not set up yet, not unreachable. No
+  week of history is kept. On screen they are light switches and a
+  bridge, never a mesh. Pinned by `app/tests/switchReach.test.ts`, `app/e2e/switch-reach.spec.ts` and
+  `brain/tests/test_switch_reach.py`; the words are `brain/hub/switch_reach.py`'s.
+- **What a switch talks through is shown for one switch at a time, never as a web** (30 November 2026,
+  `design/switch-links/`, B). At rest the Light switches picture draws only the links that are certain: the hub's Wi‑Fi
+  to the bridge, and the bridge's link to its one switch. A tapped switch shows the switches it hears and a way its
+  messages get to the hub, the rest of the house steps back, and its card says when everything from it goes through
+  one other switch. It is a way, never the way: messages go out along every line at once. Who hears whom comes from the
+  bridge (`hears`); until a house has that, a tap promises nothing. Pinned by `app/tests/switchReach.test.ts`,
+  `app/e2e/switch-reach.spec.ts` and `brain/tests/test_switch_reach.py`.
+- **Finding which switches hear each other is offered once, in words, and never starts on a tap that was not read**
+  (30 November 2026, `design/switch-links-ask/`, B). It takes minutes and writes a timed setting to every switch, so a
+  card where the lines are explained says what it does, how long, and that no light changes; it is counted while it
+  runs, and afterward one line says when, with Look again. Not a second button beside Check them now. The words are
+  `brain/hub/switch_reach.py`'s, the rounds `switch_links.py`'s; pinned by `brain/tests/test_switch_reach.py` and
+  `app/e2e/switch-reach.spec.ts`.
+- **A garage door the house can see and can't move is an ordinary door without the button** (2 December 2026,
+  `design/garage-door-watched/`, A). Its tile says Open, Opening, Closing or Closed and never "Tap to stop"; a tap opens
+  its pane, where the button's place says what to use instead. It counts as open wherever the house counts open doors,
+  and Close every door counts only doors the house can close. One not seen to move since the house last started reads
+  Not known yet, is never drawn open and is not Needs a look. No mark on the tile until one garage holds both kinds.
+  The rules are `watched()` and `notKnown()` in `app/src/garage.ts`, pinned by `app/tests/garage.test.ts`,
+  `app/e2e/garage-watched.spec.ts` and `brain/tests/test_model.py`.
+- **A garage door board speaks the bridge's colors, then keeps a low light to be found by** (2 December 2026,
+  `design/garage-board-light/`, A with a light to find it by). Breathing white is waiting to be let in, blinking amber is joining,
+  green is the minute after it works, slow amber is five minutes without the Wi-Fi or the hub, red is the hold. Working,
+  it settles to a low warm light so the box and its button can be found in a dark garage; the house can turn that off
+  from the door's pane, and trouble always outranks it. The button is the strip's. The light is never about the door.
+  Setup for a board that only watches ends at seen open and shut, and a board that lost the Wi-Fi is given the new one
+  from the panel with one press, forgetting nothing. The rules are `garage/firmware/main/light.h`.
+- **A garage door that can't do what was asked says so where you reach for it** (2 December 2026,
+  `design/garage-door-says/`, A). A door stopped part way, found part way, or without safety sensors says so on its
+  tile and offers only what it can still do; its pane puts what to use instead where the button was. Its two faults,
+  switches that disagree and a press that moved nothing, go to Needs a look. The tile, pane and Close every door are built
+  (`SAYS`, `nextFor`, `insteadOf` and `openDoors` in `app/src/garage.ts`, pinned by `app/tests/garage.test.ts`); the two
+  faults reaching Needs a look are not.
+
+- **A switch on the wall is one row whoever made it, and one that was used before is freed on the way in** (1 December
+  2026, `design/other-switch/`, A on both pages). The row is offered when the house has a bridge or a radio of the hub's
+  own, and behind it the house tries every way it has: a switch a bridge reaches is offered as already waiting, any other
+  is tapped three times. When the first try hears nothing the screen says so and the hub listens to free the switch from
+  the hub it was set up with, only while that screen is up; one of the house's own that answers by mistake goes back to
+  its room and name. Removing such a switch asks for the same taps, so it leaves free, and one that is broken goes
+  without. No screen names a radio. `app/src/prove/Tap.vue`, `tapTurns()` in `adding.ts`, `told.ts`,
+  `brain/hub/pairing.py`; pinned by `app/tests/adding.test.ts`, `app/e2e/other-switch.spec.ts` and
+  `brain/tests/test_pairing.py`. A switch with a square code on it is added by reading the code (2 December,
+  `CodeOnA.dc.html`): the tap screen has one code button, a phone reads it, and the house works out what kind of code it
+  is, so nobody is asked. One that can join by itself is expected by the radio and comes in when it has power, at long
+  reach when the switch and the radio both can; the page says it can be left. `codeKind()` in `adding.ts`. Not yet run on
+  a real switch.
+- **A plug says what it draws only while it is working, and its overload limit is a line under its name**
+  (18 December 2026, `design/plug-power/`, C for what it draws, A for its limit). Working is a few watts over
+  the least the plug has drawn while on, learned over its first day (5 W until then), so a lamp or a sleeping
+  charger still says On and a heater says Using 1.2 kW. The pane says now in watts and since when, today hour by
+  hour, then today's and this month's kWh; no money. A plug that can cut out has "Cuts out above 1,800 W" under
+  its name, opening into Never, 1,200 W and 1,800 W; the house sets the plug's lock and power limit together.
+  A strip measures its outlets together and gets none of it. `brain/hub/meter.py`, `app/src/plugs.ts`; pinned by
+  `brain/tests/test_meter.py`, `app/tests/plugs.test.ts` and `app/e2e/plug-power.spec.ts`.
+  **A plug that cut out is held, in amber, until its own button is pressed** (18 December 2026, `design/plug-cutout/`,
+  A in amber). Its card says Cut out over Press the button on the plug and a tap opens the pane, never a switch that
+  cannot work. The pane says when and at what, against its limit, gives that one step, and leaves Switch it on in
+  place, disabled. Amber is `--warn`, its own color, so it never reads as the lamp's On or the danger rose. The plug
+  never says it tripped: a cut-out is a plug that went off with nobody in Home Assistant's context while it last
+  drew at least three quarters of its limit, kept across a restart and ended by the plug being on. `Cuts` in
+  `brain/hub/meter.py`, `cutHeld` in `app/src/plugs.ts`; pinned by `ItCutOut` in `brain/tests/test_meter.py`,
+  `app/tests/plugs.test.ts` and `app/e2e/plug-cutout.spec.ts`.
+  A strip the controller holds dark wears the same amber, and so does a dark run on the roofline's pane (18 December
+  2026, the amber notes in `design/controller-panel/` and `design/roofline/`): the amber means something a person has
+  to put right, the lamp stays the color of light that is on, and the danger red is not for a strip being looked
+  after. Pinned in `app/e2e/controller.spec.ts`.
+- **A Nest comes in by a code from Google Home before anyone is sent to Google's developer pages** (18 December 2026,
+  `design/nest/`: B with C's row; A with B's button for the account). Searching Nest opens Share it from the Google Home
+  app, its four steps and the code box, with Use my Google account under them for what Google Home won't share
+  (cameras, doorbells, smoke alarms, older thermostats). The row above the brand search, Already in Google Home?, opens
+  the same screen for anything set up there; Apple Home and Alexa join it once each is tried on a real device. A shared
+  code is looked for on the network only. Google's consent screen is published in the guide, never left in testing,
+  where Google ends the sign-in after seven days. The account itself is a computer's job: the wall says so and gives
+  the address, and `/nest` shows six steps, one open at a time, ticked by the house where it can check and on the
+  person's word for the two it can't. Ask someone to do it makes a link that opens those steps and nothing else, once,
+  for a day; a helper never sees the Google sign-in, which waits on the house's own screens for the household, and
+  Accounts shows the job with Stop. `sharedFirst()` in `app/src/adding.ts`, the shared half of `prove/Code.vue`,
+  `app/src/nest.ts`, `NestPage.vue` and `brain/hub/nest_setup.py`; pinned by `app/tests/adding.test.ts`,
+  `app/tests/nest.test.ts`, `app/e2e/nest.spec.ts`, `app/e2e/nest-computer.spec.ts`, `brain/tests/test_pairing.py` and
+  `brain/tests/test_nest_setup.py`.
+- **A switch that is gone is taken out by a person, on the Light switches sheet** (1 December 2026, `design/switch-remove/`, B with
+  A's button). An address a switch had before it was added again is forgotten by the hub itself, because it knows it is the
+  same switch (`WallSwitches.tidy()`). Anything else the hub cannot tell from a switch that is out of reach or has lost
+  power, so it never removes one by itself. Several not answering are one list, each with since when; one button takes
+  out the ones that have never answered a check, and one that ever answered is only removed by name. What was removed
+  stays, drained, and puts it back. Behind the passcode, like removing any device. Pinned by `app/e2e/switch-reach.spec.ts`
+  and `brain/tests/test_switch_reach.py`; the words are `brain/hub/switch_reach.py`'s.
+- **A camera away from home comes straight from the house, through our own video relay when it can't, and never as
+  motion JPEG** (15 December 2026, `design/away-video/`, B with A's line; `docs/away-video.md`). The relay's box runs
+  coturn (`relay-turn`); the service mints six-hour logins only for houses it carries (`POST /houses/<name>/turn`),
+  and the brain adds them to the ICE servers only for a request that came through the relay. Away, a camera with a
+  smaller stream starts on it, said under the picture, and Sharper gives the full one until the viewer closes; at home
+  there is no row. When nothing moving gets through, the still refreshes under "Live video can't get through from
+  where you are." Pinned by `app/e2e/away-video.spec.ts`, `relay/service/tests/test_app.py`, `brain/tests/test_address.py`,
+  `test_camera.py` and `CameraStreams` in `test_model.py`. Not yet watched on a phone on mobile data.
+- **What the cameras saw is under the cameras, and What happened points at it** (17 December 2026,
+  `design/camera-recording/`, B with C's line). On a hub that keeps recordings the Cameras tab is the live frames as
+  one row along the top and the day's moments under them, as many whole cards as fit and then one for the rest, with
+  Today, Yesterday and This week beside the heading; on a phone the frames go two across and the moments are a list.
+  A moment says what was seen and where, never who, and plays in the viewer with Earlier, Keep it and Watch live. What
+  happened's first line counts what the cameras saw while you were out and opens the tab on that day. A tile says how
+  old its picture is and never "Recording". A hub that keeps nothing draws the tab as before. Recording is Hub Plus's
+  (`cameras` in `HOST_CAN` plus a drive in `HUB_RECORDINGS`); Frigate is rented and never on screen. Turning it on is the
+  next entry. `brain/hub/recording.py`,
+  `app/src/moments.ts`, `views/CamerasView.vue`, `MomentViewer.vue`; pinned by `app/tests/moments.test.ts`,
+  `app/e2e/camera-recording.spec.ts`, `brain/tests/test_recording.py` and the `tiers` group in
+  `driver-layer/host/tests.sh`.
+- **Recording is offered where the clips will be, already answered, and only ever onto a USB drive** (18 December 2026,
+  `design/recording-on/`, A). On a Hub Plus that isn't recording, the Cameras tab's frames go to one row and the offer
+  takes the clips' place: with no drive it says what it does and waits, with one in it asks the drive, 1 week, 2 weeks
+  (chosen) or 1 month, and every camera that can be recorded (switched on), and Start recording asks for the passcode.
+  A camera whose video goes to its maker's cloud says so by name and has no switch. Not now puts it away; The hub's
+  Cameras row, after Updates, says what it records and is where it is changed, stopped, or set up again. Recordings go
+  in a folder of their own on the drive, never on the hub's own disk: the host mounts the drive by its id, the empty
+  mount point is immutable, and a drive the hub can't write to is erased only once erase is typed. No line in the band
+  for a drive. `driver-layer/host/recordings.sh`, `brain/hub/recording.py`, `app/src/RecordOffer.vue`, `recordOn.ts`;
+  pinned by `app/e2e/recording-on.spec.ts`, `app/tests/recordOn.test.ts`, `brain/tests/test_recording.py` and the
+  `recording` group in `driver-layer/host/tests.sh`.
+- **What may wake somebody is a short list with a switch for each, on each phone** (21 December 2026, `design/urgent/`, A
+  with B's list behind its Urgent row). Under a phone's Notifications switch are two: Urgent, which sounds at any hour and
+  gets through a Focus in the store app, and Needs a look, which sounds from 7 AM to 10 PM and waits for morning otherwise.
+  Both start on. Urgent is a door left open, a door unlocked or the garage left open for ten minutes, at night (from
+  Bedtime, or 10 PM, until 7 AM) or with nobody home; somebody at the door, off to start; and smoke, carbon monoxide or
+  water, at once. Windows are not doors. One put right says so in the same notification, without a sound, and a thing that
+  stops answering has not been put right. A kind nothing in the house reports says so. Not a critical alert: a silenced
+  phone stays silent, and this never stands in for a smoke alarm. Adding to the list is a decision, not a call site.
+  `brain/hub/urgent.py`, `app/houses/src/tells.ts`, `TellsPart.vue`; pinned by `brain/tests/test_urgent.py`,
+  `app/tests/tells.test.ts` and `app/e2e/houses.spec.ts`.
 
 ---
 
@@ -553,6 +874,17 @@ own working names (*from outside*, door, let out, the band, the relay) are not p
 more than Home Assistant's are. This binds every change from 1 October 2026 on. The existing wording
 is owed a full pass of its own; [`docs/wording.md`](docs/wording.md) holds the rule, the list so far,
 and how the pass is done. Add to that list when a word stops you, rather than fixing it in passing.
+
+**How the words should sound is [`docs/copy.md`](docs/copy.md)**: say the fact, skip intros a page
+doesn't need, no lines shaped to sound wise. **Every word on screen lives in a catalog**, never inline:
+`app/src/words/<area>.json` for the panel, `app/houses/src/words/` for the Houses app and
+`brain/hub/words/<module>.json` for the hub, each entry with a `where`. Read them with `t('area.key')`
+in the panel and `wording('module.key')` in the hub. After changing one, run `npm run words-sheet` in `app/`, which
+rewrites `design/words/Words.dc.html`, the sheet copy is reviewed on. CI holds both halves: a sentence typed into a template or
+an `HTTPException`/`Said` instead of a catalog fails (`app/tests/words.test.ts`, `brain/tests/test_wording.py`), and
+so does a new line that matches a pattern in docs/copy.md (`npm run lint:words -- --check`). A flagged line that is
+right anyway is kept with `npm run lint:words -- --accept`, which writes `app/mock/words-flagged.json`, and the pull
+request says why. A branch cut before the catalog is brought into it before it merges, not after.
 
 **American spelling everywhere** — code, comments, tests, docs, design notes, commit messages,
 replies: color, behavior, center, recognize, gray, license, canceled, catalog, artifact, neighbor.

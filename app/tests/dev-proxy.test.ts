@@ -15,8 +15,8 @@ function pathsThePanelCalls(): string[] {
   for (const file of files) {
     const src = readFileSync(file, 'utf8')
     // request('/x'), post('/x'), get(`/x/${id}`), del('/x') — the four ways api.ts reaches the brain
-    for (const m of src.matchAll(/\b(?:request|post|get|del)\(\s*[`'"](\/[a-z0-9._-]+)/gi)) found.add(m[1])
-    for (const m of src.matchAll(/\bfetch\(\s*[`'"](\/[a-z0-9._-]+)/gi)) found.add(m[1])
+    for (const m of src.matchAll(/\b(?:request|post|get|del)\(\s*[`'"](\/[a-z0-9._/-]+)/gi)) found.add(m[1])
+    for (const m of src.matchAll(/\bfetch\(\s*[`'"](\/[a-z0-9._/-]+)/gi)) found.add(m[1])
   }
   return [...found].sort()
 }

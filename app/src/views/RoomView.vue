@@ -3,13 +3,13 @@
   SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { store, activity, cap, openWhy, isDead, scenesFor, printersIn } from '../store'
 import { hasCard, printerChip } from '../printers'
 import PrinterTile from '../tiles/PrinterTile.vue'
-import { setByLine } from '../why'
-import { readingLabel, readingName, isReading, readingOn } from '../readings'
-import type { Device, Room } from '../api'
+import { keptOut } from '../why'
+import { readingIcon, readingLabel, readingName, isReading, readingOn } from '../readings'
+import { getWhy, type Device, type Event, type Room } from '../api'
 import Icon from '../Icon.vue'
 import SceneBar from '../SceneBar.vue'
 import LightTile from '../tiles/LightTile.vue'
@@ -25,18 +25,20 @@ import { heldIn, heldOf } from '../controller'
 import { canStart, follows, leadOf, toAsk, unanswered } from '../music'
 import PairAsk from '../PairAsk.vue'
 import { shortName, done, markDone, perform } from '../store'
-import { closeAllLine, isGarage, openDoors } from '../garage'
+import { closeAllLine, isGarage, openDoors, watched } from '../garage'
+import { t } from '../words'
 
-const props = defineProps<{ room: Room }>()
+/* beside: shown next to the list of rooms on a wide screen (design/duo/, C), where the list is the way out */
+const props = defineProps<{ room: Room; beside?: boolean }>()
 /* Close every door (garage.ts). The line that was tapped stays, drained, saying what it did: it goes
    when the wall rests, like everything else somebody has just touched (store.ts, `done`). */
 const doorsLine = computed(() => closeAllLine(props.room))
 const doorsKey = computed(() => `doors:${props.room.id}`)
 const doorsClosing = computed(() => !done[doorsKey.value] ? null
-  : props.room.devices.some(d => isGarage(d) && d.state !== 'closed') ? 'Closing every door' : 'Every door is closed')
+  : props.room.devices.some(d => isGarage(d) && !watched(d) && d.state !== 'closed') ? t('rooms.doorsClosing') : t('rooms.doorsClosed'))
 function closeDoors() {
   const doors = openDoors(props.room)
-  markDone(doorsKey.value, 'Closing every door')
+  markDone(doorsKey.value, t('rooms.doorsClosing'))
   for (const d of doors) perform(d, 'close', undefined, { state: 'closing' })
 }
 defineEmits<{ back: []; open: [id: string] }>()
@@ -117,17 +119,52 @@ function sizeOf(d: Device): Size {
    the things that are not. Equal sizes ending up adjacent is not a nicety: it
    is what lets a column pack full instead of leaving a hole halfway down. */
 const doing = (d: Device) => !isDead(d) && (cap(d) === 'charger' ? d.state === 'charging' : d.state !== 'off' && d.state !== 'unavailable')
-type Cell = { key: string; size: Size; quiet?: boolean }
+type Cell = { key: string; size: Size; quiet?: boolean; across?: boolean }
 
 /* A tall screen or a phone (design/every-screen/, room A, chosen 1 November 2026): the room is laid out the
    way Your evening is on the same shape, a grid down the page, and the scenes are a row of pills under the
    room's name rather than a card in it. */
 const PILLS = '(max-width: 860px), (orientation: portrait)'
 const pillsMq = window.matchMedia(PILLS)
-const pills = ref(pillsMq.matches)
-const onPills = () => (pills.value = pillsMq.matches)
+const pillsNow = ref(pillsMq.matches)
+const onPills = () => (pillsNow.value = pillsMq.matches)
+/* beside the list of rooms the room has a tall screen's width, whatever the screen's own (design/duo/, C) */
+const pills = computed(() => pillsNow.value || !!props.beside)
 onMounted(() => pillsMq.addEventListener('change', onPills))
 onUnmounted(() => pillsMq.removeEventListener('change', onPills))
+/* A phone's two columns (panel.css, the same query): 174px each, and some cards need more than that. */
+const PHONE = '(max-width: 639px), (max-width: 860px) and (orientation: landscape)'
+const phoneMq = window.matchMedia(PHONE)
+const phone = ref(phoneMq.matches)
+const onPhone = () => (phone.value = phoneMq.matches)
+onMounted(() => phoneMq.addEventListener('change', onPhone))
+onUnmounted(() => phoneMq.removeEventListener('change', onPhone))
+
+/*
+ * Fit (design/room-head/, 18 December 2026): on a phone a card that needs the width takes it, and a card left
+ * alone in its row takes the row rather than sitting beside nothing.
+ *
+ * A speaker that offers Play something and an appliance's features are drawn for a wall's column, wider than a
+ * phone's: in 174px the button ran out of its card and the features ended in "…". Everything else is either a
+ * row of its own already (a full card, or a quiet one, which panel.css lays as a line) or one of the two columns,
+ * where a half is two of the 64px rows and a third one. An odd number of rows leaves a hole beside the last
+ * third, so that third goes across; a single card in the columns goes across whatever its size; and again
+ * until neither is so.
+ */
+function across(cells: Cell[]): Cell[] {
+  const kind = (c: Cell) => { const d = byId.value.get(c.key); return d ? cap(d) : '' }
+  const ownRow = (c: Cell) => c.size === 'full' || c.key === 'scenes'
+    || (!!c.quiet && c.size === 'third' && !!byId.value.get(c.key) && !['media', 'camera', 'climate'].includes(kind(c)))
+  const needs = (c: Cell) => machineByKey.value.has(c.key) || (kind(c) === 'media' && c.size === 'half')
+  let out = cells.map(c => needs(c) && !ownRow(c) ? { ...c, across: true } : c)
+  for (;;) {   // moving one card across can leave another alone (a camera beside a door), so until none is
+    const columns = out.filter(c => !c.across && !ownRow(c))
+    const rows = columns.reduce((n, c) => n + (c.size === 'half' ? 2 : 1), 0)
+    const alone = columns.length === 1 ? columns[0] : rows % 2 ? [...columns].reverse().find(c => c.size === 'third') : undefined
+    if (!alone) return out
+    out = out.map(c => c === alone ? { ...c, across: true } : c)
+  }
+}
 
 function arrange(): Cell[] {
   /* A machine is never "doing" something: its ice maker being on is not news the way a lamp is, so
@@ -143,6 +180,7 @@ function arrange(): Cell[] {
     .sort((a, b) => SIZES[b.size] - SIZES[a.size] || Number(b.doing) - Number(a.doing) || a.rank - b.rank)
     .map(c => ({ key: c.key, size: c.size, quiet: !c.doing }))
     .flatMap(c => [c, ...withs.value.filter(w => w.lead.id === c.key).map(w => ({ key: `with:${w.other.id}`, size: 'third' as Size }))])
+  if (phone.value) return across(ds)
   if (pills.value || !scenesFor(props.room).length) return ds
   /* The scenes are a CARD among the devices rather than a bar above them. A bar
      costs 62px off the top of every room in the house before anything in the
@@ -180,21 +218,50 @@ function arrange(): Cell[] {
 const plan = ref<Cell[]>([])
 const byId = computed(() => new Map(props.room.devices.map(d => [d.id, d])))
 watch(
-  () => `${props.room.id}|${devices.value.map(d => d.id).join()}|${withs.value.map(w => w.other.id).join()}|${machines.value.map(m => m.key + m.devices.length).join()}|${printers.value.map(p => p.id).join()}|${pills.value}`,
+  () => `${props.room.id}|${devices.value.map(d => d.id).join()}|${withs.value.map(w => w.other.id).join()}|${machines.value.map(m => m.key + m.devices.length).join()}|${printers.value.map(p => p.id).join()}|${pills.value}|${phone.value}`,
   () => (plan.value = arrange()),
   { immediate: true },
 )
 const tile = (c: string) => c === 'light' ? LightTile : c === 'media' ? MediaTile : c === 'camera' ? CameraTile : c === 'climate' ? ClimateTile : PlainTile
 
-/* Who set this room, and how long a hand keeps routines away. Ticks so "1 h 20 min left" stays true. */
+/* Ticks so "1 h 20 min more" stays true. */
 const now = ref(Date.now())
-const setBy = computed(() => setByLine(props.room, now.value))
+/* The room's line says a hand is holding it only once that hold has kept a routine out (design/room-head/, C).
+   The brain pushes nothing when a routine is held, so the room's story is read again on the tick while a hold runs. */
+const story = ref<Event[]>([])
+async function readStory() {
+  if (!props.room.hold_until || props.room.hold_until * 1000 <= Date.now()) { story.value = []; return }
+  try { story.value = await getWhy(props.room.id, 12) } catch { /* the line waits for the next tick */ }
+}
+watch(() => [props.room.id, props.room.hold_until, store.events, now.value], readStory, { immediate: true })
+const kept = computed(() => keptOut(props.room, story.value, now.value))
 /* A strip held dark gets the room's line too, first, with a Why? that opens its pane: the fault is in
    the room and so is the fix (design/controller-panel/InRoomA.dc.html). */
 const heldHere = computed(() => heldIn(props.room))
 let tick: number | undefined
 onMounted(() => { tick = window.setInterval(() => (now.value = Date.now()), 30000) })
 onUnmounted(() => clearInterval(tick))
+
+/* A room ends at the screen's edge (design/polish/, Nothing cut off, MoreC): when its columns would run past it,
+   they narrow until they fit, down to a floor a tile can still be read at. */
+const tiles = ref<HTMLElement | null>(null)
+const NARROWEST = 200, GAP = 20, END = 40
+async function fitColumns() {
+  const el = tiles.value
+  if (!el) return
+  el.style.removeProperty('--room-col')
+  await nextTick()
+  if (el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth - END + 1) return
+  const lefts = new Set([...el.children].map(k => (k as HTMLElement).offsetLeft))
+  const pad = parseFloat(getComputedStyle(el).paddingLeft) || 0   // a style's room for the shadow, not for cards
+  const avail = Math.min(el.clientWidth - pad, innerWidth - END - el.getBoundingClientRect().left - pad)
+  const col = Math.floor((avail - GAP * (lefts.size - 1)) / lefts.size)
+  if (col >= NARROWEST) el.style.setProperty('--room-col', `${col}px`)
+}
+watch(plan, fitColumns, { flush: 'post' })
+let resized: ResizeObserver | undefined
+onMounted(() => { resized = new ResizeObserver(() => fitColumns()); if (tiles.value) resized.observe(tiles.value.parentElement ?? tiles.value) })
+onUnmounted(() => resized?.disconnect())
 </script>
 
 <template>
@@ -202,70 +269,70 @@ onUnmounted(() => clearInterval(tick))
   <SortView v-else-if="editing" :room="room" editing @back="editing = false" />
   <section class="room" v-else>
     <header class="stage-head room-head">
-      <button class="back" @click="$emit('back')" aria-label="Back"><Icon name="back" :size="22" /></button>
+      <button v-if="!beside" class="back" @click="$emit('back')" :aria-label="t('common.back')"><Icon name="back" :size="22" /></button>
       <div>
         <h1 class="display">{{ room.name }}</h1>
-        <p class="lede">{{ activity(room) }}</p>
+        <p class="lede" v-if="!pills">{{ activity(room) }}</p>
         <!-- Why the room is like this, and what it can tell you, on ONE line --
              and inside the head rather than under it, so it lines up with the
              room's name instead of with the edge of the screen. These were two
              stacked bands with a scene bar above them: three rows where one
              does, and between them they spent 400 of the stage's 618px before
              the first device. -->
-        <div class="room-line" v-if="heldHere || setBy || readings.length || printers.length || doorsLine || doorsClosing" aria-label="Readings">
+        <div class="room-line" v-if="heldHere || kept || readings.length || printers.length || doorsLine || doorsClosing" :aria-label="t('rooms.readingsLabel')">
           <!-- more than one garage door open: one tap closes them all, and the line stays to say it did
                (design/garage-door/). There is no opening them together. -->
-          <button class="why-line doors-line" v-if="doorsLine" @click="closeDoors" :title="'Close every garage door in this room'">
-            <Icon name="garage" :size="15" /><span>{{ doorsLine }}</span><span class="why-ask">Close every door</span>
+          <button class="why-line doors-line" v-if="doorsLine" @click="closeDoors" :title="t('rooms.closeDoorsTitle')">
+            <Icon name="garage" :size="15" /><span>{{ doorsLine }}</span><span class="why-ask">{{ t('rooms.closeDoors') }}</span>
           </button>
           <span class="why-line doors-line" v-else-if="doorsClosing"><Icon name="garage" :size="15" /><span>{{ doorsClosing }}</span></span>
           <!-- each printer in the room as a chip on its line: what it is doing, and a tap is its pane -->
           <button v-for="p in printers" :key="p.id" class="reading printer-chip" :class="{ on: p.state === 'printing', fault: p.state === 'problem' }"
-                  @click="store.printer = p.id" :title="`Open ${p.name}`">
+                  @click="store.printer = p.id" :title="t('rooms.openPrinter', { name: p.name })">
             <Icon name="printer" :size="15" /><span class="reading-name">{{ p.name }}</span><span class="reading-value">{{ printerChip(p).slice(p.name.length).trim() }}</span>
           </button>
-          <button class="why-line held-line" v-if="heldHere" @click="store.opened = heldHere" :title="`Why is ${heldHere.name} off?`">
-            <Icon name="shield" :size="15" /><span>{{ heldOf(heldHere)?.chip }}</span><span class="why-ask">Why?</span>
+          <button class="why-line held-line" v-if="heldHere" @click="store.opened = heldHere" :title="t('rooms.heldWhyTitle', { name: heldHere.name })">
+            <Icon name="shield" :size="15" /><span>{{ heldOf(heldHere)?.chip }}</span><span class="why-ask">{{ t('rooms.why') }}</span>
           </button>
-          <button class="why-line" v-if="setBy" @click="openWhy(room.id)" title="Why is this room like this?">
-            <Icon :name="setBy.icon" :size="15" /><span>{{ setBy.text }}</span><span class="why-ask">Why?</span>
+          <button class="why-line kept-line" v-if="kept" @click="openWhy(room.id)" :title="t('rooms.whyTitle')">
+            <Icon name="lock" :size="15" /><span>{{ kept.text }} <span class="why-ask">{{ t('rooms.why') }}</span></span>
           </button>
           <!-- A reading can be held open like anything else. It is the only way in for the three
                kinds that have no tile -- motion, a thermometer, a door contact -- and it costs the
                room nothing, because the strip is already here. -->
           <button v-for="d in readings" :key="d.id" class="reading" :class="{ on: readingOn(d), dead: isDead(d) }"
-                  v-hold="() => (store.opened = d)" :title="`Hold to open ${d.name}`">
-            <Icon :name="cap(d)" :size="15" /><span class="reading-name" v-if="readingName(d, room)">{{ sensorName(d, room) }}</span><span class="reading-value">{{ readingLabel(d) }}</span>
+                  v-hold="() => (store.opened = d)" :title="t('rooms.holdToOpen', { name: d.name })">
+            <Icon :name="readingIcon(d)" :size="15" /><span class="reading-name" v-if="readingName(d, room)">{{ sensorName(d, room) }}</span><span class="reading-value">{{ readingLabel(d) }}</span>
           </button>
         </div>
       </div>
-      <button class="back room-edit" @click="editing = true" aria-label="Edit this room" title="Rename, move or remove things"><Icon name="edit" :size="20" /></button>
+      <button class="back room-edit" @click="editing = true" :aria-label="t('rooms.editLabel')" :title="t('rooms.editTitle')"><Icon name="edit" :size="20" /></button>
       <SceneBar v-if="pills" :room="room" class="scenes-pills" />
     </header>
 
-    <div class="tiles" v-if="devices.length || machines.length || printers.length">
+    <div class="tiles" ref="tiles" v-if="devices.length || machines.length || printers.length">
       <template v-for="c in plan" :key="c.key">
         <div v-if="c.key === 'scenes'" class="tile room-scenes" :data-size="c.size">
-          <span class="room-scenes-head">In the {{ /'s\b|’s\b/.test(room.name) ? room.name : room.name.toLowerCase() }}</span>
+          <span class="room-scenes-head">{{ t('rooms.scenesHead', { room: /'s\b|’s\b/.test(room.name) ? room.name : room.name.toLowerCase() }) }}</span>
           <SceneBar :room="room" stacked />
         </div>
-        <PrinterTile v-else-if="printerByKey.get(c.key)" :printer="printerByKey.get(c.key)!" :data-size="c.size" />
-        <MachineTile v-else-if="machineByKey.get(c.key)" :machine="machineByKey.get(c.key)!" :room="room" :data-size="c.size" />
-        <button v-else-if="c.key.startsWith('with:') && byId.get(c.key.slice(5))" class="tile with-tile" :data-size="c.size" @click="store.opened = byId.get(c.key.slice(5))!">
+        <PrinterTile v-else-if="printerByKey.get(c.key)" :printer="printerByKey.get(c.key)!" :data-size="c.size" :data-across="c.across ? '' : null" />
+        <MachineTile v-else-if="machineByKey.get(c.key)" :machine="machineByKey.get(c.key)!" :room="room" :data-size="c.size" :data-across="c.across ? '' : null" />
+        <button v-else-if="c.key.startsWith('with:') && byId.get(c.key.slice(5))" class="tile with-tile" :data-size="c.size" :data-across="c.across ? '' : null" @click="store.opened = byId.get(c.key.slice(5))!">
           <span class="with-tile-ic"><Icon name="media" :size="18" /></span>
           <span class="with-tile-text"><span class="with-tile-name">{{ shortName(byId.get(c.key.slice(5))!, room) }}</span>
-            <span class="with-tile-sub">Playing with the {{ shortName(leadOf(byId.get(c.key.slice(5))!, room), room) }}</span></span>
+            <span class="with-tile-sub">{{ t('rooms.playingWith', { name: shortName(leadOf(byId.get(c.key.slice(5))!, room), room) }) }}</span></span>
         </button>
-        <component v-else-if="byId.get(c.key)" :is="tile(cap(byId.get(c.key)!))" :data-size="c.size" :data-quiet="c.quiet ? '' : null" :device="byId.get(c.key)!" v-hold="() => (store.opened = byId.get(c.key)!)" />
+        <component v-else-if="byId.get(c.key)" :is="tile(cap(byId.get(c.key)!))" :data-size="c.size" :data-quiet="c.quiet ? '' : null" :data-across="c.across ? '' : null" :device="byId.get(c.key)!" v-hold="() => (store.opened = byId.get(c.key)!)" />
       </template>
     </div>
     <div v-else-if="!readings.length" class="empty-room">
-      <p class="empty">Nothing in this room yet.</p>
-      <p class="empty-sub" v-if="waiting">{{ waiting === 1 ? 'One new device is waiting to be placed. It may belong here.' : `${waiting} new devices are waiting to be placed. One of them may belong here.` }}</p>
-      <p class="empty-sub" v-else>Add something and say it lives in the {{ room.name }}; it shows up here on its own.</p>
+      <p class="empty">{{ t('rooms.empty') }}</p>
+      <p class="empty-sub" v-if="waiting">{{ t('rooms.emptyWaiting', { n: waiting }) }}</p>
+      <p class="empty-sub" v-else>{{ t('rooms.emptyAdd', { room: room.name }) }}</p>
       <div class="empty-actions">
-        <button class="button" v-if="waiting" @click="$emit('open', 'unassigned')"><Icon name="sparkle" :size="16" /> Place new devices</button>
-        <button class="button" :class="{ ghost: waiting }" @click="store.sheet = 'add'"><Icon name="plus" :size="16" /> Add something</button>
+        <button class="button" v-if="waiting" @click="$emit('open', 'unassigned')"><Icon name="sparkle" :size="16" /> {{ t('rooms.placeNew') }}</button>
+        <button class="button" :class="{ ghost: waiting }" @click="store.sheet = 'add'"><Icon name="plus" :size="16" /> {{ t('rooms.addSomething') }}</button>
       </div>
     </div>
     <PairAsk v-if="ask" :lead="ask.lead" :other="ask.other" :room="room" @done="asked_(ask!)" />

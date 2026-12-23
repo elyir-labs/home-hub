@@ -8,5 +8,7 @@ esptool>=5
 bleak>=0.22
 protobuf>=4
 cryptography>=42
+ecdsa>=0.19        # the label proved without being sent, RFC 9382 SPAKE2 on P-256: hub/nearby.py
 pywebpush==2.5.0    # a phone told what needs a look, signed with its own key: hub/pusher.py
 zeroconf>=0.136   # hears speakers that say they are one stereo pair: hub/stereo.py
+sherpa-onnx==2.0.4  # the words drawn while somebody is still talking: hub/live.py, its own service

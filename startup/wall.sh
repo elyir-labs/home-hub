@@ -203,9 +203,16 @@ case "${1:-}" in
     # A desktop browser ignores the panel's user-scalable=no, so a stray two-finger touch would zoom
     # the wall and a sideways swipe would go back a page; both are switched off here instead. Nobody may be standing
     # at the wall when it is asked to speak, so a sound plays without a tap first, as the Android kiosk's does.
+    # A tap on the orb opens the microphone (docs/voice.md). Nobody at a wall can answer a browser's permission
+    # question, so the panel is simply allowed; and a screen that shows another box's hub reaches it by plain
+    # http, where a browser hands out no microphone unless it is told this one address is the house's own.
+    origin=$(printf %s "$PANEL_URL" | sed -nE 's|^(http://[^/]+).*|\1|p')
+    case "$origin" in ""|http://localhost|http://localhost:*|http://127.0.0.1|http://127.0.0.1:*) trust="" ;;
+      *) trust="--unsafely-treat-insecure-origin-as-secure=$origin" ;; esac
     exec "$(browser)" --kiosk --noerrdialogs --disable-infobars --no-first-run \
       --ozone-platform="${4:-wayland}" --disable-session-crashed-bubble --check-for-update-interval=31536000 \
       --disable-pinch --overscroll-history-navigation=0 --autoplay-policy=no-user-gesture-required \
+      --use-fake-ui-for-media-stream ${trust:+"$trust"} \
       ${3:+"$3"} "$PANEL_URL" ;;
   *) echo "usage: $0 wait|run|speaker|settle|guess|fit <mode> [<mm>]|outputs|browse [<scale>]" >&2; exit 2 ;;
 esac

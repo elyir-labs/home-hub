@@ -9,6 +9,7 @@
    (design/readable-rest/, D). */
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { imageUrl, type Device, type Room } from './api'
+import { t } from './words'
 
 const props = defineProps<{ d: Device; room: Room; time: string; period: string; day: string; temp: string | null; under: boolean }>()
 const scale = ref(1)
@@ -32,13 +33,13 @@ const pos = computed(() => {
       <div class="rec-main">
         <div class="rec-art"><img v-if="cover" :src="cover" alt="" /></div>
         <div class="rec-words">
-          <div class="rec-t">{{ d.attrs.media_title || 'Music' }}</div>
+          <div class="rec-t">{{ d.attrs.media_title || t('rest.music') }}</div>
           <div class="rec-a" v-if="d.attrs.media_artist">{{ d.attrs.media_artist }}</div>
-          <div class="rec-w" v-if="d.state === 'paused'">Paused</div>
+          <div class="rec-w" v-if="d.state === 'paused'">{{ t('rest.paused') }}</div>
           <div class="rec-bar" v-if="pos != null"><i :style="{ width: `${pos}%` }"></i></div>
         </div>
       </div>
-      <div class="rec-keys" v-if="!under"><kbd>OK</kbd>{{ d.state === 'paused' ? 'Play' : 'Pause' }}, next, the room, the house</div>
+      <div class="rec-keys" v-if="!under"><kbd>OK</kbd>{{ d.state === 'paused' ? t('rest.recKeysPlay') : t('rest.recKeysPause') }}</div>
     </div>
   </div>
 </template>

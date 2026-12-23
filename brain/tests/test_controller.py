@@ -173,7 +173,7 @@ class HouseWithAStrip(unittest.TestCase):
         self.hub.strip = self.s
         self.hub.provision = FakeProvision()
         self.hub.provision.parts = [{"id": "zwave", "name": "Z-Wave radio", "state": "failed", "text": "gone"}]
-        self.hub.bridge.quiet = lambda: []
+        self.hub.bridge.quiet = self.hub.bridge.far = lambda: []
         self.hub.log.recent = lambda **k: []
         self.hub.log.last_by_subject = lambda *a: {}
         self.hub.tz = None
@@ -291,7 +291,7 @@ class TheSecondStrip(unittest.TestCase):
         self.s._noticed("c8ebba")
         lines = self.s.status()["plugged"]
         self.assertEqual(lines[0]["id"], "c8ebba")
-        self.assertIn("Something new is plugged into", lines[0]["text"])
+        self.assertIn("A new strip is plugged into", lines[0]["text"])
         st = run(self.s.second_later("c8ebba"))
         self.assertEqual(st["state"], "second")
         self.assertNotIn("plugged", st)

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { addLink, codeOf, houseToOpen, iphoneSafari, labelOf, nearby, originOf, pretendAt } from '../houses/src/houses'
+import { addLink, codeOf, houseToOpen, iphoneSafari, nearby, originOf, pretendAt, deviceOf, phoneName } from '../houses/src/houses'
 
 /* The Houses app's rules, pinned to design/houses/ (B, and The app). */
 
@@ -20,9 +20,8 @@ describe('the code', () => {
 describe('where a house is', () => {
   it('is its own name in the app\'s zone, and the mock on a developer\'s machine', () => {
     expect(originOf('jordan', { hostname: 'houses.elyir.app', protocol: 'https:' })).toBe('https://jordan.elyir.app')
+    expect(originOf('jordan', { hostname: 'home.elyir.com', protocol: 'https:' })).toBe('https://jordan.elyir.app')
     expect(originOf('jordan', { hostname: 'localhost', protocol: 'http:' })).toBe('http://localhost:8399')
-    expect(labelOf('https://Jordan.elyir.app/')).toBe('jordan')
-    expect(labelOf('jordan.elyir.app')).toBe('jordan')
   })
 })
 
@@ -63,6 +62,7 @@ describe('the houses on this Wi-Fi', () => {
       return a()
     })
     expect(await nearby({ hostname: 'houses.elyir.app' })).toEqual(['maple-court'])
+    expect(await nearby({ hostname: 'home.elyir.com' })).toEqual(['maple-court'])
   })
 })
 
@@ -72,5 +72,20 @@ describe('the pretend house (design/pretend-in-app/, B)', () => {
   })
   it('is the mock brain on a developer\'s machine', () => {
     expect(pretendAt({ hostname: 'localhost' })).toBe('http://localhost:8399')
+  })
+})
+
+/* design/houses-code/, B: the name a house is asked to add this phone under, worded as the panel's own join screen. */
+describe('the name the house is shown', () => {
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X)'
+  it('is whose phone it is, once a name is given, and the kind of phone before', () => {
+    expect(phoneName('Jordan', deviceOf(IPHONE))).toBe('Jordan’s iPhone')
+    expect(phoneName('  ', deviceOf(IPHONE))).toBe('An iPhone')
+    expect(phoneName('', deviceOf('Mozilla/5.0 (Linux; Android 15; Pixel 9) Mobile'))).toBe('An Android phone')
+    expect(phoneName('', deviceOf('Mozilla/5.0 (X11; Linux x86_64)'))).toBe('A phone')
+  })
+  it('tells an iPad that says it is a Mac by its touch', () => {
+    expect(deviceOf('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', true)).toBe('iPad')
+    expect(deviceOf('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', false)).toBe('phone')
   })
 })

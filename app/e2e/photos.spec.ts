@@ -32,7 +32,7 @@ test('a phone adds a photo, sees whose each one is, and takes one off the TV', a
 
   await page.locator('.photos-cell').nth(1).click()
   await expect(page.locator('.photos-sheet')).toContainText("From Sam's phone")
-  await page.getByRole('button', { name: 'Take off the TV' }).click()
+  await page.getByRole('button', { name: 'Remove photo' }).click()
   await expect(page.locator('.photos-sheet')).toHaveCount(0)
   await expect(page.locator('.photos-count:not(.photos-on-head)')).toContainText('5 photos')
   expect(removed[0]).toMatch(/\/photos\/lake$/)

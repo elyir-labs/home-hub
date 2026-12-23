@@ -12,6 +12,7 @@ And the property the whole design rests on: a bridge is only counted as having f
 so from the broker, because that is the only thing a puck cannot say from the wrong network.
 """
 import asyncio, json, tempfile, time, unittest
+from unittest import mock
 from pathlib import Path
 
 from hub.bridge import Bridges
@@ -378,6 +379,26 @@ class TheOnesThatNeverCameBack(unittest.TestCase):
         self.assertIsNone(self.b.room_of("aa"))
         self.assertEqual(self.b.where("aa"), "A bridge")
 
+
+class TheNameItAnswersTo(unittest.TestCase):
+    """A second hub in a house is still called hub and answers as hub-2: only the host can say which."""
+    def name(self, text):
+        from hub import network
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp) / "network.json"
+            if text is not None: state.write_text(text)
+            with mock.patch.object(network, "STATE", state), mock.patch.object(network.socket, "gethostname", return_value="hub.lan"):
+                return network.hostname()
+
+    def test_it_is_the_name_the_host_says(self):
+        self.assertEqual(self.name('{"hostname": "hub-2"}'), "hub-2")
+
+    def test_it_is_the_machines_own_when_the_host_has_not_said(self):
+        self.assertEqual(self.name(None), "hub")
+        self.assertEqual(self.name("{}"), "hub")
+
+    def test_a_name_that_is_not_one_is_not_believed(self):
+        self.assertEqual(self.name('{"hostname": "hub.local/?x"}'), "hub")
 
 if __name__ == "__main__":
     unittest.main()

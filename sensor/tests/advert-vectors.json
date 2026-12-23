@@ -1,0 +1,8 @@
+{
+ "id": "c47e019a225b",
+ "new_shut": {"hex": "ffffe10100af00c47e019a225b", "open": false, "joining": false, "joined": false, "millivolts": 3000, "seq": 0},
+ "pressed_open": {"hex": "ffffe10103aa07c47e019a225b", "open": true, "joining": true, "joined": false, "millivolts": 2960, "seq": 7},
+ "joined_flat_cell": {"hex": "ffffe1010400ffc47e019a225b", "open": false, "joined": true, "joining": false, "millivolts": 1600, "seq": 255},
+ "joined_cell_off_the_scale": {"hex": "ffffe10105ff09c47e019a225b", "open": true, "joined": true, "joining": false, "millivolts": 3640, "seq": 9},
+ "uuid": {"hex": "656c7969720101c47e019a225b000000"}
+}

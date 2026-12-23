@@ -14,11 +14,18 @@ export function offerMove(me: Me | null | undefined, inApp: boolean): boolean {
   return !!me?.address && !!p && !p.in_app && p.kind !== 'wall' && !inApp
 }
 
-/** Since 3 October the move goes into the Houses app rather than to the house's own name (design/houses/,
-    MoveToApp): houses.<zone>, the zone being the house's own. A phone that moved to the name before then
-    has not moved into the app, so it is offered the move once more. */
-export const appHost = (address: string | null | undefined) =>
-  address ? `houses.${new URL(address).hostname.split('.').slice(1).join('.')}` : ''
+/** Add this phone to Houses, on This house (design/houses-code/, A's button): the band line's rule without "not in
+    the app yet". A phone that switched before can still lose the house from the app, or miss the code, and this
+    page is the one place a code for it is made, so the way stays for as long as the page is open outside the app. */
+export function toAppDoor(me: Me | null | undefined, inApp: boolean): boolean {
+  const p = me?.phone
+  return !!me?.address && !!p && p.kind !== 'wall' && !inApp
+}
+
+/** Since 3 October the move goes into the app rather than to the house's own name (design/houses/, MoveToApp), and
+    since 22 December the app is Elyir Home at home.elyir.com (design/home-move/, A). A phone that moved to the name
+    before then has not moved into the app, so it is offered the move once more. */
+export const appHost = (address: string | null | undefined) => (address ? 'home.elyir.com' : '')
 
 /** The one-time code a move arrives with: <address>/?move=<code>. */
 export const moveCode = (search: string) => new URLSearchParams(search).get('move')
@@ -30,9 +37,19 @@ export function withoutCode(href: string): string {
   return u.pathname + (u.search === '?' ? '' : u.search) + u.hash
 }
 
-/** Whether a phone row on People gets the Home only | Anywhere choice: a phone, not the wall; a house with an address;
-    and only on a screen that keeps the house -- letting a phone out is the owner's to do. */
-export const switchFor = (p: Phone, hasAddress: boolean, keys: boolean) => hasAddress && keys && p.kind !== 'wall'
+/** The wall stays home. The hub calls any computer a wall, going by its browser, but a wall is never in the Elyir Home
+    app, so a pass that is in the app belongs to a computer somebody carries. */
+export const staysHome = (p: Phone) => p.kind === 'wall' && !p.in_app
+
+/** Whether a phone row on People gets the Home only | Anywhere choice: a phone or a computer, not the wall; a house
+    with an address; and only on a screen that keeps the house -- letting a phone out is the owner's to do. */
+export const switchFor = (p: Phone, hasAddress: boolean, keys: boolean) => hasAddress && keys && !staysHome(p)
 
 /** The away screen waits, and opens by itself, only for a phone the house knows -- told so by the brain's own words. */
 export const waitsToBeLetOut = (said: string | null | undefined) => !!said && said.startsWith('This phone works on your home')
+
+/** The orb on a page that cannot have a microphone (http://hub.local), in a house that can hear: it points to the
+    Houses app, where the house opens on its secure page and the orb listens (design/orb-at-home/, C). Only where
+    the move is offered at all -- so never on a wall, never inside the app, never in a house with no address. */
+export const talkInApp = (me: Me | null | undefined, inApp: boolean, hubHears: boolean, canCapture: boolean) =>
+  hubHears && !canCapture && offerMove(me, inApp)

@@ -43,10 +43,27 @@ import asyncio, contextlib, json, logging, time
 
 from . import controller, roofline as rooflines
 from .messages import said as message, way
+from .words import wording
 
 log = logging.getLogger("hub.strip")
 
 BASE = "strip"
+
+# WHAT ELSE KNOCKS AT OUR DOOR. The door (strip_door.py) is the same for everything of ours that is
+# let in by a press; what is on the other side says so in its name. A garage door board's begins
+# PROV_GD_ (garage/firmware/main/way_in.h), is told the garage boards' own place on the broker, and
+# is asked none of a strip's questions.
+GARAGE = "garage"
+
+
+def kind_of(s: dict | None) -> str | None:
+    return GARAGE if str((s or {}).get("name") or "").startswith("PROV_GD_") else None
+
+
+# WHICH DOOR, offered as answers rather than typed (design/garage-door-setup/, the beat after the press).
+# The house names the thing after its door, so a sentence later can say "Left door is open". A name
+# another garage door already has is not offered twice.
+DOOR_NAMES = (wording("strip.leftDoor"), wording("strip.middleDoor"), wording("strip.rightDoor"), wording("strip.garageDoor"))
 # ONE STEP, BECAUSE ONE THING HAPPENS. It used to be two -- "putting it on your Wi-Fi", then
 # "introducing it to the hub" -- back when the hub carried the credentials itself and then waited for
 # the strip to appear on the broker. Commissioning does both at once and neither of them is ours, so
@@ -187,8 +204,7 @@ class StripGone(StripError):
     a strip gets a new Bluetooth address every time it restarts, so this is as often a strip that was
     unplugged and plugged back in as one that is out of reach -- and it is worth one more look before
     anybody is told anything (docs/strip.md item 49)."""
-    GONE = ("The strip stopped asking to be added before it could be set up. If it was unplugged, plug it "
-            "back in \u2014 it will ask again.")
+    GONE = wording("strip.gone")
 
 
 # The service a commissionable Matter device advertises under, and how to read what it says.
@@ -243,8 +259,7 @@ def _no_matter(e: Exception) -> bool:
 # about a product they did not buy. Nor does it tell them to go and fix it: the hub drives its own
 # engine's setup elsewhere (api.py does it for the weather) and has simply never been taught this
 # one, which is ours to do and not theirs. docs/strip.md, the related note under item 2-mac.
-NO_MATTER = ("This hub cannot add that kind of light yet \u2014 a part of it has never been set up. "
-             "That is ours to fix rather than yours, and it is nothing you have done wrong.")
+NO_MATTER = wording("strip.noMatter")
 
 
 class Radio:
@@ -275,7 +290,7 @@ class Radio:
         try:
             import bleak
         except ModuleNotFoundError:
-            raise StripError("This hub has no Bluetooth to look for a light strip with.")
+            raise StripError(wording("strip.noBluetooth"))
         return bleak
 
     async def scan(self, seconds: float = 6.0) -> list[dict]:
@@ -308,14 +323,14 @@ class Radio:
         keeping a tidier sentence that was not true."""
         ha = getattr(self.hub, "ha", None)
         if ha is None:
-            raise StripError("The hub is still starting. Try again in a moment.")
+            raise StripError(wording("strip.stillStarting"))
         try:
             await ha.send("matter/set_wifi_credentials", network_name=ssid, password=password)
         except Exception as e:
             log.warning("strip: could not give Matter the Wi-Fi (%s)", e)
             if _no_matter(e):
                 raise StripError(NO_MATTER)
-            raise StripError("The hub could not pass your Wi‑Fi on. Try again in a moment.")
+            raise StripError(wording("strip.wifiNotPassed"))
 
     async def commission(self, code: str) -> dict:
         """Hand it to matter-server, through Home Assistant's own command.
@@ -323,14 +338,14 @@ class Radio:
         The code is the one thing this cannot discover, and asking for it here rather than pretending
         otherwise is the honest shape until somebody decides where it comes from."""
         if not code:
-            raise StripError("That light strip needs its setup code.")
+            raise StripError(wording("strip.needsCode"))
         # Checked rather than caught. This used to be `except AttributeError`, which is a net wide
         # enough to catch a bug of ours -- the radio was being built without a hub, so `self.hub.ha`
         # raised, and the net turned a wiring mistake into a confident sentence on the wall saying
         # this hub could not do Matter. It could. A household would have believed the screen.
         ha = getattr(self.hub, "ha", None)
         if ha is None:
-            raise StripError("The hub is still starting. Try again in a moment.")
+            raise StripError(wording("strip.stillStarting"))
         try:
             return await ha.send("matter/commission", code=code) or {}
         except Exception as e:
@@ -341,7 +356,7 @@ class Radio:
             log.warning("strip: commissioning failed (%s)", e)
             if _no_matter(e):
                 raise StripError(NO_MATTER)
-            raise StripError("The strip did not take the code. Check it, and that the strip is still lit.")
+            raise StripError(wording("strip.codeRefused"))
 
     # ---- our own door (design/strip/Ours.dc.html, docs/strip.md items 13 and 15) ----
     #
@@ -383,14 +398,12 @@ class Radio:
             # A refused write is the strip saying no, exactly as an ATT error is on our own radio,
             # and the lines below already say that one correctly for both rungs.
             if not rhythm:
-                raise StripError("The strip would not finish being added. Unplug it and try again.")
-            raise StripError("Those were not the flashes it is showing. Count them again \u2014 "
-                             "and note it shows a new set every time it is plugged in.")
+                raise StripError(wording("strip.wouldNotFinish"))
+            raise StripError(wording("strip.wrongFlashes"))
         except strip_door.NotPressed:
             # NOT A RADIO FAILURE, and it must never be dressed as one. Somebody is standing in the
             # right room; they have simply not touched the thing yet.
-            raise StripError("Nobody pressed the button on it. The button is on the controller, at "
-                             "the end it plugs in at \u2014 tap That\u2019s the one again to start over.")
+            raise StripError(wording("strip.nobodyPressed"))
         except Exception as e:
             # THE TYPE AS WELL AS THE MESSAGE, and the type FIRST, because the most common failure
             # out here has no message at all. A BLE connect that times out on BlueZ arrives as a
@@ -416,24 +429,22 @@ class Radio:
             if "not found" in said or "notfound" in said:
                 raise StripGone(StripGone.GONE)
             if any(k in said for k in ("disconnect", "timeout", "unreachable")):
-                raise StripError("The strip stopped answering part way through. "
-                                 "Try again a little nearer the hub.")
+                raise StripError(wording("strip.stoppedPartWay"))
             if not rhythm:
-                raise StripError("The strip would not finish being added. Unplug it and try again.")
-            raise StripError("Those were not the flashes it is showing. Count them again \u2014 "
-                             "and note it shows a new set every time it is plugged in.")
+                raise StripError(wording("strip.wouldNotFinish"))
+            raise StripError(wording("strip.wrongFlashes"))
 
 
 def _through_a_bridge(e) -> str:          # e: hub.errand.ErrandFailed, imported lazily like the rest
     """What to say when a bridge was running the errand and could not. Never "nearer the hub": the
     hub was not the one listening. A bridge is the household's word for a puck (the panel says it)."""
     if e.why == "busy":
-        return "A bridge is busy setting something else up. Try again in a minute."
+        return wording("strip.bridgeBusy")
     if e.why in ("connect", "silent"):
-        return "The bridge that can hear the strip could not reach it. Try again."
+        return wording("strip.bridgeCouldNotReach")
     if e.why == "nodoor":
-        return "That strip did not answer the way it should. Unplug it and try again."
-    return "The bridge that was reaching the strip lost it part way through. Try again."
+        return wording("strip.bridgeOddAnswer")
+    return wording("strip.bridgeLostIt")
 
 
 # How long to wait before asking the broker again, doubling up to the second. A test shrinks the first.
@@ -499,7 +510,9 @@ class Strips:
             later = self._plugged_lines()
             return {**base, "state": "none", **({"plugged": later} if later else {})}
         j = self.job
-        out = {**base, "state": j["state"], "name": j.get("label") or "A light strip"}
+        out = {**base, "state": j["state"], "name": j.get("label") or wording("strip.aLightStrip")}
+        # What is knocking, when it is not a strip: the panel says a different thing for a garage door.
+        if j.get("kind"): out["kind"] = j["kind"]
         # WHICH STRIP THE QUESTION IS ABOUT, on a controller with two. The second strip is asked the same
         # two questions as the first, and the wall says which one is lit rather than which socket it is
         # in (design/controller-panel/AskWhichC.dc.html).
@@ -527,6 +540,20 @@ class Strips:
             out["count"] = j.get("count", ASSUMED); out["order"] = j.get("order", ASSUME)
             out["white"] = bool(j.get("white"))
         if j["state"] == "room": out["rooms"] = self._rooms()
+        if j["state"] == "door": out["rooms"] = self._rooms(); out["names"] = self._door_names()
+        if j.get("kind") == GARAGE and j["state"] in ("seen", "stop", "try", "ready"):
+            if self._moves(j):
+                out["moves"] = True
+                out["seen"] = {k: bool((j.get("board_saw") or {}).get(k)) for k in ("shut", "open", "again", "stopped")}
+                if j.get("nobeam"): out["nobeam"] = True
+                if j.get("opened"): out["opened"] = True
+            else:
+                out["seen"] = {"open": "open" in j.get("saw", ()), "shut": "closed" in j.get("saw", ())}
+            if j.get("door_name"): out["door"] = j["door_name"]
+        if j.get("kind") == GARAGE and self._doors(j) == 2:
+            # A board that works two doors is set up one door after the other; the panel says which.
+            out["of"] = [j.get("which", 0) + 1, 2]
+            if j.get("finished"): out["doors_done"] = [f["name"] for f in j["finished"]] + ([j["door_name"]] if j["state"] == "ready" else [])
         # THE ROOM IS CHOSEN AND THE HOUSE HAS NOT CAUGHT UP. The last beat used to say "It is a
         # light in the house now -- ... in the room it lives in", which was not true whenever the
         # placing had not landed, and a household reading it went and did the whole setup again.
@@ -545,9 +572,9 @@ class Strips:
         """What the household calls that room, for a sentence on the wall. Its id is not a name."""
         rooms = getattr(getattr(self.hub, "home", None), "rooms", None) or {}
         got = rooms.get(room_id) if hasattr(rooms, "get") else None
-        return getattr(got, "name", None) or "the room you chose"
+        return getattr(got, "name", None) or wording("strip.theRoomYouChose")
 
-    def _where_we_are(self) -> dict:
+    def _where_we_are(self, kind: str | None = None) -> dict:
         """What a strip needs to find us again after it reboots, in the shape the `hub` endpoint
         reads. Only sent through our own door, and only inside a session the strip authenticated.
 
@@ -563,7 +590,7 @@ class Strips:
         except Exception as e:
             log.warning("strip: no broker details to hand over (%s)", e)
             mq = {}
-        where = {"mhost": mq.get("name") or mq.get("host") or "hub", "base": BASE}
+        where = {"mhost": mq.get("name") or mq.get("host") or "hub", "base": GARAGE if kind == GARAGE else BASE}
         if mq.get("user"): where["muser"] = mq["user"]
         if mq.get("pass"): where["mpass"] = mq["pass"]
         return where
@@ -606,8 +633,7 @@ class Strips:
         along. Seen on a real hub on 21 September: a strip the hub could not hear at all on a
         twenty-second scan, and the wall said "the strip did not take the code"."""
         if self._faint():
-            text = ("That strip is a long way from the hub \u2014 it was only just audible when it "
-                    "asked. Set it up in the same room as the hub, then put it where you want it.")
+            text = wording("strip.tooFar")
         self._set("failed", text=text)
         return self.status()
 
@@ -648,7 +674,9 @@ class Strips:
             # the old connection is alive while the household stands over the strip that replaced it.
             # A message ARRIVING is a fact with a time on it; "online" is only a guess about now.
             if s["online"]:
-                self._arrived.add(id_)
+                # ...unless the door is open for another kind of thing: a strip coming back online
+                # while a garage door is being let in is not that garage door.
+                if not (self.job or {}).get("kind"): self._arrived.add(id_)
                 # A box that has just arrived has forgotten its look: it keeps one in memory only.
                 rl = getattr(self.hub, "roofline", None)
                 if rl and id_ in rl.chips(): rl.heard_online(id_)
@@ -850,7 +878,7 @@ class Strips:
             if s["addr"] in self._dismissed: continue
             # No chip here: a Matter advertisement carries a discriminator and not an id of ours.
             # `id` arrives later, from the broker, if the strip ever finds it (item 2a).
-            self.job = {"state": "knocking", "id": None, "addr": s["addr"],
+            self.job = {"state": "knocking", "id": None, "addr": s["addr"], "kind": kind_of(s),
                         "discriminator": s.get("discriminator"), "vendor": s.get("vendor"),
                         "door": s.get("door", "matter"), "rssi": s.get("rssi"),
                         "heard_by": s.get("heard_by"),
@@ -882,10 +910,11 @@ class Strips:
 
     @staticmethod
     def _label(s: dict | None) -> str:
+        if kind_of(s) == GARAGE: return wording("strip.aGarageDoor")
         """What to call it before anybody has named it. Never the address: a household that is shown
         a MAC has been handed the inside of the product, and there is nothing to disambiguate anyway
         -- the thing is two meters of light and it is the only one lit."""
-        return "A light strip"
+        return wording("strip.aLightStrip")
 
     async def dismiss(self) -> dict:
         """Not mine. Needs no code: refusing gives nothing away, and nothing was ever sent."""
@@ -904,7 +933,7 @@ class Strips:
         It does need the setup code, which an advertisement does not carry -- see Radio. Where a
         household's code comes from is docs/strip.md item 1a and is not decided."""
         if not self.job or self.job["state"] != "knocking":
-            raise StripError("There is no light strip waiting to be added.")
+            raise StripError(wording("strip.noneWaiting"))
         # OUR DOOR ASKS ONE MORE THING, and it is the only thing it ever asks: press the button on
         # the thing. The session opens straight away and gets as far as the Wi-Fi question, where the
         # STRIP refuses it until somebody in the room has touched it -- so nothing of the house's has
@@ -958,7 +987,7 @@ class Strips:
         door and reopens it with a verifier made from four fresh counts, and this beat waits for
         somebody to read them off the light. design/strip/ReachRhythm.dc.html."""
         if not self.job or self.job["state"] != "press":
-            raise StripError("Nothing is waiting to be pressed just now.")
+            raise StripError(wording("strip.nothingToPress"))
         if self._out_of_reach: self._out_of_reach.set()
         self._set("rhythm")
         return self.status()
@@ -969,10 +998,10 @@ class Strips:
         A wrong count fails inside SRP6a and ends the session, so there is no guessing at this: the
         strip mints a new rhythm every time it is asked for one, and the wall says so."""
         if not self.job or self.job["state"] != "rhythm":
-            raise StripError("Nothing is asking to be counted just now.")
+            raise StripError(wording("strip.nothingToCount"))
         digits = "".join(ch for ch in (rhythm or "") if ch.isdigit())
         if len(digits) != 4 or any(ch not in "123456" for ch in digits):
-            raise StripError("Four groups, and each one is between one and six flashes.")
+            raise StripError(wording("strip.fourGroups"))
         self.job["rhythm"] = digits
         self._begin()
         return self.status()
@@ -983,7 +1012,7 @@ class Strips:
         Not handed to a strip. Handed to matter-server, which passes it to a device inside the
         commissioning session. Every strip after this one is set up without anybody being asked."""
         if not ssid:
-            raise StripError("Which Wi‑Fi? The name is needed.")
+            raise StripError(wording("strip.whichWifi"))
         self.hub.settings.set(wifi={"ssid": ssid, "pass": password})
         if not self.job:
             return self.status()
@@ -1001,7 +1030,7 @@ class Strips:
             # set up for the second time is already in this dict, marked offline, and "an id that
             # was not there before" can never match it again. Which is a strip somebody factory
             # reset and is standing over, watching the wall say it never reached the hub. 21 Sep.
-            known = {id_ for id_, s in self.strips.items() if s.get("online")}
+            known = {id_ for id_, s in self._boards(j).items() if s.get("online")}
             if j.get("door") == "ours":
                 # OUR DOOR CARRIES EVERYTHING IN ONE SESSION, which is the whole difference. The
                 # Wi-Fi and where we are go together, so the strip comes out of setup already able
@@ -1020,7 +1049,7 @@ class Strips:
                     try:
                         went = await self.radio.adopt_ours(j["addr"], wifi.get("ssid", ""),
                                                            wifi.get("pass") or "",
-                                                           hub=self._where_we_are(),
+                                                           hub=self._where_we_are(j.get("kind")),
                                                            rhythm=j.get("rhythm", ""),
                                                            on_pressed=self._pressed,
                                                            out_of_reach=self._out_of_reach,
@@ -1067,14 +1096,19 @@ class Strips:
             # with. Seen on a real hub on 21 September, where it read as "it never found the hub".
             j["id"] = await self._whoever_just_arrived(known, timeout=JOIN_WAIT)
             if not j["id"]:
-                return self._fail("It joined your Wi‑Fi but never reached the hub. "
-                                  "Try it nearer the router.")
+                return self._fail(wording("strip.neverReachedHub"))
+            # A GARAGE DOOR IS IN THE HOUSE THE MOMENT IT ARRIVES. It announces its own door and the
+            # house makes it a device; which door it is and seeing it move are the door's questions,
+            # asked where doors are (design/garage-door-setup/), and none of a strip's are asked.
+            if j.get("kind") == GARAGE:
+                self._set("door")
+                return
             await self._show_red()
         except StripError as e:
             self._fail(str(e))
         except Exception:
             log.exception("strip setup failed")
-            self._fail("Setting that light strip up did not work. Unplug it and try again.")
+            self._fail(wording("strip.doorSetupFailed") if j.get("kind") == GARAGE else wording("strip.stripSetupFailed"))
 
     async def _found_again(self, j: dict) -> bool:
         """The same strip, at whatever address it has now. Its name survives a restart (PROV_ and its
@@ -1118,6 +1152,19 @@ class Strips:
             raise StripError(_through_a_bridge(e))
         return errand
 
+    def _boards(self, j: dict | None) -> dict:
+        """Who is on the broker, of the kind this job is about: strips, or the garage door boards
+        hub/garage.py keeps. One job at a time, so "the one that was not there before" is of that kind."""
+        if (j or {}).get("kind") == GARAGE:
+            return getattr(getattr(self.hub, "garage", None), "boards", None) or {}
+        return self.strips
+
+    def arrived(self, kind: str, id_: str) -> None:
+        """Another kind of thing that came through our door has said it is online (hub/garage.py)."""
+        if (self.job or {}).get("kind") == kind:
+            self._arrived.add(id_)
+            if getattr(self, "_woke", None): self._woke.set()
+
     async def _whoever_just_arrived(self, known: set, timeout: float) -> str | None:
         """The id of the first strip to COME ONLINE that was not online before.
 
@@ -1134,7 +1181,7 @@ class Strips:
             # Either is good enough, and they fail in different weather: one that says hello while
             # we are listening, or one that is online now and was not when we started.
             for id_ in list(self._arrived): return id_
-            for id_, s in list(self.strips.items()):
+            for id_, s in list(self._boards(self.job).items()):
                 if s.get("online") and id_ not in known: return id_
             left = end - time.monotonic()
             if left <= 0: break
@@ -1185,7 +1232,7 @@ class Strips:
         asked once more, 'lit' or 'dark' (design/controller-panel/TryAgainA.dc.html). Still dark is the
         real failure, and the sentence after it is finally the right one."""
         if not self.job or self.job["state"] != "order":
-            raise StripError("Nothing is asking about colors just now.")
+            raise StripError(wording("strip.noColorQuestion"))
         j = self.job
         what = (what or "").strip().lower()
         if j.get("trying"):
@@ -1198,9 +1245,8 @@ class Strips:
             if what == "dark":
                 # Put it back the way the controller left it, so the failure is about power, which it is.
                 await self._tell(j["id"], self._leaf("type/set"), j.pop("trying"))
-                return self._fail("Nothing lit up either way, so no power is reaching it. Check the strip "
-                                  "is plugged in at both ends, and that its supply is on.")
-            raise StripError("Is it lit now, or still dark?")
+                return self._fail(wording("strip.darkEitherWay"))
+            raise StripError(wording("strip.litOrDark"))
         if what == "nothing":
             if self._unclear() and not j.get("tried"):
                 was = ((self.strips.get(j["id"]) or {}).get("types") or {}).get(j.get("run", 1)) or "one"
@@ -1212,7 +1258,7 @@ class Strips:
                 await self._tell(j["id"], self._leaf("show/set"), f"raw {r} {g} {b}")
                 self._set("order", first=None)
                 return self.status()
-            return self._fail("Nothing lit up. Check the strip is plugged in at both ends.")
+            return self._fail(wording("strip.nothingLit"))
         if what == "stripes":
             # Four channels per pixel. Say so, keep the order question open, and ask it again with
             # frames the strip's own width so the colors mean something.
@@ -1221,7 +1267,7 @@ class Strips:
             await self._show_red()
             return self.status()
         seen = {"red": "r", "green": "g", "blue": "b"}.get(what)
-        if not seen: raise StripError("That is not one of the colors it can be showing.")
+        if not seen: raise StripError(wording("strip.notAColor"))
         if j.get("first") is None:
             order = resolve(seen, assume=self._assume())
             j["first"] = seen
@@ -1232,7 +1278,7 @@ class Strips:
             return self.status()
         order = resolve(j["first"], seen, assume=self._assume())
         if not order:
-            return self._fail("That strip is not one this hub can work with yet.")
+            return self._fail(wording("strip.cantWorkWith"))
         return await self._settled(order)
 
     async def _settled(self, order: str) -> dict:
@@ -1270,12 +1316,12 @@ class Strips:
         and it is already in the answer; adding a round trip's worth of network on top of it would
         make a strip measure short by however busy the Wi-Fi was."""
         if not self.job or self.job["state"] != "length":
-            raise StripError("Nothing is being measured just now.")
+            raise StripError(wording("strip.nothingMeasured"))
         j = self.job
         got = await self._ask(j["id"], self._leaf("fill/stop"), "1", want=self._leaf("count"), timeout=ANSWER_WAIT)
         try: n = int(str(got).strip())
         except (TypeError, ValueError):
-            return self._fail("The strip did not say how long it is. Try that again.")
+            return self._fail(wording("strip.noLength"))
         n = max(1, min(MOST, n))
         if j.get("run") == 2:
             j["count2"] = n
@@ -1319,9 +1365,9 @@ class Strips:
         """Part of this light, or a light of its own. Either way it is asked if it's red and how far it
         goes, starting from the first strip's answer, so the same make is right in one tap."""
         if not self.job or self.job["state"] != "second":
-            raise StripError("Nothing is asking about a second strip just now.")
+            raise StripError(wording("strip.noSecondQuestion"))
         if as_ not in ("part", "own"):
-            raise StripError("Part of this light, or a light of its own?")
+            raise StripError(wording("strip.partOrOwn"))
         j = self.job
         first = j.get("order1") or (self.strips.get(j["id"]) or {}).get("order") or ASSUME
         j.update(second=as_, run=2, assume=first, first=None)
@@ -1331,10 +1377,10 @@ class Strips:
     async def second_later(self, id_: str) -> dict:
         """The band's "Something new is plugged into the controller", tapped: the same question, months on."""
         if self.job:
-            raise StripError("Something else is being set up just now. One at a time.")
+            raise StripError(wording("strip.oneAtATime"))
         known = self.strips.get(id_)
         if not known or not known.get("online"):
-            raise StripError("That controller is not answering just now.")
+            raise StripError(wording("strip.controllerNotAnswering"))
         self.job = {"state": "none", "id": id_, "label": self._label(known), "first": None, "later": True,
                     "order1": known.get("order"), "count": known.get("count", ASSUMED)}
         self.plugged.pop(id_, None)
@@ -1357,7 +1403,7 @@ class Strips:
     async def again(self) -> dict:
         """Start again -- the fill empties and runs once more. Missing it costs nothing."""
         if not self.job or self.job["state"] != "length":
-            raise StripError("Nothing is being measured just now.")
+            raise StripError(wording("strip.nothingMeasured"))
         return await self._fill()
 
     # ---- afterwards ----
@@ -1386,14 +1432,14 @@ class Strips:
             out.append(row)
         return out
 
-    async def _device_for(self, id_: str) -> str | None:
+    async def _device_for(self, id_: str, base: str = BASE) -> str | None:
         """The house's id for this strip's hardware, or None if it has not made one yet.
 
         Cached once found and never cached when not: discovery is a moment behind everything else,
         and remembering that a thing did not exist is how a panel comes to be permanently sure."""
         known = self._devices.get(id_)
         if known: return known
-        want = f"{BASE}_{id_}"
+        want = f"{base}_{id_}"
         try:
             rows = await self.hub.ha.send("config/device_registry/list") or []
         except Exception as e:
@@ -1428,9 +1474,9 @@ class Strips:
         """
         known = self.strips.get(id_)
         if not known:
-            raise StripError("That light strip is not one this hub knows about.")
+            raise StripError(wording("strip.unknownStrip"))
         if self.job and self.job.get("id") == id_:
-            raise StripError("That light strip is in the middle of being set up. Finish that first.")
+            raise StripError(wording("strip.midSetup"))
         heard = bool(known.get("online"))
         label = self._label(known)
         if heard:
@@ -1512,12 +1558,12 @@ class Strips:
 
     def _for_tuning(self, id_: str) -> dict:
         if self.job:
-            raise StripError("Something else is being set up just now. One at a time.")
+            raise StripError(wording("strip.oneAtATime"))
         known = self.strips.get(id_)
         if not known:
-            raise StripError("That light strip is not one this hub knows about.")
+            raise StripError(wording("strip.unknownStrip"))
         if not known.get("online"):
-            raise StripError("That light strip is not answering just now.")
+            raise StripError(wording("strip.stripNotAnswering"))
         return known
 
     REVISIT = ("colors", "length")
@@ -1538,23 +1584,23 @@ class Strips:
         that shortcut. Without it the shortcut is not a shortcut, it is a bug we decided not to fix.
         """
         if what not in self.REVISIT:
-            raise StripError("That is not something a light strip can be asked again.")
+            raise StripError(wording("strip.cantAskAgain"))
         if self.job:
-            raise StripError("Something else is being set up just now. One at a time.")
+            raise StripError(wording("strip.oneAtATime"))
         known = self.strips.get(id_)
         if not known:
-            raise StripError("That light strip is not one this hub knows about.")
+            raise StripError(wording("strip.unknownStrip"))
         if not known.get("online"):
             # Every one of these questions works by lighting the thing up, so there is nothing to
             # ask and nothing to look at. Saying so is better than opening a sheet that cannot move.
-            raise StripError("That light strip is not answering just now.")
+            raise StripError(wording("strip.stripNotAnswering"))
         self.job = {"state": "none", "id": id_, "label": self._label(known),
                     "first": None, "revisit": what, "count": known.get("count", ASSUMED)}
         # THE SECOND STRIP'S OWN QUESTIONS, from its own line behind the strip's row (ChangeLaterC): the
         # same conversation, with run2/ in front of every word, starting from what it was last told.
         if int(run or 1) == 2:
             if not (known.get("run2") or {}).get("count"):
-                raise StripError("That controller has only one strip set up.")
+                raise StripError(wording("strip.onlyOneStrip"))
             self.job.update(run=2, assume=(known.get("run2") or {}).get("order") or known.get("order") or ASSUME)
         if what == "colors":
             await self._show_red()
@@ -1562,10 +1608,130 @@ class Strips:
             await self._fill()
         return self.status()
 
+    # ---- a garage door: which door, and seeing it move (design/garage-door-setup/) ----
+    def _door_names(self) -> list[str]:
+        home = getattr(self.hub, "home", None)
+        taken = {d.name for d in (home.devices.values() if home else [])
+                 if d.capability == "cover" and d.attrs.get("device_class") == "garage"
+                 and d.attrs.get("box") != (self.job or {}).get("id")}
+        taken |= {f["name"] for f in (self.job or {}).get("finished", [])}
+        return [n for n in DOOR_NAMES if n not in taken]
+
+    def _doors(self, j: dict | None) -> int:
+        """How many doors a board works, as it says it is on the broker: two for the shop's pair."""
+        boards = getattr(getattr(self.hub, "garage", None), "boards", None) or {}
+        return 2 if (boards.get((j or {}).get("id")) or {}).get("doors") == 2 else 1
+
+    def _garage_leaf(self, word: str, rest: str = "") -> str:
+        """A leaf of the door being set up now: `door/set`, or `door2/set` for a board's second door."""
+        n = "2" if (self.job or {}).get("which", 0) else ""
+        return f"{word}{n}" + (f"/{rest}" if rest else "")
+
+    def _door_done(self) -> None:
+        """One door is set up. A board's second door is asked next, from the top; otherwise it is done."""
+        j = self.job
+        if j.get("which", 0) == 0 and self._doors(j) == 2:
+            j.setdefault("finished", []).append({"name": j.get("door_name"), "nobeam": bool(j.get("nobeam"))})
+            for k in ("door_name", "saw", "board_saw", "nobeam", "opened", "asked_open"): j.pop(k, None)
+            j["which"] = 1
+            self._set("door")
+            return
+        self._set("ready")
+
+    async def door(self, name: str, room_id: str) -> dict:
+        """Which door it is for, and where that is. The house names the door, puts it in the room, and
+        then watches it once before calling it done."""
+        if not self.job or self.job.get("kind") != GARAGE or self.job["state"] != "door":
+            raise StripError(wording("strip.noDoorWaiting"))
+        name = " ".join(str(name or "").split())[:40]
+        if not name: raise StripError(wording("strip.doorNeedsName"))
+        if room_id not in {r["id"] for r in self._rooms()}: raise StripError(wording("strip.pickARoom"))
+        j = self.job
+        j["door_name"], j["room"], j["saw"] = name, room_id, []
+        # A board's second door is a device of its own to the house: garage_<chip>_2 (said.h).
+        dev = await self._device_for(j["id"] + ("_2" if j.get("which") else ""), GARAGE)
+        if dev:
+            try: await self.hub.ha.send("config/device_registry/update", device_id=dev, name_by_user=name, area_id=room_id)
+            except Exception as e: log.warning("garage %s: the house would not name or move it (%s)", j["id"], e)
+        else:
+            # It announced itself when it arrived, so this is a house slower than anybody choosing a
+            # door. Said, and not hidden: the door is still in the house, under New devices.
+            log.warning("garage %s: the house has no device for it yet, so it was not named or moved", j["id"])
+        self._set("seen")
+        return self.status()
+
+    def _moves(self, j: dict | None) -> bool:
+        """A board that can move its door (the roller doors' kind), as it says it is on the broker."""
+        boards = getattr(getattr(self.hub, "garage", None), "boards", None) or {}
+        return (boards.get((j or {}).get("id")) or {}).get("board") == "door"
+
+    # A DOOR THE HOUSE CAN MOVE IS SEEN FURTHER (design/garage-door-setup/, B ending on one tap). The
+    # board keeps the ticks itself (garage/firmware/main/proof.h), because whether it may ever close
+    # the door is its decision and not the hub's: shut, open, there and back, then turned back by its
+    # safety sensors. The hub follows what the board says, tells it the door closes once it has seen
+    # all four, and asks for one open from the house, tapped by the person standing there.
+    def heard_detail(self, id_: str, payload: str, door: int = 0) -> None:
+        j = self.job
+        if not j or j.get("kind") != GARAGE or j.get("id") != id_ or j["state"] not in ("seen", "stop"): return
+        if door != j.get("which", 0): return
+        try: saw = json.loads(payload).get("seen") or {}
+        except (ValueError, AttributeError): return
+        if saw == j.get("board_saw"): return
+        j["board_saw"] = saw
+        # In order, and as far as what was seen allows: one message can carry two ticks.
+        if j["state"] == "seen" and saw.get("shut") and saw.get("open") and saw.get("again"):
+            j["state"] = "stop"
+        if j["state"] == "stop" and saw.get("stopped"):
+            asyncio.ensure_future(self._tell_garage(id_, self._garage_leaf("setup", "set"), "CLOSES"))
+            j["state"] = "try"
+        self._set(j["state"])
+
+    async def _tell_garage(self, id_: str, leaf: str, payload: str) -> None:
+        """An ask, never retained: a board drops a retained one (garage/firmware/main/link.cpp)."""
+        try: await self.hub.ha.call("mqtt", "publish", None, topic=f"{GARAGE}/{id_}/{leaf}", payload=payload, retain=False)
+        except Exception as e: log.warning("garage %s: could not tell it %s (%s)", id_, payload, e)
+
+    async def no_beam(self) -> dict:
+        """There is nothing across the doorway to stop it. The door is still added: it opens and stops
+        from the house, and is never closed from it (design/garage-door-says/, A, says why on its pane)."""
+        j = self.job
+        if not j or j.get("kind") != GARAGE or j["state"] != "stop":
+            raise StripError(wording("strip.nothingTurnsBack"))
+        j["nobeam"] = True
+        self._set("try")
+        return self.status()
+
+    async def open_here(self) -> dict:
+        """The one thing watching cannot prove: that the house's own press reaches the opener. Tapped by
+        the person standing there, and never sent by the house on its own."""
+        j = self.job
+        if not j or j.get("kind") != GARAGE or j["state"] != "try":
+            raise StripError(wording("strip.nothingToOpen"))
+        j["asked_open"] = True
+        await self._tell_garage(j["id"], self._garage_leaf("door", "set"), "OPEN")
+        self._set("try")
+        return self.status()
+
+    def heard_door(self, id_: str, state: str, door: int = 0) -> None:
+        """What a garage door board said its door is doing, while its door is being watched for the
+        first time. Open and shut are what is waited for; moving on the way is not news."""
+        j = self.job
+        if j and door != j.get("which", 0): return
+        if j and j.get("kind") == GARAGE and j.get("id") == id_ and j["state"] == "try" and j.get("asked_open"):
+            if state in ("opening", "open"):
+                j["opened"] = True
+                self._door_done()
+            return
+        if not j or j.get("kind") != GARAGE or j.get("id") != id_ or j["state"] != "seen" or self._moves(j): return
+        if state not in ("open", "closed") or state in j["saw"]: return
+        j["saw"].append(state)
+        if "open" in j["saw"] and "closed" in j["saw"]: self._door_done()
+        else: self._set("seen")
+
     # ---- where it is ----
     async def put(self, room_id: str) -> dict:
         if not self.job or self.job["state"] != "room":
-            raise StripError("There is no light strip waiting for a room.")
+            raise StripError(wording("strip.noRoomWaiting"))
         j = self.job
         if j.get("placing_run") == 2:
             # The second strip's own room, for a light of its own. Its colors and length are its own
@@ -1631,7 +1797,7 @@ class Strips:
     async def more_of_the_roofline(self, more: bool, place: str = "") -> dict:
         """The answer to "Is this more of the Roofline, or a light of its own?"."""
         if not self.job or self.job["state"] != "roofline":
-            raise StripError("Nothing is asking about the roofline just now.")
+            raise StripError(wording("strip.noRooflineQuestion"))
         j = self.job
         if more:
             self._roofline().join(j["id"], await self._device_for(j["id"]), place)
@@ -1641,7 +1807,7 @@ class Strips:
     async def evenings(self, mode: str) -> dict:
         """The answer to "Most rooflines are on from dusk until bedtime. Shall this one?"."""
         if not self.job or self.job["state"] != "evenings":
-            raise StripError("Nothing is asking about evenings just now.")
+            raise StripError(wording("strip.noEveningsQuestion"))
         try: self._roofline().set_evenings(mode)
         except ValueError as e: raise StripError(str(e))
         self._set("ready")
@@ -1653,7 +1819,7 @@ class Strips:
         it, because they were always its own."""
         known = self._for_tuning(id_)
         if not (known.get("run2") or {}).get("count"):
-            raise StripError("That controller has only one strip set up.")
+            raise StripError(wording("strip.onlyOneStrip"))
         await self._tell(id_, "run2/own/set", "1")
         known.setdefault("run2", {})["own"] = True
         if not await self._put_in_room(f"{id_}#2", room_id, tries_for=0):
@@ -1683,8 +1849,7 @@ class Strips:
             if not known.get("online") or (known.get("run2") or {}).get("count"): continue
             where = self._where_is(id_)
             out.append({"id": id_, "since": at,
-                        "text": f"Something new is plugged into the {where.lower()} controller" if where
-                                else "Something new is plugged into a strip controller"})
+                        "text": wording("strip.pluggedInRoom", room=where.lower()) if where else wording("strip.pluggedIn")})
         return out
 
     def _noticed(self, id_: str) -> None:
@@ -1790,7 +1955,7 @@ class Strips:
             d = home.devices.get(lid)
             if d is None: continue
             room = home.rooms.get(d.room_id)
-            where = " · ".join(x for x in ((room.name if room is not None and room.id != "unassigned" else None), "a light strip") if x)
+            where = " · ".join(x for x in ((room.name if room is not None and room.id != "unassigned" else None), wording("strip.whereLightStrip")) if x)
             out.append({"kind": "held", "subject": lid, "since": None, "where": where, "name": d.name,
                         **message("strip.held", row=said["row"]), "band": self._band(d, room, said),
                         "acts": [way("strip.held", "open", lid)]})
@@ -1799,22 +1964,24 @@ class Strips:
     @staticmethod
     def _band(d, room, said: dict) -> str:
         """The band's few words for it: "The kitchen strip is staying off"."""
-        verb = "is staying off" if said.get("state") == "Staying off" else "has switched off"
-        if room is not None and room.id != "unassigned": return f"The {room.name.lower()} strip {verb}"
-        return f"{d.name} {verb}"
+        staying = said.get("held") in ("supply", "range")
+        if room is not None and room.id != "unassigned":
+            where = room.name.lower()
+            return wording("strip.bandRoomStayingOff", room=where) if staying else wording("strip.bandRoomSwitchedOff", room=where)
+        return wording("strip.bandNameStayingOff", name=d.name) if staying else wording("strip.bandNameSwitchedOff", name=d.name)
 
     def box_health(self, id_: str) -> dict:
         """One box of a roofline, as its pane row says it: Fine, or Dark and why, in the words its guard
         already reports. Never "unavailable" (design/roofline/OneLight.dc.html)."""
         known = self.strips.get(id_) or {}
         if not known.get("online"):
-            return {"state": "Not answering", "sub": "It may be unplugged, or out of reach of the Wi‑Fi."}
+            return {"state": wording("strip.boxNotAnswering"), "sub": wording("strip.boxUnplugged")}
         power = known.get("power")
         dark = [r for r in controller.runs(power) if r["held"]]
         if not dark: return {"state": "Fine", "sub": ""}
         said = controller.held(dark[0]["held"], power, dark[0]["run"]) or {}
         tile = said.get("tile") or ""
-        return {"state": "Dark", "held": dark[0]["held"], "dark_runs": [r["run"] for r in dark],
+        return {"state": wording("strip.boxDark"), "held": dark[0]["held"], "dark_runs": [r["run"] for r in dark],
                 "sub": f"{tile[0].upper() + tile[1:]}. {said.get('next', '')}." if tile else said.get("text", "")}
 
     async def _run2_light(self, id_: str) -> str | None:
@@ -1859,7 +2026,7 @@ class Strips:
                         id_, room_id)
         self._owed.clear()
 
-    async def _put_in_room(self, id_: str, room_id: str, tries_for: float | None = None) -> bool:
+    async def _put_in_room(self, id_: str, room_id: str, tries_for: float | None = None, base: str = BASE) -> bool:
         """Move the light we announced into the room somebody chose.
 
         THIS USED TO BE `self.hub.strip_placed(...)`, A METHOD NO HUB HAS EVER HAD, inside a
@@ -1888,7 +2055,7 @@ class Strips:
                         log.warning("strip %s: the house would not move its second light (%s)", chip, e)
                         return False
             else:
-                dev = await self._device_for(chip)
+                dev = await self._device_for(chip, base)
                 if dev:
                     try:
                         await self.hub.ha.send("config/device_registry/update",

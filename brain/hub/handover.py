@@ -22,6 +22,7 @@ import asyncio, json, logging, time
 
 from .backup import ARCHIVE, REQUEST, RESET
 from .printers import STATE as PRINTERS
+from .words import wording
 
 log = logging.getLogger("hub.handover")
 
@@ -76,9 +77,9 @@ class Handover:
     async def run(self, who: str = "the wall") -> dict:
         self.hub.ready()
         if not self.hub.lock.locked:
-            raise PermissionError("Set a passcode first. Without one, anyone on your Wi‑Fi could hand the house over.")
+            raise PermissionError(wording("handover.passcodeFirst"))
         if any(p.exists() for p in (RESET, REQUEST, ARCHIVE)):
-            raise ValueError("The hub is already being started over or restored.")
+            raise ValueError(wording("backup.busy"))
         ha = self.hub.ha
 
         # The services: remember where their devices were, then sign the house out, credentials and all.
@@ -117,6 +118,7 @@ class Handover:
         self.hub.phones._save()
         self.hub.log.clear()
         PRINTERS.unlink(missing_ok=True)       # the printers go with their people, and each was let in by one of them
+        self.hub.backgrounds.clear()           # room photographs leave with their people too
         self.hub.photos.clear()                # the photos sent to the TV are the people's, not the house's
         self.hub.board.clear()                 # and so are their notes and countdowns
         data = {k: v for k, v in self.hub.settings.data.items() if k not in THEIRS}

@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Plus Jakarta Sans", -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+      --ink: #f3f1ec; --ink-2: #c3c6cf; --muted: #8b90a0; --lamp: #e9b872; --lamp-ink: #2a1c07; --live: #74c69d;
+      --edge: rgba(255,255,255,.12); --surface: rgba(255,255,255,.07); }
+    .board { position: relative; overflow: hidden; color: var(--ink); background: #18243a; font-size: 17px; line-height: 1.4; }
+    .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .veil { position: absolute; inset: 0; background: rgba(9,13,24,.5); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+    .sheet { position: absolute; border-radius: 28px; border: 1px solid rgba(255,255,255,.14);
+      background: linear-gradient(rgba(38,45,62,.94), rgba(22,27,40,.96)); box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+    .lbl { font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    .ttl { font-size: 32px; font-weight: 400; letter-spacing: -.02em; line-height: 1.1; }
+    .sub { font-size: 15px; color: var(--ink-2); }
+    .say { font-size: 24px; line-height: 1.55; letter-spacing: -.01em; color: var(--ink); }
+    .w { color: var(--ink); border-bottom: 2px dotted rgba(233,184,114,.75); padding-bottom: 1px; }
+    .w.on { color: var(--lamp); }
+    .btn { height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 20px; border-radius: 999px; font-size: 16px; font-weight: 500;
+      background: var(--surface); border: 1px solid var(--edge); color: var(--ink); white-space: nowrap; }
+    .btn.lamp { background: var(--lamp); border-color: var(--lamp); color: var(--lamp-ink); }
+    .btn.ghost { background: transparent; color: var(--ink-2); font-weight: 400; }
+    .chip { height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px; border-radius: 999px; font-size: 15px;
+      background: var(--surface); border: 1px solid var(--edge); color: var(--ink-2); white-space: nowrap; }
+    .chip.picked { background: rgba(233,184,114,.16); border-color: var(--lamp); color: var(--ink); }
+    .chip.dash { background: transparent; border-style: dashed; }
+    .row { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid var(--edge); }
+    .ic { flex: none; width: 40px; height: 40px; border-radius: 13px; background: rgba(255,255,255,.08); display: grid; place-items: center; color: var(--ink-2); }
+    .ic.lamp { color: var(--lamp); }
+    .toggle { flex: none; width: 52px; height: 30px; border-radius: 999px; background: var(--lamp); position: relative; }
+    .toggle::after { content: ""; position: absolute; right: 4px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: #2a1c07; }
+    .toggle.off { background: rgba(255,255,255,.18); } .toggle.off::after { right: auto; left: 4px; background: #c9ccd3; }
+    /* the command bar, as Say.vue draws it on a wall */
+    .bar { position: absolute; left: 432px; top: 810px; width: 576px; height: 70px; border-radius: 35px; display: flex; align-items: center; gap: 14px; padding: 0 14px 0 14px;
+      background: linear-gradient(rgba(44,52,70,.92), rgba(28,34,48,.95)); border: 1px solid rgba(255,255,255,.22); box-shadow: 0 14px 40px rgba(0,0,0,.4); }
+    .orb { flex: none; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #8f7fd6, #2a2152 60%, #120f24); box-shadow: 0 0 0 3px rgba(255,255,255,.08); }
+    .bar .typed { flex: 1; font-size: 17px; color: var(--ink); white-space: nowrap; overflow: hidden; }
+    .bar .go { height: 36px; padding: 0 16px; border-radius: 999px; background: #f3f1ec; color: #1b1e27; display: grid; place-items: center; font-size: 15px; font-weight: 500; }
+    .reply { height: 46px; display: inline-flex; align-items: center; gap: 10px; padding: 0 20px; border-radius: 999px; background: #f3f1ec; color: #1b1e27; font-size: 15.5px; font-weight: 500; white-space: nowrap; }
+    .reply .u { color: #6b5320; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
+    .tl { position: relative; height: 64px; }
+    .tl .axis { position: absolute; left: 0; right: 0; top: 30px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.09); }
+    .tl .dusk { position: absolute; top: 30px; height: 6px; background: linear-gradient(90deg, rgba(143,127,214,0), rgba(143,127,214,.35)); }
+    .tl .on { position: absolute; top: 26px; height: 14px; border-radius: 7px; background: var(--lamp); box-shadow: 0 0 18px rgba(233,184,114,.45); }
+    .tl .tick { position: absolute; top: 48px; font-size: 12.5px; color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
+    .tl .flag { position: absolute; top: 0; font-size: 13.5px; color: var(--ink); transform: translateX(-50%); white-space: nowrap; }
+    .tl .flag b { color: var(--lamp); font-weight: 500; }
+    .tl .now { position: absolute; top: 22px; width: 2px; height: 22px; background: var(--ink-2); border-radius: 1px; }
+    .sec { font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  </style>
+</helmet>
+
+<!-- Together: Routines is where every routine lives, however it was made. Say one at the top, or New routine; Tonight shows the evening; each row opens the same card. -->
+<div class="board" style="width:1440px;height:900px">
+
+  <img class="shot" src="shots/house-empty.jpg" alt="">
+  <div class="ttl" style="position:absolute;left:393px;top:124px;font-size:40px;line-height:1.2">Routines</div>
+  <span class="btn lamp" style="position:absolute;left:1166px;top:126px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New routine</span>
+  <div style="position:absolute;left:393px;top:210px;width:972px;height:52px;border-radius:26px;display:flex;align-items:center;gap:12px;padding:0 8px 0 8px;
+     background:rgba(255,255,255,.06);border:1px solid var(--edge)">
+     <span class="orb" style="width:36px;height:36px"></span>
+     <span style="color:var(--muted);font-size:16px">Say what the house should do, like “porch light on at sunset and off at bedtime”</span></div>
+  <div class="sec" style="position:absolute;left:393px;top:290px">Tonight, on its own <span style="text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink-2);margin-left:10px">and after dark, the kitchen lights if someone walks in</span></div>
+  <div style="position:absolute;left:433.0949999999998px;top:318px;transform:translateX(-12px);font-size:13px;color:var(--ink-2);white-space:nowrap">4:20 Movie</div><div style="position:absolute;left:433.0949999999998px;top:338px;width:1px;height:14px;background:rgba(255,255,255,.3)"></div>
+  <div style="position:absolute;left:636.0px;top:318px;transform:translateX(-12px);font-size:13px;color:var(--lamp);white-space:nowrap">6:00 Christmas tree on</div><div style="position:absolute;left:636.0px;top:338px;width:1px;height:14px;background:rgba(255,255,255,.3)"></div>
+  <div style="position:absolute;left:1182.75px;top:318px;transform:translateX(-50%);font-size:13px;color:var(--lamp);white-space:nowrap">10:30 Bedtime, tree off</div><div style="position:absolute;left:1182.75px;top:338px;width:1px;height:14px;background:rgba(255,255,255,.3)"></div>
+  <div class="tl" style="position:absolute;left:393px;top:340px;width:972px"><span class="axis"></span><span class="dusk" style="left:81px;width:162px"></span><span class="on" style="left:243px;width:547px"></span><span class="tick" style="left:0px">4 PM</span><span class="tick" style="left:81px">Sunset 4:40</span><span class="tick" style="left:486px">8</span><span class="tick" style="left:972px">12</span></div>
+  <div class="sec" style="position:absolute;left:393px;top:428px">Living room</div>
+  <div style="position:absolute;left:393px;top:452px;width:972px;display:grid;gap:8px">
+    <div class="row" style="padding:12px 18px"><div style="flex:1"><div style="font-size:16.5px;display:flex;gap:10px;align-items:center">Christmas tree<span class="chip" style="height:28px;font-size:12.5px;padding:0 10px">New</span></div>
+      <div class="sub" style="font-size:14px;margin-top:2px">On at 6:00 PM, off at bedtime. Every day.</div></div><span class="toggle"></span>
+      <span style="color:var(--muted);display:grid"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7l5 5-5 5"/></svg></span></div>
+    <div class="row" style="padding:12px 18px"><div style="flex:1"><div style="font-size:16.5px;display:flex;gap:10px;align-items:center">Lights at dusk</div>
+      <div class="sub" style="font-size:14px;margin-top:2px">20 minutes before sunset, the room goes to Movie.</div></div><span class="toggle"></span>
+      <span style="color:var(--muted);display:grid"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7l5 5-5 5"/></svg></span></div>
+  </div>
+  <div class="sec" style="position:absolute;left:393px;top:618px">Kitchen</div>
+  <div style="position:absolute;left:393px;top:642px;width:972px;display:grid;gap:8px">
+    <div class="row" style="padding:12px 18px"><div style="flex:1"><div style="font-size:16.5px;display:flex;gap:10px;align-items:center">Lights when someone walks in</div>
+      <div class="sub" style="font-size:14px;margin-top:2px">When there’s motion, after dark, the room is In use.</div></div><span class="toggle"></span>
+      <span style="color:var(--muted);display:grid"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7l5 5-5 5"/></svg></span></div>
+    <div class="row" style="padding:12px 18px"><div style="flex:1"><div style="font-size:16.5px;display:flex;gap:10px;align-items:center">Garage left open</div>
+      <div class="sub" style="font-size:14px;margin-top:2px">When the garage door is open for 10 minutes, the lights mark the far end.</div></div><span class="toggle"></span>
+      <span style="color:var(--muted);display:grid"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 7l5 5-5 5"/></svg></span></div>
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

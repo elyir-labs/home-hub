@@ -8,6 +8,7 @@
  */
 import type { Device } from './api'
 import { cap, done, isDead, roomOf, store } from './store'
+import { t } from './words'
 
 export const isCharger = (d: Device) => cap(d) === 'charger'
 export const isCharging = (d: Device) => d.state === 'charging'
@@ -16,9 +17,9 @@ export const kw = (p: unknown) => typeof p === 'number' ? `${p.toFixed(1)} kW` :
 
 /** What its card says. */
 export function chargerWords(d: Device): string {
-  if (isDead(d)) return 'Not answering'
-  if (isCharging(d)) return kw(d.attrs.power) ? `Charging · ${kw(d.attrs.power)}` : 'Charging'
-  return d.state === 'plugged' ? 'Plugged in' : 'Ready'
+  if (isDead(d)) return t('devices.notAnswering')
+  if (isCharging(d)) return kw(d.attrs.power) ? t('devices.chargingAt', { power: kw(d.attrs.power) }) : t('devices.charging')
+  return d.state === 'plugged' ? t('devices.pluggedIn') : t('devices.ready')
 }
 
 export type ChargerLine = { id: string; title: string; sub: string; device: Device }
@@ -30,7 +31,7 @@ export function chargerBand(): ChargerLine[] {
     .map(d => {
       const room = roomOf(d)?.name ?? ''
       return isCharging(d)
-        ? { id: d.id, device: d, title: 'The car is charging', sub: [kw(d.attrs.power), room].filter(Boolean).join(' · ') }
-        : { id: d.id, device: d, title: 'The car stopped charging', sub: room }
+        ? { id: d.id, device: d, title: t('devices.carCharging'), sub: [kw(d.attrs.power), room].filter(Boolean).join(' · ') }
+        : { id: d.id, device: d, title: t('devices.carStopped'), sub: room }
     })
 }

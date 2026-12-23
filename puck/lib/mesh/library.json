@@ -1,0 +1,6 @@
+{
+  "name": "mesh",
+  "version": "0.1.0",
+  "description": "Bluetooth Mesh as the standard defines it: key derivation, the network and transport layers, and the provisioner's handshake. Nothing of any one maker's devices.",
+  "build": { "srcDir": "src", "includeDir": "src" }
+}

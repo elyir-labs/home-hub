@@ -1,0 +1,20 @@
+{
+  "about": "What happened, under This house (the catch-up for somebody who just walked in, and the full log), and Who changed what (the record of changes to the house, behind the passcode). The findings, group headings and change sentences come from the hub; only the frame is here.",
+  "words": {
+    "nothingNew": { "text": "Nothing worth catching up on. Nothing has been left on, no door has been left open, and nobody new has been added.", "where": "What happened, when the hub found nothing to report", "note": "The page's own first line and every finding come from the hub (brain/hub/happened.py)" },
+    "logTitle": { "text": "Everything that happened", "where": "Folded button near the foot of What happened that opens the full log" },
+    "logSub": { "text": "Newest first. Devices turning on and off are kept for 30 days, and everything else for 6 months.", "where": "Small line under Everything that happened", "note": "Only the newest 60 entries are shown. KEEP in brain/hub/events.py: state and action rows 30 days, the other kinds 180; changes to the house are a year, on their own list" },
+    "logEmpty": { "text": "Nothing written down yet.", "where": "Inside the opened Everything that happened log when it is empty" },
+    "changesTitle": { "text": "Who changed what", "where": "Button at the foot of What happened that opens the Who changed what page" },
+    "changesGated": { "text": "needs the passcode", "where": "Small lowercase tag with a lock beside Who changed what on What happened", "note": "The hub only asks for it when the house has a passcode" },
+    "changesSub": { "text": "Renames, rooms, accounts, routines and phones, and which phone asked for each.", "where": "Small line under Who changed what on What happened" },
+
+    "changesLede": { "text": "Every change that needs the passcode, and which phone asked for it, kept for a year.", "where": "First line of the Who changed what page", "note": "Exactly what needs the passcode to do is what is listed here; 365 days (A_YEAR in brain/hub/events.py)" },
+    "changesEmpty": { "text": "Nothing has been changed about the house yet.", "where": "Who changed what when there is nothing to list" },
+    "showOlder": { "text": "Show older changes", "where": "Button at the foot of Who changed what when more rows are folded away", "note": "Each tap shows 30 more" },
+    "showOlderSub": { "one": "1 more. The house keeps them for a year.", "other": "{n} more. The house keeps them for a year.", "where": "Small line under Show older changes; {n} is how many rows are still folded away" },
+    "mostRecent": { "text": "Showing the most recent changes. Older ones are kept for a year.", "where": "Foot of Who changed what when the hub sent only the newest changes and has older ones" },
+    "beforeCode": { "text": "Before the passcode was set on {date} the house could not tell its phones apart, so changes from before then say {someone} and nothing more.", "where": "Note at the foot of Who changed what, on a house that has set a passcode; {date} is the day it was set, in bold; {someone} is the someone entry, in bold" },
+    "someone": { "text": "Someone", "where": "Bold word inside the note at the foot of Who changed what", "note": "Must match the word the hub writes for an unknown person in each row (brain/hub/happened.py)" }
+  }
+}

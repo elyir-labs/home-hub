@@ -38,13 +38,13 @@ test('below the top: what it does, the day, the pretend house, what it works wit
   assert.deepEqual(order, [...order].sort((a, b) => a - b))
   const ways = [...page.slice(at('id="get"'), at('id="anywhere"')).matchAll(/<h3>(.*?)<\/h3>/g)].map((m) => m[1])
   assert.deepEqual(ways, ['On a computer you have', 'On a new Raspberry Pi 5', 'Ready to plug in'])
-  assert.match(text(page), /Free at home\. \$3 a month to use it anywhere\./)
+  assert.match(text(page), /Free at home\. Away from home is coming\./)
 })
 
 test("the command is the site's own, and the pretend house starts when asked, at /try", () => {
   assert.match(page, /curl -fsSL https:\/\/hub\.elyir\.com\/install \| sudo bash/)
   const pretend = page.slice(at('id="try"'), at('id="get"'))
-  assert.match(text(pretend), /A whole house that isn't real\. Tap the lights, run Bedtime, type kitchen lights off ?\. It starts when you ask/)
+  assert.match(text(pretend), /A pretend house on the hub’s real screens\. Tap the lights, run Bedtime or type kitchen lights off ?\. Nothing loads until you start it\./)
   assert.match(pretend, /<a class="veil" href="\/try\/"><span>Start the pretend house<\/span><\/a>/)
   assert.ok(!pretend.includes('<iframe'), 'nothing of the house loads until somebody asks')
 })
@@ -81,7 +81,7 @@ test('what it does, what it works with and the questions are design/site-more\'s
 })
 
 test('nobody signs in to a house, and the page says "your household", not our "let in"', () => {
-  assert.match(page, /<a class="signin" href="https:\/\/houses\.elyir\.app">Open your house<\/a>/)
+  assert.match(page, /<a class="signin" href="https:\/\/home\.elyir\.com">Open your house<\/a>/)
   for (const phrase of ['Sign in', 'let in', 'from outside']) assert.ok(!text(page).includes(phrase), `the page says ${phrase}`)
 })
 

@@ -23,13 +23,13 @@ test.describe('on a phone', () => {
   test('a phone that has not moved gets one line, and it opens the move', async ({ page }) => {
     await withAddress(page)
     await page.goto('/')
-    const line = page.locator('.nudge', { hasText: 'A new link for the house' })
+    const line = page.locator('.nudge', { hasText: 'The house works away from home now' })
     await expect(line).toHaveCount(1)
-    await expect(line).toContainText('Switch this phone to houses.elyir.app')   // into the app since 3 October (design/houses/, MoveToApp)
+    await expect(line).toContainText('Switch this phone to home.elyir.com once')   // into the app since 3 October (design/houses/, MoveToApp), at home.elyir.com since 22 December
     await line.click()
     const move = page.locator('main.move')
     await expect(move.locator('h1')).toHaveText('One app for your houses.')
-    await expect(move.locator('.setup-lede')).toContainText('houses.elyir.app')
+    await expect(move.locator('.setup-lede')).toContainText('home.elyir.com')
     await expect(move.locator('.move-steps li')).toHaveCount(3)
     await expect(move.locator('.move-steps li').nth(1)).toContainText('Add it to your Home Screen')
     // Nothing of the house shows under the page, and Not now is beside the button.
@@ -43,17 +43,23 @@ test.describe('on a phone', () => {
   test('This house has the way into the app too, for a phone not in it yet', async ({ page }) => {
     await withAddress(page)
     await page.goto('/?sheet=house')
-    const door = page.getByRole('button', { name: /Add this phone to Houses/ })
+    const door = page.getByRole('button', { name: /Add this phone to Elyir Home/ })
     await expect(door).toBeVisible()
     await door.click()
     await expect(page.locator('main.move h1')).toHaveText('One app for your houses.')
+    // This house closes, so the page is what the tap shows and not something behind it (12 December).
+    await expect(page.locator('.house-panel, [role="dialog"]')).toHaveCount(0)
+    const go = page.locator('main.move').getByRole('button', { name: 'Switch this phone' })
+    const box = (await go.boundingBox())!
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('button')?.textContent?.trim(), [box.x + box.width / 2, box.y + box.height / 2])
+    expect(hit, 'nothing lies over the switch').toBe('Switch this phone')
   })
 
   test('a phone that is in the app, and the wall, get no line', async ({ page }) => {
     await withAddress(page, { ...ME, phone: { ...ME.phone, moved: true, in_app: true } })
     await page.goto('/')
     await expect(page.locator('.nudge').first()).toBeVisible()            // the band is up, so an absence means something
-    await expect(page.locator('.nudge', { hasText: 'A new link for the house' })).toHaveCount(0)
+    await expect(page.locator('.nudge', { hasText: 'The house works away from home now' })).toHaveCount(0)
   })
 
   test('People on a phone puts the two answers under the name, with Remove still on the first line', async ({ page }) => {
@@ -72,7 +78,7 @@ test.describe('on a phone', () => {
     await page.goto('/?away=1')
     await expect(page.locator('main.away h1')).toHaveText('Set to Home only.')
     await expect(page.locator('main.away')).toContainText('This phone works on your home Wi‑Fi. Someone with the passcode can set it to Anywhere, in People.')
-    await expect(page.locator('main.away .setup-status')).toHaveText(/This opens by itself as soon as they do\./)
+    await expect(page.locator('main.away .setup-status')).toHaveText(/This opens by itself when they do\./)
   })
 })
 
@@ -99,12 +105,28 @@ test.describe('on the wall', () => {
       expect(sw.x + sw.width).toBeLessThan(rm.x)          // the choice sits before Remove, on the same line
       expect(Math.abs((sw.y + sw.height / 2) - (rm.y + rm.height / 2))).toBeLessThan(6)
     }
-    await expect(page.locator('.hub-rows')).toContainText('at maple-court.elyir.app')
+    await expect(page.locator('.hub-rows')).toContainText('Set one to Anywhere and it works wherever you are.')
+    await expect(page.locator('.hub-rows')).not.toContainText('elyir.app')
     await expect(page.locator('.hub-rows')).not.toContainText('From outside')
     const pick = rows.nth(1).getByRole('radiogroup')
     await pick.getByRole('radio', { name: 'Anywhere' }).click()
     await expect(pick.getByRole('radio', { name: 'Anywhere' })).toHaveAttribute('aria-checked', 'true')
     await pick.getByRole('radio', { name: 'Home only' }).click()        // and back, so the mock reads the same next run
     await expect(pick.getByRole('radio', { name: 'Home only' })).toHaveAttribute('aria-checked', 'true')
+  })
+
+  test('a computer in the app can be set to Anywhere, like a phone, while the wall still cannot', async ({ page }) => {
+    await withAddress(page, { ...ME, phone: { ...ME.phone, id: 'w', name: 'This wall', kind: 'wall', how: 'setup' } })
+    await page.route('**/status', async r => { const res = await r.fetch(); const j = await res.json(); await r.fulfill({ json: { ...j, locked: true } }) })
+    const mac = { id: 'mac', name: "Jordan's Mac", kind: 'wall', joined: Date.now() / 1000 - 86400, expires: null, remote: false, last_seen: Date.now() / 1000, how: 'wall', me: false, in_app: true }
+    let asked: unknown = null
+    await page.route('**/phones', async r => { const j = await (await r.fetch()).json(); await r.fulfill({ json: { ...j, phones: [...j.phones, mac] } }) })
+    await page.route('**/phones/mac/remote', r => { asked = r.request().postDataJSON(); mac.remote = true; return r.fulfill({ json: mac }) })
+    await page.goto('/?sheet=people')
+    const row = page.locator('.phones li', { hasText: "Jordan's Mac" })
+    await row.getByRole('radio', { name: 'Anywhere' }).click()
+    await expect(row.getByRole('radio', { name: 'Anywhere' })).toHaveAttribute('aria-checked', 'true')
+    expect(asked).toEqual({ remote: true })
+    await expect(page.locator('.phones li').filter({ has: page.locator('.phones-name', { hasText: 'Wall screen' }) }).locator('.phones-where')).toHaveText('Home only')
   })
 })

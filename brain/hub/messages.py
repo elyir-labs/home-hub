@@ -14,7 +14,8 @@ The class is the one thing that will decide where a message goes, never the call
   receipt    the screen that asked, for a breath. The only class the panel may raise on its own
   house      a toast on every screen at home, and the log
   attention  the band until somebody answers it, and the log
-  alert      the band, the log, and a push with a sound. The household's list, not ours: none ship
+  alert      a push that sounds at any hour, to the phones that want it. A short list of the house's own, each with
+             a switch on every phone (design/urgent/, A with B's list; urgent.py)
 
 A message with more than one way of being said keeps them together under `also`, because they are one
 message -- a light that has gone quiet is the same news whether or not the house knows since when.
@@ -27,6 +28,9 @@ CLASSES = ("receipt", "house", "attention", "alert")
 
 @dataclass(frozen=True)
 class Message:
+    """`head` is the thing, `state` its state in the words its tile uses, and `text` the sentence under them: what
+    still works and what to do (design/words-band-messages/, B). A message with no state is somebody else's words,
+    and `text` is the whole of it. `also` holds the other ways of saying it, each overriding any of the three."""
     id: str
     cls: str
     text: str
@@ -34,15 +38,20 @@ class Message:
     back: dict = field(default_factory=dict)
     more: str | None = None
     also: dict = field(default_factory=dict)
+    head: str | None = None
+    state: str | None = None
 
 
 class _Fill(string.Formatter):
     """`{name!u}` starts a sentence with it, `{name!l}` puts it mid-sentence, `{why!S}` makes a reason
-    somebody else wrote into a sentence of ours: a capital, and a full stop unless it has its own."""
+    somebody else wrote into a sentence of ours: a capital, and a full stop unless it has its own. `{why!E}`
+    only adds the full stop, for a reason quoted after "It said:"."""
     def convert_field(self, value, conversion):
         if conversion == "u": return value[:1].upper() + value[1:]
         if conversion == "l": return value[:1].lower() + value[1:]
-        if conversion == "S": return value[:1].upper() + value[1:] + ("" if value[-1:] in (".", "!", "?") else ".")
+        if conversion in ("S", "E"):
+            end = "" if value[-1:] in (".", "!", "?") else "."
+            return (value[:1].upper() + value[1:] if conversion == "S" else value) + end
         return super().convert_field(value, conversion)
 
 
@@ -51,57 +60,82 @@ _FILL = _Fill()
 GONE_FOR_GOOD = {"do": "It’s gone, remove it", "act": "forget", "yes": "Yes, remove {name}",
                  "ask": "Remove {name} from the house? It comes off the app or account it came from too."}
 PART_WAYS = {"restart": {"do": "Restart {name}", "act": "part"},
-             "quick": {"do": "Quick restart", "act": "restart", "ask": "{name} did not come back. Restart the hub? Lights and switches keep working.",
+             "quick": {"do": "Quick restart", "act": "restart", "ask": "{name} didn’t come back. Restart the hub? Lights and switches keep working.",
                        "yes": "Quick restart", "no": "Not now"}}
 UPDATE_AGAIN = {"again": {"do": "Try again", "act": "update"}}
 BACK_UP = {"backup": {"do": "Back up", "act": "backup"}}
-BRIDGE_TAIL = " Its switches still work on the wall — the hub just can’t see them. Plug it into the hub for a minute to set it right."
+BRIDGE_STILL = "Its switches still work, but the hub can’t see them. Plug it into the hub for a minute to fix it."
+SIGN_IN_SO = "Its devices don’t update until you do."
+NOT_INSTALLED = "The hub couldn’t check it, so it kept the version it has. Nothing has changed, and the house is working normally."
 
 TABLE = (
-    Message("device.offline", "attention", "{name} has not answered since {when}.", "device",
+    Message("device.offline", "attention", "", "device", head="{name}", state="Not answering since {when}",
             back={"check": {"do": "Check again", "act": "check"}, "forget": GONE_FOR_GOOD},
-            also={"unsure": "{name} is not answering."}),
-    Message("bridge.quiet", "attention", "{name} has not answered since {when}." + BRIDGE_TAIL, "bridge",
+            also={"unsure": {"state": "Not answering"}}),
+    Message("bridge.quiet", "attention", BRIDGE_STILL, "bridge", head="{name}", state="Not answering since {when}",
             back={"forget": {"do": "It’s gone, remove it", "act": "bridge", "yes": "Yes, remove it", "no": "Keep it",
-                             "ask": "Remove {name!l}? Its switches stop appearing here; they keep working on the wall."}},
-            also={"moved": "{name} has not answered since the Wi‑Fi changed to {network}." + BRIDGE_TAIL,
-                  "unsure": "{name} has not answered." + BRIDGE_TAIL}),
-    Message("storage.low", "attention", "The hub's storage is nearly full: {left} left.", "hub"),
-    Message("account.signed_out", "attention", "{name} needs signing in again.", "account",
+                             "ask": "Remove {name!l}? Its switches stop showing here, but they still work."}},
+            also={"moved": {"state": "Not answering since the Wi‑Fi changed to {network}"},
+                  "unsure": {"state": "Not answering"}}),
+    # A placed bridge that has found no light switch for five minutes says so on its light (breathing red,
+    # design/puck-light/, C); the wall screen says it too, because the wall screen is what a household reads (B's line).
+    Message("bridge.far", "attention", "They still work, but the hub can’t see or change them. A socket nearer one of them usually fixes it.",
+            "bridge", head="{name}", state="Out of reach of the light switches since {when}"),
+    Message("storage.low", "attention", "{left} left.", "hub", head="The hub", state="Storage nearly full"),
+    Message("account.signed_out", "attention", SIGN_IN_SO, "account", head="{name}", state="Needs you to sign in",
             back={"sign_in": {"do": "Sign in again", "act": "flow"}},
-            also={"titled": "{name} needs signing in again: {title}."}),
-    Message("account.check", "attention", "{name} needs a setting checked.", "account",
+            also={"titled": {"head": "{name} ({title})"}}),
+    Message("account.check", "attention", "", "account", head="{name}", state="Needs a setting checked",
             back={"check": {"do": "Check it", "act": "flow"}},
-            also={"titled": "{name} needs a setting checked: {title}."}),
-    Message("part.signed_out", "attention", "{name} needs signing in again.", "part"),
-    Message("part.stopped", "attention", "{name} is not working. {why!S}", "part", back=PART_WAYS,
-            also={"quiet": "{name} is not working."}),
-    Message("part.unplugged", "attention", "{name} is not plugged in. {then}", "part", back=PART_WAYS,
-            also={"bare": "{name} is not plugged in."}),
-    Message("entry.failed", "attention", "{name} could not connect: {reason}", "entry",
+            also={"titled": {"head": "{name} ({title})"}}),
+    Message("part.signed_out", "attention", "", "part", head="{name}", state="Needs you to sign in"),
+    Message("part.stopped", "attention", "{why!S}", "part", head="{name}", state="Stopped", back=PART_WAYS,
+            also={"quiet": {"text": ""}}),
+    Message("part.unplugged", "attention", "{then}", "part", head="{name}", state="Not plugged in", back=PART_WAYS,
+            also={"bare": {"text": ""}}),
+    Message("entry.failed", "attention", "It said: {reason!E}", "entry", head="{name}", state="Couldn’t connect",
             back={"again": {"do": "Try again", "act": "entry"}},
-            also={"bare": "{name} could not connect."}),
-    Message("hub.restarts", "attention", "The hub has restarted {count} times in the past hour. Something is wrong that restarting is not fixing.", "hub",
-            back={"full": {"do": "Full restart", "act": "restart", "ask": "A quick restart has not helped. Try the next one up?",
+            also={"bare": {"text": ""}}),
+    Message("hub.restarts", "attention", "Restarting hasn’t fixed it. A full restart goes one step deeper.", "hub",
+            head="The hub", state="Restarted {count} times in the past hour",
+            back={"full": {"do": "Full restart", "act": "restart", "ask": "A quick restart hasn’t helped. Try the next one up?",
                            "yes": "Yes, try that", "no": "Not now"},
-                  "power": {"do": "Power off and on", "act": "restart", "ask": "A full restart has not helped. Try the next one up?",
+                  "power": {"do": "Power off and on", "act": "restart", "ask": "A full restart hasn’t helped. Try the next one up?",
                             "yes": "Yes, try that", "no": "Not now"}}),
-    Message("hub.restarted_itself", "attention", "The hub stopped answering at {when} and started itself again. Nobody asked it to.", "hub"),
-    Message("hub.power_lost", "attention", "The hub has lost power {count} times this week, and each time {part} did not start again by itself.", "hub",
+    Message("hub.restarted_itself", "attention", "It stopped answering, and nobody asked it to restart.", "hub",
+            head="The hub", state="Restarted itself at {when}"),
+    Message("hub.power_lost", "attention", "Each time, {part} didn’t start again by itself.", "hub",
+            head="The hub", state="Lost power {count} times this week",
             back=BACK_UP, more="A power cut can wear out the hub's memory card. A backup now means nothing is lost if it goes.",
-            also={"several": "The hub has lost power {count} times this week, and each time part of the hub did not start again by itself."}),
-    Message("hub.part_restarted", "attention", "{part!u} did not start again by itself {count} times this week, and the hub had to start it.", "hub",
-            back=BACK_UP, more="Something is wrong that starting it again is not fixing. A backup now means nothing is lost if it gets worse.",
-            also={"several": "Part of the hub did not start again by itself {count} times this week, and the hub had to start it."}),
-    Message("update.refused", "house", "Version {version} could not be checked, so the hub did not install it. Nothing has changed and the house is working normally.", "hub",
-            also={"unnamed": "The last update could not be checked, so the hub did not install it. Nothing has changed and the house is working normally."}),
-    Message("update.put_back", "attention", "Version {version} did not start, so the hub put back the one it was on. Everything is working; you can try it again from here.", "hub",
-            back=UPDATE_AGAIN,
-            also={"unnamed": "The last update did not start, so the hub put back the one it was on. Everything is working; you can try it again from here."}),
-    Message("update.stuck", "attention", "Version {version} did not start, and the hub could not put back the one it was on. Try it again; if this keeps happening, get in touch with us.", "hub",
-            back=UPDATE_AGAIN,
-            also={"unnamed": "The last update did not start, and the hub could not put back the one it was on. Try it again; if this keeps happening, get in touch with us."}),
-    Message("update.unfinished", "attention", "The last update did not finish. You can try it again from here.", "hub", back=UPDATE_AGAIN),
+            also={"several": {"text": "Each time, part of the hub didn’t start again by itself."}}),
+    Message("hub.part_restarted", "attention", "The hub had to start it each time.", "hub",
+            head="{part!u}", state="Didn’t start by itself {count} times this week",
+            back=BACK_UP, more="Starting it again hasn’t fixed what’s wrong. A backup now means nothing is lost if it gets worse.",
+            also={"several": {"head": "Part of the hub"}}),
+    Message("update.refused", "house", NOT_INSTALLED, "hub", head="Version {version}", state="Not installed",
+            also={"unnamed": {"head": "The last update"}}),
+    Message("update.put_back", "attention", "The hub went back to the version it was on, and everything is working. You can try it again from here.",
+            "hub", head="Version {version}", state="Didn’t start", back=UPDATE_AGAIN,
+            also={"unnamed": {"head": "The last update"}}),
+    Message("update.stuck", "attention", "The hub couldn’t go back to the version it was on. Try it again, and if this keeps happening, get in touch with us.",
+            "hub", head="Version {version}", state="Didn’t start", back=UPDATE_AGAIN,
+            also={"unnamed": {"head": "The last update"}}),
+    Message("update.unfinished", "attention", "You can try it again from here.", "hub", head="The last update", state="Didn’t finish",
+            back=UPDATE_AGAIN),
+    # What may wake somebody (urgent.py). `right` is said in the same notification, without a sound, once it is put right.
+    Message("door.left_open", "alert", "", "door", head="{name}", state="Open since {when}",
+            also={"right": {"state": "Closed at {when}", "text": "It was open for {lasted}."}}),
+    Message("door.unlocked", "alert", "", "door", head="{name}", state="Unlocked since {when}",
+            also={"right": {"state": "Locked at {when}", "text": "It was unlocked for {lasted}."}}),
+    Message("garage.left_open", "alert", "", "door", head="{name}", state="Open since {when}",
+            also={"right": {"state": "Closed at {when}", "text": "It was open for {lasted}."}}),
+    Message("door.rang", "alert", "", "door", head="{name}", state="Somebody is at the door"),
+    Message("smoke.found", "alert", "", "sensor", head="{name}", state="Smoke since {when}",
+            also={"right": {"state": "Clear at {when}", "text": "It reported smoke for {lasted}."}}),
+    Message("co.found", "alert", "", "sensor", head="{name}", state="Carbon monoxide since {when}",
+            also={"right": {"state": "Clear at {when}", "text": "It reported carbon monoxide for {lasted}."}}),
+    Message("water.found", "alert", "", "sensor", head="{name}", state="Water since {when}",
+            also={"right": {"state": "Dry at {when}", "text": "It reported water for {lasted}."}}),
     # The words of these three are somebody else's: the controller's (controller.py), the printer's own
     # screen, and the person who wrote the routine. The catalog gives them an id and a class, not a sentence.
     Message("strip.held", "attention", "{row}", "strip", back={"open": {"do": "Show me", "act": "open"}}),
@@ -112,15 +146,28 @@ TABLE = (
 CATALOG = {m.id: m for m in TABLE}
 
 
-def say(mid: str, how: str | None = None, /, **holes) -> str:
+def parts(mid: str, how: str | None = None, /, **holes) -> tuple[str | None, str | None, str]:
+    """The thing, its state and the sentence under them, filled. The first two are None for somebody else's words."""
     m = CATALOG[mid]
-    return _FILL.vformat(m.also[how] if how else m.text, (), holes)
+    o = m.also.get(how, {}) if how else {}
+    fill = lambda t: None if t is None else _FILL.vformat(t, (), holes)
+    return fill(o.get("head", m.head)), fill(o.get("state", m.state)), fill(o.get("text", m.text))
+
+
+def say(mid: str, how: str | None = None, /, **holes) -> str:
+    """The message as one line, for wherever one line is all there is: the log, a toast, a push."""
+    head, state, text = parts(mid, how, **holes)
+    if state is None: return text
+    line = f"{head}: {state[:1].lower()}{state[1:]}."
+    return f"{line} {text}" if text else line
 
 
 def said(mid: str, how: str | None = None, /, **holes) -> dict:
-    """The fields every message carries wherever it is shown: what it is, its class, and its words."""
+    """The fields every message carries wherever it is shown: what it is, its class, its line, and its parts."""
     m = CATALOG[mid]
+    head, state, text = parts(mid, how, **holes)
     out = {"id": mid, "class": m.cls, "text": say(mid, how, **holes)}
+    if state is not None: out.update(head=head, state=state, sub=text)
     if m.more is not None: out["more"] = _FILL.vformat(m.more, (), holes)
     return out
 

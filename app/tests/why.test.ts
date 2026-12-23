@@ -7,7 +7,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Event, Routine } from '../src/api'
 import { store } from '../src/store'
-import { condWords, dur, explain, left, placeName, routineWords, setByLine, triggerWords } from '../src/why'
+import { condWords, dur, explain, left, placeName, routineWords, keptOut, triggerWords } from '../src/why'
 
 const room = (id: string, name: string, extra: Record<string, any> = {}) =>
   ({ id, name, devices: [], intent: 'unknown', set_by: null, hold_until: null, ...extra }) as any
@@ -161,26 +161,35 @@ describe('naming a place', () => {
   })
 })
 
-describe('the line on a room saying who set it', () => {
-  const now = 1_757_600_000_000
+describe('the line on a room, said only when a hand kept a routine out (design/room-head/, C)', () => {
+  const now = 1_757_600_000_000, s = now / 1000
+  const plug = { id: 'p1', name: 'Workbench plug', room_id: 'garage', capability: 'switch', state: 'on', attrs: {} }
+  const garage = (extra: Record<string, any> = {}) => room('garage', 'Garage', { devices: [plug], hold_until: s + 3600, ...extra })
+  const held = (e: Partial<Event> = {}) => event({ ts: s - 600, kind: 'held', subject: 'p1', new: 'off', detail: JSON.stringify({ rule: 'r1', until: s + 3600 }), ...e })
 
-  it('says nothing when nobody has touched it and no routine has run', () => {
-    expect(setByLine(room('living', 'Living room'), now)).toBeNull()
+  it('says nothing about a hold that has kept nothing out, which is nearly every hold', () => {
+    expect(keptOut(garage(), [], now)).toBeNull()
   })
 
-  it('credits a routine', () => {
-    const line = setByLine(room('living', 'Living room', { intent: 'movie', set_by: 'rule:evening' }), now)
-    expect(line).toEqual({ icon: 'sparkle', text: 'Movie · by a routine' })
+  it('says what a routine wanted of a thing here, and how long the hand still holds', () => {
+    expect(keptOut(garage(), [held()], now)!.text).toMatch(/^A routine wanted Workbench plug off at .+\. Left as you set it for 1 h more\.$/)
   })
 
-  it('credits a hand, and says how long routines will stay away', () => {
-    const line = setByLine(room('living', 'Living room', { intent: 'movie', set_by: 'user', hold_until: now / 1000 + 3600 }), now)
-    expect(line!.text).toBe('Movie · by hand, 1 h left')
+  it('says what a routine wanted of the room itself', () => {
+    const e = held({ subject: 'garage', new: 'empty' })
+    expect(keptOut(garage(), [e], now)!.text).toMatch(/^A routine wanted .+ at .+\. Left as you set it for 1 h more\.$/)
   })
 
-  it('explains a hold even when nothing set the room, so a quiet room is not a mystery', () => {
-    const line = setByLine(room('living', 'Living room', { hold_until: now / 1000 + 600 }), now)
-    expect(line!.text).toBe('Used by hand · routines stay out for 10 min')
+  it('forgets a routine kept out by a hold that has since ended, even under a new one', () => {
+    expect(keptOut(garage(), [held({ detail: JSON.stringify({ rule: 'r1', until: s - 60 }) })], now)).toBeNull()
+  })
+
+  it('says nothing once the room is no longer held', () => {
+    expect(keptOut(garage({ hold_until: s - 1 }), [held()], now)).toBeNull()
+  })
+
+  it('is not told about another room\'s things', () => {
+    expect(keptOut(garage(), [held({ subject: 'k1' })], now)).toBeNull()
   })
 })
 

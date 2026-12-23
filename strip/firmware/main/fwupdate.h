@@ -15,7 +15,8 @@
 //
 // A new image boots unconfirmed and confirms itself only when the strip is doing its job -- an address,
 // the broker, and a light driver that started. Otherwise it asks the bootloader to take it back, which
-// needs CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE in the bootloader a cable put there. The highest version
+// needs CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE in the bootloader a cable put there -- or, on an SP803E,
+// which keeps the bootloader WLED left, the image keeps its own trial (trial.h). The highest version
 // it has confirmed is a floor, and a version that came back twice is not taken again.
 #pragma once
 

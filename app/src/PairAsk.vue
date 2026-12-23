@@ -9,6 +9,7 @@
 import { ref } from 'vue'
 import { pairSpeakers, type Device, type Room } from './api'
 import { notify, shortName } from './store'
+import { t } from './words'
 
 const props = defineProps<{ lead: Device; other: Device; room: Room }>()
 const emit = defineEmits<{ done: [] }>()
@@ -24,12 +25,12 @@ async function answer(pair: boolean) {
 
 <template>
   <div class="sheet-back pair-ask-back" @click.self="emit('done')">
-    <div class="sheet pair-ask" role="dialog" aria-label="Are these two one pair?">
-      <h2 class="pair-ask-title">Are these two one pair?</h2>
-      <p class="pair-ask-lede">The {{ n(lead) }} and the {{ n(other) }} are playing the same song in the {{ room.name.toLowerCase() }}. As a pair, they're one card that plays, pauses and turns up together.</p>
+    <div class="sheet pair-ask" role="dialog" :aria-label="t('asks.pairHead')">
+      <h2 class="pair-ask-title">{{ t('asks.pairHead') }}</h2>
+      <p class="pair-ask-lede">{{ t('asks.pairLede', { first: n(lead), second: n(other), room: room.name.toLowerCase() }) }}</p>
       <div class="pair-ask-opts">
-        <button class="button big" :class="{ busy }" @click="answer(true)">One pair</button>
-        <button class="button ghost big" :class="{ busy }" @click="answer(false)">Two speakers</button>
+        <button class="button big" :class="{ busy }" @click="answer(true)">{{ t('asks.onePair') }}</button>
+        <button class="button ghost big" :class="{ busy }" @click="answer(false)">{{ t('asks.twoSpeakers') }}</button>
       </div>
     </div>
   </div>

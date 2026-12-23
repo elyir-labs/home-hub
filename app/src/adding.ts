@@ -14,22 +14,24 @@
  * the hub still picks between them. They stopped being the question on the way in.
  */
 import type { Device } from './api'
+import { knockWords } from './knock'
 import { reloadHome, store } from './store'
 import { unitsOf, type UnitRow } from './units'
 import { names } from './printers'
+import { t } from './words'
 
 /** The doors of beat one. Four is the whole catalogue; a fifth means the taxonomy is wrong. */
 export type DoorId = 'wall' | 'thing' | 'brand' | 'house'
 /** Beat two, by what the object can do about proving it is the one in your hand. */
-export type Proof = 'blink' | 'press' | 'code' | 'signin' | 'house'
+export type Proof = 'tap' | 'blink' | 'press' | 'code' | 'signin' | 'house'
 
 export type Door = { id: DoorId; icon: string; title: string; sub: string; proof: Proof }
 
 const DOORS: Door[] = [
-  { id: 'wall', icon: 'switch', title: 'A switch on the wall', sub: 'A switch or dimmer, new or already up', proof: 'blink' },
-  { id: 'thing', icon: 'plug', title: 'A plug, bulb or sensor', sub: 'Something out of a box, in your hand', proof: 'press' },
-  { id: 'brand', icon: 'plus', title: 'Something with its own app', sub: 'Hue, Sonos, Ring, a thermostat…', proof: 'signin' },
-  { id: 'house', icon: 'home', title: 'Another screen, or a bridge', sub: 'A tablet for another room, or a bridge for your wall switches', proof: 'house' },
+  { id: 'wall', icon: 'switch', title: t('adding.wallTitle'), sub: t('adding.wallSub'), proof: 'tap' },
+  { id: 'thing', icon: 'plug', title: t('adding.thingTitle'), sub: t('adding.thingSub'), proof: 'press' },
+  { id: 'brand', icon: 'plus', title: t('adding.brandTitle'), sub: t('adding.brandSub'), proof: 'signin' },
+  { id: 'house', icon: 'home', title: t('adding.houseTitle'), sub: t('adding.houseSub'), proof: 'house' },
 ]
 
 /** Which radios of the hub's own are up. The panel asks this to know what it can honestly offer. */
@@ -37,6 +39,16 @@ export const radiosUp = () => new Set((store.status?.drivers ?? []).filter(p => 
 /** The ones a thing joins by being pressed. Matter is not one of them: it joins by its printed code. */
 export const pressRadios = () => ['zigbee', 'zwave'].filter(r => radiosUp().has(r))
 export const matterUp = () => radiosUp().has('matter')
+/*
+ * SHARED FROM GOOGLE HOME (design/nest/, B with C's row). Something already set up in Google Home can be shared
+ * with the house by a code from Google Home's own menu: no account, no key of the home's own. A Nest search opens
+ * that first, with the Google account as the way on for what Google Home won't share; the row above the search
+ * opens it for anything else. Apple Home and Alexa share the same way and join the row once each is tried.
+ */
+export type Shared = 'nest' | 'google'
+export const sharedFirst = (domain: string): Shared | null => (domain === 'nest' && matterUp() ? 'nest' : null)
+export const sharedRow = () => matterUp()
+
 /** A bridge is set up, so the switches already in the walls can be reached at all. */
 export const bridged = () => (store.bridge?.bridges ?? 0) > 0
 
@@ -44,10 +56,48 @@ export const bridged = () => (store.bridge?.bridges ?? 0) > 0
    the catalogue is always there, and searching it needs nothing of the hub. */
 export function doors(): Door[] {
   return DOORS.filter(d =>
-    d.id === 'wall' ? bridged()
+    d.id === 'wall' ? bridged() || pressRadios().length > 0
     : d.id === 'thing' ? pressRadios().length > 0 || matterUp()
     : true)
 }
+
+/*
+ * A SWITCH ON THE WALL IS ONE ROW, whatever it talks (design/other-switch/, A on both pages). The house
+ * listens for three taps on each radio it has, half a minute apiece. Then, if it has the radio whose
+ * switches stay tied to the hub they were set up with, it changes what it listens for: the next taps
+ * free the switch, and the screen says so. Only that radio has anything to free.
+ */
+export const FIRST_TRY = 30_000
+export type Turn = { radio: string } | { free: true }
+export function tapTurns(radios: string[]): Turn[] {
+  const frees = radios.includes('zwave')
+  const listen: Turn[] = [...radios].sort((a, b) => Number(b === 'zwave') - Number(a === 'zwave')).map(radio => ({ radio }))
+  return frees ? [...listen, { free: true }] : listen
+}
+export const TAP = {
+  first: { head: t('adding.tapFirstHead'), desc: t('adding.tapFirstDesc'), note: t('adding.tapFirstNote') },
+  again: { head: t('adding.tapAgainHead'), desc: t('adding.tapAgainDesc'), note: '' },
+  freed: { head: t('adding.tapFreedHead'), desc: t('adding.tapFreedDesc'), note: '' },
+} as const
+export const TAP_SAID = t('adding.tapListening')
+
+/*
+ * THE CODE ON A SWITCH, WHATEVER KIND IT IS (design/other-switch/CodeOnA). A camera reads a square of
+ * dots and cannot be asked what sort it is, and neither can the person holding the phone. So the
+ * house looks at what was read: a bridge's switch carries 32 characters of hex, a switch that joins
+ * by itself a long run of digits starting 90, and a thing that talks over the Wi-Fi starts MT:.
+ * Anything else is sent where a switch's code has always gone, which says so if it cannot use it.
+ */
+export type CodeKind = 'bridge' | 'itself' | 'wifi'
+export function codeKind(code: string): CodeKind {
+  const c = code.trim()
+  return /^90\d{50,}$/.test(c) ? 'itself' : /^MT:/i.test(c) ? 'wifi' : 'bridge'
+}
+export const BY_CODE = {
+  point: t('adding.codePoint'),
+  wait: t('adding.codeWait'),
+  later: t('adding.codeLater'),
+} as const
 
 /*
  * What a beat-two piece hands back when somebody has proved which object is theirs and the house has
@@ -69,8 +119,32 @@ export type Caught = {
     asked under New devices, which opens on what was just added. */
 export const FITS = 4
 
-/** What beat three says while it works. `how_long` is honest or absent; never a guess dressed as one. */
-export type Working = { text: string; how_long?: string }
+/** What beat three says while it works. `how_long` is honest or absent; never a guess dressed as one.
+    A piece whose job has parts names them in `stages`, with `at` the one being worked on, and `watch`
+    asks where the house is up to now; the shell ticks them off (design/adding-wait/, B). */
+export type Working = { text: string; how_long?: string; stages?: string[]; at?: number; watch?: () => Promise<number | null> }
+/** Where a job stopped, for the screen that says it did: the same stages, the one it stopped at, and
+    `joined` when the thing is on the house all the same and Try again carries on with it. */
+export type Stopped = { joined?: string; stages?: string[]; at?: number; later?: boolean }
+
+/** How long one stage may run before its line says it is taking longer than usual. */
+export const SLOW_AFTER = 40_000
+export const SLOW_LINE = t('adding.slowLine')
+export const SLOW_HOW_LONG = t('adding.slowHowLong')
+
+export type Stage = { text: string; state: 'done' | 'live' | 'stopped' | 'waiting'; sub?: string }
+/** The stages as the waiting screen draws them: everything before `at` is done and stays done, `at` is
+    being worked on (or is where it stopped, with why), and the rest wait. */
+export function stagesOf(stages: string[], at: number, how: { slow?: boolean; stopped?: string } = {}): Stage[] {
+  return stages.map((text, i) => i < at ? { text, state: 'done' }
+    : i > at ? { text, state: 'waiting' }
+    : how.stopped !== undefined ? { text, state: 'stopped', sub: how.stopped }
+    : { text, state: 'live', ...(how.slow ? { sub: SLOW_LINE } : {}) })
+}
+
+/** Adding a wall switch, in the parts the hub says it is on (brain/hub/wallswitch.py, `adding`). */
+export const SWITCH_STAGES = [t('adding.stageFound'), t('adding.stageJoined'), t('adding.stageSetup'), t('adding.stageFinding')]
+export const SWITCH_AT: Record<string, number> = { join: 1, setup: 2, find: 3 }
 
 /*
  * What a piece wants on the button row. The piece knows WHAT it needs offering ("I can reach the
@@ -108,6 +182,19 @@ export async function whatArrived(before: Set<string>, tries = 6, from?: string)
   const now = arrivals(before)
   return now.length ? caughtFrom(now, from) : { many: true, from }
 }
+/** A thing reset and paired again while the house still had it brings nothing new to see arrive, and
+    was sent to look for itself under New devices. The radio says which it was, so it is asked its room
+    like anything else that joins. */
+export function rejoinedFrom(devices: Device[], hw: string | null | undefined, before: Set<string>, from?: string): Caught | null {
+  if (!hw) return null
+  const parts = devices.filter(d => d.hw === hw)
+  return parts.some(d => before.has(d.id)) ? caughtFrom(parts, from) : null
+}
+export async function rejoined(hw: string | null | undefined, before: Set<string>): Promise<Caught | null> {
+  if (!hw) return null
+  await reloadHome()
+  return rejoinedFrom(store.rooms.flatMap(r => r.devices), hw, before)
+}
 const arrivals = (before: Set<string>) => store.rooms.flatMap(r => r.devices).filter(d => !before.has(d.id))
 
 /** What arrived, as beat four needs it: counted in things, not entities, so a thermostat with its humidity
@@ -119,7 +206,7 @@ export function caughtFrom(arrived: Device[], from?: string): Caught {
     const u = units[0]
     return { device_id: u.lead.id, name: u.name, what: unitKind(u), unit: u.parts.length > 1, from }
   }
-  return { many: true, ids: arrived.map(d => d.id), from, what: units.map(unitKind).join(', and ') }
+  return { many: true, ids: arrived.map(d => d.id), from, what: units.map(unitKind).join(t('adding.kindsJoin')) }
 }
 
 /** What one thing is, said as a person would: a sensor that reads the temperature and sees people is a
@@ -127,18 +214,18 @@ export function caughtFrom(arrived: Device[], from?: string): Caught {
 export function unitKind(u: UnitRow): string {
   const base = (d: Device) => d.capability.split('.')[0]
   if (u.parts.some(d => base(d) === 'climate')) return kindOf('climate')
-  if (u.parts.every(d => base(d) === 'sensor' || base(d) === 'motion') && u.parts.some(d => d.capability === 'sensor.temperature')) return 'a temperature sensor'
+  if (u.parts.every(d => base(d) === 'sensor' || base(d) === 'motion') && u.parts.some(d => d.capability === 'sensor.temperature')) return t('adding.kindTemperature')
   return kindOf(base(u.lead))
 }
 
 /* What a thing is, in the words a person would use for it. Never a protocol, never a count of
    entities -- and when the house genuinely does not know, it says so rather than guessing. */
 const KINDS: Record<string, string> = {
-  light: 'a light', dimmer: 'a light that dims', switch: 'a switch', plug: 'a plug that switches',
-  lock: 'a lock', cover: 'a blind', climate: 'a thermostat', sensor: 'a sensor', motion: 'a motion sensor',
-  contact: 'a door sensor', camera: 'a camera', media: 'a speaker', fan: 'a fan', appliance: 'an appliance',
+  light: t('adding.kindLight'), dimmer: t('adding.kindDimmer'), switch: t('adding.kindSwitch'), plug: t('adding.kindPlug'),
+  lock: t('adding.kindLock'), cover: t('adding.kindCover'), climate: t('adding.kindClimate'), sensor: t('adding.kindSensor'), motion: t('adding.kindMotion'),
+  contact: t('adding.kindContact'), camera: t('adding.kindCamera'), media: t('adding.kindMedia'), fan: t('adding.kindFan'), appliance: t('adding.kindAppliance'),
 }
-export const kindOf = (capability?: string) => KINDS[capability ?? ''] ?? 'something new'
+export const kindOf = (capability?: string) => KINDS[capability ?? ''] ?? t('adding.kindUnknown')
 
 /*
  * The house's own sentence, turned back into a fragment.
@@ -236,23 +323,23 @@ export type BandLine = {
  * after their names.
  */
 const printerPhrase = (printers: { name: string }[]) => printers.length === 1
-  ? `${printers[0].name}, a 3D printer`
-  : `${names(printers.map(p => p.name))}, 3D printers`
+  ? t('adding.printerOne', { name: printers[0].name })
+  : t('adding.printerMany', { names: names(printers.map(p => p.name)) })
 
 const foundLine = (found: { title: string }[], printers: { name: string }[] = []): BandLine => {
   /* The words for one thing found nearby are the panel's own and predate all of this, so a house
      with nothing knocking sees no change at all. */
   if (found.length === 1 && !printers.length)
-    return { id: 'waiting', opens: 'add', title: `Found ${found[0].title}`, sub: 'Tap to add it to the house.' }
+    return { id: 'waiting', opens: 'add', title: t('adding.foundOne', { title: found[0].title }), sub: t('adding.foundOneSub') }
   if (!found.length && printers.length === 1)
-    return { id: 'waiting', opens: 'add', title: `Found ${printers[0].name}`, sub: 'A 3D printer. Tap to add it to the house.' }
+    return { id: 'waiting', opens: 'add', title: t('adding.foundPrinter', { name: printers[0].name }), sub: t('adding.foundPrinterSub') }
   const parts = [...found.slice(0, 3).map(f => f.title), ...(printers.length ? [printerPhrase(printers)] : [])]
-  return { id: 'waiting', opens: 'add', title: `Found ${found.length + printers.length} new things nearby`,
+  return { id: 'waiting', opens: 'add', title: t('adding.foundMany', { n: found.length + printers.length }),
            sub: parts.join(', ') + (found.length > 3 ? '…' : '') }
 }
 
 export function waitingBand(
-  found: { title: string }[], strip: { state?: string; since?: number } | null,
+  found: { title: string }[], strip: { state?: string; since?: number; kind?: string } | null,
   now = Date.now(), printers: { name: string }[] = [],
 ): BandLine[] {
   const knocking = stripWaiting(strip?.state)
@@ -261,17 +348,16 @@ export function waitingBand(
      instant it appeared. An unknown age is a new one: shout, and let the next hub be exact. */
   const fresh = knocking && (strip?.since == null || now - strip.since * 1000 < SHOUTS_FOR)
   if (fresh) return [
-    { id: 'knock', opens: 'strip', title: 'A light strip is here',
-      sub: 'Tap to set it up. It is lit, so you can see which one.' },
+    { id: 'knock', opens: 'strip', title: knockWords(strip?.kind).row, sub: knockWords(strip?.kind).bandSub },
     ...(any ? [foundLine(found, printers)] : []),
   ]
   if (!knocking) return any ? [foundLine(found, printers)] : []
   /* Folded: the knock has stopped being about itself and is one of the things waiting. */
   const n = found.length + printers.length + 1
-  const listed = [...found.slice(0, 3).map(f => f.title), ...printers.map(p => p.name), 'a light strip']
+  const listed = [...found.slice(0, 3).map(f => f.title), ...printers.map(p => p.name), knockWords(strip?.kind).folded]
   return [{
     id: 'waiting', opens: 'add',
-    title: n === 1 ? '1 thing waiting to be set up' : `${n} things waiting to be set up`,
+    title: t('adding.waitingFolded', { n }),
     sub: listed.join(', ') + (found.length > 3 ? '…' : ''),
   }]
 }

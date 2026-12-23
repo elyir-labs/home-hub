@@ -1,0 +1,181 @@
+{
+ "name": "Signing in with the unlock this phone really has",
+ "areas": [
+  "Phones and away"
+ ],
+ "pages": [
+  {
+   "id": "unlock",
+   "name": "Signing in with the unlock this phone really has",
+   "decided": {
+    "on": "2026-12-22",
+    "chose": "A, the app says which, with B's word when it hasn't",
+    "board": "NamedA-3.dc.html"
+   }
+  },
+  {
+   "id": "unlock-rejected",
+   "name": "Signing in with the unlock this phone really has: not chosen"
+  }
+ ],
+ "artboards": [
+  {
+   "file": "Today.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today, on an iPhone Duo with no Face ID: the page guesses Face ID from the word iPhone",
+   "page": "unlock"
+  },
+  {
+   "file": "Today-tapped.dc.html",
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today, tapped: roughly what iOS answers when this phone has no passkey for Elyir",
+   "page": "unlock"
+  },
+  {
+   "file": "Today-offer.dc.html",
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today, after an email code: Use Face ID next time?, on a phone that has Touch ID or neither",
+   "page": "unlock"
+  },
+  {
+   "file": "Today-ways.dc.html",
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today, Signing in: Use Face ID on this iPhone, whatever the phone has",
+   "page": "unlock"
+  },
+  {
+   "file": "NamedA-1.dc.html",
+   "x": 0,
+   "y": 1100,
+   "w": 390,
+   "h": 844,
+   "title": "A, first time on this phone: no unlock button until this phone has signed in with one",
+   "page": "unlock"
+  },
+  {
+   "file": "NamedA-2.dc.html",
+   "x": 470,
+   "y": 1100,
+   "w": 390,
+   "h": 844,
+   "title": "A, after the email code on a Touch ID phone: the app said Touch ID, so the page says it",
+   "page": "unlock"
+  },
+  {
+   "file": "NamedA-3.dc.html",
+   "x": 940,
+   "y": 1100,
+   "w": 390,
+   "h": 844,
+   "title": "A, the next time on that phone: Sign in with Touch ID",
+   "page": "unlock"
+  },
+  {
+   "file": "NamedA-4.dc.html",
+   "x": 1410,
+   "y": 1100,
+   "w": 390,
+   "h": 844,
+   "title": "A, a phone with Touch ID not set up: no offer after signing in, and Signing in says where to set it up",
+   "page": "unlock"
+  },
+  {
+   "file": "NamedA-5.dc.html",
+   "x": 1880,
+   "y": 1100,
+   "w": 390,
+   "h": 844,
+   "title": "A, in Safari with no word from the app: a passkey, by that name, and only once this phone has one",
+   "page": "unlock"
+  },
+  {
+   "file": "OneWordB-1.dc.html",
+   "x": 0,
+   "y": 1100,
+   "w": 390,
+   "h": 844,
+   "title": "B, every phone and computer: Sign in with a passkey, shown wherever the device can make one (not chosen, 22 December)",
+   "page": "unlock-rejected"
+  },
+  {
+   "file": "OneWordB-2.dc.html",
+   "x": 470,
+   "y": 1100,
+   "w": 390,
+   "h": 844,
+   "title": "B, after the email code: Save a passkey, whatever unlocks the phone (not chosen, 22 December)",
+   "page": "unlock-rejected"
+  },
+  {
+   "file": "SavedC-1.dc.html",
+   "x": 0,
+   "y": 2200,
+   "w": 390,
+   "h": 844,
+   "title": "C, no button at all: the email box offers a passkey, only when one is saved for Elyir (not chosen, 22 December)",
+   "page": "unlock-rejected"
+  }
+ ],
+ "annotations": [
+  {
+   "id": "why",
+   "x": -620,
+   "y": 0,
+   "w": 520,
+   "page": "unlock",
+   "text": "THE QUESTION, 22 DECEMBER 2026: \"ON MY IPHONE DUO, THE ACCOUNT'S SIGN-IN PAGE SAYS SIGN IN WITH FACE ID, BUT THE DUO HAS NO FACE ID. A PHONE WITH TOUCH ID SHOULD SAY TOUCH ID, AND A PHONE WITHOUT EITHER SHOULDN'T OFFER IT.\"\n\nThe account page (account.elyir.com, in elyir-account) picks the word from the browser's user agent: any iPhone or iPad gets Face ID, any Mac gets Touch ID, any Windows computer gets Windows Hello. That is a guess. The Duo has Touch ID, a Mac mini has neither, and Windows Hello may not be set up.\n\nThe Sign in button is also shown on every device that supports passkeys, whether or not this one has a passkey for Elyir. Tapping it on a phone without one opens iOS's own sheet saying there is none, after the page promised Face ID.\n\nWhat a web page can and can't find out: Safari never tells a page whether the phone has Face ID, Touch ID or only a passcode, or whether either is set up. It can tell whether the device can make a passkey at all, and the email box can offer a passkey only when one is saved for Elyir. The Elyir Home app can find out exactly (iOS's LocalAuthentication, Android's BiometricManager), and the account page is opened from the app."
+  },
+  {
+   "id": "today",
+   "x": 0,
+   "y": 890,
+   "w": 1800,
+   "page": "unlock",
+   "text": "TODAY\n\nSign in with Face ID on every iPhone, whatever it has. On the Duo it opens iOS's \"no passkeys\" sheet. After an email code it offers Use Face ID next time?, and Signing in offers Use Face ID on this iPhone."
+  },
+  {
+   "id": "a",
+   "x": -620,
+   "y": 1100,
+   "w": 520,
+   "page": "unlock",
+   "text": "A: THE APP SAYS WHICH, AND THE PAGE ONLY SAYS WHAT IT WAS TOLD\n\nWhen the Elyir Home app opens the account page, it adds the unlock the phone has: Face ID, Touch ID, Optic ID, fingerprint or face unlock on Android, and whether it is set up. The page keeps that for this browser.\n\nThe Sign in button appears only after this phone has made or used an Elyir passkey (the page already remembers that). Before then, sign-in is Apple, Google or the email code, and nothing on the page can lead to iOS's \"no passkeys\" sheet.\n\nThe offer after an email code names what the app said: Use Touch ID next time? If the phone has Touch ID or Face ID but it isn't set up, there is no offer, and Signing in says where to set it up. If the phone has neither, it is never mentioned.\n\nWhen the page was opened in Safari directly, with no word from the app, it says passkey, which is always true, and shows it under the same rule.\n\nCosts a change in both apps (iOS and Android) and in the account page."
+  },
+  {
+   "id": "b",
+   "x": -620,
+   "y": 1100,
+   "w": 520,
+   "page": "unlock-rejected",
+   "text": "B: ONE WORD EVERYWHERE, AND NO GUESSING\n\nEvery device says passkey. The button shows wherever the device can make one (the page can check that), and the offer reads Save a passkey on this iPhone?\n\nNo change to the apps. But a phone without an Elyir passkey still shows the button, so the Duo would still reach iOS's \"no passkeys\" sheet, just without the wrong name. Passkey is also a word some people don't know yet."
+  },
+  {
+   "id": "c",
+   "x": -620,
+   "y": 2200,
+   "w": 520,
+   "page": "unlock-rejected",
+   "text": "C: NO BUTTON, ONLY THE EMAIL BOX\n\nSign-in never shows an unlock button. When someone taps the email box, iOS offers the saved passkey above the keyboard, and only if one is saved for Elyir. The offer after an email code is B's.\n\nNothing on the page can be wrong, and no app change. But a passkey is hidden until the email box is tapped, and the person who set one up has to know to tap there."
+  },
+  {
+   "id": "rec",
+   "x": 0,
+   "y": -280,
+   "w": 1800,
+   "page": "unlock",
+   "text": "DECIDED 22 DECEMBER 2026: A, the app says which, with B's word when it hasn't.\n\nBuilt in elyir-account (the page names only what the app said; the button shows only once this phone has an Elyir passkey) and home-hub-apps (iOS and Android add unlock= and unlock_ready= to account links). docs/apps.md says what the shell sends."
+  }
+ ]
+}

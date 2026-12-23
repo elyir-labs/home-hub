@@ -11,6 +11,7 @@
  * other test still sees the house the other boards were drawn at.
  */
 import { expect, test, type Page } from '@playwright/test'
+import { openBand } from './band'
 
 test.describe.configure({ timeout: 60_000 })
 test.use({ viewport: { width: 1440, height: 900 } })
@@ -40,7 +41,7 @@ test.describe('a print leads Your afternoon (NowB, StatesB)', () => {
 
   test('a stopped printer with nothing printing is the band’s line, and its row opens its pane', async ({ page }) => {
     await page.goto(at('1'), { waitUntil: 'networkidle' })
-    const line = page.locator('.nudge', { hasText: 'Something needs a look' })
+    const line = page.locator('.nudge', { hasText: '1 thing needs a look' })
     await expect(line).toContainText('Juno stopped')
     await line.click()
     await page.getByRole('button', { name: 'Open Juno' }).click()
@@ -121,7 +122,7 @@ test.describe('with a room chosen (WorkshopB, RankedB)', () => {
 
   test('printing counts as on: the room ranks right behind the one with the television on', async ({ page }) => {
     await page.goto(at('room'), { waitUntil: 'networkidle' })
-    await page.getByRole('button', { name: 'Rooms' }).click()
+    await page.getByRole('button', { name: 'Rooms', exact: true }).click()
     const second = page.locator('.rooms-bento > .room-cell').nth(1)
     await expect(second).toContainText('Office')
     await expect(second).toContainText('Atlas printing, 42%')
@@ -148,6 +149,7 @@ test.describe('with a room chosen (WorkshopB, RankedB)', () => {
 test.describe('letting a printer in (FoundLine, AddList, AddAsking, AddAnswers)', () => {
   test('found printers are the band’s line and a dot on the + door, never a screen', async ({ page }) => {
     await page.goto(at('found'), { waitUntil: 'networkidle' })
+    await openBand(page, 'Found 3 new things nearby')
     const line = page.locator('.nudge', { hasText: 'Found 3 new things nearby' })
     await expect(line).toContainText('Atlas, Juno and Vega, 3D printers')
     await expect(page.locator('.dock-add')).toHaveClass(/attention/)

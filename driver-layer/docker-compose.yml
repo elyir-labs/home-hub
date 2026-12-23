@@ -159,12 +159,28 @@ services:
       # of your own. docs/away.md, step 4.
       - HUB_AWAY_OFFER=${HUB_AWAY_OFFER:-}
       - HUB_RELAY_API=${HUB_RELAY_API:-https://api.elyir.app}
+      # The Elyir account a house can be put on, so its people sign in rather than type codes (hub/elyir.py).
+      - HUB_ACCOUNT_API=${HUB_ACCOUNT_API:-https://cloud.elyir.app}
       # Whether this house can answer out loud, and in whose voice. Empty is off and is every house
       # today: the panel then answers on the glass exactly as it does now. Set VOICE_TTS=piper with
       # COMPOSE_PROFILES=voice to turn the pair on together. docs/voice.md.
       - VOICE_TTS=${VOICE_TTS:-}
       - VOICE_TTS_PORT=${VOICE_TTS_PORT:-10200}
       - VOICE_TTS_VOICE=${VOICE_TTS_VOICE:-}
+      # Whether this house can hear a sentence spoken at a screen. Empty is off. VOICE_STT=whisper, with the
+      # same profile, turns it on; host-tier.sh sizes the model and a VOICE_STT_MODEL written by hand wins.
+      - VOICE_STT=${VOICE_STT:-}
+      - VOICE_STT_PORT=${VOICE_STT_PORT:-10300}
+      - VOICE_STT_MODEL=${VOICE_STT_MODEL:-${HOST_STT_MODEL:-base.en}}
+      # What spots people for the recorder (hub/recording.py's detector), as host-tier.sh measured it, and whether
+      # the box is offered recording at all (design/recording-on/).
+      - HOST_CAN=${HOST_CAN:-}
+      - HOST_ACCEL=${HOST_ACCEL:-none}
+      - HOST_ENCODER=${HOST_ENCODER:-none}
+      # The words drawn while somebody is still talking (hearing-live below). On wherever the house hears;
+      # VOICE_STT_LIVE=off turns it off and the words then appear when the sentence ends, as before.
+      - VOICE_STT_LIVE=${VOICE_STT_LIVE:-}
+      - VOICE_STT_LIVE_PORT=${VOICE_STT_LIVE_PORT:-10301}
 
   matter-bridge:
     # The house as Apple Home, Google Home and Alexa see it: one Matter bridge with an endpoint per
@@ -302,6 +318,35 @@ services:
     volumes:
       - ./music-data:/data
 
+  frigate:
+    # Watching back what the cameras saw (hub/recording.py, design/camera-recording/). Rented like the music engine:
+    # the brain writes its config into ./brain-data/frigate and nothing of it reaches the screen. Hub Plus only:
+    # host-tier.sh turns the profile on where the box can spot people in every frame and HUB_RECORDINGS names a drive.
+    # It reads each camera out of the engine's saved connections, so the engine's folder is lent read-only.
+    # Its own API has no login, so it answers on loopback alone; the brain is the only thing that asks it.
+    # restart is not optional: the brain asks it to restart when the cameras change, and it does that by exiting.
+    <<: *extra
+    image: ${HUB_IMG_FRIGATE:-ghcr.io/blakeblackshear/frigate:0.18.4}
+    container_name: frigate
+    restart: unless-stopped
+    profiles: [cameras]
+    mem_limit: 3g
+    shm_size: 512m
+    ports:
+      - "127.0.0.1:5000:5000"
+    devices:
+      - /dev/dri:/dev/dri
+    environment:
+      - TZ=${TZ}
+    volumes:
+      - ./brain-data/frigate:/config
+      - ${HUB_RECORDINGS:-./recordings}:/media/frigate
+      - ./homeassistant:/homeassistant:ro
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+
   wyoming-piper:
     # The house's own voice. docs/voice.md, *Where the voice comes out*: the brain synthesizes an answer
     # here and the PANEL plays it, as audio in the page, from a URL on the hub's own LAN address — the
@@ -320,8 +365,61 @@ services:
     restart: unless-stopped
     profiles: [voice]
     network_mode: host
-    command: --uri tcp://0.0.0.0:${VOICE_TTS_PORT:-10200} --voice ${VOICE_TTS_VOICE:-en_GB-alba-medium}
+    command: --uri tcp://127.0.0.1:${VOICE_TTS_PORT:-10200} --voice ${VOICE_TTS_VOICE:-en_GB-alba-medium}
     environment:
       - TZ=${TZ}
     volumes:
       - ./piper-data:/data
+
+  wyoming-whisper:
+    # The house's hearing. docs/voice.md, shape 2: a panel records one sentence, the brain hands it here,
+    # and the words come back for /say. The same profile as the voice, so a house that can hear can answer.
+    #
+    # Not an extra (docs/host-tiers.md): a spoken command is how a light gets turned on, so this keeps the
+    # house's CPU weight. Loopback only -- the brain is the one thing that talks to it, and a hub is
+    # sometimes plugged straight into a modem. The first run fetches the model into ./whisper-data and
+    # needs the internet once.
+    #
+    # Sized from measurements, not guesses: on an N150 base.en answers a short command in about a second
+    # and small.en in three. --vad-filter is what makes a quiet room come back as nothing rather than "You".
+    #
+    # Started through whisper/names.py, which has the server listen for the names the brain sends with each
+    # sentence: the house's rooms and things, as the household sees them. About 50 ms a sentence.
+    image: ${HUB_IMG_WYOMING_WHISPER:-rhasspy/wyoming-whisper:3.9.1}
+    container_name: wyoming-whisper
+    restart: unless-stopped
+    profiles: [voice]
+    network_mode: host
+    mem_limit: 1g
+    working_dir: /usr/src
+    entrypoint: ["/usr/src/.venv/bin/python3", "/names/names.py"]
+    command: >-
+      --uri tcp://127.0.0.1:${VOICE_STT_PORT:-10300} --data-dir /data --stt-library faster-whisper
+      --model ${VOICE_STT_MODEL:-${HOST_STT_MODEL:-base.en}} --compute-type int8 --beam-size 1 --vad-filter
+    environment:
+      - TZ=${TZ}
+      - PYTHONPATH=/usr/src
+    volumes:
+      - ./whisper-data:/data
+      - ./whisper/names.py:/names/names.py:ro
+
+  hearing-live:
+    # The words as they are said (design/listening/, C, step 3; brain/hub/live.py). A small streaming model,
+    # run from the brain's own image so it moves with the brain, that lets a screen draw a sentence while it
+    # is being said. It only draws: what the house acts on is still wyoming-whisper's reading of the whole
+    # sentence, which hears better. Measured on an N150: under a tenth of one core while somebody talks.
+    #
+    # Hearing, not an extra, for the same reason as wyoming-whisper, and loopback only. The first start
+    # fetches the model (about 300 MB, 83 MB kept) into ./live-data, checked against hashes in live.py.
+    image: ${HUB_BRAIN_IMAGE:-ghcr.io/elyir-labs/home-hub-brain:latest}
+    container_name: hearing-live
+    restart: unless-stopped
+    profiles: [voice]
+    network_mode: host
+    mem_limit: 512m
+    command: ["python", "-m", "hub.live"]
+    environment:
+      - TZ=${TZ}
+      - VOICE_STT_LIVE_PORT=${VOICE_STT_LIVE_PORT:-10301}
+    volumes:
+      - ./live-data:/data

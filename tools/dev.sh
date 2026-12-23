@@ -18,6 +18,7 @@
 #   tools/dev.sh says     what a hub's brain is saying, with its request log taken out
 #   tools/dev.sh puck     this tree's bridge firmware onto one puck, now, through the hub
 #   tools/dev.sh strip    the same for a light strip
+#   tools/dev.sh garage   the same for a garage door board
 #
 # Two audiences, one report. Somebody coming back wants the half hour deleted that goes: which
 # branch was I on, what is that uncommitted file, is that stash mine, is anything still listening on
@@ -29,6 +30,16 @@ cd "$(dirname "$0")/.."
 
 if [ -t 1 ]; then B=$'\033[1m'; D=$'\033[2m'; Y=$'\033[33m'; R=$'\033[0m'; else B=; D=; Y=; R=; fi
 row() { printf "  %s%-8s%s %s\n" "$D" "$1" "$R" "$2"; }
+# Who to sign in to a hub as. A hand-installed Pi's user is pi and a flashed hub's is elyir
+# (driver-layer/host/developer.sh, ssh_user), so the first one that lets this Mac in is it. HUB_USER names one outright.
+hub_login() {
+  local u
+  for u in ${HUB_USER:-pi elyir hub}; do
+    ssh -o BatchMode=yes -o SetEnv=LC_ALL=C -o ConnectTimeout=8 "$u@$1" true 2>/dev/null && { echo "$u@$1"; return 0; }
+  done
+  echo "${Y}cannot ssh to $1${R} ${D}— as ${HUB_USER:-pi, elyir or hub}; add this computer's key on the hub's For working on the hub page${R}" >&2
+  return 1
+}
 n() { if [ "$1" = 1 ]; then printf '%s %s' "$1" "$2"; else printf '%s %ss' "$1" "$2"; fi; }
 
 # The pid listening on a port, and how long it has been there. Same lsof/ps pair as brain/dev.py,
@@ -334,9 +345,7 @@ case "${1:-status}" in
   graft) house=${2:-hub.local}
          # SetEnv, because ssh otherwise forwards this Mac's locale to a hub that does not have it
          # and every remote command opens with a setlocale warning that looks like a fault.
-         ssh -o BatchMode=yes -o SetEnv=LC_ALL=C -o ConnectTimeout=8 "pi@$house" true 2>/dev/null || {
-           echo "${Y}cannot ssh to pi@$house${R}" >&2
-           echo "  ${D}tools/dev.sh graft <name-or-address>${R}" >&2; exit 1; }
+         at=$(hub_login "$house") || { echo "  ${D}tools/dev.sh graft <name-or-address>${R}" >&2; exit 1; }
          # Compile it here first. Shipping a syntax error to a house and finding out from a
          # container that will not start is a slow way to learn you typed a colon.
          python3 -m compileall -q brain/hub >/dev/null || { echo "${Y}brain does not compile${R}" >&2; exit 1; }
@@ -344,11 +353,11 @@ case "${1:-status}" in
          row "taps" "${Y}real${R} ${D}— their lights, their names, their Restart button${R}"
          # The compose file is in driver-layer, not /opt/home-hub: from anywhere else `docker compose`
          # says "no configuration file provided" and the graft quietly stays. Found undoing one.
-         row "undo" "${D}ssh pi@$house 'cd /opt/home-hub/driver-layer && sudo docker compose up -d --force-recreate brain', or the next update${R}"
+         row "undo" "${D}ssh $at 'cd /opt/home-hub/driver-layer && sudo docker compose up -d --force-recreate brain', or the next update${R}"
          # --no-xattrs, because bsdtar on a Mac writes com.apple.provenance into every header and
          # GNU tar on the hub then prints a warning per file. Nothing is wrong; it just looks it.
          COPYFILE_DISABLE=1 tar --no-xattrs -czf - -C brain hub vendor 2>/dev/null \
-           | ssh -o BatchMode=yes -o SetEnv=LC_ALL=C "pi@$house" 'tmp=$(mktemp -d) && tar xzf - -C "$tmp" 2>/dev/null \
+           | ssh -o BatchMode=yes -o SetEnv=LC_ALL=C "$at" 'tmp=$(mktemp -d) && tar xzf - -C "$tmp" 2>/dev/null \
                && sudo -n docker cp "$tmp/hub" brain:/srv/brain/ \
                && sudo -n docker cp "$tmp/vendor" brain:/srv/brain/ \
                && rm -rf "$tmp" && sudo -n docker restart brain >/dev/null && echo grafted'
@@ -360,8 +369,9 @@ case "${1:-status}" in
   # It cost an evening to learn that the brain logs at all: a strip refused three times and the
   # reason was in there each time, under three hundred lines of GET /strip.
   says) house=${2:-hub.local}
+        at=$(hub_login "$house") || exit 1
         row "house" "$house ${D}— its own lines only, following${R}"
-        exec ssh -o BatchMode=yes -o SetEnv=LC_ALL=C "pi@$house" \
+        exec ssh -o BatchMode=yes -o SetEnv=LC_ALL=C "$at" \
           'sudo -n docker logs -f --tail 200 brain 2>&1 | grep --line-buffered -avE "HTTP/1.1|WebSocket|connection (open|closed|rejected)"' ;;
   # A PUCK -- OR A STRIP -- ON THIS TREE'S FIRMWARE, WITHOUT WAITING FOR THE NIGHT (brain/hub/bridge_updates.py).
   # Builds the shipped env with a development version -- BRIDGE_FW plus "-d<minutes>", which the puck
@@ -375,12 +385,18 @@ case "${1:-status}" in
   #   tools/dev.sh puck c0e33a              ...or by its chip
   #   tools/dev.sh puck hallway 192.168.1.53   through a hub other than hub.local
   #   tools/dev.sh strip [list|room|chip] [house]   the same, for a light strip (strip/firmware, ESP-IDF)
-  puck|strip)
+  #   tools/dev.sh garage [list|chip] [house]       the same, for a garage door board (garage/firmware)
+  #
+  # A garage door board on a desk may be built with its Wi-Fi and its hub inside it (garage/README.md),
+  # and then the tool needs them to build the same board again. They are read from a file that is
+  # nobody's but yours and is never in this tree: ~/.config/elyir/garage/desk.env, five lines,
+  # WIFI_NAME= WIFI_PASSWORD= HUB= HUB_USER= HUB_PASSWORD=. Without it the build has no house inside.
+  puck|strip|garage)
          kind=$1; which=${2:-}; house=${3:-hub.local}
-         if [ "$kind" = puck ]; then thing=bridge; list=bridges.json; else thing="light strip"; list=strips.json; fi
-         ssh -o BatchMode=yes -o SetEnv=LC_ALL=C -o ConnectTimeout=8 "pi@$house" true 2>/dev/null || {
-           echo "${Y}cannot ssh to pi@$house${R}" >&2; exit 1; }
-         SSH=(ssh -o BatchMode=yes -o SetEnv=LC_ALL=C "pi@$house")
+         case "$kind" in puck) thing=bridge; list=bridges.json ;; strip) thing="light strip"; list=strips.json ;;
+                         *) thing="garage door board"; list=garages.json ;; esac
+         at=$(hub_login "$house") || exit 1
+         SSH=(ssh -o BatchMode=yes -o SetEnv=LC_ALL=C "$at")
          # Which puck, in the words the hub has for it. The brain keeps this list (bridge_updates.py,
          # list_for_tool) because the room is worked out from the house, and only the brain has that.
          known=$("${SSH[@]}" "sudo -n timeout 15 docker exec brain cat /data/bridge-push/$list 2>/dev/null" || true)
@@ -411,8 +427,11 @@ PY
          # already runs is refused as older -- after a whole build and a send. Said here instead.
          # The fix is the one the scheme asks for anyway: bump to the next version once one is cut.
          if [ "$kind" = puck ]; then src=puck/src/config.h; name=BRIDGE_FW
-         else src=strip/firmware/main/fwupdate.h; name=STRIP_FW; fi
-         base=$(sed -n "s/^#define $name \"\(.*\)\"/\1/p" "$src")
+         elif [ "$kind" = strip ]; then src=strip/firmware/main/fwupdate.h; name=STRIP_FW
+         else src=garage/firmware/main/CMakeLists.txt; name=GARAGE_FW; fi
+         if [ "$kind" = garage ]; then base=$(sed -n "s/^ *set($name \"\(.*\)\")/\1/p" "$src")
+         else base=$(sed -n "s/^#define $name \"\(.*\)\"/\1/p" "$src"); fi
+         [ -n "$base" ] || { echo "${Y}$src does not say what $name is${R}" >&2; exit 1; }
          if [ -n "$runs" ] && ! python3 - "$base$stamp" "$runs" <<'PY'
 import re, sys
 def v(s):
@@ -428,19 +447,40 @@ PY
            command -v pio >/dev/null 2>&1 || { echo "${Y}no pio on PATH${R} ${D}— PlatformIO builds the firmware${R}" >&2; exit 1; }
            # The kind the puck runs, so it is built the image it will take: a puck refuses another
            # kind (src/fwupdate.cpp), and every puck from before 0.7.0 carried the mesh.
-           penv=esp32s3-ship; kind=""
+           penv=esp32s3-ship; mesh=""
            if python3 -c 'import re, sys; v = sys.argv[1]; m = re.match(r"(\d+)\.(\d+)\.(\d+)", v)
 sys.exit(0 if "+mesh" in v or (m and tuple(map(int, m.groups())) < (0, 7, 0)) else 1)' "${runs:-}"; then
-             penv=esp32s3-ship-mesh; kind="+mesh"
+             penv=esp32s3-ship-mesh; mesh="+mesh"
            fi
            fw="$base$stamp"
            row "puck" "$chip ${D}via $house${R}"
-           row "build" "$fw$kind ${D}— $penv, from this tree as it is${R}"
+           row "build" "$fw$mesh ${D}— $penv, from this tree as it is${R}"
            ( cd puck && PLATFORMIO_BUILD_FLAGS="-DBRIDGE_FW=\\\"$fw\\\"" pio run -e "$penv" >/dev/null ) \
              || { echo "${Y}the build failed${R} ${D}— cd puck && pio run -e $penv${R}" >&2; exit 1; }
            img=puck/.pio/build/$penv/firmware.bin
-           fw="$fw$kind"
+           fw="$fw$mesh"
            grep -aq "bridge puck $fw ===" "$img" || { echo "${Y}the image does not carry $fw${R} ${D}— BRIDGE_FW did not take${R}" >&2; exit 1; }
+         elif [ "$kind" = garage ]; then
+           fw="$base$stamp"
+           # The program the board says it is, so it is built the one it will take: a board that
+           # watches a door refuses the one that moves a door (strip/firmware/main/fwupdate.cpp).
+           [ "$board" = devkit ] && { echo "${Y}$chip has not said which program it runs${R} ${D}— it is older than updates; flash it by cable once${R}" >&2; exit 1; }
+           desk="$HOME/.config/elyir/garage/desk.env"
+           # Without the file it is built the way a board in a box is, with nothing inside it: it keeps
+           # the house it was let into by a press. Send that only to a board that was let in that way --
+           # a desk board given one has no house to keep, and goes back to what it had.
+           opts=()
+           if [ -f "$desk" ]; then while IFS='=' read -r k v; do case "$k" in WIFI_NAME|WIFI_PASSWORD|HUB|HUB_USER|HUB_PASSWORD) opts+=("-D$k=$v") ;; esac; done < "$desk"
+           else row "house" "${D}none built in: the board keeps the one it was let into${R}"; fi
+           bdir=build-push-$board; img=garage/firmware/$bdir/garage-$board.bin
+           row "garage" "$chip ${D}via $house, the one that ${board}es a door${R}"
+           row "build" "$fw ${D}— garage/firmware, from this tree as it is${R}"
+           ( export IDF_PYTHON_ENV_PATH="${IDF_PYTHON_ENV_PATH:-$HOME/.espressif/python_env/idf6.0_py3.10_env}"
+             set +u
+             . "${IDF_PATH:-$HOME/esp/esp-idf-v6.0.2}/export.sh" >/dev/null 2>&1 \
+             && cd garage/firmware && idf.py -B "$bdir" -DAPP="$board" -DGARAGE_FW="$fw" "${opts[@]}" build >/dev/null 2>&1 ) \
+             || { echo "${Y}the build failed${R} ${D}— cd garage/firmware && idf.py -B $bdir -DAPP=$board build${R}" >&2; exit 1; }
+           grep -aq "$fw is on trial" "$img" || { echo "${Y}the image does not carry $fw${R} ${D}— GARAGE_FW did not take${R}" >&2; exit 1; }
          else
            fw="$base$stamp"
            # The board the strip says it is, so it is built the image it will take: a strip refuses
@@ -449,6 +489,7 @@ sys.exit(0 if "+mesh" in v or (m and tuple(map(int, m.groups())) < (0, 7, 0)) el
            board=${board:-devkit}
            if [ "$board" = devkit ]; then bdir=build; idf=(idf.py); img=strip/firmware/build/strip.bin
            else bdir=build-$board; idf=(idf.py -B "$bdir" -DSTRIP_BOARD="$board"); img=strip/firmware/$bdir/strip-$board.bin; fi
+           target=esp32s3; [ "$board" = sp803e ] && target=esp32     # the SP803E is an original ESP32
            row "strip" "$chip ${D}via $house, a $board${R}"
            row "build" "$fw ${D}— strip/firmware for the $board, from this tree as it is${R}"
            # The environment strip/firmware/README.md sets up, in a subshell so it does not leak. The
@@ -457,7 +498,7 @@ sys.exit(0 if "+mesh" in v or (m and tuple(map(int, m.groups())) < (0, 7, 0)) el
            ( export IDF_PYTHON_ENV_PATH="${IDF_PYTHON_ENV_PATH:-$HOME/.espressif/python_env/idf6.0_py3.10_env}"
              set +u                          # esp-matter's export.sh reads ESP_MATTER_PATH before setting it
              . "${IDF_PATH:-$HOME/esp/esp-idf-v6.0.2}/export.sh" >/dev/null 2>&1 && . "$HOME/esp/esp-matter/export.sh" >/dev/null 2>&1 \
-             && cd strip/firmware && { [ "$board" = devkit ] || [ -f "$bdir/sdkconfig" ] || "${idf[@]}" set-target esp32s3 >/dev/null 2>&1; } \
+             && cd strip/firmware && { [ "$board" = devkit ] || [ -f "$bdir/sdkconfig" ] || "${idf[@]}" set-target "$target" >/dev/null 2>&1; } \
              && "${idf[@]}" -DSTRIP_FW="$fw" build >/dev/null 2>&1; rc=$?
              "${idf[@]}" -DSTRIP_FW= reconfigure >/dev/null 2>&1; exit $rc ) \
              || { echo "${Y}the build failed${R} ${D}— cd strip/firmware && ${idf[*]} build${R}" >&2; exit 1; }
@@ -467,8 +508,8 @@ sys.exit(0 if "+mesh" in v or (m and tuple(map(int, m.groups())) < (0, 7, 0)) el
          # piping into `docker exec -i` stalled for minutes on a hub that was otherwise fine, and a
          # tool that hangs in silence is worse than one that says it could not get through.
          late() { echo "${Y}the hub did not answer in time${R} ${D}— $1; try again, or tools/dev.sh says $house${R}" >&2; exit 1; }
-         scp -q -o BatchMode=yes "$img" "pi@$house:/tmp/fw-push.bin" || late "copying the image"
-         printf '{"chip": "%s", "fw": "%s", "kind": "%s"}' "$chip" "$fw" "$([ "$kind" = puck ] && echo bridge || echo strip)" \
+         scp -q -o BatchMode=yes "$img" "$at:/tmp/fw-push.bin" || late "copying the image"
+         printf '{"chip": "%s", "fw": "%s", "kind": "%s"}' "$chip" "$fw" "$([ "$kind" = puck ] && echo bridge || echo "$kind")" \
            | "${SSH[@]}" 'cat > /tmp/fw-push.json' || late "copying the request"
          # The request goes last: it is what the brain looks for, so the image is whole by then.
          "${SSH[@]}" 'sudo -n timeout 60 docker exec brain sh -c "mkdir -p /data/bridge-push && rm -f /data/bridge-push/state.json" \

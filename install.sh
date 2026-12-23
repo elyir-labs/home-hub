@@ -189,6 +189,16 @@ if [ "$(hostname)" != "$HOSTNAME_WANTED" ]; then
   sed -i "s/127\.0\.1\.1.*/127.0.1.1\t$HOSTNAME_WANTED/" /etc/hosts 2>/dev/null || true
 fi
 pkg "$AVAHI" 2>/dev/null || true   # mDNS, so hub.local resolves on phones and tablets
+# What a unit with a screen looks for the house's hub with (startup/find-hub.sh). The images carry it now. One
+# flashed before they did had no internet at its first start to fetch it, saw no hub and ran a second house: it
+# looks again once it has this, unless it was told what it is or somebody has made a house on it (network.sh).
+if ! command -v avahi-browse >/dev/null 2>&1; then
+  pkg avahi-utils 2>/dev/null || pkg avahi-tools 2>/dev/null || true
+  if command -v avahi-browse >/dev/null 2>&1 && [ -f /etc/systemd/system/elyir-wall.service ] \
+     && ! grep -qs '^HUB_ROLE=' "${HUB_CONF:-/etc/home-hub.conf}"; then
+    : > "${HUB_LOOK_AGAIN:-/var/lib/home-hub/look-again}" 2>/dev/null || true
+  fi
+fi
 # ...and a service record, for the things that cannot resolve a .local name at all. Plenty of wall
 # tablets cannot; the kiosk in kiosk/ asks for this and gets an address that always works.
 mkdir -p /etc/avahi/services 2>/dev/null && cat > /etc/avahi/services/home-hub.service <<'MDNS' 2>/dev/null || true
@@ -308,6 +318,10 @@ cat > /etc/udev/rules.d/90-home-hub-radios.rules <<RULES
 ACTION=="add", SUBSYSTEM=="tty", SUBSYSTEMS=="usb", RUN+="/usr/bin/systemd-run --no-block --collect $DIR/driver-layer/radios.sh"
 ACTION=="remove", SUBSYSTEM=="tty", KERNEL=="ttyUSB*|ttyACM*", RUN+="/usr/bin/systemd-run --no-block --collect $DIR/driver-layer/radios.sh"
 RULES
+# A USB drive came or went: recordings.sh mounts the recording drive again, or stops the recorder (design/recording-on/).
+cat > /etc/udev/rules.d/90-home-hub-recordings.rules <<RULES
+ACTION=="add|remove", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", ENV{ID_BUS}=="usb", RUN+="/usr/bin/systemctl --no-block start home-hub-recordings.service"
+RULES
 udevadm control --reload 2>/dev/null || true
 # updates, restores, starting over and restarts: the panel writes brain-data/<thing>.request; these units see it and act.
 # The watchdog is the one with no request behind it: it runs on its own clock and catches a house that
@@ -315,13 +329,14 @@ udevadm control --reload 2>/dev/null || true
 # The units below write into brain-data from their first tick, well before the brain starts and Docker would make it.
 mkdir -p brain-data
 chmod +x host/update.sh host/restore.sh host/reset.sh host/channel.sh host/restart.sh host/watchdog.sh host/network.sh host/public.sh host/away.sh \
-         host/drive.sh host/move-early.sh host/move-to-drive.sh host/developer.sh host/zone.sh host/owed.sh
+         host/drive.sh host/move-early.sh host/move-to-drive.sh host/developer.sh host/zone.sh host/owed.sh host/rekey.sh host/recordings.sh
 for u in home-hub-update.service home-hub-update.path home-hub-restore.service home-hub-restore.path home-hub-reset.service home-hub-reset.path \
          home-hub-restart.service home-hub-restart.path home-hub-watchdog.service home-hub-watchdog.timer \
          home-hub-channel.service home-hub-channel.timer \
          home-hub-network.service home-hub-network.path home-hub-network.timer \
          home-hub-away.service home-hub-away.path home-hub-drive.service home-hub-drive.path home-hub-move.service \
-         home-hub-developer.service home-hub-developer.path home-hub-zone.service home-hub-zone.path home-hub-owed.service home-hub-owed.timer; do
+         home-hub-developer.service home-hub-developer.path home-hub-zone.service home-hub-zone.path home-hub-owed.service home-hub-owed.timer \
+         home-hub-rekey.service home-hub-rekey.path home-hub-recordings.service home-hub-recordings.path; do
   sed "s#/opt/home-hub#$DIR#g" "host/$u" > "/etc/systemd/system/$u"
 done
 systemctl daemon-reload 2>/dev/null || true
@@ -329,7 +344,8 @@ systemctl enable --now home-hub-update.path home-hub-restore.path home-hub-reset
                        home-hub-watchdog.timer home-hub-channel.timer \
                        home-hub-network.path home-hub-network.timer home-hub-away.path \
                        home-hub-drive.path home-hub-drive.service home-hub-move.service \
-                       home-hub-developer.path home-hub-zone.path home-hub-owed.timer >/dev/null 2>&1 || true
+                       home-hub-developer.path home-hub-zone.path home-hub-owed.timer home-hub-rekey.path \
+                       home-hub-recordings.path home-hub-recordings.service >/dev/null 2>&1 || true
 # Whether SSH is on, as the card was flashed, so the page for working on the hub says what is true (design/developer/).
 HOME_HUB_DIR="$DIR" ./host/developer.sh >/dev/null 2>&1 || true
 # ...and write the first picture of this hub's network now, so the panel's Network row is a fact

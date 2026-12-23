@@ -12,6 +12,8 @@ import { partWord, renameParts, unitsOf, type UnitRow } from './units'
 import Icon from './Icon.vue'
 import { pressedIn, snapshot, type Seen } from './pressed'
 import { blinkWord, canBlink, known, nowWord } from './telling'
+import { t } from './words'
+import Words from './words/Words.vue'
 
 /* The "New devices" room: everything that has not been put in a room yet, each with a name to
    check and a room to pick. Once placed, a device leaves this list on its own. The same rows
@@ -37,8 +39,8 @@ const rows = computed(() => {
 const groupOf = (i: number) => {
   if (!fresh.value.size) return ''
   const r = rows.value[i], prev = rows.value[i - 1]
-  if (i === 0 && isFresh(r)) return store.justAdded?.from ? `Just added · came with ${store.justAdded.from}` : 'Just added'
-  if (!isFresh(r) && (i === 0 || isFresh(prev))) return 'Waiting from before'
+  if (i === 0 && isFresh(r)) return store.justAdded?.from ? t('rooms.groupJustAddedFrom', { from: store.justAdded.from }) : t('rooms.groupJustAdded')
+  if (!isFresh(r) && (i === 0 || isFresh(prev))) return t('rooms.groupBefore')
   return ''
 }
 const arriving = computed(() => !props.editing && !!store.justAdded && !rows.value.some(isFresh) && Date.now() - store.justAdded.at < 90_000)
@@ -48,7 +50,7 @@ const busy = ref<Record<string, string>>({})
 const adding = ref<string | null>(null), newRoom = ref('')
 const blinked = ref<{ key: string; text: string; at: number } | null>(null)   // the row the house was last asked to blink, and what came of it
 const iconFor = (d: Device) => cap(d) === 'media' && /\b(tv|television|roku)\b/i.test(d.name) ? 'tv' : cap(d)
-const roomName = (id: string) => store.rooms.find(r => r.id === id)?.name ?? 'room'
+const roomName = (id: string) => store.rooms.find(r => r.id === id)?.name ?? t('rooms.roomFallback')
 const isUnit = (r: UnitRow) => r.parts.length > 1
 const partsLine = (r: UnitRow) => r.parts.map(d => partWord(d, r.name)).join(' · ')
 /* the placed unit leaves the list at once; the house confirms with a rebuild, and waiting for the round trip would leave it sitting there */
@@ -67,7 +69,7 @@ async function rename(r: UnitRow) {
   const n = (names.value[r.key] ?? r.name).trim()
   if (!n || n === r.name) return
   busy.value[r.key] = 'name'
-  try { await renameTo(r, n); notify(`Renamed to ${n}.`) } catch (e: any) { notify(failed('Couldn’t rename it', e), 'error') }
+  try { await renameTo(r, n); notify(t('rooms.renamedTo', { name: n })) } catch (e: any) { notify(failed(t('rooms.renameFailed'), e), 'error') }
   delete busy.value[r.key]
 }
 async function move(r: UnitRow, roomId: string) {
@@ -75,9 +77,9 @@ async function move(r: UnitRow, roomId: string) {
   busy.value[r.key] = 'room'
   try {
     await moveDevice(r.lead.id, roomId)
-    notify(`${r.name} is in the ${roomName(roomId)} now.`)
+    notify(t('rooms.movedTo', { name: r.name, room: roomName(roomId) }))
     gone(r)
-  } catch (e: any) { notify(failed('Couldn’t move it', e), 'error') }
+  } catch (e: any) { notify(failed(t('rooms.moveFailed'), e), 'error') }
   delete busy.value[r.key]
 }
 /* The end of a thing's life here. One tap asks with the name in it, so what disappears is said before it
@@ -88,7 +90,7 @@ async function forget(r: UnitRow) {
   busy.value[r.key] = 'forget'
   try {
     await forgetDevice(r.lead.id)
-    notify(`${r.name} is removed.`)
+    notify(t('rooms.thingRemoved', { name: r.name }))
     gone(r)
   } catch (e: any) { notify(e.message, 'error') }
   forgetting.value = ''
@@ -98,7 +100,7 @@ async function createAndMove(r: UnitRow) {
   const n = newRoom.value.trim(); if (!n) { adding.value = null; return }
   busy.value[r.key] = 'room'
   try { const rm = await addRoom(n); store.rooms.push({ id: rm.id, name: rm.name, devices: [], intent: 'unknown' }); adding.value = null; await move(r, rm.id) }
-  catch (e: any) { notify(failed('Couldn’t add the room', e), 'error'); delete busy.value[r.key] }
+  catch (e: any) { notify(failed(t('rooms.addRoomFailed'), e), 'error'); delete busy.value[r.key] }
 }
 
 /* ---------- the room itself (design/room-edit/, A) ----------
@@ -116,8 +118,8 @@ async function renameThisRoom() {
     const r = await renameRoom(props.room.id, n)
     // eslint-disable-next-line vue/no-mutating-props
     props.room.name = r.name
-    notify(`Renamed to ${r.name}.`)
-  } catch (e: any) { heading.value = props.room.name; notify(failed('Couldn’t rename the room', e), 'error') }
+    notify(t('rooms.renamedTo', { name: r.name }))
+  } catch (e: any) { heading.value = props.room.name; notify(failed(t('rooms.renameRoomFailed'), e), 'error') }
 }
 const removing = ref(false), removeTo = ref<string | null | undefined>(undefined), removeBusy = ref(false)
 const follows = ref<Removing | null>(null)
@@ -140,7 +142,7 @@ async function removeThisRoom() {
   try {
     const r = await removeRoom(props.room.id, removeTo.value ?? null)
     keepRemoved(was, goneLine(r.things, r.to_name), goneSaid(was.room.name, r.things, r.to_name))
-  } catch (e: any) { notify(failed('Couldn’t remove the room', e), 'error') }
+  } catch (e: any) { notify(failed(t('rooms.removeRoomFailed'), e), 'error') }
   removeBusy.value = false
 }
 
@@ -195,11 +197,11 @@ onUnmounted(() => { clearInterval(tick); store.justAdded = null })
    what it is, and a motion sensor among the parts is said with it */
 function what(u: UnitRow) {
   const d = u.lead, c = cap(d), bits: string[] = []
-  if (c === 'light') bits.push(d.attrs?.brightness != null ? 'A light that dims' : 'A light')
-  else if (c === 'switch') bits.push('A switch')
-  else if (c === 'lock') bits.push('A lock')
-  else if (c === 'cover') bits.push('A blind')
-  if (u.parts.some(p => cap(p) === 'motion') || d.attrs?.has_motion || /motion/i.test(d.name)) bits.push('with a motion sensor in it')
+  if (c === 'light') bits.push(d.attrs?.brightness != null ? t('rooms.whatDimmer') : t('rooms.whatLight'))
+  else if (c === 'switch') bits.push(t('rooms.whatSwitch'))
+  else if (c === 'lock') bits.push(t('rooms.whatLock'))
+  else if (c === 'cover') bits.push(t('rooms.whatBlind'))
+  if (u.parts.some(p => cap(p) === 'motion') || d.attrs?.has_motion || /motion/i.test(d.name)) bits.push(t('rooms.whatMotion'))
   return bits.join(', ') + '.'
 }
 
@@ -222,7 +224,7 @@ const hint = (r: UnitRow) => known(r, accounts.value)
 async function blink(r: UnitRow) {
   if (busy.value[r.key]) return
   busy.value[r.key] = 'blink'
-  blinked.value = { key: r.key, text: 'Blinking now — go and look.', at: Date.now() }
+  blinked.value = { key: r.key, text: t('rooms.blinking'), at: Date.now() }
   try {
     const out = await identifyDevice(r.lead.id)
     blinked.value = { key: r.key, text: out.text, at: Date.now() }
@@ -259,10 +261,10 @@ async function use(r: UnitRow): Promise<boolean> {
   busy.value[r.key] = 'room'
   try {
     if (s.name && s.name !== r.name) { await renameTo(r, s.name); names.value[r.key] = s.name }
-    if (s.room) { await moveDevice(r.lead.id, s.room); gone(r); notify(`${s.name} is in the ${roomName(s.room)} now.`) }
-    else notify(`Renamed to ${s.name}.`)
+    if (s.room) { await moveDevice(r.lead.id, s.room); gone(r); notify(t('rooms.movedTo', { name: s.name, room: roomName(s.room) })) }
+    else notify(t('rooms.renamedTo', { name: s.name }))
     delete suggestions.value[r.lead.id]
-  } catch (e: any) { notify(failed('Couldn’t place it', e), 'error'); delete busy.value[r.key]; return false }
+  } catch (e: any) { notify(failed(t('rooms.placeFailed'), e), 'error'); delete busy.value[r.key]; return false }
   delete busy.value[r.key]
   return true
 }
@@ -279,11 +281,11 @@ watch(() => props.room.devices.length, (n, was) => { if (n > (was ?? 0)) think()
 <template>
   <section class="room">
     <header class="stage-head room-head">
-      <button class="back" @click="$emit('back')" :aria-label="editing ? 'Done' : 'Back'"><Icon :name="editing ? 'check' : 'back'" :size="22" /></button>
+      <button class="back" @click="$emit('back')" :aria-label="editing ? t('common.done') : t('common.back')"><Icon :name="editing ? 'check' : 'back'" :size="22" /></button>
       <div>
-        <h1 class="display room-name" v-if="editing"><input class="room-name-field" v-model="heading" :size="Math.max(4, heading.length + 1)" @change="renameThisRoom" @keydown.enter="($event.target as HTMLInputElement).blur()" spellcheck="false" autocapitalize="words" aria-label="The room’s name" /></h1>
-        <h1 class="display" v-else>New devices</h1>
-        <p class="lede">{{ editing ? 'Rename the room or anything in it, move things to another room, or remove them. Tap Done when you’re finished.' : 'Check each name and say which room it lives in. It moves there on its own.' }}</p>
+        <h1 class="display room-name" v-if="editing"><input class="room-name-field" v-model="heading" :size="Math.max(4, heading.length + 1)" @change="renameThisRoom" @keydown.enter="($event.target as HTMLInputElement).blur()" spellcheck="false" autocapitalize="words" :aria-label="t('rooms.roomNameLabel')" /></h1>
+        <h1 class="display" v-else>{{ t('rooms.newDevices') }}</h1>
+        <p class="lede">{{ editing ? t('rooms.editLede') : t('rooms.sortLede') }}</p>
       </div>
     </header>
 
@@ -297,17 +299,17 @@ watch(() => props.room.devices.length, (n, was) => { if (n > (was ?? 0)) think()
       <div class="press-bar" v-if="teach">
         <span class="press-icon"><Icon name="switch" :size="20" /></span>
         <span class="press-text">
-          <span class="press-name">Go and press one</span>
-          <span class="press-sub">Either end of the switch will do, and pressing it won’t turn anything on. The switch you press says so here. Or tap the button on a row that makes it show itself, and watch the room instead.</span>
+          <span class="press-name">{{ t('rooms.pressHead') }}</span>
+          <span class="press-sub">{{ t('rooms.pressSub') }}</span>
         </span>
       </div>
 
       <div class="suggest-bar" v-if="!editing && room.devices.length && (thinking || placeable)">
-        <span class="suggest-lede"><Icon name="sparkle" :size="16" /><span>{{ thinking ? 'Working out where these go…' : placeable === 1 ? 'One of these looks like it has a home. Check it and tap Use.' : `${placeable} of these look like they have a home. Check them, or place them all.` }}</span></span>
-        <button class="button small" v-if="placeable > 1" :class="{ busy: applying }" @click="useAll">Place all {{ placeable }}</button>
+        <span class="suggest-lede"><Icon name="sparkle" :size="16" /><span>{{ thinking ? t('rooms.suggestThinking') : t('rooms.suggestCount', { n: placeable }) }}</span></span>
+        <button class="button small" v-if="placeable > 1" :class="{ busy: applying }" @click="useAll">{{ t('rooms.placeAll', { n: placeable }) }}</button>
       </div>
 
-      <p class="sort-arriving" v-if="arriving"><span class="pulse-dot"></span>Arriving{{ store.justAdded?.from ? ` from ${store.justAdded.from}` : '' }}…</p>
+      <p class="sort-arriving" v-if="arriving"><span class="pulse-dot"></span>{{ store.justAdded?.from ? t('rooms.arrivingFrom', { from: store.justAdded.from }) : t('rooms.arriving') }}</p>
       <ul class="sort" v-if="room.devices.length">
         <template v-for="(u, i) in rows" :key="u.key">
         <li class="sort-group" v-if="groupOf(i)" :class="{ before: !isFresh(u) }">{{ groupOf(i) }}</li>
@@ -316,7 +318,7 @@ watch(() => props.room.devices.length, (n, was) => { if (n > (was ?? 0)) think()
           <div class="sort-main">
             <!-- on the pressed card the name is asked below, in words, so the header shows it and does not ask twice -->
             <span class="sort-name still" v-if="live === u.key && !editing">{{ names[u.key] ?? u.name }}</span>
-            <input v-else class="sort-name" :value="names[u.key] ?? u.name" @input="names[u.key] = ($event.target as HTMLInputElement).value" @change="rename(u)" @keydown.enter="($event.target as HTMLInputElement).blur()" spellcheck="false" aria-label="Name" />
+            <input v-else class="sort-name" :value="names[u.key] ?? u.name" @input="names[u.key] = ($event.target as HTMLInputElement).value" @change="rename(u)" @keydown.enter="($event.target as HTMLInputElement).blur()" spellcheck="false" :aria-label="t('rooms.nameLabel')" />
             <!-- one thing on the wall with more than one part in it: say what the parts are, so nobody has to guess which sensor is which switch's -->
             <span class="sort-parts" v-if="isUnit(u)"><Icon name="motion" :size="13" v-if="u.parts.some(d => cap(d) === 'motion')" />{{ partsLine(u) }}</span>
             <!-- What the house knew all along and was not saying, and beside it the way to settle it for
@@ -329,71 +331,71 @@ watch(() => props.room.devices.length, (n, was) => { if (n > (was ?? 0)) think()
             </span>
           </div>
           <template v-if="adding === u.key">
-            <input class="sort-name" v-model="newRoom" placeholder="Name the room" autofocus @keydown.enter="createAndMove(u)" @keydown.escape="adding = null" />
-            <button class="button small" @click="createAndMove(u)">Add</button>
+            <input class="sort-name" v-model="newRoom" :placeholder="t('rooms.newRoomPlaceholder')" autofocus @keydown.enter="createAndMove(u)" @keydown.escape="adding = null" />
+            <button class="button small" @click="createAndMove(u)">{{ t('common.add') }}</button>
           </template>
-          <select v-else-if="live !== u.key || editing" class="sort-room" :value="here" @change="move(u, ($event.target as HTMLSelectElement).value)" aria-label="Room">
-            <option value="" disabled>Which room?</option>
+          <select v-else-if="live !== u.key || editing" class="sort-room" :value="here" @change="move(u, ($event.target as HTMLSelectElement).value)" :aria-label="t('rooms.roomPickerLabel')">
+            <option value="" disabled>{{ t('rooms.whichRoom') }}</option>
             <option v-for="r in rooms" :key="r.id" :value="r.id">{{ r.name }}</option>
-            <option value="__new">A new room…</option>
+            <option value="__new">{{ t('rooms.newRoom') }}</option>
           </select>
-          <button v-if="editing && adding !== u.key" class="button small ghost sort-forget" :class="{ warn: forgetting === u.key }" @click="forget(u)">{{ forgetting === u.key ? 'Remove?' : 'Remove' }}</button>
+          <button v-if="editing && adding !== u.key" class="button small ghost sort-forget" :class="{ warn: forgetting === u.key }" @click="forget(u)">{{ forgetting === u.key ? t('rooms.removeConfirm') : t('common.remove') }}</button>
           <!-- What came of a blink, across the row rather than under the name: in the name's own column
                the sentence wraps to three lines and drags the button that started it onto a fourth, so
                the chip a person's finger is still on moves out from under it. Here the chip does not
                move at all -- the answer appears under it, and rows below shift by the one line it is. -->
           <p class="sort-said" v-if="blinked && blinked.key === u.key"><span class="pulse-dot" v-if="busy[u.key] === 'blink'"></span>{{ blinked.text }}</p>
-          <p class="sort-forget-ask" v-if="forgetting === u.key"><b>{{ u.name }}</b>{{ isUnit(u) ? ', all of it,' : '' }} will be removed from the house, and from the app or account it came from. Tap again to remove it.</p>
+          <p class="sort-forget-ask" v-if="forgetting === u.key"><Words :k="isUnit(u) ? 'rooms.forgetAskUnit' : 'rooms.forgetAsk'"><template #name><b>{{ u.name }}</b></template></Words></p>
           <!-- the one that was just pressed: the rooms as chips, because the answer is one tap away
                and a dropdown would hide it behind two -->
           <div class="press-line" v-if="live === u.key && !editing">
             <!-- "you pressed" and not "it came on": the house knows the switch reported a change because a hand
                  was on it, and nothing more. A stairway's companion switch has no load wired to it at all, and
                  there is no way yet to tell one from the mesh -- so the row says what is true of both. -->
-            <span class="press-said"><span class="pulse-dot"></span>You just pressed this one. {{ what(u) }}</span>
+            <span class="press-said"><span class="pulse-dot"></span>{{ t('rooms.pressedThis', { what: what(u) }) }}</span>
             <!-- the name, asked in words at the one moment the person knows what the thing is. The same
                  field as the row's own (it saves when you leave it); the brain's suggestion fills it in. -->
             <label class="press-name">
-              <span class="field-label">Call it</span>
-              <input class="input" :value="names[u.key] ?? sug(u)?.name ?? u.name" @input="names[u.key] = ($event.target as HTMLInputElement).value" @change="rename(u)" @keydown.enter="($event.target as HTMLInputElement).blur()" spellcheck="false" autocapitalize="words" aria-label="Name" />
+              <span class="field-label">{{ t('rooms.callIt') }}</span>
+              <input class="input" :value="names[u.key] ?? sug(u)?.name ?? u.name" @input="names[u.key] = ($event.target as HTMLInputElement).value" @change="rename(u)" @keydown.enter="($event.target as HTMLInputElement).blur()" spellcheck="false" autocapitalize="words" :aria-label="t('rooms.nameLabel')" />
             </label>
-            <span class="field-label">Which room is it in?</span>
+            <span class="field-label">{{ t('rooms.whichRoomIn') }}</span>
             <div class="press-rooms">
               <button v-for="r in rooms" :key="r.id" class="chip-btn" @click="move(u, r.id)">{{ r.name }}</button>
-              <button class="chip-btn ghost" @click="move(u, '__new')">Another room…</button>
+              <button class="chip-btn ghost" @click="move(u, '__new')">{{ t('rooms.anotherRoom') }}</button>
             </div>
           </div>
           <div class="suggest-line" v-if="!editing && sug(u)">
             <Icon name="sparkle" :size="14" />
-            <span>Looks like <b>{{ sug(u).name }}</b><template v-if="sug(u).room"> in the <b>{{ roomName(sug(u).room) }}</b></template><span class="suggest-why" v-if="sug(u).why"> · {{ sug(u).why }}</span></span>
-            <button class="button small" @click="use(u)">Use</button>
+            <span><Words :k="sug(u).room ? 'rooms.looksLikeIn' : 'rooms.looksLike'"><template #name><b>{{ sug(u).name }}</b></template><template #room><b>{{ roomName(sug(u).room) }}</b></template></Words><span class="suggest-why" v-if="sug(u).why"> · {{ sug(u).why }}</span></span>
+            <button class="button small" @click="use(u)">{{ t('rooms.use') }}</button>
           </div>
         </li>
         </template>
       </ul>
       <div v-else class="empty-room">
-        <p class="empty">{{ editing ? 'Nothing left in this room.' : 'Everything has a room.' }}</p>
-        <p class="empty-sub">{{ editing ? 'Everything moved elsewhere. Tap Done to go back.' : 'Anything you add later that does not know where it lives will wait here.' }}</p>
+        <p class="empty">{{ editing ? t('rooms.editEmpty') : t('rooms.sortEmpty') }}</p>
+        <p class="empty-sub">{{ editing ? t('rooms.editEmptySub') : t('rooms.sortEmptySub') }}</p>
       </div>
 
       <div class="room-remove" v-if="editing" :class="{ open: removing }">
         <template v-if="!removing">
-          <button class="room-remove-start" @click="askRemove">Remove {{ theRoom(room.name) }}</button>
-          <span class="room-remove-sub">{{ things ? 'Its things go to another room first.' : 'Nothing is in it.' }}</span>
+          <button class="room-remove-start" @click="askRemove">{{ t('rooms.removeStart', { room: theRoom(room.name) }) }}</button>
+          <span class="room-remove-sub">{{ things ? t('rooms.removeSub') : t('rooms.removeSubEmpty') }}</span>
         </template>
         <template v-else>
-          <h2 class="room-remove-head">Remove {{ theRoom(room.name) }}?</h2>
+          <h2 class="room-remove-head">{{ t('rooms.removeHead', { room: theRoom(room.name) }) }}</h2>
           <p class="room-remove-ask">{{ asking(things) }}</p>
           <div class="room-remove-to" v-if="things">
             <button v-for="r in others" :key="r.id" class="chip-btn" :class="{ picked: removeTo === r.id }" @click="removeTo = r.id">{{ r.name }}</button>
-            <button class="chip-btn later" :class="{ picked: removeTo === null }" @click="removeTo = null">Leave them to place later</button>
+            <button class="chip-btn later" :class="{ picked: removeTo === null }" @click="removeTo = null">{{ t('rooms.leaveForLater') }}</button>
           </div>
           <ul class="room-remove-follows" v-if="follows && following(follows, toName).length">
             <li v-for="line in following(follows, toName)" :key="line">{{ line }}</li>
           </ul>
           <div class="room-remove-acts">
             <button class="button room-remove-go" :class="{ busy: removeBusy }" :disabled="!ready" @click="removeThisRoom">{{ removeTo === undefined ? removeLabel(room.name, 0, null) : removeLabel(room.name, things, toName) }}</button>
-            <button class="button ghost" @click="removing = false">Keep it</button>
+            <button class="button ghost" @click="removing = false">{{ t('common.keepIt') }}</button>
           </div>
         </template>
       </div>

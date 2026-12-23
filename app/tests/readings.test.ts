@@ -3,7 +3,7 @@
 /* Sensors are read, not tapped. One line above a room's tiles, so the words have to be short and right. */
 import { describe, expect, it } from 'vitest'
 import type { Device, Room } from '../src/api'
-import { isReading, readingLabel, readingName, readingOn } from '../src/readings'
+import { isReading, readingIcon, readingLabel, readingName, readingOn } from '../src/readings'
 
 const dev = (name: string, capability: string, state: string, attrs: Record<string, any> = {}): Device =>
   ({ id: 'x', name, room_id: 'living', capability, state, attrs })
@@ -51,6 +51,17 @@ describe('whether a reading is worth naming', () => {
   it('drops a name that only repeats what the reading already says', () => {
     expect(readingName(dev('Motion', 'motion', 'on'), room('Living room'))).toBe('')
     expect(readingName(dev('Living room motion', 'motion', 'on'), room('Living room'))).toBe('')
+  })
+
+  it('drops a temperature or humidity named only for its kind, whose icon already says it (design/room-head/, C)', () => {
+    expect(readingName(dev('Humidity', 'sensor.humidity', '45'), room('Garage'))).toBe('')
+    expect(readingName(dev('Garage temperature', 'sensor.temperature', '47'), room('Garage'))).toBe('')
+    expect(readingIcon(dev('Humidity', 'sensor.humidity', '45'))).toBe('drop')
+    expect(readingIcon(dev('Temperature', 'sensor.temperature', '47'))).toBe('thermometer')
+  })
+
+  it('keeps a reading named for something its icon cannot say', () => {
+    expect(readingName(dev('Dew point', 'sensor.temperature', '27'), room('Garage'))).toBe('Dew point')
   })
 
   it('keeps a name that says where in the room it is', () => {

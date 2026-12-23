@@ -13,6 +13,7 @@ Home shows ghosts. So the id is made here, from the device id, and never from an
 """
 import hashlib, os, secrets, time
 from .model import kind_of
+from .words import wording
 
 # Never, whatever a household switches. docs/matter.md, *The two that are decided*: a siren reaches
 # Matter as an On/Off endpoint, which is one word away from sounding, from any room, from any guest
@@ -72,11 +73,11 @@ WINDOW = 300
 # Amazon has several and which one an Echo roots a fabric with is NOT established, so all three of its
 # ids are here and anything unknown falls back to the label the app set for itself. Never invent a name.
 HOLDERS = {
-    4937: "Apple Home", 4996: "Apple Home",
-    24582: "Google Home",
-    4631: "Alexa", 4986: "Alexa", 5495: "Alexa",
-    4362: "SmartThings", 4321: "SmartThings", 3: "SmartThings",
-    4939: "Home Assistant",
+    4937: wording("share.appleHome"), 4996: wording("share.appleHome"),
+    24582: wording("share.googleHome"),
+    4631: wording("share.alexa"), 4986: wording("share.alexa"), 5495: wording("share.alexa"),
+    4362: wording("share.smartThings"), 4321: wording("share.smartThings"), 3: wording("share.smartThings"),
+    4939: wording("share.homeAssistant"),
 }
 
 
@@ -84,7 +85,7 @@ def holder(fabric: dict) -> str:
     """What to call whoever holds this fabric: the ledger's name for the app that commissioned it,
     the label it set for itself where we do not know the vendor, and a plain noun where it set none."""
     name = HOLDERS.get(fabric.get("vendor"))
-    return name or (fabric.get("label") or "").strip() or "An app"
+    return name or (fabric.get("label") or "").strip() or wording("share.anApp")
 
 
 def endpoint_id(device_id: str) -> str:

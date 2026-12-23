@@ -43,7 +43,7 @@
 // this plus "-d<minutes>" (tools/dev.sh puck), which sorts after the release before it and before
 // this one, so a puck used for development still takes the release it was developing.
 #ifndef BRIDGE_FW
-#define BRIDGE_FW "0.7.0"
+#define BRIDGE_FW "0.7.1"
 #endif
 
 // THE KIND OF IMAGE, after a '+': a build with a module in it (src/module.h) says which, so a hub

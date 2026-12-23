@@ -52,8 +52,8 @@ async function swipesUnderAFinger(page: Page, { what, url, tab, scroller, card }
 
 test.describe('a sideways row under a finger', () => {
   for (const row of [
-    { what: 'the cards on Home', url: '/?nav=top&at=19:40', scroller: '.bento', card: '.bento .tile' },
-    { what: "a room's cards", url: '/?nav=top&room=living&at=19:40', scroller: '.tiles', card: '.tiles > .tile' },
+    /* A wall's Home ends at the screen's edge now (design/polish/, Nothing cut off); the Rail's row still runs on. */
+    { what: 'the cards on Home', url: '/?layout=rail&nav=top&at=19:40', scroller: '.bento', card: '.bento .tile' },
   ] as Row[]) {
     test(`${row.what} scroll when the finger lands on a card`, async ({ page }) => swipesUnderAFinger(page, row))
   }
@@ -64,5 +64,8 @@ test.describe('a sideways row under a finger', () => {
     test.use({ viewport: { width: 1024, height: 768 } })
     test('the rooms list scrolls when the finger lands on a room', async ({ page }) =>
       swipesUnderAFinger(page, { what: 'the rooms list', url: '/?nav=top&at=19:40', tab: 'Rooms', scroller: '.rooms-bento', card: '.rooms-bento > .room-cell' }))
+    /* A room narrows its columns to fit, down to 200px; the living room's five do not fit 1024 even then. */
+    test("a room's cards scroll when the finger lands on a card", async ({ page }) =>
+      swipesUnderAFinger(page, { what: "a room's cards", url: '/?nav=top&room=living&at=19:40', scroller: '.tiles', card: '.tiles > .tile' }))
   })
 })

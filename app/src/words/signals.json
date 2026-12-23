@@ -1,0 +1,42 @@
+{
+  "about": "What the lights tell you, under This house: the house's four signals on its light strips (arriving, leaving, a door left open, something nearly done), the household's own from Routines, and trying one to see it work.",
+  "words": {
+    "lede": { "text": "Each of these shows on the lights near where it happens, and then the lights go back to how they were.", "where": "First line of the What the lights tell you page", "note": "The four signals' names and lines come from the hub; only this page's frame is here. A door counts as left open after 10 minutes" },
+    "ownHead": { "text": "Your own · from Routines", "where": "Heading over the household's own signals, under the house's four" },
+    "ownSub": { "text": "A routine you asked for", "where": "Line under the name of one of the household's own signals" },
+    "tried": { "text": "Tried {time} · {result}", "where": "Line under a signal's name after it was tried; {time} is the clock time like 8:14 pm, {result} is everything answered, it did not finish, or the step that failed", "note": "Shown in a warning color unless everything answered. Stays until the screen rests or 30 minutes pass. The result words come from the panel's store and the hub" },
+    "stop": { "text": "Stop", "where": "Button on a signal's row while the house is watching for the real thing; stops watching and closes the row" },
+    "try": { "text": "Try", "where": "Button on a signal's row that opens the two ways to try it" },
+    "switchOn": { "text": "{name}: on", "where": "Screen reader label for a signal's switch when it is on; {name} is the signal's name" },
+    "switchOff": { "text": "{name}: off", "where": "Screen reader label for a signal's switch when it is off; {name} is the signal's name" },
+
+    "showing": { "text": "Showing it now…", "where": "Heading of a try's report while the lights play the signal" },
+    "watching": { "text": "Watching for the real thing", "where": "Heading of a try's report while the house waits for it to really happen" },
+    "watchingLeft": { "one": "1 min left · go and do it", "other": "{n} min left · go and do it", "where": "Line under Watching for the real thing; {n} is the whole minutes left, rounded up", "note": "The wait is 10 minutes (WATCH_FOR in brain/hub/signals.py). Shows 0 min left in the last moment" },
+    "passed": { "text": "It worked, all the way through.", "where": "Heading of a try's report when every step was seen" },
+    "stopped": { "text": "Stopped.", "where": "Heading of a try's report when it was stopped before it finished" },
+    "lightMissed": { "text": "A light did not answer.", "where": "Heading of a try's report when the house decided to show it but a light did not respond" },
+    "nothingShowed": { "text": "Nothing showed.", "where": "Heading of a try's report when the house never got as far as deciding to show it" },
+    "showNow": { "text": "Show me now", "where": "Button under a finished try's report, and the first of the two ways to try a signal" },
+    "watchAgain": { "text": "Watch again", "where": "Button under a finished try's report: wait for the real thing again" },
+
+    "whichEnd": { "text": "Which end of {strip} is nearer the door?", "where": "Question above the two ways to try an arriving, leaving or nearly-done signal, once per light strip nobody has said the house end of; {strip} is the strip's name or stripFallback" },
+    "endLit": { "text": "One end is lit on the strip now.", "where": "Line under Which end … is nearer the door? after Light one end was tapped" },
+    "endWillLight": { "text": "It lights one end so you can tell.", "where": "Line under Which end … is nearer the door? before Light one end is tapped" },
+    "litEnd": { "text": "The lit end", "where": "Answer button to Which end … is nearer the door?" },
+    "otherEnd": { "text": "The other end", "where": "Answer button to Which end … is nearer the door?" },
+    "lightEnd": { "text": "Light one end", "where": "Button beside Which end … is nearer the door?" },
+    "stripFallback": { "text": "the light strip", "where": "Fills {strip} in Which end … is nearer the door? when the strip has no light on the house to name it by" },
+    "showNowLine": { "text": "Plays it once on its lights, even in daylight, then puts them back. Checks the lights.", "where": "Line under Show me now, the first of the two ways to try a signal" },
+    "waitReal": { "text": "Wait for the real thing", "where": "The second of the two ways to try a signal" },
+    "waitRealLine": { "text": "For 10 minutes the house watches for it happening, and tells you each step it saw. Checks everything.", "where": "Line under Wait for the real thing", "note": "10 minutes is WATCH_FOR in brain/hub/signals.py; change both together" },
+    "afterDark": { "text": "“After dark” is set aside while you try, so a test at noon does not fail for being at noon.", "where": "Small line under the two ways to try a signal" },
+    "foot": { "text": "To add another signal, ask for it in {link} in your own words, and it appears here once you approve it.", "where": "Foot of the What the lights tell you page; {link} is the Routines button" },
+    "footLink": { "text": "Routines", "where": "Link-style button inside the foot of What the lights tell you; opens Routines", "note": "Must match the name of the Routines page" },
+
+    "doorLoading": { "text": "Arriving, leaving, a door left open", "where": "Line under the What the lights tell you row in This house, before the page's state has loaded" },
+    "doorOn": { "text": "{on} of {total} on", "where": "Line under the What the lights tell you row in This house; {on} is how many of the house's signals are on, {total} how many there are (4)" },
+    "doorNone": { "text": "None on yet", "where": "Line under the What the lights tell you row in This house when none of the house's signals is on" },
+    "doorOwn": { "text": "{four} · {own} of your own", "where": "Line under the What the lights tell you row in This house when the household has signals of its own; {four} is doorOn or doorNone, {own} the number of the household's own" }
+  }
+}

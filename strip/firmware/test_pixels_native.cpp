@@ -5,6 +5,7 @@
 //
 //     c++ -std=c++17 -O1 -o /tmp/px test_pixels_native.cpp && /tmp/px
 //     c++ -std=c++17 -O1 -DSTRIP_BOARD_REVA -o /tmp/px test_pixels_native.cpp && /tmp/px    (rev A's limits)
+//     c++ -std=c++17 -O1 -DSTRIP_BOARD_SP803E -o /tmp/px test_pixels_native.cpp && /tmp/px  (the SP803E's pins)
 //
 // This exists because a strip with its red and green swapped LOOKS LIKE IT IS WORKING. Everything
 // lights, everything dims, every tile is right, and the only symptom is that the household's idea of
@@ -352,6 +353,19 @@ static void the_box_light_dims_with_the_roof_and_keeps_a_white() {
     CHECK(c[0] == 180 && c[1] == 180 && c[2] == 180, "a white-only roof should light the box white, got %d,%d,%d", c[0], c[1], c[2]);
 }
 
+// ---- the SP803E's pins (board.h), read off the unit's own WLED settings ----
+
+static void the_sp803e_drives_gpio16_and_listens_on_boot() {
+#if defined(STRIP_BOARD_SP803E)
+    printf("the SP803E's one output is GPIO 16, with no DMA (an original ESP32's RMT has none), its button GPIO 0\n");
+    CHECK(!strcmp(board::NAME, "sp803e"), "the board says it is %s", board::NAME);
+    CHECK(board::OUTPUTS == 1 && board::RUNS[0].data == 16, "data on %d", board::RUNS[0].data);
+    CHECK(!board::RUNS[0].dma && board::RUNS[0].spi == 0 && board::RUNS[0].clock < 0, "a one-wire run with no DMA");
+    CHECK(board::RUNS[0].en < 0 && board::RUNS[0].imon < 0, "no switch and no current monitor on this board");
+    CHECK(board::BUTTON == 0 && board::BOX_LIGHT < 0, "button %d, box light %d", board::BUTTON, board::BOX_LIGHT);
+#endif
+}
+
 int main() {
     printf("board %s, %d output%s, at most %d lights each\n", board::NAME, board::OUTPUTS,
            board::OUTPUTS == 1 ? "" : "s", PX_MOST);
@@ -374,6 +388,7 @@ int main() {
     the_box_light_leaves_the_roofs_picture_alone();
     the_box_light_is_the_roofs_first_light_in_its_own_order();
     the_box_light_dims_with_the_roof_and_keeps_a_white();
+    the_sp803e_drives_gpio16_and_listens_on_boot();
     printf(failures ? "\n%d failed\n" : "\nall good\n", failures);
     return failures ? 1 : 0;
 }

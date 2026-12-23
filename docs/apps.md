@@ -4,6 +4,15 @@
 This is a plan for a decision, not a commitment to build. The decision itself waits on the relay in `docs/away.md`,
 and the reason it can wait is the whole of the first section below.*
 
+## Renamed, 18 December 2026
+
+**The Houses app is called Elyir Home** on screen, in its install name and in the stores, beside Elyir Home Hub
+(`design/one-app/`, A), at `home.elyir.com` since 22 December 2026. `houses.elyir.app` keeps serving the same app
+rather than forwarding, because an iPhone keeps a Home Screen app's houses with the address it was added from: there
+nothing changes (`design/home-move/`, A), and a browser tab goes to the new address, carrying a one-time code per
+house rather than any pass (`app/houses/src/moving.ts`, `POST /phones/me/carry`). Code,
+paths and the shell's message names (`houses`, `HousesShell`) keep the old name. Below, "the Houses app" is this app.
+
 ## Decided, 19 October 2026
 
 **Native, and thin: Swift on iOS, Kotlin on Android, each a web view onto the Houses app. Not Capacitor, and not a
@@ -14,7 +23,7 @@ native panel.** Asked as "Capacitor, or native?", once the relay was carrying ho
   aid, not a way to ship. And it does not reach what an app is for: widgets, lock-screen controls, Siri, the Watch,
   Live Activities and critical alerts are WidgetKit and App Intents on iOS and Glance on Android whichever way the
   shell is built. A JavaScript bridge between two native layers buys nothing here.
-- **What the shell opens is `houses.elyir.app`**, not a house. Since 3 October that is where every phone lives
+- **What the shell opens is `home.elyir.com`**, not a house. Since 3 October that is where every phone lives
   (`design/houses/`, B): it already lists the houses, opens the one whose Wi-Fi the phone is on, and frames each
   house's own panel. The shell adds the native pieces around it and nothing inside it.
 - **The fork below is closed by the certificate.** Every house gets a real one on `elyir.app` (`docs/away.md`, step
@@ -58,7 +67,7 @@ native panel.** Asked as "Capacitor, or native?", once the relay was carrying ho
 
 Decided with `design/store-app/` (C, 19 October 2026), so the web half could be built before the shell exists:
 
-- **It opens `https://houses.elyir.app/?shell=ios&store=US`**: `shell` is `ios` or `android`, `store` is the
+- **It opens `https://home.elyir.com/?shell=ios&store=US`**: `shell` is `ios` or `android`, `store` is the
   storefront as two letters (StoreKit gives three; the shell converts). The Houses app keeps both for the session
   and hands them to every house it frames (`app/houses/src/shell.ts`), and the panel reads them only when it is
   framed by the app (`readShell` in `app/src/inapp.ts`). A storefront nobody could read counts as not the US.
@@ -66,6 +75,18 @@ Decided with `design/store-app/` (C, 19 October 2026), so the web half could be 
   the shell allows it without a fresh tap (`javaScriptCanOpenWindowsAutomatically` on iOS): the panel opens the
   payment page right after the claim comes back, which is a beat after the tap. Paying never happens inside the
   app.
+- **It says where a phone keeps its own side column** (the iPhone Duo; `design/duo/`, A, 21 December 2026). On the
+  main frame, whenever the column changes and on every new page, the shell sets
+  `window.shellColumn = {side: 'left' | 'right', width, top}` (or `null`) and fires a `shell:column` event. `width` is
+  the column's inset, `top` how far down the system draws in it (the clock and island), both in CSS pixels. The
+  Houses app keeps its own pages clear of it and passes it to the house it frames as `{type: 'houses:column',
+  column}`; the panel puts its bar there (`app/src/column.ts`). iOS takes it from the web view's safe area and its
+  occluded reserved regions (iOS 27.1); a phone with insets at both ends has no column.
+- **It tells the account page which unlock the phone has** (`design/sign-in-unlock/`, A, 22 December 2026). A link to
+  `account.elyir.com` leaves for the browser with `unlock=faceid|touchid|opticid|fingerprint|none` and
+  `unlock_ready=1|0` added (`Shell.outside`), because a browser never tells a page whether a phone has Face ID, Touch
+  ID or neither, or whether it is set up. The page keeps it for that browser and names nothing it wasn't told. iOS
+  reads LocalAuthentication; Android 11 and later names only a fingerprint reader.
 
 ### What the page gives the shell
 
@@ -86,7 +107,7 @@ server of ours. So the page hands the shell what it needs for that, and the hous
   keychain for the widget.
 - **The house opened.** `{type: 'houses:opened', id}`, the same two ways, each time a house is opened. The widget
   starts on the house opened last.
-- **Opening a house from the widget.** The shell loads `https://houses.elyir.app/?shell=ios&store=XX&open=<id>`.
+- **Opening a house from the widget.** The shell loads `https://home.elyir.com/?shell=ios&store=XX&open=<id>`.
   `open` is the same label a notification uses; it comes off the address once read, and `shell` and `store` stay.
 - **`GET /glance`** on the house, with the pass as `Authorization: Bearer` (or the cookie), behind the same door as
   `/health`: refused to a stranger, and from away answered only for a phone set to Anywhere. A starting hub
@@ -119,10 +140,15 @@ browser; on Android it stays hidden until FCM. The fine print names Apple, as it
   web variant: a phone of the house's own, never a wall. The house checks the token is 64 to 200 hex characters,
   the environment one of the two, the key a real point on P-256 and the secret 16 bytes, and keeps
   `push = {apns, tz, since}` on the phone's record; `/phones/me` says `push: true` as for web push.
+- **What the phone is told is the phone's** (built 21 December 2026, `design/urgent/`, A with B's list). The page keeps it and
+  hands it to every house, in `tells` on the same `POST` or by itself:
+  `POST /phones/me/tells {urgent, look, kinds: {door_open, door_unlocked, garage_open, doorbell, smoke, water}}`, each on
+  or off, by a phone of the house's own and without the passcode. `GET /phones/me/tells` answers `{tells, has}`, where
+  `has` says which of the kinds anything in the house reports. The list and its rules are `brain/hub/urgent.py`'s.
 - **The house seals and hands it over** (`brain/hub/pusher.py`). The same payload web push carries, encrypted to
   (p256dh, auth) exactly as web push is (RFC 8291, aes128gcm, one record), is posted to `https://api.elyir.app/push`
   with the house's relay secret as `Authorization: Bearer`:
-  `{house: <its label>, token, env, sealed: <base64url>, urgency: "normal"|"high", collapse: <the 32-character topic web push uses>, ttl: <seconds>}`.
+  `{house: <its label>, token, env, sealed: <base64url>, urgency: "normal"|"high", sound: true|false, collapse: <the 32-character topic web push uses>, ttl: <seconds>}`.
   200 `{sent: true}` is done; 410 `{gone: true}` drops the phone's push, as a web push 404 or 410 does; 429, any
   other answer, or none at all is tried again on the next look while the TTL lasts; 503 means the sender has no
   key yet, and the house keeps the phone, logs it once, and does not try that one again. Quiet hours, the two-look
@@ -133,14 +159,76 @@ browser; on Android it stays hidden until FCM. The fine print names Apple, as it
 - **The sender** (`relay/service/push.py`, `POST /push` on the registration service) takes a notification only from
   a house that proves itself with its secret and is carried, at most ten a minute and sixty an hour per house,
   counted in memory. It checks the fields (the sealed body at most 3 KB, `collapse` at most 64 characters, `ttl` at
-  most a day) and hands Apple, with Elyir's key (ES256 provider token, kept 50 minutes), topic `app.elyir.houses`,
-  push type `alert`, priority 10 for high and 5 for normal, the expiry and the collapse id:
-  `{"aps": {"alert": {"title": "Houses", "body": "One of your houses needs a look."}, "mutable-content": 1, "thread-id": <house>}, "h": <house>, "s": <sealed>}`.
-  The app's Notification Service Extension opens `s` with the phone's key and shows the house's own words, titled
+  most a day) and hands Apple, with Elyir's key (ES256 provider token, kept 50 minutes), topic `com.elyir.home`,
+  push type `alert`, priority 10 (at 5 Apple may hold it back to save the battery), the expiry and the collapse id:
+  `{"aps": {"alert": {"title": "Elyir Home", "body": "One of your houses needs a look."}, "mutable-content": 1, "thread-id": <house>}, "h": <house>, "s": <sealed>}`.
+  A high one also carries `"sound": "default"` and `"interruption-level": "time-sensitive"`, which gets it through a
+  Focus and the scheduled summary, and needs the Time Sensitive Notifications capability on the app's ID. A normal one
+  carries `"sound": "default"` when the house says `sound: true`, and `"interruption-level": "passive"` when it says
+  `false`, which is something urgent that was put right; a house from before 21 December 2026 says neither. The app's Notification Service Extension opens `s` with the phone's key and shows the house's own words, titled
   with this phone's name for the house. Apple's 410, or 400 `BadDeviceToken` or `DeviceTokenNotForTopic`, is
   answered 410; Apple's 429 is 429; anything else 502; with no key configured, 503. It logs nothing of what it
   carries and keeps no token past the request. The key is Terraform's like the rest (`relay/README.md`, *Turning
   the sender on*); until the operator adds it, every house keeps its phones for when it is on.
+
+### Setting up a hub from the app
+
+Decided with `design/app-setup/` (A with B's press, 18 December 2026): Elyir Home finds a new hub by itself and
+gives it the house's Wi-Fi over Bluetooth, while the phone stays on its own Wi-Fi. The phone proves it is beside
+*this* hub with the code on the hub's label (its own Wi-Fi code, `WIFI:T:WPA;S:Elyir Hub 4F2A;P:K7Q2M9XF;;`); a hub
+with no label is shown the press instead. The screens are the Houses app's; **the shell carries bytes and never
+knows what they say**, so a fix to the setup never waits on review.
+
+**The page and the shell** (same `houses` handler and `HousesShell` object as above; answers come back as
+`window` events with a `detail`):
+
+| The page posts | The shell answers |
+|---|---|
+| `{type: 'nearby:look'}`, from a tap or the screen with no house | `houses:nearby` `{found: [...]}` each time the list changes, until `nearby:stop`. `{denied: 'bluetooth'}` or `{off: true}` is said once, and lists of hubs on the Wi-Fi still follow |
+| `{type: 'nearby:stop'}` | nothing |
+| `{type: 'nearby:connect', id}` | `houses:nearby-link` `{id, state: 'open', mtu}`, later `{id, state: 'closed', why}`: `asked`, `lost`, `failed`, `write`, `off`, or another word the page shows as lost |
+| `{type: 'nearby:write', id, data}` | nothing; a write that fails closes the link |
+| (the hub notifies) | `houses:nearby-data` `{id, data}`, one per notification, in order |
+| `{type: 'nearby:close', id}` | `houses:nearby-link` `{id, state: 'closed', why: 'asked'}` |
+| `{type: 'nearby:join-wifi', ssid, password}` | `houses:nearby-wifi` `{joined: true}`, `{denied: true}` or `{error}` |
+
+`data` is base64 of one piece (below), never more than `mtu - 3` bytes. `mtu` is the link's real size, so one piece
+is always one write: BlueZ takes each write as a whole piece, so iOS reports its without-response length plus 3, never
+the 512 a long write would allow. Each found hub is
+`{id, name, via: 'bluetooth', rssi}` for one advertising the setup service (`id` the shell's own handle for it,
+`name` its advertised name, `Hub 4F2A`), or `{id, name, via: 'wifi', host, port, done}` for a `_home-hub._tcp`
+service on this Wi-Fi (`id` is `wifi:` and the service's name, `host` an IPv4 address), where the shell has asked `http://host:port/setup/status` itself and `done` is its
+`setup_done` (null when it did not answer, or refused: a hub that is set up asks strangers for its code). `nearby:join-wifi` is the way without Bluetooth: iOS's
+`NEHotspotConfiguration`, Android's `WifiNetworkSpecifier`, for the hub's own Wi-Fi, left again on `nearby:stop` or a reload.
+`{joined: true}` is not proof (iOS can say it with a wrong password); the page believes the hub when it answers.
+**Not built:** a page on `https://home.elyir.com` can't reach `http://10.42.0.1`, so once joined, the hub has to be
+reached through the shell, the same way as over Bluetooth. Only the Houses app's own main frame is believed, as for the list.
+
+**The hub** (`brain/hub/nearby.py`, `nearby_bluez.py`) offers one GATT service while the host says it is on no
+network (`network.nearby`, written by `driver-layer/host/network.sh` beside `network.label-key`), advertised with
+its service and the name `Hub` and the label's four:
+
+- Service `6e1f0001-4c2b-4f61-9a3e-6c7970686f6e`. Inbox `…0002` (write, with or without response), outbox `…0003`
+  (notify), about `…0004` (read: `{"v": 1, "name": "Elyir Hub 4F2A", "proof": "label"}`).
+- **Pieces.** A message goes as pieces of one byte then up to `mtu - 4`; the byte is `1` while more follow and `0`
+  on the last. A message is at most 8 KB.
+- **The handshake is SPAKE2**, RFC 9382, `SPAKE2-P256-SHA256-HKDF-HMAC`, its own M and N, the phone as A
+  (`elyir home`) and the hub as B (`elyir hub`), no AAD. `w` is SHA-512 of `elyir hub setup v1`, a zero byte and the
+  label's password (letters and digits only, upper case), mod the group order. Points are uncompressed, checked on
+  the curve. Plain JSON, in order:
+  phone `{"t": "hello", "v": 1, "pA"}`; hub `{"t": "pB", "pB", "cB", "name"}`; the phone checks `cB` (a wrong code
+  shows here, and the phone says so without answering) and sends `{"t": "cA", "cA"}`; the hub checks it. All hex.
+- **Then everything is sealed**: AES-128-GCM with keys from HKDF-SHA256 over `Ke`, info
+  `elyir hub setup phone to hub` and `elyir hub setup hub to phone`; the nonce is four zero bytes and a big-endian
+  count of the messages sent that way, from 0. The hub's first is `{"t": "ready", "name"}`.
+- **Asking**: `{"t": "scan"}` is answered `{"t": "networks", "list", "can_change"}` (the panel's own list);
+  `{"t": "join", "ssid", "password"}` is answered `{"t": "trying", "ssid"}`, then `{"t": "on", "ssid", "name",
+  "ip"}` or `{"t": "no-join", "ssid", "why"}` (`password`, `unreachable`, `refused` with `said`, or `name`);
+  `{"t": "status"}` is answered with how the hub is connected now.
+- **Refusals** are plain `{"t": "no", "why"}`: `code` (the label was wrong), `rest` (twenty tries in ten minutes;
+  ten minutes' rest), `home` (no longer offered), `version`, `order`, `unreadable`. A fresh `hello` always starts over.
+- It is offered for two minutes after the hub is home, so the phone is told, and never on a hub with no label.
+  The press for a hub without one is not built yet.
 
 ### What the stores will hold us to
 

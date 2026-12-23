@@ -1,0 +1,27 @@
+{
+  "about": "Words used the same way on many screens: buttons and states. Change one here and it changes everywhere it is used, so only words that mean the same thing in every place belong here.",
+  "words": {
+    "on": { "text": "On", "where": "A device or switch that is on" },
+    "off": { "text": "Off", "where": "A device or switch that is off" },
+    "done": { "text": "Done", "where": "Button that closes a finished step or sheet" },
+    "continue": { "text": "Continue", "where": "Button that moves to the next step" },
+    "next": { "text": "Next", "where": "Button that moves to the next step" },
+    "back": { "text": "Back", "where": "Button that returns to the previous step" },
+    "goBack": { "text": "Go back", "where": "Button that returns to the previous step or undoes a preview" },
+    "notNow": { "text": "Not now", "where": "Button that dismisses an offer or question without answering it" },
+    "cancel": { "text": "Cancel", "where": "Button that stops what was started without changing anything" },
+    "close": { "text": "Close", "where": "Button that closes a sheet, pane or viewer" },
+    "remove": { "text": "Remove", "where": "Button that removes the thing it is next to" },
+    "change": { "text": "Change", "where": "Button that opens a setting to change it" },
+    "add": { "text": "Add", "where": "Button that adds the thing it is next to" },
+    "tryAgain": { "text": "Try again", "where": "Button after something failed" },
+    "keepIt": { "text": "Keep it", "where": "Button that keeps a change being tried or a thing about to be removed" },
+    "undo": { "text": "Undo", "where": "Button that reverses what was just done" },
+    "yes": { "text": "Yes", "where": "Answer to a yes-or-no question" },
+    "no": { "text": "No", "where": "Answer to a yes-or-no question" },
+    "ok": { "text": "OK", "where": "Button that acknowledges a message" },
+    "save": { "text": "Save", "where": "Button that saves a form" },
+    "didntWork": { "text": "That didn’t work", "where": "Start of an error toast when an action fails; the reason follows" },
+    "didntStick": { "text": "That didn’t stick", "where": "Start of an error toast when a setting failed to save; the reason follows" }
+  }
+}

@@ -14,6 +14,7 @@ from tests.apptest import ApiTest
 AWAY = {"X-Hub-Via": "relay"}
 ORIGIN = "https://maple-court.elyir.app"
 APP = "https://houses.elyir.app"
+HOME = "https://home.elyir.com"      # where the app is moving (design/one-app/, A)
 
 
 class Base(ApiTest):
@@ -34,7 +35,7 @@ class Moving(Base):
         self.assertEqual(r.status_code, 200)
         code = r.json()["code"]
         # design/houses/, MoveToApp: into the one app, the house and the code in the fragment, never the query
-        self.assertEqual(r.json()["url"], f"{APP}/add#h=maple-court&c={code}")
+        self.assertEqual(r.json()["url"], f"{HOME}/add#h=maple-court&c={code}")   # design/home-move/, A
 
     def test_the_code_is_one_a_person_can_read_off_one_screen_and_type_on_another(self):
         code = self.move().json()["code"]
@@ -167,6 +168,12 @@ class AcrossNames(Base):
         self.client.post("/phones/move/claim", json={"code": code}, headers={"Origin": APP})
         self.assertTrue(self.client.get("/phones/me").json()["phone"]["in_app"])
 
+    def test_the_app_at_its_new_address_is_the_same_app(self):
+        code = self.move().json()["code"]
+        self.client.post("/phones/move/claim", json={"code": code}, headers={"Origin": HOME})
+        self.assertTrue(self.client.get("/phones/me").json()["phone"]["in_app"])
+        self.assertEqual(self.preflight(HOME).headers["access-control-allow-origin"], HOME)
+
     def test_the_app_every_house_lives_in_may_call_it_too(self):
         r = self.preflight(APP)
         self.assertEqual(r.headers["access-control-allow-origin"], APP)
@@ -175,11 +182,39 @@ class AcrossNames(Base):
         self.assertEqual(claim.status_code, 204)
 
 
+class Carrying(Base):
+    """A browser tab at houses.elyir.app taking its houses to home.elyir.com (design/home-move/, A): a code instead of
+    the pass, from wherever the phone may use the house, and the old pass still works after."""
+    def carry(self, origin=APP, **headers):
+        return self.client.post("/phones/me/carry", headers={"Origin": origin, "Authorization": f"Bearer {self.token}", **headers})
+
+    def test_the_old_address_gets_a_code_the_new_one_trades_for_a_pass_of_the_same_phone(self):
+        self.client.cookies.clear()
+        code = self.carry().json()["code"]
+        got = self.client.post("/phones/move/claim", json={"code": code}, headers={"Origin": HOME}).json()
+        self.client.cookies.clear()
+        me = self.client.get("/phones/me", headers={"Authorization": f"Bearer {got['token']}"}).json()
+        self.assertEqual((me["phone"]["id"], me["phone"]["in_app"]), (self.phone["id"], True))
+        old = self.client.get("/phones/me", headers={"Authorization": f"Bearer {self.token}"}).json()
+        self.assertEqual(old["phone"]["id"], self.phone["id"])
+
+    def test_away_only_for_a_phone_the_house_lets_out(self):
+        self.client.cookies.clear()
+        self.assertEqual(self.carry(**AWAY).status_code, 403)
+        self.hub.phones.set_remote(self.phone["id"], True)
+        self.assertEqual(self.carry(**AWAY).status_code, 200)
+
+    def test_only_from_the_app_and_only_with_a_pass(self):
+        self.client.cookies.clear()
+        self.assertEqual(self.carry(origin=ORIGIN).status_code, 403)
+        self.assertEqual(self.client.post("/phones/me/carry", headers={"Origin": APP}).status_code, 401)   # no pass: the house never gets that far
+
+
 class Framing(Base):
     """Who may show the panel inside a page of their own (found 3 October: until then, anybody)."""
     def test_only_the_house_and_the_app_may_frame_the_panel(self):
         csp = self.client.get("/alive").headers["content-security-policy"]
-        self.assertEqual(csp, f"frame-ancestors 'self' {APP} {ORIGIN}")
+        self.assertEqual(csp, f"frame-ancestors 'self' {HOME} {APP} {ORIGIN}")
 
     def test_a_house_with_no_address_frames_only_itself(self):
         (self.data / "address.json").unlink()
@@ -195,7 +230,7 @@ class SocketOrigins(Base):
 
     def test_the_page_itself_the_houses_names_and_the_app_are_let_in(self):
         self.client.cookies.clear()
-        for origin in (None, "http://testserver", ORIGIN, APP, "http://localhost:5173"):
+        for origin in (None, "http://testserver", ORIGIN, APP, HOME, "http://localhost:5173"):
             self.assertEqual(self.connect(origin), "status", origin)
 
     def test_another_site_is_refused_even_holding_a_token(self):

@@ -1,0 +1,25 @@
+{
+  "name": "Every word on screen",
+  "areas": [
+    "Plain words"
+  ],
+  "artboards": [
+    {
+      "file": "Words.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Every word on screen, by area"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "about",
+      "x": 1500,
+      "y": 0,
+      "w": 420,
+      "text": "Generated from the word catalogs by app/mock/words-sheet.mjs; it scrolls. Each entry shows where it appears, any note about the facts behind it, and the patterns from docs/copy.md it matches. This is where copy is reviewed: read an area, mark what to change, then edit the catalog."
+    }
+  ]
+}

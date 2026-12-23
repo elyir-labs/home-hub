@@ -4,10 +4,11 @@
    rather than drawing. DeveloperPage.vue draws them; these are the parts a test can hold. Nothing here reaches a
    household: the page is on This house's list only when the brain says `shown`. */
 import type { Developer, DevRestart, DevScreen, Rung } from './api'
+import { t } from './words'
 
 /** A build's name as people read it: "pi-image-wall · e39341a" for a branch build, a release as it is. */
 export function versionLabel(v?: string | null): string {
-  if (!v || v === 'dev') return 'Development build'
+  if (!v || v === 'dev') return t('hub.devBuild')
   const m = /^(?!v?\d+\.\d)(.+)-([0-9a-f]{7,40})$/i.exec(v)
   return m ? `${m[1]} · ${m[2].slice(0, 7).toLowerCase()}` : v
 }
@@ -17,22 +18,22 @@ export type Choice = { id: string; title: string; say: string; on: boolean; warn
 
 /** What this hub could follow, the one it does lit and saying where it is on it. */
 export function choices(d: Developer): Choice[] {
-  const here = d.behind === 0 ? 'up to date' : d.behind ? `${d.behind} behind` : ''
-  const at = (what: string) => ` On ${what}${here ? `, ${here}` : ''}.`
+  const here = d.behind === 0 ? t('developer.upToDate') : d.behind ? t('developer.behind', { n: d.behind }) : ''
+  const at = (what: string) => ' ' + (here ? t('developer.onAt', { what, here }) : t('developer.onAtPlain', { what }))
   const branch = !(NAMED as readonly string[]).includes(d.channel)
   const out: Choice[] = [
-    { id: 'release', title: 'Releases', say: 'What a house runs.' + (d.channel === 'release' ? at(versionLabel(d.version)) : ''), on: d.channel === 'release' },
-    { id: 'main', title: 'main', say: 'What is about to be released.' + (d.channel === 'main' ? at(d.commit.slice(0, 7)) : ''), on: d.channel === 'main' },
-    { id: 'development', title: 'development', say: 'Every commit, once its build is ready.' + (d.channel === 'development' ? at(d.commit.slice(0, 7)) : ''), on: d.channel === 'development' },
+    { id: 'release', title: t('developer.releases'), say: t('developer.releasesSay') + (d.channel === 'release' ? at(versionLabel(d.version)) : ''), on: d.channel === 'release' },
+    { id: 'main', title: 'main', say: t('developer.mainSay') + (d.channel === 'main' ? at(d.commit.slice(0, 7)) : ''), on: d.channel === 'main' },
+    { id: 'development', title: 'development', say: t('developer.developmentSay') + (d.channel === 'development' ? at(d.commit.slice(0, 7)) : ''), on: d.channel === 'development' },
   ]
   if (branch) out.push({ id: d.channel, title: d.channel, on: true, warn: !!d.landed,
-    say: d.landed ? 'Landed in development: the next update moves this hub there.' : 'Flashed from it, built on the hub. Until it lands, then development.' })
-  else out.push({ id: '', title: 'Another branch…', say: 'Any branch on GitHub, built on the hub.', on: false, other: true })
+    say: d.landed ? t('developer.landed') : t('developer.flashed') })
+  else out.push({ id: '', title: t('developer.anotherBranch'), say: t('developer.anotherBranchSay'), on: false, other: true })
   return out
 }
 
 /** The door's second line. */
-export const sshHint = (d: Developer) => d.ssh.pending ? (d.ssh.on ? 'SSH turning off' : 'SSH turning on') : d.ssh.on ? 'SSH on' : 'SSH off'
+export const sshHint = (d: Developer) => d.ssh.pending ? (d.ssh.on ? t('developer.sshTurningOff') : t('developer.sshTurningOn')) : d.ssh.on ? t('developer.sshOn') : t('developer.sshOff')
 
 /* A screen reports in on a short timer (startup/screen-update.sh), so one silent this long has stopped answering. */
 export const QUIET_AFTER = 15 * 60
@@ -44,42 +45,42 @@ export function screenState(s: DevScreen, now = Date.now() / 1000): ScreenState 
 }
 export function ago(ts: number, now = Date.now() / 1000): string {
   const s = Math.max(0, now - ts)
-  if (s < 3600) { const m = Math.max(1, Math.round(s / 60)); return m === 1 ? 'a minute ago' : `${m} minutes ago` }
-  if (s < 86400 * 2) { const h = Math.round(s / 3600); return h === 1 ? 'an hour ago' : h < 36 ? `${h} hours ago` : 'yesterday' }
-  return `${Math.round(s / 86400)} days ago`
+  if (s < 3600) return t('developer.minutesAgo', { n: Math.max(1, Math.round(s / 60)) })
+  if (s < 86400 * 2) { const h = Math.round(s / 3600); return h < 36 ? t('developer.hoursAgo', { n: h }) : t('developer.yesterday') }
+  return t('developer.daysAgo', { n: Math.round(s / 86400) })
 }
 /* The Restart card (design/restart/, C): all three, side by side, in the words The hub uses for them. */
 export const RESTARTS: { rung: Rung; name: string; what: string }[] = [
-  { rung: 'hub', name: 'Quick restart', what: 'The hub’s own software' },
-  { rung: 'everything', name: 'Full restart', what: 'Everything the hub runs, the radios included' },
-  { rung: 'machine', name: 'Power off and on', what: 'The machine itself' },
+  { rung: 'hub', name: t('developer.quick'), what: t('developer.quickWhat') },
+  { rung: 'everything', name: t('developer.full'), what: t('developer.fullWhat') },
+  { rung: 'machine', name: t('developer.power'), what: t('developer.powerWhat') },
 ]
 export const restartLine = (r: DevRestart | undefined, rung: Rung, what: string) => {
   const t = r?.how_long?.[rung]
   return t ? `${what}. ${t[0].toUpperCase()}${t.slice(1)}.` : `${what}.`
 }
 function span(s: number): string {
-  if (s < 3600) { const m = Math.max(1, Math.round(s / 60)); return m === 1 ? 'a minute' : `${m} minutes` }
-  if (s < 86400 * 2) { const h = Math.round(s / 3600); return h === 1 ? 'an hour' : `${h} hours` }
-  return `${Math.round(s / 86400)} days`
+  if (s < 3600) return t('developer.minutes', { n: Math.max(1, Math.round(s / 60)) })
+  if (s < 86400 * 2) return t('developer.hours', { n: Math.round(s / 3600) })
+  return t('developer.days', { n: Math.round(s / 86400) })
 }
 /** "Up 6 days. Last restarted 2 days ago, by the hub itself." What is asked first about a hub misbehaving. */
 export function restartSay(r: DevRestart | undefined, now = Date.now() / 1000): string {
   if (!r) return ''
   const out: string[] = []
-  if (r.up_since != null) out.push(`Up ${span(Math.max(0, now - r.up_since))}.`)
+  if (r.up_since != null) out.push(t('developer.upFor', { span: span(Math.max(0, now - r.up_since)) }))
   if (r.last) {
-    const by = r.last.source === 'user' ? (r.last.who ? `, by ${r.last.who}` : '') : ', by the hub itself'
-    out.push(`Last restarted ${ago(r.last.at, now)}${by}.`)
-  } else out.push('Not restarted from here yet.')
+    const when = ago(r.last.at, now)
+    out.push(r.last.source !== 'user' ? t('developer.restartedByHub', { ago: when }) : r.last.who ? t('developer.restartedBy', { ago: when, who: r.last.who }) : t('developer.restarted', { ago: when }))
+  } else out.push(t('developer.notRestarted'))
   return out.join(' ')
 }
 /** Where a screen is, or when it was last heard from. */
 export function screenWhere(s: DevScreen, now = Date.now() / 1000): string {
-  if (screenState(s, now) === 'quiet') return s.seen ? `${s.host} · last seen ${ago(s.seen, now)}` : `${s.host} · not heard from yet`
+  if (screenState(s, now) === 'quiet') return `${s.host} · ${s.seen ? t('developer.lastSeen', { ago: ago(s.seen, now) }) : t('developer.notHeard')}`
   return [s.host, s.ip].filter(Boolean).join(' · ')
 }
-export const screenBuild = (s: DevScreen) => s.commit.slice(0, 7) + (s.landed ? ' · landed' : '')
+export const screenBuild = (s: DevScreen) => s.commit.slice(0, 7) + (s.landed ? ` · ${t('developer.screenLanded')}` : '')
 export const behindScreens = (d: Developer | null, now = Date.now() / 1000) => (d?.screens ?? []).filter(s => screenState(s, now) === 'behind')
 
 /** "SHA256:Xk3v…9Qe": enough of a fingerprint to tell two keys apart at a glance. */
@@ -88,7 +89,7 @@ export function shortPrint(fp: string): string {
   return body.length > 10 ? `${algo}${body.slice(0, 4)}…${body.slice(-3)}` : fp
 }
 export function keySource(source: string): string {
-  return source.startsWith('github:') ? `from github.com/${source.slice(7)}` : 'pasted'
+  return source.startsWith('github:') ? t('developer.fromGithub', { user: source.slice(7) }) : t('developer.pasted')
 }
 
 /** Where a phone or computer adds a key: the hub's own name, on this page with the key form open. */
@@ -118,7 +119,7 @@ export function readKey(text: string): Pasted | null {
   let blob: Uint8Array
   try { blob = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0)) } catch { return null }
   if (blob.length < 20) return null
-  return { line, type: TYPES[m[1]], name: m[3] ?? 'A key with no name', fingerprint: 'SHA256:' + btoa(String.fromCharCode(...sha256(blob))).replace(/=+$/, '') }
+  return { line, type: TYPES[m[1]], name: m[3] ?? t('developer.noName'), fingerprint: 'SHA256:' + btoa(String.fromCharCode(...sha256(blob))).replace(/=+$/, '') }
 }
 
 /* SHA-256, because a phone opening hub.local over http is not a secure context and has no crypto.subtle, and the

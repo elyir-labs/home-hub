@@ -27,6 +27,7 @@ import json
 
 from .model import Room
 from .rules import rooms_of
+from .words import wording
 
 KEPT = 8   # removed rooms remembered for Bring it back; the panel only ever offers the last one or two
 
@@ -113,7 +114,7 @@ def _screens(hub, room_id: str) -> list[dict]:
 def follows(hub, room_id: str) -> dict:
     """What taking this room away touches, for the question asked before it is done."""
     room = hub.home.rooms.get(room_id)
-    if not room or room_id == "unassigned": raise RoomError(404, "unknown room")
+    if not room or room_id == "unassigned": raise RoomError(404, wording("rooms.unknown"))
     _, going, trimmed = routines_without(hub.engine.as_data(), room_id)
     return {"id": room.id, "name": room.name, "things": len(room.devices),
             "screens": [p.get("name") for p in _screens(hub, room_id)],
@@ -140,13 +141,13 @@ async def _move(hub, room: Room, to: str | None) -> list[tuple[str, str]]:
 
 async def rename(hub, room_id: str, name: str) -> dict:
     room = hub.home.rooms.get(room_id)
-    if not room or room_id == "unassigned": raise RoomError(404, "unknown room")
+    if not room or room_id == "unassigned": raise RoomError(404, wording("rooms.unknown"))
     name = (name or "").strip()
-    if not name: raise RoomError(400, "A room needs a name.")
-    if (other := taken(hub, name, but=room_id)): raise RoomError(409, f"There’s already a {other}.")
+    if not name: raise RoomError(400, wording("rooms.needsName"))
+    if (other := taken(hub, name, but=room_id)): raise RoomError(409, wording("rooms.nameTaken", room=other))
     if name == room.name: return {"id": room.id, "name": room.name}
     try: await hub.ha.send("config/area_registry/update", area_id=room_id, name=name)
-    except Exception as e: raise RoomError(502, f"could not rename the room: {e}")
+    except Exception as e: raise RoomError(502, wording("rooms.renameFailed", error=e))
     was, room.name = room.name, name
     hub.log.add("home", "room-renamed", was, name, source="user")
     hub._broadcast(json.dumps({"type": "home", "home": hub.home_dict()}))
@@ -155,10 +156,10 @@ async def rename(hub, room_id: str, name: str) -> dict:
 
 async def remove(hub, room_id: str, to: str | None) -> dict:
     room = hub.home.rooms.get(room_id)
-    if not room or room_id == "unassigned": raise RoomError(404, "unknown room")
+    if not room or room_id == "unassigned": raise RoomError(404, wording("rooms.unknown"))
     to = None if to in (None, "", "unassigned") else to
-    if to == room_id: raise RoomError(400, "Its things need a different room.")
-    if to and to not in hub.home.rooms: raise RoomError(404, "unknown room")
+    if to == room_id: raise RoomError(400, wording("rooms.sameRoom"))
+    if to and to not in hub.home.rooms: raise RoomError(404, wording("rooms.unknown"))
     to_name = hub.home.rooms[to].name if to else None
 
     raw = hub.engine.as_data()
@@ -173,7 +174,7 @@ async def remove(hub, room_id: str, to: str | None) -> dict:
     try:
         kept["moved"] = await _move(hub, room, to)
     except Exception as e:
-        raise RoomError(502, f"could not move its things: {e}")
+        raise RoomError(502, wording("rooms.moveFailed", error=e))
 
     for p in _screens(hub, room_id):
         kept["screens"].append({"id": p["id"], "name": p.get("name")})
@@ -187,8 +188,12 @@ async def remove(hub, room_id: str, to: str | None) -> dict:
     if kept["entry"]: hub.set_entry([r for r in hub.entry if r != room_id])
 
     try: await hub.ha.send("config/area_registry/delete", area_id=room_id)
-    except Exception as e: raise RoomError(502, f"could not remove the room: {e}")
+    except Exception as e: raise RoomError(502, wording("rooms.removeFailed", error=e))
     hub.home.rooms.pop(room_id, None)
+    if hasattr(hub, 'backgrounds'):
+        hub.backgrounds.move('room:' + room_id, 'removed:' + room_id)
+        hub.room_pictures.move('room:' + room_id, 'removed:' + room_id)
+        hub._broadcast(json.dumps({"type": "ambient", "ambient": hub.ambient()}))
 
     gone = _removed(hub)
     gone[room_id] = kept
@@ -202,11 +207,11 @@ async def remove(hub, room_id: str, to: str | None) -> dict:
 async def bring_back(hub, room_id: str) -> dict:
     """Undo a removal: the room again, under its old name, with everything that was moved out moved back."""
     kept = _removed(hub).get(room_id)
-    if not kept: raise RoomError(404, "That room can’t be brought back now.")
+    if not kept: raise RoomError(404, wording("rooms.cannotBringBack"))
     if (other := taken(hub, kept["name"])):
-        raise RoomError(409, f"There’s already a {other}. Rename it first, then bring this one back.")
+        raise RoomError(409, wording("rooms.nameTakenBack", room=other))
     try: a = await hub.ha.send("config/area_registry/create", name=kept["name"])
-    except Exception as e: raise RoomError(502, f"could not bring the room back: {e}")
+    except Exception as e: raise RoomError(502, wording("rooms.bringBackFailed", error=e))
     new = a["area_id"]
     hub.home.rooms.setdefault(new, Room(new, a.get("name") or kept["name"]))
 
@@ -215,7 +220,7 @@ async def bring_back(hub, room_id: str) -> dict:
             if kind == "hw": await hub.ha.send("config/device_registry/update", device_id=ident, area_id=new)
             else: await hub.ha.send("config/entity_registry/update", entity_id=ident, area_id=new)
     except Exception as e:
-        raise RoomError(502, f"could not move its things back: {e}")
+        raise RoomError(502, wording("rooms.moveBackFailed", error=e))
 
     for s in kept["screens"]:
         p = hub.phones.get(s["id"])
@@ -239,6 +244,10 @@ async def bring_back(hub, room_id: str) -> dict:
     if kept["entry"]: hub.set_entry([*hub.entry, new])
 
     _removed(hub).pop(room_id, None)
+    if hasattr(hub, 'backgrounds'):
+        hub.backgrounds.move('removed:' + room_id, 'room:' + new)
+        hub.room_pictures.move('removed:' + room_id, 'room:' + new)
+        hub._broadcast(json.dumps({"type": "ambient", "ambient": hub.ambient()}))
     hub.log.add("home", "room-back", None, kept["name"], source="user")
     hub._broadcast(json.dumps({"type": "home", "home": hub.home_dict()}))
     return {"ok": True, "id": new, "name": kept["name"]}

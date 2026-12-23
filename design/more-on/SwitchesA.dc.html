@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Temitope Adeyeri
+     SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html><head><meta charset="utf-8"><title>A: each one its own switch</title>
+<link rel="stylesheet" href="more.css">
+<style>
+.grid { margin-top: 12px; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 8px; flex: 1 }
+.chip { position: relative; overflow: hidden; border-radius: var(--r-md); padding: 0 10px; display: flex; align-items: center; gap: 9px;
+  background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.05) }
+.chip .t { display: flex; flex-direction: column; min-width: 0; line-height: 1.2 }
+.chip .t span:first-child { font-size: 14px; font-weight: 500 }
+.chip .t span:last-child { font-size: 12px; color: var(--ink-2) }
+.chip .bar { position: absolute; left: 10px; right: 10px; bottom: 6px; height: 2.5px; border-radius: 2px; background: rgba(255,255,255,.08) }
+.chip .bar i { display: block; height: 100%; border-radius: 2px; background: var(--lamp); width: var(--w) }
+.chip:has(.run) .bar i { background: var(--live) }
+.chip.more { justify-content: center; gap: 6px; background: transparent; border: 1px dashed rgba(255,255,255,.14); color: var(--ink-2); font-size: 14px }
+.chip.more .stack { display: flex }
+.chip.more .stack .dot { width: 22px; height: 22px; border: 2px solid #22232a }
+.chip.more .stack .dot + .dot { margin-left: -8px }
+.chip.more { white-space: nowrap }
+.chip.more .stack .dot svg.i { width: 12px; height: 12px }
+</style></head>
+<body><img class="wall" src="Today.jpg" alt="">
+<div class="card">
+  <div class="head"><b>9 more on</b><a>Rooms<svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></a></div>
+  <div class="grid"><div class="chip"><span class="dot lit" style="--l:0.24"><svg class="i" viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.1 1.4 1.2 2.3h5c.1-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z"/></svg></span><span class="t"><span>Floor lamp</span><span>Living room</span></span><span class="bar"><i style="--w:24%"></i></span></div><div class="chip"><span class="dot run"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v3.5H4zM4 7.5h16M4 11.5h16M4 15.5h16M4 19.5h16M12 7.5v12"/></svg></span><span class="t"><span>Blinds</span><span>Living room</span></span><span class="bar"><i style="--w:70%"></i></span></div><div class="chip"><span class="dot lit" style="--l:1"><svg class="i" viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.1 1.4 1.2 2.3h5c.1-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z"/></svg></span><span class="t"><span>Lights</span><span>Kitchen</span></span><span class="bar"><i style="--w:100%"></i></span></div><div class="chip"><span class="dot run"><svg class="i" viewBox="0 0 24 24"><path d="M12 13.8a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM12 10.2c0-3.2 1.4-5.2 3.6-5.2 1.8 0 2.4 1.6 1 3.2-1.2 1.4-2.8 2-4.6 2zM12 13.8c0 3.2-1.4 5.2-3.6 5.2-1.8 0-2.4-1.6-1-3.2 1.2-1.4 2.8-2 4.6-2zM10.2 12c-3.2 0-5.2-1.4-5.2-3.6 0-1.8 1.6-2.4 3.2-1 1.4 1.2 2 2.8 2 4.6zM13.8 12c3.2 0 5.2 1.4 5.2 3.6 0 1.8-1.6 2.4-3.2 1-1.4-1.2-2-2.8-2-4.6z"/></svg></span><span class="t"><span>Fan</span><span>Bedroom</span></span><span class="bar"><i style="--w:40%"></i></span></div><div class="chip"><span class="dot lit" style="--l:0.6"><svg class="i" viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.1 1.4 1.2 2.3h5c.1-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z"/></svg></span><span class="t"><span>Fan light</span><span>Bedroom</span></span><span class="bar"><i style="--w:60%"></i></span></div><div class="chip more"><span class="stack"><span class="dot lit" style="--l:0.8"><svg class="i" viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.1 1.4 1.2 2.3h5c.1-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z"/></svg></span><span class="dot run"><svg class="i" viewBox="0 0 24 24"><path d="M9 3.5v5M15 3.5v5M6.5 8.5h11v3.5a5.5 5.5 0 0 1-11 0zM12 17.5v3"/></svg></span><span class="dot lit" style="--l:1"><svg class="i" viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.1 1.4 1.2 2.3h5c.1-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z"/></svg></span></span>4 more</div></div>
+</div>
+</body></html>

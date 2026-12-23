@@ -1,0 +1,36 @@
+/* The phone around each board: a 390x844 iPhone in Safari, status bar on top and the address bar below. */
+body { width: 390px; height: 844px; overflow: hidden; }
+.phone { position: relative; width: 390px; height: 844px; overflow: hidden; background: var(--bg); }
+.status { height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px 0 36px; font: 600 16px -apple-system, system-ui, sans-serif; color: var(--ink); }
+.status .dots { font-size: 8px; letter-spacing: 2px; }
+.phone main { padding-top: 12px; }
+.safari { position: absolute; left: 0; right: 0; bottom: 0; height: 82px; background: rgba(248, 248, 250, .94); border-top: 1px solid var(--line);
+  display: flex; justify-content: center; padding-top: 12px; }
+.safari .url { height: 40px; width: 350px; border-radius: 12px; background: #e9e9ee; display: flex; align-items: center; justify-content: center;
+  font: 500 15px -apple-system, system-ui, sans-serif; color: #1c1c1e; }
+.phone .scrim { position: absolute; }
+.phone .sheet { padding-bottom: 96px; }
+input.focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31, 111, 224, .18); }
+.hint.setup { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; color: var(--ink-2); }
+.hint.setup svg { width: 20px; height: 20px; flex: none; margin-top: 1px; color: var(--accent); }
+
+/* iOS's own sheets, drawn roughly: their words are Apple's, not ours. */
+.ios-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .32); display: flex; align-items: flex-end; }
+.ios-sheet { width: 100%; background: #f2f2f7; border-radius: 22px 22px 0 0; padding: 26px 20px 40px; text-align: center;
+  font: 400 15px/1.4 -apple-system, system-ui, sans-serif; color: #1c1c1e; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ios-sheet b { font-size: 19px; font-weight: 600; }
+.ios-sheet p { margin: 0 0 10px; color: #3c3c43; }
+.ios-key { width: 52px; height: 52px; border-radius: 26px; background: #fff; color: #636366; display: grid; place-items: center; }
+.ios-key svg { width: 28px; height: 28px; }
+.ios-btn { width: 100%; height: 50px; border-radius: 14px; background: #007aff; color: #fff; font-weight: 600; font-size: 17px; display: grid; place-items: center; }
+.ios-btn.plain { background: transparent; color: #007aff; }
+.kbd { position: absolute; left: 0; right: 0; bottom: 0; height: 336px; background: #d1d3d9; }
+.kbd .qt { height: 54px; display: flex; align-items: center; justify-content: space-around; border-bottom: 1px solid rgba(0, 0, 0, .08);
+  font: 400 15px -apple-system, system-ui, sans-serif; color: #1c1c1e; }
+.kbd .pk { display: flex; align-items: center; gap: 8px; }
+.kbd .pk svg { width: 20px; height: 20px; }
+.kbd .pk span { display: flex; flex-direction: column; line-height: 1.15; }
+.kbd .pk small { font-size: 12px; color: #3c3c43; }
+.kbd .keys { margin: 10px 4px; height: 250px; background: repeating-linear-gradient(90deg, transparent 0 4px, #fff 4px 35px) top / 100% 42px no-repeat,
+  repeating-linear-gradient(90deg, transparent 0 4px, #fff 4px 35px) 0 56px / 100% 42px no-repeat,
+  repeating-linear-gradient(90deg, transparent 0 4px, #fff 4px 35px) 0 112px / 100% 42px no-repeat; border-radius: 6px; opacity: .9; }

@@ -551,7 +551,7 @@ class StartedEarly(unittest.IsolatedAsyncioTestCase):
 
     def test_only_the_coming_one_and_not_out_of_season(self):
         with self.assertRaises(ValueError) as e: self.h.roofline.start_early("halloween")
-        self.assertIn("four weeks before", str(e.exception))
+        self.assertIn("4 weeks before", str(e.exception))
         self.day(2026, 3, 1)
         with self.assertRaises(ValueError): self.h.roofline.start_early()
 

@@ -4,6 +4,7 @@
    band when it changes what somebody would do; and the pane that line opens. The mock's ?power= scenarios are
    the boards' numbers (mock/power.mjs). */
 import { expect, test, type Page } from '@playwright/test'
+import { openBand } from './band'
 
 const home = (page: Page, power: string) => page.goto(`/?layout=wall&nav=top&at=14:47&power=${power}`, { waitUntil: 'networkidle' })
 
@@ -20,6 +21,7 @@ test('a house without a gateway draws the sun as the weather alone does', async 
 
 test('sun to spare is news in the band, and opens the pane', async ({ page }) => {
   await home(page, 'spare')
+  await openBand(page, 'Sun to spare')
   const line = page.locator('.nudge', { hasText: 'Sun to spare' })
   await expect(line.locator('.nudge-sub')).toHaveText('The battery is full: a good time for the dryer or the car')
   await line.click()
@@ -31,7 +33,7 @@ test('sun to spare is news in the band, and opens the pane', async ({ page }) =>
 test('the power out is a line of its own, first, and the pane says how long the battery lasts', async ({ page }) => {
   await home(page, 'out')
   const line = page.locator('.nudges > .nudge.power-out')
-  await expect(line.locator('.nudge-title')).toHaveText('The power is out — the battery has the house')
+  await expect(line.locator('.nudge-title')).toHaveText('The power is out, and the battery is running the house')
   await expect(line.locator('.nudge-sub')).toHaveText('84%, about 14 hours as things are')
   await line.click()
   const pane = page.getByRole('dialog', { name: 'Power' })

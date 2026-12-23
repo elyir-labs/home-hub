@@ -1,0 +1,6 @@
+{
+  "about": "Setting up the home engine the hub runs on, during the hub's first setup.",
+  "words": {
+    "wrongLogin": { "text": "That name and password did not work.", "where": "Error line on setup's sign-in step, shown only when the hub finds its home engine was already set up by someone and asks for that account's name and password", "note": "The name and password are the engine's (Home Assistant's) owner account, which a household normally never sees." }
+  }
+}

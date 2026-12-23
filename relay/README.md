@@ -12,6 +12,13 @@ gives it and everything on the Wi‑Fi carries on exactly as before.
   the pass-through property was checked against. It holds no certificate and no key for any house;
   it routes by SNI and forwards bytes it cannot read (checked, 12 September 2026 — `docs/away.md`,
   *What was verified*). Set `relay_ipv4` to bring your own box instead and nothing here is rented.
+  In Hetzner's Ashburn since 13 December 2026.
+
+- The video relay, since 15 December 2026: coturn on the same box (`relay-turn`, 3478 over UDP and
+  TCP, relaying on UDP 49152-65535 to public addresses only), for a phone away whose camera can't be
+  reached directly. The service mints six-hour logins for carried houses (`POST /houses/<name>/turn`)
+  with a secret derived from the relay token; coturn forwards WebRTC packets it cannot decrypt.
+  `docs/away-video.md`. A self-hosted relay runs its own coturn the same way, or none.
 
 **Applying it.** Two tokens, from the environment and never from a file. `CLOUDFLARE_API_TOKEN` is a
 *custom* token — not the "Edit zone DNS" template, which omits the zone read the lookup in `dns.tf`
@@ -56,7 +63,7 @@ it, and `terraform apply`. The wildcard and the CAA pair land at the same time a
 Identifiers & Profiles → Keys, with Apple Push Notifications service), a `.p8` file Apple shows exactly once,
 with a ten-character key id beside it and the team id on the membership page. All three go in the operator's
 `terraform.tfvars` (`apns_key`, `apns_key_id`, `apns_team_id`; the example shows the shape) and nowhere else --
-never in the repository, never on a hub. `terraform apply` then writes them into `/etc/relay/apns.env` on the
+never in the repository, never on a hub. `terraform apply -replace='hcloud_server.relay[0]'` then writes them into `/etc/relay/apns.env` on the
 box (0600, read by the service through `--env-file`, so they never appear on its command line), which is a
 change to cloud-init and so a new box: the volume carries every house across and open tunnels drop for the
 minute it takes, as with any new `relay_service_ref`. Like `relay_auth_token`, the key also sits in the box's
@@ -122,7 +129,7 @@ trusts that code with its printers' tokens, which is why the site sends a strict
 `Content-Security-Policy` (scripts from itself only; talking and framing only to names under the zone)
 and may not be framed itself.
 
-**The Houses app** (`houses.elyir.app`, since 3 October 2026) is the phone's one app for every house it
+**The Houses app** (`houses.elyir.app` from 3 October 2026, Elyir Home at `home.elyir.com` since 22 December) is the phone's one app for every house it
 has joined, and is set up on the box exactly as the printer app is: static files from the same Caddy,
 carried as one more always-carried name, its secret derived from the relay token, `houses` kept from any
 house. It belongs to this repository (`app/`, built with `npm run build:houses`) and is published with
@@ -132,6 +139,13 @@ unpacks it into `/var/lib/relay/houses/<version>/` and switches `current` to it,
 that house's own name, so its `Content-Security-Policy` is the printer app's -- talking and framing only to
 names under the zone, and never framed itself -- and it uses no camera, microphone or location of its own, only passing them on to a house it frames. It may read
 `/nearby` from a page too.
+
+**Elyir Home at `home.elyir.com`** (design/one-app/, A, decided 18 December 2026) is the same app at its own address,
+outside the zone. Since 22 December 2026 it is served by Pages, not this box (`cloud/terraform/home.tf`,
+`docs/cloudflare.md`). Since 23 December 2026 so is `houses.elyir.app` (`cloud/terraform/names.tf`), and
+`tools/publish-houses.sh` publishes to Pages only. The box's Caddy sites for both, `/var/lib/relay/houses` and the
+`houses` name's proxies (`ALSO_CARRIED` in `service/registry.py`) are no longer reached and go with the box. Hubs, the account and
+Bench Cloud accept the app from either address while phones move.
 
 **Which printers are on this Wi-Fi** (`nearby.elyir.app`, since 2 October 2026): the service notes the public
 address each house's tunnel logs in from, and `GET https://nearby.elyir.app/nearby` answers with the carried
@@ -144,6 +158,43 @@ The box's ssh host keys live on the volume as well, so a rebuild is the same hos
 has connected before.
 
 **Moving the box to new service code** is a new `relay_service_ref` -- a commit, ideally -- and
-`terraform apply`, which replaces the server. The volume is detached and attached to the new one, so
+`terraform apply -replace='hcloud_server.relay[0]'`. Since 13 December 2026 a change to cloud-init no longer
+replaces the server by itself: the live box had drifted from the template, so every unrelated apply planned to
+rebuild it, and a rebuild is now always asked for by name. The volume is detached and attached to the new one, so
 every house and the api certificate come across; open tunnels drop for the minute the box takes, and
 every hub's frpc dials back in on its own.
+
+**Moving the relay to another location.** Done once, on 13 December 2026: Helsinki to Ashburn, because the
+maker and most houses are in the US and every request from a phone away from home crossed the Atlantic twice.
+It took about 25 minutes, and no house lost its name or its data. A volume can't leave its location, so the
+new box was made beside the old one, the volume copied across, and the names pointed at it. To do it again,
+bring back the `next` box from commit `a31a2130` (`relay_next_location`, `relay_next_service_ref`,
+`relay_use_next`) and follow the same steps, run where the state is:
+
+1. **Make the box.** `relay_next_location` and `relay_next_service_ref` (the commit the old box runs: `docker ps`
+   there shows `relay-service:<commit>`). The plan adds the server, its volume and the attachment, and nothing else.
+   Wait for `cloud-init status` to say done.
+2. **Copy the volume**, with the service stopped on both boxes so the house file is still. Compare `sha256sum` of
+   every file on both sides before going on (154 files, about 45 MB, on 13 December):
+   ```sh
+   OLD=root@relay.elyir.app NEW=root@<the new box's IPv4>
+   ssh $NEW 'systemctl stop relay-service relay-api-door frps'
+   ssh $OLD 'systemctl stop relay-service'
+   ssh $OLD 'tar -C /var/lib/relay --exclude=./lost+found -cf - .' | ssh $NEW 'tar -C /var/lib/relay -xpf -'
+   ssh $NEW 'cp -p /var/lib/relay/ssh/ssh_host_* /etc/ssh/ && systemctl restart ssh; systemctl start frps relay-api-door relay-service'
+   ssh $OLD 'systemctl start relay-service'
+   ```
+   The old box's ssh host keys come across and are put in place, so the new box is the same host to everyone
+   who connected before; drop the new address's own line from `known_hosts`. Check it before any name moves:
+   `curl --resolve api.elyir.app:443:<new IPv4> https://api.elyir.app/alive`.
+3. **Point the names at it.** `relay_use_next = true`: five records change (`*.elyir.app` and `ns1.elyir.app`,
+   both families, and `nearby.elyir.app`) and nothing else.
+4. **Move the hubs.** Once public resolvers answer with the new address (five minutes, the records' TTL),
+   `ssh $OLD 'systemctl stop frps'`. Every hub reconnected within a minute on 13 December (21 of 22 connections;
+   every registered house answered through the new box).
+5. **Take the old box away, in two applies.** A targeted destroy would take the records with it, because they
+   refer to both boxes. So: first a configuration without the old box, its volume and attachment (removing them
+   from the configuration is what lifts `prevent_destroy`), whose plan destroys exactly those three; check first
+   that nothing but `houses.db-shm` changed on the old volume since the copy. Then the configuration in this
+   directory, whose `moved` blocks make `next` the relay: its plan renames the server and the volume in place
+   and nothing else, and the plan after it has no changes.

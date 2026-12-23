@@ -3,7 +3,7 @@
 /* What the Houses app hands the store app for its widget (design/widget/, A and C; docs/apps.md, What the page gives
    the shell): the houses as the widget reads them, only to the shell's own handler, and never in a browser. */
 import { describe, expect, it, vi } from 'vitest'
-import { forShell, handHouses, osOf, postToShell, type ShellHouse } from '../houses/src/shell'
+import { forShell, handHouses, osOf, postToShell, sideInsets, type ShellHouse } from '../houses/src/shell'
 
 const lake = { id: 'lake', name: 'Lake house', origin: 'https://lake.elyir.app', lan: '192-168-1-53.lake.home.elyir.app', token: 'pass-lake' }
 const home = { id: 'maple-court', name: 'Home', origin: 'https://maple-court.elyir.app', lan: '', token: 'pass-maple' }
@@ -72,5 +72,16 @@ describe('the shell', () => {
       ['Lake house:pass-lake'], ['Lake house:pass-lake', 'Home:pass-maple'], ['Lake house:a-new-pass', 'Home:pass-maple'],
       ['The lake:a-new-pass', 'Home:pass-maple'], ['Home:pass-maple'],
     ])
+  })
+})
+
+describe('a phone\'s own side column (design/duo/, A)', () => {
+  it('keeps the app\'s pages clear of it on its side only', () => {
+    expect(sideInsets({ side: 'right', width: 84, top: 174 })).toEqual({ left: '0px', right: '84px' })
+    expect(sideInsets({ side: 'left', width: 84 })).toEqual({ left: '84px', right: '0px' })
+  })
+  it('keeps nothing clear when there is none or it cannot be read', () => {
+    expect(sideInsets(null)).toEqual({ left: '0px', right: '0px' })
+    expect(sideInsets({ side: 'right', width: 'wide' })).toEqual({ left: '0px', right: '0px' })
   })
 })

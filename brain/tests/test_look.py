@@ -44,7 +44,7 @@ class LookTests(unittest.TestCase):
 
     def test_setting_one_key_leaves_the_others(self):
         self.hub.set_look({"tone": "pastel"})
-        self.assertEqual(self.hub.look, {"feel": "nightfall", "tone": "pastel", "face": "glass", "layout": "auto", "nav": "auto"})
+        self.assertEqual(self.hub.look, {"style": "sky", "night": "dim", "feel": "nightfall", "tone": "pastel", "face": "glass", "layout": "auto", "nav": "auto"})
         self.hub.set_look({"layout": "rail"})
         self.assertEqual(self.hub.look["layout"], "rail")
         self.assertEqual(self.hub.look["tone"], "pastel")
@@ -52,7 +52,7 @@ class LookTests(unittest.TestCase):
     def test_a_feel_is_kept(self):
         """The Look page writes one feel and what it resolves to, in a single call."""
         self.hub.set_look({"feel": "nightfall", "face": "glass", "tone": "follow", "layout": "auto", "nav": "auto"})
-        self.assertEqual(self.hub.look, {"feel": "nightfall", "face": "glass", "tone": "follow", "layout": "auto", "nav": "auto"})
+        self.assertEqual(self.hub.look, {"style": "sky", "night": "dim", "feel": "nightfall", "face": "glass", "tone": "follow", "layout": "auto", "nav": "auto"})
 
     def test_a_face_is_kept(self):
         """It was not in the vocabulary, so every Glass a panel ever sent was dropped on the floor:
@@ -78,7 +78,7 @@ class LookTests(unittest.TestCase):
     def test_it_survives_a_restart(self):
         self.hub.set_look({"feel": "daylight", "tone": "warm", "face": "glass", "layout": "rail", "nav": "top"})
         again = FakeHub(self.path)
-        self.assertEqual(again.look, {"feel": "daylight", "tone": "warm", "face": "glass", "layout": "rail", "nav": "top"})
+        self.assertEqual(again.look, {"style": "sky", "night": "dim", "feel": "daylight", "tone": "warm", "face": "glass", "layout": "rail", "nav": "top"})
 
     def test_a_house_from_before_feels_keeps_what_it_chose(self):
         """The arrangement went automatic, and "auto" is the new default -- but a house that had

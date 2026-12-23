@@ -78,7 +78,8 @@ A new `brain/hub/messages.py`: one table, one class, no dependencies. A message 
 |---|---|
 | `id` | `phone.asked`, `device.offline`, `account.signed_out`, `rule.note`, `update.ready`. Stable forever; the log line, the push tag and the panel's dedupe key are all this |
 | `class` | One of the four below. The only thing that decides a channel |
-| `text` | A template with named holes — `"{name} wants to join the house."` — and nothing else. No string built at a call site |
+| `head`, `state` | The thing and its state, in the words its tile uses: `"{name}"`, `"Not answering since {when}"` (`design/words-band-messages/`, B). Absent for somebody else's words |
+| `text` | A template with named holes, and nothing else: the sentence under the state, saying what still works and what to do, or the whole of somebody else's words. No string built at a call site. Where one line is all there is, the message reads `"{head}: {state}. {text}"` |
 | `subject` | The device, room, phone or account it is about, so two messages about one thing can collapse into one |
 | `way back` | The route and the words for its button, exactly as `health.py` already does with `flow`, `retry` and `do` |
 
@@ -88,8 +89,8 @@ Four classes, and the whole design is that there are only four:
 |---|---|---|---|
 | **`receipt`** | The screen that asked, for a breath | *Renamed to Hall lamp.* | Never |
 | **`house`** | A toast on every screen at home, and the log | *Sam's iPhone joined the house.* | Never |
-| **`attention`** | A chip in the band until it is answered, and the log | *Ring needs signing in again.* | To the owner's phones, quiet |
-| **`alert`** | The band, the log, and a push that makes a sound | *The front door unlocked.* | Yes, and critical-class on a shell |
+| **`attention`** | A chip in the band until it is answered, and the log | *Ring: needs you to sign in.* | To the owner's phones, quiet |
+| **`alert`** | A push that sounds at any hour, to each phone that wants it (`design/urgent/`) | *The front door unlocked.* | Yes, and time-sensitive on a shell |
 
 `receipt` is the only class the panel may raise on its own. The other three come down the stream, which means they are
 already correct for a phone, a wall and a shell without any of them knowing anything.
@@ -195,7 +196,13 @@ The first two are today's work and depend on nothing.
    `/phones/me`. The sender answers 503 until Apple's key is in the operator's Terraform; Android waits for FCM. Not
    yet: the switches in step 6 -- until they land, every owner's phone with push is told.*
    **Push: the keypair, `POST /phones/me/push`, `pywebpush`.** `docs/away.md` step 6.
-6. **The switches on *People*** — per phone, `attention` off by default and `alert` off by default, landing with the
+6. *Built 21 December 2026, in the Houses app rather than on People, and both on by default (`design/urgent/`, A with B's
+   list): Urgent and Needs a look under this phone's Notifications switch, and behind Urgent a switch for each thing
+   that may wake somebody. An `alert` is now the house's own short list (`brain/hub/urgent.py`): a door left open, a
+   door unlocked or the garage left open for ten minutes while it is night or nobody is home, the doorbell (off to
+   start), and smoke, carbon monoxide or water at once. One put right is said in the same notification, without a
+   sound. These lines go to phones only; the band and Needs a look do not carry them.*
+   **The switches on *People*** — per phone, `attention` off by default and `alert` off by default, landing with the
    `remote` switch in the same step for the same reason: the panel never shows a promise it cannot keep.
 
 ## Open decisions

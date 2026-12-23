@@ -8,37 +8,15 @@ of a flow into a plain form the panel can draw, with the integration's own Engli
 """
 import asyncio, html, json, logging, os, re, urllib.error, urllib.request
 
+from .words import wording
+
 log = logging.getLogger("hub.add")
 
 # Accounts that make every home bring its own key (OAuth "application credentials"): what to do, in
 # the house's words. HA supplies the URLs as placeholders; {redirect_url} is the one to paste into the
 # maker's site, {ha_url} is what to type if a page asks for the Home Assistant address.
-GUIDES = {
-    "nest": """Google asks each home to bring its own key. It takes about ten minutes, and Google charges a one-time US $5 for Nest access.
-
-1. Open the [Google Cloud credentials page]({oauth_creds_url}) and, if asked, create a project.
-1. In that project, enable two APIs: [Smart Device Management](https://console.cloud.google.com/apis/library/smartdevicemanagement.googleapis.com) and [Cloud Pub/Sub](https://console.cloud.google.com/apis/library/pubsub.googleapis.com). Without the first, Nest will say it is added and then never connect.
-1. On the [consent screen]({oauth_consent_url}) choose **External**, add your own Google account as a test user, and save.
-1. Back on the credentials page choose **Create credentials**, then **OAuth client ID**, type **Web application**, and add this redirect: **{redirect_url}**
-1. Copy the client ID and client secret into the boxes below, or drop the key file Google offers.
-
-The next screens walk through the Nest side, one step at a time. If a page asks for your Home Assistant address, it is **{ha_url}**.""",
-    "google": """Google asks each home to bring its own key. It takes a few minutes and costs nothing.
-
-1. Open the [Google Cloud credentials page]({oauth_creds_url}) and, if asked, create a project.
-1. On the [consent screen]({oauth_consent_url}) choose **External**, add your own Google account as a test user, and save.
-1. Back on the credentials page choose **Create credentials**, then **OAuth client ID**, type **Web application**, and add this redirect: **{redirect_url}**
-1. Copy the client ID and client secret into the boxes below.
-
-If a page asks for your Home Assistant address, it is **{ha_url}**.""",
-}
-GENERIC_GUIDE = """{kind} asks each home to bring its own key, made on its developer site ([how]({more_info_url})).
-
-1. Create an app there.
-1. Set its redirect address to **{redirect_url}**
-1. Copy the client ID and client secret into the boxes below.
-
-If a page asks for your Home Assistant address, it is **{ha_url}**."""
+GUIDES = {"nest": wording("onboarding.guideNest"), "google": wording("onboarding.guideGoogle")}
+GENERIC_GUIDE = wording("onboarding.guideOther")
 
 # a flow's "source" says who started it. Neither of these is a thing noticed on the network: the first
 # were asked for by a person or read from a file, the second were opened by HA because an account needs one again.
@@ -160,19 +138,24 @@ class Onboarding:
         if any(c.get("domain") == handler for c in existing): return None
         return await self.credentials_step(handler)
 
+    def ha_address(self) -> str:
+        # A sign-in comes back to the hub at this address, so it has to be the name at home: never the address
+        # the panel was opened on, which may be the relay's, where nothing answers on 8123.
+        return f"http://{self.hub.env.get('HUB_HOST') or os.environ.get('HUB_HOST') or 'hub.local'}:8123"
+
     async def credentials_step(self, handler: str) -> dict:
         cfg = await self._creds_config()
         ph = dict(((cfg.get("integrations") or {}).get(handler) or {}).get("description_placeholders") or {})
         kind = await self.name_of(handler)
         ph.setdefault("redirect_url", "https://my.home-assistant.io/redirect/oauth")
         ph.setdefault("more_info_url", f"https://www.home-assistant.io/integrations/{handler}/")
-        ph.update(kind=kind, ha_url=f"http://{self.hub.env.get('HUB_HOST') or os.environ.get('HUB_HOST') or 'hub.local'}:8123")
+        ph.update(kind=kind, ha_url=self.ha_address())
         guide = GUIDES.get(handler) or GUIDES.get(handler.split("_")[0]) or GENERIC_GUIDE
         return {"flow_id": None, "handler": handler, "kind": kind, "type": "credentials", "step_id": "credentials",
-                "title": f"{kind} needs a key of its own", "description": _md(guide, ph), "last_step": None,
+                "title": wording("onboarding.needsKey", kind=kind), "description": _md(guide, ph), "last_step": None,
                 "redirect_url": ph["redirect_url"], "fields": [
-                    {"name": "client_id", "kind": "text", "label": "Client ID", "hint": "", "required": True, "default": None},
-                    {"name": "client_secret", "kind": "password", "label": "Client secret", "hint": "", "required": True, "default": None}]}
+                    {"name": "client_id", "kind": "text", "label": wording("onboarding.clientId"), "hint": "", "required": True, "default": None},
+                    {"name": "client_secret", "kind": "password", "label": wording("onboarding.clientSecret"), "hint": "", "required": True, "default": None}]}
 
     async def set_credentials(self, handler: str, client_id: str, client_secret: str, hints: dict | None = None) -> dict:
         """Keep the key in HA, then start the integration's flow as if nothing had been in the way. `hints` are
@@ -234,7 +217,7 @@ class Onboarding:
         elif step.get("type") == "progress":
             out["progress"] = _fill(S.get(f"{key}.progress.{step.get('progress_action')}", "Working…"), ph)
         elif step.get("type") == "external":
-            out["url"] = step.get("url")
+            out["url"], out["ha_url"] = step.get("url"), self.ha_address()
         return out
 
 
@@ -259,21 +242,21 @@ def catalog_from(core: dict) -> list[dict]:
 # What to do about an abort, in the house's words. None means the reason speaks for itself.
 UNREACHABLE = {"cannot_connect", "no_devices_found", "not_found", "timeout", "unreachable", "discovery_error"}
 STANDBY_NOTE = {
-    "androidtv_remote": "Android TVs switch their Wi‑Fi off in standby unless the TV's own settings allow it (look for Network standby, Remote start, or Wake on network). Turn the TV fully on, then try again.",
-    "cast": "Turn it on, or make sure it is not in a deep sleep, then try again.",
-    "roku": "Turn the Roku on with its remote, then try again.",
-    "samsungtv": "Turn the TV on with its remote, then try again. The first time, the TV asks on screen whether to allow the hub.",
-    "webostv": "Turn the TV on with its remote, then try again. The first time, the TV asks on screen whether to allow the hub.",
+    "androidtv_remote": wording("onboarding.standbyAndroidTv"),
+    "cast": wording("onboarding.standbyCast"),
+    "roku": wording("onboarding.standbyRoku"),
+    "samsungtv": wording("onboarding.standbySamsung"),
+    "webostv": wording("onboarding.standbyLg"),
 }
 
 
 def _abort_hint(handler: str, reason: str, name: str) -> tuple[str, bool]:
     if reason in UNREACHABLE:
-        return (STANDBY_NOTE.get(handler) or f"The hub could not reach {name}. Make sure it is switched on (not only on standby) and on the same Wi‑Fi as the hub, then try again."), True
+        return (STANDBY_NOTE.get(handler) or wording("onboarding.unreachable", name=name)), True
     if reason in ("already_configured", "already_in_progress", "single_instance_allowed", "all_configured"):
-        return "It is already part of the house.", False
+        return wording("onboarding.alreadyHere"), False
     if reason in ("unknown", "unknown_error"):
-        return "Something went wrong on the way in. Try again in a moment.", True
+        return wording("onboarding.wentWrong"), True
     return "", False
 
 

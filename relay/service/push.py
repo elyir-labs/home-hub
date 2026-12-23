@@ -18,10 +18,10 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 
-TOPIC = "app.elyir.houses"
+TOPIC = "com.elyir.home"
 HOSTS = {"sandbox": "https://api.sandbox.push.apple.com", "production": "https://api.push.apple.com"}
 JWT_KEEP = 50 * 60              # Apple refuses a token older than an hour, and one made more often than every 20 minutes
-ALERT = {"title": "Houses", "body": "One of your houses needs a look."}
+ALERT = {"title": "Elyir Home", "body": "One of your houses needs a look."}
 TOKEN = re.compile(r"^[0-9a-fA-F]{64,200}$")
 SEALED = re.compile(r"^[A-Za-z0-9_-]{1,3072}$")
 COLLAPSE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -35,6 +35,7 @@ def problem(body: dict) -> str | None:
     if body.get("env") not in HOSTS: return "env must be sandbox or production"
     if not SEALED.match(str(body.get("sealed") or "")): return "sealed must be base64url, at most 3 KB"
     if body.get("urgency") not in ("normal", "high"): return "urgency must be normal or high"
+    if not isinstance(body.get("sound", False), bool): return "sound must be true or false"
     if not COLLAPSE.match(str(body.get("collapse") or "")): return "collapse must be at most 64 base64url characters"
     ttl = body.get("ttl")
     if not isinstance(ttl, int) or isinstance(ttl, bool) or not 0 <= ttl <= MAX_TTL: return "ttl must be seconds, at most a day"
@@ -83,9 +84,13 @@ class Apns:
     def send(self, house: str, body: dict) -> int:
         """Hand one sealed notification to Apple. What the house is answered: 200, 410 gone, 429, or 502."""
         headers = {"authorization": f"bearer {self.jwt()}", "apns-topic": TOPIC, "apns-push-type": "alert",
-                   "apns-priority": "10" if body["urgency"] == "high" else "5",
+                   "apns-priority": "10",   # at 5 Apple may hold it back to save the phone's battery
                    "apns-expiration": str(int(self.now()) + body["ttl"]), "apns-collapse-id": body["collapse"]}
-        payload = {"aps": {"alert": ALERT, "mutable-content": 1, "thread-id": house}, "h": house, "s": body["sealed"]}
+        aps = {"alert": ALERT, "mutable-content": 1, "thread-id": house}
+        if body["urgency"] == "high": aps |= {"sound": "default", "interruption-level": "time-sensitive"}
+        elif body.get("sound"): aps["sound"] = "default"
+        elif "sound" in body: aps["interruption-level"] = "passive"     # a thing put right, said without lighting the screen
+        payload = {"aps": aps, "h": house, "s": body["sealed"]}
         try:
             r = self.client.post(f"{HOSTS[body['env']]}/3/device/{body['token']}", headers=headers,
                                  content=json.dumps(payload, separators=(",", ":")).encode())

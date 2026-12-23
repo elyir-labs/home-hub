@@ -11,8 +11,8 @@
  *   news   something happened the person may want to see: a quiet chip in one row that sweeps sideways
  *   setup  something the house would like finished: it leaves Home for Finish setting up in This house
  *
- * The wall keeps its band as it was. It is already one row of chips at 1440, and the passcode line on
- * a wall is the screen everybody walks past, which is the point of it.
+ * The wall kept its band as it was until 4 December 2026, when one reminder in one place (foldBand, below)
+ * folded its news and setup behind one chip; the passcode is still on the wall, one tap in.
  *
  * Two lines are needs by earlier decisions and must stay so: a thing knocking keeps its own line for
  * its first hour (design/knock/), and Needs a look carries the only Sign in again there is (layout.ts).
@@ -20,11 +20,13 @@
 import { ref } from 'vue'
 import { store } from './store'
 import { PHONE } from './look'
+import { t } from './words'
+import type { Note } from './api'
 
 export type BandItem =
   | 'ask' | 'notes' | 'knock' | 'controller' | 'updating' | 'signal'
   | 'update' | 'whats-new' | 'move' | 'waiting' | 'charging' | 'power' | 'power-out'
-  | 'passcode' | 'location' | 'home-screen'
+  | 'passcode' | 'location' | 'home-screen' | 'joined'
 export type BandKind = 'needs' | 'news' | 'setup'
 
 export const KIND: Record<BandItem, BandKind> = {
@@ -33,7 +35,7 @@ export const KIND: Record<BandItem, BandKind> = {
   updating: 'needs', signal: 'needs',
   /* The power out, and the battery carrying the house: what somebody does next depends on it. */
   'power-out': 'needs',
-  update: 'news', 'whats-new': 'news', move: 'news', waiting: 'news', charging: 'news', power: 'news',
+  update: 'news', 'whats-new': 'news', joined: 'news', move: 'news', waiting: 'news', charging: 'news', power: 'news',
   passcode: 'setup', location: 'setup', 'home-screen': 'setup',
 }
 
@@ -60,9 +62,9 @@ export type SetupStep = { id: Extract<BandItem, 'passcode' | 'location' | 'home-
    setup is done, as the band always did. */
 export function setupSteps(s: { setupDone: boolean; locked: boolean; located: boolean; phone: boolean; onHomeScreen: boolean }): SetupStep[] {
   const steps: SetupStep[] = []
-  if (s.setupDone) steps.push({ id: 'passcode', title: 'Set a passcode', done: s.locked })
-  steps.push({ id: 'location', title: 'Where home is', done: s.located })
-  if (s.phone) steps.push({ id: 'home-screen', title: 'Add to your Home Screen', done: s.onHomeScreen })
+  if (s.setupDone) steps.push({ id: 'passcode', title: t('band.stepPasscode'), done: s.locked })
+  steps.push({ id: 'location', title: t('band.stepLocation'), done: s.located })
+  if (s.phone) steps.push({ id: 'home-screen', title: t('band.stepHomeScreen'), done: s.onHomeScreen })
   return steps
 }
 
@@ -78,4 +80,29 @@ export function setupNow(): SetupStep[] {
     phone: narrow.value,
     onHomeScreen: standalone || homeScreenDismissed() || store.homeScreenDone,
   })
+}
+
+/*
+ * One reminder, in one place (design/polish/, One reminder, MoreC, chosen 4 December 2026). On every screen,
+ * what needs a person now keeps its own line, as above. Everything else -- news, and on a wall the setup lines
+ * too -- folds into one chip, "3 more". With nothing that needs anybody, the first of the rest is the line,
+ * so an ordinary day is one reminder and, at most, one chip.
+ *
+ * Tapping the chip opens the band in place rather than going to This house: some of what folds (the car
+ * charging, the house's power) has no row there. It stays open until the screen looks away, like anything
+ * else just touched (`done` in store.ts), so nothing vanishes under the finger that opened it.
+ */
+export const BAND_OPEN = 'band:more'
+
+export function foldBand<T>(needs: number, rest: T[], open: boolean): { shown: T[]; more: number } {
+  if (open || !rest.length) return { shown: rest, more: 0 }
+  if (needs > 0) return { shown: [], more: rest.length }
+  return { shown: rest.slice(0, 1), more: rest.length - 1 }
+}
+
+/** A note in the band's one row: its thing and state ("Google Nest: needs you to sign in"), or its own words. */
+export function bandLine(n: Note): string {
+  if (n.band) return n.band
+  if (n.head && n.state) return t('band.thingState', { head: n.head, state: n.state[0].toLowerCase() + n.state.slice(1) })
+  return n.text
 }

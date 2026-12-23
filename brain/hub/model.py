@@ -9,12 +9,13 @@ import re, time
 from dataclasses import dataclass, field, asdict
 from datetime import datetime
 
-from . import boxes, doorbell
+from . import boxes, camera, doorbell, hazards, meter
+from .words import wording
 
 # Things we make answer to the maker's name, whatever older firmware still calls itself. A bridge
 # puck flashed before September announces its maker as the project's working name; the house should
 # not have to wait for a reflash to stop reading it.
-OUR_OLD_NAMES = {"home-hub": "Elyir"}
+OUR_OLD_NAMES = {"home-hub": wording("model.ourMaker")}
 
 CAP_BY_DOMAIN = {"light": "light", "switch": "switch", "media_player": "media", "cover": "cover",
                  "climate": "climate", "lock": "lock", "fan": "fan", "camera": "camera", "vacuum": "vacuum"}
@@ -101,6 +102,20 @@ def seen_at(s) -> float:
     return time.time()
 
 
+# Zigbee2MQTT names an outlet `<address>_switch` (or `_switch_<outlet>` on a strip, its name the outlet's)
+# and a device's on/off settings `_switch_<setting>`, under the setting's own label.
+Z2M_SWITCH = re.compile(r"^0x[0-9a-f]{16}_switch(?:_(.+))?_zigbee2mqtt$")
+
+
+def zigbee_setting(e: dict) -> bool:
+    """A Zigbee switch that is one of the device's settings rather than an outlet. Most come marked as
+    settings already; a few do not (a SONOFF plug's overload lock, reported 18 December 2026), and were
+    a second, useless switch on the plug's card."""
+    m = e.get("platform") == "mqtt" and Z2M_SWITCH.match(str(e.get("unique_id") or ""))
+    if not m or not m.group(1): return False
+    return str(e.get("original_name") or "").lower() != m.group(1)
+
+
 def changed_at(s) -> float:
     """When an entity last CHANGED, as against when it was last heard from. HA keeps the two apart and a
     rule that waits needs the change: a lock that reports itself every minute has not been unlocked a
@@ -115,7 +130,7 @@ def changed_at(s) -> float:
 # switched itself to, and the air it reads (an Ecobee over HomeKit; design/thermostat/, B). Read off
 # entities on the thermostat's own hardware, never guessed from a name.
 COMFORT = {"home", "sleep", "away"}
-AIR = {1: "Good", 2: "Good", 3: "Fair", 4: "Poor", 5: "Poor"}   # HomeKit's steps: excellent, good, fair, inferior, poor
+AIR = {1: wording("model.airGood"), 2: wording("model.airGood"), 3: wording("model.airFair"), 4: wording("model.airPoor"), 5: wording("model.airPoor")}   # HomeKit's steps: excellent, good, fair, inferior, poor
 
 
 def companion_kind(e: dict, s: dict) -> str | None:
@@ -256,11 +271,20 @@ class Home:
         self._airplay: dict[str, str] = {}        # network address -> speaker id
         self.room_colors: dict[str, list] = {}   # kept per room, from settings, so a restore brings them back
         self.bells: dict[str, str] = {}    # a doorbell's button entity -> the camera in the same unit (doorbell.py)
+        self.hazards: dict[str, dict] = {}   # a smoke, carbon monoxide or water sensor -> {"what", "name", "state", "since"} (urgent.py)
         self.lamps: dict[str, str] = {}    # camera id -> the light built into the same unit (Ring floodlight and spotlight cams)
+        self.smaller: dict[str, str] = {}  # camera id -> the same camera's smaller stream (camera.smaller_streams)
         self.eyes: dict[str, str] = {}     # light/switch/fan id -> the motion sensor built into the same unit (a Brilliant switch, a Ring pathlight): docs/units.md
         self.part_of: dict[str, str] = {}   # a car charger's reading -> the charger it belongs to (the plug's id)
         self.charger_parts: dict[str, dict[str, str]] = {}   # charger id -> {"plug", "charging", "power"} -> its reading's id
         self._parts: dict[str, dict] = {}    # the latest HA state of each such reading, to work the charger out from
+        self.meters: dict[str, dict[str, str]] = {}   # a plug that measures what it draws -> role -> its reading (hub/meter.py)
+        self.metered_by: dict[str, str] = {}     # one of those readings -> its plug
+        self._readings: dict[str, dict] = {}
+        self.idle = meter.Idle()                 # what each plug draws doing nothing; the hub gives it settings
+        self.cuts = meter.Cuts()                 # plugs that cut out; the hub gives it settings too
+        self._working: dict[str, float] = {}     # plug -> since when it has been working
+        self._known: set[str] = set()
         self.fixtures: dict[str, dict] = {}   # device id -> what a fan-with-a-light's parts know about each other ({"light": id} on the fan, {"fan": id} on the light, "leads" on both): docs/units.md
         self.leads: dict[str, str] = {}    # hardware id -> which part of a fixture is the tile ("fan" or "light"), where the owner has said; fan otherwise. Kept in settings with `kinds`
         self.hardware: dict[str, dict] = {}   # driver device id -> {"name", "manufacturer", "model"}: what the maker called the unit, for naming new things
@@ -280,6 +304,11 @@ class Home:
         # the tile. A folded light stays a device -- rules, the log and a tap on the roofline still reach
         # it -- and is only left out of its room's list. Written by hub/roofline.py.
         self.folded: dict[str, str] = {}
+        # TWO WALL SWITCHES FOR ONE LIGHT ARE ONE LIGHT (design/switch-pair/, B). The switch with no light
+        # wired to it arrives as a light like any other, and is left out of every room; its sensor is its
+        # light's, wherever the switch itself hangs. Address of that switch -> address of the one with the
+        # light, as the bridge names them in the driver's device registry. Written by hub/wallswitch.py.
+        self.far_ends: dict[str, str] = {}
         # SPEAKERS THE MUSIC ENGINE CAN PLAY ON (hub/music.py). The engine hands each speaker it reaches to the driver
         # layer as a second media player, so a Cast speaker arrives twice: as itself, and as the engine's. The house
         # shows it once. The engine's copy is folded into the speaker's own device -- its state and what it is playing
@@ -297,6 +326,7 @@ class Home:
         extra = self.extras.get(eid, {})
         out = {**self._keep_attrs(cap, a), **extra}
         if cap == "camera" and eid in self.lamps: out["light"] = self.lamps[eid]
+        if cap == "camera" and eid in self.smaller: out["smaller"] = True
         if eid in self.eyes: out["motion"] = self.eyes[eid]
         out.update(self.fixtures.get(eid, {}))
         out.update(self.reports.get(eid, {}))
@@ -323,11 +353,22 @@ class Home:
                 # whether a cover can leave the house with the ordinary kinds or needs the switch that
                 # locks need: a bedroom blind is not a way into the house and a garage door is.
                 # hub/share.py, WAYS_IN.
-                "cover": ("current_position", "device_class"),
+                # A garage door board of ours also says its own word for the door (part way is two of
+                # them), whether the house may close it, and which way a stopped door goes next
+                # (design/garage-door-says/, A).
+                "cover": ("current_position", "device_class", "watches", "box", "find", "door", "beam", "next", "stuck"),
                 "climate": ("temperature", "current_temperature", "hvac_modes", "hvac_action", "target_temp_low", "target_temp_high",
                             "min_temp", "max_temp", "current_humidity", "preset_mode", "preset_modes", "fan_mode", "fan_modes"),
-                "fan": ("percentage",), "sensor": ("unit_of_measurement",)}.get(cap.split(".")[0], ())
-        return {k: a[k] for k in keys if k in a}
+                "fan": ("percentage",), "contact": ("device_class",), "sensor": ("unit_of_measurement",)}.get(cap.split(".")[0], ())
+        out = {k: a[k] for k in keys if k in a}
+        # A garage door that can be seen and not moved (design/garage-door-watched/): our own board says
+        # so, and any other driver says it by offering neither open nor close. The panel then never
+        # offers a button, and a door nobody has seen move yet is "not known" rather than not answering.
+        if cap == "cover" and a.get("device_class") == "garage":
+            features = a.get("supported_features")
+            if a.get("watches") or (features is not None and not int(features) & 3): out["watches"] = True
+            else: out.pop("watches", None)
+        return out
 
     @staticmethod
     def engine_players(entities) -> dict[str, str]:
@@ -352,7 +393,7 @@ class Home:
     def build(self, areas, ha_devices, entities, states):
         was = self.rooms
         self.rooms = {a["area_id"]: Room(a["area_id"], a["name"]) for a in areas}
-        self.rooms["unassigned"] = Room("unassigned", "New devices")   # things that have not been put in a room yet
+        self.rooms["unassigned"] = Room("unassigned", wording("model.newDevices"))   # things that have not been put in a room yet
         for rid, r in self.rooms.items():           # a rebuild must not forget what rooms were told or when they last moved
             if rid in was:
                 r.intent, r.set_by, r.hold_until, r.motion_at = was[rid].intent, was[rid].set_by, was[rid].hold_until, was[rid].motion_at
@@ -370,6 +411,13 @@ class Home:
         self.box_platform = {eid: reg[eid].get("platform") for eid in self.boxes}
         camera_devices = {e["device_id"] for e in entities if e["entity_id"].startswith("camera.") and e.get("device_id")}
         self.devices = {}
+        by_addr = {}
+        for hd in ha_devices:
+            for pair in hd.get("identifiers") or []:
+                for i in (pair if isinstance(pair, (list, tuple)) else [pair]):
+                    m = re.fullmatch(r"mesh_[0-9a-f]+_([0-9a-f]{4})", str(i))
+                    if m: by_addr[m.group(1)] = hd["id"]
+        far_hw = {by_addr[f]: by_addr[m] for f, m in self.far_ends.items() if f in by_addr and m in by_addr}
         self.twins = {e: own for e, own in self.engine_players(entities).items() if own != e}
         self._airplay = {}
         for e in entities:
@@ -391,6 +439,8 @@ class Home:
             domain = eid.split(".")[0]
             if domain == "switch" and e.get("device_id") in camera_devices:
                 continue      # a switch on a camera is a setting (motion detection, siren arm), not a room control
+            if domain == "switch" and zigbee_setting(e):
+                continue
             words = " ".join([eid, str(s["attributes"].get("friendly_name") or ""), str(e.get("original_name") or ""), dev_words.get(e.get("device_id") or "", "")])
             cap = capability_for(domain, s["attributes"].get("device_class") or e.get("original_device_class"), words)
             if not cap: continue
@@ -409,14 +459,14 @@ class Home:
             d.guess = guessed_kind(cap, s["attributes"].get("device_class") or e.get("original_device_class"), words)
             d.kind = self.shown_as(eid, cap, d.guess)
             self.devices[eid] = d
-            if cap == "light" and d.hw and d.hw in self.folded: continue   # part of another light's one tile
+            if cap == "light" and d.hw and (d.hw in self.folded or d.hw in far_hw): continue   # part of another light's one tile
             self.rooms[room].devices.append(d)
         for hw, parts in units.items():
             e = reg.get(parts["plug"], {})
             room = e.get("area_id") or dev_area.get(hw) or "unassigned"
             if room not in self.rooms: room = "unassigned"
             unit = self.hardware.get(hw, {})
-            name = next((d.get("name_by_user") for d in ha_devices if d["id"] == hw and d.get("name_by_user")), None) or "Car charger"
+            name = next((d.get("name_by_user") for d in ha_devices if d["id"] == hw and d.get("name_by_user")), None) or wording("model.carCharger")
             d = Device(parts["plug"], name, room, "charger", "", {}, hw, bool(e.get("area_id")), 0.0)
             d.entry = e.get("config_entry_id") or dev_entry.get(hw)
             d.maker, d.model, d.hw_name = unit.get("manufacturer") or None, unit.get("model") or None, unit.get("name") or None
@@ -425,6 +475,16 @@ class Home:
             self._charger(d)
             self.devices[d.id] = d
             self.rooms[room].devices.append(d)
+        self.meters = meter.readings(entities, st, {d.id for d in self.devices.values() if d.capability == "switch"})
+        self.metered_by = {eid: plug for plug, parts in self.meters.items() for eid in parts.values()}
+        self._readings = {eid: st[eid] for eid in self.metered_by if eid in st}
+        for plug in self.meters: self._meter(self.devices[plug])
+        # A camera's smaller stream is not a camera of its own: it is the same picture, for a phone away.
+        self.smaller = camera.smaller_streams(entities, {d.id for d in self.devices.values() if d.capability == "camera"})
+        for big, small in self.smaller.items():
+            self.devices[big].attrs["smaller"] = True
+            d = self.devices.pop(small)
+            if d in self.rooms[d.room_id].devices: self.rooms[d.room_id].devices.remove(d)
         # A camera with a lamp built in: the viewer offers the lamp beside the picture, the way Ring's own app does.
         # The lamp stays a light of its own as well, so the room and its scenes can use it like any other.
         lights = {}
@@ -434,6 +494,13 @@ class Home:
         for cid, lid in self.lamps.items(): self.devices[cid].attrs["light"] = lid
         # A doorbell's button, beside the camera in the same unit, so a ring can bring that picture up (doorbell.py).
         self.bells = doorbell.buttons(entities, states, {d.hw: d.id for d in self.devices.values() if d.capability == "camera" and d.hw})
+        self.hazards = {}
+        for eid, s in st.items():
+            e, a = reg.get(eid, {}), s.get("attributes") or {}
+            name = a.get("friendly_name") or eid
+            if e.get("disabled_by") or e.get("hidden_by"): continue
+            if what := hazards.hazard(eid, a.get("device_class") or e.get("original_device_class"), name):
+                self.hazards[eid] = {"what": what, "name": name, "state": s["state"], "since": changed_at(s)}
         # A switch with a motion sensor built in -- a Brilliant dimmer, a Ring pathlight, a motion switch --
         # is one thing on the wall, and its tile is where its motion belongs. The sensor stays a device of
         # its own as well, so rules and the room's line read it as they always did. docs/units.md.
@@ -442,6 +509,17 @@ class Home:
             if d.capability == "motion" and d.hw: eyes.setdefault(d.hw, d.id)
         self.eyes = {d.id: eyes[d.hw] for d in self.devices.values() if d.capability in ("light", "switch", "fan") and d.hw in eyes}
         for cid, mid in self.eyes.items(): self.devices[cid].attrs["motion"] = mid
+        # The far end of a pair sees for the light it works: its sensor sits in that light's room, where
+        # walking in and leaving are counted, and the light's tile says Motion for either of them.
+        for fhw, mhw in far_hw.items():
+            light = next((d for d in self.devices.values() if d.capability == "light" and d.hw == mhw), None)
+            eye = self.devices.get(eyes.get(fhw) or "")
+            if not light or not eye: continue
+            if eye.room_id != light.room_id:
+                self.rooms[eye.room_id].devices.remove(eye)
+                eye.room_id = light.room_id
+                self.rooms[light.room_id].devices.append(eye)
+            light.attrs["motions"] = [m for m in (light.attrs.get("motion"), eye.id) if m]
         # A fan with a light in it: one fixture on the ceiling, two devices to the driver. Each part is told
         # the other, and both are told which of them is the tile -- the fan unless the owner says the light
         # (`leads`). Only a fan and a light pair up: two lights on one double switch are two lights.
@@ -485,9 +563,9 @@ class Home:
 
     def set_lead(self, dev, lead: str) -> list:
         """Say which part of this device's fixture is the tile. Returns the parts that changed, for the panel."""
-        if lead not in ("fan", "light"): raise ValueError("A fixture is led by its fan or by its light.")
+        if lead not in ("fan", "light"): raise ValueError(wording("model.fixtureLead"))
         parts = [d for d in self.devices.values() if d.id in self.fixtures and d.hw == dev.hw]
-        if dev.id not in self.fixtures or not parts: raise ValueError(f"{dev.name} is not a fan with a light in it.")
+        if dev.id not in self.fixtures or not parts: raise ValueError(wording("model.notAFanLight", name=dev.name))
         if lead == "fan": self.leads.pop(dev.hw or "", None)
         else: self.leads[dev.hw or ""] = lead
         for part in parts:
@@ -515,6 +593,26 @@ class Home:
         d.since = changed_at(parts["plug"]) if parts.get("plug") else time.time()
         if d.state == "charging" and parts.get("charging"): d.since = changed_at(parts["charging"])
 
+    def _meter(self, d: Device, now: float | None = None):
+        parts = self.meters.get(d.id)
+        if not parts: return
+        now = time.time() if now is None else now
+        r = lambda role: self._readings.get(parts[role]) if role in parts else None
+        on, w = d.state == "on", meter.watts(r("power"))
+        self.idle.see(d.id, on, w, now)
+        self.cuts.drew(d.id, on, w, now)
+        working = self.idle.working(d.id, on, w, now)
+        if not working: self._working.pop(d.id, None)
+        elif d.id not in self._working: self._working[d.id] = now if d.id in self._known else d.since   # met already working: since it came on
+        self._known.add(d.id)
+        kwh = lambda role: round(v, 2) if (v := meter.number(r(role))) is not None else None
+        d.attrs.update(watts=round(w) if w is not None else None, working=working, working_since=self._working.get(d.id),
+                       today_kwh=kwh("today"), month_kwh=kwh("month"), metered=True)
+        lim = meter.limit(parts, self._readings)
+        if lim is not None: d.attrs["cuts_out"] = lim
+        cut = self.cuts.of(d.id, on)
+        if cut: d.attrs.update(cut_at=cut["at"], cut_watts=cut["watts"])
+
     def _speaker(self, d: Device):
         """A speaker the engine can play on: its own state, or the engine's while the engine is the one playing it."""
         p = self.players.get(d.id)
@@ -539,8 +637,8 @@ class Home:
     def set_pair(self, a: str, b: str, pair: bool) -> list[Device]:
         """Two speakers in one room are one pair, or two speakers: asked once, the first time they play the same song."""
         da, db = self.devices.get(a), self.devices.get(b)
-        if not da or not db or a == b or da.capability != "media" or db.capability != "media": raise KeyError("No such speakers.")
-        if da.room_id != db.room_id: raise ValueError("Only two speakers in the same room can be a pair.")
+        if not da or not db or a == b or da.capability != "media" or db.capability != "media": raise KeyError(wording("model.noSuchSpeakers"))
+        if da.room_id != db.room_id: raise ValueError(wording("model.pairSameRoom"))
         # An answer replaces the one about the same two, and a new pair ends an older pair either was in. Every other
         # answer stays: dropping them asked a room with three speakers on one song the same question without end.
         stale = lambda p: set(p["speakers"]) == {a, b} or (pair and p["pair"] and {a, b} & set(p["speakers"]))
@@ -616,14 +714,24 @@ class Home:
             self._parts[entity_id] = new_state
             self._charger(d)
             return d
+        if entity_id in self.metered_by:
+            d = self.devices.get(self.metered_by[entity_id])
+            if not d or not new_state: return None
+            self._readings[entity_id] = new_state
+            self._meter(d)
+            return d
         d = self.devices.get(entity_id)
         if not d or not new_state: return None
+        was = d.state
         d.state = new_state["state"]
         d.attrs = self.attrs_for(entity_id, d.capability, new_state["attributes"])
         d.name = new_state["attributes"].get("friendly_name", d.name)   # a rename shows up here first
         d.seen = seen_at(new_state)
         d.since = changed_at(new_state)
         if d.id in self.players: self._speaker(d)
+        if d.id in self.meters:
+            self.cuts.went(d.id, was, d.state, new_state.get("context"), meter.limit(self.meters[d.id], self._readings), d.since, time.time())
+        self._meter(d)
         return d
 
     def to_dict(self):

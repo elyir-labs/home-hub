@@ -1,0 +1,94 @@
+{
+  "about": "The hub page, under This house: the hub's software and updates, its network, its language, the bridges and light switches it reaches, restarting it, and its connections to other services.",
+  "words": {
+    "lede": { "text": "The hub runs the house, and this page shows how it’s doing.", "where": "First line of The hub page" },
+
+    "softwareRow": { "text": "Software", "where": "Label of the row with the hub's version and updates" },
+    "devBuild": { "text": "Development build", "where": "The hub's version on The hub and on This house's list, for a hub built from development code with no version name", "note": "Only on hubs being worked on; a house on releases shows a version number" },
+    "updateTakes": { "text": "{keeps} It takes {howLong}, and the screen is away for {dark} of that.", "where": "Under an update's title once Install the update is tapped; {keeps} is the hub's own sentence about what keeps working, {howLong} the whole wait and {dark} how long the screen is gone, both from the hub (like 'about four minutes')" },
+    "paused": { "text": "{version} was paused by the people who make the hub", "where": "After the version on the Software row, after a dot, when a release was withdrawn after it was published; {version} is that release" },
+    "refused": { "text": "{name} couldn’t be checked, so it wasn’t installed", "where": "After the version on the Software row, after a dot, when an update's signature could not be verified; {name} is the release or That update" },
+    "rolledBack": { "text": "{name} didn’t start, so this one was put back", "where": "After the version on the Software row, after a dot, when an installed update failed to start and the hub went back; {name} is the release or That update" },
+    "unfinished": { "text": "{name} didn’t finish installing, so this one was put back", "where": "After the version on the Software row, after a dot, when installing failed part way; {name} is the release or The update" },
+    "thatUpdate": { "text": "That update", "where": "Stands in for the release's name in the couldn’t be checked and didn’t start lines when the hub does not name it" },
+    "theUpdate": { "text": "The update", "where": "Stands in for the release's name in the didn’t finish installing line when the hub does not name it" },
+    "checked": { "text": "checked {when}", "where": "After the version on the Software row, after a dot; {when} is a day and time like Tue 9:41 AM", "note": "Opening the page is itself the check, so this usually says just now's time" },
+    "starting": { "text": "Starting.", "where": "Under the version while an update runs, before the hub says which step it is on" },
+    "install": { "text": "Install the update", "where": "Button on the Software row when an update is available" },
+    "step": { "text": "Step {step} of {steps}", "where": "Right of the Software row while an update installs" },
+    "updating": { "text": "Updating…", "where": "Right of the Software row while an update installs, before steps are known" },
+    "upToDate": { "text": "Up to date", "where": "Right of the Software row when there is no newer version" },
+    "couldntCheck": { "text": "Couldn't check: no internet?", "where": "Right of the Software row when checking for an update failed" },
+
+    "whatsNew": { "text": "What's new", "where": "Label of the row with the release notes for the version the hub is on" },
+    "noNotes": { "text": "Nothing was written down for this build.", "where": "What's new row when this version has no notes but earlier ones do" },
+    "hide": { "text": "Hide", "where": "Button on What's new while earlier releases are showing" },
+    "earlier": { "text": "Earlier", "where": "Button on What's new that shows earlier releases' notes" },
+
+    "networkRow": { "text": "Network", "where": "Label of the row about the network the hub is on" },
+    "netMoving": { "text": "Moving to {ssid}…", "where": "Network row while the hub moves to another Wi‑Fi; {ssid} is its name" },
+    "netCable": { "text": "On a cable.", "where": "Network row for a hub plugged into the router" },
+    "netWifi": { "text": "On {ssid}.", "where": "Network row for a hub on Wi‑Fi, signal not known; {ssid} is the network's name" },
+    "netWifiStrong": { "text": "On {ssid}. Strong.", "where": "Network row for a hub on Wi‑Fi with a strong signal" },
+    "netWifiFaint": { "text": "On {ssid}. Faint.", "where": "Network row for a hub on Wi‑Fi with a faint signal" },
+    "netNone": { "text": "Not connected to a network.", "where": "Network row for a hub on no network" },
+    "netElsewhere": { "text": "Looked after by the machine this runs on.", "where": "Network row for a hub whose computer manages its own network, so the hub cannot change it" },
+    "netReverted": { "text": "{ssid} didn’t answer, so the one that was working was put back.", "where": "Second line of the Network row after a move to {ssid} failed", "note": "The hub gives a new network three minutes before going back" },
+    "netNoBridges": { "text": "No bridges yet. The first one set up will be given this.", "where": "Second line of the Network row in a house with no bridges", "note": "A bridge is the small plug-in device that brings wall switches without Wi‑Fi into the house" },
+    "netAlsoOn": { "zero": "Change it here and they come with it.", "one": "Your bridge is on it too. Change it here and they come with it.", "other": "Your {n} bridges are on it too. Change it here and they come with it.", "where": "Second line of the Network row for a hub on Wi‑Fi; {n} is how many bridges" },
+    "netNoPassword": { "text": "The hub has moved to {ssid} and hasn’t got the password for it. Setting up a bridge will ask you once.", "where": "Second line of the Network row when the hub is on a Wi‑Fi it cannot hand to bridges" },
+    "netGiven": { "zero": "Bridges are given {ssid}.", "one": "Your bridge was given {ssid}.", "other": "Your {n} bridges were given {ssid}.", "where": "Second line of the Network row for a hub on a cable; {ssid} is the Wi‑Fi bridges are given" },
+    "netGivenCable": { "zero": "Bridges are given {ssid}. The hub can’t check that one from a cable, so it takes your word for it.", "one": "Your bridge was given {ssid}. The hub can’t check that one from a cable, so it takes your word for it.", "other": "Your {n} bridges were given {ssid}. The hub can’t check that one from a cable, so it takes your word for it.", "where": "Second line of the Network row for a hub on a cable that was told the Wi‑Fi rather than seeing it" },
+    "netGivenUnchecked": { "zero": "Bridges are given {ssid}. Nothing here can check that one, so it takes your word for it.", "one": "Your bridge was given {ssid}. Nothing here can check that one, so it takes your word for it.", "other": "Your {n} bridges were given {ssid}. Nothing here can check that one, so it takes your word for it.", "where": "Second line of the Network row for a hub whose computer manages its own network" },
+    "netMovingButton": { "text": "Moving…", "where": "Right of the Network row while a move is under way, in place of Change" },
+
+    "addressRow": { "text": "Away from home", "where": "Label of the row on The hub that says whether the house works away from home; shown once the service offers it" },
+
+    "languageRow": { "text": "Language", "where": "Label of the row with the house's language" },
+    "languageSub": { "text": "Dates, place names and device makers’ names follow it. The panel’s own words are English for now.", "where": "Second line of the Language row" },
+    "languageSet": { "text": "The house is in {language} now.", "where": "Toast after picking a language; {language} is its name in itself, like Español" },
+
+    "updatesRow": { "text": "Updates", "where": "Label of the row that says how updates are installed" },
+    "autoOn": { "text": "Installed overnight, on their own.", "where": "Updates row when automatic updates are on" },
+    "autoOff": { "text": "Installed when you tap, and not before.", "where": "Updates row when automatic updates are off" },
+    "verified": { "text": "Only ones this hub can check, and it puts back any that won’t start.", "where": "Second line of the Updates row on a hub that can verify an update's signature" },
+    "unverified": { "text": "This hub can’t check an update yet, so it waits to be asked.", "where": "Second line of the Updates row on a hub that cannot verify updates" },
+    "autoLabel": { "text": "Install updates overnight", "where": "Screen reader label for the switch on the Updates row" },
+
+    "switchesRow": { "text": "Light switches", "where": "Label of the row saying how many wall switches reach the hub", "note": "The sentence beside it is the hub's own" },
+    "look": { "text": "Look", "where": "Button on the Light switches row; opens the picture of which switches reach the bridge" },
+
+    "bridgesRow": { "text": "Bridges", "where": "Label of the row listing the bridges" },
+    "behindNamed": { "one": "The {rooms} bridge is on older software.", "other": "The {rooms} and {last} bridges are on older software.", "where": "Bridges row when some bridges run older software and each is known by its room; {rooms} is the room (or all rooms but the last, joined by commas), {last} the last room" },
+    "behindOne": { "text": "One of your bridges is on older software.", "where": "Bridges row when one bridge runs older software and its room is not known" },
+    "behindTwo": { "text": "Two of your bridges are on older software.", "where": "Bridges row when two run older software and not every room is known" },
+    "behindMany": { "text": "{n} of your bridges are on older software.", "where": "Bridges row when three or more run older software and not every room is known" },
+    "behindSub": { "text": "They keep working. Updating one needs a cable for now, because the hub can’t update them over the air yet.", "where": "Second line under the older software sentence" },
+    "bridgesAbout": { "text": "They bring in the switches that have no Wi‑Fi of their own.", "where": "Bridges row when every bridge is current" },
+    "bridgeQuiet": { "text": "Quiet", "where": "Under a bridge's room on the Bridges row when it is not answering" },
+    "bridgeFaint": { "text": "Faint", "where": "Under a bridge's room when its Wi‑Fi signal is weak" },
+    "bridgeLightOn": { "text": "Working, light on", "where": "Under a bridge's room when it is fine and its nightlight is on" },
+    "bridgeWorking": { "text": "Working", "where": "Under a bridge's room when it is fine" },
+
+    "restartRow": { "text": "Restart", "where": "Label of the restart row" },
+    "restartNow": { "text": "Restart now", "where": "Button on the restart row when a change is waiting for the computer to start again", "note": "Done by itself at night if nobody taps it" },
+    "restarting": { "text": "Restarting…", "where": "Right of the restart row while the hub restarts" },
+    "restartLede": { "text": "If something's stuck, restart the hub.", "where": "Restart row's value" },
+    "restartSub": { "text": "Lights and switches keep working. It takes under a minute and this screen comes back on its own.", "where": "Second line of the restart row", "note": "True of the smallest restart, which is the one tapped first; the hub picks a deeper one if somebody restarted in the past half hour" },
+    "restartButton": { "text": "Restart", "where": "Button on the restart row" },
+    "restartDark": { "text": "{keeps} The screen goes dark for {howLong}.", "where": "Under the restart question once Restart is tapped; {keeps} is the hub's own sentence about what keeps working, {howLong} the hub's estimate like 'about a minute'" },
+    "restartNeedsCode": { "text": "Restarting needs the passcode. Someone who joined with it can do it.", "where": "Under the restart question on a phone that joined without the passcode" },
+    "powerCycle": { "text": "Power off and on", "where": "Button under the restart question once a full restart has not helped" },
+    "fullRestart": { "text": "Full restart", "where": "Button under the restart question once a quick restart has not helped" },
+
+    "talking": { "text": "Talking", "where": "Row name on The hub, only where the hub can hear" },
+
+    "talkingValue": { "text": "Tap the round button at the foot of a screen and say what you'd like.", "where": "The Talking row on The hub" },
+
+    "talkingSub": { "text": "Check what the house heard, to see whether it is hearing you right.", "where": "Small line under the Talking row on The hub" },
+
+    "talkingButton": { "text": "What it heard", "where": "Button on the Talking row; opens What the house heard" },
+
+    "connections": { "text": "Connections", "where": "Heading over the list of services the hub talks to, near the foot of The hub" }
+  }
+}
