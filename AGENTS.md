@@ -218,7 +218,7 @@ Do not reopen these, and do not propose around them.
 - **Everything the maker runs moves to Cloudflare, and away from home becomes the app's own connection**
   (22 December 2026, `docs/cloudflare.md`). No servers of our own: the apps' files on Pages, the account, Bench Cloud
   and the registration service as Workers on D1, the video relay as Cloudflare's TURN. Away from home is paused until
-  somebody pays for it (the maker uses a VPN to their own gateway meanwhile, which is not advice for a household), then
+  somebody pays for it (the maker uses a VPN to their own gateway meanwhile). hub.elyir.com tells somebody who already runs a VPN into their home network that the app works through it, with its cautions (23 December 2026); nothing in the app or on a wall suggests one, then
   is a WebRTC connection from the app to the hub, introduced by a Durable Object and checked against the hub's key from
   pairing, so Cloudflare carries only encrypted bytes as the relay did. Not a Cloudflare Tunnel: it decrypts at the
   edge. Once that is built, the certificate per hub, the hidden names on `elyir.app` and the at-home nameserver go.
