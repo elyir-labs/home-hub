@@ -25,7 +25,7 @@ with no new vendor.
 | Mail over SMTP | The same provider's HTTP API, or Cloudflare's own email sending |
 | The registration service (`relay/service`: names, who has paid, TURN logins) | A Worker on D1 |
 | The video relay (coturn) | Cloudflare's TURN service: 1 TB a month free, then $0.05 a GB. Still encrypted from the house to the phone, so it sees no frame |
-| Notifications to Apple (`relay/service/push.py`) | A Worker, **once a test shows Apple's push servers take a Worker's connection** (they need HTTP/2). If not, Firebase's HTTP API, which adds Google |
+| Notifications to Apple (`relay/service/push.py`) | A Worker: Apple's push servers take a Worker's connection (they need HTTP/2; checked 23 December 2026) |
 | The nameserver for at-home names (`192-168-1-53.<house>.home.elyir.app`, `relay/service/home.py`) | **Gone.** Phones use only the Elyir Home app, which can remember the hub's own certificate when it pairs and open the hub's address at home directly |
 | The relay itself (frps), for away from home | **Paused**, then a direct encrypted connection from the app to the hub (below) |
 | The Discord bot (Bench's box) | Inside Bench's Worker, with no connection held open: Discord sends buttons and slash commands over HTTP, and a cron each minute reads #help through Discord's API (chosen at step 3) |
@@ -65,8 +65,9 @@ Each step leaves everything working. Nothing is deleted before what replaces it 
 2. **The account** onto a Worker and D1, at `account.elyir.com`, the same paths and answers, so no app needs a release.
    The old service stays on the box, unrouted, for a week.
 3. **Bench Cloud** onto a Worker, D1 and R2, the same way. The Discord bot is decided here.
-4. **The registration service, TURN and notifications.** The push test comes first.
-5. **Away from home, B.**
+4. **The registration service, TURN and notifications, together with away from home, B** (folded into one, 23
+   December 2026): `docs/away-direct.md`. The relay's box keeps carrying houses, untouched, until the new way has.
+5. *(Folded into 4.)*
 6. **The servers go**: the relay box, Bench's box, their volumes. Terraform state moves to R2 on the way, so no
    infrastructure depends on one laptop's files again.
 
@@ -92,3 +93,8 @@ Each step leaves everything working. Nothing is deleted before what replaces it 
   hostname of `elyir.dev` (Cloudflare for SaaS, free for 100 names): the record in `elyir.app` stays a gray CNAME to
   `cloud-origin.elyir.dev`, whose own CAA allows Cloudflare's CAs for that one name and never a wildcard. The house
   zone's CAA is unchanged. `houses.elyir.app` should move to Pages the same way.
+- **23 December 2026.** Steps 4 and 5 folded into one: most of the registration service exists to run the relay and
+  the at-home names, which away B removes, so moving it alone would have meant bridges from the box back to a Worker,
+  built to be thrown away. The plan is `docs/away-direct.md`, for review. Checked first: Apple's push servers answer a
+  Worker (an `apns-id` and `MissingProviderToken` from both, sandbox and production), so notifications need no Firebase,
+  and Terraform can make Cloudflare's TURN (`cloudflare_calls_turn_app`).
