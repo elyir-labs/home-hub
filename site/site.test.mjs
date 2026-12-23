@@ -39,6 +39,7 @@ test('below the top: what it does, the day, the pretend house, what it works wit
   const ways = [...page.slice(at('id="get"'), at('id="anywhere"')).matchAll(/<h3>(.*?)<\/h3>/g)].map((m) => m[1])
   assert.deepEqual(ways, ['On a computer you have', 'On a new Raspberry Pi 5', 'Ready to plug in'])
   assert.match(text(page), /Free on your Wi‑Fi\. Away from home will cost extra\./)
+  assert.match(text(page), /Never open a port on your router to the hub itself\./)
 })
 
 test("the command is the site's own, and the pretend house starts when asked, at /try", () => {
@@ -75,7 +76,7 @@ test('what it does, what it works with and the questions are design/site-more\'s
   const makers = [...works.matchAll(/<b>(.*?)<\/b>/g)].flatMap((m) => m[1].split(/, | and /))
   assert.deepEqual(makers, ['Philips Hue', 'Sonos', 'Google Nest', 'Ring', 'ecobee', 'WiZ', 'TP-Link Kasa', 'Chromecast', 'Roku', 'Samsung', 'LG', 'Android TVs', 'Matter', 'Zigbee', 'Z-Wave'])
   const asked = [...page.slice(at('id="faq"'), at('<footer>')).matchAll(/<h3>(.*?)<\/h3>/g)].map((m) => m[1])
-  assert.deepEqual(asked, ['Do I need to know Home Assistant?', 'What happens when the internet is down?', 'What does it cost?', 'What leaves my house?',
+  assert.deepEqual(asked, ['Do I need to know Home Assistant?', 'What happens when the internet is down?', 'What does it cost?', 'Can I use my own VPN instead?', 'What leaves my house?',
     'Does it work with Apple Home or Google Home?', 'What screen goes on the wall?', 'What if I move?'])
   assert.ok(!/class="[^"]*\bfaq\b[\s\S]*?<details/.test(page), 'the answers are open, never behind a tap')
 })
