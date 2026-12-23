@@ -136,7 +136,7 @@ test('the Home Screen app asks for the code, and a wrong one says so', async ({ 
   await expect(page.getByRole('heading', { name: 'Add a house' })).toBeVisible()
   await expect(page.getByLabel('The house’s web address'), 'nobody types which house: design/one-address/, B').toHaveCount(0)
   await page.getByLabel('The code').fill('AAAA BBBB')
-  await expect(page.locator('.hs-error')).toHaveText('Connect this phone to the house’s Wi‑Fi, then add it again.')
+  await expect(page.locator('.hs-error')).toHaveText('No house found on this Wi‑Fi. Connect this phone to the house’s Wi‑Fi and try again.')
   await near(page)
   await expect(page.locator('.hs-near-t')).toHaveText('The house on this Wi‑Fi')
   await expect(page.locator('main')).not.toContainText('maple-court')
@@ -248,14 +248,14 @@ test('outside the app, nothing changes', async ({ page }) => {
 test('with no house the app offers sign-in first, stacked, and a code or a pretend house under it', async ({ page }) => {
   await fresh(page)
   await page.goto(`${APP}/`)
-  await expect(page.getByRole('heading', { name: 'Your houses, on any phone.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your houses on any phone' })).toBeVisible()
   const ways = ['Continue with Apple', 'Continue with Google', 'Continue with email'].map(name => page.getByRole('button', { name }))
   const boxes = await Promise.all(ways.map(async w => (await w.boundingBox())!))
   for (let i = 1; i < boxes.length; i++) {
     expect(boxes[i].y, 'each way under the one before').toBeGreaterThan(boxes[i - 1].y + boxes[i - 1].height)
     expect(Math.abs(boxes[i].width - boxes[0].width)).toBeLessThan(2)
   }
-  const add = page.getByRole('button', { name: 'Add a house with its code' })
+  const add = page.getByRole('button', { name: 'Add a house with a code' })
   const pretend = page.getByRole('button', { name: 'Try a pretend house' })
   const [a, p] = [(await add.boundingBox())!, (await pretend.boundingBox())!]
   expect(a.y, 'the code and the pretend house under the sign-in').toBeGreaterThan(boxes[2].y + boxes[2].height)
@@ -264,7 +264,7 @@ test('with no house the app offers sign-in first, stacked, and a code or a prete
   await add.click()
   await expect(page.getByRole('heading', { name: 'Add a house' })).toBeVisible()
   await page.getByRole('button', { name: 'Not now' }).click()
-  await expect(page.getByRole('heading', { name: 'Your houses, on any phone.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your houses on any phone' })).toBeVisible()
 })
 
 test('the pretend house opens framed like a house, named so, and is never kept', async ({ page }) => {
@@ -275,7 +275,7 @@ test('the pretend house opens framed like a house, named so, and is never kept',
   const name = page.frameLocator('.hs-frame').locator('.house-switch')
   await expect(name).toContainText('Pretend house')
   await name.click()
-  await expect(page.getByRole('heading', { name: 'Your houses, on any phone.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your houses on any phone' })).toBeVisible()
   const kept = await page.evaluate(() => new Promise(r => { const q = indexedDB.open('houses', 1); q.onsuccess = () => { const db = q.result; if (!db.objectStoreNames.contains('houses')) return r(0); const g = db.transaction('houses').objectStore('houses').count(); g.onsuccess = () => r(g.result) } }))
   expect(kept).toBe(0)
 })
@@ -486,13 +486,13 @@ test('what this phone is told: two kinds, each with a switch, and the list behin
   await expect(part.locator('.hs-set')).toHaveCount(0)                      // nothing to choose while they are off
   await part.getByRole('switch', { name: 'Notifications' }).click()
   await expect(part.locator('.hs-set li')).toHaveText([
-    'UrgentSounds day or night, even in a Focus. A door open or unlocked at night, or with nobody home.',
-    'Needs a lookSounds from 7 AM to 10 PM, and waits for morning otherwise.'])
+    'UrgentSounds at any hour, even in a Focus. Smoke, water leaks, and doors left open or unlocked at night or with nobody home.',
+    'Needs a lookSounds from 7 AM to 10 PM. At night, it waits until 7 AM.'])
   await expect(part.getByRole('switch', { checked: true })).toHaveCount(3)
 
   await part.getByRole('button', { name: /^Urgent/ }).click()
   const list = page.getByRole('dialog', { name: 'Urgent' })
-  await expect(list.locator('.hs-set-t')).toHaveText(['A door left open', 'A door unlocked', 'The garage left open', 'Somebody at the door', 'Smoke or carbon monoxide', 'A water leak'])
+  await expect(list.locator('.hs-set-t')).toHaveText(['A door left open', 'A door unlocked', 'A garage door left open', 'Somebody at the door', 'Smoke or carbon monoxide', 'A water leak'])
   await expect(list.locator('.none .hs-set-s')).toHaveText(['Nothing in your houses reports it', 'Nothing in your houses reports it'])
   await expect(list.getByRole('switch', { name: 'A water leak' })).toBeDisabled()
   await expect(list.getByRole('switch', { name: 'Somebody at the door' })).toHaveAttribute('aria-checked', 'false')
@@ -520,7 +520,7 @@ test('in the iOS app a phone set not to allow them says so, and no house is aske
   page.on('request', r => { if (r.url().endsWith('/phones/me/push') && r.method() === 'POST') asked.push(r.url()) })
   const sheet = await houses(page)
   await sheet.getByRole('switch', { name: 'Notifications' }).click()
-  await expect(sheet.locator('.hs-phone-s')).toHaveText('This phone is set not to allow them. You can change that in Settings.')
+  await expect(sheet.locator('.hs-phone-s')).toHaveText('Notifications are blocked on this phone. You can allow them in Settings.')
   expect(asked).toEqual([])
 })
 
@@ -572,7 +572,7 @@ test('a house that could not be told is named, by this phone’s name for it', a
   const sheet = await houses(page)
   await sheet.getByRole('switch', { name: 'Notifications' }).click()
   await expect(sheet.getByRole('switch', { name: 'Notifications' })).toHaveAttribute('aria-checked', 'true')
-  await expect(sheet.locator('.hs-phone-s')).toHaveText(/^(Home|Lake house) can’t tell this phone yet\. It will be asked again\.$/)
+  await expect(sheet.locator('.hs-phone-s')).toHaveText(/^(Home|Lake house) can’t send notifications to this phone yet\. This phone will try again when you next open Your houses\.$/)
 })
 
 test('People shows which phones the house tells, read only', async ({ page }) => {
