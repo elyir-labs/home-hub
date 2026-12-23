@@ -33,8 +33,10 @@ export function momentsRoute(req, res, p, url, env) {
   const send = (body, type = 'application/json') => { res.writeHead(200, { 'Content-Type': type }); res.end(type === 'application/json' ? JSON.stringify(body) : body) }
   const now = Date.now() / 1000
   const midnight = new Date(); midnight.setHours(0, 0, 0, 0)
+  // Just after midnight the board's spacing would put the morning's moments on yesterday, so they close up, in order.
+  const close = Math.max(0, Math.min(1, (now - midnight.getTime() / 1000 - 60) / (TODAY.at(-1)[3] * 60)))
   const all = [
-    ...TODAY.map(([cam, labels, what, mins, seconds, more], i) => ({ cam, labels, what, at: now - mins * 60, seconds, more, i })),
+    ...TODAY.map(([cam, labels, what, mins, seconds, more], i) => ({ cam, labels, what, at: now - mins * 60 * close, seconds, more, i })),
     ...YESTERDAY.map(([cam, labels, what, mins, seconds], i) => ({ cam, labels, what, at: midnight.getTime() / 1000 - mins * 60, seconds, i: 100 + i })),
   ]
   const moment = m => ({
