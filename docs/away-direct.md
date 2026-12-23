@@ -58,8 +58,8 @@ relay, and its TURN logins are Cloudflare's.
 The relay's box and its volume; `frps`, `frpc` and `driver-layer/frp/`; the per-house names on `elyir.app`
 (`hidden_name()` keeps working as the house's id with the Worker, but nothing resolves it); the at-home names and
 their nameserver; Let's Encrypt through the relay; coturn. `docs/away.md`'s "real certificate per hub" and the
-alias that covers home are taken back. `printers.elyir.app` and `houses.elyir.app`, served from the box today, move
-to Pages first.
+alias that covers home are taken back. `houses.elyir.app`, served from the box until 23 December, moved to Pages
+first; `printers.elyir.app` moves with the printers.
 
 ## Decided, 23 December 2026
 
@@ -89,8 +89,8 @@ board comes first (`design/away-direct/`), as for any screen.
 The box keeps running, untouched, until the new way has carried the maker's house, so there is no bridge between the
 two and no house is ever without a way in.
 
-1. `printers.elyir.app` and `houses.elyir.app` onto Pages (with the certificate recipe from step 3), so the box serves
-   no files.
+1. `houses.elyir.app` onto Pages (with the certificate recipe from step 3). Done 23 December. `printers.elyir.app` waits
+   for item 5: its files are astromech's, and the box stays for the printers anyway.
 2. The Worker on D1, on a name of its own to try it (`api-next.elyir.app`): the service's routes and tests ported,
    Cloudflare TURN, notifications, and the Durable Object door.
 3. `door` on the hub and the channel in the Elyir Home app, the panel over it, video included. Tried on the maker's
@@ -98,7 +98,8 @@ two and no house is ever without a way in.
 4. The switch: the service's rows copied, `api.elyir.app` moved to the Worker, hubs swap `frpc` for `door` with their
    next update, and each phone uses the channel from its next open. Nothing to do on the phone. The box stops
    carrying houses.
-5. The printers follow (astromech); until then the box carries only them, on their grants as they were at the switch.
+5. The printers follow (astromech), `printers.elyir.app` with them; until then the box carries only them, on their
+   grants as they were at the switch.
 6. The box goes: `frps`, the nameserver, coturn, its volume after a last copy into R2. `docs/cloudflare.md` step 6.
 
 ## What it costs

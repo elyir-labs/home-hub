@@ -98,3 +98,7 @@ Each step leaves everything working. Nothing is deleted before what replaces it 
   built to be thrown away. The plan is `docs/away-direct.md`, for review. Checked first: Apple's push servers answer a
   Worker (an `apns-id` and `MissingProviderToken` from both, sandbox and production), so notifications need no Firebase,
   and Terraform can make Cloudflare's TURN (`cloudflare_calls_turn_app`).
+- **23 December 2026.** `houses.elyir.app` is served from the `elyir-home` Pages project, through a Worker, as a custom
+  hostname of `elyir.com` whose certificate SSL.com issued for that one name (`cloud/terraform/names.tf`). Its answers
+  are byte for byte the box's. `tools/publish-houses.sh` publishes to Pages only, so nothing of the Elyir Home app is on
+  the box any more. `printers.elyir.app` stays on the box until the printers move (item 5 of `docs/away-direct.md`).

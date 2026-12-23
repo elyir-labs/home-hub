@@ -19,3 +19,28 @@ variable "home_project" {
   type        = string
   default     = "elyir-home"
 }
+
+variable "app_zone" {
+  description = "The zone of houses' and the services' names, whose certificates are Let's Encrypt's alone (relay/terraform)."
+  type        = string
+  default     = "elyir.app"
+}
+
+variable "app_names" {
+  description = "Names under app_zone that Cloudflare answers (names.tf): each gets a custom hostname and its certificate."
+  type        = list(string)
+  default     = ["houses"]
+}
+
+variable "app_names_live" {
+  description = "Of app_names, those whose record points at Cloudflare. Add a name once its certificate is issued."
+  type        = list(string)
+  default     = ["houses"]
+}
+
+variable "names_token" {
+  description = "The token names.tf makes, once it exists (TF_VAR_names_token in ~/.config/elyir/cloud-worker.env, written by cloud/tf.sh)."
+  type        = string
+  default     = ""
+  sensitive   = true
+}

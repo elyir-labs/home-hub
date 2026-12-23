@@ -2,8 +2,8 @@
 # uploaded by tools/publish-houses.sh, never built here, and its headers are app/houses/public/_headers.
 #
 # The address was a gray-cloud CNAME to the relay box, made by site/terraform/home.tf. It is proxied now because Pages
-# serves it: Cloudflare holds this certificate, as it does hub.elyir.com's. houses.elyir.app stays on the box until
-# a Pages certificate is shown to work in elyir.app, whose CAA allows Let's Encrypt only.
+# serves it: Cloudflare holds this certificate, as it does hub.elyir.com's. houses.elyir.app is the same project,
+# reached through a Worker in names.tf, because elyir.app's CAA refuses a Pages certificate.
 data "cloudflare_zone" "company" {
   filter = {
     name = var.company_zone

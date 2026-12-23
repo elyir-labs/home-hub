@@ -1,29 +1,22 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Publishing the Elyir Home app: to Pages for https://home.elyir.com (cloud/terraform/home.tf) and to the relay box for
-# https://houses.elyir.app (relay/README.md, *The Houses app*), until that address moves too (docs/cloudflare.md).
+# Publishing the Elyir Home app to Pages, which serves https://home.elyir.com (cloud/terraform/home.tf) and, through a
+# Worker, https://houses.elyir.app (cloud/terraform/names.tf; the relay's box served it until 23 December 2026).
 #
 #   tools/publish-houses.sh                        build HEAD from a clean checkout and publish it
 #   REF=<commit> tools/publish-houses.sh           publish another commit
-#   ROLLBACK=<version> tools/publish-houses.sh     switch both back to a version published before
-#   RELAY=root@relay.example tools/publish-houses.sh   another relay box
+#   ROLLBACK=<version> tools/publish-houses.sh     switch back to a version published before
 #
 # Pages needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, from the environment or ~/.config/elyir/cloud.env.
 #
 # Every phone that opens the app trusts this code with the passes to its houses, so it is only ever
-# published from a commit, built in a clean checkout rather than this working tree, and unpacked into a
-# new versioned directory on the relay's volume; `current` then switches to it in one rename. Nothing on
-# the box is edited by hand, and the last few versions stay so a bad one can be switched back. The same
-# shape as the printer app's publish, which lives in that app's own repository.
+# published from a commit and built in a clean checkout rather than this working tree. Each publish is a Pages
+# deployment named by its version, so a bad one can be switched back.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-RELAY="${RELAY:-root@relay.elyir.app}"
 SITES=(https://home.elyir.com/ https://houses.elyir.app/)
 PROJECT=elyir-home
-DIR=/var/lib/relay/houses
-KEEP=5
-SSH=(ssh -o BatchMode=yes "$RELAY")
 # What a version is called: the commit's date and its short hash. Checked before it is put in a remote
 # command, since a rollback's name is typed by a person.
 NAMED='^20[0-9]{2}\.[0-9]{2}\.[0-9]{2}-[0-9a-f]{7,40}$'
@@ -44,7 +37,6 @@ if [ -n "${ROLLBACK:-}" ]; then
   [ -n "$ID" ] || { echo "no Pages deployment named $ROLLBACK among the last 25" >&2; exit 1; }
   curl -fsS -o /dev/null -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$PAGES_API/$ID/rollback"
   echo "pages: $ROLLBACK"
-  "${SSH[@]}" "cd $DIR && test -d '$ROLLBACK' && ln -sfn '$ROLLBACK' current.tmp && mv -T current.tmp current && readlink current"
   exit 0
 fi
 
@@ -69,25 +61,15 @@ echo "== build $VERSION"
 (cd "$WT/app" && npm run build:houses --silent >/dev/null)
 OUT="$WT/app/dist-houses"
 [ -f "$OUT/index.html" ] || { echo "no $OUT/index.html: is build:houses set up at $REF?" >&2; exit 1; }
-# The site's CSP allows no inline script, so a <script> tag with no src would be a blank page on every
+# The app's CSP allows no inline script, so a <script> tag with no src would be a blank page on every
 # phone. Caught here rather than there.
 if grep -oiE '<script[^>]*>' "$OUT/index.html" | grep -viqE '\ssrc='; then
-  echo "index.html has an inline <script>; the relay's CSP would block it" >&2; exit 1
+  echo "index.html has an inline <script>; the app's CSP would block it" >&2; exit 1
 fi
 
 echo "== publish to Pages ($PROJECT)"
 (cd "$WT/app" && npx --yes wrangler@4 pages deploy "$OUT" --project-name "$PROJECT" --branch main \
   --commit-hash "$(git -C "$ROOT" rev-parse "$REF")" --commit-message "$VERSION" --commit-dirty=true)
-
-echo "== publish to $RELAY:$DIR/$VERSION"
-COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -czf - -C "$OUT" . |
-  "${SSH[@]}" "set -e; mkdir -p $DIR/.incoming; rm -rf $DIR/.incoming/$VERSION; mkdir $DIR/.incoming/$VERSION
-    tar -xzf - -C $DIR/.incoming/$VERSION
-    chmod -R a+rX $DIR/.incoming/$VERSION
-    rm -rf $DIR/$VERSION; mv $DIR/.incoming/$VERSION $DIR/$VERSION
-    cd $DIR && ln -sfn $VERSION current.tmp && mv -T current.tmp current
-    ls -1dt 20*/ 2>/dev/null | tail -n +$((KEEP + 1)) | xargs -r rm -rf
-    readlink current"
 
 echo "== check"
 for site in "${SITES[@]}"; do curl -fsS -o /dev/null -w "$site -> %{http_code}\n" "$site"; done

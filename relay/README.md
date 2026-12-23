@@ -142,8 +142,9 @@ names under the zone, and never framed itself -- and it uses no camera, micropho
 
 **Elyir Home at `home.elyir.com`** (design/one-app/, A, decided 18 December 2026) is the same app at its own address,
 outside the zone. Since 22 December 2026 it is served by Pages, not this box (`cloud/terraform/home.tf`,
-`docs/cloudflare.md`); `tools/publish-houses.sh` publishes to both. The box's Caddy site and the `houses` name's second
-proxy for it (`ALSO_CARRIED` in `service/registry.py`) are no longer reached and go with the box. Hubs, the account and
+`docs/cloudflare.md`). Since 23 December 2026 so is `houses.elyir.app` (`cloud/terraform/names.tf`), and
+`tools/publish-houses.sh` publishes to Pages only. The box's Caddy sites for both, `/var/lib/relay/houses` and the
+`houses` name's proxies (`ALSO_CARRIED` in `service/registry.py`) are no longer reached and go with the box. Hubs, the account and
 Bench Cloud accept the app from either address while phones move.
 
 **Which printers are on this Wi-Fi** (`nearby.elyir.app`, since 2 October 2026): the service notes the public
