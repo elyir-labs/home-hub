@@ -90,7 +90,7 @@
       "where": "Error message when a strip is tapped, or Start again is tapped, on the which-way-round screen after it was closed"
     },
     "notAPart": {
-      "text": "That is not a part of this roofline.",
+      "text": "That strip is no longer part of this roofline.",
       "where": "Error message when the which-way-round screen taps a strip that is no longer part of the roofline"
     },
     "tapEveryColor": {
@@ -106,12 +106,12 @@
       "where": "Error message (also the command box's reply) when somebody asks to start an occasion while one is already showing; {name} is the occasion showing"
     },
     "onlyBefore": {
-      "text": "{name} can only be started in the four weeks before it.",
+      "text": "{name} can only be started in the 4 weeks before it.",
       "where": "Error message (also the command box's reply) when somebody asks to start an occasion that is more than four weeks away; {name} is the occasion",
       "note": "Exactly 28 days."
     },
     "nothingSoon": {
-      "text": "Nothing starts in the next four weeks.",
+      "text": "Nothing starts in the next 4 weeks.",
       "where": "Error message (also the command box's reply) when somebody asks to start the next occasion and none begins within four weeks",
       "note": "Exactly 28 days."
     },

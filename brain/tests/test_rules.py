@@ -475,8 +475,8 @@ class SeveralRoomsTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("unknown room 'attic'", errors[0])
         self.assertIn("cannot be empty", errors[1])
         self.assertIn("same room twice", errors[2])
-        self.assertIn("'home' cannot go in a list", errors[3])
-        self.assertIn("'entry' cannot go in a list", errors[4])
+        self.assertIn("'home' can’t go in a list", errors[3])
+        self.assertIn("'entry' can’t go in a list", errors[4])
 
     def test_a_trigger_that_needs_a_room_still_refuses_home(self):
         _, errors = rules.validate({"rules": [rule("bad", room="home", when={"motion": "on"})]}, {"hall"})

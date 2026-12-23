@@ -28,7 +28,7 @@
     "askRefused": { "text": "{name} said no", "where": "On the Add page, the row for a printer the hub is asking to be let into: the heading when somebody tapped Not now on the printer" },
     "askRefusedSub": { "text": "Somebody tapped Not now on {name}’s screen.", "where": "Line under askRefused", "note": "Not now must match the button on the printer's own screen" },
     "askExpired": { "text": "Nobody answered on {name}", "where": "On the Add page, the row for a printer the hub is asking to be let into: the heading when two minutes passed with no answer" },
-    "askExpiredSub": { "text": "An ask lasts two minutes. Ask again, then tap Allow on {name}’s screen.", "where": "Line under askExpired" },
+    "askExpiredSub": { "text": "A request lasts 2 minutes. Ask again, then tap Allow on {name}’s screen.", "where": "Line under askExpired" },
     "askFailed": { "text": "Couldn’t reach {name}", "where": "On the Add page, the row for a printer the hub is asking to be let into: the heading when the printer didn't answer the ask" },
     "askFailedSub": { "text": "It’s on the Wi‑Fi but didn’t answer. Check it’s switched on, then ask again.", "where": "Line under askFailed" },
     "askPrinting": { "text": "Printing {job}, {percent}%.", "where": "Line under askAllowed when the printer is printing; {job} is the print's name, {percent} how far along" },

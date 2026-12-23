@@ -66,7 +66,7 @@
     "busyAsking": { "text": "The hub is asking the switches. Try again when it is done.", "where": "Error toast when Remove is tapped during a check or while finding which switches hear each other" },
     "onlyNotReaching": { "text": "Only a switch that isn’t reaching the hub can be removed here.", "where": "Error toast when Remove is tapped on a switch that has started answering again" },
     "cannotCheck": { "text": "The bridge needs newer software before it can check the switches.", "where": "Error toast when Check them now is tapped with a bridge too old to check" },
-    "notOurs": { "text": "That is not one of this house’s switches.", "where": "Error toast when a check is asked for a switch the house does not have" },
+    "notOurs": { "text": "That switch isn’t in this house.", "where": "Error toast when a check is asked for a switch the house does not have" },
     "nothingToCheck": { "text": "There are no light switches to check yet.", "where": "Error toast when Check them now is tapped with no switches set up" },
     "checkStopped": { "text": "The bridge stopped answering before it had asked every switch. Try again in a minute.", "where": "Summary line of the Light switches sheet after a check that did not finish, until the next one" },
     "checkFailed": { "text": "The bridge could not be asked. Try again in a minute.", "where": "Summary line of the Light switches sheet after a check could not be sent, until the next one" },
@@ -79,7 +79,7 @@
     "linksOfferHowLong": { "text": "It takes about {time} for {n} switches. No light changes, and every switch works as usual.", "where": "Second line of the card offering to find which switches hear each other; {time} is like two minutes, {n} how many switches", "note": "Writes a timed setting to every switch; about 40 seconds a switch." },
     "cannotLink": { "text": "The bridge needs newer software before it can ask the switches who they hear.", "where": "Error toast when Find out is tapped with a bridge too old for it" },
     "addingNow": { "text": "A switch is being added. Try again when that is done.", "where": "Error toast when Find out is tapped while a switch is being added" },
-    "needsTwo": { "text": "It takes two switches that are reaching the hub.", "where": "Error toast when Find out is tapped with fewer than two switches answering" },
+    "needsTwo": { "text": "This needs at least 2 switches reaching the hub.", "where": "Error toast when Find out is tapped with fewer than two switches answering" },
     "linksFailed": { "text": "The hub could not finish finding which switches hear each other. Try again in a minute.", "where": "Summary line of the Light switches sheet after finding which switches hear each other did not finish, until the next check" }
   }
 }

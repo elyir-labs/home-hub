@@ -3,7 +3,7 @@
   "words": {
     "notAKey": { "text": "That doesn't look like a public key. It starts with ssh-ed25519 or similar.", "where": "Error toast on For working on the hub when a pasted SSH key has fewer than two parts" },
     "typeRefused": { "text": "{kind} keys aren't accepted. Use an ed25519 key.", "where": "Error toast on For working on the hub when a pasted SSH key is of a type the hub refuses; {kind} is the type the key named, cut to 30 characters", "note": "Accepted: ssh-ed25519, the ecdsa-sha2-nistp256/384/521 types, ssh-rsa (3072 bits or more) and the security-key types." },
-    "badBody": { "text": "That key is cut short or has something extra in it.", "where": "Error toast on For working on the hub when a pasted SSH key's body isn't valid base64" },
+    "badBody": { "text": "That key is incomplete or has extra characters in it.", "where": "Error toast on For working on the hub when a pasted SSH key's body isn't valid base64" },
     "typeMismatch": { "text": "That key's body doesn't match its type.", "where": "Error toast on For working on the hub when a pasted SSH key's body names a different type than its first word" },
     "rsaShort": { "text": "That RSA key is too short. Use an ed25519 key, or RSA of at least {bits} bits.", "where": "Error toast on For working on the hub for an RSA key that is too short; {bits} is the minimum, 3072" },
     "badComment": { "text": "That key's comment is too long or has odd characters in it.", "where": "Error toast on For working on the hub when an SSH key's comment is over 100 characters or not plain printable ASCII" },

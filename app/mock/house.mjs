@@ -365,7 +365,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     }
     if (pairing.joined === undefined && on > 5 && env.PAIR !== 'wait') pairing.joined = Date.now()
     if (pairing.joined === undefined) return { state: 'listening', text: 'Listening. Put the device in pairing mode.', seconds_left: Math.round(240 - on) }
-    if (Date.now() - pairing.joined < 2500) return { state: 'found', text: 'Something is joining… (Smart plug)', device: { id: 'new-plug', name: 'Smart plug' } }
+    if (Date.now() - pairing.joined < 2500) return { state: 'found', text: 'A device is joining… (Smart plug)', device: { id: 'new-plug', name: 'Smart plug' } }
     /* it is in: the house gains it, once, with no room of its own */
     if (!unassigned.devices.some(d => d.id === 'radio-new')) {
       const d = dev('radio-new', 'Smart plug', 'unassigned', 'plug', 'off', {})
@@ -657,7 +657,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
       return sig.trying
     }
     sigStep('heard', 'wait', of === 'leaving' ? 'Somebody moves by a door where you come in, then it opens' : 'A door or gate where you come in opens, or a phone comes home')
-    sigStep('decide', 'wait', of === 'leaving' ? 'The house decides: leaving' : 'The house decides: arriving')
+    sigStep('decide', 'wait', of === 'leaving' ? 'Counted as leaving' : 'Counted as arriving')
     sigStep('light:k2', 'wait', 'Under-cabinet strip')
     setTimeout(() => {
       if (sig.trying?.id !== id) return
@@ -791,7 +791,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
       if (p === '/signals/ends') { sig.ends[b.strip] = b.house; sigNudge(); return json(res, sigPage()) }
       const m = p.match(/^\/signals\/([^/]+)\/on$/)
       if (m && m[1] in sig.on) { sig.on[m[1]] = !!b.on; sigNudge(); return json(res, sigPage()) }
-      json(res, { detail: 'That is not one of the things the lights can tell you.' }, 404)
+      json(res, { detail: 'That isn’t one of the 4 signals.' }, 404)
     }) }
     if (p === '/rules') return json(res, rules)
     /* one routine at a time, as the card keeps, changes and takes it away (design/routines/) */
@@ -1007,7 +1007,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
         push({ type: 'device', device: d })
       }
       step()
-      return setTimeout(() => json(res, { ok: true, text: 'Blinked three times. If you saw nothing, it is in another room — or it has no lamp on it.' }), 3150)
+      return setTimeout(() => json(res, { ok: true, text: 'Blinked 3 times. If you saw nothing, it’s in another room or can’t show it.' }), 3150)
     }
     if (p === '/drivers/zwave/retry' && req.method === 'POST') return json(res, { ok: true, drivers: status.drivers })
     if (p === '/flows/r1') {

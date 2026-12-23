@@ -136,7 +136,7 @@ class Restarting(AtTheWall):
         for _ in range(3): self.hub.log.add("home", "restart", "hub", "asked", source="user")
         s = self.client.get("/restart", params={"rung": "hub"}).json()
         self.assertEqual(s["harder"], "everything")
-        self.assertIn("restarting isn't fixing", s["weary"])
+        self.assertIn("restarting isn’t fixing", s["weary"])
 
     def test_coming_back_learns_how_long_this_hub_actually_takes(self):
         """A hub on a tired card that takes ninety seconds should say ninety seconds, not the figure

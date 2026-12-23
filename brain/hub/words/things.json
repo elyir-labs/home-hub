@@ -22,7 +22,7 @@
     "partOfHub": { "text": "Part of the hub", "where": "Right side of the hub's connections row, where other rows have a Remove button" },
     "remove": { "text": "Remove", "where": "Button on a thing's row that can be removed on its own; the panel's own words replace it once tapped" },
     "askSwitch": { "text": "Remove {name} from the house? The wall switch itself keeps working, but this house stops seeing or setting it.", "where": "The question under a wall switch's row after Remove is tapped; {name} is the switch" },
-    "askThing": { "text": "Remove {name} from the house? Its routines go with it. If you plug it in again one day, it is added as something new.", "where": "The question under a thing's row after Remove is tapped; {name} is the thing", "note": "There is no undo for this one, so everything is said before" },
+    "askThing": { "text": "Remove {name} from the house? Its routines go with it. If you plug it in again later, it’s added as a new device.", "where": "The question under a thing's row after Remove is tapped; {name} is the thing", "note": "There is no undo for this one, so everything is said before" },
     "askStrip": { "text": "Remove {name} from the house? It is told to forget the house too, so it can be set up again, here or in somebody else's.", "where": "The question under a light strip's row after Remove is tapped; {name} is the strip" },
     "nothing": { "text": "nothing", "where": "{things} in askAccount, or the hub's connections row, when the list is empty", "note": "Shouldn't happen: a group is only drawn with something in it" },
     "and": { "text": "{rest} and {last}", "where": "How a list of names ends, in askAccount and the hub's connections row; {rest} is the names before the last, joined with commas" }

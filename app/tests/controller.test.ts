@@ -72,7 +72,7 @@ describe('the roofline', () => {
     expect(y.rows.map(x => x.name)).toEqual(['Red', 'Blue', 'Green', 'Pink'])
     expect(nth(1)).toBe('1st'); expect(nth(2)).toBe('2nd'); expect(nth(3)).toBe('3rd'); expect(nth(4)).toBe('4th'); expect(nth(11)).toBe('11th')
     expect(yardSub(y, 0)).toBe('Its white light runs your way')
-    expect(yardSub(y, 1)).toBe('Turned round — its white light ran toward you')
+    expect(yardSub(y, 1)).toBe('Turned around: its white light ran toward you')
     expect(yardSub(y, 2)).toBe('Tap it if it comes next')
     expect(yardSub(y, 3)).toBe('Not yet')
   })
@@ -80,9 +80,9 @@ describe('the roofline', () => {
 
 describe('the band, from a controller and the roofline', () => {
   it('a strip plugged in later is one line, and its tap asks the same question', () => {
-    const s = { state: 'none', plugged: [{ id: 'c8', since: 1, text: 'Something new is plugged into the kitchen controller' }] } as Strip
+    const s = { state: 'none', plugged: [{ id: 'c8', since: 1, text: 'A new strip is plugged into the kitchen controller' }] } as Strip
     const [l] = controllerBand(s, null)
-    expect(l.title).toBe('Something new is plugged into the kitchen controller')
+    expect(l.title).toBe('A new strip is plugged into the kitchen controller')
     expect(l.strip).toBe('c8')
   })
 

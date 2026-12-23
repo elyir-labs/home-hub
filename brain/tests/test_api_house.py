@@ -574,7 +574,7 @@ class IdentifyTests(ApiTest):
     def test_a_light_blinks_three_times_all_the_way_up_so_it_can_be_seen_from_the_door(self):
         r = self.client.post("/devices/light.kitchen/identify")
         self.assertEqual(r.status_code, 200)
-        self.assertIn("three times", r.json()["text"])
+        self.assertIn("3 times", r.json()["text"])
         # the line is drawn on the row itself, and a second line of it would shove every row below it down
         self.assertLess(len(r.json()["text"]), 100)
         self.assertNotIn("Kitchen lights", r.json()["text"])   # the row it lands on is already wearing the name
