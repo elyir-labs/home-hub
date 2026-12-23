@@ -30,7 +30,7 @@ LOG="$(mktemp)"
 # Each part of the driver layer that holds the house. A tracked file in one of them (zigbee2mqtt's
 # configuration.yaml, the broker's mosquitto.conf) is what install left there, and comes back as it was.
 PARTS="brain-data homeassistant zigbee2mqtt zwave-js-ui ring-mqtt matter-server matter-bridge-data music-data
-       caddy/data caddy/away lan-cert/data mosquitto/config mosquitto/data mosquitto/log frp"
+       caddy/data caddy/away lan-cert/data mosquitto/config mosquitto/data mosquitto/log frp door-data"
 # The lines of .env that describe this unit. Anything else is the house's, or a secret, and goes.
 KEEP='^(TZ|HUB_HOST|HUB_IP|HUB_CHANNEL|HUB_VERIFIED|HUB_BRAIN_IMAGE|HUB_BRIDGE_IMAGE|HUB_IMG_[A-Z0-9_]+|HOST_[A-Z_]+|HUB_EXTRAS_CPUS|COMPOSE_PROFILES|ZIGBEE_SERIAL|ZIGBEE_PORT|ZWAVE_SERIAL)='
 

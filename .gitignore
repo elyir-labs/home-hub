@@ -21,6 +21,7 @@ driver-layer/host/pi-image/stage-hub/00-home-hub/files/
 driver-layer/ring-mqtt/*
 !driver-layer/ring-mqtt/config.template.json
 driver-layer/matter-bridge-data/
+driver-layer/door-data/
 matter-bridge/data/
 brain/sounds/
 
