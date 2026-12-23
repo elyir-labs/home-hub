@@ -22,11 +22,10 @@ export function toAppDoor(me: Me | null | undefined, inApp: boolean): boolean {
   return !!me?.address && !!p && p.kind !== 'wall' && !inApp
 }
 
-/** Since 3 October the move goes into the Houses app rather than to the house's own name (design/houses/,
-    MoveToApp): houses.<zone>, the zone being the house's own. A phone that moved to the name before then
-    has not moved into the app, so it is offered the move once more. */
-export const appHost = (address: string | null | undefined) =>
-  address ? `houses.${new URL(address).hostname.split('.').slice(1).join('.')}` : ''
+/** Since 3 October the move goes into the app rather than to the house's own name (design/houses/, MoveToApp), and
+    since 22 December the app is Elyir Home at home.elyir.com (design/home-move/, A). A phone that moved to the name
+    before then has not moved into the app, so it is offered the move once more. */
+export const appHost = (address: string | null | undefined) => (address ? 'home.elyir.com' : '')
 
 /** The one-time code a move arrives with: <address>/?move=<code>. */
 export const moveCode = (search: string) => new URLSearchParams(search).get('move')

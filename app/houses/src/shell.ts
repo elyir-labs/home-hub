@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/* The store app (docs/apps.md) opens this app as houses.elyir.app/?shell=ios&store=US, the storefront as two
+/* The store app (docs/apps.md) opens this app as home.elyir.com/?shell=ios&store=US, the storefront as two
    letters. Each house's panel is told the same, because what the stores allow is decided there
    (design/store-app/, C). Kept for the session: the address loses its query once the app moves on. */
 import { shallowRef } from 'vue'

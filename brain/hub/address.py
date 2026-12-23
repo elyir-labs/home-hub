@@ -3,7 +3,7 @@
 """Away from home: the house's own name on the maker's relay, and the switch that lets it be reached from outside.
 
 Nobody chooses the name and no screen shows it (design/one-address/, B, 13 December 2026). People use the house
-at houses.elyir.app with their Elyir account; underneath, each house still needs a name of its own so the relay can
+in Elyir Home with their Elyir account; underneath, each house still needs a name of its own so the relay can
 carry its traffic without reading it and the browser keeps one house apart from another. The hub makes one up the
 first time away from home is turned on. A house that chose a name before keeps it.
 
@@ -288,15 +288,16 @@ class Address:
         return f"https://{st['house']}.{st['zone']}" if st.get("house") and st.get("zone") else None
 
     def app_origin(self) -> str | None:
-        """https://houses.<zone>: the one app a phone keeps every house in (design/houses/, The app). It exists exactly
-        when the house has an address -- a house with none is never in it. Where a phone is sent into the app."""
+        """https://home.elyir.com: Elyir Home, the one app a phone keeps every house in (design/one-app/, A), and where a
+        phone is sent into it. It exists exactly when the house has an address -- a house with none is never in it."""
         st = self._state()
-        return f"https://houses.{st['zone']}" if st.get("house") and st.get("zone") else None
+        return APP_HOME if st.get("house") and st.get("zone") else None
 
     def app_origins(self) -> set[str]:
-        """Every address the app is served from while it moves to home.elyir.com (design/one-app/, A): both are the
-        same app, and a phone may hold its houses in either until it has moved."""
-        return {self.app_origin(), APP_HOME} if self.app_origin() else set()
+        """Every address the app is served from: its own, and houses.<zone>, where an old Home Screen app is left as it is
+        (design/home-move/, A). Both are the same app, and a phone may hold its houses in either."""
+        st = self._state()
+        return {APP_HOME, f"https://houses.{st['zone']}"} if st.get("house") and st.get("zone") else set()
 
     def house(self) -> str | None:
         """The house's label in the zone (`jordan` of jordan.elyir.app): how the app names the house to claim from."""

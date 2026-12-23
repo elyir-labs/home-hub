@@ -89,6 +89,7 @@
     "wallNotTold": { "text": "A screen on the wall isn't told things. It shows them.", "where": "Error toast when notifications are turned on from a wall screen" },
     "moveFromInside": {"text": "A phone moves to the house's address from inside the house.", "where": "Error when a phone away from home tries to move to the house's web address"},
     "notAPhoneMove": {"text": "Only a phone that belongs to the house can move to its address.", "where": "Error when a phone that hasn't joined the house tries to move to its web address"},
+    "carryFromApp": {"text": "Only Elyir Home can take this phone's houses to its new address.", "where": "Error when something other than the Elyir Home app asks the house for a code to move this phone's houses to home.elyir.com; nobody should normally see it"},
     "noAddressYet": {"text": "The house has no address of its own yet.", "where": "Error when a phone tries to move to the house's web address before the house has one"},
     "tooManyCodes": { "one": "Too many codes that weren't right. Wait 1 minute.", "other": "Too many codes that weren't right. Wait {n} minutes.", "where": "Error in the Elyir Home app when a phone moving to the house's web address has had too many wrong codes; {minutes} is how long to wait, rounded up" },
     "codeExpired": {"text": "That code has run out or isn't right. Get a new one on the house's screen.", "where": "Error in the Elyir Home app when the code that moves a phone to the house's web address is wrong or expired", "note": "A code lasts 10 minutes and works once"},

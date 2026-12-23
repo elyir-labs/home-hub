@@ -40,7 +40,7 @@ describe('the band line', () => {
     expect(offerMove(me({ phone: null }), false)).toBe(false)
   })
   it('names the app in the house\'s own zone', () => {
-    expect(appHost('https://maple-court.elyir.app')).toBe('houses.elyir.app')
+    expect(appHost('https://maple-court.elyir.app')).toBe('home.elyir.com')
     expect(appHost(null)).toBe('')
   })
 })

@@ -679,7 +679,7 @@ export function createHouse({ env = {}, qr = null } = {}) {
     const url = new URL(req.url, 'http://x')
     const p = url.pathname
     /* The Houses app's dev server (app/houses, on 5174) calls this mock across origins, the way the app calls a house
-       across names: answered for that one origin, as across_names answers houses.elyir.app. */
+       across names: answered for that one origin, as across_names answers home.elyir.com. */
     if (req.headers.origin === 'http://localhost:5174') {
       res.setHeader('Access-Control-Allow-Origin', req.headers.origin); res.setHeader('Vary', 'Origin')
       if (req.method === 'OPTIONS') {
@@ -1327,7 +1327,9 @@ export function createHouse({ env = {}, qr = null } = {}) {
     }); return }
     /* Into the Houses app since 3 October (design/houses/, MoveToApp). K7Q4MPWR is the code that works; any other is
        the brain's 410, so the app's wrong-code line can be seen. */
-    if (p === '/phones/move' && req.method === 'POST') return json(res, { code: 'K7Q4MPWR', url: 'https://houses.elyir.app/add#h=maple-court&c=K7Q4MPWR', ttl: 600 })
+    if (p === '/phones/move' && req.method === 'POST') return json(res, { code: 'K7Q4MPWR', url: 'https://home.elyir.com/add#h=maple-court&c=K7Q4MPWR', ttl: 600 })
+    // A browser tab at the old address taking its houses to home.elyir.com (design/home-move/, A): the same code.
+    if (p === '/phones/me/carry' && req.method === 'POST') return json(res, { code: 'K7Q4MPWR', ttl: 600 })
     if (p === '/phones/move/claim' && req.method === 'POST') { let b = ''; req.on('data', c => { b += c }); req.on('end', () => {
       const code = String(JSON.parse(b || '{}').code || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
       if (code !== 'K7Q4MPWR') { res.writeHead(410, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: "That code has run out or isn't right. Get a new one on the house's screen." })) }

@@ -3405,6 +3405,18 @@ def phones_move_claim(body: dict, request: Request):
                          "address": hub.address.public_origin()}, request, phone, token)
 
 
+@app.post("/phones/me/carry")
+def phones_me_carry(request: Request):
+    """A one-time code for this phone, asked by Elyir Home in a browser tab at houses.elyir.app so the tab can take its
+    houses to home.elyir.com (design/home-move/, A). The code rides in the new address instead of the pass, so no pass is
+    ever written into a browser's history; home.elyir.com trades it at /phones/move/claim for a pass of the same phone,
+    and the old pass keeps working. Allowed wherever this phone may already use the house."""
+    phone = request.state.phone
+    if not phone: raise HTTPException(409, wording("api.notAPhoneMove"))
+    if not _from_app(request): raise HTTPException(403, wording("api.carryFromApp"))
+    return {"code": hub.phones.start_move(phone["id"]), "ttl": hub.phones.MOVE_TTL}
+
+
 @app.get("/phones")
 def phones_list(request: Request): return hub.phones.list(request.state.phone)
 
