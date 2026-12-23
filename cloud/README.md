@@ -6,8 +6,15 @@ Home app's files; each later step adds its piece here.
 What `terraform/` makes so far:
 
 - the Pages project `elyir-home`, serving the Elyir Home app at `home.elyir.com` (`home.tf`). Its files come from
-  `tools/publish-houses.sh`, which also publishes them to the relay box for `houses.elyir.app` until that address
-  moves; its headers are `app/houses/public/_headers`, held to the box's by `app/tests/housesHeaders.test.ts`.
+  `tools/publish-houses.sh`; its headers are `app/houses/public/_headers`, held to the box's by
+  `app/tests/housesHeaders.test.ts` until the box goes.
+- `houses.elyir.app`, the old address an iPhone's Home Screen app keeps, served from the same project by a Worker that
+  passes each request on to `elyir-home.pages.dev` (`names.tf`, `workers/houses.js`). A name in `elyir.app` can't be a
+  Pages or Workers custom domain, because Cloudflare orders a wildcard certificate there that the zone's CAA refuses; it
+  is a custom hostname of `elyir.com` instead (Cloudflare for SaaS), its record a gray CNAME to `app-origin.elyir.com`,
+  whose own CAA lets Cloudflare's CAs issue for it alone. `app_names` makes the hostname and its certificate,
+  `app_names_live` points the name at it once the certificate is active. The token for that is made here too and kept in
+  `~/.config/elyir/cloud-worker.env` by `tf.sh`.
 
 ## Applying
 
