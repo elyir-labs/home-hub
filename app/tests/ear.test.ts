@@ -228,7 +228,7 @@ describe('a browser that can hear, behind the flag', () => {
     at('?listen=browser')
     listen(listener)
     FakeSpeech.last!.onerror!({ error: 'network' })
-    expect(heard[0]).toMatch(/sends speech away/)
+    expect(heard[0]).toMatch(/sends speech over the internet/)
   })
 
   it('does not scold somebody for stopping it', () => {

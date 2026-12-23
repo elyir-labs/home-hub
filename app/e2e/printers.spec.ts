@@ -41,7 +41,7 @@ test.describe('a print leads Your afternoon (NowB, StatesB)', () => {
 
   test('a stopped printer with nothing printing is the band’s line, and its row opens its pane', async ({ page }) => {
     await page.goto(at('1'), { waitUntil: 'networkidle' })
-    const line = page.locator('.nudge', { hasText: 'Something needs a look' })
+    const line = page.locator('.nudge', { hasText: '1 thing needs a look' })
     await expect(line).toContainText('Juno stopped')
     await line.click()
     await page.getByRole('button', { name: 'Open Juno' }).click()

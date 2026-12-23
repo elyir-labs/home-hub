@@ -38,7 +38,7 @@
     "skipOn": { "text": "Skip on", "where": "Screen reader label for the forward button in a player's pane" },
     "somethingElse": { "text": "Something else", "where": "Button in a streaming box's pane while it plays; opens the Watch choice again" },
     "turnItOn": { "text": "Turn it on", "where": "Screen reader label for the power button in the pane of a player that is off" },
-    "offHint": { "text": "It is off. Turn it on to see what is on it.", "where": "Beside the power button in the pane of a player that is off" },
+    "offHint": { "text": "Turn it on to see what it’s playing.", "where": "Beside the power button in the pane of a player that is off" },
     "volumeOf": { "text": "{name} volume", "where": "Screen reader label for the volume slider in a player's pane; {name} is the player" },
 
     "paneTitle": { "text": "Play in the {where}", "where": "Heading of the music pane, and its screen reader label; {where} is the room's name in lowercase (kept as is if it has a possessive like Ada's room)", "note": "Opened without a room, {where} is the house, so it reads Play in the the house" },

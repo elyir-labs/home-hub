@@ -17,7 +17,7 @@
     "inside": { "text": "inside", "where": "Under the inside temperature in the strip of facts on a resting TV" },
 
     "trivia": { "text": "Who knows?", "where": "Small heading over a trivia question between the photos on a resting TV; the answer comes after OK or near the end of the card" },
-    "fact": { "text": "Something to know", "where": "Small heading over a fact card between the photos" },
+    "fact": { "text": "Did you know?", "where": "Small heading over a fact card between the photos" },
     "joke": { "text": "A joke", "where": "Small heading over a joke card between the photos; the punchline comes after OK or 6 seconds" },
     "houseToday": { "text": "The house today", "where": "Small heading over the house today card between the photos: sunset or sunrise, tonight, the moon" },
     "sunSets": { "text": "The sun sets at {time}.", "where": "First line on The house today card" },
@@ -62,7 +62,7 @@
     "countIn": { "one": "{what} in 1 day", "other": "{what} in {n} days", "where": "Under Waiting on the morning card: a countdown within a week" },
     "aNoteFrom": { "text": "A note from {by}", "where": "Under Waiting on the morning card, when the board has a signed note" },
     "aNote": { "text": "A note on the board", "where": "Under Waiting on the morning card, when the board has an unsigned note" },
-    "goodnightFoot": { "text": "Good night. The TV turns off in a moment.", "where": "Under the evening's line, alone on the TV after Bedtime", "note": "The line shows for 6 seconds, then the TV goes to standby." },
+    "goodnightFoot": { "text": "Good night. The TV turns off in a few seconds.", "where": "Under the evening's line, alone on the TV after Bedtime", "note": "The line shows for 6 seconds, then the TV goes to standby." },
 
     "boardFrom": { "text": "From {by} · {when}", "where": "Under a note on the family board; unsigned notes show only {when}" },
     "comingUp": { "text": "Coming up", "where": "Small heading over the countdowns on the family board" },
