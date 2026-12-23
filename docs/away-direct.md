@@ -147,7 +147,7 @@ other label is closed by the hub.
   binary, and closing either end closes the other. The pass goes as the `hub, <pass>` subprotocol, as it does today.
 - The brain sees the request as one that came through the house's own front door, with `X-Forwarded-For` set to the
   phone's address and `X-Hub-Via: relay` unless the connection arrived from the house's own network (a private address,
-  or the `.local` name a browser gives its own network). Whatever the phone put in those headers, or in `Host`, is
+  or the `.local` name a browser gives its own network). Whatever the phone put in those headers, or in `Host` or `Origin`, is
   dropped. So the brain's rules about away are the same as with the relay.
 - The knock's proof is HMAC-SHA256 of `knock:<ts>` keyed with the hex SHA-256 of the phone's pass (what the house keeps
   of it), with `ts` in seconds, good for two minutes either side. The hub answers a good knock with its fingerprint,
