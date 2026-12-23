@@ -3,7 +3,7 @@
   "words": {
     "phoneTitle": { "text": "This phone can’t reach the hub", "where": "Bold title of the band along the foot of a phone that can't reach the hub", "note": "The screen checks every 30 seconds; two misses in a row bring the band up, and a failed tap counts as a miss." },
     "phoneBodyAnywhere": { "text": "Since {time}. It keeps trying on its own.", "where": "Under the title on a phone set to work away from home; {time} is when the first check failed, like 5:10 PM" },
-    "phoneBodyHome": { "text": "Since {time}. It uses the house on your home Wi‑Fi, so check that it’s connected. It keeps trying on its own.", "where": "Under the title on a phone that uses the house only at home; {time} is when the first check failed" },
+    "phoneBodyHome": { "text": "Since {time}. It works on your home Wi‑Fi, so check that it’s connected. It keeps trying on its own.", "where": "Under the title on a phone that uses the house only at home; {time} is when the first check failed" },
     "screenTitle": { "text": "This screen can’t reach the hub", "where": "Bold title of the band along the foot of a wall or tablet when the live connection is gone too" },
     "screenLostBody": { "text": "Last heard from it at {time}, so what you see may have changed since. It keeps trying. The switches on the wall still work.", "where": "Under This screen can’t reach the hub; {time} is when the live connection dropped", "note": "The rooms behind it are dimmed, since what they show may be old." },
     "changesTitle": { "text": "Changes made here aren’t reaching the hub", "where": "Bold title of the band along the foot of a wall or tablet when taps fail but the live connection is still up" },

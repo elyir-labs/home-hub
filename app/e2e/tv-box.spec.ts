@@ -42,7 +42,7 @@ const boxSays = (state: string, app: string | null) => speak({ type: 'device', d
 
 test('the Watch row leads the TV, with what was last on and then the apps the house has seen used', async ({ page }) => {
   await tv(page)
-  await expect(page.locator('.tv-row h2')).toHaveText(['Watch on the TV', 'In the living room', 'Scenes here', 'Other rooms', 'Cameras', 'This house'])
+  await expect(page.locator('.tv-row h2')).toHaveText(['Watch on the TV', 'In the living room', 'Scenes here', 'Other rooms', 'Cameras', 'This home'])
   await expect(lit(page)).toContainText('Last on')
   await expect(lit(page)).toContainText('The Bear')
   await expect(page.locator('.tv-hint')).toContainText('Back to The Bear')

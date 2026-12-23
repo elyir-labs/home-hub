@@ -83,7 +83,7 @@ describe('a try', () => {
   })
 
   it('says nothing showed when the chain broke before the lights', () => {
-    expect(headline(t({ state: 'failed', steps: [{ key: 'decide', state: 'no', text: 'The house decided: arriving' }] })).title).toBe('Nothing showed.')
+    expect(headline(t({ state: 'failed', steps: [{ key: 'decide', state: 'no', text: 'The hub decided: arriving' }] })).title).toBe('Nothing showed.')
     expect(headline(t({ state: 'failed', steps: [{ key: 'decide', state: 'ok', text: 'x' }, { key: 'light:a', state: 'no', text: 'y' }] })).title).toBe('A light did not answer.')
   })
 

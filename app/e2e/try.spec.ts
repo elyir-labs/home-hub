@@ -122,7 +122,7 @@ test('on a page of its own the pretend house says what it is and leads back to t
   const back = page.getByRole('link', { name: 'Back to the site' })
   await expect(back).toBeVisible()
   await expect(back).toHaveAttribute('href', '/')
-  await expect(page.locator('.try-bar')).toContainText('A pretend house')
+  await expect(page.locator('.try-bar')).toContainText('A pretend home')
   const shell = (await page.locator('.shell').boundingBox())!
   expect(shell.y, 'the panel starts under the bar').toBe(44)
   expect(shell.y + shell.height, 'and ends at the foot of the screen').toBeCloseTo(844, 0)
@@ -157,7 +157,7 @@ test('set up from the box: a pretend hub walks first run, and its bar says what 
   await page.getByRole('button', { name: 'Get started' }).click()
 
   await page.getByLabel('Your name').fill('Robin')
-  await page.getByLabel('A name for the house').fill('Maple Court')
+  await page.getByLabel('A name for the home').fill('Maple Court')
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.getByLabel('Passcode, 4 to 8 digits').fill('2468', { timeout: 8000 })
   await page.getByLabel('Type it again').fill('2468')

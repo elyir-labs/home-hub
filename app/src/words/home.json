@@ -11,7 +11,7 @@
     "whenAfternoon": { "text": "This afternoon", "where": "Heading of the scenes card in Home's row on the rail and the wall, noon to 5 PM" },
     "whenTonight": { "text": "Tonight", "where": "Heading of the scenes card in Home's row on the rail and the wall, 5 PM to 5 AM" },
     "scenesRoom": { "text": "Room scenes", "where": "Screen reader label for a room's row of scene buttons" },
-    "scenesHouse": { "text": "House scenes", "where": "Screen reader label for the whole house's row of scene buttons on Home" },
+    "scenesHouse": { "text": "Scenes for the whole home", "where": "Screen reader label for the whole house's row of scene buttons on Home" },
     "sceneBusy": { "text": "One moment…", "where": "Small line under a scene button's name while the scene runs" },
 
     "printsPrinting": { "text": "Printing", "where": "Section heading on the phone's Home over print cards, when any printer is printing" },

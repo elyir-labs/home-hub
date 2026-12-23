@@ -21,7 +21,7 @@ test('a TV on another box asks the phones, and the passcode goes in with the num
   await page.goto('/?screen=1&tv=1&join=1&at=21:10', { waitUntil: 'networkidle' })
 
   await expect(page.locator('.tvj h1')).toHaveText('This TV is for Maple Court.')
-  await expect(page.locator('.tvj-waiting')).toHaveText('Asked every phone in the house')
+  await expect(page.locator('.tvj-waiting')).toHaveText('Asked every phone in the home')
   await expect(page.locator('.turn-pill')).toHaveCount(0)
   await expect(lit(page)).toHaveText('1')
   await expect(page.locator('.tvj-hint')).toContainText('Type straight in')

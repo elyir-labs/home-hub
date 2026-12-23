@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /* First run, walked whole on a hub out of its box: the screen plugged into a hub on its USB stick, with no network
  * and a drive beside it. The drive, the Wi-Fi, Welcome home while the hub downloads, the names, the engine's first
- * account, the passcode, where home is, the rooms, what is in the house, and Home. Each screen has a
+ * account, the passcode, where home is, the rooms, what is in the home, and Home. Each screen has a
  * spec of its own; this one is for the hand-offs between them, which only a run from one end to the other sees.
  *
  * Its own mock (FRESH=1 NET=screen DRIVE=stick), on a port of its own, since the suite's shares one lived-in house.
@@ -54,9 +54,9 @@ test('a hub out of its box, from the drive and the Wi-Fi to Home, each screen se
 
   await expect(page.locator('.setup-step')).toHaveText('Step 1 of 5')
   await page.getByLabel('Your name').fill('Robin')
-  await page.getByLabel('A name for the house').fill('Maple Court')
+  await page.getByLabel('A name for the home').fill('Maple Court')
   await page.getByRole('button', { name: 'Continue' }).click()
-  await expect(page.getByRole('heading', { name: 'Setting up the house…' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Setting up the home…' })).toBeVisible()
 
   await expect(page.getByRole('heading', { name: 'Choose a passcode.' })).toBeVisible({ timeout: 8000 })
   await expect(page.locator('.setup-step')).toHaveText('Step 2 of 5')
@@ -74,13 +74,13 @@ test('a hub out of its box, from the drive and the Wi-Fi to Home, each screen se
   await page.getByRole('button', { name: 'Living room', exact: true }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
 
-  await expect(page.getByRole('heading', { name: "What's in the house?" })).toBeVisible()
+  await expect(page.getByRole('heading', { name: "What's in the home?" })).toBeVisible()
   await page.getByRole('button', { name: 'Continue' }).click()
 
   await expect(page.getByRole('heading', { name: 'Use it anywhere?' }), 'away from home is asked on People, not in setup').toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Maple Court is ready, Robin.' })).toBeVisible()
   await expect(page.getByText('Try typing “is anything on?” in the command box.')).toBeVisible()
-  await page.getByRole('button', { name: 'Start using the house' }).click()
+  await page.getByRole('button', { name: 'Start using the home' }).click()
   await expect(page.locator('.setup')).toHaveCount(0)
   await expect(page.locator('.stage').getByText('Kitchen').first(), 'Home, with the rooms just chosen').toBeVisible()
   expect(await page.evaluate(() => { const s = document.querySelector('.shell')!; return [s.scrollLeft, s.scrollTop] }),

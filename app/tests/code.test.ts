@@ -86,7 +86,7 @@ describe('when the house asks for the code', () => {
 describe('when this phone does not belong to the house', () => {
   it('puts the join screen up rather than asking for a code that would not help', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer(401, { detail: 'phone' })))
-    await expect(request('/home')).rejects.toThrow('not in the house yet')
+    await expect(request('/home')).rejects.toThrow('added to this home yet')
     expect(lock.unpaired).toBe(true)
     expect(lock.prompt).toBeNull()
   })

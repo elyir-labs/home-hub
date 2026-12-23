@@ -28,10 +28,10 @@ test('on hub.local the orb says talking works in Elyir Home, and opens the switc
   await onHubLocal(page, true)
   await tapTheOrb(page)
   const card = page.locator('.say-elsewhere')
-  await expect(card).toContainText('Talking to the house works in Elyir Home.')
+  await expect(card).toContainText('Talking works in Elyir Home.')
   await expect(page.locator('.say-hint')).toHaveCount(0)
   await card.getByRole('button', { name: 'Switch this phone' }).click()
-  await expect(page.getByText('One app for your houses.')).toBeVisible()
+  await expect(page.getByText('One app for your homes.')).toBeVisible()
 })
 
 test('Type instead opens the keyboard, and the orb stops asking while the page is open', async ({ page }) => {

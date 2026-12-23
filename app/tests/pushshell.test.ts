@@ -124,7 +124,7 @@ describe('the switch, in the iOS app', () => {
     answer = identity(); failing.add('https://lake.')
     await push.turnOn()
     expect(push.pushing.state).toBe('partial')
-    expect(push.lineFor(push.pushing.state, push.pushing.missing)).toBe('Lake house can’t send notifications to this phone yet. This phone will try again when you next open Your houses.')
+    expect(push.lineFor(push.pushing.state, push.pushing.missing)).toBe('Lake house can’t send notifications to this phone yet. This phone will try again when you next open Your homes.')
   })
 
   it('a phone set not to allow them says so, and no house is asked', async () => {

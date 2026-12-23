@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/* What this house has: the one door, on the glass. design/forget/ThingsDoor.dc.html.
+/* What this home has: the one door, on the glass. design/forget/ThingsDoor.dc.html.
  *
  * The page is nearly all template, so this is where its arrangement is held. Three things have to
  * be true, and each of them is a decision that was made before the code:
@@ -34,7 +34,7 @@ test('a thing set up here goes on its own, and is asked about by name first', as
   await expect(row.locator('.things-ask')).toHaveCount(0)   // nothing is armed until it is touched
   await row.locator('.button').click()
   const ask = row.locator('.things-ask')
-  await expect(ask).toContainText('Remove Backyard cam from the house?')
+  await expect(ask).toContainText('Remove Backyard cam from the home?')
   await expect(ask.locator('.button.warn')).toHaveText('Yes, remove Backyard cam')
   await expect(ask.locator('.button.ghost')).toHaveText('Keep it')
 })
@@ -62,7 +62,7 @@ test('a room a thing is in is said on its row, because that is how somebody find
 
 test('the door into it says how much is behind it, in things rather than in entries', async ({ page }) => {
   await page.goto('/?sheet=house&at=19:40', { waitUntil: 'networkidle' })
-  await expect(page.locator('.door', { hasText: 'What this house has' }))
+  await expect(page.locator('.door', { hasText: 'What this home has' }))
     .toContainText(/\d+ things, and the app or account each one came from/)
 })
 

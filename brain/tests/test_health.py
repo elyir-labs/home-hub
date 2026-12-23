@@ -105,7 +105,7 @@ class HealthTests(unittest.TestCase):
             updates.STATE = keep
         self.assertEqual(notes[0]["acts"], [])
         self.assertIn("couldn’t check it", notes[0]["text"])
-        self.assertIn("house is working normally", notes[0]["text"])
+        self.assertIn("everything is working normally", notes[0]["text"])
 
     def test_when_words(self):
         now = time.time()

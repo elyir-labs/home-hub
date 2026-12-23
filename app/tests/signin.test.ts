@@ -87,8 +87,8 @@ describe('the account’s houses in the app', () => {
   })
   it('says who invited you and where you can use it', () => {
     expect(accountLine(house({ state: 'invited', invited_by: 'Jordan', place: 'anywhere' }))).toBe('Jordan invited you · Anywhere')
-    expect(accountLine(house({ state: 'invited', place: 'home' }))).toBe('You’re invited · Home only')
-    expect(accountLine(house())).toBe('Home only')
+    expect(accountLine(house({ state: 'invited', place: 'home' }))).toBe('You’re invited · At home only')
+    expect(accountLine(house())).toBe('At home only')
     expect(accountLine(house({ place: 'anywhere' }))).toBe('Anywhere')
   })
 })
@@ -100,7 +100,7 @@ describe('People: who the house belongs to', () => {
       .toEqual(['a@x.io', 'b@x.io', 'c@x.io'])
   })
   it('says what each can do in plain words', () => {
-    expect(memberLine(m('a@x.io', 'owner'))).toBe('Set up the house · at home only')
+    expect(memberLine(m('a@x.io', 'owner'))).toBe('Set up the home · at home only')
     expect(memberLine({ ...m('c@x.io', 'change', 'invited'), place: 'anywhere' })).toBe('Invited · to use it and change things, anywhere')
     expect(initialOf(' alex@x.io')).toBe('A')
   })

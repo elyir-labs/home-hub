@@ -142,7 +142,7 @@ test.describe('taking out a switch that is gone', () => {
     const sheet = page.getByRole('dialog', { name: 'Light switches' })
     const card = sheet.locator('.sr-card').first()
     await expect(card).toContainText('Its light leaves the garage and the hub stops waiting for it.')
-    await card.getByRole('button', { name: 'Remove it from the house' }).click()
+    await card.getByRole('button', { name: 'Remove it from the home' }).click()
 
     // nothing vanishes under the finger: the card stays, drained, and so does the dot
     await expect(sheet.locator('.sr-gone.out h3')).toHaveText('Garage · Ceiling was removed')

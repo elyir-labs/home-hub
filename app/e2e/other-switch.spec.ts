@@ -63,20 +63,20 @@ test('a first try that hears nothing changes the sentence, frees the switch, the
 
   await page.clock.runFor(33_000)
   await expect(page.locator('.flow-title')).toHaveText('Still nothing. Tap it again.')
-  await expect(page.locator('.flow-desc')).toContainText('the house tells it to let go')
+  await expect(page.locator('.flow-desc')).toContainText('this hub tells it to let go')
   expect(asked).toEqual(['listen', 'free'])
 
   await page.clock.runFor(4_000)
   await expect(page.locator('.flow-title')).toHaveText('It has let go.')
   await expect(page.locator('.flow-title .done-icon')).toBeVisible()
-  await expect(page.locator('.flow-desc')).toContainText('Tap it 3 times once more to add it to this house.')
+  await expect(page.locator('.flow-desc')).toContainText('Tap it 3 times once more to add it to this home.')
   expect(asked).toEqual(['listen', 'free', 'listen'])
 })
 
 test('one of this house’s own that answered by mistake is told it goes back', async ({ page }) => {
   await page.clock.install()
   await aRadio(page)
-  const mine = 'That was Porch light, which was already in this house. Tap it 3 times once more and it goes back where it was.'
+  const mine = 'That was Porch light, which was already in this home. Tap it 3 times once more and it goes back where it was.'
   await session(page, { free: [{ state: 'freed', ours: true, text: mine }] })
   await page.goto(ADD, { waitUntil: 'networkidle' })
   await page.locator('.way', { hasText: 'A switch on the wall' }).click()
@@ -88,7 +88,7 @@ test('taps that are never heard end on the hub’s own sentence, with a way to t
   test.slow()   // half a minute of the panel's timers run on the fake clock: ~18s here, ~30s on CI
   await page.clock.install()
   await aRadio(page)
-  const unheard = 'No taps reached the house. Tap the top of the switch 3 times, quickly. Some need one press or a small button instead, and the leaflet in its box says which.'
+  const unheard = 'No taps reached the hub. Tap the top of the switch 3 times, quickly. Some need one press or a small button instead, and the leaflet in its box says which.'
   await session(page, { free: [{ state: 'closed', text: unheard }] })
   await page.goto(ADD, { waitUntil: 'networkidle' })
   await page.locator('.way', { hasText: 'A switch on the wall' }).click()
@@ -100,7 +100,7 @@ test('taps that are never heard end on the hub’s own sentence, with a way to t
 
 test('removing one that has to be told waits for the taps, and says it left free', async ({ page }) => {
   let state = 'leaving'
-  await page.route('**/pair', route => route.fulfill({ json: { state, text: state === 'left' ? 'Backyard cam is gone from the house and free to be set up again.' : '' } }))
+  await page.route('**/pair', route => route.fulfill({ json: { state, text: state === 'left' ? 'Backyard cam is gone from the home and free to be set up again.' : '' } }))
   await page.route('**/devices/*', route => route.request().method() === 'DELETE' ? route.fulfill({ json: { ok: true, tell: true } }) : route.fallback())
   await page.goto('/?sheet=things&at=19:40', { waitUntil: 'networkidle' })
   const row = page.locator('.page-things .things-rows li', { hasText: 'Backyard cam' }).first()
@@ -139,7 +139,7 @@ test.describe('by the code on the switch, on a phone', () => {
     let sent: any, state = 'expecting'
     await page.route('**/pair', route => {
       if (route.request().method() === 'POST') sent = route.request().postDataJSON()
-      return route.fulfill({ json: { state, text: state === 'later' ? 'The house has this switch’s code now. It will join by itself when it next has power, and wait in New devices.' : '' } })
+      return route.fulfill({ json: { state, text: state === 'later' ? 'The hub has this switch’s code now. It will join by itself when it next has power, and wait in New devices.' : '' } })
     })
     await page.goto('/?add=switch')
     await expect.poll(() => sent).toEqual({ kind: 'zwave', code: ITS_CODE })

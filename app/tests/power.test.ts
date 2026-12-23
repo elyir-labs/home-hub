@@ -26,7 +26,7 @@ describe('the house\'s power in the band', () => {
 
   it('the power out is a line of its own, with how long the battery should carry the house', () => {
     const out = { ...afternoon, solar: 0, house: 1.7, battery: -1.7, grid: 0, grid_up: false, out_since: 1 }
-    expect(band(out)).toEqual([['The power is out, and the battery is running the house', '84%, about 14 hours as things are', true]])
+    expect(band(out)).toEqual([['The power is out, and the battery is running the home', '84%, about 14 hours as things are', true]])
     expect(band({ ...out, charge: 18, left: 5.1, house: 1.6 })).toEqual([['The battery is getting low', '18% left, and the power is still out', true]])
     expect(band({ ...out, has_battery: false, charge: null, left: null })).toEqual([['The power is out', 'The grid is down', true]])
     expect(KIND['power-out']).toBe('needs')
@@ -49,10 +49,10 @@ describe('how long, said the way somebody would', () => {
 
 describe('the pane', () => {
   it('says what the power is doing in a sentence', () => {
-    expect(powerSentence(afternoon)).toBe('The sun is making more than the house needs. The battery is charging and should be full in about 2 hours. The rest is going to the grid.')
-    expect(powerSentence({ ...afternoon, solar: 0.6, house: 1.4, battery: -0.8, grid: 0 })).toBe('The sun is making some of what the house needs, and the battery is making up the rest.')
-    expect(powerSentence({ ...afternoon, solar: 0, battery: -0.9, charge: 62 })).toBe('The battery has the house, at 62%.')
-    expect(powerSentence({ ...afternoon, grid_up: false, solar: 0, house: 1.7 })).toBe('The power is out. The battery has the house, and should last about 14 hours as things are.')
+    expect(powerSentence(afternoon)).toBe('The sun is making more than the home needs. The battery is charging and should be full in about 2 hours. The rest is going to the grid.')
+    expect(powerSentence({ ...afternoon, solar: 0.6, house: 1.4, battery: -0.8, grid: 0 })).toBe('The sun is making some of what the home needs, and the battery is making up the rest.')
+    expect(powerSentence({ ...afternoon, solar: 0, battery: -0.9, charge: 62 })).toBe('The battery is running the home, at 62%.')
+    expect(powerSentence({ ...afternoon, grid_up: false, solar: 0, house: 1.7 })).toBe('The power is out. The battery is running the home, and should last about 14 hours as things are.')
   })
 
   it('names each circle in the picture', () => {

@@ -44,7 +44,7 @@ test('the first Anywhere asks under that phone, with the price and a code, and n
   await row.getByRole('radio', { name: 'Anywhere' }).click()
   const ask = row.locator('.away-ask')
   await expect(ask).toBeVisible()
-  await expect(ask.locator('.away-ask-t')).toHaveText('Away from home isn’t on for this house yet.')
+  await expect(ask.locator('.away-ask-t')).toHaveText('Away from home isn’t on yet.')
   await expect(ask).toContainText('It’s $3 a month from an Elyir account, and you can stop any time.')
   await expect(ask).toContainText('point a phone’s camera at the code and pay on that phone')
   expect(decodeURIComponent((await ask.locator('img').getAttribute('src'))!)).toContain('https://pay.example/start?c=hc_1')

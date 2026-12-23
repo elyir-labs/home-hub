@@ -1,7 +1,7 @@
 {
   "about": "What a phone sees when it opens the house from outside the home and the house does not open to it.",
   "words": {
-    "homeOnlyHead": { "text": "Set to Home only.", "where": "Heading of the screen a phone the house knows sees away from home, when it is set to Home only; the hub's own sentence follows under it", "note": "Must match the Home only choice on People" },
+    "homeOnlyHead": { "text": "Set to Home only.", "where": "Heading of the screen a phone the house knows sees away from home, when it is set to At home only; the hub's own sentence follows under it", "note": "Must match the At home only choice on People" },
     "notOpenHead": { "text": "Not open to this phone.", "where": "Heading of the screen any other phone sees away from home; the hub's own sentence follows under it" },
     "opensItself": { "text": "This opens by itself when they do.", "where": "Status line with a pulsing dot, under the hub's sentence that says who can set the phone to Anywhere", "note": "The screen asks the hub every 5 seconds and loads the house the moment the phone is set to Anywhere" },
     "backHome": { "text": "Back on your home Wi‑Fi, it works as it always does.", "where": "Foot of the screen a phone sees away from home when the house does not open to it" }

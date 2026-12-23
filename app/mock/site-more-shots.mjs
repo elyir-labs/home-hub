@@ -58,7 +58,7 @@ try {
                                          colorScheme: 'dark', isMobile: !!typed, hasTouch: !!typed })
     await page.goto(`http://localhost:${PANEL_PORT}${query}`, { waitUntil: 'networkidle' })
     if (tab) await page.getByRole('button', { name: tab, exact: true }).first().click()
-    if (typed) await page.getByLabel('Tell the house').fill(typed)
+    if (typed) await page.getByLabel('Tell this home').fill(typed)
     await page.waitForTimeout(2000)
     const box = await page.locator(selector).first().boundingBox()
     const clip = typed ? { x: 0, y: box.y - 24, width: 390, height: box.height + 76 } : box

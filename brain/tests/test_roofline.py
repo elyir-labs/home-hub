@@ -340,7 +340,7 @@ class Evenings(unittest.TestCase):
     def test_why_is_it_on_has_one_sentence(self):
         self.h.roofline.set_evenings("every")
         self.assertEqual(self.h.roofline.why(self.at(2026, 10, 24, 18, 50), True),
-                         "On at dusk because it keeps evenings. Halloween is on in the house, so that is how it looks.")
+                         "On at dusk because it keeps evenings. Halloween is on in the home, so that is how it looks.")
         self.assertIn("everyday warm white", self.h.roofline.why(self.at(2026, 7, 9, 21, 15), True))
         self.assertEqual(self.h.roofline.why(self.at(2026, 10, 24, 23, 20), False), "Off at 11 PM, the end of its evenings.")
         self.h.roofline.set_evenings("occasion")

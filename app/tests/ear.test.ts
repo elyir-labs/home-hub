@@ -276,7 +276,7 @@ describe('a browser that can hear, behind the flag', () => {
 })
 
 /* The hub's ear is offered only where all three hold: the hub has a speech model, this page may open
-   a microphone, and the phone is in the house. Anywhere else the tap types, as it always has. */
+   a microphone, and the phone is in the home. Anywhere else the tap types, as it always has. */
 describe("the hub's ear", () => {
   const microphone = (secure = true) => {
     vi.stubGlobal('isSecureContext', secure)

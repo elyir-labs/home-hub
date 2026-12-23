@@ -97,6 +97,18 @@ class Say(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(NotUnderstood) as c: await self.say("movie")
         self.assertIn("which room", str(c.exception))
 
+    async def test_home_is_heard_wherever_house_is(self):
+        """The place is called home on screen (design/home-word/, A), and people say either word."""
+        for said in ("turn the house off", "turn the home off"):
+            self.hub.intents.clear(); await self.say(said)
+            self.assertEqual(self.hub.intents[-1][:2], ("home", "away"), said)
+        for said in ("lights off in the whole house", "lights off in the whole home", "lights off all over the home"):
+            self.hub.acts.clear(); await self.say(said, room="kitchen")
+            self.assertEqual(len(self.hub.acts), 3, said)
+        for said in ("lock the house", "lock the home"):
+            self.hub.acts.clear(); await self.say(said)
+            self.assertEqual({a[0] for a in self.hub.acts}, {"lock.front_door", "lock.side_door"}, said)
+
     async def test_the_room_the_panel_shows_is_the_default(self):
         await self.say("lights off", room="kitchen")
         self.assertEqual(len(self.hub.acts), 2)
@@ -125,7 +137,7 @@ class Say(unittest.IsolatedAsyncioTestCase):
         before = len(self.hub.acts)
         for said in ("open the garage", "close the garage door"):
             with self.assertRaises(NotUnderstood) as c: await self.say(said)
-            self.assertEqual(str(c.exception), "The house can see the garage door and can't move it. Use its remote, or the button by the door.")
+            self.assertEqual(str(c.exception), "Can see the garage door but can't move it. Use its remote, or the button by the door.")
         self.assertEqual(len(self.hub.acts), before)
 
     async def test_a_device_that_refuses_is_named(self):
@@ -212,7 +224,7 @@ class Say(unittest.IsolatedAsyncioTestCase):
 
     async def test_who_is_home(self):
         self.hub.presence.somebody = None
-        self.assertIn("can't tell", (await self.say("is anyone home?"))["text"])
+        self.assertIn("Can't tell", (await self.say("is anyone home?"))["text"])
 
     async def test_without_the_assistant_the_grammar_says_so(self):
         with self.assertRaises(NotUnderstood) as c: await self.say("make it cozy in here")
@@ -418,7 +430,7 @@ class Complete(unittest.IsolatedAsyncioTestCase):
     async def test_refusals_offer_only_what_this_house_has(self):
         hub = Hub()
         with self.assertRaises(NotUnderstood) as c: await hub.commands.say("make me a sandwich", None)
-        self.assertEqual(str(c.exception), 'The house didn\'t catch that. Try "hallway lights off", "hallway lights on at sunset" or '
+        self.assertEqual(str(c.exception), 'Didn\'t catch that. Try "hallway lights off", "hallway lights on at sunset" or '
                                            '"is anything on?". Connect the assistant under Routines to ask in your own words.')
         with self.assertRaises(NotUnderstood) as c: await hub.commands.say("garage", None)
         self.assertEqual(str(c.exception), 'What should the Garage do? Try "is the side door locked?" or "close the garage door".')

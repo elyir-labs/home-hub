@@ -72,7 +72,7 @@ describe('Home only or Anywhere, on People', () => {
 describe('the away screen', () => {
   it('waits, and opens by itself, only for a phone the house knows', () => {
     expect(waitsToBeLetOut('This phone works on your home Wi‑Fi. Someone with the passcode can set it to Anywhere, in People.')).toBe(true)
-    expect(waitsToBeLetOut('This house isn’t open to this phone.')).toBe(false)
+    expect(waitsToBeLetOut('This home isn’t open to this phone.')).toBe(false)
     expect(waitsToBeLetOut(null)).toBe(false)
   })
 })

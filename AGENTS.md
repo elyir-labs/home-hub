@@ -320,7 +320,7 @@ Do not reopen these, and do not propose around them.
   not there. Every house is in the app whether or not it pays for away; Anywhere is the paid switch, not the way in. The
   app finds a new hub on the first evening and sets it up (`design/setup-network/`'s B). Houses is renamed **Elyir
   Home**, beside Elyir Home Hub, at `home.elyir.com` (never on `elyir.app`; `home.elyir.app` holds the at-home names),
-  inside it a house is still a house. This takes back "nobody signs in to use the house" and "every phone switches to
+  and inside it the place is a home (`design/home-word/`, 23 December 2026). This takes back "nobody signs in to use the house" and "every phone switches to
   the web address once". Not built yet.
   **An old Home Screen app is left where it is** (22 December 2026, `design/home-move/`, A). An iPhone keeps a Home
   Screen app's houses, passes and notifications with the address it was added from, so `houses.elyir.app` keeps serving
@@ -862,6 +862,17 @@ Do not reopen these, and do not propose around them.
   phone stays silent, and this never stands in for a smoke alarm. Adding to the list is a decision, not a call site.
   `brain/hub/urgent.py`, `app/houses/src/tells.ts`, `TellsPart.vue`; pinned by `brain/tests/test_urgent.py`,
   `app/tests/tells.test.ts` and `app/e2e/houses.spec.ts`.
+- **The place is a home, and the hub speaks for the machine** (23 December 2026, `design/home-word/`, A and A). Wherever
+  a screen names the place it says home: This home, Share this home, What this home has, Your homes, Add a home, Try a
+  pretend home, "4 phones can use the home." Where the place and being there meet in one line, the line is rewritten,
+  never swapped: "Away from home is on", "Can use it · at home only", At home only under Your homes, Location and devices
+  over Where home is. When the machine is the news it is the hub ("The hub will be back in a moment.", "The hub is
+  moving to its own drive."), and a reply to the command box has no subject ("Didn't catch that.", "Can't tell who is
+  home yet."); its placeholder is "Tell this home…". The way back, if replies read curt, is "The hub didn't catch that.",
+  never "the home". The grammar hears home wherever it hears house, the default name stays Home, and the roofline still
+  goes round the house. This takes back `design/words-house-says/`'s A (17 December). The words are the catalogs';
+  pinned by `app/tests/pages.test.ts`, `app/tests/signin.test.ts`, `brain/tests/test_voice.py` and
+  `test_home_is_heard_wherever_house_is` in `brain/tests/test_commands.py`.
 
 ---
 
