@@ -215,6 +215,14 @@ Do not reopen these, and do not propose around them.
   `elyir.app`.** Do not propose Tailscale, a VPN, or a cloud tunnel again — a second app and a
   vendor login make the hub feel inauthentic, and one app is the product. The LAN stays open when no
   code is set.
+- **Everything the maker runs moves to Cloudflare, and away from home becomes the app's own connection**
+  (22 December 2026, `docs/cloudflare.md`). No servers of our own: the apps' files on Pages, the account, Bench Cloud
+  and the registration service as Workers on D1, the video relay as Cloudflare's TURN. Away from home is paused until
+  somebody pays for it (the maker uses a VPN to their own gateway meanwhile, which is not advice for a household), then
+  is a WebRTC connection from the app to the hub, introduced by a Durable Object and checked against the hub's key from
+  pairing, so Cloudflare carries only encrypted bytes as the relay did. Not a Cloudflare Tunnel: it decrypts at the
+  edge. Once that is built, the certificate per hub, the hidden names on `elyir.app` and the at-home nameserver go.
+  Follow the order in that document; each step leaves everything working.
 - **Maker-run infrastructure is Terraform, always.** Never propose a Cloudflare dashboard click, a
   hand-made DNS record, or a manually created API token as a step. Runtime work (a house
   registering a name) belongs in a service that calls an API, not in Terraform state. Prefer the
