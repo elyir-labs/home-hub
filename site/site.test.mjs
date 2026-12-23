@@ -38,7 +38,7 @@ test('below the top: what it does, the day, the pretend house, what it works wit
   assert.deepEqual(order, [...order].sort((a, b) => a - b))
   const ways = [...page.slice(at('id="get"'), at('id="anywhere"')).matchAll(/<h3>(.*?)<\/h3>/g)].map((m) => m[1])
   assert.deepEqual(ways, ['On a computer you have', 'On a new Raspberry Pi 5', 'Ready to plug in'])
-  assert.match(text(page), /Free at home\. Away from home is coming\./)
+  assert.match(text(page), /Free on your Wi‑Fi\. Away from home will cost extra\./)
 })
 
 test("the command is the site's own, and the pretend house starts when asked, at /try", () => {
