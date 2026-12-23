@@ -9,7 +9,7 @@
     "changeIt": { "text": "Change it", "where": "Main button on the Passcode page when one is set" },
     "set": { "text": "Set a passcode", "where": "Main button on the Passcode page when none is set" },
     "remove": { "text": "Remove the passcode", "where": "Second button on the Passcode page when one is set" },
-    "removed": { "text": "The passcode is removed. Anyone on your Wi‑Fi can change the home.", "where": "Toast after removing the passcode" },
+    "removed": { "text": "The passcode is removed. Anyone on your Wi‑Fi can change settings.", "where": "Toast after removing the passcode" },
     "saved": { "text": "The passcode is set.", "where": "Toast after setting or changing the passcode" },
 
     "promptLabel": { "text": "The passcode", "where": "Screen reader name of the passcode prompt" },

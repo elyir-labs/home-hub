@@ -38,7 +38,7 @@
 
     "codeHead": { "text": "Choose a passcode.", "where": "Heading of the passcode step of setup" },
     "codeLede": { "text": "You’ll need it to add phones or devices and rename rooms, but not to use the home.", "where": "Under Choose a passcode." },
-    "codeNote": { "text": "Until it’s set, anyone on your Wi‑Fi can change the home.", "where": "Note with a lock icon on the passcode step", "note": "This step cannot be skipped" },
+    "codeNote": { "text": "Until it’s set, anyone on your Wi‑Fi can change settings.", "where": "Note with a lock icon on the passcode step", "note": "This step cannot be skipped" },
     "codeField": { "text": "Passcode, 4 to 8 digits", "where": "First field label on the passcode step" },
     "codeAgain": { "text": "Type it again", "where": "Second field label on the passcode step" },
     "codeShort": { "text": "A passcode is 4 to 8 digits.", "where": "Error on the passcode step when the passcode is not 4 to 8 digits" },

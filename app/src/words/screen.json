@@ -36,7 +36,7 @@
     "roleScreen": { "text": "Shows {home} from the hub.", "where": "Value of the What it does row on a screen that shows the house; {home} is the house's name, or theHouse" },
     "roleScreenLine": { "text": "The hub is the small computer that runs the home. This screen runs nothing itself, so unplugging it changes nothing in the home.", "where": "Small line under Shows … from the hub in the What it does row" },
     "roleHub": { "text": "Runs {home}. This screen is the hub.", "where": "Value of the What it does row on a screen that is the hub itself; {home} is the house's name, or theHouse" },
-    "roleHubLine": { "text": "Phones and other screens show the home from here. Unplug it, and the home stops working until it's back.", "where": "Small line under Runs … This screen is the hub, in the What it does row" },
+    "roleHubLine": { "text": "Phones and other screens run from this hub. Unplug it, and they stop working until it's back.", "where": "Small line under Runs … This screen is the hub, in the What it does row" },
     "theHouse": { "text": "the home", "where": "Fills {home} on This screen when the house has no name yet" },
 
     "restartKey": { "text": "Restart", "where": "Name of the last row on This screen; also its button on a screen that shows the house" },

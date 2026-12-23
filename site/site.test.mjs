@@ -76,7 +76,7 @@ test('what it does, what it works with and the questions are design/site-more\'s
   const makers = [...works.matchAll(/<b>(.*?)<\/b>/g)].flatMap((m) => m[1].split(/, | and /))
   assert.deepEqual(makers, ['Philips Hue', 'Sonos', 'Google Nest', 'Ring', 'ecobee', 'WiZ', 'TP-Link Kasa', 'Chromecast', 'Roku', 'Samsung', 'LG', 'Android TVs', 'Matter', 'Zigbee', 'Z-Wave'])
   const asked = [...page.slice(at('id="faq"'), at('<footer>')).matchAll(/<h3>(.*?)<\/h3>/g)].map((m) => m[1])
-  assert.deepEqual(asked, ['Do I need to know Home Assistant?', 'What happens when the internet is down?', 'What does it cost?', 'Can I use my own VPN instead?', 'What leaves my house?',
+  assert.deepEqual(asked, ['Do I need to know Home Assistant?', 'What happens when the internet is down?', 'What does it cost?', 'Can I use my own VPN instead?', 'What leaves my home?',
     'Does it work with Apple Home or Google Home?', 'What screen goes on the wall?', 'What if I move?'])
   assert.ok(!/class="[^"]*\bfaq\b[\s\S]*?<details/.test(page), 'the answers are open, never behind a tap')
 })
