@@ -16,6 +16,12 @@ What `terraform/` makes so far:
   `app_names_live` points the name at it once the certificate is active. The token for that is made here too and kept in
   `~/.config/elyir/cloud-worker.env` by `tf.sh`.
 
+- the registration service and each house's door, as the Worker in `../api/` on the D1 database `elyir-api`, with
+  Cloudflare's TURN key for the video relay (`api.tf`). It answers at `api-next.elyir.app` while it is tried; the relay's
+  box still answers `api.elyir.app`. The code goes up with `api/deploy.sh`, which takes the box's secrets that carry
+  over (the frps token for the watcher's key, the payers, Apple's key) from `~/.config/elyir/api.env`;
+  `api/deploy.sh cli list` and the rest are the operator's commands that were `cli.py` on the box.
+
 ## Applying
 
 The token and the account go in `~/.config/elyir/cloud.env`, outside every checkout:

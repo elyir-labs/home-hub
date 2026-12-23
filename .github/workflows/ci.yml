@@ -88,6 +88,21 @@ jobs:
       - name: the image the relay box builds
         run: docker build -t relay-service:ci relay/service
 
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cloud/api/package-lock.json
+      - run: cd cloud/api && npm ci --legacy-peer-deps
+      - name: typecheck
+        run: cd cloud/api && npx tsc --noEmit
+      - name: tests
+        run: cd cloud/api && npx vitest run
+
   panel:
     runs-on: ubuntu-latest
     steps:

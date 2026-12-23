@@ -8,3 +8,16 @@ output "names_token" {
   sensitive   = true
   value       = cloudflare_account_token.names.value
 }
+
+output "api_d1_id" {
+  value = try(cloudflare_d1_database.api[0].id, "")
+}
+
+output "turn_key_id" {
+  value = try(cloudflare_calls_turn_app.api[0].uid, "")
+}
+
+output "turn_key" {
+  value     = try(cloudflare_calls_turn_app.api[0].key, "")
+  sensitive = true
+}

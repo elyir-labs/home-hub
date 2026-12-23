@@ -102,3 +102,7 @@ Each step leaves everything working. Nothing is deleted before what replaces it 
   hostname of `elyir.com` whose certificate SSL.com issued for that one name (`cloud/terraform/names.tf`). Its answers
   are byte for byte the box's. `tools/publish-houses.sh` publishes to Pages only, so nothing of the Elyir Home app is on
   the box any more. `printers.elyir.app` stays on the box until the printers move (item 5 of `docs/away-direct.md`).
+- **23 December 2026.** Item 2 of `docs/away-direct.md`: the registration service and each house's door are a Worker on
+  D1 (`cloud/api/`, 38 tests ported from the Python service's, CI), with Cloudflare's TURN key made by Terraform
+  (`cloud/terraform/api.tf`). It answers at `api-next.elyir.app`; nothing on the box changed, and `api.elyir.app` is
+  still the box's. Not set on it yet: the box's frps token, the payers and Apple's key, which carry over at the switch.

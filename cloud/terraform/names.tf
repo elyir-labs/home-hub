@@ -1,5 +1,5 @@
-# Names under elyir.app that Cloudflare answers rather than the relay's box (docs/away-direct.md): houses.elyir.app now,
-# and the registration service's api.elyir.app when it moves.
+# Names under elyir.app that Cloudflare answers rather than the relay's box (docs/away-direct.md): houses.elyir.app,
+# api-next.elyir.app (api.tf) while the registration service's Worker is tried, and api.elyir.app when it moves.
 #
 # elyir.app lets only Let's Encrypt issue, and never a wildcard, so that no certificate covers a house's name, and it
 # has no Universal SSL (relay/terraform/dns.tf). A Pages or Workers custom domain there orders a certificate for the
@@ -26,7 +26,7 @@ data "cloudflare_zone" "app" {
 locals {
   names_account_rights = distinct([
     for g in data.cloudflare_account_api_token_permission_groups_list.all.result : g.id
-    if contains(["Workers Scripts Write", "D1 Write", "Workers Observability Read"], g.name)
+    if contains(["Workers Scripts Write", "D1 Write", "Workers Observability Read", "Calls Write"], g.name)
   ])
   names_zone_rights = distinct([
     for g in data.cloudflare_account_api_token_permission_groups_list.all.result : g.id
@@ -57,7 +57,7 @@ resource "cloudflare_account_token" "names" {
 
   lifecycle {
     precondition {
-      condition     = length(local.names_account_rights) == 3 && length(local.names_zone_rights) == 4
+      condition     = length(local.names_account_rights) == 4 && length(local.names_zone_rights) == 4
       error_message = "Some of Cloudflare's permission groups for the names token weren't found by name."
     }
   }
