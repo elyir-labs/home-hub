@@ -6,7 +6,16 @@
  "pages": [
   {
    "id": "unlock",
-   "name": "Signing in with the unlock this phone really has"
+   "name": "Signing in with the unlock this phone really has",
+   "decided": {
+    "on": "2026-12-22",
+    "chose": "A, the app says which, with B's word when it hasn't",
+    "board": "NamedA-3.dc.html"
+   }
+  },
+  {
+   "id": "unlock-rejected",
+   "name": "Signing in with the unlock this phone really has: not chosen"
   }
  ],
  "artboards": [
@@ -94,29 +103,29 @@
   {
    "file": "OneWordB-1.dc.html",
    "x": 0,
-   "y": 2200,
+   "y": 1100,
    "w": 390,
    "h": 844,
-   "title": "B, every phone and computer: Sign in with a passkey, shown wherever the device can make one",
-   "page": "unlock"
+   "title": "B, every phone and computer: Sign in with a passkey, shown wherever the device can make one (not chosen, 22 December)",
+   "page": "unlock-rejected"
   },
   {
    "file": "OneWordB-2.dc.html",
    "x": 470,
-   "y": 2200,
+   "y": 1100,
    "w": 390,
    "h": 844,
-   "title": "B, after the email code: Save a passkey, whatever unlocks the phone",
-   "page": "unlock"
+   "title": "B, after the email code: Save a passkey, whatever unlocks the phone (not chosen, 22 December)",
+   "page": "unlock-rejected"
   },
   {
    "file": "SavedC-1.dc.html",
    "x": 0,
-   "y": 3300,
+   "y": 2200,
    "w": 390,
    "h": 844,
-   "title": "C, no button at all: the email box offers a passkey, only when one is saved for Elyir",
-   "page": "unlock"
+   "title": "C, no button at all: the email box offers a passkey, only when one is saved for Elyir (not chosen, 22 December)",
+   "page": "unlock-rejected"
   }
  ],
  "annotations": [
@@ -147,17 +156,17 @@
   {
    "id": "b",
    "x": -620,
-   "y": 2200,
+   "y": 1100,
    "w": 520,
-   "page": "unlock",
+   "page": "unlock-rejected",
    "text": "B: ONE WORD EVERYWHERE, AND NO GUESSING\n\nEvery device says passkey. The button shows wherever the device can make one (the page can check that), and the offer reads Save a passkey on this iPhone?\n\nNo change to the apps. But a phone without an Elyir passkey still shows the button, so the Duo would still reach iOS's \"no passkeys\" sheet, just without the wrong name. Passkey is also a word some people don't know yet."
   },
   {
    "id": "c",
    "x": -620,
-   "y": 3300,
+   "y": 2200,
    "w": 520,
-   "page": "unlock",
+   "page": "unlock-rejected",
    "text": "C: NO BUTTON, ONLY THE EMAIL BOX\n\nSign-in never shows an unlock button. When someone taps the email box, iOS offers the saved passkey above the keyboard, and only if one is saved for Elyir. The offer after an email code is B's.\n\nNothing on the page can be wrong, and no app change. But a passkey is hidden until the email box is tapped, and the person who set one up has to know to tap there."
   },
   {
@@ -166,7 +175,7 @@
    "y": -280,
    "w": 1800,
    "page": "unlock",
-   "text": "RECOMMENDED: A, using B's word whenever the app hasn't said.\n\nIt is the only direction that gets the name right on the Duo, says nothing on a phone with neither, and points to Settings when Touch ID or Face ID isn't set up. Showing the button only once this phone has a passkey also removes the \"no passkeys\" sheet. A's NamedA-5 is B's word, so B is already inside A."
+   "text": "DECIDED 22 DECEMBER 2026: A, the app says which, with B's word when it hasn't.\n\nBuilt in elyir-account (the page names only what the app said; the button shows only once this phone has an Elyir passkey) and home-hub-apps (iOS and Android add unlock= and unlock_ready= to account links). docs/apps.md says what the shell sends."
   }
  ]
 }
