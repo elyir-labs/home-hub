@@ -59,7 +59,32 @@ async function tally(db: D1Database, name: string) {
   await db.prepare('INSERT INTO tally (name, n) VALUES (?, 1) ON CONFLICT(name) DO UPDATE SET n = n + 1').bind(name).run()
 }
 
+const CALL = /^\/houses\/[^/]+\/call$/
+
+/** Who a browser may knock from: a page on any of the houses' own names (the panel, at home or away), Elyir Home,
+ *  and a developer's own machine. The knock proves itself, so this only keeps other sites' pages from asking. */
+export function knockFrom(origin: string, zone: string): Record<string, string> | null {
+  const ours = new RegExp(`^https://([a-z0-9-]+\\.)+${zone.replace(/\./g, '\\.')}$`).test(origin) ||
+    origin === 'https://home.elyir.com' || /^http:\/\/localhost:\d+$/.test(origin)
+  if (!ours) return null
+  return {
+    'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Methods': 'POST',
+    'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '600', Vary: 'Origin',
+  }
+}
+
 export async function handle(request: Request, env: Env, deps: Deps = { now: clock, fetch: (...a) => fetch(...a) }): Promise<Response> {
+  if (!CALL.test(new URL(request.url).pathname)) return route(request, env, deps)
+  const cors = knockFrom(request.headers.get('Origin') || '', env.ZONE || 'elyir.app')
+  if (request.method === 'OPTIONS') return new Response(null, { status: cors ? 204 : 403, headers: cors ?? {} })
+  const r = await route(request, env, deps)
+  if (!cors) return r
+  const out = new Response(r.body, r)
+  for (const [k, v] of Object.entries(cors)) out.headers.set(k, v)
+  return out
+}
+
+async function route(request: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(request.url)
   const path = url.pathname, method = request.method
   const registry = new Registry(env.DB, env.ZONE || 'elyir.app', deps.now)
