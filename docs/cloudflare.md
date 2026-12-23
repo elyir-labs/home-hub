@@ -75,3 +75,10 @@ Each step leaves everything working. Nothing is deleted before what replaces it 
 - **22 December 2026.** Decided. Step 1 started: `cloud/terraform/` makes the `elyir-home` Pages project and moves
   `home.elyir.com` onto it; `tools/publish-houses.sh` publishes to both Pages and the relay box until `houses.elyir.app`
   moves too.
+- **22 December 2026.** Step 1 merged (#209): Elyir Home is on Pages at `home.elyir.com`. Bench staging's server, its
+  firewall and its names are destroyed; its volume and buckets are kept.
+- **22 December 2026.** Step 2 switched over. The account is a Worker on D1 (elyir-account `worker/`, 97 tests, CI on
+  both it and the Python service; elyir-account#11, #12, bench-cloud#13). It answers at `account.elyir.com` and for
+  admin.elyir.com's signing in, and Bench's Caddy hands `cloud.elyir.dev`'s account paths on to it. Every row was copied,
+  108 of them. The Python service is stopped on Bench's box, not removed, and goes after a week (29 December) if nothing
+  needed it; elyir-account's README says how to go back until then.
