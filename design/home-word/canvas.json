@@ -37,11 +37,29 @@
  "pages": [
   {
    "id": "name",
-   "name": "Home or house: what the place is called"
+   "name": "Home or house: what the place is called",
+   "decided": {
+    "on": "2026-12-23",
+    "chose": "A, home everywhere the place is named",
+    "board": "HomeA-app.dc.html"
+   }
+  },
+  {
+   "id": "name-held",
+   "name": "Home or house: what the place is called: not chosen"
   },
   {
    "id": "voice",
-   "name": "Home or house: how the hub speaks of itself"
+   "name": "Home or house: how the hub speaks of itself",
+   "decided": {
+    "on": "2026-12-23",
+    "chose": "A, the hub for the machine, no subject in replies",
+    "board": "HubA-voice.dc.html"
+   }
+  },
+  {
+   "id": "voice-held",
+   "name": "Home or house: how the hub speaks of itself: not chosen"
   }
  ],
  "artboards": [
@@ -120,29 +138,29 @@
   {
    "file": "SplitB-app.dc.html",
    "x": 0,
-   "y": 3100,
+   "y": 0,
    "w": 390,
    "h": 844,
    "title": "B, Elyir Home: Your homes, as A",
-   "page": "name"
+   "page": "name-held"
   },
   {
    "file": "SplitB-house.dc.html",
    "x": 440,
-   "y": 3100,
+   "y": 0,
    "w": 390,
    "h": 844,
    "title": "B, one tap in: the panel still says This house",
-   "page": "name"
+   "page": "name-held"
   },
   {
    "file": "StaysC-app.dc.html",
    "x": 1320,
-   "y": 3100,
+   "y": 0,
    "w": 390,
    "h": 844,
    "title": "C, house stays: Your houses, for a household in an apartment",
-   "page": "name"
+   "page": "name-held"
   },
   {
    "file": "Today-voice.dc.html",
@@ -165,20 +183,20 @@
   {
    "file": "YourHomeB-voice.dc.html",
    "x": 0,
-   "y": 1500,
+   "y": 0,
    "w": 1440,
    "h": 900,
    "title": "B: your home speaks",
-   "page": "voice"
+   "page": "voice-held"
   },
   {
    "file": "HouseC-voice.dc.html",
    "x": 1560,
-   "y": 1500,
+   "y": 0,
    "w": 1440,
    "h": 900,
    "title": "C: the house stays when it speaks",
-   "page": "voice"
+   "page": "voice-held"
   }
  ],
  "annotations": [
@@ -211,18 +229,18 @@
   },
   {
    "id": "b",
-   "page": "name",
+   "page": "name-held",
    "x": 0,
-   "y": 4020,
+   "y": 920,
    "w": 1250,
    "h": 560,
    "text": "B. HOME OUTSIDE, HOUSE INSIDE\n\nElyir Home's own screens, the Elyir account and the store listing say homes. The panel inside, on every phone and on the wall, keeps This house: the wall is Today's board, unchanged.\n\nFOR: the word changes where a stranger first meets it (the store, the first screen, the account), and the house's own pages, settled on 18 December and pinned by tests, don't move. About 60 lines: Elyir Home about 44, the account 5, the Android app 6, and the few panel lines about the app (\"One app for your houses.\").\n\nAGAINST: one tap apart, the same place has two words. 1 Your homes, then This house. 2 What this house has, inside an app called Elyir Home that just listed it as a home. A newcomer can't tell whether a home and a house are different things, and the seam is for good, not a step on the way."
   },
   {
    "id": "c",
-   "page": "name",
+   "page": "name-held",
    "x": 1320,
-   "y": 4020,
+   "y": 920,
    "w": 1440,
    "h": 560,
    "text": "C. HOUSE STAYS\n\nToday's words, for a household in an apartment.\n\nFOR: settled twice already (17 and 18 December). House never collides with at home, away from home, Home only or Jordan · Home, so every \"home\" on screen means being there and every \"house\" means the place. No rename, no test churn, no second word.\n\nAGAINST: 1 Your houses, over Apartment 12B and Mom's apartment. 2 Add a house, This house, What this house has and Share this house are untrue for anyone in an apartment, a condo or a dorm room, on a phone whose app is called Elyir Home."
@@ -234,7 +252,7 @@
    "y": 1500,
    "w": 500,
    "h": 640,
-   "text": "RECOMMENDED: A ON THIS PAGE, AND A ON THE NEXT\n\nHome is what people call the place, and the app is already named for it; house is untrue for every apartment, and B's seam would last for good. The collisions are real but few: the 37 or so lines where the place and being there meet are rewritten, not swapped. On the next page the hub names itself as the hub, so the home never has to restart, move drives or say it didn't catch something."
+   "text": "DECIDED 23 DECEMBER 2026 (recommended and chosen): A ON THIS PAGE, AND A ON THE NEXT\n\nHome is what people call the place, and the app is already named for it; house is untrue for every apartment, and B's seam would last for good. The collisions are real but few: the 37 or so lines where the place and being there meet are rewritten, not swapped. On the next page the hub names itself as the hub, so the home never has to restart, move drives or say it didn't catch something."
   },
   {
    "id": "else",
@@ -274,18 +292,18 @@
   },
   {
    "id": "b2",
-   "page": "voice",
+   "page": "voice-held",
    "x": 0,
-   "y": 2420,
+   "y": 920,
    "w": 1440,
    "h": 420,
    "text": "B. \"YOUR HOME\" SPEAKS\n\n17 December's A with the new word: the place speaks of itself as your home.\n\nFOR: one word for the place everywhere, and nothing new to learn.\n\nAGAINST: it says things no home does. 1 Your home is moving to its own drive. 2 Your home is in Español now. 3 Your home can't tell who is home yet. Out loud it sounds like a mascot. About 110 lines change."
   },
   {
    "id": "c2",
-   "page": "voice",
+   "page": "voice-held",
    "x": 1560,
-   "y": 2420,
+   "y": 920,
    "w": 1440,
    "h": 420,
    "text": "C. THE HOUSE STAYS, WHEN IT SPEAKS\n\nPage 1's A for the place, and today's \"The house …\" for the voice.\n\nFOR: what 17 December settled stays, and no line changes.\n\nAGAINST: 1 The house is in Español now, on a page reached from This home. 2 You tell this home, and the house answers. Two words for one place side by side: B's seam from page 1, moved inside."
@@ -297,7 +315,7 @@
    "y": 1500,
    "w": 500,
    "h": 520,
-   "text": "RECOMMENDED: A\n\nThe hub is the true subject for a machine's news, and the word is already on the box and the Restart button. Replies without a subject were turned down as curt on 17 December, but they are short and true, and the panel already says \"Didn't catch that.\" that way. If they still read curt, the way back is \"The hub didn't catch that.\", never \"the home\"."
+   "text": "DECIDED 23 DECEMBER 2026 (recommended and chosen): A\n\nThe hub is the true subject for a machine's news, and the word is already on the box and the Restart button. Replies without a subject were turned down as curt on 17 December, but they are short and true, and the panel already says \"Didn't catch that.\" that way. If they still read curt, the way back is \"The hub didn't catch that.\", never \"the home\"."
   },
   {
    "id": "else2",
