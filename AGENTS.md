@@ -218,7 +218,7 @@ Do not reopen these, and do not propose around them.
 - **Everything the maker runs moves to Cloudflare, and away from home becomes the app's own connection**
   (22 December 2026, `docs/cloudflare.md`). No servers of our own: the apps' files on Pages, the account, Bench Cloud
   and the registration service as Workers on D1, the video relay as Cloudflare's TURN. Away from home is paused until
-  somebody pays for it (the maker uses a VPN to their own gateway meanwhile, which is not advice for a household), then
+  somebody pays for it (the maker uses a VPN to their own gateway meanwhile). hub.elyir.com tells somebody who already runs a VPN into their home network that the app works through it, with its cautions (23 December 2026); nothing in the app or on a wall suggests one, then
   is a WebRTC connection from the app to the hub, introduced by a Durable Object and checked against the hub's key from
   pairing, so Cloudflare carries only encrypted bytes as the relay did. Not a Cloudflare Tunnel: it decrypts at the
   edge. Once that is built, the certificate per hub, the hidden names on `elyir.app` and the at-home nameserver go.
@@ -228,6 +228,10 @@ Do not reopen these, and do not propose around them.
   not in the shells, so a browser signed in to Elyir Home gets away too; it is used at home as well, so the at-home
   names and their nameserver go; the hub's end is `door`, a Go program (Pion) beside the brain, in place of `frpc`;
   the printers follow in astromech, and the box waits for them.
+  **A phone loads the panel's files from Cloudflare, at the version its hub runs** (23 December 2026,
+  `docs/away-direct.md`). CI publishes every panel build by commit; everything that is the house (requests, events,
+  pictures, video) comes over the channel. This takes back "the panel always comes from the hub" for phones only: a wall
+  and `hub.local` still load it from the hub. A hub can no longer put code on a phone.
 - **Maker-run infrastructure is Terraform, always.** Never propose a Cloudflare dashboard click, a
   hand-made DNS record, or a manually created API token as a step. Runtime work (a house
   registering a name) belongs in a service that calls an API, not in Terraform state. Prefer the

@@ -42,9 +42,16 @@ fingerprint is what a phone learns when it pairs.
 
 **The phone's end: the Elyir Home app.** It opens the channel itself (WebRTC is in every browser and in both shells'
 web views) and checks that the hub answering has the fingerprint it learned at pairing, so neither the object nor
-anybody else can stand in for the hub. The house's panel is then fetched over the channel: its requests, its event
-stream and its pictures. The panel already sends every request through one place (`api.ts`), which learns a second
-way to send.
+anybody else can stand in for the hub. Everything that is the house then goes over the channel: its requests, its
+event stream, its pictures and its camera video. The panel already sends every request through one place (`api.ts`),
+which learns a second way to send.
+
+**The panel's own files come from Cloudflare, at the version the hub runs** (decided 23 December 2026). Without the
+relay a house's panel has no address to load from, and a service worker can't stand in for one inside the iPhone app,
+whose web view allows them only on a few fixed domains. So CI publishes every panel build by its commit, the hub says
+its commit over the channel, and the page loads exactly that build. This takes back "the panel always comes from the
+hub" for phones (a wall or anything on `hub.local` still loads it from the hub), and it means a hub can no longer put
+code on a phone: what a phone runs is ours, and the hub only answers it.
 
 **At home too.** The same channel finds the hub on the Wi-Fi by itself (WebRTC tries the local addresses first), so
 the at-home names, their nameserver, the hub's DNS-01 certificate for them and `driver-layer/lan-cert/` all go. The
@@ -95,7 +102,8 @@ two and no house is ever without a way in.
    Cloudflare TURN, notifications, and the Durable Object door. Done 23 December (`cloud/api/`), and tried live with a
    name made and released for it: a hub's socket, a phone's call answered through it, and Cloudflare's TURN logins.
 3. `door` on the hub and the channel in the Elyir Home app, the panel over it, video included. Tried on the maker's
-   house against `api-next`, from a phone on mobile data and at home.
+   house against `api-next`, from a phone on mobile data and at home. `door` is built (`door/`, tests that carry a real
+   WebRTC connection end to end); it runs beside `frpc` behind its own compose profile until the switch.
 4. The switch: the service's rows copied, `api.elyir.app` moved to the Worker, hubs swap `frpc` for `door` with their
    next update, and each phone uses the channel from its next open. Nothing to do on the phone. The box stops
    carrying houses.
@@ -123,3 +131,24 @@ What `cloud/api/src/door.ts` passes, for `door` on the hub and the channel in th
 - So a call is two of these: the knock, where the phone proves which phone it is with what it got at pairing and the hub
   says `turn` only for a phone it knows (so a stranger can't mint TURN logins on the house's account), then the offer
   and the answer. The object never reads either.
+
+## The channel's messages
+
+What `door/peer.go` carries, for the app's end to be built against. One request a data channel, labeled `http`, or
+one of the brain's websockets (the live updates, a camera's signaling, the voice), labeled `ws`; a channel with any
+other label is closed by the hub.
+
+- The phone sends its request's head as text, `{"method", "path", "headers": {name: value}}`, then the body as binary
+  messages of at most 16 KB, then the text `end`. A GET sends `end` straight away.
+- The hub answers `{"status", "headers": {name: [values]}}` as text, the body as binary messages, then `end`. An event
+  stream is a body that doesn't end; the phone closes the channel to stop it, and the brain's request ends with it.
+- A `ws` channel starts with `{"path", "protocols": [...], "headers"}` as text and the hub's answer, `{"open": true,
+  "protocol"}` or `{"open": false, "status"}`. After that each message is the socket's own, text as text and binary as
+  binary, and closing either end closes the other. The pass goes as the `hub, <pass>` subprotocol, as it does today.
+- The brain sees the request as one that came through the house's own front door, with `X-Forwarded-For` set to the
+  phone's address and `X-Hub-Via: relay` unless the connection arrived from the house's own network (a private address,
+  or the `.local` name a browser gives its own network). Whatever the phone put in those headers, or in `Host` or `Origin`, is
+  dropped. So the brain's rules about away are the same as with the relay.
+- The knock's proof is HMAC-SHA256 of `knock:<ts>` keyed with the hex SHA-256 of the phone's pass (what the house keeps
+  of it), with `ts` in seconds, good for two minutes either side. The hub answers a good knock with its fingerprint,
+  which the phone checks against the one it pinned from `/phones/me` (`door`).

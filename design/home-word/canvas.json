@@ -1,0 +1,334 @@
+{
+ "name": "Home or house",
+ "areas": [
+  "Plain words"
+ ],
+ "reading": [
+  "why",
+  "Today-app.dc.html",
+  "Today-first.dc.html",
+  "Today-account.dc.html",
+  "Today-wall.dc.html",
+  "today",
+  "HomeA-app.dc.html",
+  "HomeA-first.dc.html",
+  "HomeA-account.dc.html",
+  "HomeA-wall.dc.html",
+  "a",
+  "SplitB-app.dc.html",
+  "SplitB-house.dc.html",
+  "b",
+  "StaysC-app.dc.html",
+  "c",
+  "rec",
+  "else",
+  "why2",
+  "Today-voice.dc.html",
+  "today2",
+  "HubA-voice.dc.html",
+  "a2",
+  "YourHomeB-voice.dc.html",
+  "b2",
+  "HouseC-voice.dc.html",
+  "c2",
+  "rec2",
+  "else2"
+ ],
+ "pages": [
+  {
+   "id": "name",
+   "name": "Home or house: what the place is called",
+   "decided": {
+    "on": "2026-12-23",
+    "chose": "A, home everywhere the place is named",
+    "board": "HomeA-app.dc.html"
+   }
+  },
+  {
+   "id": "name-held",
+   "name": "Home or house: what the place is called: not chosen"
+  },
+  {
+   "id": "voice",
+   "name": "Home or house: how the hub speaks of itself",
+   "decided": {
+    "on": "2026-12-23",
+    "chose": "A, the hub for the machine, no subject in replies",
+    "board": "HubA-voice.dc.html"
+   }
+  },
+  {
+   "id": "voice-held",
+   "name": "Home or house: how the hub speaks of itself: not chosen"
+  }
+ ],
+ "artboards": [
+  {
+   "file": "Today-app.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today, Elyir Home: Your houses, an apartment among them",
+   "page": "name"
+  },
+  {
+   "file": "Today-first.dc.html",
+   "x": 440,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today, Elyir Home’s first screen: Your houses on any phone",
+   "page": "name"
+  },
+  {
+   "file": "Today-account.dc.html",
+   "x": 880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today, the Elyir account: its page for the hub",
+   "page": "name"
+  },
+  {
+   "file": "Today-wall.dc.html",
+   "x": 1320,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today, on the wall: This house, open on People",
+   "page": "name"
+  },
+  {
+   "file": "HomeA-app.dc.html",
+   "x": 0,
+   "y": 1500,
+   "w": 390,
+   "h": 844,
+   "title": "A, Elyir Home: Your homes",
+   "page": "name"
+  },
+  {
+   "file": "HomeA-first.dc.html",
+   "x": 440,
+   "y": 1500,
+   "w": 390,
+   "h": 844,
+   "title": "A, the first screen: Your homes on any phone",
+   "page": "name"
+  },
+  {
+   "file": "HomeA-account.dc.html",
+   "x": 880,
+   "y": 1500,
+   "w": 390,
+   "h": 844,
+   "title": "A, the Elyir account: open a home",
+   "page": "name"
+  },
+  {
+   "file": "HomeA-wall.dc.html",
+   "x": 1320,
+   "y": 1500,
+   "w": 1440,
+   "h": 900,
+   "title": "A, on the wall: This home, open on People, at home only beside it",
+   "page": "name"
+  },
+  {
+   "file": "SplitB-app.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B, Elyir Home: Your homes, as A",
+   "page": "name-held"
+  },
+  {
+   "file": "SplitB-house.dc.html",
+   "x": 440,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B, one tap in: the panel still says This house",
+   "page": "name-held"
+  },
+  {
+   "file": "StaysC-app.dc.html",
+   "x": 1320,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C, house stays: Your houses, for a household in an apartment",
+   "page": "name-held"
+  },
+  {
+   "file": "Today-voice.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today: the house speaks of itself as the house",
+   "page": "voice"
+  },
+  {
+   "file": "HubA-voice.dc.html",
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A: the hub for the machine, no subject in replies",
+   "page": "voice"
+  },
+  {
+   "file": "YourHomeB-voice.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "B: your home speaks",
+   "page": "voice-held"
+  },
+  {
+   "file": "HouseC-voice.dc.html",
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "C: the house stays when it speaks",
+   "page": "voice-held"
+  }
+ ],
+ "annotations": [
+  {
+   "id": "why",
+   "page": "name",
+   "x": -620,
+   "y": 0,
+   "w": 500,
+   "h": 1300,
+   "text": "WHY THIS EXISTS (23 DECEMBER 2026)\n\nThe maker asked: should it not be homes instead of houses?\n\nToday the place is a house wherever it is named: This house, Share this house, What this house has, Your houses in Elyir Home, 2 houses on the Elyir account. About 350 catalog lines name the place as a house (panel about 236, Elyir Home about 41, hub about 73), and about 110 more have the house speak of itself, which is page 2.\n\n\"Home\" already means other things on screen: being in (Jordan · Home, 3 people, 2 home, Jordan and Alex are home), where the house is (Where home is, the Home row on This house), and reaching it (at home only, away from home, Home only, Anywhere). It is the house's name when nobody gives one (Home, and the first name chip in Elyir Home), and it is the apps' names: Elyir Home, Elyir Home Hub, home.elyir.com.\n\nHome is not a tab or a screen title. The first tab says the time of day (Your evening), and Home is only our working name for that screen. The word stands alone on screen in four small places: the first row of the side list on a 7-inch screen hung wide, the Home row on This house's front page, the Arrange heading on How it looks, and a person's state on People.\n\nTHIS REOPENS TWO DECISIONS, AT THE MAKER'S REQUEST\n\n- AGENTS.md §5, \"A phone uses one app, Elyir Home\" (18 December): \"inside it a house is still a house\".\n- design/words-house-says/, A (17 December, built in PR #167, \"Have the house speak of itself as the house\"). Page 2 is that question.\n\nBoards only. No catalog or app code changes until there is a pick."
+  },
+  {
+   "id": "today",
+   "page": "name",
+   "x": 0,
+   "y": 920,
+   "w": 2760,
+   "h": 420,
+   "text": "TODAY\n\nThe shipped words, from the catalogs (app/houses/src/words, app/src/words, brain/hub/words) and elyir-account's web/words.js, in the four places a household meets the name: the list of houses in Elyir Home, its first screen, the Elyir account's page for the hub, and This house on the wall, open on People.\n\n1  Your houses, with Mom's apartment in it; and This house on the wall, wherever the wall is.\n\nDotted underlines on the A boards mark every word A changes."
+  },
+  {
+   "id": "a",
+   "page": "name",
+   "x": 0,
+   "y": 2420,
+   "w": 2760,
+   "h": 600,
+   "text": "A. HOME EVERYWHERE THE PLACE IS NAMED\n\nYour homes, Add a home with a code, Try a pretend home, This home, Share this home, What this home has, \"This home is on your Elyir account. Invite people from here.\", 2 homes on the account.\n\nFOR: plenty of households live in an apartment, and there \"house\" is simply untrue; people call where they live home. The app is already Elyir Home, at home.elyir.com, so the name on the icon and the word inside agree. Apple Home and Google Home call it a home too.\n\nAGAINST, as drawn (the pins on the wall):\n1  This home: fine on its own.\n2  The home, as a heading, right above Where home is. Three homes on one page mean the place, where it is, and who is in.\n3  \"Uses the home, at home only.\" A straight swap reads badly wherever the place and being there meet in one line. About 37 lines do (people, the account, away from home); each is rewritten, not swapped: here \"Can use it at home only.\"\n4  Jordan · Home, and Jordan and Alex are home along the top: being in keeps its word, next to a page now called This home.\nIn Elyir Home, 2: \"Home only\" under Your homes can read as \"only this home\". On the account, 1: \"open a home when they aren't on its Wi‑Fi\", right after Away from home.\nThe worst line is not on these boards: the line along the top of Home, \"The house works away from home now\", becomes \"The home works away from home now\" and has to be rewritten (\"Away from home is on\").\n\nCOST: about 350 catalog lines (panel about 236, Elyir Home about 41, hub about 73), 5 on the account page, 6 in the Android app's strings, about 11 in the TV's word files; about 37 of them need rewording. Plus the tests that pin words, the words sheet, the website, and the store listing."
+  },
+  {
+   "id": "b",
+   "page": "name-held",
+   "x": 0,
+   "y": 920,
+   "w": 1250,
+   "h": 560,
+   "text": "B. HOME OUTSIDE, HOUSE INSIDE\n\nElyir Home's own screens, the Elyir account and the store listing say homes. The panel inside, on every phone and on the wall, keeps This house: the wall is Today's board, unchanged.\n\nFOR: the word changes where a stranger first meets it (the store, the first screen, the account), and the house's own pages, settled on 18 December and pinned by tests, don't move. About 60 lines: Elyir Home about 44, the account 5, the Android app 6, and the few panel lines about the app (\"One app for your houses.\").\n\nAGAINST: one tap apart, the same place has two words. 1 Your homes, then This house. 2 What this house has, inside an app called Elyir Home that just listed it as a home. A newcomer can't tell whether a home and a house are different things, and the seam is for good, not a step on the way."
+  },
+  {
+   "id": "c",
+   "page": "name-held",
+   "x": 1320,
+   "y": 920,
+   "w": 1440,
+   "h": 560,
+   "text": "C. HOUSE STAYS\n\nToday's words, for a household in an apartment.\n\nFOR: settled twice already (17 and 18 December). House never collides with at home, away from home, Home only or Jordan · Home, so every \"home\" on screen means being there and every \"house\" means the place. No rename, no test churn, no second word.\n\nAGAINST: 1 Your houses, over Apartment 12B and Mom's apartment. 2 Add a house, This house, What this house has and Share this house are untrue for anyone in an apartment, a condo or a dorm room, on a phone whose app is called Elyir Home."
+  },
+  {
+   "id": "rec",
+   "page": "name",
+   "x": -620,
+   "y": 1500,
+   "w": 500,
+   "h": 640,
+   "text": "DECIDED 23 DECEMBER 2026 (recommended and chosen): A ON THIS PAGE, AND A ON THE NEXT\n\nHome is what people call the place, and the app is already named for it; house is untrue for every apartment, and B's seam would last for good. The collisions are real but few: the 37 or so lines where the place and being there meet are rewritten, not swapped. On the next page the hub names itself as the hub, so the home never has to restart, move drives or say it didn't catch something."
+  },
+  {
+   "id": "else",
+   "page": "name",
+   "x": -620,
+   "y": 3100,
+   "w": 500,
+   "h": 220,
+   "text": "SOMETHING ELSE: I'LL DESCRIBE IT\n\nA real option. Say it, and it gets drawn beside these."
+  },
+  {
+   "id": "why2",
+   "page": "voice",
+   "x": -620,
+   "y": 0,
+   "w": 500,
+   "h": 1100,
+   "text": "HOW THE HUB SPEAKS OF ITSELF\n\nA question of its own. On 17 December (design/words-house-says/, A, built in PR #167) the house became the one that speaks: \"The house didn't catch that.\", on screen and out loud. About 110 catalog lines have the house as the subject (panel about 68, hub about 39, Elyir Home about 3).\n\nIf the place becomes a home, the straight swap is \"The home didn't catch that.\", and it says something odd: a home doesn't restart, move onto a drive, or watch the switches on a door's track. The box on the shelf does, and it is called the hub; The hub is starting and Restart the hub are already on screen.\n\nThis reopens 17 December's A, at the maker's request. Where a board shows the place, it assumes page 1's A: This home › The hub, and the command box's \"Tell this home…\", as a room's is \"Tell this room…\".\n\nThe note mark is what a speaker says out loud."
+  },
+  {
+   "id": "today2",
+   "page": "voice",
+   "x": 0,
+   "y": 920,
+   "w": 1440,
+   "h": 300,
+   "text": "TODAY\n\nEight places the house speaks: four screens, and four answers under the command box. Dotted underlines are the words every direction changes."
+  },
+  {
+   "id": "a2",
+   "page": "voice",
+   "x": 1560,
+   "y": 920,
+   "w": 1440,
+   "h": 520,
+   "text": "A. THE HUB FOR WHAT THE MACHINE DOES, NO SUBJECT IN REPLIES\n\nWhen the machine is the news (restarting, moving drives, a new language, watching a door's switches) it says the hub. An answer under the command box has no subject: \"Didn't catch that.\", \"Couldn't find “jazz” to play.\", \"Can't tell who is home yet.\", \"Good night. Everything is off.\"\n\nFOR: true. The hub is the thing that restarts and listens, and the word is already on the box, its label and the Restart button. \"I\" stays the person's, as 17 December decided. The panel's own \"Didn't catch that.\" under the box already has this shape.\n\nAGAINST: 1 These replies are 17 December's C, turned down then as curt; out loud they are the least like being spoken to. 2 You tell this home, and the hub answers. About 110 lines change."
+  },
+  {
+   "id": "b2",
+   "page": "voice-held",
+   "x": 0,
+   "y": 920,
+   "w": 1440,
+   "h": 420,
+   "text": "B. \"YOUR HOME\" SPEAKS\n\n17 December's A with the new word: the place speaks of itself as your home.\n\nFOR: one word for the place everywhere, and nothing new to learn.\n\nAGAINST: it says things no home does. 1 Your home is moving to its own drive. 2 Your home is in Español now. 3 Your home can't tell who is home yet. Out loud it sounds like a mascot. About 110 lines change."
+  },
+  {
+   "id": "c2",
+   "page": "voice-held",
+   "x": 1560,
+   "y": 920,
+   "w": 1440,
+   "h": 420,
+   "text": "C. THE HOUSE STAYS, WHEN IT SPEAKS\n\nPage 1's A for the place, and today's \"The house …\" for the voice.\n\nFOR: what 17 December settled stays, and no line changes.\n\nAGAINST: 1 The house is in Español now, on a page reached from This home. 2 You tell this home, and the house answers. Two words for one place side by side: B's seam from page 1, moved inside."
+  },
+  {
+   "id": "rec2",
+   "page": "voice",
+   "x": -620,
+   "y": 1500,
+   "w": 500,
+   "h": 520,
+   "text": "DECIDED 23 DECEMBER 2026 (recommended and chosen): A\n\nThe hub is the true subject for a machine's news, and the word is already on the box and the Restart button. Replies without a subject were turned down as curt on 17 December, but they are short and true, and the panel already says \"Didn't catch that.\" that way. If they still read curt, the way back is \"The hub didn't catch that.\", never \"the home\"."
+  },
+  {
+   "id": "else2",
+   "page": "voice",
+   "x": -620,
+   "y": 2420,
+   "w": 500,
+   "h": 220,
+   "text": "SOMETHING ELSE: I'LL DESCRIBE IT\n\nA real option. Say it, and it gets drawn beside these."
+  }
+ ],
+ "launch": {
+  "view": "canvas",
+  "page": "name"
+ }
+}
