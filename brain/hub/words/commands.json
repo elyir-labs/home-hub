@@ -22,7 +22,7 @@
     "nounThing": { "text": "thing", "where": "The word for anything of a kind with no noun of its own, in replies about several at once" },
 
     "pointerExplain": { "text": "The answer is on the screen.", "where": "Said out loud, instead of reading it, when a spoken question got a written explanation from the assistant" },
-    "pointerAction": { "text": "There's something to confirm on the screen.", "where": "Said out loud when a spoken sentence became a one-time action the assistant proposes, waiting for a tap under the command box" },
+    "pointerAction": { "text": "Confirm it on the screen.", "where": "Said out loud when a spoken sentence became a one-time action the assistant proposes, waiting for a tap under the command box" },
     "pointerRule": { "text": "The house wrote that up as a routine. It's waiting under Routines.", "where": "Said out loud when a spoken sentence became a draft routine, waiting for approval on the Routines page" },
     "pointerLook": { "text": "It's playing on the roof now. To keep it, use the screen.", "where": "Said out loud when a spoken sentence became a roofline look on trial; Keep it is a button under the command box", "note": "The reply's own spoken line (lookPlayingSpoken) is not used for this kind; this one is." },
 

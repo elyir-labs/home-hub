@@ -190,17 +190,17 @@ screen change, and so a board of its own, rather than a sentence.
 
 | Where | Says | Problem |
 | --- | --- | --- |
-| `brain/hub/happened.py`, `app/src/ChangesPage.vue` — who did something | "Someone at the wall" | Bare *the wall* |
-| `app/src/HubPage.vue`, `brain/hub/api.py` — Restart | "for the screens that keep it. Someone at the wall can do it." | *keep it*, *the wall* |
-| `BridgeSheet.vue` | "You can walk away; the wall will say when it is done." | *the wall* as the thing that talks (Strip and Network done) |
-| `StripSheet.vue` | "It is being let in now, over Bluetooth" | *let in* for a light being added |
-
 | `SignalsPage.vue` / `brain/hub/signals.py` | "Choose the rooms you come in through, in Routines" | NOT WORDS: Routines only shows that picker once a house already has one -- a dead end for a new house |
 | `SignalsPage.vue` | "Ask for it in Routines, in your own words" | NOT WORDS: asking exists only once the assistant is connected |
-| `SharePage.vue`, `brain/hub/api.py` | "Running the installer again adds one" | Not something a household can do |
+| `SharePage.vue`, `brain/hub/api.py` | "Running the installer again adds one" | NOT WORDS: not something a household can do, and the panel has no other way to add the key, so it needs one before the line can say it |
 | `brain/hub/health.py` | "Ring needs signing in again." | NOT WORDS: no button on Needs a look, while an account's sign-in has one |
 | `PowerPane.vue`, `app/src/power.ts` — the house's power | "5.8 kW from the sun", "24.6 kWh" | *kW* and *kWh*: what every solar household reads in the Tesla app, and units a new household member has never had to know. The band's lines avoid them; the pane does not |
-| `app/src/store.ts`, `brain/hub/assistant.py` — the All off scene | "Lights off and media paused" | *media*: a word from the engine, not the house. Say what it is: "Lights and music off" (`design/music/`, A, 20 October 2026) |
+
+Fixed, 23 December 2026, in the copy pass over the lines `npm run lint:words` had accepted as they were:
+the bridge's "the wall will say when it is done" now says "the wall screen will show the next step when
+it's done", which is what happens next. Already fixed by earlier
+passes and taken off the table: "Someone at the wall" (now *Someone*), the Restart row's "screens that
+keep it", the strip's "let in" (now *added*) and All off's "media" (now "Lights and music off").
 
 Add to this table whenever a word stops you, rather than fixing it in passing. Each area's pass starts
 from this list and then reads every screen and every sentence the brain says in it, since most of what

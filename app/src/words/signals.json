@@ -1,7 +1,7 @@
 {
   "about": "What the lights tell you, under This house: the house's four signals on its light strips (arriving, leaving, a door left open, something nearly done), the household's own from Routines, and trying one to see it work.",
   "words": {
-    "lede": { "text": "A few things worth knowing without looking at a screen. Each shows on the lights near where it happens, then they go back to how they were.", "where": "First line of the What the lights tell you page", "note": "The four signals' names and lines come from the hub; only this page's frame is here. A door counts as left open after 10 minutes" },
+    "lede": { "text": "Each of these shows on the lights near where it happens, and then the lights go back to how they were.", "where": "First line of the What the lights tell you page", "note": "The four signals' names and lines come from the hub; only this page's frame is here. A door counts as left open after 10 minutes" },
     "ownHead": { "text": "Your own · from Routines", "where": "Heading over the household's own signals, under the house's four" },
     "ownSub": { "text": "A routine you asked for", "where": "Line under the name of one of the household's own signals" },
     "tried": { "text": "Tried {time} · {result}", "where": "Line under a signal's name after it was tried; {time} is the clock time like 8:14 pm, {result} is everything answered, it did not finish, or the step that failed", "note": "Shown in a warning color unless everything answered. Stays until the screen rests or 30 minutes pass. The result words come from the panel's store and the hub" },
@@ -31,7 +31,7 @@
     "waitReal": { "text": "Wait for the real thing", "where": "The second of the two ways to try a signal" },
     "waitRealLine": { "text": "For 10 minutes the house watches for it happening, and tells you each step it saw. Checks everything.", "where": "Line under Wait for the real thing", "note": "10 minutes is WATCH_FOR in brain/hub/signals.py; change both together" },
     "afterDark": { "text": "“After dark” is set aside while you try, so a test at noon does not fail for being at noon.", "where": "Small line under the two ways to try a signal" },
-    "foot": { "text": "Want the lights to say something else? Ask for it in {link}, in your own words. It lands here once you approve it, with the same Try.", "where": "Foot of the What the lights tell you page; {link} is the Routines button" },
+    "foot": { "text": "To add another signal, ask for it in {link} in your own words, and it appears here once you approve it.", "where": "Foot of the What the lights tell you page; {link} is the Routines button" },
     "footLink": { "text": "Routines", "where": "Link-style button inside the foot of What the lights tell you; opens Routines", "note": "Must match the name of the Routines page" },
 
     "doorLoading": { "text": "Arriving, leaving, a door left open", "where": "Line under the What the lights tell you row in This house, before the page's state has loaded" },

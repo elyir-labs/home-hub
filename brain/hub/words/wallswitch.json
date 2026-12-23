@@ -21,9 +21,9 @@
     "walkinModes": { "text": "walking in is nothing, on, or on then off", "where": "Error toast if the walking-in choice is not one of the three; not expected to be seen", "note": "A guard against a request the panel never sends, so it is lowercase and a person sees the general line instead." },
     "lightNotSeen": { "text": "The house can't see that light yet.", "where": "Error toast when a walking-in choice is made before the switch's light has appeared in the house" },
     "noRoutines": { "text": "Routines aren't running.", "where": "Error toast when a walking-in choice is made and the house's routines are not running" },
-    "roomFirst": { "text": "Say which room it's in first, so the house knows where somebody walking in is.", "where": "Error toast when a walking-in choice is made for a light that has no room" },
+    "roomFirst": { "text": "Choose which room it’s in first, so the house can tell when somebody walks into it.", "where": "Error toast when a walking-in choice is made for a light that has no room" },
     "walkinRule": { "text": "{name} comes on when someone walks in", "where": "Name of the routine made when walking in is set to on, shown in the house's list of routines; {name} is the light" },
-    "leaveRule": { "text": "{name} goes off ten minutes after the room empties", "where": "Name of the second routine made when walking in is set to on then off, shown in the list of routines; {name} is the light", "note": "Ten minutes is LEAVE_AFTER in wallswitch.py (600 seconds); change both together." },
+    "leaveRule": { "text": "{name} goes off 10 minutes after the room empties", "where": "Name of the second routine made when walking in is set to on then off, shown in the list of routines; {name} is the light", "note": "Ten minutes is LEAVE_AFTER in wallswitch.py (600 seconds); change both together." },
     "anotherSwitch": { "text": "another switch", "where": "Filled into Heard: {name} on the other-switch step when the switch pressed has no light the house can find" },
     "switchInRoom": { "text": "the switch in the {room}", "where": "Filled into Heard: {name} on the other-switch step; {room} is the pressed switch's room, lowercased by the code" }
   }

@@ -10,7 +10,7 @@
     "updateKeepsWorking": { "text": "Lights and switches keep working.", "where": "Middle of the line under Updating the hub, for every other step" },
     "tryingSignal": { "text": "Trying “{name}”", "where": "Title of the band line, on every screen, while somebody tries a light signal; {name} is the signal's name" },
     "tryingSignalSub": { "text": "The lights may show it in daylight for the next few minutes. Tap to see what the house has seen.", "where": "Under Trying “{name}” in the band", "note": "A signal normally waits for dark; while it is tried, the after-dark rule is set aside." },
-    "needsLook": { "one": "Something needs a look", "other": "{n} things need a look", "where": "Title of the band line when devices have stopped answering or need signing in again; under it, the first one's own sentence. Opens Needs a look in This house" },
+    "needsLook": { "one": "1 thing needs a look", "other": "{n} things need a look", "where": "Title of the band line when devices have stopped answering or need signing in again; under it, the first one's own sentence. Opens Needs a look in This house" },
     "thingState": { "text": "{head}: {state}", "where": "The sentence beside N things need a look in the band, for the first thing that needs one; {head} is the thing (\"Google Nest\"), {state} its state with a small first letter (\"needs you to sign in\")", "note": "design/words-band-messages/, B" },
     "passcodeTitle": { "text": "Set a passcode", "where": "Title of a folded band line on a wall, once setup is done and the house has no passcode" },
     "passcodeSub": { "text": "Anyone on your Wi‑Fi can change settings right now. With a passcode, only you can. Lights and scenes still work for everyone.", "where": "Under Set a passcode in the band" },

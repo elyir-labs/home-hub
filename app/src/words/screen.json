@@ -11,7 +11,7 @@
     "turnedRight": { "text": "Turned right a moment ago.", "where": "Line under the turn pictures after Turn right was tapped, before the Put it back button" },
     "turnedLeft": { "text": "Turned left a moment ago.", "where": "Line under the turn pictures after Turn left was tapped, before the Put it back button" },
     "putBack": { "text": "Put it back", "where": "Link-style button after the Turned … a moment ago line; undoes the last turn" },
-    "turnHint": { "text": "Tap the one that looks the right way up from where you stand. Everything turns with it, and taps land where you touch.", "where": "Line under the turn pictures before any turn was made" },
+    "turnHint": { "text": "Tap the one that looks the right way up from where you stand, and the screen and its touch turn with it.", "where": "Line under the turn pictures before any turn was made" },
 
     "roomKey": { "text": "Room", "where": "Name of the first row on This screen: the room this screen opens on" },
     "roomNone": { "text": "Not chosen yet", "where": "Value of the Room row on This screen when no room was chosen" },
@@ -48,7 +48,7 @@
     "noAnswer": { "text": "This screen didn’t answer.", "where": "Error on This screen when the screen's own helper refused a turn, restart or change and gave no reason", "note": "The helper is asked with a 2.5 second limit, or 8 seconds for a change" },
 
     "askTitle": { "text": "What should this screen do?", "where": "Heading of the dialog opened by Change in the What it does row; also its screen reader label" },
-    "askLede": { "text": "One or the other. Changing it takes about two minutes, and the screen goes dark while it does.", "where": "Under the heading of the What should this screen do? dialog" },
+    "askLede": { "text": "Changing it takes about 2 minutes, and the screen goes dark while it does.", "where": "Under the heading of the What should this screen do? dialog" },
     "askShow": { "text": "Show {home}", "where": "First choice in the What should this screen do? dialog on a screen that shows the house; {home} is the house's name" },
     "askShowLine": { "text": "From the hub, as it does now.", "where": "Line under Show … in the What should this screen do? dialog" },
     "askOwn": { "text": "Run a house of its own", "where": "Second choice in the What should this screen do? dialog on a screen that shows the house" },
@@ -65,7 +65,7 @@
     "showOther": { "text": "Show the other hub’s house", "where": "Main button of the What should this screen do? dialog on a screen that is the hub" },
     "changingNew": { "text": "Starting a new house here", "where": "Heading of the dialog after Start a new house here was confirmed" },
     "changingOther": { "text": "Switching to the other hub", "where": "Heading of the dialog after Show the other hub’s house was confirmed" },
-    "changingLede": { "text": "This screen goes dark in a moment, and comes back when it's ready. It takes about two minutes.", "where": "Under the heading of the dialog after a change was confirmed" },
+    "changingLede": { "text": "This screen goes dark in a moment and comes back when it's ready, in about 2 minutes.", "where": "Under the heading of the dialog after a change was confirmed" },
 
     "doorFallback": { "text": "This screen", "where": "Line under This screen's row in This house when the screen has no room and nothing on it says what it does" },
     "doorRunsHouse": { "text": "runs the house", "where": "Line under This screen's row in This house, after the room's name and a dot, on a screen that is the hub", "note": "Pinned by AGENTS.md §5 (design/this-screen/): reads \"Hallway · runs the house\"" },

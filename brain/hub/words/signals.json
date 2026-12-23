@@ -61,8 +61,8 @@
     "waitLeaving": { "text": "Somebody moves by a door where you come in, then it opens", "where": "A step in a try's report on What the lights tell you (This house › Every day) while watching for Someone's leaving: what it is listening for" },
     "waitOpen": { "text": "A door opens, and the 10 minutes are set aside while you try", "where": "A step in a try's report on What the lights tell you (This house › Every day) while watching for A door's been left open: what it is listening for" },
     "waitTrigger": { "text": "Its trigger happens", "where": "A step in a try's report on What the lights tell you (This house › Every day) while watching for one of the household's own: what it is listening for" },
-    "decidesArriving": { "text": "The house decides: arriving", "where": "A step in a try's report on What the lights tell you (This house › Every day) while watching for Someone's arriving, before it happens" },
-    "decidesLeaving": { "text": "The house decides: leaving", "where": "A step in a try's report on What the lights tell you (This house › Every day) while watching for Someone's leaving, before it happens" },
+    "decidesArriving": { "text": "Counted as arriving", "where": "A step in a try's report on What the lights tell you (This house › Every day) while watching for Someone's arriving, before it happens" },
+    "decidesLeaving": { "text": "Counted as leaving", "where": "A step in a try's report on What the lights tell you (This house › Every day) while watching for Someone's leaving, before it happens" },
     "itRuns": { "text": "It runs", "where": "A step in a try's report on What the lights tell you (This house › Every day) while watching for anything else, before it happens" },
     "nothingListening": { "text": "Nothing was listening", "where": "A step in a try's report on What the lights tell you (This house › Every day) when 10 minutes passed with nothing heard and there is nothing to hear with" },
     "nothingListeningWhy": { "text": "There is no door or motion sensor where you come in.", "where": "Small line under Nothing was listening" },
@@ -75,12 +75,12 @@
     "sawSomebody": { "text": "{name} saw somebody", "where": "A step in a try's report on What the lights tell you (This house › Every day) while watching for Someone's leaving: a motion sensor by the way in saw somebody; {name} is the sensor" },
     "allAnswered": { "text": "everything answered", "where": "{result} in Tried {time} · {result}, the line under a signal after a try that passed" },
     "notFinished": { "text": "it did not finish", "where": "{result} in Tried … after a try that failed with no step to name; otherwise {result} is the failed step's own words with a lowercase first letter" },
-    "notAMeaning": { "text": "That is not one of the things the lights can tell you.", "where": "Error toast when switching a signal on or off, if it isn't one of the four", "note": "The panel only offers the four, so a person shouldn't see this" },
+    "notAMeaning": { "text": "That isn’t one of the 4 signals.", "where": "Error toast when switching a signal on or off, if it isn't one of the four", "note": "The panel only offers the four, so a person shouldn't see this" },
     "notAnEnd": { "text": "An end is the lit one or the other one.", "where": "Error toast when answering Which end … is nearer the door?, if the answer is neither", "note": "The panel only offers the two" },
     "unknownStrip": { "text": "That light strip is not one this hub knows about.", "where": "Error toast after Light one end, if the strip is gone" },
     "tryHow": { "text": "A try is now, or wait for the real thing.", "where": "Error toast when starting a try, if it is neither of the two ways", "note": "The panel only offers the two" },
     "nothingCanShow": { "text": "There is nothing there that can show it yet.", "where": "Error toast after Show me now or Wait for the real thing, when no light there can show a color" },
     "routineShowsNothing": { "text": "That routine does not show anything on the lights.", "where": "Error toast when trying one of the household's own whose routine no longer shows anything" },
-    "notASignal": { "text": "That is not something the lights tell you.", "where": "Error toast when trying something that isn't a signal", "note": "The panel only offers signals" }
+    "notASignal": { "text": "That isn’t a signal the lights show.", "where": "Error toast when trying something that isn't a signal", "note": "The panel only offers signals" }
   }
 }

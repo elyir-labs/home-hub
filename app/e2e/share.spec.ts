@@ -115,7 +115,7 @@ test('one lamp can be kept home, from its own page and not from a list', async (
   await expect(pane.locator('.opened-share')).toContainText('Shared with other apps')
   await pane.getByRole('button', { name: 'Kept home' }).click()
   await expect(pane.locator('.opened-share')).toContainText('Kept out of other apps')
-  await expect(pane.locator('.opened-share')).toContainText('this one stays in the house')
+  await expect(pane.locator('.opened-share')).toContainText('This one stays in the house')
 
   // ...and the Share page counts it without ever naming it: the exception is a number there, and the
   // decision lives on the page of the thing it is about.
@@ -150,6 +150,6 @@ test('the code is behind a tap, and comes with the minutes it lasts', async ({ p
   await page.getByRole('switch', { name: 'Share this house' }).click()
   await expect(section(page)).toContainText('Scan this')     // nothing holds it yet, so it is waiting to be scanned
   await expect(section(page)).toContainText('0033-033-8072')
-  await expect(section(page)).toContainText('five minutes')
+  await expect(section(page)).toContainText('5 minutes')
   await expect(page.locator('.share-scan img')).toBeVisible()
 })

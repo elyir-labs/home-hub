@@ -170,7 +170,7 @@ test('a bridge with no link yet is not called strong', async ({ page }) => {
   await expect(card).toBeVisible()
   await expect(card.getByText(/Strong/)).toBeHidden()
   await expect(card.getByText(/hears 0 switches/)).toBeHidden()
-  await expect(card.getByText(/has not heard a switch yet/)).toBeVisible()
+  await expect(card.getByText(/hasn’t found a switch yet/)).toBeVisible()
 })
 
 test('a hub that cannot say what it ships does not call a puck current', async ({ page }) => {

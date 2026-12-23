@@ -45,7 +45,7 @@ test('a switch on the wall is one row in a house with a radio and no bridge, and
   await expect(page.locator('.way').first()).toContainText('A switch on the wall')
   await row.click()
   await expect(page.locator('.flow-title')).toHaveText('Go and tap the switch')
-  await expect(page.locator('.flow-desc')).toContainText('Tap the top of it three times, quickly.')
+  await expect(page.locator('.flow-desc')).toContainText('Tap the top of it 3 times, quickly')
   await expect(page.locator('.tap-stage svg')).toBeVisible()
   await expect(page.locator('.tap-said')).toContainText('Listening for it…')
   await expect(page.locator('.tap-waiting')).toHaveCount(0)        // no bridge, so nothing can already be waiting
@@ -55,7 +55,7 @@ test('a first try that hears nothing changes the sentence, frees the switch, the
   test.slow()   // half a minute of the panel's timers run on the fake clock: ~18s here, ~30s on CI
   await page.clock.install()
   await aRadio(page)
-  const asked = await session(page, { free: [{ state: 'freeing' }, { state: 'freed', text: 'It has let go of where it was.' }] })
+  const asked = await session(page, { free: [{ state: 'freeing' }, { state: 'freed', text: 'It has been freed from its old hub.' }] })
   await page.goto(ADD, { waitUntil: 'networkidle' })
   await page.locator('.way', { hasText: 'A switch on the wall' }).click()
   await expect(page.locator('.flow-title')).toHaveText('Go and tap the switch')
@@ -69,14 +69,14 @@ test('a first try that hears nothing changes the sentence, frees the switch, the
   await page.clock.runFor(4_000)
   await expect(page.locator('.flow-title')).toHaveText('It has let go.')
   await expect(page.locator('.flow-title .done-icon')).toBeVisible()
-  await expect(page.locator('.flow-desc')).toContainText('Tap it three times once more to add it to this house.')
+  await expect(page.locator('.flow-desc')).toContainText('Tap it 3 times once more to add it to this house.')
   expect(asked).toEqual(['listen', 'free', 'listen'])
 })
 
 test('one of this house’s own that answered by mistake is told it goes back', async ({ page }) => {
   await page.clock.install()
   await aRadio(page)
-  const mine = 'That was Porch light, which was already in this house. Tap it three times once more and it goes back where it was.'
+  const mine = 'That was Porch light, which was already in this house. Tap it 3 times once more and it goes back where it was.'
   await session(page, { free: [{ state: 'freed', ours: true, text: mine }] })
   await page.goto(ADD, { waitUntil: 'networkidle' })
   await page.locator('.way', { hasText: 'A switch on the wall' }).click()
@@ -88,7 +88,7 @@ test('taps that are never heard end on the hub’s own sentence, with a way to t
   test.slow()   // half a minute of the panel's timers run on the fake clock: ~18s here, ~30s on CI
   await page.clock.install()
   await aRadio(page)
-  const unheard = 'The house did not hear it. Tap the top of the switch three times, quickly; some want one press or a small button, and the leaflet in its box says.'
+  const unheard = 'No taps reached the house. Tap the top of the switch 3 times, quickly. Some need one press or a small button instead, and the leaflet in its box says which.'
   await session(page, { free: [{ state: 'closed', text: unheard }] })
   await page.goto(ADD, { waitUntil: 'networkidle' })
   await page.locator('.way', { hasText: 'A switch on the wall' }).click()
@@ -107,7 +107,7 @@ test('removing one that has to be told waits for the taps, and says it left free
   await row.locator('.button').click()
   await row.locator('.things-ask .button.warn').click()
   const ask = row.locator('.things-ask')
-  await expect(ask).toContainText('Tap the switch three times.')
+  await expect(ask).toContainText('Tap the switch 3 times.')
   await expect(ask).toContainText('Waiting for the taps…')
   await expect(ask.locator('.button')).toHaveText('It is broken, or already off the wall')
   await expect(row.locator('.things-why')).toHaveCount(0)            // not removed until it has heard
@@ -139,7 +139,7 @@ test.describe('by the code on the switch, on a phone', () => {
     let sent: any, state = 'expecting'
     await page.route('**/pair', route => {
       if (route.request().method() === 'POST') sent = route.request().postDataJSON()
-      return route.fulfill({ json: { state, text: state === 'later' ? 'The house knows this switch now. It will join by itself when it next has power, and wait in New devices.' : '' } })
+      return route.fulfill({ json: { state, text: state === 'later' ? 'The house has this switch’s code now. It will join by itself when it next has power, and wait in New devices.' : '' } })
     })
     await page.goto('/?add=switch')
     await expect.poll(() => sent).toEqual({ kind: 'zwave', code: ITS_CODE })

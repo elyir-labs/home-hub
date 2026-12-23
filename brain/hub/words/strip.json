@@ -52,7 +52,7 @@
       "where": "Lede of the failure page on the add-a-light-strip sheet when the Bluetooth link to the strip dropped during setup"
     },
     "bridgeBusy": {
-      "text": "A bridge is busy setting something else up. Try again in a minute.",
+      "text": "The bridge that found it is setting up another device. Try again in a minute.",
       "where": "Lede of the failure page on the add-a-light-strip sheet when the bridge (a small puck that relays for the hub) that heard the strip is busy setting up something else"
     },
     "bridgeCouldNotReach": {
@@ -130,8 +130,8 @@
       "where": "Lede of the failure page on the add-a-light-strip sheet when the household says nothing on the strip lit up"
     },
     "notAColor": {
-      "text": "That is not one of the colors it can be showing.",
-      "where": "Error toast when the color step is answered with something that isn't red, green, blue or stripes"
+      "text": "It can only be red, green, blue or stripes.",
+      "where": "Error toast when the color step is answered with something that isn't red, green, blue or stripes", "note": "The answers the color step offers: red, green, blue or stripes"
     },
     "cantWorkWith": {
       "text": "That strip is not one this hub can work with yet.",
@@ -155,7 +155,7 @@
       "note": "The two answers are Part of this light and A light of its own; keep the wording in step with the panel's buttons."
     },
     "oneAtATime": {
-      "text": "Something else is being set up just now. One at a time.",
+      "text": "Another strip or garage door is being set up. Try again when it’s done.",
       "where": "Error toast when somebody starts asking a strip something while another strip or garage door is being set up"
     },
     "controllerNotAnswering": {
@@ -175,7 +175,7 @@
       "where": "Error toast when a light strip that is offline is adjusted or asked a setup question again"
     },
     "cantAskAgain": {
-      "text": "That is not something a light strip can be asked again.",
+      "text": "That question can’t be asked again for a light strip.",
       "where": "Error toast when a setup question a strip doesn't have is asked again"
     },
     "onlyOneStrip": {
@@ -215,11 +215,11 @@
       "where": "Error toast when the evenings question is answered after it has passed"
     },
     "pluggedInRoom": {
-      "text": "Something new is plugged into the {room} controller",
+      "text": "A new strip is plugged into the {room} controller",
       "where": "Line in the band at the top of Home when a strip is plugged into a controller's second socket after setup; {room} is the controller's room, lowercased"
     },
     "pluggedIn": {
-      "text": "Something new is plugged into a strip controller",
+      "text": "A new strip is plugged into a strip controller",
       "where": "The same band line when the controller's room isn't known"
     },
     "whereLightStrip": {

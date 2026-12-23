@@ -296,7 +296,7 @@ class LettingGoTests(unittest.TestCase):
             cb({"event": "exclusion stopped"})        # it answered, and it was nobody the house knew
             await settle()
             s = p.status()
-            self.assertEqual(s["state"], "freed"); self.assertIn("let go", s["text"]); self.assertFalse(s.get("ours"))
+            self.assertEqual(s["state"], "freed"); self.assertIn("freed", s["text"]); self.assertFalse(s.get("ours"))
             self.assertEqual(len(hub.ha.subs), 0)
         run(go())
 

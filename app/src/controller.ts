@@ -45,7 +45,7 @@ export const HELD_PREVIEW: Record<string, Held> = {
   supply: {
     held: 'supply', state: 'Staying off', tile: 'on a different power supply',
     text: 'It was set up on a 12 V power supply, and it’s on a 24 V one now. A 12 V strip would burn on 24 V, so the controller is keeping it off.',
-    next: 'Plug the 12 V supply back in', after: 'It comes on by itself as soon as it has the right one.',
+    next: 'Plug the 12 V supply back in', after: 'It comes on by itself once it has the right one.',
     row: 'Under-cabinet strip is staying off. It was set up on a 12 V power supply and it’s on a 24 V one now, so the controller is keeping it off to protect it. Plug the 12 V supply back in and it comes on by itself.',
     set_up_on: '12 V', now_on: '24 V', chip: 'The strip is staying off to protect itself',
   },
@@ -58,9 +58,9 @@ export const HELD_PREVIEW: Record<string, Held> = {
   },
   trips: {
     held: 'trips', state: 'Switched off', tile: 'it kept cutting out',
-    text: 'It cut out five times in a minute, so the controller stopped trying. Something is drawing more than it should, like a pinched or wet cable, or a fault in the strip.',
+    text: 'It cut out 5 times in a minute, so the controller stopped trying. The strip or its cable is drawing too much power, often from a pinched or wet cable or a fault in the strip.',
     next: 'Check the cable, then unplug the controller and plug it back in', after: '',
-    row: 'Under-cabinet strip has switched off. It cut out five times in a minute, so the controller stopped trying. Something is drawing more than it should, like a pinched or wet cable, or a fault in the strip. Check the cable, then unplug the controller and plug it back in.',
+    row: 'Under-cabinet strip has switched off. It cut out 5 times in a minute, so the controller stopped trying. The strip or its cable is drawing too much power, often from a pinched or wet cable or a fault in the strip. Check the cable, then unplug the controller and plug it back in.',
     chip: 'The strip switched itself off to protect itself',
   },
   wiring: {
@@ -217,7 +217,7 @@ export function previewStripBeat(beat: string, base: Strip): Strip | null {
 
 /* ---------- the band's lines from a controller and the roofline ----------
    Two arrivals, said the way a knock is: one line each, never a screen. A strip plugged into a second
-   socket months later (AskWhichC: "Something new is plugged into the kitchen controller"), whose tap
+   socket months later (AskWhichC: "A new strip is plugged into the kitchen controller"), whose tap
    asks the same question setup would have; and the roofline coming on at dusk by itself, for an hour,
    whose tap is the undo (design/roofline/, "what all three keep"). */
 export type ControllerLine = { id: string; title: string; sub: string; strip?: string; roof?: string }

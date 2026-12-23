@@ -229,7 +229,7 @@ describe('the press, and the rung below it', () => {
   it('keeps the four counts, one rung down, reached only from the press', () => {
     const rhythm = beat('rhythm')
     expect(rhythm).toContain('rhythm-count')
-    expect(rhythm).toContain('It has started flashing')
+    expect(rhythm).toContain('Count the flashes in each of the 4 groups')
     // The only door into it. If a second one ever appears, this is the line that says so.
     expect(sheet.match(/@click="reach"/g) ?? []).toHaveLength(1)
   })

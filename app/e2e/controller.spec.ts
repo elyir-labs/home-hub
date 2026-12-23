@@ -338,7 +338,7 @@ test.describe('the Roofline’s own pane: the roof, drawn (pane: C)', () => {
     await card.getByRole('button', { name: 'Kept home' }).click()
     await expect(card.getByRole('button', { name: 'Kept home' })).toHaveAttribute('aria-pressed', 'true')
     await expect(card).toBeVisible()
-    await expect(card).toContainText('this one stays in the house')
+    await expect(card).toContainText('This one stays in the house')
     await expect(chip).toHaveText('Kept out of other apps')
     await expect(chip.locator('.room-share-dot')).toHaveCount(0)
     const still = await box(page, '.room-share-card')
@@ -517,7 +517,7 @@ test.describe('which way round, on a phone in the yard (TapA)', () => {
     const rows = page.locator('.yard-row')
     await expect(rows).toHaveCount(4)
     await expect(rows.locator('.yard-name')).toHaveText(['Red', 'Blue', 'Green', 'Pink'])
-    await expect(rows.nth(1)).toContainText('Turned round')
+    await expect(rows.nth(1)).toContainText('Turned around')
     await expect(rows.nth(0).locator('.yard-end')).toHaveText('1st')
     const go = (await box(page, '.yard-go')), last = (await rows.nth(3).boundingBox())!
     expect(go.y).toBeGreaterThan(last.y + last.height)

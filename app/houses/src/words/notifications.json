@@ -3,7 +3,7 @@
   "words": {
     "phoneCap": { "text": "This phone", "where": "Small caption over the notifications part at the foot of the houses sheet; also that part's screen reader label", "note": "Hidden in the Android app until it can receive notifications" },
     "title": { "text": "Notifications", "where": "Title of the row at the foot of the houses sheet, beside a bell; also the screen reader label of its on/off switch", "note": "One switch for every house on this phone: turning it on hands the same key to each house, turning it off takes it back from each" },
-    "ready": { "text": "Your houses can tell this phone when something needs you.", "where": "Line under Notifications, whether the switch is on or off" },
+    "ready": { "text": "Your houses can send this phone notifications.", "where": "Line under Notifications, whether the switch is on or off" },
     "unsupported": { "text": "This browser can’t show notifications.", "where": "Line under Notifications when the browser has no way to receive them; the switch is hidden" },
     "needsInstall": { "text": "On {device}, notifications only work once Elyir Home is on your Home Screen.", "where": "Line under Notifications in Safari on an iPhone or iPad, where they only work once the app is added to the Home Screen; {device} is iPhone or iPad; the switch is hidden" },
     "blocked": { "text": "Notifications are blocked on this phone. You can allow them in Settings.", "where": "Line under Notifications when the phone has refused this app notifications; the switch is hidden", "note": "Also shown when the iOS app asked the phone and the person said no" },

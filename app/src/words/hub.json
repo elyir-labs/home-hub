@@ -1,7 +1,7 @@
 {
   "about": "The hub page, under This house: the hub's software and updates, its network, its language, the bridges and light switches it reaches, restarting it, and its connections to other services.",
   "words": {
-    "lede": { "text": "The small computer running the house. It looks after itself; this is where you check on it.", "where": "First line of The hub page" },
+    "lede": { "text": "The hub runs the house, and this page shows how it’s doing.", "where": "First line of The hub page" },
 
     "softwareRow": { "text": "Software", "where": "Label of the row with the hub's version and updates" },
     "devBuild": { "text": "Development build", "where": "The hub's version on The hub and on This house's list, for a hub built from development code with no version name", "note": "Only on hubs being worked on; a house on releases shows a version number" },
@@ -63,7 +63,7 @@
     "behindOne": { "text": "One of your bridges is on older software.", "where": "Bridges row when one bridge runs older software and its room is not known" },
     "behindTwo": { "text": "Two of your bridges are on older software.", "where": "Bridges row when two run older software and not every room is known" },
     "behindMany": { "text": "{n} of your bridges are on older software.", "where": "Bridges row when three or more run older software and not every room is known" },
-    "behindSub": { "text": "They keep working, and nothing they do is affected. Catching one up needs a cable for now — the hub can’t do it over the air yet.", "where": "Second line under the older software sentence" },
+    "behindSub": { "text": "They keep working. Updating one needs a cable for now, because the hub can’t update them over the air yet.", "where": "Second line under the older software sentence" },
     "bridgesAbout": { "text": "They bring in the switches that have no Wi‑Fi of their own.", "where": "Bridges row when every bridge is current" },
     "bridgeQuiet": { "text": "Quiet", "where": "Under a bridge's room on the Bridges row when it is not answering" },
     "bridgeFaint": { "text": "Faint", "where": "Under a bridge's room when its Wi‑Fi signal is weak" },

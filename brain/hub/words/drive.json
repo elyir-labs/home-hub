@@ -2,6 +2,6 @@
   "about": "Moving a hub that runs from its USB stick onto the drive beside it: why the move is refused.",
   "words": {
     "notThatDrive": { "text": "That isn't the drive the screen showed. Look again.", "where": "Error on the move-to-drive question (first run, or The hub page's first row) when the drive confirmed isn't the one the hub found, or was swapped since the screen showed it", "note": "The hub compares the drive's serial number with the one the screen showed." },
-    "alreadyMoved": { "text": "This hub is already on its own drive.", "where": "Error on the move-to-drive question when the hub isn't running from its USB stick any more; only an out-of-date page reaches it" }
+    "alreadyMoved": { "text": "This hub already runs from its drive.", "where": "Error on the move-to-drive question when the hub isn't running from its USB stick any more; only an out-of-date page reaches it" }
   }
 }

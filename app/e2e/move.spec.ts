@@ -78,7 +78,7 @@ test.describe('on a phone', () => {
     await page.goto('/?away=1')
     await expect(page.locator('main.away h1')).toHaveText('Set to Home only.')
     await expect(page.locator('main.away')).toContainText('This phone works on your home Wi‑Fi. Someone with the passcode can set it to Anywhere, in People.')
-    await expect(page.locator('main.away .setup-status')).toHaveText(/This opens by itself as soon as they do\./)
+    await expect(page.locator('main.away .setup-status')).toHaveText(/This opens by itself when they do\./)
   })
 })
 

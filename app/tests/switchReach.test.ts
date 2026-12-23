@@ -18,8 +18,8 @@ describe('each switch sits as far out as the switches that pass it on', () => {
   it('keeps a switch three or more away on the outer ring, and the ring says so', () => {
     const far = [...HOUSE, sw('y', 4)]
     expect(ringOf(far.at(-1)!)).toBe(2)
-    expect(ringTitles(far)[2]).toBe('Two or more switches pass it on')
-    expect(ringTitles(HOUSE)).toEqual(['The bridge talks to it directly', 'One switch passes it on', 'Two switches pass it on'])
+    expect(ringTitles(far)[2]).toBe('2 or more switches pass it on')
+    expect(ringTitles(HOUSE)).toEqual(['The bridge talks to it directly', '1 switch passes it on', '2 switches pass it on'])
   })
   it('puts a switch that is not reaching the hub outside every ring', () => {
     const z = place(HOUSE).find((d) => d.s.switch === 'z')!

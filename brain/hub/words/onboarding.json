@@ -60,7 +60,7 @@
       "where": "Added after the reason on the sign-in step's Not added screen (on Add) when the device being added is already set up"
     },
     "wentWrong": {
-      "text": "Something went wrong on the way in. Try again in a moment.",
+      "text": "Adding it didn’t finish. Try again in a moment.",
       "where": "Added after the reason on the sign-in step's Not added screen (on Add) when adding a device failed for a reason the engine didn't name"
     }
   }

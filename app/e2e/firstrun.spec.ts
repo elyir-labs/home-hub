@@ -11,7 +11,7 @@ test.use({ viewport: { width: 1440, height: 900 } })
 
 test('welcome says one thing, and the passcode says what it is for, phones included', async ({ page }) => {
   await page.goto('/?setup=1&page=welcome')
-  await expect(page.locator('.setup-lede')).toHaveText('Run the whole house from this screen. Setting it up takes a few minutes.')
+  await expect(page.locator('.setup-lede')).toHaveText('Setting up the house takes a few minutes, and then you can run all of it from this screen.')
   await page.goto('/?setup=1&page=code')
   await expect(page.locator('h1')).toHaveText('Choose a passcode.')
   await expect(page.locator('.setup-lede')).toContainText('add phones or devices')

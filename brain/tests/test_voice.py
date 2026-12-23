@@ -58,7 +58,7 @@ class SpokenTests(unittest.IsolatedAsyncioTestCase):
         self.hub.assistant.configured = True
         made = await self.say("put something nice on in the hall")
         self.assertEqual(made["kind"], "action")
-        self.assertEqual(made["spoken"], "There's something to confirm on the screen.")
+        self.assertEqual(made["spoken"], "Confirm it on the screen.")
         why = await self.say("why did the hall light come on?")
         self.assertEqual(why["kind"], "explain")
         self.assertEqual(why["spoken"], "The answer is on the screen.")

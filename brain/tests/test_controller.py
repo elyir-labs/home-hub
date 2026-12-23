@@ -291,7 +291,7 @@ class TheSecondStrip(unittest.TestCase):
         self.s._noticed("c8ebba")
         lines = self.s.status()["plugged"]
         self.assertEqual(lines[0]["id"], "c8ebba")
-        self.assertIn("Something new is plugged into", lines[0]["text"])
+        self.assertIn("A new strip is plugged into", lines[0]["text"])
         st = run(self.s.second_later("c8ebba"))
         self.assertEqual(st["state"], "second")
         self.assertNotIn("plugged", st)
