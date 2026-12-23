@@ -44,7 +44,7 @@ test('below the top: what it does, the day, the pretend house, what it works wit
 test("the command is the site's own, and the pretend house starts when asked, at /try", () => {
   assert.match(page, /curl -fsSL https:\/\/hub\.elyir\.com\/install \| sudo bash/)
   const pretend = page.slice(at('id="try"'), at('id="get"'))
-  assert.match(text(pretend), /A whole house that isn't real\. Tap the lights, run Bedtime, type kitchen lights off ?\. It starts when you ask/)
+  assert.match(text(pretend), /A pretend house on the hub’s real screens\. Tap the lights, run Bedtime or type kitchen lights off ?\. Nothing loads until you start it\./)
   assert.match(pretend, /<a class="veil" href="\/try\/"><span>Start the pretend house<\/span><\/a>/)
   assert.ok(!pretend.includes('<iframe'), 'nothing of the house loads until somebody asks')
 })
