@@ -88,6 +88,21 @@ jobs:
       - name: the image the relay box builds
         run: docker build -t relay-service:ci relay/service
 
+  door:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: door/go.mod
+          cache-dependency-path: door/go.sum
+      - name: vet
+        run: cd door && go vet ./...
+      - name: tests
+        run: cd door && go test -race -count=1 ./...
+      - name: the image a hub pulls
+        run: docker build -t home-hub-door:ci door
+
   api:
     runs-on: ubuntu-latest
     steps:

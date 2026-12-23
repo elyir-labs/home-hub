@@ -264,6 +264,28 @@ services:
       - HUB_AWAY_NAME=${HUB_AWAY_HOUSE:-}.${HUB_AWAY_ZONE:-elyir.app}
       - HUB_RELAY_SECRET=${HUB_RELAY_SECRET:-}
 
+  door:
+    # The house's end of the direct connection (door/main.go, docs/away-direct.md), which takes frpc's place: one
+    # WebSocket out to the house's door on Cloudflare, and each phone's WebRTC channel carried to the brain on
+    # loopback. A profile while it is tried on one house beside frpc (COMPOSE_PROFILES with `door` in it, and
+    # HUB_DOOR_API=https://api-next.elyir.app); it becomes the away profile's at the switch.
+    image: ${HUB_IMG_DOOR:-ghcr.io/elyir-labs/home-hub-door:latest}
+    build:
+      context: ../door
+    container_name: door
+    restart: unless-stopped
+    profiles: [door]
+    network_mode: host      # the brain is on loopback, and WebRTC wants the real network to find a phone at home
+    depends_on: [brain]
+    volumes:
+      # The certificate every phone pinned. Losing it is every phone pairing again, so it rides the backup.
+      - ./door-data:/data
+    environment:
+      - HUB_DOOR_API=${HUB_DOOR_API:-https://api.elyir.app}
+      - HUB_AWAY_HOUSE=${HUB_AWAY_HOUSE:-}
+      - HUB_RELAY_SECRET=${HUB_RELAY_SECRET:-}
+      - HUB_BRAIN=http://127.0.0.1:${HUB_PORT:-8300}
+
   lan-cert:
     # The certificate for the house's name at home (lan-cert/run.sh): the stock lego image proving it over
     # DNS-01 through the relay's own DNS server, renewed twice a day. Beside frpc, behind the same `away`

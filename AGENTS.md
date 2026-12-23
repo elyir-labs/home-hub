@@ -228,6 +228,10 @@ Do not reopen these, and do not propose around them.
   not in the shells, so a browser signed in to Elyir Home gets away too; it is used at home as well, so the at-home
   names and their nameserver go; the hub's end is `door`, a Go program (Pion) beside the brain, in place of `frpc`;
   the printers follow in astromech, and the box waits for them.
+  **A phone loads the panel's files from Cloudflare, at the version its hub runs** (23 December 2026,
+  `docs/away-direct.md`). CI publishes every panel build by commit; everything that is the house (requests, events,
+  pictures, video) comes over the channel. This takes back "the panel always comes from the hub" for phones only: a wall
+  and `hub.local` still load it from the hub. A hub can no longer put code on a phone.
 - **Maker-run infrastructure is Terraform, always.** Never propose a Cloudflare dashboard click, a
   hand-made DNS record, or a manually created API token as a step. Runtime work (a house
   registering a name) belongs in a service that calls an API, not in Terraform state. Prefer the

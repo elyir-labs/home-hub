@@ -378,7 +378,8 @@ OPEN_PREFIXES = ("/phones/claim/", "/assets/", "/sounds/", "/icons/", "/bridge/f
 # The rooms' built-in pictures (app/public/rooms/), which share /rooms/ with the house's own room routes.
 ROOM_PICTURE = re.compile(r"/rooms/(small/)?[a-z]+\.webp")
 OPEN_PATHS = {"/", "/nest", "/nest/setup/open", "/alive", "/phones/here", "/phones/me", "/phones/ask", "/phones/account", "/phones/code", "/phones/plugged-in", "/phones/move/claim", "/qr.svg", "/phone", "/index.html", "/manifest.webmanifest", "/sw.js", "/favicon.ico", "/favicon.svg", "/robots.txt",
-              "/screens/report"}   # a screen's own unit, which has no cookie: hub/developer.py names it by a key of its own
+              "/screens/report",
+              "/door/hello", "/door/knock"}   # `door` on this machine, which has no cookie: api.py's _from_door checks it is   # a screen's own unit, which has no cookie: hub/developer.py names it by a key of its own
 OPEN_SUFFIXES = (".js", ".css", ".svg", ".png", ".ico", ".woff2", ".webmanifest", ".json", ".html", ".txt", ".map")
 NOT_THE_APP = {"/openapi.json"}
 
