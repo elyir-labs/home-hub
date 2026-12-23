@@ -1,7 +1,7 @@
 {
   "about": "Accounts, under This house: the services the house signed into to bring things in (a camera's or thermostat's maker), signing one in again or removing it, and the checks on a Google key file pasted while adding one.",
   "words": {
-    "lede": { "text": "Everything the house has signed into. Removing one takes back everything it brought, so the house asks first.", "where": "First line of the Accounts page" },
+    "lede": { "text": "Removing an account also removes the devices that came with it.", "where": "First line of the Accounts page" },
     "signedIn": { "text": "Signed in", "where": "First part of a service's second line when it works" },
     "needsSignIn": { "text": "Needs signing in", "where": "First part of a service's second line when its sign-in ran out" },
     "notAnswering": { "text": "Not answering", "where": "First part of a service's second line when it has stopped answering" },
@@ -14,9 +14,9 @@
     "removed": { "text": "{name} is removed.", "where": "Toast after removing a service that brought nothing" },
     "rowLabel": { "text": "Accounts", "where": "Label of the only row on the Accounts page when nothing is signed in" },
     "none": { "text": "Nothing signed in yet.", "where": "Value of that row" },
-    "noneSub": { "text": "Things that live behind an account — a camera, a thermostat, a doorbell — are added from {add}, and appear here once they are.", "where": "Second line of that row; {add} is the Add page's name, in italics" },
+    "noneSub": { "text": "Devices that need an account, like a camera, thermostat or doorbell, are added from {add} and then show up here.", "where": "Second line of that row; {add} is the Add page's name, in italics" },
 
-    "desktopKey": { "text": "This key is for a desktop app. Google Nest needs a Web application client; make one of those and download its file instead.", "where": "Warning in the sign-in step of adding Google Nest, after its key file is chosen, when the file was made for a desktop app" },
+    "desktopKey": { "text": "This key is for a desktop app. Google Nest needs a Web application client, so make one of those and download its file instead.", "where": "Warning in the sign-in step of adding Google Nest, after its key file is chosen, when the file was made for a desktop app" },
     "redirectMissing": { "text": "This key was downloaded without the redirect address below. Add it on Google's side, or continue if you added it after downloading.", "where": "Warning in the sign-in step of adding Google Nest, after its key file is chosen, when the redirect address shown below is not in the file" }
   }
 }

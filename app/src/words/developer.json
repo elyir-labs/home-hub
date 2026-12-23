@@ -44,7 +44,7 @@
     "offWall": { "text": "To turn it on, add a key. Open {host} on your phone or computer, then For working on the hub, where a key can be pasted rather than typed. It asks for the passcode.", "where": "Beside the square code under SSH on a wall screen; {host} is the hub's name on the network, highlighted" },
     "offHere": { "text": "To turn it on, add a key. It asks for the passcode.", "where": "Under SSH while it is off, on a phone or computer" },
 
-    "keyLede": { "text": "A key added here can sign in to this hub as {user}. Nothing else about the hub changes.", "where": "First line of the Add an SSH key form; {user} is the account name, in a fixed-width font" },
+    "keyLede": { "text": "A key added here can sign in to this hub as {user}.", "where": "First line of the Add an SSH key form; {user} is the account name, in a fixed-width font" },
     "fromGithubTab": { "text": "From GitHub", "where": "First tab on the key form" },
     "pasteTab": { "text": "Paste one", "where": "Second tab on the key form" },
     "githubUser": { "text": "GitHub username", "where": "Label of the box on the From GitHub tab" },

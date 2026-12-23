@@ -63,7 +63,7 @@ test('a room a thing is in is said on its row, because that is how somebody find
 test('the door into it says how much is behind it, in things rather than in entries', async ({ page }) => {
   await page.goto('/?sheet=house&at=19:40', { waitUntil: 'networkidle' })
   await expect(page.locator('.door', { hasText: 'What this house has' }))
-    .toContainText(/\d+ things, and what brought each of them/)
+    .toContainText(/\d+ things, and the app or account each one came from/)
 })
 
 test('nothing on the list is glass, which is what made it unusable to scroll', async ({ page }) => {

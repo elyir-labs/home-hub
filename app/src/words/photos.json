@@ -1,7 +1,7 @@
 {
   "about": "Photos, under This house: sending photos from a phone to the hub, the list of the house's screens and what each shows at rest (photos, the family board, art, the day's cards), and the paintings download.",
   "words": {
-    "lede": { "text": "The screens you choose show these when nobody is watching them. They stay on the hub, in this house, and nowhere else.", "where": "First line of the Photos page", "note": "Photos are redrawn on the phone before sending (at most 3840px on the long edge, as a fresh JPEG with no location or other metadata; only when it was taken is kept). They go with the people at Moving out" },
+    "lede": { "text": "The screens you choose show these when nobody is using them, and the photos stay on the hub and nowhere else.", "where": "First line of the Photos page", "note": "Photos are redrawn on the phone before sending (at most 3840px on the long edge, as a fresh JPEG with no location or other metadata; only when it was taken is kept). They go with the people at Moving out" },
     "add": { "text": "Add photos", "where": "Main button on the Photos page; opens the phone's own photo picker, several at a time" },
     "sending": { "text": "Sending {done} of {of}…", "where": "The Add photos button while photos are sent one by one; {done} is the one being sent, {of} how many were picked" },
     "sentOne": { "text": "Photo added.", "where": "Toast after one photo was sent without a problem", "note": "Photos show on every screen whose Photos switch is on, wall screens included, so the toast names no screen" },
@@ -53,7 +53,7 @@
     "artFirst": { "text": "The first time any screen turns art on, the hub downloads the paintings once, about {mb} MB. Turning art off on every screen frees the room again.", "where": "Line at the foot of one screen's page before any screen wants art; {mb} is the size in megabytes, at least 1", "note": "Each picture is checked against the hash the hub expects and refused if it differs" },
 
     "takeOff": { "text": "Remove photo", "where": "Button in the sheet a tapped photo opens; removes it from the hub", "note": "Removes it from the hub, so from every screen" },
-    "takeOffFoot": { "text": "It is removed from the hub. The phone it came from keeps its own copy.", "where": "Under Take off the TV in a photo's sheet" },
+    "takeOffFoot": { "text": "It’s removed from the hub, and the phone it came from keeps its own copy.", "where": "Under Take off the TV in a photo's sheet" },
     "sentBy": { "text": "From {by} · sent {when}", "where": "Second line in a tapped photo's sheet; {by} is the phone's name, {when} is one of the when… entries" },
     "sentNoBy": { "text": "Sent {when}", "where": "Second line in a tapped photo's sheet when the phone it came from is not known; {when} is one of the when… entries" },
     "whenToday": { "text": "today", "where": "Fills {when} in a photo's sent line when it was sent today" },

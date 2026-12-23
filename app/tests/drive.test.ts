@@ -27,7 +27,7 @@ describe('the drive, in a household’s words', () => {
   it('says what is on it and when it was last used', () =>
     expect(chips(ubuntu, 1792400000 + 86400 + 3600)).toEqual(['Ubuntu 24.04', '61 GB of files', 'last used yesterday']))
   it('says when it cannot read a drive, rather than nothing', () =>
-    expect(chips({ ...ubuntu, system: null, used: null, last: null })).toEqual(['Something the hub can’t read']))
+    expect(chips({ ...ubuntu, system: null, used: null, last: null })).toEqual(['The hub can’t read it']))
   it('names what erasing loses, never “all data”', () => {
     expect(lost(ubuntu)).toBe('Ubuntu 24.04 and 61 GB of files')
     expect(lost({ ...ubuntu, system: null, used: null })).toBe('everything on it')

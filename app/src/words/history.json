@@ -7,9 +7,9 @@
     "logEmpty": { "text": "Nothing written down yet.", "where": "Inside the opened Everything that happened log when it is empty" },
     "changesTitle": { "text": "Who changed what", "where": "Button at the foot of What happened that opens the Who changed what page" },
     "changesGated": { "text": "needs the passcode", "where": "Small lowercase tag with a lock beside Who changed what on What happened", "note": "The hub only asks for it when the house has a passcode" },
-    "changesSub": { "text": "Renames, rooms, accounts, routines and phones — and which phone asked.", "where": "Small line under Who changed what on What happened" },
+    "changesSub": { "text": "Renames, rooms, accounts, routines and phones, and which phone asked for each.", "where": "Small line under Who changed what on What happened" },
 
-    "changesLede": { "text": "Every change to the house, and which phone asked for it. Turning a light on is not a change to the house and is not here. Kept for a year.", "where": "First line of the Who changed what page", "note": "Exactly what needs the passcode to do is what is listed here; 365 days (A_YEAR in brain/hub/events.py)" },
+    "changesLede": { "text": "Every change that needs the passcode, and which phone asked for it, kept for a year.", "where": "First line of the Who changed what page", "note": "Exactly what needs the passcode to do is what is listed here; 365 days (A_YEAR in brain/hub/events.py)" },
     "changesEmpty": { "text": "Nothing has been changed about the house yet.", "where": "Who changed what when there is nothing to list" },
     "showOlder": { "text": "Show older changes", "where": "Button at the foot of Who changed what when more rows are folded away", "note": "Each tap shows 30 more" },
     "showOlderSub": { "one": "1 more. The house keeps them for a year.", "other": "{n} more. The house keeps them for a year.", "where": "Small line under Show older changes; {n} is how many rows are still folded away" },

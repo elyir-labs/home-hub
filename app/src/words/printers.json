@@ -46,7 +46,7 @@
     "limitWide": { "text": "Starting a print, and saying the bed is clear, happen at {name}.", "where": "Note under the job in the printer's pane on a wide screen; {name} is the printer", "note": "The hub can't start prints or confirm a cleared bed; those happen on the printer itself" },
     "limitNarrow": { "text": "Starting a print happens at {name}.", "where": "The same note as limitWide on a phone" },
 
-    "lede": { "text": "The house’s 3D printers. A print shows on the first screen for as long as it lasts; this is where each printer is the rest of the time.", "where": "First line of the Printers page under This house" },
+    "lede": { "text": "A print in progress also shows on the first screen until it finishes.", "where": "First line of the Printers page under This house" },
     "rowInRoom": { "text": "in the {room}", "where": "End of a printer's row on the Printers page, after what it is doing (Printing, 42%, in the Office); {room} is its room", "note": "Capitalized by the code when it is the first thing on the line" },
     "rowNoRoom": { "text": "no room", "where": "End of a printer's row on the Printers page when it has no room (Ready, no room)" },
     "forgotten": { "text": "Forgotten. The hub is off its list too.", "where": "Under a printer's name on the Printers page after it was forgotten; the row stays until the page closes" },
