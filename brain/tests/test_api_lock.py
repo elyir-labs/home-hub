@@ -280,6 +280,19 @@ class WhichSideOfTheDoorTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(open_to_strangers("GET", path))
 
+    def test_the_panels_own_pictures_load_without_a_cookie(self):
+        # A phone in the Elyir Home app talks to the hub with a bearer token and sends no cookie, and an <img> can't
+        # carry the token, so the styles' previews and the rooms' built-in pictures have to be open like the rest.
+        for path in ("/looks/warm.png", "/looks/glass-light.svg", "/rooms/kitchen.webp", "/rooms/small/kitchen.webp"):
+            with self.subTest(path=path):
+                self.assertTrue(open_to_strangers("GET", path))
+
+    def test_a_room_and_its_photo_are_still_the_house(self):
+        for path in ("/rooms/kitchen/why", "/rooms/kitchen/removing", "/rooms/kitchen", "/rooms/kitchen.webp/why",
+                     "/rooms/../home.webp", "/backgrounds/kitchen.webp", "/rooms/Kitchen.webp"):
+            with self.subTest(path=path):
+                self.assertFalse(open_to_strangers("GET", path))
+
     def test_an_api_path_that_ends_like_a_file_is_still_the_house(self):
         # A device id is domain.name, so a device named `json` or `js` used to pass as one of the app's files.
         for path in ("/devices/camera.json", "/devices/sensor.js", "/rooms/den/state.json", "/devices/camera.png/snapshot.png", "/openapi.json"):
