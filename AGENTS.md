@@ -462,6 +462,12 @@ Do not reopen these, and do not propose around them.
   no account at all. The account service is `bench-cloud`'s `cloud/hubs.py`; the hub's half is `brain/hub/elyir.py`,
   the panel's `app/src/elyir.ts` and `PeoplePage.vue`, the app's `app/houses/src/account.ts` and `mine.ts`. Pinned by
   `brain/tests/test_elyir.py` and `app/tests/signin.test.ts`.
+  **Signing in names only the unlock the app says this phone has** (22 December 2026, `design/sign-in-unlock/`, A). A
+  browser never tells a page whether a phone has Face ID, Touch ID or neither, so the account page never guesses from
+  the browser: the Elyir Home app adds `unlock=` and `unlock_ready=` to every link to it, and told nothing, the page
+  says passkey. Sign in with it shows only once this phone has made or used an Elyir passkey; a phone with no unlock,
+  or one not set up, is offered nothing, and Signing in says where in Settings to set it up. The page is
+  elyir-account's `web/app.js`, the links `Shell.outside` in home-hub-apps; `docs/apps.md` says what is sent.
 - **A TV is worked from the sofa with a remote: rows on its own room, and the room as a band over the picture**
   (19 November, `design/living-room/`, B with C's band). A screen for the hub that nobody can touch is a TV (`onTV` in
   `tv.ts`; `?tv=1` previews it). It opens on its room in rows -- this room's things, its scenes, the other rooms, the

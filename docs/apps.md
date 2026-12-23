@@ -80,6 +80,11 @@ Decided with `design/store-app/` (C, 19 October 2026), so the web half could be 
   Houses app keeps its own pages clear of it and passes it to the house it frames as `{type: 'houses:column',
   column}`; the panel puts its bar there (`app/src/column.ts`). iOS takes it from the web view's safe area and its
   occluded reserved regions (iOS 27.1); a phone with insets at both ends has no column.
+- **It tells the account page which unlock the phone has** (`design/sign-in-unlock/`, A, 22 December 2026). A link to
+  `account.elyir.com` leaves for the browser with `unlock=faceid|touchid|opticid|fingerprint|none` and
+  `unlock_ready=1|0` added (`Shell.outside`), because a browser never tells a page whether a phone has Face ID, Touch
+  ID or neither, or whether it is set up. The page keeps it for that browser and names nothing it wasn't told. iOS
+  reads LocalAuthentication; Android 11 and later names only a fingerprint reader.
 
 ### What the page gives the shell
 
