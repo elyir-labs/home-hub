@@ -127,6 +127,11 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: app/package-lock.json
+      # for tests/channel.door.test.ts, which carries the panel's requests through the hub's real door/
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: door/go.mod
+          cache-dependency-path: door/go.sum
       - run: cd app && npm ci --no-audit --no-fund
       - name: lint
         run: cd app && npm run lint
@@ -139,6 +144,8 @@ jobs:
       - name: types
         run: cd app && npm run typecheck
       - name: tests
+        env:
+          DOOR_INTEROP: '1'
         run: cd app && npm run test:coverage
       - name: coverage may not go down
         run: python3 .github/coverage-check.py panel app/coverage/coverage-summary.json
