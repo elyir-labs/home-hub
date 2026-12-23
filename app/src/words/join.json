@@ -49,7 +49,7 @@
     "waitingAnswer": { "text": "Waiting for someone to answer…", "where": "Status line with a pulsing dot on the phone's join screen after asking" },
 
     "moveHead": { "text": "One app for your houses.", "where": "Heading of the page that moves a phone into the Elyir Home app, opened from a line on Home once the house has a web address" },
-    "moveLede": { "text": "Switch this phone to {address} once. This house is in it, and any other house you join goes there too.", "where": "Under One app for your houses.; {address} is the Elyir Home app's address in bold, like houses.elyir.app" },
+    "moveLede": { "text": "Switch this phone to {address} once. This house is in it, and any other house you join goes there too.", "where": "Under One app for your houses.; {address} is the Elyir Home app's address in bold, like home.elyir.com" },
     "moveStep1": { "text": "Switch this phone", "where": "First numbered step on the move page" },
     "moveStep1Sub": { "text": "It opens Elyir Home, with this house in it.", "where": "Under the first step on the move page" },
     "moveStep2": { "text": "Add it to your Home Screen", "where": "Second numbered step on the move page" },

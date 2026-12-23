@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /*
  * Away from home, as the panel says it (design/one-address/, B, 13 December 2026). Nobody chooses or sees a web
- * address: people use houses.elyir.app with their Elyir account, and the house's own name underneath is the hub's
+ * address: people use Elyir Home with their Elyir account, and the house's own name underneath is the hub's
  * business. Away from home is asked for the first time somebody sets a phone to Anywhere, paid on a phone and never
  * on the wall, and The hub says whether it is on. Every rule a screen leans on is here, so tests/address.test.ts can
  * pin the picture that was chosen.

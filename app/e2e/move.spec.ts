@@ -25,11 +25,11 @@ test.describe('on a phone', () => {
     await page.goto('/')
     const line = page.locator('.nudge', { hasText: 'The house works away from home now' })
     await expect(line).toHaveCount(1)
-    await expect(line).toContainText('Switch this phone to houses.elyir.app once')   // into the app since 3 October (design/houses/, MoveToApp)
+    await expect(line).toContainText('Switch this phone to home.elyir.com once')   // into the app since 3 October (design/houses/, MoveToApp), at home.elyir.com since 22 December
     await line.click()
     const move = page.locator('main.move')
     await expect(move.locator('h1')).toHaveText('One app for your houses.')
-    await expect(move.locator('.setup-lede')).toContainText('houses.elyir.app')
+    await expect(move.locator('.setup-lede')).toContainText('home.elyir.com')
     await expect(move.locator('.move-steps li')).toHaveCount(3)
     await expect(move.locator('.move-steps li').nth(1)).toContainText('Add it to your Home Screen')
     // Nothing of the house shows under the page, and Not now is beside the button.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Publishing the Houses app to https://houses.elyir.app (relay/README.md, *The Houses app*).
+# Publishing the Houses app to https://home.elyir.com and https://houses.elyir.app, one set of files (relay/README.md).
 #
 #   tools/publish-houses.sh                        build HEAD from a clean checkout and publish it
 #   REF=<commit> tools/publish-houses.sh           publish another commit
@@ -16,7 +16,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RELAY="${RELAY:-root@relay.elyir.app}"
-SITE=https://houses.elyir.app/
+SITES=(https://home.elyir.com/ https://houses.elyir.app/)
 DIR=/var/lib/relay/houses
 KEEP=5
 SSH=(ssh -o BatchMode=yes "$RELAY")
@@ -69,4 +69,4 @@ COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata -czf - -C "$OUT" . |
     readlink current"
 
 echo "== check"
-curl -fsS -o /dev/null -w "$SITE -> %{http_code}\n" "$SITE"
+for site in "${SITES[@]}"; do curl -fsS -o /dev/null -w "$site -> %{http_code}\n" "$site"; done

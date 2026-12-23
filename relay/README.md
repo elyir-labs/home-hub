@@ -129,7 +129,7 @@ trusts that code with its printers' tokens, which is why the site sends a strict
 `Content-Security-Policy` (scripts from itself only; talking and framing only to names under the zone)
 and may not be framed itself.
 
-**The Houses app** (`houses.elyir.app`, since 3 October 2026) is the phone's one app for every house it
+**The Houses app** (`houses.elyir.app` from 3 October 2026, Elyir Home at `home.elyir.com` since 22 December) is the phone's one app for every house it
 has joined, and is set up on the box exactly as the printer app is: static files from the same Caddy,
 carried as one more always-carried name, its secret derived from the relay token, `houses` kept from any
 house. It belongs to this repository (`app/`, built with `npm run build:houses`) and is published with
