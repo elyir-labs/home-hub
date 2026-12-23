@@ -1,6 +1,6 @@
 # Away from home, directly: the plan
 
-*Proposed 23 December 2026, for review. Steps 4 and 5 of `docs/cloudflare.md`, folded into one (decided the same day):
+*Decided 23 December 2026: all four recommendations below. Steps 4 and 5 of `docs/cloudflare.md`, folded into one (decided the same day):
 the registration service, notifications and the video relay move to Cloudflare together with the direct connection
 that replaces the relay, so nothing is built twice and the relay's box can go when this is done.*
 
@@ -61,7 +61,10 @@ their nameserver; Let's Encrypt through the relay; coturn. `docs/away.md`'s "rea
 alias that covers home are taken back. `printers.elyir.app` and `houses.elyir.app`, served from the box today, move
 to Pages first.
 
-## For you to decide
+## Decided, 23 December 2026
+
+Each of these four was taken as recommended.
+
 
 1. **The channel lives in the Elyir Home app's page, not in the shells.** One implementation for iOS, Android and a
    browser, shipped like the rest of the app, with the shells unchanged. The trust is the one the app already asks

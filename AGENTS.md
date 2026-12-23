@@ -223,6 +223,11 @@ Do not reopen these, and do not propose around them.
   pairing, so Cloudflare carries only encrypted bytes as the relay did. Not a Cloudflare Tunnel: it decrypts at the
   edge. Once that is built, the certificate per hub, the hidden names on `elyir.app` and the at-home nameserver go.
   Follow the order in that document; each step leaves everything working.
+  **The registration service moves together with that connection, and the relay's box carries houses until it does**
+  (23 December 2026, `docs/away-direct.md`, all four recommendations). The channel lives in the Elyir Home app's page,
+  not in the shells, so a browser signed in to Elyir Home gets away too; it is used at home as well, so the at-home
+  names and their nameserver go; the hub's end is `door`, a Go program (Pion) beside the brain, in place of `frpc`;
+  the printers follow in astromech, and the box waits for them.
 - **Maker-run infrastructure is Terraform, always.** Never propose a Cloudflare dashboard click, a
   hand-made DNS record, or a manually created API token as a step. Runtime work (a house
   registering a name) belongs in a service that calls an API, not in Terraform state. Prefer the
