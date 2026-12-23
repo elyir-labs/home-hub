@@ -1,0 +1,127 @@
+/* Moving Elyir Home to home.elyir.com (design/home-move/). The phone boards are design/one-app/one.css's, the app's own dark
+   field; added below: the house behind the houses sheet, Safari's bar, and an iPhone Home Screen. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0c0d10; font-family: "Plus Jakarta Sans", -apple-system, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+.sheet, .app { --ink: #f1eee8; --ink-2: #b9b5ad; --ink-3: #7f7d77; --lamp: #e9b872; --live: #74c69d; --warn: #e08a8a; --muted: oklch(0.594 0.01 269);
+  --surface: rgba(26,28,34,.68); --surface-hi: rgba(255,255,255,.08); --edge: rgba(255,255,255,.1); --edge-hi: rgba(255,255,255,.18);
+  color: var(--ink); background: linear-gradient(#171a2a 0%, #13151f 55%, #0f1016 100%); }
+
+/* a sheet */
+.sheet { position: relative; width: 1440px; height: 900px; overflow: hidden; }
+.sheet h1 { position: absolute; left: 56px; top: 44px; margin: 0; font-size: 44px; line-height: 52px; font-weight: 400; letter-spacing: -.025em; }
+.sheet .sub { position: absolute; left: 56px; top: 104px; width: 1200px; font-size: 17px; line-height: 1.45; color: var(--ink-2); }
+.sheet .sub b { color: var(--ink); font-weight: 500; }
+
+/* a sheet of moments, in order */
+.steps { position: absolute; left: 56px; top: 184px; display: grid; gap: 14px; }
+.st { height: 560px; border-radius: 24px; background: var(--surface); border: 1px solid var(--edge); padding: 20px 18px; position: relative; }
+.st .n { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.st h2 { margin: 6px 0 0; font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -.01em; }
+.st p { margin: 12px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.st p b { display: block; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; margin-bottom: 2px; }
+.st q { display: block; margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px dashed rgba(233,184,114,.5);
+  font-size: 15px; line-height: 1.4; color: var(--ink); quotes: none; }
+.st q small { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--lamp); margin-bottom: 4px; }
+.tag { position: absolute; left: 18px; right: 18px; bottom: 18px; border-radius: 12px; padding: 9px 12px; font-size: 13px; line-height: 1.4; }
+.tag.keep { background: rgba(116,198,157,.1); color: var(--live); border: 1px solid rgba(116,198,157,.3); }
+.tag.go { background: rgba(233,184,114,.08); color: var(--lamp); border: 1px solid rgba(233,184,114,.28); }
+.tag.dead { background: rgba(224,138,138,.1); color: var(--warn); border: 1px solid rgba(224,138,138,.32); }
+
+.tally { position: absolute; left: 56px; top: 760px; width: 1328px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.tally div { border-top: 1px solid var(--edge); padding-top: 14px; }
+.tally .big { display: block; font-size: 40px; line-height: 44px; letter-spacing: -.025em; }
+.tally .s { display: block; font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+/* a map: what a household can open, in groups */
+.cols { position: absolute; left: 56px; top: 188px; width: 1328px; display: grid; gap: 16px; }
+.col { display: grid; align-content: start; gap: 10px; }
+.col > .cap { position: static; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 2px; }
+.place { border-radius: 18px; background: var(--surface); border: 1px solid var(--edge); padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: start; }
+.place .t { font-size: 16px; line-height: 22px; }
+.place .a { font-size: 13px; color: var(--ink-3); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.place .s { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.42; color: var(--ink-2); }
+.place .m { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.place .m.go { color: var(--warn); background: rgba(224,138,138,.1); }
+.place .m.keep { color: var(--live); background: rgba(116,198,157,.1); }
+.place .m.new { color: var(--lamp); background: rgba(233,184,114,.12); }
+.place .m.q { color: var(--ink-2); background: rgba(255,255,255,.06); }
+.place.gone { opacity: .5; border-style: dashed; }
+.place.gone .t { text-decoration: line-through; text-decoration-color: rgba(224,138,138,.7); }
+.place.hero { background: rgba(233,184,114,.08); border-color: rgba(233,184,114,.35); padding: 18px 18px; }
+.place.hero .t { font-size: 22px; line-height: 28px; }
+.place.quiet { background: rgba(255,255,255,.03); }
+
+/* chips, for a sheet that lists words or doors */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { height: 32px; padding: 0 12px; border-radius: 999px; display: inline-flex; align-items: center; font-size: 14px;
+  background: rgba(255,255,255,.06); border: 1px solid var(--edge); color: var(--ink-2); white-space: nowrap; }
+.chips span.hot { color: var(--lamp); border-color: rgba(233,184,114,.35); background: rgba(233,184,114,.08); }
+
+/* a phone */
+.app { position: relative; width: 390px; height: 844px; overflow: hidden; font-size: 17px; line-height: 1.4; }
+.status { position: absolute; left: 0; top: 0; width: 390px; height: 47px; z-index: 20; }
+.status .notch { position: absolute; left: 114px; top: 0; width: 162px; height: 32px; border-radius: 0 0 20px 20px; background: #000; }
+.status .time { position: absolute; left: 42px; top: 15px; font-size: 16px; font-weight: 600; color: #fff; }
+.homebar { position: absolute; left: 128px; top: 831px; width: 134px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.85); }
+.title { position: absolute; left: 20px; width: 350px; font-size: 34px; line-height: 40px; font-weight: 400; letter-spacing: -.025em; }
+.lede { position: absolute; left: 20px; width: 350px; margin: 0; color: var(--ink-2); font-size: 17px; line-height: 1.4; }
+.small { position: absolute; left: 20px; width: 350px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.small b { color: var(--ink-2); font-weight: 500; }
+.small u { color: var(--ink-2); text-underline-offset: 3px; }
+.cap { position: absolute; left: 20px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.mark { position: absolute; color: var(--ink-2); }
+.btn { position: absolute; left: 20px; width: 350px; height: 52px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 10px;
+  font-size: 17px; font-weight: 500; background: var(--ink); color: #0c0d10; }
+.btn.ghost { background: rgba(255,255,255,.08); color: var(--ink); border: 1px solid var(--edge); }
+.btn.bare { background: none; color: var(--ink-2); font-weight: 400; }
+.hrow { position: absolute; left: 16px; width: 358px; min-height: 76px; border-radius: 20px; background: var(--surface); border: 1px solid var(--edge);
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 12px 14px; }
+.hrow .ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--surface-hi); color: var(--ink-2); }
+.hrow .ic.lit { background: rgba(233,184,114,.16); color: var(--lamp); }
+.hrow .t { display: block; font-size: 17px; line-height: 23px; }
+.hrow .s { display: block; font-size: 13px; line-height: 18px; color: var(--muted); }
+.hrow .s .here { color: var(--live); }
+.hrow .s .new { color: var(--lamp); }
+.chipx { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--edge); font-size: 15px; color: var(--ink); white-space: nowrap; }
+.chipx.lit { background: var(--ink); color: #0c0d10; border-color: transparent; font-weight: 500; }
+.chev { color: var(--ink-3); }
+.choice { position: absolute; left: 16px; width: 358px; border-radius: 20px; background: var(--surface); border: 1px solid var(--edge); overflow: hidden; }
+.choice > div { display: grid; grid-template-columns: 24px 1fr; gap: 12px; padding: 13px 16px; align-items: start; }
+.choice > div + div { border-top: 1px solid rgba(255,255,255,.07); }
+.choice .t { display: block; font-size: 16px; line-height: 22px; }
+.choice .s { display: block; font-size: 13px; line-height: 18px; color: var(--muted); margin-top: 1px; }
+.radio { width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; border: 1.5px solid var(--edge-hi); }
+.radio.on { border: 6px solid var(--ink); }
+.tray { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 28px 28px 0 0; background: #1b1d26; border-top: 1px solid var(--edge-hi);
+  box-shadow: 0 -30px 80px -20px rgba(0,0,0,.7); }
+.grab { position: absolute; left: 175px; top: 8px; width: 40px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.22); }
+.dim { position: absolute; inset: 0; background: rgba(6,7,10,.55); }
+.qr { position: absolute; border-radius: 20px; background: #f1eee8; display: grid; place-items: center; }
+.steps-n { position: absolute; left: 20px; width: 350px; display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.steps-n li { display: grid; grid-template-columns: 30px 1fr; gap: 12px; align-items: start; }
+.steps-n .k { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-hi); border: 1px solid var(--edge); font-size: 14px; }
+.steps-n b { display: block; font-weight: 500; }
+.steps-n span span { display: block; font-size: 14px; color: var(--muted); }
+.pulse { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--live); box-shadow: 0 0 0 5px rgba(116,198,157,.2); margin-right: 10px; vertical-align: 1px; }
+
+/* where something is new: a numbered pin, read against the note beside the board */
+.pin { position: absolute; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgb(233,184,114); color: #2a1c07;
+  font: 600 13px/1 "Plus Jakarta Sans", system-ui, sans-serif; box-shadow: 0 0 0 4px rgba(233,184,114,.28); z-index: 30; }
+
+/* the house's panel, dimmed behind the houses sheet */
+.house { position: absolute; inset: 0; background: linear-gradient(#26304a 0%, #1a2033 45%, #12141c 100%); }
+.house .hn { position: absolute; left: 20px; top: 62px; font-size: 28px; letter-spacing: -.02em; }
+.house .tile { position: absolute; width: 171px; height: 120px; border-radius: 22px; background: rgba(255,255,255,.07); border: 1px solid var(--edge); }
+.house .tile.lit { background: rgba(233,184,114,.22); border-color: rgba(233,184,114,.35); }
+
+/* Safari's own bar, at the foot of the screen */
+.safari { position: absolute; left: 0; right: 0; bottom: 0; height: 92px; background: rgba(28,29,34,.96); border-top: 1px solid var(--edge); }
+.safari .url { position: absolute; left: 16px; right: 16px; top: 10px; height: 44px; border-radius: 14px; background: rgba(255,255,255,.1);
+  display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 16px; color: var(--ink); }
+
+/* an iPhone Home Screen */
+.springboard { position: absolute; inset: 0; background: radial-gradient(120% 80% at 30% 10%, #3d4f7a 0%, #1d2540 50%, #0e1120 100%); }
+.icon { position: absolute; width: 64px; text-align: center; font-size: 12px; color: #fff; }
+.icon i { display: block; width: 64px; height: 64px; border-radius: 15px; margin-bottom: 5px; background: rgba(255,255,255,.18); }
+.icon.ours i { background: #0f1016; display: grid; place-items: center; color: var(--lamp); }

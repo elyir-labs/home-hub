@@ -303,8 +303,13 @@ Do not reopen these, and do not propose around them.
   not there. Every house is in the app whether or not it pays for away; Anywhere is the paid switch, not the way in. The
   app finds a new hub on the first evening and sets it up (`design/setup-network/`'s B). Houses is renamed **Elyir
   Home**, beside Elyir Home Hub, at `home.elyir.com` (never on `elyir.app`; `home.elyir.app` holds the at-home names),
-  with `houses.elyir.app` forwarding; inside it a house is still a house. This takes back "nobody signs in to use the
-  house" and "every phone switches to the web address once". Not built yet.
+  inside it a house is still a house. This takes back "nobody signs in to use the house" and "every phone switches to
+  the web address once". Not built yet.
+  **An old Home Screen app is left where it is** (22 December 2026, `design/home-move/`, A). An iPhone keeps a Home
+  Screen app's houses, passes and notifications with the address it was added from, so `houses.elyir.app` keeps serving
+  the same app and nothing inside it changes or asks anything. Everything else goes to `home.elyir.com`: links, the
+  houses' own screens, a new Add to Home Screen and the store app; a browser tab at the old address hands its houses
+  over and goes there. Both addresses are served by the relay, and hubs, the account and Bench Cloud accept either.
 - **We watch our own services from the outside, and never the visitor or the house** (25 October 2026). Uptime, the
   relay's health and the site's traffic are read from what Cloudflare, Hetzner and GitHub already see, with no new
   vendor: `watch/`, a Worker that checks each service every minute and mails the operator, and reads the relay's numbers
