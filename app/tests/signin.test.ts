@@ -86,10 +86,10 @@ describe('the account’s houses in the app', () => {
     expect(inList(house(), [{ id: 'elm' }])).toBe(false)
   })
   it('says who invited you and where you can use it', () => {
-    expect(accountLine(house({ state: 'invited', invited_by: 'Jordan', place: 'anywhere' }))).toBe('Jordan invited you · to use it anywhere')
-    expect(accountLine(house({ state: 'invited', place: 'home' }))).toBe('You’re invited · to use it at home')
-    expect(accountLine(house())).toBe('Opens on its Wi‑Fi')
-    expect(accountLine(house({ place: 'anywhere' }))).toBe('Opens anywhere')
+    expect(accountLine(house({ state: 'invited', invited_by: 'Jordan', place: 'anywhere' }))).toBe('Jordan invited you · Anywhere')
+    expect(accountLine(house({ state: 'invited', place: 'home' }))).toBe('You’re invited · Home only')
+    expect(accountLine(house())).toBe('Home only')
+    expect(accountLine(house({ place: 'anywhere' }))).toBe('Anywhere')
   })
 })
 

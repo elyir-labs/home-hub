@@ -124,14 +124,14 @@ describe('the switch, in the iOS app', () => {
     answer = identity(); failing.add('https://lake.')
     await push.turnOn()
     expect(push.pushing.state).toBe('partial')
-    expect(push.lineFor(push.pushing.state, push.pushing.missing)).toBe('Lake house can’t tell this phone yet. It will be asked again.')
+    expect(push.lineFor(push.pushing.state, push.pushing.missing)).toBe('Lake house can’t send notifications to this phone yet. This phone will try again when you next open Your houses.')
   })
 
   it('a phone set not to allow them says so, and no house is asked', async () => {
     answer = { denied: true }
     await push.turnOn()
     expect(push.pushing.state).toBe('blocked')
-    expect(push.lineFor(push.pushing.state)).toBe('This phone is set not to allow them. You can change that in Settings.')
+    expect(push.lineFor(push.pushing.state)).toBe('Notifications are blocked on this phone. You can allow them in Settings.')
     expect(asked).toEqual([])
   })
 
@@ -139,7 +139,7 @@ describe('the switch, in the iOS app', () => {
     answer = { error: 'registration failed' }
     await push.turnOn()
     expect(push.pushing.state).toBe('failed')
-    expect(push.lineFor(push.pushing.state)).toBe('This phone couldn’t turn them on just now. Try again in a moment.')
+    expect(push.lineFor(push.pushing.state)).toBe('Couldn’t turn on notifications. Try again in a moment.')
     expect(asked).toEqual([])
   })
 

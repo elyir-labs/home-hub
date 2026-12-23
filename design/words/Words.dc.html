@@ -19176,7 +19176,7 @@
       </tr>
       <tr>
         <td class="key">finding</td>
-        <td><div class="text">Finding <span class="hole">{name}</span>…</div></td>
+        <td><div class="text">Connecting to <span class="hole">{name}</span>…</div></td>
         <td class="where">Middle of the screen while a house is being reached, before its panel shows; {name} is what this phone calls the house<div class="note">The house is tried on its home Wi-Fi name for 1.5 seconds, then over the internet for up to 8 seconds</div></td>
       </tr>
       <tr>
@@ -19187,7 +19187,7 @@
       <tr>
         <td class="key">sheetTitle</td>
         <td><div class="text">Your houses</div></td>
-        <td class="where">Heading of the houses sheet, opened by tapping the house's name in its panel; also the sheet's screen reader label<div class="note">Same word as the app's name on the Home Screen</div></td>
+        <td class="where">Heading of the houses sheet, opened by tapping the house's name in its panel; also the sheet's screen reader label<div class="note">The app itself is named Elyir Home; this is the list of houses inside it</div></td>
       </tr>
       <tr>
         <td class="key">close</td>
@@ -19211,13 +19211,13 @@
       </tr>
       <tr>
         <td class="key">away</td>
-        <td><div class="text">Away from it</div></td>
+        <td><div class="text">You’re away</div></td>
         <td class="where">Second line of a house's row on the houses sheet when this phone reaches the house over the internet, not its Wi-Fi</td>
       </tr>
       <tr>
         <td class="key">homeOnly</td>
-        <td><div class="text">Only on its Wi‑Fi</div></td>
-        <td class="where">Second line of a house's row on the houses sheet when the house answered over the internet but does not let this phone in from away<div class="note">The house said no (403) to this phone from outside: it has not been set to work away from home</div></td>
+        <td><div class="text">You’re away · Home only</div></td>
+        <td class="where">Second line of a house's row on the houses sheet when the house answered over the internet but does not let this phone in from away<div class="note">The house said no (403) to this phone over the internet: this phone is set to Home only, or the house has no away from home. Home only and Anywhere are the settled words (docs/wording.md)</div></td>
       </tr>
       <tr>
         <td class="key">offline</td>
@@ -19236,7 +19236,7 @@
       </tr>
       <tr>
         <td class="key">addRowSub</td>
-        <td><div class="text">With the code a house’s screen shows you</div></td>
+        <td><div class="text">With a code from a screen in the house</div></td>
         <td class="where">Second line of the Add a house row on the houses sheet</td>
       </tr>
     </table>
@@ -19268,22 +19268,22 @@
       </tr>
       <tr>
         <td class="key">needsInstall</td>
-        <td><div class="text">On <span class="hole">{device}</span> they work only from the Home Screen. Add Elyir Home there first.</div></td>
+        <td><div class="text">On <span class="hole">{device}</span>, notifications only work once Elyir Home is on your Home Screen.</div></td>
         <td class="where">Line under Notifications in Safari on an iPhone or iPad, where they only work once the app is added to the Home Screen; {device} is iPhone or iPad; the switch is hidden</td>
       </tr>
       <tr>
         <td class="key">blocked</td>
-        <td><div class="text">This phone is set not to allow them. You can change that in Settings.</div></td>
+        <td><div class="text">Notifications are blocked on this phone. You can allow them in Settings.</div></td>
         <td class="where">Line under Notifications when the phone has refused this app notifications; the switch is hidden<div class="note">Also shown when the iOS app asked the phone and the person said no</div></td>
       </tr>
       <tr>
         <td class="key">partialOne</td>
-        <td><div class="text"><span class="hole">{names}</span> can’t tell this phone yet. It will be asked again.</div></td>
+        <td><div class="text"><span class="hole">{names}</span> can’t send notifications to this phone yet. This phone will try again when you next open Your houses.</div></td>
         <td class="where">Line under Notifications when it is on but one house could not be handed the key; {names} is that house's name<div class="note">The house is asked again the next time the houses sheet opens</div></td>
       </tr>
       <tr>
         <td class="key">partialMany</td>
-        <td><div class="text"><span class="hole">{names}</span> can’t tell this phone yet. They will be asked again.</div></td>
+        <td><div class="text"><span class="hole">{names}</span> can’t send notifications to this phone yet. This phone will try again when you next open Your houses.</div></td>
         <td class="where">Line under Notifications when it is on but two or more houses could not be handed the key; {names} is their names, as built by listAnd<div class="note">The houses are asked again the next time the houses sheet opens</div></td>
       </tr>
       <tr>
@@ -19293,7 +19293,7 @@
       </tr>
       <tr>
         <td class="key">failed</td>
-        <td><div class="text">This phone couldn’t turn them on just now. Try again in a moment.</div></td>
+        <td><div class="text">Couldn’t turn on notifications. Try again in a moment.</div></td>
         <td class="where">Line under Notifications when turning them on in the iOS app failed: the app answered with an error, or gave no answer within 2 minutes</td>
       </tr>
       <tr>
@@ -19303,12 +19303,12 @@
       </tr>
       <tr>
         <td class="key">urgentSub</td>
-        <td><div class="text">Sounds day or night. A door open or unlocked at night, or with nobody home.</div></td>
+        <td><div class="text">Sounds at any hour. Smoke, water leaks, and doors left open or unlocked at night or with nobody home.</div></td>
         <td class="where">Line under Urgent in a browser or a Home Screen app<div class="note">These can't get through a Focus, so this line doesn't say they do</div></td>
       </tr>
       <tr>
         <td class="key">urgentSubApp</td>
-        <td><div class="text">Sounds day or night, even in a Focus. A door open or unlocked at night, or with nobody home.</div></td>
+        <td><div class="text">Sounds at any hour, even in a Focus. Smoke, water leaks, and doors left open or unlocked at night or with nobody home.</div></td>
         <td class="where">Line under Urgent in the iOS app<div class="note">Focus is Apple's name for Do Not Disturb and its kin</div></td>
       </tr>
       <tr>
@@ -19318,7 +19318,7 @@
       </tr>
       <tr>
         <td class="key">lookSub</td>
-        <td><div class="text">Sounds from 7 AM to 10 PM, and waits for morning otherwise.</div></td>
+        <td><div class="text">Sounds from 7 AM to 10 PM. At night, it waits until 7 AM.</div></td>
         <td class="where">Line under Needs a look</td>
       </tr>
       <tr>
@@ -19328,12 +19328,12 @@
       </tr>
       <tr>
         <td class="key">listLede</td>
-        <td><div class="text">These sound on this phone day or night.</div></td>
+        <td><div class="text">These sound on this phone at any hour.</div></td>
         <td class="where">Line under the title of the Urgent list in a browser or a Home Screen app</td>
       </tr>
       <tr>
         <td class="key">listLedeApp</td>
-        <td><div class="text">These sound on this phone day or night, even in a Focus.</div></td>
+        <td><div class="text">These sound on this phone at any hour, even in a Focus.</div></td>
         <td class="where">Line under the title of the Urgent list in the iOS app</td>
       </tr>
       <tr>
@@ -19348,7 +19348,7 @@
       </tr>
       <tr>
         <td class="key">garageOpen</td>
-        <td><div class="text">The garage left open</div></td>
+        <td><div class="text">A garage door left open</div></td>
         <td class="where">Row in the Urgent list, opened from the Urgent row at the foot of the houses sheet</td>
       </tr>
       <tr>
@@ -19368,17 +19368,17 @@
       </tr>
       <tr>
         <td class="key">whenLeft</td>
-        <td><div class="text">At night, or with nobody home</div></td>
+        <td><div class="text">After 10 minutes, at night or with nobody home</div></td>
         <td class="where">Line under the door, lock and garage rows of the Urgent list</td>
       </tr>
       <tr>
         <td class="key">whenRung</td>
-        <td><div class="text">Whenever the doorbell is pressed</div></td>
+        <td><div class="text">When the doorbell rings</div></td>
         <td class="where">Line under Somebody at the door in the Urgent list</td>
       </tr>
       <tr>
         <td class="key">whenFound</td>
-        <td><div class="text">The moment a sensor reports it</div></td>
+        <td><div class="text">At once, when a sensor detects it</div></td>
         <td class="where">Line under the smoke and water rows of the Urgent list, in a house with such a sensor</td>
       </tr>
       <tr>
@@ -19393,17 +19393,17 @@
       </tr>
       <tr>
         <td class="key">nightIs</td>
-        <td><div class="text">Night is from Bedtime, or 10 PM, until 7 AM.</div></td>
+        <td><div class="text">Night is from 10 PM, or the house’s bedtime if one is set, until 7 AM.</div></td>
         <td class="where">Small print under the Urgent list<div class="note">Bedtime is the house's own, set on Routines; 10 PM when nobody has set one</div></td>
       </tr>
       <tr>
         <td class="key">missedOne</td>
-        <td><div class="text"><span class="hole">{names}</span> didn’t get this change. It will be sent again the next time you open this list.</div></td>
+        <td><div class="text"><span class="hole">{names}</span> didn’t get this change. This phone will send it again when you next open Your houses.</div></td>
         <td class="where">Small print under these switches when one house could not be told of a change; {names} is that house's name</td>
       </tr>
       <tr>
         <td class="key">missedMany</td>
-        <td><div class="text"><span class="hole">{names}</span> didn’t get this change. It will be sent again the next time you open this list.</div></td>
+        <td><div class="text"><span class="hole">{names}</span> didn’t get this change. This phone will send it again when you next open Your houses.</div></td>
         <td class="where">As missedOne, for two or more houses; {names} is their names, as built by listAnd</td>
       </tr>
       <tr>
@@ -19425,12 +19425,12 @@
       </tr>
       <tr>
         <td class="key">carryLede</td>
-        <td><div class="text">On iPhone the Home Screen app keeps its own things, so the house goes in there, with this code.</div></td>
+        <td><div class="text">On iPhone, the Home Screen app keeps its houses apart from Safari, so add the house there with this code.</div></td>
         <td class="where">Under Add Elyir Home to your Home Screen, above the code</td>
       </tr>
       <tr>
         <td class="key">carryCode</td>
-        <td><div class="text">Your code · works for 10 minutes</div></td>
+        <td><div class="text">Your code · works once, for 10 minutes</div></td>
         <td class="where">Small line over the 8-character code shown to carry into the Home Screen app<div class="note">True: the house keeps the code for 10 minutes and it works once (MOVE_TTL in brain/hub/phones.py)</div></td>
       </tr>
       <tr>
@@ -19465,12 +19465,12 @@
       </tr>
       <tr>
         <td class="key">codeLede</td>
-        <td><div class="text">Type the code the house showed you.</div></td>
+        <td><div class="text">Type the 8-character code from a screen in the house.</div></td>
         <td class="where">Under the Add a house heading, above eight boxes for the code<div class="note">8 letters and digits, shown in two groups of four; case, spaces and dashes are ignored, and it is tried as soon as the eighth character is typed</div></td>
       </tr>
       <tr>
         <td class="key">noWifi</td>
-        <td><div class="text">Connect this phone to the house’s Wi‑Fi, then add it again.</div></td>
+        <td><div class="text">No house found on this Wi‑Fi. Connect this phone to the house’s Wi‑Fi and try again.</div></td>
         <td class="where">Error under the code on Add a house when a code was typed but no house is on the Wi-Fi this phone is on<div class="note">The code is tried at each house on this Wi-Fi; nobody types which house it is (design/one-address/, B)</div></td>
       </tr>
       <tr class="flagged">
@@ -19520,17 +19520,17 @@
       </tr>
       <tr>
         <td class="key">cantAsk</td>
-        <td><div class="text">This house can’t be asked from here yet. Use a code instead.</div></td>
+        <td><div class="text">This house can’t be asked from the app yet. Add it with a code from a screen in the house.</div></td>
         <td class="where">Error on Add a house after Ask to join, when the house has no address at home to be asked on yet</td>
       </tr>
       <tr>
         <td class="key">noAnswer</td>
-        <td><div class="text">The house did not answer. Try again in a moment.</div></td>
+        <td><div class="text">The house didn’t answer. Try again in a moment.</div></td>
         <td class="where">Error on Add a house when a code was tried, or the house asked to join, and the house gave no reason for failing<div class="note">Usually the house's own reason is shown instead (a wrong code says so); this is the fallback</div></td>
       </tr>
       <tr>
         <td class="key">askFromWifi</td>
-        <td><div class="text">Ask from the house’s own Wi‑Fi.</div></td>
+        <td><div class="text">You can only ask to join from the house’s Wi‑Fi. Connect to it and try again.</div></td>
         <td class="where">Error on Add a house after Ask to join, when the house refused because the ask came over the internet<div class="note">Asking to join is only allowed from the house's own Wi-Fi</div></td>
       </tr>
       <tr>
@@ -19575,7 +19575,7 @@
       </tr>
       <tr>
         <td class="key">waiting</td>
-        <td><div class="text">Waiting for a yes</div></td>
+        <td><div class="text">Waiting for a yes…</div></td>
         <td class="where">Line with a pulsing dot while the house's screen has not answered yet</td>
       </tr>
       <tr class="flagged">
@@ -19682,12 +19682,12 @@
     <table>
       <tr>
         <td class="key">doorsTitle</td>
-        <td><div class="text">Your houses, on any phone.</div></td>
+        <td><div class="text">Your houses on any phone</div></td>
         <td class="where">Large heading on the Elyir Home app's first screen, under a drawing of a house; shown only on a phone that has no house yet and isn't signed in<div class="note">design/account-signin/, B, the first board</div></td>
       </tr>
       <tr>
         <td class="key">doorsLede</td>
-        <td><div class="text">Sign in with your Elyir account, the same one as Elyir Bench, to see every house you set up or were invited to.</div></td>
+        <td><div class="text">Sign in with your Elyir account, the same one as Elyir Bench, to see the houses on it and any you’re invited to.</div></td>
         <td class="where">Under the heading on the first screen of a phone with no house yet, above the three sign-in buttons</td>
       </tr>
       <tr>
@@ -19712,7 +19712,7 @@
       </tr>
       <tr>
         <td class="key">addWithCode</td>
-        <td><div class="text">Add a house with its code</div></td>
+        <td><div class="text">Add a house with a code</div></td>
         <td class="where">Link under the sign-in buttons on the first screen, after No account?; opens Add a house</td>
       </tr>
       <tr>
@@ -19722,7 +19722,7 @@
       </tr>
       <tr>
         <td class="key">mineNone</td>
-        <td><div class="text">No houses on this account yet. A house you’re invited to shows up here. To add a house you set up, open it in this app and go to People.</div></td>
+        <td><div class="text">No houses on this account yet. Houses you’re invited to show up here. To add a house you set up, open it in this app and tap Put it on my account on People.</div></td>
         <td class="where">On the signed-in screen when the account has no house this phone doesn't already have</td>
       </tr>
       <tr>
@@ -19757,7 +19757,7 @@
       </tr>
       <tr>
         <td class="key">sheetSub</td>
-        <td><div class="text">Sign in with your Elyir account, and every house you belong to opens without a code.</div></td>
+        <td><div class="text">Sign in with your Elyir account to open the houses on it without a code.</div></td>
         <td class="where">Under Your houses on any phone on the houses sheet</td>
       </tr>
       <tr>
@@ -19767,38 +19767,38 @@
       </tr>
       <tr>
         <td class="key">invitedByHome</td>
-        <td><div class="text"><span class="hole">{name}</span> invited you · to use it at home</div></td>
+        <td><div class="text"><span class="hole">{name}</span> invited you · Home only</div></td>
         <td class="where">Second line of an invite on the signed-in screen and the houses sheet; {name} is who invited you, like their email</td>
       </tr>
       <tr>
         <td class="key">invitedByAnywhere</td>
-        <td><div class="text"><span class="hole">{name}</span> invited you · to use it anywhere</div></td>
+        <td><div class="text"><span class="hole">{name}</span> invited you · Anywhere</div></td>
         <td class="where">Second line of an invite on the signed-in screen and the houses sheet, for an invite that works away from home; {name} is who invited you</td>
       </tr>
       <tr>
         <td class="key">invitedHome</td>
-        <td><div class="text">You’re invited · to use it at home</div></td>
+        <td><div class="text">You’re invited · Home only</div></td>
         <td class="where">Second line of an invite on the signed-in screen and the houses sheet, when the house didn't say who invited you</td>
       </tr>
       <tr>
         <td class="key">invitedAnywhere</td>
-        <td><div class="text">You’re invited · to use it anywhere</div></td>
+        <td><div class="text">You’re invited · Anywhere</div></td>
         <td class="where">Second line of an invite on the signed-in screen and the houses sheet, for an invite that works away from home, when the house didn't say who invited you</td>
       </tr>
       <tr>
         <td class="key">opensHome</td>
-        <td><div class="text">Opens on its Wi‑Fi</div></td>
-        <td class="where">Second line of a house on the account that isn't on this phone yet, when that person may use it at home only</td>
+        <td><div class="text">Home only</div></td>
+        <td class="where">Second line of a house on the account that isn't on this phone yet, when that person may use it at home only<div class="note">Home only and Anywhere are the words People uses for the same choice (docs/wording.md)</div></td>
       </tr>
       <tr>
         <td class="key">opensAnywhere</td>
-        <td><div class="text">Opens anywhere</div></td>
+        <td><div class="text">Anywhere</div></td>
         <td class="where">Second line of a house on the account that isn't on this phone yet, when that person may use it away from home too</td>
       </tr>
       <tr>
         <td class="key">notNow</td>
-        <td><div class="text">Not now</div></td>
-        <td class="where">Small link after an invite's second line; turns the invite down and takes it off the list</td>
+        <td><div class="text">Decline</div></td>
+        <td class="where">Small link after an invite's second line; turns the invite down and takes it off the list<div class="note">It tells the account the invite was declined (POST /v1/hubs/&lt;id&gt;/decline), so this is not a later: the old words, Not now, said it was</div></td>
       </tr>
       <tr>
         <td class="key">open</td>
@@ -19817,7 +19817,7 @@
       </tr>
       <tr>
         <td class="key">unreachable</td>
-        <td><div class="text">Your Elyir account isn’t reachable right now. Check the internet and try again.</div></td>
+        <td><div class="text">Couldn’t reach your Elyir account. Check that this phone is online, then try again.</div></td>
         <td class="where">Error on the first screen, the signed-in screen or the houses sheet when account.elyir.com doesn't answer</td>
       </tr>
       <tr>
@@ -19832,12 +19832,12 @@
       </tr>
       <tr>
         <td class="key">signInAgain</td>
-        <td><div class="text">Sign in again.</div></td>
+        <td><div class="text">Your sign-in has ended. Sign in again.</div></td>
         <td class="where">Error on the signed-in screen or the houses sheet when the sign-in has ended, for example after signing out everywhere</td>
       </tr>
       <tr>
         <td class="key">signInFirst</td>
-        <td><div class="text">Sign in to Elyir Home first: tap the house’s name at the top, then sign in.</div></td>
+        <td><div class="text">Sign in with your Elyir account first: tap the house’s name at the top, then sign in.</div></td>
         <td class="where">Error toast on People after Put it on my account, when this phone has not signed in to the Elyir Home app yet</td>
       </tr>
     </table>
@@ -19854,7 +19854,7 @@
       </tr>
       <tr>
         <td class="key">startRowSub</td>
-        <td><div class="text">Plug it in first. This phone looks for it.</div></td>
+        <td><div class="text">Plug it in first, and keep this phone near it.</div></td>
         <td class="where">Under Set up a new hub</td>
       </tr>
       <tr>
@@ -19864,13 +19864,13 @@
       </tr>
       <tr>
         <td class="key">foundTitle</td>
-        <td><div class="text">A new hub is here</div></td>
+        <td><div class="text">A new hub is nearby</div></td>
         <td class="where">Heading of the sheet that comes up when a hub that isn't set up is found over Bluetooth</td>
       </tr>
       <tr>
         <td class="key">foundLede</td>
-        <td><div class="text">It’s next to you and not set up yet: about 10 minutes, and you can stop at any point.</div></td>
-        <td class="where">Under A new hub is here</td>
+        <td><div class="text">Setting it up takes about 10 minutes, and you can stop at any time.</div></td>
+        <td class="where">Under A new hub is nearby</td>
       </tr>
       <tr>
         <td class="key">foundName</td>
@@ -19894,43 +19894,43 @@
       </tr>
       <tr>
         <td class="key">cableLede</td>
-        <td><div class="text">It’s plugged into the router already, so there’s nothing to give it.</div></td>
+        <td><div class="text">It’s connected to your router with a cable, so it doesn’t need a Wi‑Fi password.</div></td>
         <td class="where">Under A new hub is on your Wi‑Fi</td>
       </tr>
       <tr>
         <td class="key">labelTitle</td>
-        <td><div class="text">Point at the code on the hub</div></td>
+        <td><div class="text">Scan the code on the hub</div></td>
         <td class="where">Heading over the camera, after Set it up</td>
       </tr>
       <tr>
         <td class="key">labelLede</td>
         <td><div class="text">It’s on the label underneath.</div></td>
-        <td class="where">Under Point at the code on the hub</td>
+        <td class="where">Under Scan the code on the hub</td>
       </tr>
       <tr>
         <td class="key">labelWhy</td>
-        <td><div class="text">The code says this hub is the one in your hands, not one next door. Nothing is joined: your phone stays on your Wi‑Fi.</div></td>
+        <td><div class="text">The code confirms this is your hub and not a neighbor’s. Your phone stays on your Wi‑Fi.</div></td>
         <td class="where">In the tray under the camera</td>
       </tr>
       <tr>
         <td class="key">labelType</td>
-        <td><div class="text">Type the code under it instead</div></td>
+        <td><div class="text">Type the code instead</div></td>
         <td class="where">Button in the tray under the camera; opens a box for the eight characters printed under the code</td>
       </tr>
       <tr>
         <td class="key">noCamera</td>
-        <td><div class="text">The camera isn’t available here, so type the eight characters printed under the code.</div></td>
+        <td><div class="text">The camera isn’t available. Type the 8 characters printed under the code instead.</div></td>
         <td class="where">Instead of the camera, when the phone won't give the app its camera</td>
       </tr>
       <tr>
         <td class="key">typeTitle</td>
-        <td><div class="text">The code under it</div></td>
+        <td><div class="text">Type the code</div></td>
         <td class="where">Heading when typing the label's eight characters</td>
       </tr>
       <tr>
         <td class="key">typeLede</td>
-        <td><div class="text">Eight letters and numbers, printed under the square code on the hub’s label.</div></td>
-        <td class="where">Under The code under it</td>
+        <td><div class="text">It’s the 8 letters and numbers printed under the square code on the hub’s label.</div></td>
+        <td class="where">Under Type the code</td>
       </tr>
       <tr>
         <td class="key">typeLabel</td>
@@ -19939,17 +19939,17 @@
       </tr>
       <tr>
         <td class="key">carryOn</td>
-        <td><div class="text">Carry on</div></td>
+        <td><div class="text">Continue</div></td>
         <td class="where">Button under the typed code, and on the last screen once the hub is on the Wi-Fi</td>
       </tr>
       <tr>
         <td class="key">proving</td>
-        <td><div class="text">Checking it’s this hub…</div></td>
+        <td><div class="text">Checking the code…</div></td>
         <td class="where">While the phone and the hub check the code from the label, a second or two</td>
       </tr>
       <tr>
         <td class="key">wrongCode</td>
-        <td><div class="text">That code isn’t this hub’s. Check it’s the label on the hub next to you.</div></td>
+        <td><div class="text">That code doesn’t match this hub. Check the label on the hub next to you.</div></td>
         <td class="where">When the code read or typed is not the label of the hub this phone found</td>
       </tr>
       <tr>
@@ -19964,7 +19964,7 @@
       </tr>
       <tr>
         <td class="key">lost</td>
-        <td><div class="text">The hub stopped answering. Stay near it and try again.</div></td>
+        <td><div class="text">The hub stopped answering. Move closer to it and try again.</div></td>
         <td class="where">When the Bluetooth link to the hub drops, or it doesn't answer</td>
       </tr>
       <tr>
@@ -19974,27 +19974,27 @@
       </tr>
       <tr>
         <td class="key">wifiLede</td>
-        <td><div class="text">These are the networks the hub can hear from where it is, and it will use the one you pick.</div></td>
+        <td><div class="text">These are the Wi‑Fi networks the hub can see from where it is.</div></td>
         <td class="where">Under Which Wi‑Fi is yours?</td>
       </tr>
       <tr>
         <td class="key">wifiListening</td>
-        <td><div class="text">Listening for Wi‑Fi…</div></td>
+        <td><div class="text">Looking for Wi‑Fi networks…</div></td>
         <td class="where">While the hub looks for networks, before the list</td>
       </tr>
       <tr>
         <td class="key">wifiOther</td>
         <td><div class="text">A network that isn’t listed</div></td>
-        <td class="where">Last row of the list of networks; opens a box for its name</td>
+        <td class="where">Last row of the list of networks; opens a box for its name<div class="note">The same words as the panel's own Wi‑Fi list in setup (setup.wifiNotListed)</div></td>
       </tr>
       <tr>
         <td class="key">wifiOtherLabel</td>
-        <td><div class="text">The network’s name</div></td>
+        <td><div class="text">Network name</div></td>
         <td class="where">Box for the name of a network that isn't listed</td>
       </tr>
       <tr>
         <td class="key">wifiFar</td>
-        <td><div class="text">If your Wi‑Fi isn’t here, the hub is too far from the router. A cable to the router works too, and then nothing is asked.</div></td>
+        <td><div class="text">If your Wi‑Fi isn’t listed, the hub may be too far from the router. Move it closer, or connect it to the router with a cable.</div></td>
         <td class="where">Under the list of networks</td>
       </tr>
       <tr>
@@ -20024,17 +20024,17 @@
       </tr>
       <tr>
         <td class="key">trying</td>
-        <td><div class="text">Trying <span class="hole">{ssid}</span>…</div></td>
+        <td><div class="text">Connecting to <span class="hole">{ssid}</span>…</div></td>
         <td class="where">While the hub tries the network; {ssid} is its name<div class="note">Takes a few seconds; up to four minutes before it gives up</div></td>
       </tr>
       <tr>
         <td class="key">wrongPassword</td>
-        <td><div class="text"><span class="hole">{ssid}</span> said no to that password. It’s often on a sticker on the router.</div></td>
+        <td><div class="text">The password for <span class="hole">{ssid}</span> is incorrect. It’s often printed on a sticker on the router.</div></td>
         <td class="where">When the router refused the password; {ssid} is the network</td>
       </tr>
       <tr>
         <td class="key">unreachable</td>
-        <td><div class="text">The hub couldn’t get onto <span class="hole">{ssid}</span> from where it is. Try it nearer the router, or with a cable.</div></td>
+        <td><div class="text">The hub couldn’t connect to <span class="hole">{ssid}</span>. Move it closer to the router, or connect it with a cable.</div></td>
         <td class="where">When the hub couldn't connect for a reason other than the password; {ssid} is the network</td>
       </tr>
       <tr>
@@ -20049,7 +20049,7 @@
       </tr>
       <tr>
         <td class="key">holding</td>
-        <td><div class="text">The hub keeps listening to this phone while it tries, so nothing has to be found again.</div></td>
+        <td><div class="text">You won’t need to scan the code again.</div></td>
         <td class="where">Under Try again after a wrong password</td>
       </tr>
       <tr>
@@ -20059,23 +20059,23 @@
       </tr>
       <tr>
         <td class="key">onLede</td>
-        <td><div class="text">Next come a few questions about the house, and your phone is already where it needs to be.</div></td>
+        <td><div class="text">Next you’ll answer a few questions about your house.</div></td>
         <td class="where">Under Your hub is on …</td>
       </tr>
       <tr>
         <td class="key">onNote</td>
-        <td><div class="text">Opens Welcome home, the house’s own first questions.</div></td>
-        <td class="where">Under Carry on on the last screen</td>
+        <td><div class="text">Opens the rest of setup in your browser.</div></td>
+        <td class="where">Under Continue on the last screen<div class="note">Continue opens the hub's own setup at http://&lt;hub&gt;.local/, which the app hands to the system browser</div></td>
       </tr>
       <tr>
         <td class="key">notFoundTitle</td>
-        <td><div class="text">It isn’t found yet</div></td>
+        <td><div class="text">No hub found yet</div></td>
         <td class="where">Heading when nothing has been found after twenty seconds of looking, or Bluetooth isn't available</td>
       </tr>
       <tr>
         <td class="key">plugged</td>
         <td><div class="text">Is it plugged in?</div></td>
-        <td class="where">First check on It isn't found yet</td>
+        <td class="where">First check on No hub found yet</td>
       </tr>
       <tr>
         <td class="key">pluggedSub</td>
@@ -20085,7 +20085,7 @@
       <tr>
         <td class="key">near</td>
         <td><div class="text">Are you near it?</div></td>
-        <td class="where">Second check on It isn't found yet</td>
+        <td class="where">Second check on No hub found yet</td>
       </tr>
       <tr>
         <td class="key">nearSub</td>
@@ -20095,52 +20095,52 @@
       <tr>
         <td class="key">bluetooth</td>
         <td><div class="text">Is Bluetooth on?</div></td>
-        <td class="where">Third check on It isn't found yet</td>
+        <td class="where">Third check on No hub found yet</td>
       </tr>
       <tr>
         <td class="key">bluetoothSub</td>
-        <td><div class="text">And allowed for Elyir Home, in Settings.</div></td>
+        <td><div class="text">And allowed for Elyir Home in Settings.</div></td>
         <td class="where">Under Is Bluetooth on?</td>
       </tr>
       <tr>
         <td class="key">bluetoothOff</td>
         <td><div class="text">Bluetooth is off on this phone. Turn it on to find the hub.</div></td>
-        <td class="where">On It isn't found yet, when the phone says Bluetooth is off</td>
+        <td class="where">On No hub found yet, when the phone says Bluetooth is off</td>
       </tr>
       <tr>
         <td class="key">bluetoothDenied</td>
         <td><div class="text">Elyir Home isn’t allowed to use Bluetooth. You can change that in Settings.</div></td>
-        <td class="where">On It isn't found yet, when Bluetooth was refused for the app</td>
+        <td class="where">On No hub found yet, when Bluetooth was refused for the app</td>
       </tr>
       <tr>
         <td class="key">or</td>
         <td><div class="text">Or</div></td>
-        <td class="where">Small heading between the checks and the other way in, on It isn't found yet</td>
+        <td class="where">Small heading between the checks and the other way in, on No hub found yet</td>
       </tr>
       <tr>
         <td class="key">ownWifi</td>
         <td><div class="text">Use the hub’s own Wi‑Fi</div></td>
-        <td class="where">Row on It isn't found yet; reads the code on the hub and joins the Wi-Fi the hub makes for itself</td>
+        <td class="where">Row on No hub found yet; reads the code on the hub and joins the Wi-Fi the hub makes for itself</td>
       </tr>
       <tr>
         <td class="key">ownWifiSub</td>
-        <td><div class="text">Point at the code on it. Your phone joins it for a minute, then comes back.</div></td>
+        <td><div class="text">Scan the code on the hub. Your phone joins the hub’s Wi‑Fi for a minute, then switches back.</div></td>
         <td class="where">Under Use the hub's own Wi‑Fi</td>
       </tr>
       <tr>
         <td class="key">ownWifiNoName</td>
-        <td><div class="text">That code is only the eight characters. Point at the square code instead, so the phone knows which Wi‑Fi to join.</div></td>
+        <td><div class="text">To join the hub’s Wi‑Fi, scan the square code. The typed code doesn’t say which network to join.</div></td>
         <td class="where">When the hub's own Wi-Fi is chosen and the code was typed rather than read</td>
       </tr>
       <tr>
         <td class="key">ownWifiRefused</td>
-        <td><div class="text">The phone didn’t join the hub’s Wi‑Fi. Try again, or use a cable to the router.</div></td>
+        <td><div class="text">This phone couldn’t join the hub’s Wi‑Fi. Try again, or connect the hub to your router with a cable.</div></td>
         <td class="where">When joining the hub's own Wi-Fi was refused or failed</td>
       </tr>
       <tr>
         <td class="key">lookAgain</td>
         <td><div class="text">Look again</div></td>
-        <td class="where">Button on It isn't found yet</td>
+        <td class="where">Button on No hub found yet</td>
       </tr>
       <tr>
         <td class="key">back</td>
