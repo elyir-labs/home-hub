@@ -92,7 +92,8 @@ two and no house is ever without a way in.
 1. `houses.elyir.app` onto Pages (with the certificate recipe from step 3). Done 23 December. `printers.elyir.app` waits
    for item 5: its files are astromech's, and the box stays for the printers anyway.
 2. The Worker on D1, on a name of its own to try it (`api-next.elyir.app`): the service's routes and tests ported,
-   Cloudflare TURN, notifications, and the Durable Object door.
+   Cloudflare TURN, notifications, and the Durable Object door. Done 23 December (`cloud/api/`), and tried live with a
+   name made and released for it: a hub's socket, a phone's call answered through it, and Cloudflare's TURN logins.
 3. `door` on the hub and the channel in the Elyir Home app, the panel over it, video included. Tried on the maker's
    house against `api-next`, from a phone on mobile data and at home.
 4. The switch: the service's rows copied, `api.elyir.app` moved to the Worker, hubs swap `frpc` for `door` with their
@@ -105,3 +106,20 @@ two and no house is ever without a way in.
 ## What it costs
 
 The Workers paid plan ($5 a month) for headroom, Durable Objects inside it, and TURN past 1 TB a month. No new vendor.
+
+## The door's messages
+
+What `cloud/api/src/door.ts` passes, for `door` on the hub and the channel in the app (item 3) to be built against.
+
+- The hub dials `wss://api.elyir.app/houses/<name>/door` with `Authorization: Bearer <the house's secret>`, over IPv4
+  (so `/nearby`, which is IPv4 only, sees the same address a phone at home does). A house that isn't carried is refused
+  with 403. A newer socket replaces an older one, which is closed with 4000. The text `ping` is answered `pong` without
+  waking the object, so a hub can keep the line open as often as its network needs.
+- A phone sends `POST /houses/<name>/call` with any JSON object up to 16 KB, and nothing that identifies it to the
+  Worker. The hub hears `{"call": <id>, "from": <the phone's address>, "body": <what it sent>}` and answers
+  `{"answer": <id>, "body": <anything>, "turn": true|false}` within 15 seconds. The phone gets `{"answer": <body>}`, with
+  `"ice": {"iceServers": [...], "until": <seconds>}` beside it when the hub said `turn`. 503 if no hub is connected, 504
+  if it didn't answer, 429 past 30 calls a minute to one house, 404 for a house that isn't carried.
+- So a call is two of these: the knock, where the phone proves which phone it is with what it got at pairing and the hub
+  says `turn` only for a phone it knows (so a stranger can't mint TURN logins on the house's account), then the offer
+  and the answer. The object never reads either.

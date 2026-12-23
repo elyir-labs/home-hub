@@ -1,0 +1,16 @@
+// The registration service and each house's door as a Worker on D1 (docs/away-direct.md). Where it answers is
+// cloud/terraform/'s (api.tf), never here, so a deploy changes the code and nothing about its address.
+{
+  "name": "elyir-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "d1_databases": [{ "binding": "DB", "database_name": "elyir-api", "database_id": "set-by-deploy" }],
+  "durable_objects": { "bindings": [{ "name": "DOORS", "class_name": "Door" }] },
+  "migrations": [{ "tag": "doors", "new_sqlite_classes": ["Door"] }],
+  "observability": { "enabled": true },
+  "vars": {
+    "ZONE": "elyir.app",
+    "NEARBY_ORIGINS": "https://printers.elyir.app,https://houses.elyir.app,https://home.elyir.com,http://localhost:5173,http://localhost:5174"
+  }
+}

@@ -29,13 +29,13 @@ variable "app_zone" {
 variable "app_names" {
   description = "Names under app_zone that Cloudflare answers (names.tf): each gets a custom hostname and its certificate."
   type        = list(string)
-  default     = ["houses"]
+  default     = ["houses", "api-next"]
 }
 
 variable "app_names_live" {
   description = "Of app_names, those whose record points at Cloudflare. Add a name once its certificate is issued."
   type        = list(string)
-  default     = ["houses"]
+  default     = ["houses", "api-next"]
 }
 
 variable "names_token" {
@@ -43,4 +43,10 @@ variable "names_token" {
   type        = string
   default     = ""
   sensitive   = true
+}
+
+variable "api_deployed" {
+  description = "Whether cloud/api/deploy.sh has put the Worker up, so its route can point at it (api.tf)."
+  type        = bool
+  default     = true
 }

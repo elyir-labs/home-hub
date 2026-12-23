@@ -63,7 +63,7 @@ RESERVED = frozenset("""
     api relay www mail smtp imap pop ftp ns ns1 ns2 dns home lan local localhost admin root operator
     status help support billing pay account accounts login signin auth app apps elyir hub hubs test
     selftest staging dev _acme-challenge printers nearby houses cloud cloud-staging printers-staging
-    bench bench-box elyir-bench
+    bench bench-box elyir-bench api-next
 """.split())
 
 # The one name carried outside the zone: the Houses app at its own address, home.elyir.com (design/one-app/, A).
