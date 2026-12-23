@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { addLink, codeOf, houseToOpen, iphoneSafari, nearby, originOf, pretendAt, deviceOf, phoneName } from '../houses/src/houses'
+import { addLink, channelFor, chooseChannel, codeOf, houseToOpen, iphoneSafari, nearby, originOf, pretendAt, deviceOf, phoneName } from '../houses/src/houses'
 
 /* The Houses app's rules, pinned to design/houses/ (B, and The app). */
 
@@ -87,5 +87,23 @@ describe('the name the house is shown', () => {
   it('tells an iPad that says it is a Mac by its touch', () => {
     expect(deviceOf('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', true)).toBe('iPad')
     expect(deviceOf('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', false)).toBe('phone')
+  })
+})
+
+describe('the direct connection, tried on one phone first (docs/away-direct.md)', () => {
+  afterEach(() => chooseChannel('off'))
+  it('is off until this phone is told, and then names our own door only', () => {
+    expect(channelFor({ id: 'h-abc', door: 'sha-256 AA' })).toBeNull()
+    chooseChannel('next')
+    expect(channelFor({ id: 'h-abc', door: 'sha-256 AA' })).toEqual({ house: 'h-abc', api: 'https://api-next.elyir.app', fingerprint: 'sha-256 AA' })
+    chooseChannel('on')
+    expect(channelFor({ id: 'h-abc' })).toEqual({ house: 'h-abc', api: 'https://api.elyir.app', fingerprint: null })
+    chooseChannel('https://evil.test')
+    expect(channelFor({ id: 'h-abc' })).toBeNull()
+  })
+  it('is left as it was by a page that says nothing about it', () => {
+    chooseChannel('next')
+    chooseChannel(null)
+    expect(channelFor({ id: 'h-abc' })?.api).toBe('https://api-next.elyir.app')
   })
 })

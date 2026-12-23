@@ -15,7 +15,7 @@
  * (design/account-signin/, B). Back from signing in, the account's code is on the address once: ?elyir_code=.
  */
 import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
-import { claim, houseToOpen, load, reach, standalone, state, type House } from './houses'
+import { chooseChannel, claim, houseToOpen, load, reach, standalone, state, type House } from './houses'
 import { arriving, carriedFrom, leaving, moves } from './moving'
 import { askedFor } from './push'
 import { codeFromAddress, finishSignIn } from './account'
@@ -74,6 +74,11 @@ onUnmounted(() => navigator.serviceWorker?.removeEventListener('message', fromWo
 onMounted(async () => {
   navigator.serviceWorker?.addEventListener('message', fromWorker)
   await load()
+  const trying = new URLSearchParams(location.search)
+  if (trying.has('channel')) {
+    chooseChannel(trying.get('channel'))
+    trying.delete('channel'); history.replaceState(null, '', location.pathname + (trying.size ? `?${trying}` : ''))
+  }
   // Elyir Home's own address (design/home-move/, A): a browser tab at the old one goes there, houses and all.
   if (moves(location.hostname, standalone(), !!shell)) {
     const to = await leaving(state.houses, location)

@@ -15,7 +15,7 @@
  * On, it has two kinds under it, each with a switch of its own (TellsPart.vue).
  */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { baseOf, glance, reach, save, state, type House } from './houses'
+import { baseOf, channelFor, glance, reach, save, state, type House } from './houses'
 import { fineFor, lineFor, look, pushShown, pushing, turnOff, turnOn } from './push'
 import { osOf, postToShell, shell, sideColumn } from './shell'
 import { linkCode } from './account'
@@ -46,8 +46,11 @@ function onMessage(ev: MessageEvent) {
   if (!base.value || ev.origin !== new URL(base.value).origin) return      // only the house we loaded
   const m = ev.data
   if (m?.type === 'houses:ready') {
-    tellHouse('houses:token', { token: house.value.token, lan: house.value.lan || null, name: house.value.name, others: others.value })
+    tellHouse('houses:token', { token: house.value.token, lan: house.value.lan || null, name: house.value.name, others: others.value, channel: channelFor(house.value) })
     tellHouse('houses:column', { column: sideColumn.value })
+  } else if (m?.type === 'houses:pinned') {
+    // Only a house with no certificate kept takes the one its panel was first shown; the house's own word wins (reach).
+    if (!house.value.door && typeof m.fingerprint === 'string') { house.value.door = m.fingerprint; save(house.value) }
   } else if (m?.type === 'houses:status') {
     connected.value = !!m.connected
   } else if (m?.type === 'houses:link') {

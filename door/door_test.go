@@ -81,7 +81,7 @@ func (c *cloudflare) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		c.wmu.Unlock()
 		select {
 		case b := <-ch:
-			w.Write(b)
+			json.NewEncoder(w).Encode(map[string]json.RawMessage{"answer": b})
 		case <-time.After(10 * time.Second):
 			http.Error(w, "late", 504)
 		}
@@ -195,9 +195,11 @@ func (r *rig) call(body any) map[string]any {
 		r.t.Fatal(err)
 	}
 	defer resp.Body.Close()
-	var out map[string]any
+	var out struct {
+		Answer map[string]any `json:"answer"`
+	}
 	json.NewDecoder(resp.Body).Decode(&out)
-	return out
+	return out.Answer
 }
 
 // phone is what the Elyir Home app does: an offer with every candidate in it, sent through Cloudflare, and the

@@ -21,6 +21,7 @@
  */
 import type { Spoken } from './api'
 import { hushClip, playClip } from './chime'
+import { send, viaChannel } from './door'
 import { locale } from './lang'
 
 /* Only one thing ever speaks. Within a panel that is this variable: a second answer stops the first
@@ -54,12 +55,15 @@ export function speak(answer: { speak?: Spoken | null; spoken?: string | null } 
 function play(url: string, done?: () => void): boolean {
   /* through the sound the tap woke, which an iPhone allows seconds later; a plain element where there is none */
   if (playClip(url, done)) return true
-  const a = new Audio(url)
+  // Over the channel the clip is the hub's, not this page's, so it plays from a copy held here.
+  const held = viaChannel()
+  const a = held ? new Audio() : new Audio(url)
   mouth = a
   a.addEventListener('ended', () => { if (mouth === a) { mouth = null; done?.() } })
   /* A clip that will not play is not worth a word to anybody: the sentence is already on the screen,
      and a house that interrupts itself to apologize for its loudspeaker is worse than a quiet one. */
-  a.play().catch((e) => { if (mouth === a) mouth = null; console.warn('[mouth] could not play the answer', e) })
+  const playing = held ? send(url).then(r => r.blob()).then(x => { a.src = URL.createObjectURL(x); return a.play() }) : a.play()
+  playing.catch((e) => { if (mouth === a) mouth = null; console.warn('[mouth] could not play the answer', e) })
   return true
 }
 
