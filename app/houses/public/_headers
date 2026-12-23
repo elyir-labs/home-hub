@@ -1,0 +1,11 @@
+# The Elyir Home app's headers on Pages (cloud/terraform/home.tf). They are the relay box's Caddy site for the same app
+# (relay/terraform/cloud-init.yaml.tftpl), with the zone written out, and app/tests/housesHeaders.test.ts holds the two
+# together while both serve it. HTML keeps Pages' own max-age=0 with revalidation, which is the box's no-cache.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.elyir.app; connect-src 'self' https://*.elyir.app wss://*.elyir.app; frame-src https://*.elyir.app; worker-src 'self'; manifest-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=("https://*.elyir.app"), microphone=("https://*.elyir.app"), geolocation=("https://*.elyir.app")
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

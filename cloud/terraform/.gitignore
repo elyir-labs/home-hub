@@ -1,0 +1,4 @@
+.terraform/
+.terraform.lock.hcl.bak
+*.tfplan
+terraform.tfvars

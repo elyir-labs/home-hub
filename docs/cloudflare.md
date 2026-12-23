@@ -1,0 +1,77 @@
+# Everything on Cloudflare: the plan
+
+*Decided 22 December 2026, to be done as soon as it can be. This document is the order the move is
+done in and what each step leaves working. Tick a step off here, with its date and pull requests, when it lands.*
+
+## Why
+
+Three Hetzner servers cost about $33 a month for a product nobody pays for yet: the relay in Ashburn ($20.49 before
+its address), Bench Cloud's production box and Bench Cloud's staging box. A VPN can stand in for away from home, but
+it can't stand in for the servers: the relay box also serves the Elyir Home app, answers every house's at-home name
+and sends notifications to Apple, and Bench's box is where everybody signs in (`account.elyir.com`).
+
+Cloudflare already runs the site, the waitlist, the paintings, the watcher and every database backup (R2). Moving the
+rest there ends at $0 to $5 a month (the Workers paid plan, for headroom), plus Cloudflare's TURN past 1 TB a month,
+with no new vendor.
+
+## What moves where
+
+| Today | On Cloudflare |
+|---|---|
+| The Elyir Home app's files, on the relay box (`home.elyir.com`, `houses.elyir.app`) | Pages, project `elyir-home` (`cloud/terraform/`) |
+| The Printers app's files, on the relay box (`printers.elyir.app`) | Pages, from astromech |
+| The Elyir account (`elyir-account`: Python, aiohttp, SQLite with Litestream) | A Worker on D1. D1 is SQLite, so the tables and the data move as they are; the request layer is rewritten in TypeScript, since aiohttp can't run in a Worker. Google, passkeys (`@simplewebauthn/server`) and Stripe all run there |
+| Bench Cloud (`bench-cloud`: Python, aiohttp, SQLite with Litestream) | A Worker on D1. Backups go straight into R2 through signed upload links, so a large backup never passes through the Worker |
+| Mail over SMTP | The same provider's HTTP API, or Cloudflare's own email sending |
+| The registration service (`relay/service`: names, who has paid, TURN logins) | A Worker on D1 |
+| The video relay (coturn) | Cloudflare's TURN service: 1 TB a month free, then $0.05 a GB. Still encrypted from the house to the phone, so it sees no frame |
+| Notifications to Apple (`relay/service/push.py`) | A Worker, **once a test shows Apple's push servers take a Worker's connection** (they need HTTP/2). If not, Firebase's HTTP API, which adds Google |
+| The nameserver for at-home names (`192-168-1-53.<house>.home.elyir.app`, `relay/service/home.py`) | **Gone.** Phones use only the Elyir Home app, which can remember the hub's own certificate when it pairs and open the hub's address at home directly |
+| The relay itself (frps), for away from home | **Paused**, then a direct encrypted connection from the app to the hub (below) |
+| The Discord bot (Bench's box) | Open: it needs a connection held open, which Workers don't do well. On the NUC, or a Durable Object holding it. Asked at step 3 |
+
+## Away from home
+
+**For now it is paused (C).** The maker reaches the house over a VPN on the home gateway; nobody else uses away yet.
+Nothing on a screen changes: away is already offered only when the service says it can be paid for (`/offer`).
+
+**Then a direct connection from the app (B).** The hub keeps one connection open to a Durable Object, which only
+introduces a phone to the hub. The app then opens WebRTC to the hub, directly or through Cloudflare's TURN when a
+network won't allow it, and carries the panel's requests over a data channel. The app checks the hub's key from
+pairing, so Cloudflare sees only encrypted bytes, as the relay does today. Live camera video already works this way.
+It needs no name per house on `elyir.app`, no frps, no Let's Encrypt through the relay and no nameserver. A browser
+away from home gets nothing, which is fine: away is the app's. Bench's printers reach home the same way
+(`/v1/carry-ticket`), so they follow.
+
+Turned down: a Cloudflare Tunnel per house (Cloudflare would decrypt every house's traffic at its edge, and its terms
+restrict video through it); keeping a box (it is the bill).
+
+**What this takes back.** "A real certificate per hub on `elyir.app`" (10 September) and the hidden per-house names of
+13 December become unnecessary once B is built. Until then they stay as they are.
+
+## What changes about trust
+
+The app's files are served by Cloudflare rather than our box, so Cloudflare could in principle change the code that
+holds a phone's passes, as it already could for `hub.elyir.com`. The relay never could. Bundling the Elyir Home app into
+the native shells (the panel itself still always comes from the hub) would take that away again, and is worth doing with B.
+
+## The order
+
+Each step leaves everything working. Nothing is deleted before what replaces it has run.
+
+1. **The apps' files.** Elyir Home on Pages at `home.elyir.com` first. `houses.elyir.app` follows once a Pages
+   certificate is shown to work in `elyir.app`, whose CAA allows Let's Encrypt only and whose Universal SSL is off on
+   purpose. Then the Printers app. Bench staging's server is destroyed (its volume and buckets kept).
+2. **The account** onto a Worker and D1, at `account.elyir.com`, the same paths and answers, so no app needs a release.
+   The old service stays on the box, unrouted, for a week.
+3. **Bench Cloud** onto a Worker, D1 and R2, the same way. The Discord bot is decided here.
+4. **The registration service, TURN and notifications.** The push test comes first.
+5. **Away from home, B.**
+6. **The servers go**: the relay box, Bench's box, their volumes. Terraform state moves to R2 on the way, so no
+   infrastructure depends on one laptop's files again.
+
+## Where it stands
+
+- **22 December 2026.** Decided. Step 1 started: `cloud/terraform/` makes the `elyir-home` Pages project and moves
+  `home.elyir.com` onto it; `tools/publish-houses.sh` publishes to both Pages and the relay box until `houses.elyir.app`
+  moves too.

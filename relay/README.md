@@ -141,11 +141,10 @@ names under the zone, and never framed itself -- and it uses no camera, micropho
 `/nearby` from a page too.
 
 **Elyir Home at `home.elyir.com`** (design/one-app/, A, decided 18 December 2026) is the same app at its own address,
-outside the zone. The box serves both names from the same Caddy site, with the same files and rules, and the `houses`
-name carries `home.elyir.com` as a second proxy, the one name the service lets a seeded name hold outside the zone
-(`ALSO_CARRIED` in `service/registry.py`). Its DNS record is a gray-cloud CNAME to `houses.elyir.app`, made by
-`site/terraform/home.tf` because that directory owns `elyir.com`. Hubs, the account and Bench Cloud accept the app
-from either address while phones move.
+outside the zone. Since 22 December 2026 it is served by Pages, not this box (`cloud/terraform/home.tf`,
+`docs/cloudflare.md`); `tools/publish-houses.sh` publishes to both. The box's Caddy site and the `houses` name's second
+proxy for it (`ALSO_CARRIED` in `service/registry.py`) are no longer reached and go with the box. Hubs, the account and
+Bench Cloud accept the app from either address while phones move.
 
 **Which printers are on this Wi-Fi** (`nearby.elyir.app`, since 2 October 2026): the service notes the public
 address each house's tunnel logs in from, and `GET https://nearby.elyir.app/nearby` answers with the carried
