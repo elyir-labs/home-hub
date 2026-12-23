@@ -21,14 +21,14 @@ with no new vendor.
 | The Elyir Home app's files, on the relay box (`home.elyir.com`, `houses.elyir.app`) | Pages, project `elyir-home` (`cloud/terraform/`) |
 | The Printers app's files, on the relay box (`printers.elyir.app`) | Pages, from astromech |
 | The Elyir account (`elyir-account`: Python, aiohttp, SQLite with Litestream) | A Worker on D1. D1 is SQLite, so the tables and the data move as they are; the request layer is rewritten in TypeScript, since aiohttp can't run in a Worker. Google, passkeys (`@simplewebauthn/server`) and Stripe all run there |
-| Bench Cloud (`bench-cloud`: Python, aiohttp, SQLite with Litestream) | A Worker on D1. Backups go straight into R2 through signed upload links, so a large backup never passes through the Worker |
+| Bench Cloud (`bench-cloud`: Python, aiohttp, SQLite with Litestream) | A Worker on D1, backups and reports in R2 through the Worker's binding (a printer's backup is about 0.1 MB; the limit is 95 MB, under what a Worker accepts). `cloud.elyir.app` is a custom hostname (below) |
 | Mail over SMTP | The same provider's HTTP API, or Cloudflare's own email sending |
 | The registration service (`relay/service`: names, who has paid, TURN logins) | A Worker on D1 |
 | The video relay (coturn) | Cloudflare's TURN service: 1 TB a month free, then $0.05 a GB. Still encrypted from the house to the phone, so it sees no frame |
 | Notifications to Apple (`relay/service/push.py`) | A Worker, **once a test shows Apple's push servers take a Worker's connection** (they need HTTP/2). If not, Firebase's HTTP API, which adds Google |
 | The nameserver for at-home names (`192-168-1-53.<house>.home.elyir.app`, `relay/service/home.py`) | **Gone.** Phones use only the Elyir Home app, which can remember the hub's own certificate when it pairs and open the hub's address at home directly |
 | The relay itself (frps), for away from home | **Paused**, then a direct encrypted connection from the app to the hub (below) |
-| The Discord bot (Bench's box) | Open: it needs a connection held open, which Workers don't do well. On the NUC, or a Durable Object holding it. Asked at step 3 |
+| The Discord bot (Bench's box) | Inside Bench's Worker, with no connection held open: Discord sends buttons and slash commands over HTTP, and a cron each minute reads #help through Discord's API (chosen at step 3) |
 
 ## Away from home
 
@@ -82,3 +82,13 @@ Each step leaves everything working. Nothing is deleted before what replaces it 
   admin.elyir.com's signing in, and Bench's Caddy hands `cloud.elyir.dev`'s account paths on to it. Every row was copied,
   108 of them. The Python service is stopped on Bench's box, not removed, and goes after a week (29 December) if nothing
   needed it; elyir-account's README says how to go back until then.
+- **23 December 2026.** Step 3 switched over at 07:27 UTC (bench-cloud#14). Bench Cloud and its Discord bot are one
+  Worker on D1 and R2 (bench-cloud `worker/`, 125 tests); every row was copied, 83 of them. elyir.dev's proxied names
+  are IPv4 only now, for the rule that a restore comes from the address a printer was last seen on. The account's paths
+  on Bench's names go straight to the account's Worker by routes, so nothing on the box serves anything. Bench's Python
+  service and bot are stopped on the box, not removed; bench-cloud's README says how to go back.
+  **A name in `elyir.app` can't be a Workers custom domain (or, likely, a Pages one):** Cloudflare orders a
+  certificate for the apex and a wildcard there, which the zone's CAA refuses, on purpose. What works is a custom
+  hostname of `elyir.dev` (Cloudflare for SaaS, free for 100 names): the record in `elyir.app` stays a gray CNAME to
+  `cloud-origin.elyir.dev`, whose own CAA allows Cloudflare's CAs for that one name and never a wildcard. The house
+  zone's CAA is unchanged. `houses.elyir.app` should move to Pages the same way.
