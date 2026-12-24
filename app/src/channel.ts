@@ -51,6 +51,7 @@ export function fingerprintIn(sdp: string): string {
 }
 
 export class Unreached extends Error {
+  /** refused: the house said it doesn't know this phone's pass; anything else is not getting through to it. */
   why: 'refused' | 'impostor' | 'unanswered' | 'closed'
   constructor(message: string, why: Unreached['why']) { super(message); this.why = why }
 }
@@ -91,9 +92,12 @@ export class Channel {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, ts, proof }),
       })
     } catch { throw new Unreached('The door did not answer.', 'unanswered') }
-    if (!r.ok) throw new Unreached(`The door said ${r.status}.`, r.status === 404 ? 'refused' : 'unanswered')
+    if (!r.ok) throw new Unreached(`The door said ${r.status}.`, 'unanswered')
     const got = await r.json() as { answer?: { ok?: boolean; door?: string; sdp?: string }; ice?: { iceServers: RTCIceServer[] } }
-    if (!got.answer?.ok) throw new Unreached("The house didn't know this phone.", 'refused')
+    if (!got.answer?.ok) {
+      if (body.kind === 'knock') throw new Unreached("The house didn't know this phone.", 'refused')
+      throw new Unreached('The hub could not take the connection.', 'unanswered')
+    }
     return got
   }
 

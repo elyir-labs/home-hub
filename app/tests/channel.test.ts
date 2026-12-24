@@ -53,9 +53,9 @@ describe('certificates', () => {
 describe('a knock turned away', () => {
   const pin = { house: 'h-x', api: 'https://api.test', token: 'pass-1', fingerprint: FP }
 
-  it('by a house the door does not carry', async () => {
+  it('by a door that carries no such house, which is not getting through rather than a stranger', async () => {
     const { fetch } = answering(said({ detail: 'no' }, 404))
-    await expect(new Channel(pin, { fetch, rtc: noRtc }).ready()).rejects.toMatchObject({ why: 'refused' })
+    await expect(new Channel(pin, { fetch, rtc: noRtc }).ready()).rejects.toMatchObject({ why: 'unanswered' })
   })
 
   it('by a door that is busy or out', async () => {
