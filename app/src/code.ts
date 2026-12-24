@@ -42,7 +42,11 @@ export async function request(url: string, init: RequestInit = {}): Promise<Resp
     const code = saved()
     const headers = withToken(new Headers(init.headers ?? {}))
     if (code) headers.set('X-Hub-Code', code)
-    return send(url, { ...init, headers }).catch(() => { throw Object.assign(new Error(NOT_ANSWERING), { plain: true, unreached: true }) })   // the channel, the hub's name at home, or this page's own origin (door.ts)
+    return send(url, { ...init, headers }).catch((e) => {
+      // A knock the house turned down is the house not knowing this phone, as a 401 says when it is asked directly.
+      if (e?.why === 'refused') return Response.json({ detail: 'phone' }, { status: 401 })
+      throw Object.assign(new Error(NOT_ANSWERING), { plain: true, unreached: true })
+    })   // the channel, the hub's name at home, or this page's own origin (door.ts)
   }
   if (inApp) await carried()
   let r = await go(), wrong = false
