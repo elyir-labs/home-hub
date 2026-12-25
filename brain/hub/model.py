@@ -251,6 +251,28 @@ class Room:
     colors: list = field(default_factory=list)
 
 
+
+def _when(v) -> float | None:
+    if isinstance(v, (int, float)): return float(v)
+    try: return datetime.fromisoformat(str(v)).timestamp()
+    except ValueError: return None
+
+
+def made_for_a_device(areas, ha_devices) -> set[str]:
+    """Rooms the engine made by itself. An integration that reports where a device lives (an Apple TV, a HomePod)
+    has the engine make a room of that name the moment the device arrives, and Apple's own names are the device's
+    ("ATV", "Left", "Right"). Once the device is put in a real room, that room is left empty and reads as a device
+    in the list of rooms. A room somebody made never shares a device's name and its second of arrival."""
+    arrived = {}
+    for d in ha_devices:
+        name, at = (d.get("name_by_user") or d.get("name") or "").strip().casefold(), _when(d.get("created_at"))
+        if name and at is not None: arrived.setdefault(name, []).append(at)
+    out = set()
+    for a in areas:
+        at = _when(a.get("created_at"))
+        if at is not None and any(abs(at - t) <= 5 for t in arrived.get(a["name"].strip().casefold(), [])): out.add(a["area_id"])
+    return out
+
 class Home:
     def __init__(self):
         self.rooms: dict[str, Room] = {}
@@ -554,6 +576,8 @@ class Home:
             self.companions[e["entity_id"]] = (cid, kind)
             self.told[cid].update(told_by(kind, s))
         for cid, told in self.told.items(): self.devices[cid].attrs.update(told)
+        for rid in made_for_a_device(areas, ha_devices):
+            if not self.rooms[rid].devices: del self.rooms[rid]
         return self
 
     def lead_for(self, hw: str | None) -> str:
