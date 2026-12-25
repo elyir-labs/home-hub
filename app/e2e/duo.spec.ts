@@ -121,6 +121,21 @@ test.describe('the Duo open', () => {
     await expect(page.locator('.split-pane .back:not(.room-edit)')).toHaveCount(0)        // nothing to go back to: the list is beside it
     expect(await pastTheColumn(page, OPEN.width - COLUMN)).toEqual([])
   })
+
+  test('the panes run to the foot as drawn, and what scrolls ends clear of the home bar', async ({ page }) => {
+    await withInsets(page, OPEN, { right: COLUMN, bottom: 30 })
+    await page.goto('/?face=glass&at=19:40', { waitUntil: 'networkidle' })
+    await page.locator('.dock-place', { hasText: 'Rooms' }).click()
+    await expect(page.locator('.split-pane h1')).toBeVisible()
+    await expect.poll(() => page.evaluate(() => ['.split-rooms', '.split-pane'].map(s => Math.round(innerHeight - document.querySelector(s)!.getBoundingClientRect().bottom))))
+      .toEqual([18, 18])   // once the page has finished arriving
+    const ends = await page.evaluate(() => ['.split-rooms', '.split-scroll'].map(s => {
+      const e = document.querySelector(s)!; e.scrollTop = e.scrollHeight
+      const last = [...e.querySelectorAll('.split-room, .tile')].pop()!.getBoundingClientRect()
+      return Math.round(e.getBoundingClientRect().bottom - last.bottom)
+    }))
+    for (const gap of ends) expect(gap).toBeGreaterThanOrEqual(30)
+  })
 })
 
 test.describe('screens without a column are as they were', () => {

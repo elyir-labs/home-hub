@@ -157,7 +157,7 @@
       "y": 1710,
       "w": 890,
       "page": "open",
-      "text": "C — A’S COLUMN, WITH THE ROOMS AND THE OPEN ROOM SIDE BY SIDE\n\nOn the open screen Rooms becomes two panes, the way Settings is on an iPad: every room down the left with what is on in it, the room you picked on the right with its things and its scenes. Home stays as in A. When the phone folds, the open room is what you see.\n\nFor: the open Duo is about the size of a small tablet held sideways, and this is what tablets do with that width. Against: a second arrangement of Rooms to build and keep, used only on wide screens held in the hand."
+      "text": "C — A’S COLUMN, WITH THE ROOMS AND THE OPEN ROOM SIDE BY SIDE\n\nOn the open screen Rooms becomes two panes, the way Settings is on an iPad: every room down the left with what is on in it, the room you picked on the right with its things and its scenes. Home stays as in A. When the phone folds, the open room is what you see.\n\nFor: the open Duo is about the size of a small tablet held sideways, and this is what tablets do with that width. Against: a second arrangement of Rooms to build and keep, used only on wide screens held in the hand.\n\nBuilt (25 December 2026): both panes run to 18px off the foot, as drawn. A room or a list longer than the screen scrolls inside its pane and fades out at the pane's edge rather than being sliced there, and once scrolled to the end it stops clear of the phone's home bar."
     }
   ]
 }
