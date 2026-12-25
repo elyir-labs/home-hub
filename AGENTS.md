@@ -695,8 +695,9 @@ Do not reopen these, and do not propose around them.
   one side only (`columnOf` in `app/src/column.ts`); a phone on its side has one at both ends and is unchanged.
   The page cannot hear it inside the app (WebKit there reports no inset, and a framed house hears none anyway), so the
   iOS app says it as `window.shellColumn` and the Houses app passes it to the house (`docs/apps.md`); the app's word
-  wins over the page's own measuring. Pinned by `app/tests/column.test.ts`, `app/e2e/duo.spec.ts` (which gives
-  Chromium the real inset over CDP), the column test in `app/e2e/houses.spec.ts`, and the app's `ColumnTests`.
+  wins over the page's own measuring. In a browser or from the Home Screen, where no app says it, the Houses app reads
+  its own safe area and passes that on (`sideColumn` in `app/houses/src/shell.ts`). Pinned by `app/tests/column.test.ts`, `app/e2e/duo.spec.ts` (which gives
+  Chromium the real inset over CDP), the two column tests in `app/e2e/houses.spec.ts`, and the app's `ColumnTests`.
 - **A hub being worked on has a page for it, and a hub in a house does not show one** (22 October, `design/developer/`,
   B with C's rule). For working on the hub is a page on This house's list, there from the start on a hub following
   development, main or a branch, and on a release hub only after seven taps on the version and the passcode; Take this

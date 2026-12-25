@@ -4,6 +4,7 @@
    letters. Each house's panel is told the same, because what the stores allow is decided there
    (design/store-app/, C). Kept for the session: the address loses its query once the app moves on. */
 import { shallowRef } from 'vue'
+import { columnOf, measure } from '../../src/column'
 
 export function shellQuery(search: string): string {
   const q = new URLSearchParams(search)
@@ -45,9 +46,12 @@ export function postToShell(m: ToShell, os: ShellOs | null = osOf(shell), w: Nat
   return false
 }
 
-/* The store app says where a phone keeps its side column (the iPhone Duo; design/duo/, A) on the Houses app's own
-   window, and each house is told it, since a framed house hears no safe area of its own. */
-export const sideColumn = shallowRef<unknown>((globalThis as { shellColumn?: unknown }).shellColumn ?? null)
+/* Where a phone keeps its side column (the iPhone Duo; design/duo/, A). The store app says it on the Houses app's
+   own window, because WebKit there reports no inset; in a browser or from the Home Screen the page reads its own
+   safe area. Either way each house is told it, since a framed house hears no safe area of its own. */
+let saidByApp = (globalThis as { shellColumn?: unknown }).shellColumn !== undefined
+const onPage = () => (globalThis.document?.body ? columnOf(measure()) : null)
+export const sideColumn = shallowRef<unknown>(saidByApp ? (globalThis as { shellColumn?: unknown }).shellColumn ?? null : onPage())
 
 /** The app's own pages keep clear of the column: --side-left and --side-right, in houses.css. */
 export function sideInsets(c: unknown): { left: string; right: string } {
@@ -61,8 +65,15 @@ function keepClear(c: unknown) {
   root?.style.setProperty('--side-left', s.left)
   root?.style.setProperty('--side-right', s.right)
 }
+function setColumn(c: unknown) {
+  if (JSON.stringify(c ?? null) !== JSON.stringify(sideColumn.value ?? null)) sideColumn.value = c ?? null
+  keepClear(sideColumn.value)
+}
 keepClear(sideColumn.value)
-globalThis.addEventListener?.('shell:column', ev => { sideColumn.value = (ev as CustomEvent).detail ?? null; keepClear(sideColumn.value) })
+globalThis.addEventListener?.('shell:column', ev => { saidByApp = true; setColumn((ev as CustomEvent).detail) })
+const reread = () => { if (!saidByApp) setColumn(onPage()) }
+globalThis.addEventListener?.('resize', reread)
+globalThis.screen?.orientation?.addEventListener?.('change', reread)
 
 let handed = ''
 export function handHouses(houses: ShellHouse[], os: ShellOs | null = osOf(shell), w: Native = window as Native) {
