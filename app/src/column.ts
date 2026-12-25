@@ -32,8 +32,9 @@ export const WIDE_BESIDE = 640
 export const wideBeside = (width: number, c: Column | null) => !!c && width - c.width >= WIDE_BESIDE
 
 /* Read off the page, because env() is the only place the phone says it: an element padded by the insets,
-   measured, and measured again when the screen turns or unfolds. */
-function measure(): Insets {
+   measured, and measured again when the screen turns or unfolds. The Houses app in a browser reads it the same
+   way, on its own window, and tells the house it frames. */
+export function measure(): Insets {
   const probe = document.createElement('div')
   probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)'
   document.body.appendChild(probe)

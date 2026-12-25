@@ -295,6 +295,25 @@ test('the store app\'s word about the phone\'s side column reaches the house it 
   await expect(shell).not.toHaveAttribute('data-column', /./)
 })
 
+/* The same in a browser or from the Home Screen, where no store app says it: the Houses app reads the column off
+   its own safe area (given to Chromium through CDP, as in duo.spec.ts) and keeps its own pages clear of it. */
+test('in a browser the Houses app reads the phone\'s side column itself and tells the house it frames', async ({ page }) => {
+  await fresh(page)
+  await page.setViewportSize({ width: 466, height: 678 })
+  const cdp = await page.context().newCDPSession(page)
+  const insets = (right: number) => ({ insets: { top: 0, topMax: 0, left: 0, leftMax: 0, bottom: 0, bottomMax: 0, right, rightMax: right } })
+  await cdp.send('Emulation.setSafeAreaInsetsOverride' as any, insets(84))
+  await page.goto(`${APP}/`)
+  await expect(page.locator('body')).toHaveCSS('padding-right', '84px')
+  await page.getByRole('button', { name: 'Try a pretend home' }).click()
+  const shell = page.frameLocator('.hs-frame').locator('.shell')
+  await expect(shell).toHaveAttribute('data-column', 'right')
+  await expect(shell).toHaveAttribute('style', /--column: 84px/)
+  await cdp.send('Emulation.setSafeAreaInsetsOverride' as any, insets(0))
+  await page.setViewportSize({ width: 467, height: 678 })
+  await expect(shell).not.toHaveAttribute('data-column', /./)
+})
+
 // ---- the store app around it (design/store-app/, C, chosen 19 October 2026) ------------------------
 
 test('the Houses app hands the store app\'s storefront on to the house it frames', async ({ page }) => {
