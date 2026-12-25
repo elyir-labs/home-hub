@@ -568,7 +568,7 @@ onUnmounted(() => {
               <b>{{ r.name }}</b><small>{{ activity(r) }}</small>
             </button>
           </nav>
-          <div class="split-pane" v-if="shownRoom"><RoomView :key="shownRoom.id" :room="shownRoom" beside @back="open(null)" @open="open" /></div>
+          <div class="split-pane" v-if="shownRoom"><div class="split-scroll"><RoomView :key="shownRoom.id" :room="shownRoom" beside @back="open(null)" @open="open" /></div></div>
         </div>
         <RoomView v-else-if="room" :key="room.id" :room="room" @back="open(null)" @open="open" />
         <RoomsView v-else-if="nav === 'top' && tab === 'rooms'" key="rooms" :rooms="rooms" :woke="woke" @open="open" />

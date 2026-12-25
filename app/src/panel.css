@@ -11685,13 +11685,20 @@ select.input {
   height: 100%;
   min-height: 0;
 }
+/* Both panes run to the board's 18px off the foot and scroll inside. What scrolls fades out at the pane's edges rather
+   than being sliced there, and ends clear of the phone's home bar once scrolled to the end. */
+.shell[data-column][data-nav='top'] .stage:has(> .split) {
+  padding-bottom: 18px;
+}
 .split-rooms {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-height: 0;
   overflow-y: auto;
-  padding: 2px 2px 12px;
+  margin-top: -10px;
+  padding: 12px 2px calc(28px + env(safe-area-inset-bottom));
+  mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 32px), transparent);
 }
 .split-room {
   display: flex;
@@ -11723,14 +11730,20 @@ select.input {
   background: var(--surface-press);
 }
 .split-pane {
+  display: grid;
   min-width: 0;
   min-height: 0;
-  overflow-y: auto;
-  padding: 18px 18px 12px;
+  overflow: hidden;
   border-radius: 26px;
   border: 1px solid var(--edge);
   background: rgba(var(--surface-rgb), 0.45);
   backdrop-filter: var(--frost);
+}
+.split-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 18px calc(28px + env(safe-area-inset-bottom));
+  mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 32px), transparent);
 }
 .split-pane .room-head {
   margin-bottom: 14px;
