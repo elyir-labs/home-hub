@@ -1,0 +1,17 @@
+/* A: the remote is a page of its own, over everything, the way the phone makers' remotes are */
+.rm { position: absolute; inset: 0; background: linear-gradient(#f4f3f8, #e9e8f0); padding: 58px 22px 34px; display: flex; flex-direction: column; }
+.rm .top { display: flex; align-items: flex-start; gap: 10px; }
+.rm .top .t { flex: 1; min-width: 0; }
+.rm .where { font-size: 15px; color: var(--ink-2); }
+.rm h1 { margin: 2px 0 0; font-size: 30px; font-weight: 400; letter-spacing: -.02em; }
+.rm .st { font-size: 15px; color: var(--muted); margin-top: 4px; }
+.rm .st b { color: var(--lamp-text); font-weight: 500; }
+.rm .xx { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: 0 2px 8px rgba(30,27,60,.08); flex: none; cursor: pointer; }
+.rm .pw { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--lamp); color: var(--lamp-ink); flex: none; cursor: pointer; }
+.rm .pad { flex: 1; margin-top: 18px; }
+.rm .keys { margin-top: 12px; }
+.wake { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+.wake .go { width: 104px; height: 104px; border-radius: 50%; background: var(--lamp); color: var(--lamp-ink); display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 10px 30px rgba(var(--lamp-rgb), .45); }
+.wake b { font-size: 20px; font-weight: 500; } .wake small { font-size: 14px; color: var(--muted); max-width: 230px; line-height: 1.35; }
+.keys.drained { opacity: .35; pointer-events: none; }

@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>C: a remote that stays out, folded</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="remote.css">
+<link rel="stylesheet" href="stays.css">
+</head>
+<body>
+<!-- C: once the TV is on, a remote docks over the dock and stays on every page until the TV sleeps -->
+<div class="phone">
+  <img class="shot" src="room-off.jpg" alt="">
+  <div class="card"><div><div class="kick">TV</div><div class="nm">On</div><div class="sub">Its home screen</div></div>
+    <div class="act"><span class="rd lamp" data-key="Opens the remote"><i data-i="remote" data-s="18"></i></span>Remote</div></div>
+  <div class="bar">
+    <div class="who" data-show="sheetC"><div><b>Living room TV</b><small>Swipe up for the pad</small></div></div>
+    <div class="b" data-key="Back"><i data-i="back" data-s="20"></i></div>
+    <div class="b" data-key="OK" style="font-size:13px;font-weight:600">OK</div>
+    <div class="b" data-key="Play or pause"><i data-i="playpause" data-s="20"></i></div>
+  </div>
+  
+  <div class="sheet" id="sheetC" style="display:none">
+    <div class="grip" data-hide="sheetC"></div>
+    <div class="top"><div class="t"><b>Living room TV</b><small>On · its home screen</small></div>
+      <div class="rd lamp" style="width:44px;height:44px" data-key="Off: the TV goes to sleep"><i data-i="power" data-s="20"></i></div></div>
+    <div class="pad"><div class="hint">Swipe to move · Tap to choose</div></div>
+    <div class="keys"><div class="key" data-key="Back"><i data-i="back" data-s="18"></i>Back</div><div class="key" data-key="Home"><i data-i="home" data-s="18"></i>Home</div><div class="key round" data-key="Play or pause"><i data-i="playpause" data-s="20"></i></div></div>
+  </div>
+  <div class="why-tag" style="left:20px;top:380px;max-width:330px"><b>The TV just came on from its card.</b> The remote rises over the dock and stays there on Home, Rooms and Cameras until the TV goes to sleep.</div>
+  <div class="why-tag" style="left:150px;top:470px;max-width:220px"><b>Back, OK and play</b> without opening anything.</div>
+  <div class="try">Tap the bar's name</div>
+</div>
+<script src="remote.js"></script>
+</body>
+</html>

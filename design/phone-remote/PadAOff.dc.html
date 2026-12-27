@@ -1,0 +1,43 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>A: the remote's own page, the TV off</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="remote.css">
+<link rel="stylesheet" href="pad.css">
+</head>
+<body>
+<!-- A: Remote is a round button in the TV's pane, beside power, in every state; it opens this page. Off, the pad is one button. -->
+<div class="phone" data-start="off">
+  <div class="rm">
+    <div class="top">
+      <div class="t"><div class="where">Living room</div><h1>Living room TV</h1>
+        <div class="st" data-when="off">Off</div><div class="st" data-when="on">On · <b>its home screen</b></div></div>
+      <div class="pw" data-when="on" data-key="Off: the TV goes to sleep"><i data-i="power" data-s="20"></i></div>
+      <div class="xx" data-key="Back to the room"><i data-i="close" data-s="20"></i></div>
+    </div>
+    <div class="pad">
+      <div class="wake" data-when="off">
+        <div class="go" data-power="Waking the Living room TV"><i data-i="power" data-s="40"></i></div>
+        <b>Turn on</b><small>The TV comes on with it and shows its own home screen.</small>
+      </div>
+      <div data-when="on"><div class="edge u"><i data-i="back" data-s="18"></i></div><div class="edge d"><i data-i="back" data-s="18"></i></div>
+        <div class="edge l"><i data-i="back" data-s="18"></i></div><div class="edge r"><i data-i="back" data-s="18"></i></div>
+        <div class="hint">Swipe to move · Tap to choose</div></div>
+    </div>
+    <div class="keys" data-when="off" style="display:flex"><div class="keys drained" style="flex:1;margin:0">
+      <div class="key"><i data-i="back" data-s="18"></i>Back</div><div class="key"><i data-i="home" data-s="18"></i>Home</div><div class="key round"><i data-i="playpause" data-s="20"></i></div></div></div>
+    <div class="keys" data-when="on">
+      <div class="key" data-key="Back"><i data-i="back" data-s="18"></i>Back</div><div class="key" data-key="Home"><i data-i="home" data-s="18"></i>Home</div>
+      <div class="key round" data-key="Play or pause"><i data-i="playpause" data-s="20"></i></div></div>
+    <div class="keys" data-when="on">
+      <div class="vol"><div data-key="Quieter"><i data-i="minus" data-s="20"></i></div><div data-key="Louder"><i data-i="plus" data-s="20"></i></div></div>
+      <div class="key round" data-key="Sound off"><i data-i="mute" data-s="20"></i></div>
+      <div class="key" data-key="Type opens when the TV is searching"><i data-i="keyboard" data-s="20"></i>Type</div>
+    </div>
+  </div>
+  <div class="why-tag" style="left:30px;top:640px" data-when="off"><b>Off, the pad is one button.</b> Everything else waits, drained, where it will be.</div>
+  <div class="try">Tap Turn on</div>
+</div>
+<script src="remote.js"></script>
+</body>
+</html>

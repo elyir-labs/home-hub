@@ -1,0 +1,189 @@
+{
+  "name": "A remote for the TV, on the phone",
+  "areas": [
+    "Watching and listening",
+    "Phones and away"
+  ],
+  "pages": [
+    {
+      "id": "remote",
+      "name": "A remote for the TV"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "TodayAsleep.dc.html",
+      "page": "remote",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today: the TV asleep"
+    },
+    {
+      "file": "TodayIdle.dc.html",
+      "page": "remote",
+      "x": 500,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today: on, nothing playing"
+    },
+    {
+      "file": "TodayPlaying.dc.html",
+      "page": "remote",
+      "x": 1000,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Today: playing"
+    },
+    {
+      "file": "PadAPane.dc.html",
+      "page": "remote",
+      "x": 0,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A: Remote joins the pane's row",
+      "is_interactive": true
+    },
+    {
+      "file": "PadAOff.dc.html",
+      "page": "remote",
+      "x": 500,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A: the remote, the TV off",
+      "is_interactive": true
+    },
+    {
+      "file": "PadAOn.dc.html",
+      "page": "remote",
+      "x": 1000,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "A: the remote, the TV on",
+      "is_interactive": true
+    },
+    {
+      "file": "PadAType.dc.html",
+      "page": "remote",
+      "x": 1500,
+      "y": 1100,
+      "w": 390,
+      "h": 844,
+      "title": "Typing into the TV's search (the same in every direction)"
+    },
+    {
+      "file": "KeysBAsleep.dc.html",
+      "page": "remote",
+      "x": 0,
+      "y": 2200,
+      "w": 390,
+      "h": 844,
+      "title": "B: the pane, asleep",
+      "is_interactive": true
+    },
+    {
+      "file": "KeysBIdle.dc.html",
+      "page": "remote",
+      "x": 500,
+      "y": 2200,
+      "w": 390,
+      "h": 844,
+      "title": "B: the pane is the remote, nothing playing",
+      "is_interactive": true
+    },
+    {
+      "file": "KeysBPlaying.dc.html",
+      "page": "remote",
+      "x": 1000,
+      "y": 2200,
+      "w": 390,
+      "h": 844,
+      "title": "B: the pane is the remote, playing",
+      "is_interactive": true
+    },
+    {
+      "file": "StaysCBar.dc.html",
+      "page": "remote",
+      "x": 0,
+      "y": 3300,
+      "w": 390,
+      "h": 844,
+      "title": "C: a remote that stays out, folded",
+      "is_interactive": true
+    },
+    {
+      "file": "StaysCSheet.dc.html",
+      "page": "remote",
+      "x": 500,
+      "y": 3300,
+      "w": 390,
+      "h": 844,
+      "title": "C: pulled up",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "remote",
+      "x": -640,
+      "y": 0,
+      "w": 520,
+      "text": "WHY THIS EXISTS\n\nSomebody on the sofa reached for their phone to work the living room TV and found nothing to work it with. Asleep, the TV's pane is a choice of apps. On, with nothing playing, it is a picture of a TV, Play and Something else. Playing, it is the show, pause and the volume. In none of them can the phone move through the TV's own menus: no arrows, no OK, no Back, no Home. So the plastic remote is still needed for anything but starting an app.\n\nThe brain can already send these keys. A remote plugged into the hub passes them to an Apple TV (KEYS and /devices/{id}/key in brain/hub/boxes.py and api.py); nothing on a screen uses that yet."
+    },
+    {
+      "id": "today",
+      "page": "remote",
+      "x": 1500,
+      "y": 0,
+      "w": 520,
+      "text": "TODAY\n\nThe shipped panel on the pretend house at 8:10 PM, the living room TV held open in three states. The TV's power button is in the pane's row in all three, and that is the only key the phone has."
+    },
+    {
+      "id": "same",
+      "page": "remote",
+      "x": -640,
+      "y": 600,
+      "w": 520,
+      "text": "THE SAME IN EVERY DIRECTION\n\nWHAT IT WORKS. A streaming box the house knows (Apple TV, Google TV, Roku, Fire TV, or a TV with apps built in), and the TV through it. Turning the box on wakes the TV over HDMI and switches it over. Where the hub's own screen is plugged into the TV, it can do that too.\n\nTHE KEYS. Up, down, left, right, OK, Back, Home, play or pause, louder, quieter, sound off. Each box's names for them go in the brain's KEYS table; the panel only says the word. Volume is shown only where the box can set the TV's volume.\n\nTYPE puts the phone's keyboard on the TV's search box, letter by letter, and is offered only for a box that takes it. Which ones do is checked on a real box before it is built.\n\nPOWER is always there, and off is never a dead end: off, the first thing is Turn on.\n\nA phone away from home gets no remote: a tap there moves a TV nobody near it is watching.\n\nThe wall gets the same remote at its own size once a direction is picked."
+    },
+    {
+      "id": "a",
+      "page": "remote",
+      "x": -640,
+      "y": 1100,
+      "w": 520,
+      "text": "A: THE REMOTE'S OWN PAGE\n\nRemote joins the pane's row of round buttons, beside power, in every state. It opens a page of its own over everything, the way the remotes Apple and Google ship are: the TV's name and state at the top, power, then a swipe pad filling the middle (swipe to move, tap for OK, a tap near an edge steps once), then Back, Home, play or pause, volume, and Type. Off, the pad is one big Turn on and the keys wait, drained, where they will be.\n\nFOR: The biggest place to swipe, so long rows and menus are quick. It is the shape people already know from their phone's own remote. One page whatever the TV is doing, and room for more later (inputs, channels).\n\nAGAINST: One layer deeper than today: hold the card, then Remote. Some people find a swipe pad fiddly at first; the edge steps are there for them.\n\nTry it: Turn on, then swipe or tap the pad."
+    },
+    {
+      "id": "b",
+      "page": "remote",
+      "x": -640,
+      "y": 2200,
+      "w": 520,
+      "text": "B: THE PANE IS THE REMOTE\n\nNo new page: the TV's pane carries the remote itself. Asleep, Turn on leads, written out, with the choice of apps under it as decided for the box's card. Awake, the pane's big space is four arrows round OK, with Back, Home, play or pause, volume and Type in one row of icons under them. Playing, the show shrinks to a strip at the head with its pause and how far through, and the remote stays under it.\n\nFOR: Nothing more to open: hold the card and the remote is there. One press is one step, the shape of every remote in the house, nothing to learn.\n\nAGAINST: A smaller pad, inside a sheet. Long rows take many presses. The playing pane loses its big picture, and Back, Home and Type become icons to fit one row. The pane changes shape as the TV wakes and starts playing.\n\nTry it: tap the arrows and OK."
+    },
+    {
+      "id": "c",
+      "page": "remote",
+      "x": -640,
+      "y": 3300,
+      "w": 520,
+      "text": "C: A REMOTE THAT STAYS OUT\n\nOnce the TV is on, from its card or anywhere, a dark bar rises over the dock with Back, OK and play or pause, and stays on Home, Rooms and Cameras until the TV goes to sleep. Swiped up, or a tap on its name, it is A's remote as a half sheet, with the room still above it.\n\nFOR: At hand the whole time the TV is on, like the remote on the arm of the sofa. The commonest presses (Back, OK, pause) need nothing opened. A lamp is still one tap away mid-film.\n\nAGAINST: Something new on every page while the TV is on, over the room's last row. Two TVs on at once need a choice of which. Off, the TV is woken from its card first; the bar only follows.\n\nTry it: tap the bar's name."
+    },
+    {
+      "id": "recommend",
+      "page": "remote",
+      "x": -640,
+      "y": 4200,
+      "w": 520,
+      "text": "RECOMMENDED: A\n\nIt answers the moment that started this, a TV that is off or on with nothing playing, the same way every time: Remote, then a remote that fits the whole screen and opens on Turn on when the TV is off. It is the shape people already know from the remotes on their phones, the swipe pad is the quickest way through a long row of shows, and the edge steps keep it usable for anybody who'd rather press than swipe. It leaves the pane, and the box card's decision, as they are.\n\nB fits the remote into a sheet too small for it. C's bar is a good idea that costs room on every page; if reaching the remote through the pane proves slow in use, C's bar is the next step, and it opens this same remote."
+    }
+  ]
+}

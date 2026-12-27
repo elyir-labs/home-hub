@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>A: the remote's own page, the TV on</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="remote.css">
+<link rel="stylesheet" href="pad.css">
+</head>
+<body>
+<!-- A: the TV on, nothing playing: a swipe pad whose edges also step once, then Back, Home, play/pause, volume and Type -->
+<div class="phone">
+  <div class="rm">
+    <div class="top">
+      <div class="t"><div class="where">Living room</div><h1>Living room TV</h1><div class="st">On · <b>its home screen</b></div></div>
+      <div class="pw" data-key="Off: the TV goes to sleep"><i data-i="power" data-s="20"></i></div>
+      <div class="xx" data-key="Back to the room"><i data-i="close" data-s="20"></i></div>
+    </div>
+    <div class="pad">
+      <div class="edge u"><i data-i="back" data-s="18"></i></div><div class="edge d"><i data-i="back" data-s="18"></i></div>
+      <div class="edge l"><i data-i="back" data-s="18"></i></div><div class="edge r"><i data-i="back" data-s="18"></i></div>
+      <div class="hint">Swipe to move · Tap to choose</div>
+    </div>
+    <div class="keys">
+      <div class="key" data-key="Back"><i data-i="back" data-s="18"></i>Back</div><div class="key" data-key="Home"><i data-i="home" data-s="18"></i>Home</div>
+      <div class="key round" data-key="Play or pause"><i data-i="playpause" data-s="20"></i></div></div>
+    <div class="keys">
+      <div class="vol"><div data-key="Quieter"><i data-i="minus" data-s="20"></i></div><div data-key="Louder"><i data-i="plus" data-s="20"></i></div></div>
+      <div class="key round" data-key="Sound off"><i data-i="mute" data-s="20"></i></div>
+      <div class="key" data-key="Type opens when the TV is searching"><i data-i="keyboard" data-s="20"></i>Type</div>
+    </div>
+  </div>
+  <div class="why-tag" style="left:40px;top:250px"><b>The whole middle is the pad.</b> Swipe to move, tap for OK; a tap near an edge steps once, for the rows that need one step.</div>
+  <div class="why-tag" style="left:150px;top:560px;max-width:210px"><b>Volume is the TV's</b>, sent through the box over HDMI.</div>
+  <div class="try">Swipe or tap the pad</div>
+</div>
+<script src="remote.js"></script>
+</body>
+</html>
