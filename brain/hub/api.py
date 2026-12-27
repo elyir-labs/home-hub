@@ -21,6 +21,7 @@ from .intents import RoomState, SERVICE, plan, rules_as_data, holds
 from .onboarding import Onboarding
 from .provision import Provision
 from .comfort import Comfort
+from .replaced import Replaced, ReplaceError
 from .rules import Engine
 from . import rooms as rooms_mod
 from .presence import Presence, WATCHED, word as presence_word
@@ -228,6 +229,7 @@ class Hub:
         self.suggest = Suggestions(self)               # names and rooms for things not placed yet; proposes, never moves
         self._timers: dict[str, asyncio.Task] = {}     # things the brain will do later for a device (switch a fan off)
         self.comfort = Comfort(self)                   # a thermostat sensing its room from another sensor
+        self.replaced = Replaced(self)                 # a new thermostat in place of the old one: design/matter-thermostat/
         self._comfort_task = None
         self.provision = Provision(self)               # connects the radios, Matter and MQTT to HA itself
         self.frames = camera.Frames()                  # when each camera's picture last changed, so the panel can date it
@@ -3131,6 +3133,25 @@ async def device_sense(device_id: str, body: dict | None = None):
     try: await hub.comfort.set_sensor(dev, (body or {}).get("sensor") or None)
     except ValueError as e: raise HTTPException(400, str(e))
     return {"ok": True, **hub.comfort.describe(dev.id)}
+
+
+@app.post("/devices/{device_id}/take-over")
+async def take_over(device_id: str, body: dict | None = None):
+    """A thermostat just added takes the old one's place (design/matter-thermostat/, C). With no body the house
+    decides: one thermostat gone quiet is taken over, otherwise the answer asks which. {"from": id} is the answer."""
+    hub.ready()
+    try:
+        if (body or {}).get("from"): return {"took": await hub.replaced.take_over(device_id, body["from"])}
+        return await hub.replaced.look(device_id)
+    except ReplaceError as e: raise HTTPException(e.status, e.words)
+
+
+@app.post("/devices/{device_id}/keep-both")
+async def keep_both(device_id: str):
+    """Keep both: the undo of a takeover, while the hub remembers it."""
+    hub.ready()
+    try: return await hub.replaced.keep_both(device_id)
+    except ReplaceError as e: raise HTTPException(e.status, e.words)
 
 
 @app.post("/devices/{device_id}/key")

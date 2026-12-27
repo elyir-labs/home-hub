@@ -4,12 +4,14 @@
 -->
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { finishSwitch, getSuggestions, moveDevice, renameDevice, type Device } from './api'
+import { finishSwitch, getSuggestions, keepBoth, moveDevice, renameDevice, takeOver, type Device } from './api'
 import { store, cap, notify, refreshFound, loadHealth, keepLooking, foundCount, deviceById } from './store'
 import { doors, FITS, SLOW_AFTER, SLOW_HOW_LONG, stagesOf, stripWaiting, unitKind, type Act, type Caught, type Door, type Proof, type Stopped, type Working, BY_CODE } from './adding'
 import { isGarageKnock, knockWords } from './knock'
 import { switchStopped, switchWaiting } from './addingSwitch'
 import { partWord, unitsOf, type UnitRow } from './units'
+import { candidateSub, noteKept, noteReplaced, ticks, tookSentence, type Candidate, type TookOver } from './replaced'
+import { failed as failedWith } from './code'
 import Icon from './Icon.vue'
 import Blink from './prove/Blink.vue'
 import Tap from './prove/Tap.vue'
@@ -124,12 +126,14 @@ const working = (w: Working) => { acts.value = []; work.value = w; beat.value = 
 function caught(c: Caught) {
   acts.value = []
   got.value = c; name.value = c.name ?? ''; placed.value = ''
+  took.value = null; asking.value = null; keptName.value = ''
   guessed.value = {}; changing.value = {}; chosen.value = {}
   // A wall switch is not finished by a room and a name: it is set up on its light (design/switch-setup/, C).
   if (c.switch) { said.value = ''; beat.value = 'switch'; return }
   beat.value = 'in'
   refreshFound(); loadHealth()
   if (several.value.length) guess()
+  lookForOld(c)
 }
 const failed = (text: string, retry = true, stopped: Stopped = {}) => { unwatch(); acts.value = []; wrong.value = { text, retry, ...stopped }; beat.value = 'wrong' }
 
@@ -169,7 +173,57 @@ async function place(id: string) {
   catch (e: any) { placed.value = was; notify(e.message, 'error') }
   busy.value = false
 }
+/* ---- beat four, for a thermostat put up in place of the old one (design/matter-thermostat/, C) ----
+   The brain takes over from a thermostat that stopped answering when it came off the wall, and says so
+   here; with the old one still answering it asks instead. Keep both is the undo, and stays on the room. */
+const took = ref<(TookOver & { id: string }) | null>(null)
+const asking = ref<Candidate[] | null>(null)
+const keptName = ref('')
+function thermostatOf(id?: string): Device | null {
+  const d = id ? deviceById(id) : undefined
+  if (!d) return null
+  if (cap(d) === 'climate') return d
+  return store.rooms.flatMap(r => r.devices).find(x => !!d.hw && x.hw === d.hw && cap(x) === 'climate') ?? null
+}
+async function lookForOld(c: Caught) {
+  const stat = thermostatOf(c.device_id) ?? (c.ids ?? []).map(id => deviceById(id)).find((d): d is Device => !!d && cap(d) === 'climate') ?? null
+  if (!stat) return
+  const mine = got.value       // the reactive copy: a later add replaces it, and this answer is then for nobody
+  try {
+    const r = await takeOver(stat.id)
+    if (got.value !== mine) return
+    if (r.took) tookOver(stat.id, r.took)
+    else if (r.ask?.length) asking.value = r.ask
+  } catch { /* the house said nothing it could act on: Added. stays as it always was */ }
+}
+function tookOver(id: string, k: TookOver) {
+  took.value = { ...k, id }; asking.value = null; placed.value = k.room_id ?? ''
+  noteReplaced(id, k)
+}
+async function instead(from: string) {
+  const stat = thermostatOf(got.value?.device_id) ?? thermostatOf(got.value?.ids?.find(id => thermostatOf(id)))
+  if (!stat || busy.value) return
+  busy.value = true
+  try { const r = await takeOver(stat.id, from); if (r.took) tookOver(stat.id, r.took) }
+  catch (e: any) { notify(failedWith(t('adding.takeOverFailed'), e), 'error') }
+  busy.value = false
+}
+async function bothStay() {
+  const k = took.value
+  if (!k || busy.value) return
+  busy.value = true
+  try {
+    await keepBoth(k.id)
+    noteKept(k.id); keptName.value = k.name; took.value = null
+  } catch (e: any) { notify(failedWith(t('adding.keepBothFailed'), e), 'error') }
+  busy.value = false
+}
+const tickList = computed(() => took.value ? ticks(took.value) : [])
+const tookSaid = computed(() => took.value ? tookSentence(took.value) : null)
+function openRoutines() { store.sheet = 'routines' }
+
 async function done() {
+  if (took.value) return notNow()
   const g = got.value
   if (g?.device_id && name.value.trim() && name.value.trim() !== g.name) {
     try { await renameDevice(g.device_id, name.value.trim(), g.unit) } catch (e: any) { notify(e.message, 'error') }
@@ -361,12 +415,44 @@ if (props.resume) open_('signin', props.resume, store.resumeName || t('adding.si
 
       <!-- beat four -->
       <template v-else-if="beat === 'in'">
-        <p class="flow-desc">
-          <template v-if="several.length"><Words k="adding.brought"><template #things><b>{{ broughtLine }}</b></template></Words></template>
+        <template v-if="took && tookSaid">
+          <p class="flow-desc">
+            <Words v-if="tookSaid.time" k="adding.tookOverQuiet" :vars="{ time: tookSaid.time }"><template #name><b>{{ took.name }}</b></template></Words>
+            <Words v-else k="adding.tookOver"><template #name><b>{{ took.name }}</b></template></Words>
+          </p>
+          <ul class="bridge-steps add-steps">
+            <li v-for="k in tickList" :key="k.text" :class="k.missing ? 'waiting' : 'done'">
+              <span class="bridge-tick"><Icon v-if="!k.missing" name="check" :size="13" /></span>
+              <span>{{ k.text }} <button v-if="k.missing" type="button" class="linkish" @click="openRoutines">{{ t('common.change') }}</button></span>
+            </li>
+          </ul>
+        </template>
+        <p class="flow-desc" v-else>
+          <template v-if="keptName">{{ t('adding.keptBoth', { name: keptName }) }}</template>
+          <template v-else-if="several.length"><Words k="adding.brought"><template #things><b>{{ broughtLine }}</b></template></Words></template>
           <template v-else-if="got?.what"><Words k="adding.turnedOut"><template #what><b>{{ got.what }}</b></template></Words></template>
           <template v-else>{{ t('adding.partOfHouse', { name: got?.name || t('adding.it') }) }}</template>
         </p>
-        <template v-if="got?.device_id">
+        <template v-if="asking && !took">
+          <h3 class="label">{{ asking.length === 1 ? t('adding.askOne', { name: asking[0].name }) : t('adding.askMany') }}</h3>
+          <div class="ways">
+            <template v-if="asking.length === 1">
+              <button class="way" :disabled="busy" @click="instead(asking[0].id)">
+                <span class="way-icon"><Icon name="climate" :size="21" /></span>
+                <span class="way-text"><span class="way-title">{{ t('adding.askInstead') }}</span><span class="way-sub">{{ t('adding.askInsteadSub') }}</span></span>
+              </button>
+            </template>
+            <button v-else v-for="c in asking" :key="c.id" class="way" :disabled="busy" @click="instead(c.id)">
+              <span class="way-icon"><Icon name="climate" :size="21" /></span>
+              <span class="way-text"><span class="way-title">{{ c.name }}</span><span class="way-sub">{{ candidateSub(c) }}</span></span>
+            </button>
+            <button class="way" :disabled="busy" @click="asking = null">
+              <span class="way-icon"><Icon name="plus" :size="21" /></span>
+              <span class="way-text"><span class="way-title">{{ asking.length === 1 ? t('adding.askAsWell') : t('adding.askAsWellMany') }}</span><span class="way-sub">{{ t('adding.askAsWellSub') }}</span></span>
+            </button>
+          </div>
+        </template>
+        <template v-else-if="got?.device_id && !took">
           <h3 class="label">{{ t('adding.whichRoom') }}</h3>
           <div class="press-rooms">
             <button v-for="r in rooms" :key="r.id" class="chip-btn" :class="{ on: placed === r.id }" @click="place(r.id)">
@@ -421,7 +507,8 @@ if (props.resume) open_('signin', props.resume, store.resumeName || t('adding.si
       <div class="flow-actions">
         <template v-if="beat === 'in'">
           <button class="button" :class="{ busy }" @click="done">{{ t('common.done') }}</button>
-          <button class="button ghost" v-if="got?.many && !several.length" @click="intoRooms">{{ t('adding.putInRooms') }}</button>
+          <button class="button ghost" v-if="took" :disabled="busy" @click="bothStay">{{ t('adding.keepBoth') }}</button>
+          <button class="button ghost" v-else-if="got?.many && !several.length" @click="intoRooms">{{ t('adding.putInRooms') }}</button>
           <button class="button ghost" v-else @click="notNow">{{ t('adding.addAnother') }}</button>
         </template>
         <template v-else-if="beat === 'wrong'">

@@ -1,0 +1,18 @@
+{
+  "about": "A new thermostat taking the old one's place, and Keep both, its undo (design/matter-thermostat/, C): the reasons these fail, shown after the panel's own words in an error toast.",
+  "words": {
+    "notAThermostat": {
+      "text": "That isn’t a thermostat the home has.",
+      "where": "Reason in the error toast after the panel's 'Couldn’t move it over from the old one', when either thermostat was removed on another screen first"
+    },
+    "itself": {
+      "text": "A thermostat can’t replace itself.",
+      "where": "Reason in the error toast after the panel's 'Couldn’t move it over from the old one'; only a malformed request reaches it"
+    },
+    "cannotKeepBoth": {
+      "text": "The old one can’t be brought back now.",
+      "where": "Reason in the error toast after the panel's 'Couldn’t keep both', when the hub no longer remembers the takeover",
+      "note": "The hub keeps the last 8 takeovers in memory only, so a restart forgets them."
+    }
+  }
+}

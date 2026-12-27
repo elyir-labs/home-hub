@@ -353,6 +353,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
      opens something joins, and a second later it is a device in the house with no room. */
   let pairing = null
   const nest = { at: { signin: 4, done: 6 }[env.NEST] ?? 0, open: env.NEST !== 'shut', helper: env.NEST === 'helper', helping: null, wrong: false, signedAt: 0 }
+  const STAT = env.PAIR === 'thermostat' || env.PAIR === 'thermostat-both'
+  let tookFrom = null
   function pairStatus() {
     if (!pairing) return { state: 'idle' }
     if (pairing.state !== 'listening') return { ...pairing, at: undefined, joined: undefined }
@@ -369,6 +371,15 @@ export function createHouse({ env = {}, qr = null } = {}) {
     if (pairing.joined === undefined) return { state: 'listening', text: 'Listening. Put the device in pairing mode.', seconds_left: Math.round(240 - on) }
     if (Date.now() - pairing.joined < 2500) return { state: 'found', text: 'A device is joining… (Smart plug)', device: { id: 'new-plug', name: 'Smart plug' } }
     /* it is in: the house gains it, once, with no room of its own */
+    if (STAT && !unassigned.devices.some(d => d.id === 'radio-new')) {
+      /* PAIR=thermostat: the living room's thermostat came off the wall a few minutes ago and stopped answering, and
+         a new one joins by its code (design/matter-thermostat/, C). PAIR=thermostat-both: the old one still answers. */
+      const old = deviceById('t1')
+      if (old && env.PAIR === 'thermostat') { old.state = 'unavailable'; old.since = Date.now() / 1000 - 20 * 60; push({ type: 'device', device: old }) }
+      const d = dev('radio-new', 'Smart Thermostat', 'unassigned', 'climate', 'heat', { current_temperature: 69, temperature: 70, hvac_action: 'heating', hvac_modes: ['heat', 'cool', 'off'] })
+      unassigned.devices.push(d)
+      push({ type: 'device', device: d })
+    }
     if (!unassigned.devices.some(d => d.id === 'radio-new')) {
       const d = dev('radio-new', 'Smart plug', 'unassigned', 'plug', 'off', {})
       unassigned.devices.push(d)
@@ -1147,6 +1158,28 @@ export function createHouse({ env = {}, qr = null } = {}) {
       })
     }
     // the switch's light really moves and takes its name, so its own screen can be opened in its room afterward
+    /* A thermostat in place of the old one (design/matter-thermostat/, C), as brain/hub/replaced.py answers it. */
+    const swap = p.match(/^\/devices\/([^/]+)\/(take-over|keep-both)$/)
+    if (swap && req.method === 'POST') { let raw = ''; req.on('data', c => (raw += c)); return req.on('end', () => {
+      let b = {}; try { b = JSON.parse(raw || '{}') } catch {}
+      const neu = deviceById(decodeURIComponent(swap[1])), from = (id) => rooms.find(r => r.devices.some(x => x.id === id))
+      if (swap[2] === 'keep-both') {
+        if (!tookFrom || !neu) { res.writeHead(409, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ detail: 'The old one can’t be brought back now.' })) }
+        const { old, room } = tookFrom; tookFrom = null
+        room.devices.push(old); neu.name = 'Smart Thermostat'
+        push({ type: 'home', home }); return json(res, { ok: true, name: old.name })
+      }
+      const old = deviceById(b.from || 't1')
+      if (!neu || neu.capability !== 'climate' || !old) return json(res, {})
+      if (!b.from && old.state !== 'unavailable') return json(res, { ask: [{ id: old.id, name: old.name, room: from(old.id)?.name ?? null, answering: true, quiet_since: null }] })
+      const room = from(old.id), was = from(neu.id)
+      room.devices.splice(room.devices.indexOf(old), 1)
+      if (was && was !== room) { was.devices.splice(was.devices.indexOf(neu), 1); room.devices.push(neu); neu.room_id = room.id }
+      neu.name = old.name; tookFrom = { old, room }
+      push({ type: 'home', home })
+      json(res, { took: { from: old.id, name: old.name, quiet_since: old.state === 'unavailable' ? old.since : null, room: room.name, room_id: room.id,
+        routines: ['Bedtime', 'Leaving'], follows: 'Bedroom', missing: [{ routine: 'Leaving', id: 'leaving', what: 'eco' }] } })
+    }) }
     const placing = p.match(/^\/devices\/(mesh-new[^/]*)\/(move|rename)$/)
     if (placing && req.method === 'POST' && !PRETEND) {
       let raw = ''; req.on('data', c => (raw += c))

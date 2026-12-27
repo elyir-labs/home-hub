@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>5243 entries</span><span>38 flagged</span><span>Twist at the end: 1</span><span>Describes by negation: 1</span><span>Vague amount or time: 19</span><span>Semicolon or dash: 6</span><span>Reassurance: 3</span><span>Intro over one sentence: 11</span></div>
+  <div class="sum"><span>5279 entries</span><span>38 flagged</span><span>Twist at the end: 1</span><span>Describes by negation: 1</span><span>Vague amount or time: 19</span><span>Semicolon or dash: 6</span><span>Reassurance: 3</span><span>Intro over one sentence: 11</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>144</span></a>
@@ -50,13 +50,13 @@
     <a href="#panel-power">power <span>60</span></a>
     <a href="#panel-music">music <span>71</span></a>
     <a href="#panel-printers">printers <span>60</span></a>
-    <a href="#panel-rooms">rooms <span>102</span></a>
+    <a href="#panel-rooms">rooms <span>105</span></a>
     <a href="#panel-home">home <span>75</span></a>
     <a href="#panel-strip">strip <span>106</span></a>
     <a href="#panel-roofline">roofline <span>72</span></a>
     <a href="#panel-switches">switches <span>151</span></a>
     <a href="#panel-bridge">bridge <span>94</span></a>
-    <a href="#panel-adding">adding <span>259</span></a>
+    <a href="#panel-adding">adding <span>287</span></a>
     <a href="#panel-things">things <span>29</span></a>
     <a href="#panel-house">house <span>100</span></a>
     <a href="#panel-hub">hub <span>75</span></a>
@@ -116,7 +116,7 @@
     <a href="#hub-glow">Hub · glow <span>4</span></a>
     <a href="#hub-ha-setup">Hub · ha_setup <span>1</span></a>
     <a href="#hub-handover">Hub · handover <span>1</span></a>
-    <a href="#hub-happened">Hub · happened <span>134</span></a>
+    <a href="#hub-happened">Hub · happened <span>136</span></a>
     <a href="#hub-healed">Hub · healed <span>25</span></a>
     <a href="#hub-health">Hub · health <span>15</span></a>
     <a href="#hub-lock">Hub · lock <span>1</span></a>
@@ -132,6 +132,7 @@
     <a href="#hub-provision">Hub · provision <span>18</span></a>
     <a href="#hub-pusher">Hub · pusher <span>4</span></a>
     <a href="#hub-recording">Hub · recording <span>21</span></a>
+    <a href="#hub-replaced">Hub · replaced <span>3</span></a>
     <a href="#hub-restart">Hub · restart <span>34</span></a>
     <a href="#hub-roofline">Hub · roofline <span>43</span></a>
     <a href="#hub-rooms">Hub · rooms <span>11</span></a>
@@ -5554,6 +5555,21 @@
         <td class="where">Start of the error toast when Bring it back fails; {room} is like the Kitchen, and the reason follows</td>
       </tr>
       <tr>
+        <td class="key">replacedLine</td>
+        <td><div class="text"><span class="hole">{name}</span> was replaced</div></td>
+        <td class="where">Line under a room's name, after a new thermostat took the old one's place on the Added. screen; {name} is the old one's name; Keep both follows. It stays until the screen rests<div class="note">design/matter-thermostat/, C</div></td>
+      </tr>
+      <tr>
+        <td class="key">keepBoth</td>
+        <td><div class="text">Keep both</div></td>
+        <td class="where">After {name} was replaced, on a room's line: brings the old thermostat back beside the new one</td>
+      </tr>
+      <tr>
+        <td class="key">keptBothLine</td>
+        <td><div class="text"><span class="hole">{name}</span> is back</div></td>
+        <td class="where">The same line on a room after Keep both was tapped; {name} is the old thermostat's name</td>
+      </tr>
+      <tr>
         <td class="key">back</td>
         <td><div class="text"><span class="hole">{name}</span> is back.</div></td>
         <td class="where">Toast after Bring it back restores a removed room; {name} is the room</td>
@@ -8364,6 +8380,146 @@
         <td class="key">kindsJoin</td>
         <td><div class="text">, and </div></td>
         <td class="where">Joins the kinds of thing one add brought, in the Added. screen's &quot;It brought …&quot; sentence<div class="note">Every kind is joined this way, so three read &quot;a light, and a plug, and a fan&quot;.</div></td>
+      </tr>
+      <tr>
+        <td class="key">tookOverQuiet</td>
+        <td><div class="text">It took over from <span class="hole">{name}</span>, which stopped answering at <span class="hole">{time}</span>.</div></td>
+        <td class="where">Sentence under the Added. heading when a thermostat just added took the place of one that had stopped answering; {name} is the old one's name in bold, {time} when it went quiet, like 9:40 AM<div class="note">design/matter-thermostat/, C. The room and name fields are not shown: it took the old one's.</div></td>
+      </tr>
+      <tr>
+        <td class="key">tookOver</td>
+        <td><div class="text">It took over from <span class="hole">{name}</span>.</div></td>
+        <td class="where">Sentence under the Added. heading when a thermostat just added took the old one's place by the person's answer, while the old one was still answering; {name} is the old one's name in bold</td>
+      </tr>
+      <tr>
+        <td class="key">tookNameRoom</td>
+        <td><div class="text">Its name and room</div></td>
+        <td class="where">First tick under the took-over sentence on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C)</td>
+      </tr>
+      <tr>
+        <td class="key">tookName</td>
+        <td><div class="text">Its name</div></td>
+        <td class="where">First tick under the took-over sentence on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C), when the old one was in no room</td>
+      </tr>
+      <tr>
+        <td class="key">tookRoutine</td>
+        <td><div class="text">The <span class="hole">{routine}</span> routine</div></td>
+        <td class="where">Tick under the took-over sentence on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C), when one routine moved; {routine} is its name</td>
+      </tr>
+      <tr>
+        <td class="key">tookTwoRoutines</td>
+        <td><div class="text"><span class="hole">{a}</span> and <span class="hole">{b}</span></div></td>
+        <td class="where">Tick under the took-over sentence on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C), when two routines moved; {a} and {b} are their names</td>
+      </tr>
+      <tr>
+        <td class="key">tookRoutines</td>
+        <td><div class="text"><span class="form">one</span><span class="hole">{first}</span> and 1 other routine</div><div class="text"><span class="form">other</span><span class="hole">{first}</span> and <span class="hole">{n}</span> other routines</div></td>
+        <td class="where">Tick under the took-over sentence on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C), when three or more routines moved; {first} is the first one's name, {n} how many more</td>
+      </tr>
+      <tr>
+        <td class="key">tookFollows</td>
+        <td><div class="text">Follows the temperature in <span class="hole">{room}</span></div></td>
+        <td class="where">Tick under the took-over sentence on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C), when the old one kept another room right by its sensor; {room} is that room's name, or the sensor's</td>
+      </tr>
+      <tr>
+        <td class="key">tookMissing</td>
+        <td><div class="text"><span class="hole">{routine}</span> sets <span class="hole">{what}</span>, which this one doesn’t have.</div></td>
+        <td class="where">Line under the ticks on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C), for a routine step the new one can't do; {routine} is the routine's name, {what} the mode as the thermostat names it, like eco; a Change link follows<div class="note">The step is kept, not dropped: the routine still runs the rest.</div></td>
+      </tr>
+      <tr>
+        <td class="key">keepBoth</td>
+        <td><div class="text">Keep both instead</div></td>
+        <td class="where">Button beside Done on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C); the undo: the old one comes back and the new one keeps its own name</td>
+      </tr>
+      <tr>
+        <td class="key">keptBoth</td>
+        <td><div class="text"><span class="hole">{name}</span> is back, beside this one.</div></td>
+        <td class="where">Sentence on the Added. screen after Keep both instead; {name} is the old thermostat's name; the room and name fields follow</td>
+      </tr>
+      <tr>
+        <td class="key">askOne</td>
+        <td><div class="text">Is it instead of <span class="hole">{name}</span>?</div></td>
+        <td class="where">Heading over two choices on the Added. screen, when a thermostat joined and the home's other thermostat is still answering; {name} is that one's name<div class="note">B's question, which C falls back to (design/matter-thermostat/).</div></td>
+      </tr>
+      <tr>
+        <td class="key">askMany</td>
+        <td><div class="text">Is it instead of one of these?</div></td>
+        <td class="where">Heading over the home's other thermostats on the Added. screen, when a thermostat joined and more than one other could be the one it replaced</td>
+      </tr>
+      <tr>
+        <td class="key">askInstead</td>
+        <td><div class="text">Instead of it</div></td>
+        <td class="where">First choice under Is it instead of {name}? on the Added. screen</td>
+      </tr>
+      <tr>
+        <td class="key">askInsteadSub</td>
+        <td><div class="text">It takes its name, its room and its routines. The old one comes off the home.</div></td>
+        <td class="where">Second line of Instead of it on the Added. screen</td>
+      </tr>
+      <tr>
+        <td class="key">askAsWell</td>
+        <td><div class="text">As well as it</div></td>
+        <td class="where">Second choice under Is it instead of {name}? on the Added. screen; then the usual room and name</td>
+      </tr>
+      <tr>
+        <td class="key">askAsWellMany</td>
+        <td><div class="text">As well as them</div></td>
+        <td class="where">Last choice under Is it instead of one of these? on the Added. screen; then the usual room and name</td>
+      </tr>
+      <tr>
+        <td class="key">askAsWellSub</td>
+        <td><div class="text">Two thermostats in the home.</div></td>
+        <td class="where">Second line of As well as it, or As well as them, on the Added. screen</td>
+      </tr>
+      <tr>
+        <td class="key">askAnswering</td>
+        <td><div class="text">answering</div></td>
+        <td class="where">After a thermostat's room in its row under Is it instead of one of these?, when it still answers</td>
+      </tr>
+      <tr>
+        <td class="key">askQuietSince</td>
+        <td><div class="text">not answering since <span class="hole">{time}</span></div></td>
+        <td class="where">After a thermostat's room in its row under Is it instead of one of these?; {time} is like 9:40 AM</td>
+      </tr>
+      <tr>
+        <td class="key">askQuiet</td>
+        <td><div class="text">not answering</div></td>
+        <td class="where">After a thermostat's room in its row under Is it instead of one of these?, when the hub doesn't know since when</td>
+      </tr>
+      <tr>
+        <td class="key">takeOverFailed</td>
+        <td><div class="text">Couldn’t move it over from the old one</div></td>
+        <td class="where">Start of the error toast when Instead of it fails on the Added. screen; the reason follows</td>
+      </tr>
+      <tr>
+        <td class="key">keepBothFailed</td>
+        <td><div class="text">Couldn’t keep both</div></td>
+        <td class="where">Start of the error toast when Keep both fails, on the Added. screen or the room's line; the reason follows</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatCode</td>
+        <td><div class="text">A thermostat?</div></td>
+        <td class="where">Bold start of a line under the code field on the typed-code screen (A plug, bulb or sensor › It came with a QR code)<div class="note">design/matter-thermostat/, C: the one new line on this screen.</div></td>
+      </tr>
+      <tr>
+        <td class="key">thermostatCodeSub</td>
+        <td><div class="text">Put it up first. Its code is on its own screen, in its settings.</div></td>
+        <td class="where">Rest of the A thermostat? line under the code field on the typed-code screen</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatRow</td>
+        <td><div class="text">A thermostat with a code on its screen</div></td>
+        <td class="where">First result in the brand search under Something with its own app, when the search is a start of the word thermostat and the hub can add things by code; opens the typed-code screen</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatRowSub</td>
+        <td><div class="text">It talks to the hub directly, with no account</div></td>
+        <td class="where">Second line of A thermostat with a code on its screen in the brand search</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatWord</td>
+        <td><div class="text">thermostat</div></td>
+        <td class="where">Never shown: what the brand search matches against to offer A thermostat with a code on its screen<div class="note">Match, don't display. A translation is the word for thermostat in that language.</div></td>
       </tr>
       <tr>
         <td class="key">kindLight</td>
@@ -23271,6 +23427,16 @@
         <td class="where">Who changed what row; {name} is the new thing</td>
       </tr>
       <tr>
+        <td class="key">replaced</td>
+        <td><div class="text">replaced <span class="hole">{name}</span> with a new one.</div></td>
+        <td class="where">Who changed what row, when a new thermostat took the old one's place (design/matter-thermostat/); {name} is the old one's name, which the new one now has</td>
+      </tr>
+      <tr>
+        <td class="key">keptBoth</td>
+        <td><div class="text">put <span class="hole">{name}</span> back beside the new one.</div></td>
+        <td class="where">Who changed what row, after Keep both undid a thermostat taking the old one's place; {name} is the old one's name</td>
+      </tr>
+      <tr>
         <td class="key">signedIn</td>
         <td><div class="text">signed in to <span class="hole">{service}</span>.</div></td>
         <td class="where">Who changed what row: the house signed in to a service; {service} is the service's name</td>
@@ -24675,6 +24841,28 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td class="key">refusedUnplugged</td>
         <td><div class="text">The drive with the recordings isn’t plugged in.</div></td>
         <td class="where">Under Delete all clips on The hub's recording page, when the drive is unplugged</td>
+      </tr>
+    </table>
+  </section>
+  <section id="hub-replaced">
+    <h2>replaced</h2>
+    <div class="cat">Hub</div>
+    <p class="lede">A new thermostat taking the old one's place, and Keep both, its undo (design/matter-thermostat/, C): the reasons these fail, shown after the panel's own words in an error toast.</p>
+    <table>
+      <tr>
+        <td class="key">notAThermostat</td>
+        <td><div class="text">That isn’t a thermostat the home has.</div></td>
+        <td class="where">Reason in the error toast after the panel's 'Couldn’t move it over from the old one', when either thermostat was removed on another screen first</td>
+      </tr>
+      <tr>
+        <td class="key">itself</td>
+        <td><div class="text">A thermostat can’t replace itself.</div></td>
+        <td class="where">Reason in the error toast after the panel's 'Couldn’t move it over from the old one'; only a malformed request reaches it</td>
+      </tr>
+      <tr>
+        <td class="key">cannotKeepBoth</td>
+        <td><div class="text">The old one can’t be brought back now.</div></td>
+        <td class="where">Reason in the error toast after the panel's 'Couldn’t keep both', when the hub no longer remembers the takeover<div class="note">The hub keeps the last 8 takeovers in memory only, so a restart forgets them.</div></td>
       </tr>
     </table>
   </section>

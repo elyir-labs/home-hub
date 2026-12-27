@@ -6,7 +6,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { getCatalog, startFlow, getFlow, submitFlow, cancelFlow, setCredentials, type CatalogItem, type Step, type Field } from '../api'
 import { notify } from '../store'
-import { everyDevice, sharedFirst, sharedRow, whatArrived, type Act, type Caught, type Working } from '../adding'
+import { everyDevice, matterUp, sharedFirst, sharedRow, whatArrived, type Act, type Caught, type Working } from '../adding'
 import Icon from '../Icon.vue'
 import { parseKeyFile, keyFileWarning } from '../keyfile'
 import { t } from '../words'
@@ -40,6 +40,13 @@ const matches = computed(() => {
   const s = q.value.trim().toLowerCase()
   if (!s || !catalog.value) return []
   return catalog.value.filter(c => c.name.toLowerCase().includes(s) || c.domain.includes(s) || (c.brand ?? '').toLowerCase().includes(s)).slice(0, 8)
+})
+/* Somebody holding a thermostat that joins by code searches for what it is, not who made it
+   (design/matter-thermostat/, C). */
+const thermostat = computed(() => {
+  const s = q.value.trim().toLowerCase()
+  const w = t('adding.thermostatWord')
+  return matterUp() && s.length > 3 && (w.startsWith(s) || s.startsWith(w))
 })
 async function loadCatalog() { if (!catalog.value) try { catalog.value = await getCatalog() } catch {} }
 
@@ -187,10 +194,11 @@ onUnmounted(() => {
       <Icon name="search" :size="18" />
       <input v-model="q" @focus="loadCatalog" @input="loadCatalog" type="search" :placeholder="t('adding.searchPlaceholder')" autocomplete="off" spellcheck="false" />
     </label>
-    <ul class="results" v-if="matches.length">
+    <ul class="results" v-if="matches.length || thermostat">
+      <li v-if="thermostat"><button :disabled="busy" @click="emit('proof', 'code', 'matter')"><span class="r-name">{{ t('adding.thermostatRow') }}</span><span class="r-sub">{{ t('adding.thermostatRowSub') }}</span></button></li>
       <li v-for="c in matches" :key="c.domain"><button :disabled="busy" @click="begin(c)"><span class="r-name">{{ c.name }}</span><span class="r-sub">{{ c.local ? t('adding.worksOffline') : t('adding.needsAccount') }}</span></button></li>
     </ul>
-    <p class="sheet-status" v-else-if="q.trim().length > 1 && catalog">{{ t('adding.noMatch') }}</p>
+    <p class="sheet-status" v-else-if="q.trim().length > 1 && catalog && !thermostat">{{ t('adding.noMatch') }}</p>
   </template>
 
   <template v-else-if="step && nestKey && helper">

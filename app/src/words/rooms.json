@@ -105,6 +105,9 @@
     "saidMoved": { "one": "{room} is removed. Its one thing is in {to}.", "other": "{room} is removed. Its {n} things are in {to}.", "where": "Toast with a Bring it back button after removing a room, on screens without a Rooms tab" },
     "saidWaiting": { "one": "{room} is removed. Its one thing is waiting in New devices.", "other": "{room} is removed. Its {n} things are waiting in New devices.", "where": "Toast with a Bring it back button after removing a room whose things were left for later, on screens without a Rooms tab" },
     "bringBackFailed": { "text": "Couldn’t bring {room} back", "where": "Start of the error toast when Bring it back fails; {room} is like the Kitchen, and the reason follows" },
+    "replacedLine": {"text": "{name} was replaced", "where": "Line under a room's name, after a new thermostat took the old one's place on the Added. screen; {name} is the old one's name; Keep both follows. It stays until the screen rests", "note": "design/matter-thermostat/, C"},
+    "keepBoth": {"text": "Keep both", "where": "After {name} was replaced, on a room's line: brings the old thermostat back beside the new one"},
+    "keptBothLine": {"text": "{name} is back", "where": "The same line on a room after Keep both was tapped; {name} is the old thermostat's name"},
     "back": { "text": "{name} is back.", "where": "Toast after Bring it back restores a removed room; {name} is the room" }
   }
 }

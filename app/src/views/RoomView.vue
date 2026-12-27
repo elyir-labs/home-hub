@@ -8,6 +8,9 @@ import { store, activity, cap, openWhy, isDead, scenesFor, printersIn } from '..
 import { hasCard, printerChip } from '../printers'
 import PrinterTile from '../tiles/PrinterTile.vue'
 import { keptOut } from '../why'
+import { linesFor, noteKept } from '../replaced'
+import { keepBoth } from '../api'
+import { failed as failedWith } from '../code'
 import { readingIcon, readingLabel, readingName, isReading, readingOn } from '../readings'
 import { getWhy, type Device, type Event, type Room } from '../api'
 import Icon from '../Icon.vue'
@@ -24,7 +27,7 @@ import { isCarried, onATile, sensorName } from '../units'
 import { heldIn, heldOf } from '../controller'
 import { canStart, follows, leadOf, toAsk, unanswered } from '../music'
 import PairAsk from '../PairAsk.vue'
-import { shortName, done, markDone, perform } from '../store'
+import { shortName, done, markDone, notify, perform } from '../store'
 import { closeAllLine, isGarage, openDoors, watched } from '../garage'
 import { t } from '../words'
 
@@ -235,6 +238,12 @@ async function readStory() {
 }
 watch(() => [props.room.id, props.room.hold_until, store.events, now.value], readStory, { immediate: true })
 const kept = computed(() => keptOut(props.room, story.value, now.value))
+/* A thermostat replaced from the Added. screen says so on its room until the screen rests, with Keep both as
+   the undo (design/matter-thermostat/, C). Tapped, the line stays and says the old one is back. */
+const replaced = computed(() => linesFor(props.room.id))
+async function bothStay(id: string) {
+  try { await keepBoth(id); noteKept(id) } catch (e: any) { notify(failedWith(t('adding.keepBothFailed'), e), 'error') }
+}
 /* A strip held dark gets the room's line too, first, with a Why? that opens its pane: the fault is in
    the room and so is the fix (design/controller-panel/InRoomA.dc.html). */
 const heldHere = computed(() => heldIn(props.room))
@@ -279,7 +288,7 @@ onUnmounted(() => resized?.disconnect())
              stacked bands with a scene bar above them: three rows where one
              does, and between them they spent 400 of the stage's 618px before
              the first device. -->
-        <div class="room-line" v-if="heldHere || kept || readings.length || printers.length || doorsLine || doorsClosing" :aria-label="t('rooms.readingsLabel')">
+        <div class="room-line" v-if="heldHere || kept || replaced.length || readings.length || printers.length || doorsLine || doorsClosing" :aria-label="t('rooms.readingsLabel')">
           <!-- more than one garage door open: one tap closes them all, and the line stays to say it did
                (design/garage-door/). There is no opening them together. -->
           <button class="why-line doors-line" v-if="doorsLine" @click="closeDoors" :title="t('rooms.closeDoorsTitle')">
@@ -294,6 +303,12 @@ onUnmounted(() => resized?.disconnect())
           <button class="why-line held-line" v-if="heldHere" @click="store.opened = heldHere" :title="t('rooms.heldWhyTitle', { name: heldHere.name })">
             <Icon name="shield" :size="15" /><span>{{ heldOf(heldHere)?.chip }}</span><span class="why-ask">{{ t('rooms.why') }}</span>
           </button>
+          <template v-for="r in replaced" :key="r.id">
+            <span class="why-line" v-if="r.kept"><Icon name="climate" :size="15" /><span>{{ t('rooms.keptBothLine', { name: r.name }) }}</span></span>
+            <button class="why-line" v-else @click="bothStay(r.id)" :title="t('rooms.keepBoth')">
+              <Icon name="climate" :size="15" /><span>{{ t('rooms.replacedLine', { name: r.name }) }}</span><span class="why-ask">{{ t('rooms.keepBoth') }}</span>
+            </button>
+          </template>
           <button class="why-line kept-line" v-if="kept" @click="openWhy(room.id)" :title="t('rooms.whyTitle')">
             <Icon name="lock" :size="15" /><span>{{ kept.text }} <span class="why-ask">{{ t('rooms.why') }}</span></span>
           </button>
