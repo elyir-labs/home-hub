@@ -68,13 +68,17 @@ watch(sideColumn, v => tellHouse('houses:column', { column: v }))
 
 /* At home a house's Wi-Fi name can answer /alive and still not carry the live link (a network that lets one
    through and not the other). Eight seconds without it, and the page goes the long way round, through the
-   house's own name. */
+   house's own name -- only if that name answers: swapped onto one that doesn't, the frame is a blank page and
+   stays one, which is worse than a house that is slow to say it is live. */
 let fallback: number | undefined
 watch(src, () => {
   connected.value = false
   clearTimeout(fallback)
-  fallback = window.setTimeout(() => {
-    if (!connected.value && base.value && base.value !== house.value.origin) base.value = house.value.origin
+  fallback = window.setTimeout(async () => {
+    const from = base.value, origin = house.value.origin
+    if (connected.value || !from || from === origin) return
+    const answers = await fetch(`${origin}/alive`, { signal: AbortSignal.timeout(4000), cache: 'no-store' }).then(r => r.ok, () => false)
+    if (answers && !connected.value && base.value === from) base.value = origin
   }, 8000)
 }, { immediate: true })
 

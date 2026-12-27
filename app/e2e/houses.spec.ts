@@ -399,6 +399,52 @@ async function addHouse(page: Page, label: string, name: string) {
   await expect(page.frameLocator('.hs-frame').locator('.house-switch')).toContainText(name)
 }
 
+/* A house the app reaches by its Wi-Fi name, lake.test, played by the mock behind page routes: its files and /alive come
+   from the mock, and `api` says what its other routes answer. Its live link never opens (a route can't carry one), and its
+   own name on the internet is `origin`. */
+async function atHome(page: Page, origin: string, api: 'house' | 'not-in') {
+  const mock = (process.env.BASE || 'http://localhost:8399').replace(/\/$/, '')
+  await page.route('https://lake.test/**', async route => {
+    const u = new URL(route.request().url())
+    if (u.pathname === '/alive') return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, json: { ok: true } })
+    const file = u.pathname === '/' || u.pathname.startsWith('/assets/') || /\.\w+$/.test(u.pathname)
+    if (!file && api === 'not-in') return route.fulfill({ status: 401, headers: { 'Access-Control-Allow-Origin': '*' }, json: { detail: 'phone' } })
+    const r = await route.fetch({ url: mock + u.pathname + u.search })
+    return route.fulfill({ response: r })
+  })
+  await addHouse(page, 'maple-court', 'Lake house')
+  await page.evaluate(origin => new Promise(done => {
+    const q = indexedDB.open('houses', 1)
+    q.onsuccess = () => {
+      const s = q.result.transaction('houses', 'readwrite').objectStore('houses')
+      const all = s.getAll()
+      all.onsuccess = () => { for (const h of all.result) s.put({ ...h, lan: 'lake.test', origin }); s.transaction.oncomplete = () => done(null) }
+    }
+  }), origin)
+  await page.goto(`${APP}/`)
+  await expect(page.locator('.hs-frame')).toHaveAttribute('src', /^https:\/\/lake\.test\//)
+}
+
+test('a phone the house hasn\'t let in keeps its join screen at home, and is not sent the long way round', async ({ page }) => {
+  await fresh(page)
+  await atHome(page, (process.env.BASE || 'http://localhost:8399').replace(/\/$/, ''), 'not-in')
+  await expect(page.frameLocator('.hs-frame').getByRole('button', { name: 'I know the passcode' })).toBeVisible()
+  await page.waitForTimeout(9500)
+  await expect(page.locator('.hs-frame')).toHaveAttribute('src', /^https:\/\/lake\.test\//)
+  await expect(page.frameLocator('.hs-frame').getByRole('button', { name: 'I know the passcode' })).toBeVisible()
+})
+
+test('a house slow to go live at home is tried by its own name only when that name answers', async ({ page }) => {
+  await fresh(page)
+  await atHome(page, 'http://localhost:5199', 'house')      // nothing listens there
+  await page.waitForTimeout(13500)
+  await expect(page.locator('.hs-frame')).toHaveAttribute('src', /^https:\/\/lake\.test\//)
+
+  const mock = (process.env.BASE || 'http://localhost:8399').replace(/\/$/, '')
+  await atHome(page, mock, 'house')                          // the long way round, when it is there to take
+  await expect(page.locator('.hs-frame')).toHaveAttribute('src', new RegExp(`^${mock.replace(/[.]/g, '\\.')}/`), { timeout: 15000 })
+})
+
 async function houses(page: Page) {
   await page.frameLocator('.hs-frame').locator('.house-switch').click()
   const sheet = page.getByRole('dialog', { name: 'Your homes' })
