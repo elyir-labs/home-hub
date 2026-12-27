@@ -11567,7 +11567,10 @@ select.input {
 }
 .shell[data-column] .bottombar.dock {
   position: absolute;
-  top: calc(var(--column-top, 156px) + 12px); /* under the phone's clock and island, where the Duo's own apps put theirs */
+  /* low in the column, under the thumb, the way the Duo's own apps keep theirs: the phone's clock and Wi-Fi
+     have the top of the column to themselves (design/duo/, slim rail A) */
+  top: auto;
+  bottom: max(26px, calc(env(safe-area-inset-bottom) + 8px));
   width: var(--column);
   padding: 0;
   justify-content: center;
@@ -11581,41 +11584,76 @@ select.input {
 }
 .shell[data-column] .dock-body {
   flex-direction: column;
-  gap: 2px;
-  width: 60px;
-  padding: 6px 0;
-  border-radius: 30px;
+  gap: 4px;
+  width: 48px;
+  padding: 4px 0;
+  border-radius: 24px;
 }
 .shell[data-column] .dock-places {
   flex-direction: column;
-  gap: 2px;
-  margin: 4px 0;
-  padding: 4px 0;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 6px;
   border: 0;
-  border-top: 1px solid var(--edge);
   border-bottom: 1px solid var(--edge);
 }
 .shell[data-column] .dock-place {
-  flex-direction: column;
   justify-content: center;
-  gap: 3px;
-  width: 52px;
-  height: 54px;
+  width: 40px;
+  height: 40px;
   padding: 0;
-  border-radius: var(--r-lg);
-  font-size: 10px;
+  border-radius: 50%;
+}
+/* icons only, the way the Duo's own apps draw theirs; the name stays for whoever is listening */
+.shell[data-column] .dock-place span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .shell[data-column] .dock-door {
-  width: 52px;
-  height: 46px;
-  border-radius: var(--r-lg);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
 }
 .shell[data-column] .dock-door.attention::after {
-  top: 9px;
-  right: 10px;
+  top: 7px;
+  right: 7px;
 }
 .shell[data-column] .dock-now {
   display: none;
+}
+.shell[data-column] .dock-body > .say:not(.open) {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--edge);
+}
+/* the orb at the foot, inside the rail's width */
+.shell[data-column] .bottombar.dock .say:not(.open) .say-box {
+  width: 48px;
+  padding: 0 0 0 4px;
+  justify-content: flex-start;
+  border-width: 0;
+}
+.shell[data-column] .bottombar.dock .say:not(.open) .say-orb {
+  width: 40px;
+  height: 40px;
+}
+/* only the person signed in on this phone, at the top right (design/duo/, slim rail A) */
+.topbar-me {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  background: rgba(var(--surface-rgb), 0.7);
+  border: 1px solid var(--edge-hi);
 }
 /* The command box, while somebody is in it, is too wide for a column: the dock comes down to the foot beside
    the column, the box across it, and goes back up the column when the box shuts. */

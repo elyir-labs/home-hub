@@ -10,7 +10,7 @@
     "personHome": { "text": "{name}, home", "where": "Tooltip and screen reader label on a person's initials circle in the bottom bar, when they are home; {name} is their name" },
     "personAway": { "text": "{name}, away", "where": "Tooltip and screen reader label on a person's initials circle in the bottom bar, when they are out; {name} is their name" },
     "personNotSure": { "text": "{name}, not sure", "where": "Tooltip and screen reader label on a person's initials circle in the bottom bar, when the house cannot tell whether they are in; {name} is their name" },
-    "addPerson": { "text": "Add a person", "where": "Screen reader label on the round + after the people's initials in the bottom bar; it opens People" },
+    "meSignedIn": { "text": "{email}, signed in on this phone", "where": "Screen reader label on the circle with the initial of the Elyir account this phone signed in with, at the top right of the iPhone Duo; it opens People" },
 
     "dockLabel": { "text": "Around the home", "where": "Screen reader label for the dock, the bar along the bottom of a wall screen or tablet" },
     "dockRooms": { "text": "Rooms", "where": "Tab in the dock along the bottom of the screen, opens the Rooms tab", "note": "The tabs are three: the time of day, Rooms and Cameras (AGENTS.md §5)" },

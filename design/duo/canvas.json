@@ -30,11 +30,27 @@
     },
     {
       "id": "slim-closed",
-      "name": "Slim rail, closed: 466×678"
+      "name": "Slim rail, closed: 466×678",
+      "decided": {
+        "on": "2026-12-26",
+        "chose": "A — one slim rail, the orb at its foot"
+      }
+    },
+    {
+      "id": "slim-closed-held",
+      "name": "Slim rail, closed: 466×678: not chosen"
     },
     {
       "id": "slim-open",
-      "name": "Slim rail, open: 890×626"
+      "name": "Slim rail, open: 890×626",
+      "decided": {
+        "on": "2026-12-26",
+        "chose": "A — one slim rail, the orb at its foot"
+      }
+    },
+    {
+      "id": "slim-open-held",
+      "name": "Slim rail, open: 890×626: not chosen"
     }
   ],
   "artboards": [
@@ -124,18 +140,18 @@
       "title": "B: the rail above, the orb on its own at the foot; nobody at the top",
       "w": 466,
       "h": 678,
-      "x": 1132,
+      "x": 0,
       "y": 0,
-      "page": "slim-closed"
+      "page": "slim-closed-held"
     },
     {
       "file": "SlimC-Closed.dc.html",
       "title": "C: the shortest rail; the menu is you, at the top",
       "w": 466,
       "h": 678,
-      "x": 1698,
+      "x": 566,
       "y": 0,
-      "page": "slim-closed"
+      "page": "slim-closed-held"
     },
     {
       "file": "PanesC-Open.dc.html",
@@ -160,18 +176,18 @@
       "title": "B: the rail above, the orb on its own at the foot; nobody at the top",
       "w": 890,
       "h": 626,
-      "x": 1980,
+      "x": 0,
       "y": 0,
-      "page": "slim-open"
+      "page": "slim-open-held"
     },
     {
       "file": "SlimC-Open.dc.html",
       "title": "C: the shortest rail; the menu is you, at the top",
       "w": 890,
       "h": 626,
-      "x": 2970,
+      "x": 990,
       "y": 0,
-      "page": "slim-open"
+      "page": "slim-open-held"
     }
   ],
   "annotations": [
@@ -257,18 +273,18 @@
     },
     {
       "id": "slim-closed-b",
-      "x": 1132,
+      "x": 0,
       "y": 720,
       "w": 466,
-      "page": "slim-closed",
+      "page": "slim-closed-held",
       "text": "B — THE RAIL ABOVE, THE ORB ON ITS OWN AT THE FOOT; NOBODY AT THE TOP\n\nThe same slim rail, with the orb taken out and standing alone as a round button in the corner, where a phone's main action usually sits. The top keeps only the home's name: no faces at all, since who is home is already on People.\n\nFor: talking to the home is the one round thing in the corner, easiest to find. Against: two objects in the column instead of one, and nothing on screen says which person this phone is signed in as."
     },
     {
       "id": "slim-closed-c",
-      "x": 1698,
+      "x": 566,
       "y": 720,
       "w": 466,
-      "page": "slim-closed",
+      "page": "slim-closed-held",
       "text": "C — THE SHORTEST RAIL; THE MENU IS YOU, AT THE TOP\n\nThe rail holds only the three places, Add and the orb. The menu moves to the person at the top: a pill with your initial and the menu lines, which opens the same sheet as the menu button does today.\n\nFor: the shortest rail, and the top-right corner says who you are and is where settings live, as in most phone apps. Against: the menu is now at the top, the one place on a big screen a thumb doesn't reach, and on the wall there is no person to put it on."
     },
     {
@@ -289,18 +305,18 @@
     },
     {
       "id": "slim-open-b",
-      "x": 1980,
+      "x": 0,
       "y": 670,
       "w": 890,
-      "page": "slim-open",
+      "page": "slim-open-held",
       "text": "B — THE RAIL ABOVE, THE ORB ON ITS OWN AT THE FOOT; NOBODY AT THE TOP\n\nThe same slim rail, with the orb taken out and standing alone as a round button in the corner, where a phone's main action usually sits. The top keeps only the home's name: no faces at all, since who is home is already on People.\n\nFor: talking to the home is the one round thing in the corner, easiest to find. Against: two objects in the column instead of one, and nothing on screen says which person this phone is signed in as."
     },
     {
       "id": "slim-open-c",
-      "x": 2970,
+      "x": 990,
       "y": 670,
       "w": 890,
-      "page": "slim-open",
+      "page": "slim-open-held",
       "text": "C — THE SHORTEST RAIL; THE MENU IS YOU, AT THE TOP\n\nThe rail holds only the three places, Add and the orb. The menu moves to the person at the top: a pill with your initial and the menu lines, which opens the same sheet as the menu button does today.\n\nFor: the shortest rail, and the top-right corner says who you are and is where settings live, as in most phone apps. Against: the menu is now at the top, the one place on a big screen a thumb doesn't reach, and on the wall there is no person to put it on."
     },
     {
@@ -309,7 +325,7 @@
       "y": 1180,
       "w": 466,
       "page": "slim-closed",
-      "text": "RECOMMENDED: A\n\nIt is what was asked for in each part, and changes nothing else. Add and the menu stay where they were in the order, the orb comes down to the thumb, and the corner shows only the person signed in on this phone. If seeing nobody at the top reads cleaner, take A with B's top."
+      "text": "DECIDED 26 DECEMBER 2026: A\n\nOne slim rail of icons low in the column: Home, Rooms and Cameras, then Add and the menu, then the orb at the foot. At the top only the person signed in on this phone (by their Elyir account), and no way to add a person there: that is on People and in the menu. B and C are kept on the pages after, with their cases."
     }
   ]
 }

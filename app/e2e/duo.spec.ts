@@ -34,18 +34,40 @@ const pastTheColumn = (page: Page, edge: number) => page.evaluate((edge) => {
 }, edge)
 
 test.describe('the Duo closed', () => {
-  test('the bar is on its side in the column, under the clock, in its order', async ({ page }) => {
-    await withInsets(page, CLOSED, { right: COLUMN })
+  /* the slim rail (design/duo/, slim rail A, 26 December 2026): icons only, low in the column under the thumb, the
+     places, Add and the menu, then the orb at the foot; the phone's clock and Wi-Fi keep the top of the column */
+  test('the bar is a slim rail of icons low in the column, the orb at its foot', async ({ page }) => {
+    await withInsets(page, CLOSED, { right: COLUMN, bottom: 30 })
     await page.goto('/?face=paper&at=19:40', { waitUntil: 'networkidle' })
     await expect(page.locator('.shell')).toHaveAttribute('data-column', 'right')
     const dock = (await page.locator('.dock-body').boundingBox())!
     expect(dock.x).toBeGreaterThanOrEqual(CLOSED.width - COLUMN)
     expect(dock.x + dock.width).toBeLessThanOrEqual(CLOSED.width)
+    expect(dock.width).toBeLessThanOrEqual(48)
     expect(dock.height).toBeGreaterThan(dock.width * 3)
-    expect(dock.y).toBeGreaterThan(150)                    // the phone's clock and Wi-Fi are above it
-    expect(dock.y + dock.height).toBeLessThan(CLOSED.height)
-    const got = await order(page)
-    expect(got).toEqual(['orb', 'places:Evening|Rooms|Cameras', 'add', 'house'])
+    expect(dock.y).toBeGreaterThan(CLOSED.height / 3)                       // well under the phone's clock and Wi-Fi
+    expect(CLOSED.height - (dock.y + dock.height)).toBeGreaterThanOrEqual(26) // and clear of the home bar
+    expect(CLOSED.height - (dock.y + dock.height)).toBeLessThanOrEqual(40)
+    expect(await order(page)).toEqual(['places:Evening|Rooms|Cameras', 'add', 'house', 'orb'])
+    const names = await page.locator('.dock-place span').evaluateAll(els => els.map(e => e.getBoundingClientRect().width))
+    for (const w of names) expect(w).toBeLessThanOrEqual(1)                  // icons only; the names are for a screen reader
+    const orb = (await page.locator('.bottombar .say-orb').boundingBox())!
+    expect(orb.x).toBeGreaterThanOrEqual(dock.x)
+    expect(orb.x + orb.width).toBeLessThanOrEqual(dock.x + dock.width)
+  })
+
+  test('the top right is only the person signed in on this phone, with no way to add somebody there', async ({ page }) => {
+    await page.route('**/phones/me', async route => {
+      const me = await (await route.fetch()).json()
+      await route.fulfill({ json: { ...me, phone: { ...(me.phone ?? { id: 'p1', name: 'iPhone', kind: 'phone', joined: 0, expires: null, remote: false, last_seen: null, how: 'account', me: true }), account: { email: 'jordan@example.com', role: 'owner' } } } })
+    })
+    await withInsets(page, CLOSED, { right: COLUMN })
+    await page.goto('/?face=paper&at=19:40', { waitUntil: 'networkidle' })
+    await expect(page.locator('.topbar-me')).toHaveText('J')
+    await expect(page.locator('.household')).toHaveCount(0)
+    await expect(page.locator('.person.add')).toHaveCount(0)
+    await page.locator('.topbar-me').click()
+    await expect(page.locator('.phones').first()).toBeVisible()   // People, where adding somebody now lives
   })
 
   test('the picture runs under the column and nothing else does', async ({ page }) => {

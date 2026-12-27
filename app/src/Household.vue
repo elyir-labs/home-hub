@@ -15,8 +15,9 @@
  * While somebody is in the command box it has the dock to itself: the box opens across it and the rest steps
  * aside until they leave it, so what is being typed is never squeezed between the tabs.
  *
- * On a phone that keeps its own column down one side (design/duo/, A) the dock stands on its side in that column,
- * under the phone's clock, the same six in the same order; what is playing is left to its card there.
+ * On a phone that keeps its own column down one side (design/duo/, A, and its slim rail, A, 26 December 2026) the dock
+ * is a slim rail of icons low in that column, under the thumb and clear of the phone's clock and Wi-Fi: the places,
+ * Add and This house, then the orb at the foot. What is playing is left to its card there.
  *
  * room: the room the panel is showing, so "lights off" said here means that room, the same as the box inside a
  * room would.
@@ -67,7 +68,7 @@ function place(t: Tab) { if (isPage(store.sheet)) store.sheet = null; store.open
   <footer class="bottombar" :class="{ dock: docked }">
     <template v-if="docked">
       <nav class="dock-body" :aria-label="t('people.dockLabel')">
-        <Say :room="room" />
+        <Say v-if="!column" :room="room" />
         <div class="dock-places">
           <button v-for="pl in places" :key="pl.id" class="dock-place" :class="{ active: here(pl.id) }" :aria-current="here(pl.id) ? 'page' : undefined" @click="place(pl.id)">
             <Icon :name="pl.icon" :size="18" /><span>{{ pl.label }}</span>
@@ -83,6 +84,7 @@ function place(t: Tab) { if (isPage(store.sheet)) store.sheet = null; store.open
         <button class="dock-door dock-house" :class="{ attention: updateReady() || unfinished, active: housing }" @click="store.sheet = housing ? null : 'house'" :aria-label="updateReady() ? t('people.dockHouseUpdate') : unfinished ? t('people.dockHouseSetup') : t('people.dockHouse')">
           <Icon name="menu" :size="20" />
         </button>
+        <Say v-if="column" :room="room" />
       </nav>
     </template>
     <template v-else>
