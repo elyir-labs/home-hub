@@ -1,0 +1,22 @@
+/* C: a remote that stays out while the TV is on, docked over the dock, on every page */
+.card { position: absolute; left: 16px; top: 520px; width: 357px; height: 145px; border-radius: 24px; z-index: 2; padding: 16px 18px;
+  background: #f6f6fa; border: 1px solid rgba(255,255,255,.9); display: flex; flex-direction: column; justify-content: space-between; }
+.card .kick { font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+.card .nm { font-size: 17px; font-weight: 500; margin-top: 4px; } .card .sub { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.card .act { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); }
+.card .act .rd { width: 38px; height: 38px; }
+.bar { position: absolute; left: 10px; right: 10px; bottom: 88px; height: 64px; border-radius: 32px; z-index: 4; display: flex; align-items: center; gap: 6px; padding: 0 9px 0 22px;
+  background: #1e1b24; color: #f1eee8; box-shadow: 0 12px 30px rgba(30,27,60,.3); }
+.bar .who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.bar .who .tv { width: 40px; height: 40px; border-radius: 12px; flex: none; display: grid; place-items: center; background: rgba(var(--lamp-rgb), .22); color: var(--lamp); }
+.bar .who b { display: block; white-space: nowrap; font-size: 14.5px; font-weight: 500; } .bar .who small { white-space: nowrap; font-size: 12.5px; color: #a9a6b3; }
+.bar .b { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.1); cursor: pointer; flex: none; }
+.bar .b.hit { background: rgba(var(--lamp-rgb), .4); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 268px; z-index: 6; border-radius: 30px 30px 0 0; background: #f4f3f8; padding: 10px 20px 30px;
+  box-shadow: 0 -12px 40px rgba(30,27,60,.2); display: flex; flex-direction: column; }
+.sheet .grip { width: 40px; height: 5px; border-radius: 3px; background: #c9c7d2; margin: 0 auto 12px; }
+.sheet .top { display: flex; align-items: center; gap: 10px; }
+.sheet .top .t { flex: 1; } .sheet .top b { font-size: 20px; font-weight: 500; display: block; } .sheet .top small { font-size: 14px; color: var(--muted); }
+.sheet .pad { flex: 1; margin-top: 14px; }
+.sheet .keys { margin-top: 12px; }
+.dim { position: absolute; inset: 0; background: rgba(20,18,30,.35); z-index: 5; }

@@ -41,6 +41,7 @@ import HomeView from './views/HomeView.vue'
 import RoomView from './views/RoomView.vue'
 import Viewer from './Viewer.vue'
 import MomentViewer from './MomentViewer.vue'
+import Remote from './Remote.vue'
 import WhySheet from './WhySheet.vue'
 import SwitchSheet from './SwitchSheet.vue'
 import BridgeSheet from './BridgeSheet.vue'
@@ -588,6 +589,7 @@ onUnmounted(() => {
 
     <Viewer />
     <MomentViewer />
+    <Remote v-if="store.remote" />
     <Opened v-if="store.opened" :class="{ docked }" />
     <MusicPane v-if="store.musicPane" />
     <PrinterPane v-if="store.printer" />

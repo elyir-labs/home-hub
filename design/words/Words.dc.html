@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>5219 entries</span><span>38 flagged</span><span>Twist at the end: 1</span><span>Describes by negation: 1</span><span>Vague amount or time: 19</span><span>Semicolon or dash: 6</span><span>Reassurance: 3</span><span>Intro over one sentence: 11</span></div>
+  <div class="sum"><span>5242 entries</span><span>38 flagged</span><span>Twist at the end: 1</span><span>Describes by negation: 1</span><span>Vague amount or time: 19</span><span>Semicolon or dash: 6</span><span>Reassurance: 3</span><span>Intro over one sentence: 11</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>144</span></a>
@@ -91,6 +91,7 @@
     <a href="#panel-cameras">cameras <span>38</span></a>
     <a href="#panel-recordon">recordOn <span>45</span></a>
     <a href="#panel-nest">nest <span>65</span></a>
+    <a href="#panel-remote">remote <span>23</span></a>
     <a href="#houses-app-houses">Houses app · houses <span>16</span></a>
     <a href="#houses-app-notifications">Houses app · notifications <span>33</span></a>
     <a href="#houses-app-adding">Houses app · adding <span>51</span></a>
@@ -19154,6 +19155,128 @@
       </tr>
     </table>
   </section>
+  <section id="panel-remote">
+    <h2>remote</h2>
+    <div class="cat">Panel</div>
+    <p class="lede">The remote for a streaming box on a phone (design/phone-remote/, A): a page of its own, opened from Remote in the TV's pane, with Turn on while it is off, a swipe pad, and Back, Home, play or pause and the volume.</p>
+    <table>
+      <tr>
+        <td class="key">open</td>
+        <td><div class="text">Remote</div></td>
+        <td class="where">Round button at the end of the row in a streaming box's pane, on a phone; its screen reader label. Opens the remote page</td>
+      </tr>
+      <tr>
+        <td class="key">close</td>
+        <td><div class="text">Back to the room</div></td>
+        <td class="where">Screen reader label of the remote page's close button, top right</td>
+      </tr>
+      <tr>
+        <td class="key">off</td>
+        <td><div class="text">Off</div></td>
+        <td class="where">Under the TV's name at the top of the remote page while the box is off or asleep</td>
+      </tr>
+      <tr>
+        <td class="key">onHome</td>
+        <td><div class="text">On · its home screen</div></td>
+        <td class="where">Under the TV's name at the top of the remote page while the box is on with nothing open</td>
+      </tr>
+      <tr>
+        <td class="key">onIn</td>
+        <td><div class="text">On · <span class="hole">{app}</span></div></td>
+        <td class="where">Under the TV's name at the top of the remote page while an app is open; {app} is the app's name, like Netflix</td>
+      </tr>
+      <tr>
+        <td class="key">playingIn</td>
+        <td><div class="text">Playing · <span class="hole">{app}</span></div></td>
+        <td class="where">Under the TV's name at the top of the remote page while something plays; {app} is the app's name</td>
+      </tr>
+      <tr>
+        <td class="key">pausedIn</td>
+        <td><div class="text">Paused · <span class="hole">{app}</span></div></td>
+        <td class="where">Under the TV's name at the top of the remote page while something is paused; {app} is the app's name</td>
+      </tr>
+      <tr>
+        <td class="key">notAnswering</td>
+        <td><div class="text">Not answering</div></td>
+        <td class="where">Under the TV's name at the top of the remote page when the box can't be reached</td>
+      </tr>
+      <tr>
+        <td class="key">turnOn</td>
+        <td><div class="text">Turn on</div></td>
+        <td class="where">Under the big power button in the middle of the remote page while the TV is off</td>
+      </tr>
+      <tr>
+        <td class="key">turnOnWhy</td>
+        <td><div class="text">The TV comes on with it and shows its own home screen.</div></td>
+        <td class="where">Under Turn on in the middle of the remote page while the TV is off</td>
+      </tr>
+      <tr>
+        <td class="key">turnOff</td>
+        <td><div class="text">Turn off</div></td>
+        <td class="where">Screen reader label of the round power button at the top of the remote page while the TV is on</td>
+      </tr>
+      <tr>
+        <td class="key">padHint</td>
+        <td><div class="text">Swipe to move · Tap to choose</div></td>
+        <td class="where">Quiet line at the foot of the remote page's swipe pad</td>
+      </tr>
+      <tr>
+        <td class="key">pad</td>
+        <td><div class="text">Swipe pad: swipe to move, tap to choose</div></td>
+        <td class="where">Screen reader label of the remote page's swipe pad</td>
+      </tr>
+      <tr>
+        <td class="key">up</td>
+        <td><div class="text">Up</div></td>
+        <td class="where">Screen reader label of the arrow at the top edge of the swipe pad</td>
+      </tr>
+      <tr>
+        <td class="key">down</td>
+        <td><div class="text">Down</div></td>
+        <td class="where">Screen reader label of the arrow at the bottom edge of the swipe pad</td>
+      </tr>
+      <tr>
+        <td class="key">left</td>
+        <td><div class="text">Left</div></td>
+        <td class="where">Screen reader label of the arrow at the left edge of the swipe pad</td>
+      </tr>
+      <tr>
+        <td class="key">right</td>
+        <td><div class="text">Right</div></td>
+        <td class="where">Screen reader label of the arrow at the right edge of the swipe pad</td>
+      </tr>
+      <tr>
+        <td class="key">back</td>
+        <td><div class="text">Back</div></td>
+        <td class="where">Button under the swipe pad: the box's back key</td>
+      </tr>
+      <tr>
+        <td class="key">home</td>
+        <td><div class="text">Home</div></td>
+        <td class="where">Button under the swipe pad: goes to the box's own home screen<div class="note">The TV's home screen, not the house's Home tab</div></td>
+      </tr>
+      <tr>
+        <td class="key">playPause</td>
+        <td><div class="text">Play or pause</div></td>
+        <td class="where">Screen reader label of the round play/pause button under the swipe pad</td>
+      </tr>
+      <tr>
+        <td class="key">louder</td>
+        <td><div class="text">Louder</div></td>
+        <td class="where">Screen reader label of the plus half of the volume buttons on the remote page</td>
+      </tr>
+      <tr>
+        <td class="key">quieter</td>
+        <td><div class="text">Quieter</div></td>
+        <td class="where">Screen reader label of the minus half of the volume buttons on the remote page</td>
+      </tr>
+      <tr>
+        <td class="key">mute</td>
+        <td><div class="text">Sound off</div></td>
+        <td class="where">Screen reader label of the round mute button on the remote page</td>
+      </tr>
+    </table>
+  </section>
   <section id="houses-app-houses">
     <h2>houses</h2>
     <div class="cat">Houses app</div>
@@ -20384,7 +20507,7 @@
       <tr>
         <td class="key">boxNoKey</td>
         <td><div class="text"><span class="hole">{name}</span> doesn't take <span class="hole">{key}</span> from here.</div></td>
-        <td class="where">Error toast when a key on a remote plugged into the hub has no match on the streaming box the TV is showing; {name} is the box, {key} the key's internal name (like 'up' or 'select')<div class="note"><span class="hole">{key}</span> is an internal key name, not what the remote's button says</div></td>
+        <td class="where">Error toast when a key, from a remote plugged into the hub or the remote page on a phone, has no match on the streaming box; {name} is the box, {key} the key's internal name (like 'up' or 'select')<div class="note"><span class="hole">{key}</span> is an internal key name, not what the remote's button says</div></td>
       </tr>
       <tr>
         <td class="key">cannotBlink</td>

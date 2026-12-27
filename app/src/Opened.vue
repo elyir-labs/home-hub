@@ -72,6 +72,8 @@ import { switchLine, switchName, switchSaw, type SwitchRow } from './switchSetup
 import { ON_HOME_SAY, alwaysIds, keepAlways, offersOnHome, onHomeOf, onHomeWhy, type OnHome } from './onhome'
 import OnItsOwn from './OnItsOwn.vue'
 import { ownLine, simpleFor } from './routine'
+import { remoteOffered } from './remote'
+import { useNarrow } from './panes/slide'
 
 const dev = computed(() => store.opened)
 const kind = computed(() => dev.value ? cap(dev.value) : '')
@@ -254,10 +256,13 @@ const held = computed(() => heldOf(dev.value) ?? cutHeld(dev.value))   // a plug
 const quiet = computed(() => quietOf(dev.value))
 const big = computed(() => held.value ? (held.value.state ?? t('devices.stayingOff')) : armed.value || (dev.value ? reading(dev.value, store.tempUnit) : ''))
 const facts = computed(() => dev.value ? factsOf(dev.value, room.value, store.tempUnit, events.value) : [])
+const narrow = useNarrow()
 const verbs = computed(() => {
   if (!dev.value) return []
   const out = verbsOf(dev.value)
   /* ThingC's clock: On its own, between the switch and the rest, lit while something switches it by the clock */
+  /* a box's remote, last in the row, whatever the box is doing (design/phone-remote/PadAPane); the wall's is not drawn yet */
+  if (remoteOffered(dev.value, narrow.value)) out.push({ id: 'remote', icon: 'remote', label: t('remote.open') })
   if (ownable.value) out.splice(1, 0, { id: 'own', icon: 'clock', label: ownLine(dev.value.id, store.routines), on: owning.value || !!Object.values(simpleFor(dev.value.id, store.routines)).some(Boolean) })
   return out
 })
@@ -273,6 +278,7 @@ async function verb(id: string) {
   if (id === 'own') { owning.value = !owning.value; return }
   if (id === 'why') { store.whyRoom = d.room_id; store.sheet = 'why'; return }
   if (id === 'edit') { startEdit(); return }
+  if (id === 'remote') { store.remote = d.id; close(); return }
   if (id === 'watch') { store.viewer = d; close(); return }
   if (id === 'lamp' || id === 'fan') {
     const other = deviceById(String(id === 'lamp' ? d.attrs.light : d.attrs.fan))
