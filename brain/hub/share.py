@@ -191,17 +191,20 @@ def _dimmable(dev) -> bool:
     return "brightness" in a or any(m != "onoff" for m in (a.get("supported_color_modes") or []))
 
 
-def endpoint_for(dev, room_name: str, kind: str, unit: str = "°C") -> dict:
+def endpoint_for(dev, room_name: str, kind: str, unit: str = "°C", stands_for: str | None = None) -> dict:
     """One thing, as the bridge needs it: who it is, what to build, and where it stands now.
 
     `unit` is the house's temperature unit and it travels with every endpoint that carries one, in
     both directions: the bridge converts to Matter's centi-Celsius on the way out and back to the
     house's own scale on the way in, because `climate.set_temperature` expects what the house speaks.
+
+    `stands_for` is the thing this one replaced (replaced.py): its endpoint is kept, so Apple Home sees the
+    same thermostat in the same room rather than a new accessory beside a dead one.
     """
     a = dev.attrs or {}
     return {
         "id": dev.id,                       # what the bridge posts back to; the brain still owns the service call
-        "eid": endpoint_id(dev.id),         # what the endpoint number is remembered against
+        "eid": endpoint_id(stands_for or dev.id),   # what the endpoint number is remembered against
         "type": TYPE[kind],
         "kind": kind,
         "dim": kind == "light" and _dimmable(dev),
@@ -290,7 +293,7 @@ class Share:
                 k = kind_of(dev)
                 if not carried(k) or not allowed(k, s, dev): continue
                 if exceptions and left_out(dev.id, s): continue
-                out.append(endpoint_for(dev, room.name, k, self.hub.temp_unit))
+                out.append(endpoint_for(dev, room.name, k, self.hub.temp_unit, (s.get("stands_for") or {}).get(dev.id)))
         return out
 
     def shareable(self, dev) -> bool:

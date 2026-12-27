@@ -658,6 +658,11 @@ export const bringRoomBack = (id: string) => post<{ id: string; name: string }>(
 export const moveDevice = (id: string, room_id: string | null) => post(`/devices/${encodeURIComponent(id)}/move`, { room_id })
 /** `unit` names the hardware this is part of, and its parts follow (docs/units.md). */
 export const renameDevice = (id: string, name: string, unit = false) => post(`/devices/${encodeURIComponent(id)}/rename`, unit ? { name, unit } : { name })
+/** A thermostat just added takes the old one's place (design/matter-thermostat/, C). With no `from` the house
+    decides, and answers what it did or which to ask about; `from` is the person's answer. */
+export const takeOver = (id: string, from?: string) =>
+  post<{ took?: import('./replaced').TookOver; ask?: import('./replaced').Candidate[] }>(`/devices/${encodeURIComponent(id)}/take-over`, from ? { from } : {})
+export const keepBoth = (id: string) => post<{ ok: boolean; name: string }>(`/devices/${encodeURIComponent(id)}/keep-both`)
 /* Show this as. `offer` is what this thing may be shown as, its own kind included, computed by the brain
    from what the device can already serve -- a plug may be a lamp, and may not be a blind. It comes back
    empty where there is nothing to choose, and the pane then offers nothing at all. */
