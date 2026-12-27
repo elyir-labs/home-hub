@@ -1,0 +1,112 @@
+{
+ "name": "Putting up a new thermostat in place of the old one",
+ "areas": [
+  "Adding things"
+ ],
+ "pages": [
+  {
+   "id": "putting-up",
+   "name": "A new thermostat, in place of the old one"
+  }
+ ],
+ "launch": {
+  "view": "canvas",
+  "page": "putting-up"
+ },
+ "artboards": [
+  {
+   "file": "Today.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "Today: a second thermostat beside the old one",
+   "page": "putting-up"
+  },
+  {
+   "file": "ReplaceA.dc.html",
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "A: replace it, from the old one",
+   "page": "putting-up"
+  },
+  {
+   "file": "AskB.dc.html",
+   "x": 3120,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "B: Add, then one question",
+   "page": "putting-up"
+  },
+  {
+   "file": "NoticeC.dc.html",
+   "x": 4680,
+   "y": 0,
+   "w": 1440,
+   "h": 900,
+   "title": "C: the house sees the old one came down",
+   "page": "putting-up"
+  }
+ ],
+ "annotations": [
+  {
+   "id": "why",
+   "page": "putting-up",
+   "x": -620,
+   "y": 0,
+   "w": 500,
+   "text": "WHY THIS EXISTS\n\n27 December 2026: the Nest Learning Thermostat (3rd gen) is wearing out. Today it reaches the house only through Google's cloud, and it has no way to talk to the hub directly. The way to local control is a thermostat that does: one that speaks Matter, such as the 2024 Nest Learning Thermostat, which joins with the code on its screen or one from its app, and works with the internet down.\n\nThe hub can already add one: the code box exists. What it can't do is know the new one is instead of the old one. The name, the room, the routines, the room sensor it follows and its sharing all stay with the one in the drawer, as Today shows.\n\nTHE QUESTION is where the swap starts and who says it is a swap: the person, from the old one (A); the person, asked on Add (B); or the house, seeing the old one come down (C).\n\nTAKEN AS GIVEN: the four kinds on Add and their words, Add is not a tab, no screen names a radio, and nothing on screen says Matter or Home Assistant."
+  },
+  {
+   "id": "recommended",
+   "page": "putting-up",
+   "x": -620,
+   "y": -560,
+   "w": 500,
+   "text": "RECOMMENDED: C\n\nTaking a thermostat off the wall cuts its power, so the house almost always knows which one came down, and asking about it would be asking what it already knows. C takes over without a question, says so in one sentence, and Keep both is the undo, kept on the room until the wall rests.\n\nIt costs a guess in one rare case (an old one quiet for another reason while a second one goes up in the same room). That is why C falls back to B's question whenever the old one still answers.\n\nPICK ONE: A, B, C, a mix (say which board's part), or something else: describe it."
+  },
+  {
+   "id": "today",
+   "page": "putting-up",
+   "x": 0,
+   "y": 960,
+   "w": 680,
+   "text": "TODAY: DRAWN FROM THE SHIPPED WORDS\n\nadding.json on 27 December: thingTitle, matterLede, matterLabel, added, turnedOut and kindClimate. The tiles use the card's own glance (\"Heating, 68°F now\", ClimateTile.vue). The routine and the sensor are an example house, not the mock's.\n\nThe living room shows it already happened once: an Ecobee went up in place of the Nest on 7 October, joining over HomeKit with the code on its screen, and nothing carried over."
+  },
+  {
+   "id": "a",
+   "page": "putting-up",
+   "x": 1560,
+   "y": 960,
+   "w": 680,
+   "text": "A: REPLACE IT, FROM THE OLD ONE\n\nFOR: starts with the thing being taken down; the person says it is a swap before anything joins, so nothing is guessed and nothing is asked afterwards.\n\nAGAINST: only reached by somebody who opens the old one first. Add still makes a second thermostat, so A needs B or C behind it anyway.\n\nTO BUILD: a row on the thermostat's pane, a replace mode on the code screen, and the hub moving a device's name, room, routines, sensor and sharing from one thing to another (the same move all three need)."
+  },
+  {
+   "id": "b",
+   "page": "putting-up",
+   "x": 3120,
+   "y": 960,
+   "w": 680,
+   "text": "B: ADD, THEN ONE QUESTION\n\nFOR: one door; the question is asked once the new one is in and reading, whichever way it came (this code, Google Home's code, or found nearby like the Ecobee).\n\nAGAINST: asks even when the old one plainly came down. And the brand search gains a result for a kind of thing, which is new to that page.\n\nTO BUILD: the thermostat result and its code screen, the question on Added., and the same move as A."
+  },
+  {
+   "id": "c",
+   "page": "putting-up",
+   "x": 4680,
+   "y": 960,
+   "w": 680,
+   "text": "C: THE HOUSE SEES THE OLD ONE CAME DOWN\n\nFOR: no question in the common case; a rule the house can check (same room, a thermostat, the old one quiet since before the new one joined); works whichever way it came in.\n\nAGAINST: a guess; a quiet old one beside a second zone's new one is taken over until Keep both. Nothing can be set up ahead of the swap.\n\nTO BUILD: the one line on the code screen, the takeover sentence on Added., Keep both on the room through the done map, B's question as the fallback, and the same move as A."
+  },
+  {
+   "id": "whatever",
+   "page": "putting-up",
+   "x": 6240,
+   "y": 0,
+   "w": 560,
+   "text": "WHATEVER IS CHOSEN\n\nWhat moves: the name, the room, every routine that sets it, the room sensor it follows (comfort.py), and its sharing with Apple Home, Google Home and Alexa. What stays: What happened keeps the old one's lines under the same name. A routine that used something the new one lacks (Eco, a fan timer) is said, with the nearest thing it does, never dropped quietly.\n\nWiring and the heating system's questions are the thermostat's own setup, on its own screen. The house never asks them.\n\nThe swap applies whichever door the new one came through: this code, the Google Home code for a Nest, or found nearby.\n\nA thermostat that joins only over Thread needs a hub with a Thread radio; where it has none, the code screen says it couldn't reach it, as for any device.\n\nTO CHECK on a real one before any words promise it: where the 2024 Nest Learning Thermostat shows its code (on its screen, or only in Google Home), and which modes come across."
+  }
+ ]
+}
