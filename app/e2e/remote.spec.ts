@@ -99,9 +99,73 @@ test('the arrangement is the board: the name on top, the pad filling the middle,
   await expect(page.locator('.remote')).toHaveCount(0)
 })
 
-test('on the wall the pane has no Remote yet: its remote is not drawn', async ({ page }) => {
-  await room(page, { width: 1440, height: 900 }, 'idle')
+/* On a wall or tablet (design/wall-remote/, B, decided 26 December 2026) Remote turns the pane's right-hand panel
+   into the remote and lights while it is; the left column stays the TV. The arrangement is RigBOn's: the pad, and the
+   keys in a column beside it under the heading Remote, all inside the panel. */
+const WALL = { width: 1440, height: 900 }
+const remoteButton = (page: Page) => page.locator('.opened-acts').getByRole('button', { name: 'Remote' })
+
+test('on the wall Remote turns the right-hand panel into the remote, and back', async ({ page }) => {
+  await room(page, WALL, 'standby')
   await openPane(page)
-  await expect(page.locator('.opened-acts .ctl').first()).toBeVisible()
-  await expect(page.locator('.opened-acts').getByRole('button', { name: 'Remote' })).toHaveCount(0)
+  await expect(page.locator('.pane-rig .watch').first()).toBeVisible()      // asleep, the panel is the choice of apps
+  await remoteButton(page).click()
+  await expect(remoteButton(page)).toHaveClass(/lit/)
+  const panel = page.locator('.pane-rig .remote-controls.panel')
+  await expect(panel).toBeVisible()
+  await expect(page.locator('.pane-rig .watch')).toHaveCount(0)
+  await expect(page.locator('.opened-big')).toHaveText('Asleep')          // the left column is still the TV
+  await expect(page.locator('.remote')).toHaveCount(0)                     // not the phone's page
+  await expect(panel.locator('.remote-keys.drained')).toHaveCount(2)
+  await panel.locator('.remote-go').click()
+  await expect.poll(() => asked).toContainEqual('/devices/m1/on ')
+  await expect(panel.locator('.remote-edge')).toHaveCount(4)
+  await expect(panel.locator('.remote-keys.drained')).toHaveCount(0)
+  await remoteButton(page).click()
+  await expect(panel).toHaveCount(0)
+  await expect(remoteButton(page)).not.toHaveClass(/lit/)
+})
+
+test("on the wall the pad and keys send what the phone's do", async ({ page }) => {
+  await room(page, WALL, 'idle')
+  await openPane(page)
+  await remoteButton(page).click()
+  const panel = page.locator('.remote-controls.panel'), pad = (await panel.locator('.remote-pad').boundingBox())!
+  await page.mouse.click(pad.x + pad.width / 2, pad.y + pad.height / 2)
+  await panel.getByRole('button', { name: 'Back', exact: true }).click()
+  await panel.getByRole('button', { name: 'Quieter' }).click()
+  await expect.poll(keys).toEqual(['ok', 'back', 'quieter'])
+})
+
+test('on the wall the arrangement is the board: the pad, and the keys in a column beside it, inside the panel', async ({ page }) => {
+  await room(page, WALL, 'idle')
+  await openPane(page)
+  await remoteButton(page).click()
+  const rig = (await page.locator('.pane-rig').boundingBox())!, left = (await page.locator('.opened-big').boundingBox())!
+  const pad = (await page.locator('.remote-controls.panel .remote-pad').boundingBox())!
+  const side = (await page.locator('.remote-controls.panel .remote-side').boundingBox())!
+  const back = (await page.locator('.remote-controls.panel').getByRole('button', { name: 'Back', exact: true }).boundingBox())!
+  const home = (await page.locator('.remote-controls.panel').getByRole('button', { name: 'Home', exact: true }).boundingBox())!
+  await expect(page.locator('.remote-heading')).toHaveText('Remote')
+  expect(left.x + left.width).toBeLessThanOrEqual(rig.x)                   // the TV on the left, the remote on the right
+  expect(side.x).toBeGreaterThan(pad.x + pad.width)                        // keys beside the pad, not under it
+  expect(pad.width).toBeGreaterThan(400)
+  expect(pad.height).toBeGreaterThan(380)
+  expect(home.y).toBeGreaterThan(back.y + back.height - 1)                 // a column, not a row
+  for (const b of [pad, side]) {
+    expect(b.x).toBeGreaterThanOrEqual(rig.x); expect(b.x + b.width).toBeLessThanOrEqual(rig.x + rig.width)
+    expect(b.y).toBeGreaterThanOrEqual(rig.y); expect(b.y + b.height).toBeLessThanOrEqual(rig.y + rig.height)
+  }
+})
+
+test('closing the pane puts the panel back, so it opens on the apps again', async ({ page }) => {
+  await room(page, WALL, 'idle')
+  await openPane(page)
+  await remoteButton(page).click()
+  await expect(page.locator('.remote-controls.panel')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.opened-acts')).toHaveCount(0)
+  await openPane(page)
+  await expect(page.locator('.remote-controls.panel')).toHaveCount(0)
+  await expect(remoteButton(page)).not.toHaveClass(/lit/)
 })

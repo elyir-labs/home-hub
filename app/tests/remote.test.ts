@@ -10,11 +10,10 @@ const KEYS = ['up', 'down', 'left', 'right', 'ok', 'back', 'home', 'play_pause',
 const dev = (attrs: Record<string, any>, state = 'idle'): Device => ({ id: 'b', name: 'Living room TV', room_id: 'living', capability: 'media', state, attrs })
 
 describe('the remote for a streaming box', () => {
-  it('is offered on a phone for a box the brain can send keys to, whatever it is doing, and not yet on the wall', () => {
-    for (const state of ['off', 'standby', 'idle', 'playing']) expect(remoteOffered(dev({ keys: KEYS }, state), true)).toBe(true)
-    expect(remoteOffered(dev({ keys: KEYS }), false)).toBe(false)
-    expect(remoteOffered(dev({}), true)).toBe(false)
-    expect(remoteOffered(dev({ keys: true }), true)).toBe(false)      // an older brain said only that it took keys, not which
+  it('is offered for a box the brain can send keys to, whatever it is doing', () => {
+    for (const state of ['off', 'standby', 'idle', 'playing']) expect(remoteOffered(dev({ keys: KEYS }, state))).toBe(true)
+    expect(remoteOffered(dev({}))).toBe(false)
+    expect(remoteOffered(dev({ keys: true }))).toBe(false)      // an older brain said only that it took keys, not which
   })
 
   it('says off, on its home screen, or what is open and whether it plays', () => {
