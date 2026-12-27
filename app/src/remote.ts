@@ -4,7 +4,8 @@
 
    Its pane only steers by what is playing, so once the box is on its own menus the plastic remote was the only way
    through them. The remote is a page of its own: Turn on while the box is off, then a swipe pad (a swipe moves, a tap
-   is OK, a tap near an edge steps once) and the keys under it. The brain says which keys a box takes (`keys`, from
+   is OK, a tap near an edge steps once) and the keys under it. On a wall or tablet the same pad and keys take the
+   pane's right-hand panel instead (design/wall-remote/, B, picked 26 December 2026). The brain says which keys a box takes (`keys`, from
    hub/boxes.py KEYS), and only those are drawn. These are the rules; Remote.vue draws them. */
 import type { Device } from './api'
 import { isDead } from './store'
@@ -25,8 +26,8 @@ export function keysOf(d: Device | null | undefined): RemoteKey[] {
   return Array.isArray(k) ? (k as RemoteKey[]) : []
 }
 
-/** Offered on a box whose remote the brain can reach, and only where the pane is a phone's (the wall's is not drawn yet). */
-export const remoteOffered = (d: Device | null | undefined, narrow: boolean) => narrow && keysOf(d).includes('ok')
+/** Offered on a box whose remote the brain can reach: a page of its own on a phone, the pane's right-hand panel elsewhere. */
+export const remoteOffered = (d: Device | null | undefined) => keysOf(d).includes('ok')
 
 export const isOff = (d: Device) => d.state === 'off' || d.state === 'standby'
 

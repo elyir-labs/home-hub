@@ -1,7 +1,8 @@
 {
   "about": "The remote for a streaming box on a phone (design/phone-remote/, A): a page of its own, opened from Remote in the TV's pane, with Turn on while it is off, a swipe pad, and Back, Home, play or pause and the volume.",
   "words": {
-    "open": { "text": "Remote", "where": "Round button at the end of the row in a streaming box's pane, on a phone; its screen reader label. Opens the remote page" },
+    "open": { "text": "Remote", "where": "Round button at the end of the row in a streaming box's pane; its screen reader label. On a phone it opens the remote page; on a wall or tablet it turns the pane's right-hand panel into the remote, and lights while it is" },
+    "heading": { "text": "Remote", "where": "Small heading over the column of keys beside the swipe pad, in the right-hand panel of a streaming box's pane on a wall or tablet" },
     "close": { "text": "Back to the room", "where": "Screen reader label of the remote page's close button, top right" },
     "off": { "text": "Off", "where": "Under the TV's name at the top of the remote page while the box is off or asleep" },
     "onHome": { "text": "On · its home screen", "where": "Under the TV's name at the top of the remote page while the box is on with nothing open" },

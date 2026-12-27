@@ -19455,6 +19455,77 @@ html[data-wall] [data-moving] *::after {
   background: var(--lamp);
   color: var(--lamp-ink);
 }
+.remote-controls {
+  display: flex;
+  min-height: 0;
+}
+.remote-controls.page {
+  flex: 1;
+}
+.remote-controls.panel {
+  container-type: inline-size;
+}
+.panel .remote-pad {
+  min-height: 160px;
+}
+.remote-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+.remote-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* on a wall or tablet, in the pane's right-hand panel: the pad, and the keys in a column beside it (design/wall-remote/RigBOn) */
+@container (min-width: 600px) {
+  .panel .remote-body {
+    flex-direction: row;
+    gap: 18px;
+  }
+  .panel .remote-side {
+    width: 216px;
+    flex: none;
+  }
+  .panel .remote-heading {
+    display: block;
+  }
+  .panel .remote-keys.main {
+    flex-direction: column;
+  }
+  .panel .remote-key,
+  .panel .remote-vol,
+  .panel .remote-vol button {
+    flex: none;
+    height: 60px;
+  }
+  .panel .remote-key.round {
+    width: auto;
+  }
+  .panel .remote-keys.volume .remote-key.round {
+    width: 60px;
+  }
+  .panel .remote-vol {
+    flex: 1;
+    border-radius: 30px;
+  }
+  .panel .remote-vol button {
+    flex: 1;
+  }
+}
+.remote-heading {
+  display: none;
+  margin: 6px 0 4px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lamp-text);
+}
 .remote-pad {
   position: relative;
   flex: 1;
