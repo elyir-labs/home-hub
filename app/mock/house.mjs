@@ -55,6 +55,8 @@ export function createHouse({ env = {}, qr = null } = {}) {
       dev('m1', 'Living room TV', 'living', 'media', 'playing', { media_title: 'The Bear', media_artist: 'Season 3, Episode 4', app_name: 'Disney+', volume_level: 0.35, entity_picture: '/x.jpg', media_position: 1421, media_duration: 3740,
         // a TV with apps of its own, which the brain counts as a streaming box (hub/boxes.py, design/tv-box/)
         box: true, apps: ['Netflix', 'Disney+', 'YouTube', 'Prime Video', 'Max', 'Apple TV', 'Hulu', 'Peacock', 'Paramount+', 'Spotify', 'Twitch', 'Plex'],
+        // the keys its remote takes, as the brain lists them for an Apple TV (hub/boxes.py KEYS): there is no mute
+        keys: ['up', 'down', 'left', 'right', 'ok', 'back', 'home', 'play_pause', 'play', 'pause', 'next', 'previous', 'forward', 'rewind', 'louder', 'quieter'],
         used_apps: ['Disney+', 'Netflix'], last_on: { title: 'The Bear', app: 'Disney+', at: Math.floor(Date.now() / 1000) - 600 } }),
       dev('s1', 'Sonos', 'living', 'media', env.MUSIC === 'quiet' ? 'idle' : env.MUSIC === 'playing' ? 'playing' : 'paused', { ...(env.MUSIC === 'quiet' ? {} : { media_title: 'Blue in Green', media_artist: 'Miles Davis' }), ...(env.MUSIC === 'playing' ? { entity_picture: '/s1.jpg', media_position: 135, media_duration: 337, media_position_updated_at: new Date().toISOString() } : {}), volume_level: 0.2, music: true }),
       dev('c1', 'Blinds', 'living', 'cover', 'open', { current_position: 70 }, 'IKEA'),

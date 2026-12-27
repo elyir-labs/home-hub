@@ -27,6 +27,7 @@ export const store = reactive({
   toast: null as null | { id: number; text: string; kind: 'info' | 'error'; action?: { label: string; run: () => void } },   // a toast may carry one way back, like Undo
   pending: {} as Record<string, true>,     // devices waiting for the house to confirm a change
   viewer: null as Device | null,            // camera shown full screen
+  remote: null as string | null,            // the streaming box whose remote is open, by id (Remote.vue)
   ringing: (new URLSearchParams(location.search).get('ring') ? { camera: new URLSearchParams(location.search).get('ring')!, at: Date.now() / 1000 } : null) as Ring | null,   // a doorbell just pressed; ?ring=<camera> previews it
   events: [] as Event[],
   opened: null as Device | null,   // one device, held open in front of the house

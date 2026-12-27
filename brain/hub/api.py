@@ -858,8 +858,8 @@ class Hub:
         if dev.capability != "camera" and dev.room_id in self.home.rooms: self.hold(self.home.rooms[dev.room_id])
 
     async def press(self, dev, key: str):
-        """A key from a remote plugged into the hub, passed on to the box the TV is showing. Not logged and no hold on
-        the room: it is somebody finding their way around an app, not doing something to the house."""
+        """A key for a streaming box, from a remote plugged into the hub or the remote page on a phone. Not logged and no
+        hold on the room: it is somebody finding their way around an app, not doing something to the house."""
         remote = dev.attrs.get("keys") and self.home.box_remotes.get(dev.id)
         command = remote and boxes.command_for(self.home.box_platform.get(dev.id, ""), key)
         if not command: raise ValueError(wording("api.boxNoKey", name=dev.name, key=key))
@@ -3135,7 +3135,7 @@ async def device_sense(device_id: str, body: dict | None = None):
 
 @app.post("/devices/{device_id}/key")
 async def device_key(device_id: str, body: dict | None = None):
-    """A remote's key for the streaming box on the TV: {"key": "up"}. The words are the panel's (hub/boxes.py KEYS)."""
+    """A remote's key for a streaming box: {"key": "up"}. The words are the panel's (hub/boxes.py KEYS)."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
     if not dev: raise HTTPException(404, wording("api.unknownDevice"))

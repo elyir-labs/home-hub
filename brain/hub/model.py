@@ -360,7 +360,7 @@ class Home:
         # A HomePod comes through the same integration as an Apple TV, with no apps: it is a speaker, not a box.
         if eid in self.boxes and (apps := boxes.apps_of(a)):
             out.update(box=True, apps=apps, **(self.watched.attrs(eid) if self.watched else {}))
-            if eid in self.box_remotes: out["keys"] = True
+            if eid in self.box_remotes: out["keys"] = boxes.keys_of(self.box_platform.get(eid, ""))
         return out
 
     @staticmethod

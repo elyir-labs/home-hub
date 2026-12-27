@@ -1,0 +1,28 @@
+{
+  "about": "The remote for a streaming box on a phone (design/phone-remote/, A): a page of its own, opened from Remote in the TV's pane, with Turn on while it is off, a swipe pad, and Back, Home, play or pause and the volume.",
+  "words": {
+    "open": { "text": "Remote", "where": "Round button at the end of the row in a streaming box's pane, on a phone; its screen reader label. Opens the remote page" },
+    "close": { "text": "Back to the room", "where": "Screen reader label of the remote page's close button, top right" },
+    "off": { "text": "Off", "where": "Under the TV's name at the top of the remote page while the box is off or asleep" },
+    "onHome": { "text": "On · its home screen", "where": "Under the TV's name at the top of the remote page while the box is on with nothing open" },
+    "onIn": { "text": "On · {app}", "where": "Under the TV's name at the top of the remote page while an app is open; {app} is the app's name, like Netflix" },
+    "playingIn": { "text": "Playing · {app}", "where": "Under the TV's name at the top of the remote page while something plays; {app} is the app's name" },
+    "pausedIn": { "text": "Paused · {app}", "where": "Under the TV's name at the top of the remote page while something is paused; {app} is the app's name" },
+    "notAnswering": { "text": "Not answering", "where": "Under the TV's name at the top of the remote page when the box can't be reached" },
+    "turnOn": { "text": "Turn on", "where": "Under the big power button in the middle of the remote page while the TV is off" },
+    "turnOnWhy": { "text": "The TV comes on with it and shows its own home screen.", "where": "Under Turn on in the middle of the remote page while the TV is off" },
+    "turnOff": { "text": "Turn off", "where": "Screen reader label of the round power button at the top of the remote page while the TV is on" },
+    "padHint": { "text": "Swipe to move · Tap to choose", "where": "Quiet line at the foot of the remote page's swipe pad" },
+    "pad": { "text": "Swipe pad: swipe to move, tap to choose", "where": "Screen reader label of the remote page's swipe pad" },
+    "up": { "text": "Up", "where": "Screen reader label of the arrow at the top edge of the swipe pad" },
+    "down": { "text": "Down", "where": "Screen reader label of the arrow at the bottom edge of the swipe pad" },
+    "left": { "text": "Left", "where": "Screen reader label of the arrow at the left edge of the swipe pad" },
+    "right": { "text": "Right", "where": "Screen reader label of the arrow at the right edge of the swipe pad" },
+    "back": { "text": "Back", "where": "Button under the swipe pad: the box's back key" },
+    "home": { "text": "Home", "where": "Button under the swipe pad: goes to the box's own home screen", "note": "The TV's home screen, not the house's Home tab" },
+    "playPause": { "text": "Play or pause", "where": "Screen reader label of the round play/pause button under the swipe pad" },
+    "louder": { "text": "Louder", "where": "Screen reader label of the plus half of the volume buttons on the remote page" },
+    "quieter": { "text": "Quieter", "where": "Screen reader label of the minus half of the volume buttons on the remote page" },
+    "mute": { "text": "Sound off", "where": "Screen reader label of the round mute button on the remote page" }
+  }
+}

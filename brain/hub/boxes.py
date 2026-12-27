@@ -26,13 +26,27 @@ WATCH_FIRST = ["Netflix", "YouTube", "Disney+", "Prime Video", "Max", "Hulu", "T
 
 USED_KEEP = 12
 
-# The keys a remote plugged into the hub passes on while the box is on the TV, in the panel's words, and what each
-# integration's remote calls them. A box whose integration is not here keeps its own remote and nothing is passed on.
+# The keys a remote passes on to the box, in the panel's words, and what each integration's remote calls them: a remote
+# plugged into the hub while the box is on the TV, and the remote page on a phone (design/phone-remote/, A). A box
+# whose integration is not here keeps its own remote and nothing is passed on. Only the keys a box has are offered.
 KEYS = {
-    "apple_tv": {"up": "up", "down": "down", "left": "left", "right": "right", "ok": "select", "back": "menu",
+    "apple_tv": {"up": "up", "down": "down", "left": "left", "right": "right", "ok": "select", "back": "menu", "home": "home",
                  "play_pause": "play_pause", "play": "play", "pause": "pause", "next": "next", "previous": "previous",
                  "forward": "skip_forward", "rewind": "skip_backward", "louder": "volume_up", "quieter": "volume_down"},
+    # A Google TV, or a TV with Google TV built in: Android's own key names.
+    "androidtv_remote": {"up": "DPAD_UP", "down": "DPAD_DOWN", "left": "DPAD_LEFT", "right": "DPAD_RIGHT", "ok": "DPAD_CENTER",
+                         "back": "BACK", "home": "HOME", "play_pause": "MEDIA_PLAY_PAUSE", "play": "MEDIA_PLAY", "pause": "MEDIA_PAUSE",
+                         "next": "MEDIA_NEXT", "previous": "MEDIA_PREVIOUS", "forward": "MEDIA_FAST_FORWARD", "rewind": "MEDIA_REWIND",
+                         "louder": "VOLUME_UP", "quieter": "VOLUME_DOWN", "mute": "VOLUME_MUTE"},
+    # A Roku's play is play and pause both; it has no next or previous, only skipping through.
+    "roku": {"up": "up", "down": "down", "left": "left", "right": "right", "ok": "select", "back": "back", "home": "home",
+             "play_pause": "play", "forward": "forward", "rewind": "reverse", "louder": "volume_up", "quieter": "volume_down",
+             "mute": "volume_mute"},
 }
+
+
+def keys_of(platform: str) -> list[str]:
+    return list(KEYS.get(platform, {}))
 
 
 def is_box(entity: dict) -> bool:

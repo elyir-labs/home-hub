@@ -53,6 +53,7 @@ import elyir from './elyir.json'
 import cameras from './cameras.json'
 import recordOn from './recordOn.json'
 import nest from './nest.json'
+import remote from './remote.json'
 
 export const AREAS = {
   common,
@@ -106,6 +107,7 @@ export const AREAS = {
   cameras,
   recordOn,
   nest,
+  remote,
 }
 
 export type WordKey = KeysOf<typeof AREAS>

@@ -19357,3 +19357,205 @@ html[data-wall] [data-moving] *::after {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- the remote for a streaming box, a page of its own (design/phone-remote/PadAOn.dc.html) ---------- */
+.remote {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: calc(var(--safe-top) + 24px) 22px calc(env(safe-area-inset-bottom, 0px) + 28px);
+  background: var(--bg);
+  color: var(--ink);
+  animation: fade 0.2s var(--ease);
+}
+.remote-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.remote-title {
+  flex: 1;
+  min-width: 0;
+}
+.remote-where {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.remote-name {
+  margin: 2px 0 0;
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.remote-line {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.remote-line.lit {
+  color: var(--lamp-text);
+}
+.remote-x,
+.remote-power {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+}
+.remote-power {
+  border: 0;
+  background: var(--lamp);
+  color: var(--lamp-ink);
+}
+.remote-pad {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  border-radius: 30px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.remote-edge {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.remote-edge.up {
+  top: 6px;
+  left: calc(50% - 24px);
+  transform: rotate(90deg);
+}
+.remote-edge.down {
+  bottom: 36px;
+  left: calc(50% - 24px);
+  transform: rotate(-90deg);
+}
+.remote-edge.left {
+  left: 6px;
+  top: calc(50% - 24px);
+}
+.remote-edge.right {
+  right: 6px;
+  top: calc(50% - 24px);
+  transform: rotate(180deg);
+}
+.remote-edge.lit {
+  background: rgba(var(--lamp-rgb), 0.3);
+}
+.remote-touch {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(var(--lamp-rgb), 0.5), rgba(var(--lamp-rgb), 0) 70%);
+}
+.remote-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.remote-wake {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+}
+.remote-go {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--lamp);
+  color: var(--lamp-ink);
+  box-shadow: 0 10px 30px rgba(var(--lamp-rgb), 0.45);
+}
+.remote-wake b {
+  font-size: 20px;
+  font-weight: 500;
+}
+.remote-wake small {
+  max-width: 240px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.remote-keys {
+  display: flex;
+  gap: 10px;
+}
+.remote-keys.drained {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.remote-key,
+.remote-vol button {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.remote-key {
+  flex: 1;
+  border-radius: 26px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+}
+.remote-key.round {
+  flex: none;
+  width: 52px;
+}
+.remote-vol {
+  flex: 1;
+  display: flex;
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+}
+.remote-vol button {
+  flex: 1;
+}
+.remote-vol button + button {
+  border-left: 1px solid var(--edge);
+}
+.remote-key.lit,
+.remote-vol button.lit,
+.remote-key:active,
+.remote-vol button:active {
+  background: rgba(var(--lamp-rgb), 0.3);
+}
