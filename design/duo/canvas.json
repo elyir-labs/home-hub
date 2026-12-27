@@ -51,6 +51,18 @@
     {
       "id": "slim-open-held",
       "name": "Slim rail, open: 890×626: not chosen"
+    },
+    {
+      "id": "back-closed",
+      "name": "Back, above the rail: 466×678",
+      "decided": {
+        "on": "2026-12-27",
+        "chose": "A, with the swipe"
+      }
+    },
+    {
+      "id": "back-closed-held",
+      "name": "Back, above the rail: 466×678: not chosen"
     }
   ],
   "artboards": [
@@ -188,6 +200,42 @@
       "x": 990,
       "y": 0,
       "page": "slim-open-held"
+    },
+    {
+      "file": "BackToday-Closed.dc.html",
+      "title": "Today: back at the top left, before the room's name",
+      "w": 466,
+      "h": 678,
+      "x": 0,
+      "y": 0,
+      "page": "back-closed"
+    },
+    {
+      "file": "BackA-Closed.dc.html",
+      "title": "A: back on its own, just above the rail",
+      "w": 466,
+      "h": 678,
+      "x": 566,
+      "y": 0,
+      "page": "back-closed"
+    },
+    {
+      "file": "BackB-Closed.dc.html",
+      "title": "B: back at the top of the rail itself",
+      "w": 466,
+      "h": 678,
+      "x": 0,
+      "y": 0,
+      "page": "back-closed-held"
+    },
+    {
+      "file": "BackSwipe-Closed.dc.html",
+      "title": "Swipe from the left edge: the page follows the finger",
+      "w": 466,
+      "h": 678,
+      "x": 1132,
+      "y": 0,
+      "page": "back-closed"
     }
   ],
   "annotations": [
@@ -326,6 +374,46 @@
       "w": 466,
       "page": "slim-closed",
       "text": "DECIDED 26 DECEMBER 2026: A\n\nOne slim rail of icons low in the column: Home, Rooms and Cameras, then Add and the menu, then the orb at the foot. At the top only the person signed in on this phone (by their Elyir account), and no way to add a person there: that is on People and in the menu. B and C are kept on the pages after, with their cases."
+    },
+    {
+      "id": "back-0",
+      "x": 0,
+      "y": 720,
+      "w": 466,
+      "page": "back-closed",
+      "text": "ASKED 27 DECEMBER 2026\n\nOn the Duo, the apps made for it put Back just above their controls on the right, under the thumb; ours is at the top left, before the page's name. And Back is the only way back today: a swipe should do it too. Today is the room page as built."
+    },
+    {
+      "id": "back-1",
+      "x": 566,
+      "y": 720,
+      "w": 466,
+      "page": "back-closed",
+      "text": "A — BACK ON ITS OWN, JUST ABOVE THE RAIL\n\nA round button of the rail's width, 12px above it, only while there is somewhere to go back to. The page's name starts at the left edge with nothing before it.\n\nFor: Back is its own thing, and the rail is the same on every page, so nothing in it moves when a page opens. Against: two objects in the column while a page is open."
+    },
+    {
+      "id": "back-2",
+      "x": 0,
+      "y": 720,
+      "w": 466,
+      "page": "back-closed-held",
+      "text": "B — BACK AT THE TOP OF THE RAIL\n\nBack becomes the rail's first button, with a line under it, while there is somewhere to go back to; the rail grows by one button.\n\nFor: one object in the column, as on Home. Against: the rail changes height as pages open and close, so Home, Rooms and the rest move under the thumb."
+    },
+    {
+      "id": "back-3",
+      "x": 1132,
+      "y": 720,
+      "w": 466,
+      "page": "back-closed",
+      "text": "SWIPE, WHICHEVER BUTTON IS CHOSEN\n\nA swipe from the left edge does what Back does, on every screen that has a Back: the page follows the finger, the one it came from shows behind it, and Back lights while the swipe is on. Let go past a third of the way, or quickly, and it goes back; otherwise the page slides home again. Only from the edge, so swiping a slider or a row of cards still works. On a phone and on the Duo, open and closed; a wall keeps its buttons."
+    },
+    {
+      "id": "back-rec",
+      "x": 0,
+      "y": 1180,
+      "w": 466,
+      "page": "back-closed",
+      "text": "DECIDED 27 DECEMBER 2026: A, WITH THE SWIPE\n\nBack is a round button of its own, just above the rail, while there is somewhere to go back to, and a swipe from the left edge does the same. The rail stays the same height on every page, so the places never move under the thumb. B is kept on the page after, with its case."
     }
   ]
 }

@@ -4,6 +4,8 @@
 -->
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { useBack } from '../back'
+import { column } from '../column'
 import { store, activity, cap, openWhy, isDead, scenesFor, printersIn } from '../store'
 import { hasCard, printerChip } from '../printers'
 import PrinterTile from '../tiles/PrinterTile.vue'
@@ -44,8 +46,15 @@ function closeDoors() {
   markDone(doorsKey.value, t('rooms.doorsClosing'))
   for (const d of doors) perform(d, 'close', undefined, { state: 'closing' })
 }
-defineEmits<{ back: []; open: [id: string] }>()
+const emit = defineEmits<{ back: []; open: [id: string] }>()
 const editing = ref(false)
+const head = ref<HTMLElement | null>(null)
+useBack({
+  go: () => emit('back'),
+  when: () => !props.beside && !editing.value && props.room.id !== 'unassigned',
+  page: () => head.value?.closest<HTMLElement>('.stage') ?? null,
+  behind: 'tab',
+})
 /* an empty room is not a dead end: things waiting under New devices can be placed here, or something new added */
 const waiting = computed(() => store.rooms.find(r => r.id === 'unassigned')?.devices.length ?? 0)
 
@@ -274,11 +283,11 @@ onUnmounted(() => resized?.disconnect())
 </script>
 
 <template>
-  <SortView v-if="room.id === 'unassigned'" :room="room" @back="$emit('back')" />
+  <SortView v-if="room.id === 'unassigned'" :room="room" :beside="beside" @back="$emit('back')" />
   <SortView v-else-if="editing" :room="room" editing @back="editing = false" />
-  <section class="room" v-else>
+  <section class="room" v-else ref="head">
     <header class="stage-head room-head">
-      <button v-if="!beside" class="back" @click="$emit('back')" :aria-label="t('common.back')"><Icon name="back" :size="22" /></button>
+      <button v-if="!beside && !column" class="back" @click="$emit('back')" :aria-label="t('common.back')"><Icon name="back" :size="22" /></button>
       <div>
         <h1 class="display">{{ room.name }}</h1>
         <p class="lede" v-if="!pills">{{ activity(room) }}</p>

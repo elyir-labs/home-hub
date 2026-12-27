@@ -73,6 +73,7 @@ import RoomsView from './views/RoomsView.vue'
 import CamerasView from './views/CamerasView.vue'
 import TopBar from './TopBar.vue'
 import Household from './Household.vue'
+import { backWay, swipe, swipeBack } from './back'
 import StartOverSheet from './StartOverSheet.vue'
 import { locale } from './lang'
 
@@ -228,6 +229,20 @@ const tall = computed(() => tallRow.value || wide.value)
    one picked beside it. A room opened from Home opens here too, with the list beside it as the way to another. */
 const split = computed(() => !!column.value && wide.value && nav.value === 'top' && (!!room.value || tab.value === 'rooms'))
 const shownRoom = computed(() => room.value ?? rooms.value.find(r => r.id !== 'unassigned' && roomActive(r)) ?? rooms.value.find(r => r.id !== 'unassigned') ?? null)
+
+/* Back, by the button above the rail or a swipe from the left edge (design/duo/, Back A with the swipe): nothing
+   under a pane or a sheet goes back while it is open, and a wall or a TV keeps its buttons. */
+const covered = computed(() => !!store.opened || !!store.printer || !!store.outside || !!store.musicPane || store.powerOpen
+  || !!store.remote || !!store.viewer || !!store.moment || asking.value || (!!store.sheet && !isPage(store.sheet))
+  || !!store.switchSettings || (!!store.bridge && store.bridge.state !== 'none'))
+const back = computed(() => covered.value ? null : backWay())
+const behindTab = computed(() => swipe.way?.behind === 'tab')
+const behindBox = computed(() => ({ left: `${swipe.left}px`, top: `${swipe.top}px`, width: `${swipe.width}px`, height: `${swipe.height}px`, '--swipe-dx': `${swipe.dx}px`, '--swipe-w': `${swipe.width}px` }))
+let unswipe: (() => void) | undefined
+/* a room opens at its own top, not at however far down the Rooms list was scrolled: a room's stage doesn't scroll, so
+   the list's offset would hide the room's name with no way to bring it back */
+const stageEl = ref<HTMLElement | null>(null)
+watch(() => room.value?.id, id => { if (id) nextTick(() => stageEl.value?.scrollTo({ top: 0 })) })
 
 /* Light or dark, the one part of the look that is this screen's own (shade.ts). It lands on <html>
    rather than the shell so a sheet or a toast drawn outside the shell takes it too, and it tells the
@@ -451,6 +466,7 @@ onMounted(() => {
   atTallRow.addEventListener('change', onTallRow)
   watchColumn()
   stopMeasuring = onSettle(measure)
+  if (!wall && !tv && !screen) unswipe = swipeBack(() => back.value)
 })
 onUnmounted(() => {
   halt(); clearInterval(tick); clearInterval(idler); unremote?.()
@@ -463,6 +479,7 @@ onUnmounted(() => {
   atTall.removeEventListener('change', measure)
   atTallRow.removeEventListener('change', onTallRow)
   stopMeasuring?.()
+  unswipe?.()
 })
 </script>
 
@@ -512,7 +529,16 @@ onUnmounted(() => {
       </div>
     </aside>
 
-    <main class="stage" :inert="previewingSetup || undefined" :class="{ hushed: band?.hushed }" v-if="showingHome && !shut && (!tv || offline)">
+    <div v-if="behindTab" class="stage swipe-behind" inert aria-hidden="true" :style="behindBox">
+      <div class="swipe-behind-page">
+        <RoomsView v-if="nav === 'top' && tab === 'rooms'" :rooms="rooms" :woke="woke" @open="open" />
+        <CamerasView v-else-if="nav === 'top' && tab === 'cameras'" :rooms="rooms" :woke="woke" />
+        <RailView v-else-if="layout === 'rail'" :rooms="rooms" :now="shown" :top-nav="nav === 'top'" :woke="woke" @open="open" @rooms="go('rooms')" />
+        <WallView v-else-if="layout === 'wall'" :rooms="rooms" :now="shown" :top-nav="nav === 'top'" :woke="woke" @open="open" @rooms="go('rooms')" />
+        <HomeView v-else :rooms="rooms" :now="shown" :top-nav="nav === 'top'" @open="open" />
+      </div>
+    </div>
+    <main ref="stageEl" class="stage" :inert="previewingSetup || undefined" :class="{ hushed: band?.hushed }" v-if="showingHome && !shut && (!tv || offline)">
 
       <div class="offline" v-if="offline">
         <!-- A restart is the one thing this panel does that destroys the thing doing it, and it is
@@ -587,7 +613,7 @@ onUnmounted(() => {
     <StartOverSheet v-if="stuckStartOver" @close="stuckStartOver = false" />
     <TvView v-if="tv && !setup && !shut && !offline && !idle" :rooms="rooms" :here="tvRoom" :home="tvHome" :now="shown" @open="open" />
 
-    <Household :inert="previewingSetup || undefined" v-if="showingHome && !shut && !tv && nav === 'top'" :room="room?.id ?? null" :docked="docked" :tab="tab" :in-room="!!room" :now="shown" @go="go" />
+    <Household :inert="previewingSetup || undefined" v-if="showingHome && !shut && !tv && nav === 'top'" :room="room?.id ?? null" :docked="docked" :tab="tab" :in-room="!!room" :now="shown" :back="back && back.rail !== false ? back : null" @go="go" />
 
     <Viewer />
     <MomentViewer />

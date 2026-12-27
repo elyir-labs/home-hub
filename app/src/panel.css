@@ -11713,6 +11713,72 @@ select.input {
 .shell[data-column='left'] .toast {
   margin-left: calc(var(--column) / 2);
 }
+/* Back stands on its own just above the rail while there is somewhere to go back to (design/duo/, Back A), and the
+   page's name starts at the left edge with nothing before it */
+.dock-back {
+  display: none;
+}
+.shell[data-column] .dock-back {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  translate: -50% 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: rgba(var(--surface-rgb), 0.72);
+  border: 1px solid var(--edge-hi);
+  backdrop-filter: var(--frost);
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.7);
+}
+.shell[data-column] .dock-back.lit {
+  background: var(--lamp);
+  color: var(--lamp-ink);
+  border-color: transparent;
+}
+.shell[data-column] .bottombar.dock:has(.say.open) .dock-back {
+  display: none;
+}
+.shell[data-column]:not([data-wide]) .room-head:not(:has(> .back:not(.room-edit))) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.shell[data-column]:not([data-wide]) .room-head:not(:has(> .back:not(.room-edit))) .room-line {
+  margin-left: 0;
+}
+
+/* A swipe from the left edge takes a page back (design/duo/, Back A with the swipe): the page follows the finger and
+   the one it came from shows in the space it leaves, drifting in a little behind it. back.ts moves the page. */
+.swipe-behind {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  clip-path: inset(0 calc(var(--swipe-w) - var(--swipe-dx)) 0 0);
+}
+.swipe-behind-page {
+  transform: translateX(calc((var(--swipe-dx) - var(--swipe-w)) * 0.3));
+}
+[data-swiping] .stage:not(.swipe-behind) {
+  position: relative;
+  z-index: 1;
+  box-shadow: -18px 0 36px -20px rgba(0, 0, 0, 0.5);
+}
+[data-swiping] :is(.view-enter-active, .view-leave-active) {
+  transition: none !important;
+}
+.house.swiping-back .house-panel > :is(.house-doors, .house-main) {
+  grid-area: 1 / 1;
+}
+.house.swiping-back:not(.at-doors) .house-doors {
+  display: flex;
+  clip-path: inset(0 calc(100% - var(--swipe-dx)) 0 0);
+}
+.house.swiping-back .house-main {
+  box-shadow: -18px 0 36px -20px rgba(0, 0, 0, 0.5);
+}
 
 /* The open Duo's Rooms (design/duo/, C): every room down the left with what is on in it, and the room picked
    beside it on a pane of its own. The list keeps its place while the room beside it changes. */
