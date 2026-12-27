@@ -153,3 +153,23 @@ test('a knock nobody answers does not hold the wall awake', async ({ page }) => 
   await page.clock.fastForward('01:00')                       // and thirty more polls do not undo it
   await expect(page.locator('.idle')).toBeVisible()
 })
+
+/* A phone or a tablet in somebody's hand never rests, however wide (said 26 December 2026): the clock is for a screen on
+   the wall. A wall screen held to the same width still does. */
+test.describe('in the hand', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 1024, height: 768 } })
+  test('a tablet stays on the house when nobody has touched it', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-09-13T19:40:00') })
+    await page.goto('/?at=19:40', { waitUntil: 'networkidle' })
+    expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
+    await page.clock.fastForward('10:00')
+    await page.waitForTimeout(500)
+    await expect(page.locator('.idle')).toHaveCount(0)
+  })
+  test('a wall screen at the same size still rests', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-09-13T19:40:00') })
+    await page.goto('/?at=19:40&wall=1', { waitUntil: 'networkidle' })
+    await page.clock.fastForward(REST_AFTER)
+    await expect(page.locator('.idle')).toBeVisible()
+  })
+})

@@ -317,6 +317,9 @@ const IDLE_AFTER = 3 * 60 * 1000
 const idle = ref(new URLSearchParams(location.search).get('rest') === '1')   // ?rest=1 previews the resting screen
 let lastTouch = Date.now()
 const kiosk = window.matchMedia('(min-width: 861px)')
+/* Resting is for a screen on the wall or a TV: a phone or a tablet in somebody's hand never goes to the clock (said
+   26 December 2026), whatever its width. A computer's browser keeps resting as it did. */
+const rests = screen || wall || tv || !(inApp || window.matchMedia('(pointer: coarse)').matches)
 const woke = ref(0)   // counted so Home can arrive again on every wake, not only on the first load
 /* A TV at rest is sent to standby after SLEEP_AFTER with no key pressed (design/rest-tv/). Counted from when it
    started resting or from its last key, whichever is later, and sent once. */
@@ -413,7 +416,7 @@ function checkIdle() {
   // nor while a streaming box has the TV: the house is out of sight, and is what comes back when it is done
   const quiet = Date.now() - lastTouch
   const wait = restAfter(IDLE_AFTER, !!tvMusic.value, !!store.opened || !!store.musicPane || !!store.glowSetup)
-  if (!idle.value && kiosk.matches && !store.viewer && !store.sheet && !setup.value && !shut.value && !passTo.value && quiet > wait) idle.value = true
+  if (!idle.value && rests && kiosk.matches && !store.viewer && !store.sheet && !setup.value && !shut.value && !passTo.value && quiet > wait) idle.value = true
   if (idle.value && tvBand.value && tvMusic.value && quiet > RECORD_AFTER) tvBand.value = false
   forgetDone(idle.value)   // and the stale ones either way, for a screen that never rests
   if (idle.value) lastTurn.value = null   // This screen's Put it back, by the same rule
