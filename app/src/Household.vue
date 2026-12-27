@@ -17,7 +17,9 @@
  *
  * On a phone that keeps its own column down one side (design/duo/, A, and its slim rail, A, 26 December 2026) the dock
  * is a slim rail of icons low in that column, under the thumb and clear of the phone's clock and Wi-Fi: the places,
- * Add and This house, then the orb at the foot. What is playing is left to its card there.
+ * Add and This house, then the orb at the foot. What is playing is left to its card there. While a page has somewhere
+ * to go back to, Back stands on its own just above the rail (Back A, 27 December 2026), lit while a swipe is taking
+ * the page back.
  *
  * room: the room the panel is showing, so "lights off" said here means that room, the same as the box inside a
  * room would.
@@ -29,13 +31,14 @@ import { narrow, setupLeft, setupNow } from './band'
 import { isPage } from './pages'
 import { homeTab, homeTabShort } from './layout'
 import { column } from './column'
+import { swipe, type Way } from './back'
 import Icon from './Icon.vue'
 import Say from './Say.vue'
 import People from './People.vue'
 import { t } from './words'
 
 type Tab = 'home' | 'rooms' | 'cameras'
-const props = defineProps<{ room?: string | null; docked?: boolean; tab?: Tab; inRoom?: boolean; now?: Date }>()
+const props = defineProps<{ room?: string | null; docked?: boolean; tab?: Tab; inRoom?: boolean; now?: Date; back?: Way | null }>()
 const emit = defineEmits<{ go: [tab: Tab] }>()
 
 const places = computed(() => [
@@ -67,6 +70,7 @@ function place(t: Tab) { if (isPage(store.sheet)) store.sheet = null; store.open
 <template>
   <footer class="bottombar" :class="{ dock: docked }">
     <template v-if="docked">
+      <button v-if="column && back" class="dock-back" :class="{ lit: !!swipe.way && swipe.way === back }" @click="back.go()" :aria-label="t('common.back')"><Icon name="back" :size="20" /></button>
       <nav class="dock-body" :aria-label="t('people.dockLabel')">
         <Say v-if="!column" :room="room" />
         <div class="dock-places">

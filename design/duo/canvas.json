@@ -54,7 +54,15 @@
     },
     {
       "id": "back-closed",
-      "name": "Back, above the rail: 466×678"
+      "name": "Back, above the rail: 466×678",
+      "decided": {
+        "on": "2026-12-27",
+        "chose": "A, with the swipe"
+      }
+    },
+    {
+      "id": "back-closed-held",
+      "name": "Back, above the rail: 466×678: not chosen"
     }
   ],
   "artboards": [
@@ -216,16 +224,16 @@
       "title": "B: back at the top of the rail itself",
       "w": 466,
       "h": 678,
-      "x": 1132,
+      "x": 0,
       "y": 0,
-      "page": "back-closed"
+      "page": "back-closed-held"
     },
     {
       "file": "BackSwipe-Closed.dc.html",
       "title": "Swipe from the left edge: the page follows the finger",
       "w": 466,
       "h": 678,
-      "x": 1698,
+      "x": 1132,
       "y": 0,
       "page": "back-closed"
     }
@@ -385,15 +393,15 @@
     },
     {
       "id": "back-2",
-      "x": 1132,
+      "x": 0,
       "y": 720,
       "w": 466,
-      "page": "back-closed",
+      "page": "back-closed-held",
       "text": "B — BACK AT THE TOP OF THE RAIL\n\nBack becomes the rail's first button, with a line under it, while there is somewhere to go back to; the rail grows by one button.\n\nFor: one object in the column, as on Home. Against: the rail changes height as pages open and close, so Home, Rooms and the rest move under the thumb."
     },
     {
       "id": "back-3",
-      "x": 1698,
+      "x": 1132,
       "y": 720,
       "w": 466,
       "page": "back-closed",
@@ -405,7 +413,7 @@
       "y": 1180,
       "w": 466,
       "page": "back-closed",
-      "text": "RECOMMENDED: A, with the swipe\n\nThe rail stays the same height on every page, so the places never move under the thumb, and Back sits exactly where the Duo's own apps put it."
+      "text": "DECIDED 27 DECEMBER 2026: A, WITH THE SWIPE\n\nBack is a round button of its own, just above the rail, while there is somewhere to go back to, and a swipe from the left edge does the same. The rail stays the same height on every page, so the places never move under the thumb. B is kept on the page after, with its case."
     }
   ]
 }

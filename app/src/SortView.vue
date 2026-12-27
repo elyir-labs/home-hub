@@ -10,6 +10,8 @@ import { store, cap, notify, keepRemoved, roomAsItIs } from './store'
 import { asking, following, goneLine, goneSaid, removeLabel, theRoom } from './roomEdit'
 import { partWord, renameParts, unitsOf, type UnitRow } from './units'
 import Icon from './Icon.vue'
+import { useBack } from './back'
+import { column } from './column'
 import { pressedIn, snapshot, type Seen } from './pressed'
 import { blinkWord, canBlink, known, nowWord } from './telling'
 import { t } from './words'
@@ -25,8 +27,16 @@ import Words from './words/Words.vue'
    a motion sensor on one piece of hardware, and this screen used to ask for their room twice with nothing
    on it to say the two were one thing. Now the unit is one row with its parts named under it; the room
    picked moves the hardware, which is what the brain did all along, and the name given is the unit's. */
-const props = defineProps<{ room: Room; editing?: boolean }>()
-defineEmits<{ back: [] }>()
+const props = defineProps<{ room: Room; editing?: boolean; beside?: boolean }>()
+const emit = defineEmits<{ back: [] }>()
+const self = ref<HTMLElement | null>(null)
+useBack({
+  go: () => emit('back'),
+  when: () => !props.beside,
+  page: () => self.value?.closest<HTMLElement>('.stage') ?? null,
+  behind: props.editing ? null : 'tab',
+  rail: !props.editing,
+})
 const rooms = computed(() => store.rooms.filter(r => r.id !== 'unassigned'))
 /* What an add just brought comes first, under what brought it, with what was already waiting below
    (design/arrived/JustAdded.dc.html). Only when this was opened from the end of an add. */
@@ -279,9 +289,9 @@ watch(() => props.room.devices.length, (n, was) => { if (n > (was ?? 0)) think()
 </script>
 
 <template>
-  <section class="room">
+  <section class="room" ref="self">
     <header class="stage-head room-head">
-      <button class="back" @click="$emit('back')" :aria-label="editing ? t('common.done') : t('common.back')"><Icon :name="editing ? 'check' : 'back'" :size="22" /></button>
+      <button v-if="editing || !column" class="back" :class="{ done: editing }" @click="$emit('back')" :aria-label="editing ? t('common.done') : t('common.back')"><Icon :name="editing ? 'check' : 'back'" :size="22" /></button>
       <div>
         <h1 class="display room-name" v-if="editing"><input class="room-name-field" v-model="heading" :size="Math.max(4, heading.length + 1)" @change="renameThisRoom" @keydown.enter="($event.target as HTMLInputElement).blur()" spellcheck="false" autocapitalize="words" :aria-label="t('rooms.roomNameLabel')" /></h1>
         <h1 class="display" v-else>{{ t('rooms.newDevices') }}</h1>
