@@ -81,9 +81,9 @@ export function swipeBack(available: () => Way | null): () => void {
     /* from the page's own left edge, which on a phone whose pages stand in from the screen's edge is a little in */
     const box = el.getBoundingClientRect()
     if (tch.clientY < box.top || tch.clientY > box.bottom || tch.clientX < Math.max(0, box.left - 16) || tch.clientX > box.left + EDGE) return
-    start = { x: tch.clientX, y: tch.clientY, t: performance.now(), way, el }
+    start = { x: tch.clientX, y: tch.clientY, t: e.timeStamp, way, el }
     sideways = false
-    last = { x: tch.clientX, t: performance.now(), v: 0 }
+    last = { x: tch.clientX, t: e.timeStamp, v: 0 }
   }
   function move(e: TouchEvent) {
     if (!start) return
@@ -101,8 +101,9 @@ export function swipeBack(available: () => Way | null): () => void {
       document.documentElement.dataset.swiping = ''
     }
     e.preventDefault()
-    const now = performance.now(), dt = now - last.t
-    if (dt > 0) last = { x: tch.clientX, t: now, v: (tch.clientX - last.x) / dt }
+    /* the touch's own time, not when this handler got to it: a busy page would read every flick as slow */
+    const dt = e.timeStamp - last.t
+    if (dt > 0) last = { x: tch.clientX, t: e.timeStamp, v: (tch.clientX - last.x) / dt }
     place(start.el, Math.max(0, tch.clientX - start.x))
   }
   function up() {

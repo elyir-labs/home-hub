@@ -35,13 +35,16 @@ const sampler = () => {
 }
 
 /* a finger from (x, y) to (x + dx, y + dy) in `steps` moves of `every` ms */
+/* each touch carries its own time, as a phone's do, so a slow machine running the test doesn't turn a flick into a drag */
 async function drag(page: Page, cdp: CDPSession, x: number, y: number, dx: number, dy: number, steps = 12, every = 16) {
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+  const t0 = Date.now() / 1000
+  const at = (i: number) => t0 + i * every / 1000
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }], timestamp: at(0) })
   for (let i = 1; i <= steps; i++) {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * i / steps, y: y + dy * i / steps }] })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + dx * i / steps, y: y + dy * i / steps }], timestamp: at(i) })
     await page.waitForTimeout(every)
   }
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: at(steps + 1) })
 }
 
 async function openRoom(page: Page) {
@@ -141,7 +144,7 @@ test.describe('on the Duo', () => {
     const cdp = await withInsets(page, CLOSED, { right: COLUMN, bottom: 30 })
     await page.goto('/?face=paper&at=19:40', { waitUntil: 'networkidle' })
     await openRoom(page)
-    await drag(page, cdp, 6, 400, 90, 0, 3, 0)                         // about 1px a millisecond, a third of the way short
+    await drag(page, cdp, 6, 400, 90, 0, 3, 16)                        // about 2px a millisecond, a third of the way short
     await expect(page.locator('main.stage .room-head')).toHaveCount(0)
   })
 
