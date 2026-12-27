@@ -5,6 +5,7 @@
    (design/store-app/, C). Kept for the session: the address loses its query once the app moves on. */
 import { shallowRef } from 'vue'
 import { columnOf, measure } from '../../src/column'
+import { onSettle } from '../../src/settle'
 
 export function shellQuery(search: string): string {
   const q = new URLSearchParams(search)
@@ -72,8 +73,7 @@ function setColumn(c: unknown) {
 keepClear(sideColumn.value)
 globalThis.addEventListener?.('shell:column', ev => { saidByApp = true; setColumn((ev as CustomEvent).detail) })
 const reread = () => { if (!saidByApp) setColumn(onPage()) }
-globalThis.addEventListener?.('resize', reread)
-globalThis.screen?.orientation?.addEventListener?.('change', reread)
+if (globalThis.document) onSettle(reread)
 
 let handed = ''
 export function handHouses(houses: ShellHouse[], os: ShellOs | null = osOf(shell), w: Native = window as Native) {

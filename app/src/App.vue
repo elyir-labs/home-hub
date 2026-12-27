@@ -4,6 +4,7 @@
 -->
 <script setup lang="ts">
 import { inApp } from './inapp'
+import { onSettle } from './settle'
 import { t } from './words'
 import { narrow } from './band'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -211,6 +212,7 @@ const atRead = window.matchMedia(`(min-width: ${READ_AT}px)`)
 const atTall = window.matchMedia(`(min-width: ${TALL_AT}px) and (orientation: portrait)`)
 const width = ref(window.innerWidth), height = ref(window.innerHeight)
 const measure = () => { width.value = window.innerWidth; height.value = window.innerHeight }
+let stopMeasuring: (() => void) | undefined
 /* ...except that a wall screen narrower than 861 is a 7-inch hung tall, not a phone, and gets the home's
    grid two across rather than the phone's page (design/every-screen/, DockB-Tall7) */
 const place = computed(() => { const p = placeOf(width.value, height.value); return wall && p.layout === 'stack' ? { layout: 'rail' as LayoutName, nav: 'top' as NavName } : p })
@@ -448,7 +450,7 @@ onMounted(() => {
   atTall.addEventListener('change', measure)
   atTallRow.addEventListener('change', onTallRow)
   watchColumn()
-  addEventListener('resize', measure)
+  stopMeasuring = onSettle(measure)
 })
 onUnmounted(() => {
   halt(); clearInterval(tick); clearInterval(idler); unremote?.()
@@ -460,7 +462,7 @@ onUnmounted(() => {
   atRead.removeEventListener('change', measure)
   atTall.removeEventListener('change', measure)
   atTallRow.removeEventListener('change', onTallRow)
-  removeEventListener('resize', measure)
+  stopMeasuring?.()
 })
 </script>
 
