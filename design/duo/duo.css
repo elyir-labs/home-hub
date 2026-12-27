@@ -127,3 +127,15 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 /* What the board is not: a mark that a thing here is the phone's, not ours. */
 .phones { position: absolute; right: 4px; bottom: 6px; width: 76px; text-align: center; font-size: 9px; line-height: 1.25; color: rgba(255, 255, 255, .45); z-index: 6; }
 .phones.dark { color: rgba(30, 27, 36, .45); }
+
+/* The slim rail (26 December 2026): icons only, low in the phone's own column, well clear of its clock and Wi-Fi,
+   the way the Duo's own apps keep their controls under the right thumb. */
+.slim { position: absolute; right: 18px; bottom: 26px; width: 48px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; border-radius: 24px; z-index: 4; }
+.slim .ib { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2); position: relative; }
+.slim .ib.on { background: var(--accent); color: #fff; }
+.slim .ib.dot::after { content: ''; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--lamp); }
+.slim .hsep { height: 1px; width: 24px; background: rgba(30, 27, 36, .14); margin: 2px 0; }
+.slim .orb { width: 40px; height: 40px; }
+.orb.alone { position: absolute; right: 18px; bottom: 26px; width: 48px; height: 48px; z-index: 4; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5), var(--glass-drop); }
+.me { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; background: #8d8278; color: #f4efe9; border: 2px solid rgba(255, 255, 255, .7); }
+.me.menu { width: auto; padding: 0 10px 0 11px; gap: 6px; border-radius: 999px; }
