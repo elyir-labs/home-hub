@@ -125,6 +125,21 @@ test.describe('the Duo open', () => {
     expect(await pastTheColumn(page, OPEN.width - COLUMN)).toEqual([])
   })
 
+  test('a card that needs more height than its row costs a row, never a card cut off at the foot', async ({ page }) => {
+    /* a playing TV's cover, buttons and volume do not shrink to a short row (26 December 2026); here every card is
+       made too tall for two rows, as on that phone, and the grid has to give a row back */
+    await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+      const s = document.createElement('style'); s.textContent = '.bento > * { min-height: 175px !important }'; document.head.appendChild(s)
+    }))
+    await withInsets(page, OPEN, { right: COLUMN, bottom: 30 })
+    await page.goto('/?face=glass&at=20:59', { waitUntil: 'networkidle' })
+    await expect(page.locator('.shell')).toHaveAttribute('data-column', 'right')
+    const foot = await page.locator('.bento').evaluate(el => el.parentElement!.getBoundingClientRect().bottom)
+    await expect.poll(() => page.locator('.bento > *').evaluateAll(els => Math.max(...els.map(e => e.getBoundingClientRect().bottom))))
+      .toBeLessThanOrEqual(foot + 1)
+    await expect(page.locator('.bento-card').filter({ hasText: /more/ })).toHaveCount(1)
+  })
+
   test('Rooms is the rooms down the left and the open room beside them', async ({ page }) => {
     await withInsets(page, OPEN, { right: COLUMN })
     await page.goto('/?face=paper&at=19:40', { waitUntil: 'networkidle' })
@@ -158,6 +173,19 @@ test.describe('the Duo open', () => {
     }))
     for (const gap of ends) expect(gap).toBeGreaterThanOrEqual(30)
   })
+})
+
+/* An iPhone bringing an app back from the background says its column late, with no resize after it (26 December
+   2026): the panel looks again when it is shown, and for a few seconds after, so the bar finds its column. */
+test('the bar finds the column the phone says late, after the app is shown again', async ({ page }) => {
+  await withInsets(page, CLOSED, {})
+  await page.goto('/?face=paper&at=19:40', { waitUntil: 'networkidle' })
+  await expect(page.locator('.shell')).not.toHaveAttribute('data-column', /./)
+  const cdp = await page.context().newCDPSession(page)
+  const full = (right: number) => ({ insets: { top: 0, topMax: 0, left: 0, leftMax: 0, bottom: 0, bottomMax: 0, right, rightMax: right } })
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))   // shown again, the column not said yet
+  await cdp.send('Emulation.setSafeAreaInsetsOverride' as any, full(COLUMN))         // ...and said a moment later
+  await expect(page.locator('.shell')).toHaveAttribute('data-column', 'right', { timeout: 4000 })
 })
 
 test.describe('screens without a column are as they were', () => {

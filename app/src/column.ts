@@ -13,6 +13,7 @@
    shell:column, and the Houses app passes it on to the house as houses:column. What the app says wins. */
 import { ref } from 'vue'
 import { APP_ORIGINS } from './inapp'
+import { onSettle } from './settle'
 
 export type Column = { side: 'left' | 'right'; width: number; top?: number }
 export type Insets = { top: number; right: number; bottom: number; left: number }
@@ -78,7 +79,6 @@ export function watchColumn() {
     const c = told !== undefined ? told : columnOf(measure())
     if (!same(c, column.value)) column.value = c
   }
+  onSettle(read)
   read()
-  addEventListener('resize', read)
-  screen.orientation?.addEventListener?.('change', read)
 }
