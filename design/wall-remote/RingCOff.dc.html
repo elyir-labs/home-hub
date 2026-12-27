@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>C: arrows to press on the wall, the TV off</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="wall.css">
+</head>
+<body>
+<!-- C: the same place as B, but four arrows round OK; off, OK is the power button -->
+<div class="shot" data-start="off">
+  <img class="shot-img" src="pane-standby.jpg" alt="">
+  <div class="rd at-row lit" data-key="Remote: tap again for what is playing"><i data-i="remote" data-s="22"></i></div>
+  <div class="rig" style="align-items:center;padding-left:60px;gap:60px">
+    <div data-when="off" class="ring"><div class="ar u drained"><i data-i="back" data-s="32"></i></div><div class="ar d drained"><i data-i="back" data-s="32"></i></div><div class="ar l drained"><i data-i="back" data-s="32"></i></div><div class="ar r drained"><i data-i="back" data-s="32"></i></div>
+      <div class="ok" style="background:var(--lamp);color:var(--lamp-ink);border:0;flex-direction:column;gap:4px;font-size:16px" data-power="Waking the Living room TV"><i data-i="power" data-s="36"></i>Turn on</div></div>
+    <div data-when="on"><div class="ring"><div class="ar u" data-key="Up"><i data-i="back" data-s="32"></i></div><div class="ar d" data-key="Down"><i data-i="back" data-s="32"></i></div><div class="ar l" data-key="Left"><i data-i="back" data-s="32"></i></div><div class="ar r" data-key="Right"><i data-i="back" data-s="32"></i></div><div class="ok" data-key="OK">OK</div></div></div>
+    <div class="col" style="width:240px" data-when="off"><div class="lbl" style="margin:0 0 4px 6px">Remote</div><div class="col drained"><div class="key" data-key="Back"><i data-i="back" data-s="20"></i>Back</div><div class="key" data-key="Home"><i data-i="home" data-s="20"></i>Home</div><div class="key" data-key="Play or pause"><i data-i="playpause" data-s="22"></i></div><div class="vol"><div data-key="Quieter"><i data-i="minus" data-s="22"></i></div><div data-key="Louder"><i data-i="plus" data-s="22"></i></div></div></div></div>
+    <div class="col" style="width:240px" data-when="on"><div class="lbl" style="margin:0 0 4px 6px">Remote</div><div class="key" data-key="Back"><i data-i="back" data-s="20"></i>Back</div><div class="key" data-key="Home"><i data-i="home" data-s="20"></i>Home</div><div class="key" data-key="Play or pause"><i data-i="playpause" data-s="22"></i></div><div class="vol"><div data-key="Quieter"><i data-i="minus" data-s="22"></i></div><div data-key="Louder"><i data-i="plus" data-s="22"></i></div></div></div>
+  </div>
+  <div class="why-tag" style="left:700px;top:800px;max-width:620px"><b>Off, OK is Turn on</b>, in the middle of the ring where the press will be; the arrows wait drained.</div>
+  <div class="try">Tap Turn on</div>
+</div>
+<script src="remote.js"></script>
+</body>
+</html>
