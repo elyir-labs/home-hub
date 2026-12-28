@@ -12,6 +12,10 @@
   {
    "id": "directions",
    "name": "Three ways to lay it out"
+  },
+  {
+   "id": "row",
+   "name": "B with the sensors as one row"
   }
  ],
  "launch": {
@@ -72,6 +76,33 @@
    "h": 844,
    "title": "B in Auto: a number each way",
    "page": "directions"
+  },
+  {
+   "file": "NumberB.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B as drawn: the sensors as tiles",
+   "page": "row"
+  },
+  {
+   "file": "NumberB-Row.dc.html",
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B with one row: the room it keeps",
+   "page": "row"
+  },
+  {
+   "file": "NumberB-RowOpen.dc.html",
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B with one row, tapped: every sensor, over the sheet",
+   "page": "row"
   }
  ],
  "annotations": [
@@ -122,6 +153,14 @@
    "w": 390,
    "page": "directions",
    "text": "Auto, which Today cannot set at all: B with a number each way, Warm to and Cool to, each with its own minus and plus, and both on the bar. A and C would do the same with two handles or two steppers."
+  },
+  {
+   "id": "row",
+   "x": -620,
+   "y": 0,
+   "w": 500,
+   "page": "row",
+   "text": "THE QUESTION, 28 DECEMBER 2026: \"Instead of making the page so busy with the sensor selector, can we group them into a single selector like a popup or dropdown? Will that be worse?\"\n\nNot worse, and recommended over the tiles. The choice of sensor is made once in a while; the setpoint is changed every day. Four tiles give a rare choice as much of the screen as the daily one. One row says the room it keeps and what it reads there, which is the part anybody needs at a glance, and frees about 90px.\n\nNot a native dropdown. The browser's list can't show each sensor's reading or which room has somebody in it, is drawn differently on the wall's Linux, the iPhone and Android, and can't be worked with a TV remote. A tap on the row lifts the list over the sheet instead, each sensor with its reading, the kept one ticked; a tap on another keeps it and closes the list.\n\nWhat it costs: the other rooms' readings are one tap away instead of on the sheet. A thermostat with no sensors of its own shows no row at all."
   }
  ]
 }
