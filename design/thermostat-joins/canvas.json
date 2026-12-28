@@ -6,7 +6,16 @@
  "pages": [
   {
    "id": "joining",
-   "name": "A Nest on our software joins the hub"
+   "name": "A Nest on our software joins the hub",
+   "decided": {
+    "on": "2026-12-27",
+    "chose": "B",
+    "board": "AsksB.dc.html"
+   }
+  },
+  {
+   "id": "joining-lost",
+   "name": "A Nest on our software joins the hub: not chosen"
   }
  ],
  "launch": {
@@ -25,16 +34,16 @@
   },
   {
    "file": "PressA.dc.html",
-   "x": 1560,
+   "x": 0,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "A: a press on its display, like our other things",
-   "page": "joining"
+   "page": "joining-lost"
   },
   {
    "file": "AsksB.dc.html",
-   "x": 3120,
+   "x": 1560,
    "y": 0,
    "w": 1440,
    "h": 900,
@@ -43,12 +52,12 @@
   },
   {
    "file": "FromItC.dc.html",
-   "x": 4680,
+   "x": 1560,
    "y": 0,
    "w": 1440,
    "h": 900,
    "title": "C: started from the thermostat",
-   "page": "joining"
+   "page": "joining-lost"
   }
  ],
  "annotations": [
@@ -66,7 +75,7 @@
    "x": -620,
    "y": -620,
    "w": 500,
-   "text": "RECOMMENDED: B\n\nA thermostat's display is pressed all the time; it is how its menu opens. A's press is ambiguous at both ends: the menu opening looks like a mistake, and anybody turning the heat up in that minute adds it without knowing. B keeps the same door and the same one press, but the press is a yes to a question on the thermostat itself, asked only while somebody is on Add, so it can't happen by accident and the person there sees it worked.\n\nC is the safest-looking and the weakest: buried in a menu, and with nobody on Add the hub would be letting in whatever says it was picked.\n\nPICK ONE: A, B, C, a mix (say which board's part), or something else: describe it."
+   "text": "RECOMMENDED: B (picked)\n\nA thermostat's display is pressed all the time; it is how its menu opens. A's press is ambiguous at both ends: the menu opening looks like a mistake, and anybody turning the heat up in that minute adds it without knowing. B keeps the same door and the same one press, but the press is a yes to a question on the thermostat itself, asked only while somebody is on Add, so it can't happen by accident and the person there sees it worked.\n\nC is the safest-looking and the weakest: buried in a menu, and with nobody on Add the hub would be letting in whatever says it was picked.\n\nPICK ONE: A, B, C, a mix (say which board's part), or something else: describe it."
   },
   {
    "id": "today",
@@ -78,35 +87,43 @@
   },
   {
    "id": "a",
-   "page": "joining",
-   "x": 1560,
+   "page": "joining-lost",
+   "x": 0,
    "y": 960,
    "w": 680,
-   "text": "A: A PRESS ON ITS DISPLAY\n\nFOR: the strip's and the garage box's beats and words exactly (\"Nothing to read, count or type.\"); nothing on the thermostat's screen changes, so it works on every Nest software version our build supports.\n\nAGAINST: the press opens the thermostat's menu, and any press in the minute counts, including somebody turning the heat up. Nothing on the thermostat says it worked.\n\nTO BUILD: on the thermostat, looking for the hub, asking it, and listening for a press on the display while asked; on the hub, a thermostat's line and sheet beside the strip's and the garage box's, and the ask answered over the network rather than Bluetooth."
+   "text": "A: A PRESS ON ITS DISPLAY\n\nNOT CHOSEN, 27 December 2026. B was picked; this case stands as written.\n\nFOR: the strip's and the garage box's beats and words exactly (\"Nothing to read, count or type.\"); nothing on the thermostat's screen changes, so it works on every Nest software version our build supports.\n\nAGAINST: the press opens the thermostat's menu, and any press in the minute counts, including somebody turning the heat up. Nothing on the thermostat says it worked.\n\nTO BUILD: on the thermostat, looking for the hub, asking it, and listening for a press on the display while asked; on the hub, a thermostat's line and sheet beside the strip's and the garage box's, and the ask answered over the network rather than Bluetooth."
   },
   {
    "id": "b",
    "page": "joining",
-   "x": 3120,
+   "x": 1560,
    "y": 960,
    "w": 680,
    "text": "B: THE THERMOSTAT ASKS TOO\n\nFOR: no press by accident; the person at the thermostat sees the question and then Joined. Still one press on the thing itself.\n\nAGAINST: a screen of our own on the thermostat, drawn on every Nest software version it supports. Our build already draws its own settings screens there (the Matter pairing entry is one), so this is the same kind of work, not a new kind.\n\nTO BUILD: A's, plus the question and Joined on the thermostat's screen. The words on the thermostat live in a catalog of their own in our copy of the thermostat software, reviewed like the panel's."
   },
   {
    "id": "c",
-   "page": "joining",
-   "x": 4680,
+   "page": "joining-lost",
+   "x": 1560,
    "y": 960,
    "w": 680,
-   "text": "C: STARTED FROM THE THERMOSTAT\n\nFOR: never asks; nothing is added unless somebody went looking at the thermostat.\n\nAGAINST: a household won't look in a thermostat's settings, and it is unlike every other way in. With nobody on Add, the hub has to trust a claim that the entry was picked.\n\nTO BUILD: the settings entry on the thermostat, the band's Added line, and the hub answering an ask nobody is watching."
+   "text": "C: STARTED FROM THE THERMOSTAT\n\nNOT CHOSEN, 27 December 2026. B was picked; this case stands as written.\n\nFOR: never asks; nothing is added unless somebody went looking at the thermostat.\n\nAGAINST: a household won't look in a thermostat's settings, and it is unlike every other way in. With nobody on Add, the hub has to trust a claim that the entry was picked.\n\nTO BUILD: the settings entry on the thermostat, the band's Added line, and the hub answering an ask nobody is watching."
   },
   {
    "id": "whatever",
    "page": "joining",
-   "x": 6240,
+   "x": 3120,
    "y": 0,
    "w": 560,
    "text": "WHATEVER IS CHOSEN\n\nFINDING: the thermostat looks for the hub on its Wi-Fi by the name the hub already advertises (the record wall screens use), and again whenever it can't reach the address it has. It keeps the hub's name and its number, as a strip does, so a router that filters the lookup still works.\n\nGETTING IN: the hub's password goes over the hub's own connection on the home network, only for an ask answered while somebody is on Add, and only after the press. The thermostat keeps the hub it first joined and won't move to another that answers to the same name without a new press.\n\nWHAT STAYS: a thermostat set up for another broker (the bench's test one) keeps it; finding the hub is a choice made at setup, and the bench moves to the hub only when we say so.\n\nAFTERWARDS: #237's takeover runs as it does for any thermostat added on Add. In this house the old one is the same Nest through Google, quiet since the cloud was cut off.\n\nWHERE THE CODE GOES: the thermostat's half in elyir-labs/unfr0zen (GPL-3.0, private), never in this tree; the hub's half here. On screen: never Matter, MQTT, broker or Home Assistant."
+  },
+  {
+   "id": "decided",
+   "page": "joining",
+   "x": -620,
+   "y": -1180,
+   "w": 500,
+   "text": "DECIDED 27 DECEMBER 2026\n\nB: the thermostat asks too, with Yes as the press.\n\nThe thermostat finds the hub on its Wi-Fi by itself, and asks only while somebody is on Add. Both screens ask at once: the wall's sheet says \"Its screen is asking too. Press Yes on the thermostat.\", and the thermostat's own screen asks \"Join this home's hub?\" with Yes and Not now. Yes is the press; the thermostat then says Joined and the wall goes on to Added., with #237's takeover. Not now ends the ask on both until Add opens again."
   }
  ]
 }
