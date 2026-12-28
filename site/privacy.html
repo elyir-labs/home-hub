@@ -47,7 +47,7 @@
   </nav>
 
   <main>
-    <p class="label">Privacy · 23 December 2026</p>
+    <p class="label">Privacy · 27 December 2026</p>
     <h1>What leaves your home</h1>
     <p class="lede">The hub runs in your home. Your rooms, your lights, your cameras and who is home are kept on the hub, not with us. Neither the hub nor this website tracks you.</p>
     <p>Below is everything that does leave, and why. The hub's code is public, so anyone can check this page against it: <a href="https://github.com/elyir-labs/home-hub">github.com/elyir-labs/home-hub</a>.</p>
@@ -58,12 +58,14 @@
 
     <h2>What the hub sends on its own</h2>
     <ul>
-      <li><b>Updates.</b> Every 6 hours the hub asks GitHub whether there is a newer release, and downloads it from GitHub.</li>
+      <li><b>Updates.</b> Every 6 hours the hub asks GitHub whether there is a newer release. It downloads the release from GitHub, and the programs it runs from GitHub and Docker Hub. On a computer that doesn’t have Docker yet, the install command gets it from Docker’s own site first.</li>
       <li><b>Weather.</b> The Norwegian weather service (MET Norway) is given your home’s location, so the wall can show the weather there.</li>
       <li><b>Paintings, only when you turn art on.</b> The first time one of your screens shows art, the hub downloads the paintings once from our own site, art.elyir.com. Like any request, it carries your internet address, and nothing else about your home.</li>
-      <li><b>3D printers.</b> Every 5 minutes the hub asks our service which Elyir Bench printers share its internet connection. Like any request, it carries your internet address.</li>
+      <li><b>3D printers, on every hub, whether or not you have one.</b> Every 5 minutes the hub asks our service which Elyir Bench printers share its internet connection, then asks each one it’s told about, through the same service, whether it is a printer. Like any request, it carries your internet address.</li>
       <li><b>Your Elyir account, only if your home is on one.</b> Every 5 minutes the hub tells the account your home’s name and the addresses the hub answers at, and the account replies with the people who belong to it. When somebody opens your home signed in, the hub checks their one-time pass with the account.</li>
       <li><b>Notifications, only on phones that turn them on.</b> A phone’s browser delivers them through its maker’s service: Apple, Google or Mozilla. For the Elyir Home app, the hub hands them to our service, which passes them to Apple. Each notification is encrypted for the phone, so these services can see that your hub sent the phone a notification, and when, but not what it says.</li>
+      <li><b>Speech, only on a hub that understands it.</b> The first time it starts, the hub downloads the models it hears and speaks with from Hugging Face. After that, speech stays on the hub.</li>
+      <li><b>Radio, only when you play it.</b> The list of stations comes from Radio Browser, and the sound comes from the station itself.</li>
       <li><b>Finding your town, only when you ask.</b> During setup, searching for a town asks Open-Meteo. <i>Use where I am</i> asks ipwho.is to place your home by its internet address. Naming a spot on the map asks OpenStreetMap.</li>
       <li><b>Accounts you connect.</b> A camera, doorbell or thermostat that you connect through its maker’s account talks to that company the way the maker’s own app would, and that company’s terms apply.</li>
     </ul>
@@ -77,6 +79,7 @@
     <p>Camera video goes from the camera to your screens through the hub. Away from home, it goes straight from the hub to your phone when it can, and otherwise through our service, encrypted so that we can’t see it.</p>
 
     <h2>Away from home</h2>
+    <p>Away from home isn’t on sale yet. This is how it works, and what it keeps, once it is.</p>
     <p>When away from home is on, your phones reach your hub through our service. The connection is encrypted from your phone to your hub, and our service passes it along without being able to read it. The service runs on a server we rent from Hetzner in Ashburn, Virginia, in the United States.</p>
     <p>For each home the service keeps:</p>
     <ul>
@@ -85,11 +88,23 @@
       <li>the internet address the hub last connected from, and when</li>
     </ul>
     <p>Its connection logs say which home connected, when, and how much went through. They are kept for 7 days.</p>
-    <p>Paying isn't set up yet. When it is, this page will say who handles payments and what they keep.</p>
+    <p>While away from home is on, the hub also gets a certificate from Let’s Encrypt for the name it answers at on your Wi‑Fi, proved through our service, so your phones can open it securely at home. Let’s Encrypt publishes that name, as it does for every certificate. It is made of the hub’s address on your Wi‑Fi and the made-up name, never the name you gave your home.</p>
+    <p>You’ll pay for away from home through your Elyir account, and Stripe handles the payment. Stripe is given your email address, the plan you choose and our own reference for you and your hub, and it keeps the card and billing details you enter on its page. We never see your card. The account keeps the plan, the date it’s paid up to, whether it ends there, and who paid.</p>
     <p>If you stop paying, only away from home stops. The name stays reserved for your home, so you can turn it back on later. To have it removed, write to <b>privacy@elyir.app</b>.</p>
 
     <h2>Phones</h2>
-    <p>The hub keeps a list of the phones that have joined your home, with a one-way fingerprint of each phone’s key. The Elyir Home app keeps the list of your homes on the phone. If you sign in with an Elyir account, the account also keeps your email address and which homes you belong to or were invited to. When the app asks which homes are on the Wi-Fi it’s using, our service sees the phone’s internet address.</p>
+    <p>The hub keeps a list of the phones that have joined your home, with a one-way fingerprint of each phone’s key. The Elyir Home app keeps the list of your homes on the phone. When the app asks which homes are on the Wi‑Fi it’s using, our service sees the phone’s internet address.</p>
+
+    <h2>Your Elyir account</h2>
+    <p>You only need an account to sign in instead of using a passcode. If you have one, it keeps:</p>
+    <ul>
+      <li>your email address, and which homes you belong to or were invited to</li>
+      <li>the phones and computers signed in to it, each with its browser, the internet address it signed in from, and when it was last used. One not used for 90 days is signed out.</li>
+      <li>for each passkey, its public half, the name you see for it, and when it was last used. The private half never leaves your device.</li>
+      <li>if you sign in with Google or Apple, that company’s ID for you and the email address it gives</li>
+      <li>a record of when you sign in, when you open a home, and who is invited to or removed from one</li>
+    </ul>
+    <p>The account runs on Cloudflare. Its emails (sign-in codes, invitations, and a note when a new phone or computer signs in) are sent through Resend, which sees your email address and the message. The sign-in page asks Cloudflare’s Turnstile to check that a person is signing in, which gives Cloudflare your internet address and details about your browser.</p>
 
     <p class="fine">When what the hub sends changes, this page changes with it, and the date at the top moves. Questions: privacy@elyir.app.</p>
   </main>
