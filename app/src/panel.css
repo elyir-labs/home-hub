@@ -19811,3 +19811,93 @@ html[data-wall] [data-moving] *::after {
 .remote-vol button:active {
   background: rgba(var(--lamp-rgb), 0.3);
 }
+/* A room on the 7-inch wall (design/rail7-room/, A): the scenes beside the name, what is on and the room's chips on
+   the line under it, and two heights of card, full and half. RoomView marks the room `short`. */
+.room.short .room-head {
+  align-items: start;
+}
+/* the line under the name runs under the pencil, which sits beside the scenes */
+.room.short .room-head > .room-edit {
+  grid-column: 3;
+  grid-row: 1;
+}
+.room.short .room-line > * {
+  font-size: 13px;
+}
+.room.short .room-head > div {
+  grid-column: 2 / 4;
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+.room.short .room-head h1 {
+  font-size: 30px;
+}
+.room.short .scenes-head {
+  grid-column: auto;
+  margin: 0 58px 0 auto;
+  flex-wrap: nowrap;
+}
+.room.short .room-break {
+  flex-basis: 100%;
+  height: 10px;
+}
+.room.short .room-head > div > .lede {
+  margin: 0;
+  font-size: 16px;
+}
+.room.short .room-line {
+  display: contents;
+}
+.room.short .room-head > .back {
+  margin-top: 0;
+}
+.room.short .tiles {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.room.short .tiles > .tile[data-size='full'] {
+  grid-row: span 2;
+}
+.room.short .tiles > .tile[data-size='half'],
+.room.short .tiles > .tile[data-size='third'] {
+  grid-row: span 1;
+}
+/* A card one slot tall there is about as tall as a third on a bigger wall, and its words are set a step smaller so
+   a long name still wraps inside it. */
+.room.short .tiles > .tile:is([data-size='half'], [data-size='third']) > .tile-body > .tile-name,
+.room.short .tiles > .tile.climate:is([data-size='half'], [data-size='third']) .tile-name {
+  font-size: 16.5px;
+  line-height: 1.15;
+}
+/* a speaker's last two again go to its pane when the room's line has taken the height they need */
+.room.short .tiles > .tile.media[data-size='full'] {
+  container: short-media / size;
+}
+@container short-media (max-height: 210px) {
+  .room.short .tiles > .tile.media .music-again-row {
+    display: none;
+  }
+}
+/* the sounds are the speaker's pane's there: a quiet speaker's card is Play something and its last two again */
+.room.short .tiles > .tile.media[data-size] .sounds {
+  display: none;
+}
+.room-rest {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  color: var(--ink);
+}
+.room-rest-grid {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-auto-rows: 52px;
+  align-content: start;
+  gap: 8px;
+}

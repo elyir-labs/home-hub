@@ -8,6 +8,9 @@ import { useBack } from '../back'
 import { column } from '../column'
 import { store, activity, cap, openWhy, isDead, scenesFor, printersIn } from '../store'
 import { hasCard, printerChip } from '../printers'
+import { asDevice } from '../machines'
+import { chipAct, chipLevel, chipLook } from '../restcard'
+import { stateOf } from '../tv'
 import PrinterTile from '../tiles/PrinterTile.vue'
 import { keptOut } from '../why'
 import { linesFor, noteKept } from '../replaced'
@@ -29,7 +32,7 @@ import { isCarried, onATile, sensorName } from '../units'
 import { heldIn, heldOf } from '../controller'
 import { canStart, follows, leadOf, toAsk, unanswered } from '../music'
 import PairAsk from '../PairAsk.vue'
-import { shortName, done, markDone, notify, perform } from '../store'
+import { shortName, done, markDone, notify, perform, iconFor } from '../store'
 import { closeAllLine, isGarage, openDoors, watched } from '../garage'
 import { t } from '../words'
 
@@ -151,6 +154,16 @@ const phone = ref(phoneMq.matches)
 const onPhone = () => (phone.value = phoneMq.matches)
 onMounted(() => phoneMq.addEventListener('change', onPhone))
 onUnmounted(() => phoneMq.removeEventListener('change', onPhone))
+/* The 7-inch wall (design/rail7-room/, A, 28 December 2026): 600px tall cannot hold three heights. The scenes are
+   buttons beside the room's name, the cards are full or half, and what doesn't fit whole ends on a card of small
+   switches. */
+const SHORT = '(min-width: 861px) and (orientation: landscape) and (max-height: 660px)'
+const shortMq = window.matchMedia(SHORT)
+const shortNow = ref(shortMq.matches)
+const onShort = () => (shortNow.value = shortMq.matches)
+onMounted(() => shortMq.addEventListener('change', onShort))
+onUnmounted(() => shortMq.removeEventListener('change', onShort))
+const short = computed(() => shortNow.value && !pills.value)
 
 /*
  * Fit (design/room-head/, 18 December 2026): on a phone a card that needs the width takes it, and a card left
@@ -193,6 +206,7 @@ function arrange(): Cell[] {
     .map(c => ({ key: c.key, size: c.size, quiet: !c.doing }))
     .flatMap(c => [c, ...withs.value.filter(w => w.lead.id === c.key).map(w => ({ key: `with:${w.other.id}`, size: 'third' as Size }))])
   if (phone.value) return across(ds)
+  if (short.value) return fitShort(ds)
   if (pills.value || !scenesFor(props.room).length) return ds
   /* The scenes are a CARD among the devices rather than a bar above them. A bar
      costs 62px off the top of every room in the house before anything in the
@@ -227,10 +241,86 @@ function arrange(): Cell[] {
  * walk up to it. The tiles themselves stay live -- only their size and their
  * order are frozen, and the device is looked up fresh on every render.
  */
+/* Two slots a column; a full card takes both, anything else one. A half there is about the height of a third on a
+   bigger wall, so a third keeps its own look, and a speaker offering Play something takes the column it needs. The
+   columns that fit at the narrowest a card reads at are filled in rank order; a column to spare makes the first
+   half a full; and once something doesn't fit, the last column is the card listing the rest. */
+const shortMax = ref(4)
+/* a column given back when a card's words don't fit at the narrowest width: long names get wider cards and more of
+   the room goes on the card listing the rest. Decided on arriving, like the rest of the arrangement. */
+const shortGive = ref(0)
+const shortCols = computed(() => Math.max(2, shortMax.value - shortGive.value))
+/* and a card whose words still don't fit whole goes to that card, where a name has the chip's whole width */
+const spilled = ref<string[]>([])
+const left = ref<Device[]>([])
+function pack(cells: Cell[], room: number) {
+  const free: number[] = []
+  const kept: Cell[] = [], over: Cell[] = []
+  for (const c of cells) {
+    const need = c.size === 'full' ? 2 : 1
+    const at = free.findIndex(f => f >= need)
+    if (at >= 0) { free[at] -= need; kept.push(c) }
+    else if (free.length < room) { free.push(2 - need); kept.push(c) }
+    else over.push(c)
+  }
+  return { kept, over }
+}
+function fitShort(cells: Cell[]): Cell[] {
+  let two = cells.map(c => { const d = byId.value.get(c.key); return d && cap(d) === 'media' && c.size === 'half' ? { ...c, size: 'full' as Size } : c })
+  const out = two.filter(c => spilled.value.includes(c.key))
+  two = two.filter(c => !spilled.value.includes(c.key))
+  const all = pack(two, shortCols.value)
+  if (!all.over.length && !out.length) {
+    for (const c of two.filter(x => x.size === 'half')) {
+      const grown = two.map(x => x === c ? { ...x, size: 'full' as Size } : x)
+      if (!pack(grown, shortCols.value).over.length) two = grown
+    }
+    left.value = []
+    return pack(two, shortCols.value).kept
+  }
+  const some = pack(two, shortCols.value - 1)
+  left.value = [...out, ...some.over].flatMap(c => {
+    const m = machineByKey.value.get(c.key)
+    if (m) return [asDevice(m)]
+    const d = byId.value.get(c.key.startsWith('with:') ? c.key.slice(5) : c.key)
+    return d ? [d] : []
+  })
+  return [...some.kept, { key: 'rest', size: 'full' }]
+}
+/* The rest card's places: as many chips as its height holds, the last saying how many more and showing them. */
+const restGrid = ref<HTMLElement | null>(null)
+const restRows = ref(4)
+const restPage = ref(0)
+const REST_H = 52, REST_GAP = 8
+const restPages = computed(() => {
+  const per = restRows.value, all = left.value
+  if (all.length <= per) return [all]
+  const out: Device[][] = []
+  for (let i = 0; i < all.length; i += per - 1) out.push(all.slice(i, i + per - 1))
+  return out
+})
+const restShown = computed(() => restPages.value[restPage.value % restPages.value.length] ?? [])
+const restHidden = computed(() => left.value.length - restShown.value.length)
+watch(left, () => (restPage.value = 0))
+function restTap(d: Device) {
+  const act = chipAct(d)
+  if (!act) { store.opened = d; return }
+  perform(d, act[0], undefined, { state: act[1] })
+}
+let restSized: ResizeObserver | undefined
+watch(restGrid, el => {
+  restSized?.disconnect()
+  if (!el) return
+  restSized = new ResizeObserver(() => (restRows.value = Math.max(1, Math.floor((el.clientHeight + REST_GAP) / (REST_H + REST_GAP)))))
+  restSized.observe(el)
+})
+onUnmounted(() => restSized?.disconnect())
+
 const plan = ref<Cell[]>([])
+watch(() => `${props.room.id}|${props.room.devices.map(d => d.id).join()}`, () => { shortGive.value = 0; spilled.value = [] })
 const byId = computed(() => new Map(props.room.devices.map(d => [d.id, d])))
 watch(
-  () => `${props.room.id}|${devices.value.map(d => d.id).join()}|${withs.value.map(w => w.other.id).join()}|${machines.value.map(m => m.key + m.devices.length).join()}|${printers.value.map(p => p.id).join()}|${pills.value}|${phone.value}`,
+  () => `${props.room.id}|${devices.value.map(d => d.id).join()}|${withs.value.map(w => w.other.id).join()}|${machines.value.map(m => m.key + m.devices.length).join()}|${printers.value.map(p => p.id).join()}|${pills.value}|${phone.value}|${short.value}|${shortCols.value}|${spilled.value}`,
   () => (plan.value = arrange()),
   { immediate: true },
 )
@@ -264,9 +354,33 @@ onUnmounted(() => clearInterval(tick))
    they narrow until they fit, down to a floor a tile can still be read at. */
 const tiles = ref<HTMLElement | null>(null)
 const NARROWEST = 200, GAP = 20, END = 40
+async function spilling(el: HTMLElement) {
+  await nextTick()
+  return [...el.children].filter(tile => !tile.classList.contains('room-rest')).filter(tile => {
+    const box = tile.getBoundingClientRect()
+    const words = [...tile.querySelectorAll<HTMLElement>('*')]
+      .filter(w => !w.childElementCount && w.textContent?.trim() && w.checkVisibility())
+      .map(w => w.getBoundingClientRect()).filter(r => r.height > 0)
+    const over = (a: DOMRect, b: DOMRect) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2
+    return words.some((r, i) => r.top < box.top - 1 || r.bottom > box.bottom + 1 || r.right > box.right + 1 || words.slice(i + 1).some(q => over(r, q)))
+  })
+}
 async function fitColumns() {
   const el = tiles.value
   if (!el) return
+  if (short.value) {
+    const pad = parseFloat(getComputedStyle(el).paddingLeft) || 0
+    const avail = Math.min(el.clientWidth - pad, innerWidth - END - el.getBoundingClientRect().left - pad)
+    const cols = Math.max(1, Math.floor((avail + GAP) / (NARROWEST + GAP)))
+    if (cols !== shortMax.value) { shortMax.value = cols; return }
+    const n = shortCols.value
+    el.style.setProperty('--room-col', `${Math.floor((avail - GAP * (n - 1)) / n)}px`)
+    const spill = await spilling(el)
+    if (!spill.length) return
+    if (!shortGive.value && n > 2) shortGive.value = 1
+    else spilled.value = [...spilled.value, ...spill.map(k => (k as HTMLElement).dataset.key ?? '').filter(Boolean)]
+    return
+  }
   el.style.removeProperty('--room-col')
   await nextTick()
   if (el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth - END + 1) return
@@ -285,11 +399,13 @@ onUnmounted(() => resized?.disconnect())
 <template>
   <SortView v-if="room.id === 'unassigned'" :room="room" :beside="beside" @back="$emit('back')" />
   <SortView v-else-if="editing" :room="room" editing @back="editing = false" />
-  <section class="room" v-else ref="head">
+  <section class="room" :class="{ short }" v-else ref="head">
     <header class="stage-head room-head">
       <button v-if="!beside && !column" class="back" @click="$emit('back')" :aria-label="t('common.back')"><Icon name="back" :size="22" /></button>
       <div>
         <h1 class="display">{{ room.name }}</h1>
+        <SceneBar v-if="short" :room="room" class="scenes-pills scenes-head" />
+        <span v-if="short" class="room-break" />
         <p class="lede" v-if="!pills">{{ activity(room) }}</p>
         <!-- Why the room is like this, and what it can tell you, on ONE line --
              and inside the head rather than under it, so it lines up with the
@@ -336,18 +452,32 @@ onUnmounted(() => resized?.disconnect())
 
     <div class="tiles" ref="tiles" v-if="devices.length || machines.length || printers.length">
       <template v-for="c in plan" :key="c.key">
-        <div v-if="c.key === 'scenes'" class="tile room-scenes" :data-size="c.size">
+        <div v-if="c.key === 'rest'" class="tile room-rest" data-size="full" role="group" :aria-label="t('rooms.restMore', { n: left.length })">
+          <span class="bento-rest-head">{{ t('rooms.restMore', { n: left.length }) }}</span>
+          <span class="room-rest-grid" :ref="el => (restGrid = el as HTMLElement | null)">
+            <button v-for="d in restShown" :key="d.id" type="button" class="rest-chip" @click="restTap(d)" v-hold="() => (store.opened = d)">
+              <span class="rest-dot" :class="chipLook(d)" :style="{ '--l': chipLevel(d) ?? 1 }"><Icon :name="iconFor(d)" :size="16" /></span>
+              <span class="rest-chip-words"><span>{{ shortName(d, room) }}</span><span>{{ stateOf(d) }}</span></span>
+              <span class="rest-bar" v-if="chipLevel(d) != null"><i :style="{ width: `${Math.round(chipLevel(d)! * 100)}%` }" /></span>
+            </button>
+            <button v-if="restPages.length > 1" type="button" class="rest-chip rest-more" @click="restPage++">
+              <span class="rest-stack"><span v-for="d in left.filter(x => !restShown.includes(x)).slice(0, 3)" :key="d.id" class="rest-dot" :class="chipLook(d)" :style="{ '--l': chipLevel(d) ?? 1 }"><Icon :name="iconFor(d)" :size="12" /></span></span>
+              {{ t('rooms.restNext', { n: restHidden }) }}
+            </button>
+          </span>
+        </div>
+        <div v-else-if="c.key === 'scenes'" class="tile room-scenes" :data-size="c.size">
           <span class="room-scenes-head">{{ t('rooms.scenesHead', { room: /'s\b|’s\b/.test(room.name) ? room.name : room.name.toLowerCase() }) }}</span>
           <SceneBar :room="room" stacked />
         </div>
-        <PrinterTile v-else-if="printerByKey.get(c.key)" :printer="printerByKey.get(c.key)!" :data-size="c.size" :data-across="c.across ? '' : null" />
-        <MachineTile v-else-if="machineByKey.get(c.key)" :machine="machineByKey.get(c.key)!" :room="room" :data-size="c.size" :data-across="c.across ? '' : null" />
-        <button v-else-if="c.key.startsWith('with:') && byId.get(c.key.slice(5))" class="tile with-tile" :data-size="c.size" :data-across="c.across ? '' : null" @click="store.opened = byId.get(c.key.slice(5))!">
+        <PrinterTile v-else-if="printerByKey.get(c.key)" :data-key="c.key" :printer="printerByKey.get(c.key)!" :data-size="c.size" :data-across="c.across ? '' : null" />
+        <MachineTile v-else-if="machineByKey.get(c.key)" :data-key="c.key" :machine="machineByKey.get(c.key)!" :room="room" :data-size="c.size" :data-across="c.across ? '' : null" />
+        <button v-else-if="c.key.startsWith('with:') && byId.get(c.key.slice(5))" class="tile with-tile" :data-key="c.key" :data-size="c.size" :data-across="c.across ? '' : null" @click="store.opened = byId.get(c.key.slice(5))!">
           <span class="with-tile-ic"><Icon name="media" :size="18" /></span>
           <span class="with-tile-text"><span class="with-tile-name">{{ shortName(byId.get(c.key.slice(5))!, room) }}</span>
             <span class="with-tile-sub">{{ t('rooms.playingWith', { name: shortName(leadOf(byId.get(c.key.slice(5))!, room), room) }) }}</span></span>
         </button>
-        <component v-else-if="byId.get(c.key)" :is="tile(cap(byId.get(c.key)!))" :data-size="c.size" :data-quiet="c.quiet ? '' : null" :data-across="c.across ? '' : null" :device="byId.get(c.key)!" v-hold="() => (store.opened = byId.get(c.key)!)" />
+        <component v-else-if="byId.get(c.key)" :data-key="c.key" :is="tile(cap(byId.get(c.key)!))" :data-size="c.size" :data-quiet="c.quiet ? '' : null" :data-across="c.across ? '' : null" :device="byId.get(c.key)!" v-hold="() => (store.opened = byId.get(c.key)!)" />
       </template>
     </div>
     <div v-else-if="!readings.length" class="empty-room">
