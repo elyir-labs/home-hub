@@ -1,0 +1,109 @@
+/* A room on the 7-inch wall (1024x600), Sky at night, 7:40 PM on the mock house.
+   Every value here is the shipped panel's, read from it at this size: the glass tile, the lit tile, the chips,
+   the type. Only the arrangement differs from board to board. */
+@font-face { font-family: 'Instrument Sans Variable'; src: url('../glass-background/assets/instrument-sans.woff2'); font-weight: 400 700 }
+:root {
+  --ink: #f1eee8; --ink-2: #b9b5ad; --ink-3: #8d8980;
+  --lamp: rgb(233, 184, 114); --lamp-rgb: 233, 184, 114; --lamp-deep: #b8863e; --lamp-ink: rgb(42, 28, 7);
+  --live: rgb(116, 198, 157); --live-rgb: 116, 198, 157;
+  --r-sm: 12px; --r-md: 16px; --r-lg: 22px; --tile-r: 28px;
+  --glass: rgba(26, 28, 34, .68);
+  --glass-edge: 1px solid rgba(255, 255, 255, .1);
+  --glass-shadow: rgba(14, 15, 20, .9) 0 -46px 56px -48px inset, rgba(9, 10, 16, .7) 0 28px 64px -26px, rgba(9, 10, 16, .3) 0 2px 10px 0;
+}
+* { box-sizing: border-box }
+html, body { margin: 0; width: 1024px; height: 600px; overflow: hidden; background: rgb(12, 13, 16) }
+body { position: relative; font-family: 'Instrument Sans Variable', system-ui, sans-serif; font-size: 17px; color: var(--ink); -webkit-font-smoothing: antialiased }
+.bg { position: absolute; inset: 0; width: 1024px; height: 600px; display: block }
+svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none }
+
+/* the head */
+.head { position: absolute; left: 24px; right: 24px; display: flex; align-items: center; gap: 14px }
+.round { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--ink-2);
+  background: linear-gradient(148deg, rgba(70, 74, 88, .34), rgba(52, 55, 66, .12) 46%, rgba(60, 63, 76, .24)); border: 1px solid rgba(255, 255, 255, .06);
+  box-shadow: var(--glass-shadow) }
+.name { font-size: 30px; letter-spacing: -.75px; line-height: 1; white-space: nowrap }
+.name.big { font-size: 34px; letter-spacing: -.85px }
+.lede { font-size: 16px; color: var(--ink-2); white-space: nowrap }
+.spring { flex: 1 }
+.line { position: absolute; left: 24px; right: 24px; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap }
+.line .lede { margin-right: 6px }
+.chip { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px 0 12px; border-radius: 999px; white-space: nowrap;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .1); color: var(--ink-2); font-size: 13.5px }
+.chip b { font-weight: 500; color: var(--ink) }
+.chip u { color: var(--ink); text-underline-offset: 3px }
+.chip svg.i { width: 15px; height: 15px }
+.chip.lit { background: rgba(var(--lamp-rgb), .14); border-color: rgba(var(--lamp-rgb), .3); color: var(--ink) }
+.scene-pill { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 13px; border-radius: 999px; white-space: nowrap;
+  background: rgba(255, 255, 255, .055); border: var(--glass-edge); box-shadow: var(--glass-shadow); font-size: 15px }
+.scene-pill svg.i { width: 17px; height: 17px; color: var(--ink-2) }
+.clock { font-size: 18px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums }
+
+/* tiles */
+.tiles { position: absolute; left: 24px; right: 24px }
+.t { position: absolute; border-radius: var(--tile-r); background: var(--glass); border: var(--glass-edge); box-shadow: var(--glass-shadow);
+  padding: 20px 22px; overflow: hidden; display: flex; flex-direction: column }
+.t.lit { background: linear-gradient(175deg, rgba(248, 239, 223, .96), rgba(238, 220, 188, .94)); border-color: rgba(255, 240, 210, .6); color: var(--lamp-ink);
+  box-shadow: rgba(233, 184, 114, .45) 0 0 36px -8px, rgba(0, 0, 0, .6) 0 24px 40px -24px }
+.t .nm { font-size: 19px; font-weight: 500; letter-spacing: -.1px; line-height: 1.2 }
+.t .st { font-size: 14.5px; color: var(--ink-2); line-height: 1.4; margin-top: 3px }
+.t.lit .st { color: var(--lamp-deep) }
+.t .kind { font-size: 12px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--ink-3) }
+.t .ic { color: var(--ink-2); margin-bottom: auto }
+.t.lit .ic { color: var(--lamp-deep) }
+.t .foot { margin-top: auto }
+.bar { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .1); margin-top: 12px }
+.t.lit .bar { background: rgba(42, 28, 7, .12) }
+.bar i { display: block; height: 100%; border-radius: 2px; background: var(--lamp); width: var(--w) }
+.t.lit .bar i { background: var(--lamp-deep) }
+.bar.pink i { background: rgb(226, 84, 160) }
+.lamp-art { position: absolute; right: 18px; top: 0; width: 110px; height: 86px }
+.lamp-art .cord { position: absolute; left: 54px; top: 0; width: 2px; height: 26px; background: rgba(42, 28, 7, .25) }
+.lamp-art .dome { position: absolute; left: 30px; top: 24px; width: 50px; height: 22px; border-radius: 25px 25px 4px 4px; background: linear-gradient(#a9a9a9, #6d6d6d) }
+.lamp-art .glow { position: absolute; left: 12px; top: 44px; width: 86px; height: 42px; clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+  background: linear-gradient(rgba(var(--lamp-rgb), .55), rgba(var(--lamp-rgb), 0)) }
+.lamp-art.pink .glow { background: linear-gradient(rgba(226, 84, 160, .45), rgba(226, 84, 160, 0)) }
+.lamp-art.dim .glow { opacity: .45 }
+.knob { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; background: rgba(255, 255, 255, .08); color: var(--ink) }
+.knob.lamp { background: var(--lamp); color: var(--lamp-ink) }
+.knob svg.i { width: 18px; height: 18px }
+.row { display: flex; align-items: center; justify-content: space-between; height: 34px; padding: 0 12px; border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, .06); font-size: 14.5px; margin-top: 8px }
+.row.on { background: var(--lamp); color: var(--lamp-ink) }
+.row svg.i { width: 15px; height: 15px }
+.play-btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 999px; background: rgba(248, 239, 223, .96); color: var(--lamp-ink); font-size: 15px; font-weight: 500 }
+.play-btn svg.i { width: 14px; height: 14px; fill: currentColor }
+.again { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--ink-3) }
+.again .chip { height: 32px; font-size: 13.5px }
+.cover { border-radius: 12px; background: linear-gradient(160deg, #3a3b42, #22232a); display: grid; place-items: center; color: var(--ink-3); flex: none }
+.tv { background: linear-gradient(170deg, rgb(118, 66, 44), rgb(62, 36, 28) 55%, rgb(32, 24, 24)) }
+.cool { background: linear-gradient(165deg, rgb(86, 137, 206), rgb(48, 92, 168)); border-color: rgba(170, 205, 255, .35) }
+.cool .st, .cool .kind { color: rgba(255, 255, 255, .78) }
+.big-num { font-size: 48px; letter-spacing: -1.5px; line-height: 1 }
+.scenes .sc { display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-radius: 17px; background: rgba(255, 255, 255, .055); margin-top: 10px }
+.scenes .sc span { display: flex; flex-direction: column; line-height: 1.25 }
+.scenes .sc small { font-size: 13.5px; color: var(--ink-2) }
+.scenes .sc svg.i { color: var(--ink-2) }
+
+/* B's switches */
+.sw { position: absolute; display: flex; align-items: center; gap: 14px; padding: 0 16px; border-radius: 20px; overflow: hidden;
+  background: var(--glass); border: var(--glass-edge); box-shadow: var(--glass-shadow) }
+.sw.lit { background: linear-gradient(175deg, rgba(248, 239, 223, .96), rgba(238, 220, 188, .94)); border-color: rgba(255, 240, 210, .6); color: var(--lamp-ink);
+  box-shadow: rgba(233, 184, 114, .35) 0 0 30px -10px, rgba(0, 0, 0, .6) 0 24px 40px -24px }
+.sw .dot { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; background: rgba(255, 255, 255, .07); color: var(--ink-2) }
+.sw.lit .dot { background: rgba(var(--lamp-rgb), .4); color: var(--lamp-ink) }
+.sw .tx { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.25 }
+.sw .tx b { font-size: 17px; font-weight: 500 }
+.sw .tx span { font-size: 14px; color: var(--ink-2) }
+.sw.lit .tx span { color: var(--lamp-deep) }
+.sw .lvl { position: absolute; left: 16px; right: 16px; bottom: 8px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .08) }
+.sw.lit .lvl { background: rgba(42, 28, 7, .1) }
+.sw .lvl i { display: block; height: 100%; border-radius: 2px; background: var(--lamp-deep); width: var(--w) }
+.sw.cool { color: var(--ink) }
+.sw.cool .dot { background: rgba(255, 255, 255, .18); color: #fff }
+.sw.cool .tx span { color: rgba(255, 255, 255, .8) }
+.sw .num { font-size: 30px; letter-spacing: -.8px }
+.sw .art { width: 44px; height: 44px; border-radius: 10px; flex: none }
+.scbtn { position: absolute; display: flex; align-items: center; justify-content: center; gap: 9px; border-radius: 16px; font-size: 15.5px;
+  background: rgba(255, 255, 255, .055); border: var(--glass-edge); box-shadow: var(--glass-shadow) }
+.scbtn svg.i { color: var(--ink-2); width: 18px; height: 18px }
