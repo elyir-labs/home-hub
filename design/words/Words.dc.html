@@ -38,11 +38,11 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>5306 entries</span><span>38 flagged</span><span>Twist at the end: 1</span><span>Describes by negation: 1</span><span>Vague amount or time: 19</span><span>Semicolon or dash: 6</span><span>Reassurance: 2</span><span>Intro over one sentence: 12</span></div>
+  <div class="sum"><span>5321 entries</span><span>38 flagged</span><span>Twist at the end: 1</span><span>Describes by negation: 1</span><span>Vague amount or time: 19</span><span>Semicolon or dash: 6</span><span>Reassurance: 2</span><span>Intro over one sentence: 12</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>146</span></a>
-    <a href="#panel-devices">devices <span>376</span></a>
+    <a href="#panel-devices">devices <span>390</span></a>
     <a href="#panel-why">why <span>113</span></a>
     <a href="#panel-weather">weather <span>18</span></a>
     <a href="#panel-tiles">tiles <span>60</span></a>
@@ -98,7 +98,7 @@
     <a href="#houses-app-account">Houses app · account <span>32</span></a>
     <a href="#houses-app-setup">Houses app · setup <span>60</span></a>
     <a href="#hub-address">Hub · address <span>7</span></a>
-    <a href="#hub-api">Hub · api <span>140</span></a>
+    <a href="#hub-api">Hub · api <span>141</span></a>
     <a href="#hub-assistant">Hub · assistant <span>28</span></a>
     <a href="#hub-backgrounds">Hub · backgrounds <span>1</span></a>
     <a href="#hub-backup">Hub · backup <span>3</span></a>
@@ -2633,6 +2633,76 @@
         <td class="key">backToOwnSensor</td>
         <td><div class="text">Back to its own sensor.</div></td>
         <td class="where">Toast after a thermostat goes back to its built-in sensor</td>
+      </tr>
+      <tr>
+        <td class="key">atTheThermostat</td>
+        <td><div class="text">At the thermostat</div></td>
+        <td class="where">A thermostat's own reading, in the list of sensors it can keep right (beside Office, Living Room…)</td>
+      </tr>
+      <tr>
+        <td class="key">sensorNth</td>
+        <td><div class="text"><span class="hole">{name}</span> <span class="hole">{n}</span></div></td>
+        <td class="where">A second sensor with the same name as another in a thermostat's list, like Living Room 2; {n} is 2, 3…</td>
+      </tr>
+      <tr>
+        <td class="key">keepWhy</td>
+        <td><div class="text">The thermostat heats and cools until this one reads what it’s set to.</div></td>
+        <td class="where">Under Keep it right in, at the top of the list of sensors a thermostat can keep right, on a phone</td>
+      </tr>
+      <tr>
+        <td class="key">keepChoose</td>
+        <td><div class="text">Keep it right in: <span class="hole">{name}</span>. Choose another sensor</div></td>
+        <td class="where">Screen reader label for the row on a phone's thermostat that opens the list of sensors; {name} is the one it keeps now</td>
+      </tr>
+      <tr>
+        <td class="key">doingIn</td>
+        <td><div class="text"><span class="hole">{doing}</span> · <span class="hole">{temp}</span> in <span class="hole">{place}</span> now</div></td>
+        <td class="where">Thermostat status at the top of its pane on a phone, when it keeps another room right; {doing} is Heating, Cooling…, {temp} like 68°F, {place} the sensor's name like Office</td>
+      </tr>
+      <tr>
+        <td class="key">warmTo</td>
+        <td><div class="text">Warm to</div></td>
+        <td class="where">Over the lower of a thermostat's two numbers in Auto, on a phone</td>
+      </tr>
+      <tr>
+        <td class="key">coolTo</td>
+        <td><div class="text">Cool to</div></td>
+        <td class="where">Over the higher of a thermostat's two numbers in Auto, on a phone</td>
+      </tr>
+      <tr>
+        <td class="key">lowerWarm</td>
+        <td><div class="text">Lower Warm to</div></td>
+        <td class="where">Screen reader label for the minus under Warm to on a thermostat in Auto</td>
+      </tr>
+      <tr>
+        <td class="key">raiseWarm</td>
+        <td><div class="text">Raise Warm to</div></td>
+        <td class="where">Screen reader label for the plus under Warm to on a thermostat in Auto</td>
+      </tr>
+      <tr>
+        <td class="key">lowerCool</td>
+        <td><div class="text">Lower Cool to</div></td>
+        <td class="where">Screen reader label for the minus under Cool to on a thermostat in Auto</td>
+      </tr>
+      <tr>
+        <td class="key">raiseCool</td>
+        <td><div class="text">Raise Cool to</div></td>
+        <td class="where">Screen reader label for the plus under Cool to on a thermostat in Auto</td>
+      </tr>
+      <tr>
+        <td class="key">humidityOutside</td>
+        <td><div class="text"><span class="hole">{humidity}</span>% humidity · <span class="hole">{outside}</span> outside</div></td>
+        <td class="where">Last line of a thermostat's pane on a phone; {outside} is the temperature outdoors like 33°</td>
+      </tr>
+      <tr>
+        <td class="key">humidityOnly</td>
+        <td><div class="text"><span class="hole">{humidity}</span>% humidity</div></td>
+        <td class="where">Last line of a thermostat's pane on a phone, when the house has no weather</td>
+      </tr>
+      <tr>
+        <td class="key">outsideOnly</td>
+        <td><div class="text"><span class="hole">{outside}</span> outside</div></td>
+        <td class="where">Last line of a thermostat's pane on a phone, when the thermostat reads no humidity</td>
       </tr>
       <tr>
         <td class="key">senseFailed</td>
@@ -20980,6 +21050,11 @@
         <td class="key">unknownThermostat</td>
         <td><div class="text">unknown thermostat</div></td>
         <td class="where">Error toast when a thermostat is told to read another room's temperature and it is not a thermostat (or has gone)</td>
+      </tr>
+      <tr>
+        <td class="key">notItsSensor</td>
+        <td><div class="text">That sensor isn't one this thermostat can use.</div></td>
+        <td class="where">Error toast when a thermostat is told to keep a sensor that is not one of its own (it was unpaired, or the list was old)</td>
       </tr>
       <tr>
         <td class="key">cannotListen</td>

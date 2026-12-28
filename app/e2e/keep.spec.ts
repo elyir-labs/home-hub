@@ -97,16 +97,18 @@ test('a long sensor name wraps inside the pane, and nothing beside it is cut off
   await expect(page.locator('.tile.climate').first()).toBeVisible()
   await page.waitForTimeout(600)
   await page.locator('.tile.climate').first().click({ position: { x: 20, y: 20 }, delay: 700 })   // a hold opens the pane
-  await expect(page.locator('.rig-climate')).toHaveCount(1)
+  await expect(page.locator('.thermo')).toHaveCount(1)
+  await page.locator('.thermo-keep').click()
+  const row = page.locator('.thermo-list-row', { hasText: 'Main Garage HT Sensor' })
+  await expect(row).toContainText('61°')
 
   const out = await page.evaluate(() => {
-    const rig = document.querySelector('.pane-rig')!.getBoundingClientRect()
-    const all = [...document.querySelectorAll('.rig-side *')] as HTMLElement[]
+    const list = document.querySelector('.thermo-list')!.getBoundingClientRect()
+    const all = [...document.querySelectorAll('.thermo-list *, .thermo *')] as HTMLElement[]
     return all.map(e => ({ e, r: e.getBoundingClientRect() }))
-      .filter(({ r }) => r.width > 0 && (r.left < rig.left - 0.5 || r.right > rig.right + 0.5))
+      .filter(({ r }) => r.width > 0 && (r.left < Math.max(0, list.left) - 0.5 || r.right > Math.min(innerWidth, list.right) + 0.5))
       .map(({ e }) => `${e.className || e.tagName}: ${e.textContent!.trim().slice(0, 40)}`)
   })
-  expect(out, 'everything beside the dial stays inside the pane').toEqual([])
-  await expect(page.locator('.clim-keep-row', { hasText: 'Main Garage HT Sensor' })).toContainText('61°')
+  expect(out, 'a long name wraps inside the list, and nothing on the pane leaves the screen').toEqual([])
 })
 })

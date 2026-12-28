@@ -258,11 +258,14 @@ const quiet = computed(() => quietOf(dev.value))
 const big = computed(() => held.value ? (held.value.state ?? t('devices.stayingOff')) : armed.value || (dev.value ? reading(dev.value, store.tempUnit) : ''))
 const facts = computed(() => dev.value ? factsOf(dev.value, room.value, store.tempUnit, events.value) : [])
 const narrow = useNarrow()
+/* a thermostat on a phone is one surface that says each thing once (design/thermostat-phone/, B with one row):
+   the number, the mode and Off are in it, so the sheet drops its own reading, the line under it, the facts and the power button */
+const thermo = computed(() => narrow.value && kind.value === 'climate')
 const remoteOn = ref(false)
 watch(() => dev.value?.id, () => (remoteOn.value = false))
 const verbs = computed(() => {
   if (!dev.value) return []
-  const out = verbsOf(dev.value)
+  const out = verbsOf(dev.value).filter(v => !(thermo.value && v.id === 'power'))
   /* ThingC's clock: On its own, between the switch and the rest, lit while something switches it by the clock */
   /* a box's remote, last in the row, whatever the box is doing: its own page on a phone (design/phone-remote/PadAPane),
      the right-hand panel on a wall or tablet, lit while it is (design/wall-remote/RigBOn) */
@@ -482,7 +485,7 @@ onUnmounted(() => {
     <div class="opened-panel" :class="{ warn: !!held }" :data-cap="kind" :style="lampTint">
       <button class="back opened-close" @click="close" :aria-label="t('common.close')"><Icon name="close" :size="18" /></button>
 
-      <div class="opened-body pane-body" :class="{ 'pane-roof': !!roof }">
+      <div class="opened-body pane-body" :class="{ 'pane-roof': !!roof, 'pane-thermo': thermo }">
         <div class="pane-said">
           <div class="opened-step s0">
             <template v-if="!editing">
@@ -624,7 +627,7 @@ onUnmounted(() => {
             </button>
           </div>
 
-          <div class="opened-step s2">
+          <div class="opened-step s2" v-if="!thermo">
             <div class="opened-big display" :class="{ absent: dead, held: !!held }">{{ big }}</div>
             <template v-if="held">
               <p class="held-text">{{ held.text }}</p>
@@ -668,7 +671,7 @@ onUnmounted(() => {
 
         <!-- the facts sit under what was said on a wall, and under the INSTRUMENT on a phone, where
              the control has to be reachable without scrolling past four numbers to get to it -->
-        <div class="opened-step s3 opened-facts pane-facts" v-if="facts.length && !roof && !switchRows.length">
+        <div class="opened-step s3 opened-facts pane-facts" v-if="facts.length && !roof && !switchRows.length && !thermo">
           <div v-for="f in facts" :key="f.k">
             <div class="opened-fact-v">{{ f.v }}</div>
             <div class="opened-fact-k">{{ f.k }}</div>

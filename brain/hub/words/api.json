@@ -82,6 +82,7 @@
     "noTimer": {"text": "this cannot be put on a timer", "where": "Error toast when On for a while is used on something that can't be switched off"},
     "alarmNoTimer": {"text": "an alarm is not put on a timer", "where": "Error toast when On for a while is used on an alarm"},
     "unknownThermostat": {"text": "unknown thermostat", "where": "Error toast when a thermostat is told to read another room's temperature and it is not a thermostat (or has gone)"},
+    "notItsSensor": {"text": "That sensor isn't one this thermostat can use.", "where": "Error toast when a thermostat is told to keep a sensor that is not one of its own (it was unpaired, or the list was old)"},
     "cannotListen": {"text": "This hub can't listen.", "where": "Error on the command box's microphone when this hub has no speech recognition", "note": "Speech recognition runs only on hubs big enough for it"},
     "talkAtHome": {"text": "Talking works at home. Type it instead.", "where": "Error on the command box's microphone on a phone away from home"},
     "tooLongToHear": {"text": "That was too long to be one sentence.", "where": "Error on the command box's microphone when the recording was too long"},

@@ -14889,6 +14889,33 @@ select.input {
     min-height: 0;
     border-radius: 26px;
   }
+  /* a thermostat sits straight on the sheet, as design/thermostat-phone/NumberB-Row draws it: no box inside the box */
+  .pane-body.pane-thermo {
+    gap: 14px;
+  }
+  /* its Why and Edit sit up beside the close button, so the controls fit one screen under the name */
+  .pane-thermo .opened-acts {
+    position: absolute;
+    top: 26px;
+    right: 84px;
+    z-index: 2;
+    margin: 0;
+    gap: 8px;
+  }
+  .pane-thermo .opened-acts .ctl {
+    width: 44px;
+    height: 44px;
+  }
+  .pane-thermo .opened-step.s0 {
+    padding-right: 116px;
+  }
+  .pane-thermo .pane-rig {
+    padding: 0 0 24px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+  }
   .rig-light,
   .rig-media,
   .rig-climate,

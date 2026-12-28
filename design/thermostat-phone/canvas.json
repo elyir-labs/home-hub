@@ -1,0 +1,170 @@
+{
+ "name": "The thermostat on a phone",
+ "areas": [
+  "Phones",
+  "Thermostats"
+ ],
+ "pages": [
+  {
+   "id": "today",
+   "name": "Today"
+  },
+  {
+   "id": "row",
+   "name": "The thermostat on a phone",
+   "decided": {
+    "on": "2026-12-28",
+    "chose": "B with the sensors as one row",
+    "board": "NumberB-Row.dc.html"
+   }
+  },
+  {
+   "id": "directions",
+   "name": "The thermostat on a phone: not chosen"
+  }
+ ],
+ "launch": {
+  "view": "canvas",
+  "page": "row"
+ },
+ "artboards": [
+  {
+   "file": "Today.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today: opened on a phone, the dial and nothing else above the fold",
+   "page": "today"
+  },
+  {
+   "file": "Today-scrolled.dc.html",
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Today: scrolled to the controls, as an iPhone 16 Pro Max showed them, cut off on both sides",
+   "page": "today"
+  },
+  {
+   "file": "FlatA.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "A: the dial, with every box taken away",
+   "page": "directions"
+  },
+  {
+   "file": "NumberB.dc.html",
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B: the number first, the rooms as tiles (not chosen: tiles give a rare choice as much room as the daily one)",
+   "page": "directions"
+  },
+  {
+   "file": "RoomsC.dc.html",
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "C: the rooms are the instrument",
+   "page": "directions"
+  },
+  {
+   "file": "NumberB-Auto.dc.html",
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B in Auto: a number each way (built with the one row)",
+   "page": "row"
+  },
+  {
+   "file": "NumberB-Row.dc.html",
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Chosen: B with one row, the room it keeps",
+   "page": "row"
+  },
+  {
+   "file": "NumberB-RowOpen.dc.html",
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "B with one row, tapped: every sensor, over the sheet",
+   "page": "row"
+  }
+ ],
+ "annotations": [
+  {
+   "id": "why",
+   "x": -620,
+   "y": 0,
+   "w": 500,
+   "page": "today",
+   "text": "THE QUESTION, 28 DECEMBER 2026: \"The layout of the temperature control sheet looks weird on the phone\" (an iPhone 16 Pro Max and the Duo), \"do we really need the container within container design?\" and \"we are wasting a lot of screen real estate, especially on smaller screens.\"\n\nThe pane was drawn for the wall, where the dial and its controls sit side by side. On a phone they stack, inside three boxes: the sheet, the instrument's box, and a box each for the sensors and the fan. That leaves about 278px of a 390px phone for the controls. The column under the dial was also centered, so a long sensor name (\"Main Garage HT Sensor Temperature\") made it wider than the pane and it was cut off on both sides: that bug is fixed on its own (PR #244), these boards are the layout.\n\nWhat Today shows twice or more: the temperature now (head, dial, sensor row, facts), the setpoint (dial, facts), the sensor (list, facts). Mode, sensor and fan are a scroll away. \"Its own\" is not a phrase."
+  },
+  {
+   "id": "common",
+   "x": -620,
+   "y": 0,
+   "w": 500,
+   "page": "directions",
+   "text": "WHAT ALL THREE SHARE\n\nNo box inside the sheet: one surface, hairlines where a separation is needed. The sheet runs from under the clock to the dock. Each thing said once. Everything fits one 390 x 844 screen with nothing to scroll.\n\nMode is one row (Off, Heat, Cool, Auto) instead of four pills in a grid.\n\nThe sensors are the thermostat's own: at the thermostat, then each Nest Temperature Sensor by its room. Picking one sets the choice on the thermostat itself, so it keeps that room right with the hub off. Sensors elsewhere in the house (the garage's) are not offered for the living room's thermostat; a thermostat without sensors of its own still gets the house's rooms, steered by the hub, as today.\n\n\"Living room, 2nd\" is honest to the house: two sensors are named Living Room and one reads 63.5 against 68. The thermostat should ask where each sensor is when it is paired; until then the second one says so.\n\nA tap on minus or plus moves the number at once and tells the thermostat once, a moment after the last tap, so five taps are one change, not five queued.\n\nThe line under the name says what it is doing in the room it keeps: Heating, 68 in the living room now. When the backup heat is on it says that too."
+  },
+  {
+   "id": "a",
+   "x": 0,
+   "y": 884,
+   "w": 390,
+   "page": "directions",
+   "text": "A keeps the dial the wall already has, smaller (250px), with minus and plus in the ring's gap instead of on top of its ends. The sensors are a plain list. It is the least change: the wall and the phone look like the same thing. It spends the most height on the ring, which on a phone is a target for a thumb that the two buttons already serve."
+  },
+  {
+   "id": "b",
+   "x": 470,
+   "y": 884,
+   "w": 390,
+   "page": "directions",
+   "text": "B, as first drawn, with the sensors as tiles. The number is what anybody opens this for, so it is the biggest thing on the sheet, with minus and plus as large targets either side, where a thumb rests. The ring becomes a slim bar under it (now and set, 60 to 80), still draggable for a big change. The sensors are four tiles, two across, each with its reading: the full width, nothing to read twice. Humidity and outside are one quiet line at the foot. It leaves room for one more row later (a schedule, or the backup heat) without a scroll."
+  },
+  {
+   "id": "c",
+   "x": 940,
+   "y": 884,
+   "w": 390,
+   "page": "directions",
+   "text": "C makes the rooms the instrument: the room being kept carries the number and its minus and plus, and every other room has Keep it here. With three sensors the question is which room and how warm, and C answers both in one place. It costs the most explaining when a house has no sensors (one row with the number in it), and the number is smaller than in B."
+  },
+  {
+   "id": "auto",
+   "x": 1410,
+   "y": 884,
+   "w": 390,
+   "page": "directions",
+   "text": "Auto, which Today cannot set at all: B with a number each way, Warm to and Cool to, each with its own minus and plus, and both on the bar. A and C would do the same with two handles or two steppers."
+  },
+  {
+   "id": "row",
+   "x": -620,
+   "y": 0,
+   "w": 500,
+   "page": "row",
+   "text": "THE QUESTION, 28 DECEMBER 2026: \"Instead of making the page so busy with the sensor selector, can we group them into a single selector like a popup or dropdown? Will that be worse?\"\n\nNot worse, and better than the tiles. The choice of sensor is made once in a while; the setpoint is changed every day. Four tiles give a rare choice as much of the screen as the daily one. One row says the room it keeps and what it reads there, which is the part anybody needs at a glance, and frees about 90px.\n\nNot a native dropdown. The browser's list can't show each sensor's reading or which room has somebody in it, is drawn differently on the wall's Linux, the iPhone and Android, and can't be worked with a TV remote. A tap on the row lifts the list over the sheet instead, each sensor with its reading, the kept one ticked; a tap on another keeps it and closes the list.\n\nWhat it costs: the other rooms' readings are one tap away instead of on the sheet. A thermostat with no sensors of its own shows no row at all."
+  },
+  {
+   "id": "decided",
+   "x": 0,
+   "y": 884,
+   "w": 1330,
+   "page": "row",
+   "text": "DECIDED 28 DECEMBER 2026 -- B WITH THE SENSORS AS ONE ROW.\n\nBuilt for phones; the wall keeps its dial. Two changes from the drawing, both to fit a real phone, where the sheet starts under the music bar and is about 80px shorter than drawn: Why and Edit sit beside the close button rather than in a row of their own, and the spacing is tighter (the number is 96px). A second sensor with the same name as another is numbered, Living Room 2, rather than Living room, 2nd. The list is the thermostat's own sensors, chosen on the thermostat so it keeps them with the hub off; a thermostat with none of its own lists the house's rooms, steered by the hub, as before. Pinned by app/e2e/thermostat-phone.spec.ts."
+  }
+ ]
+}
