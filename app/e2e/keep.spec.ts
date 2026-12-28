@@ -77,3 +77,36 @@ test('away is said under the number, and the air beside the humidity -- with not
   await expect(page.locator('.opened-facts')).toContainText(/air/i)
   await expect(page.locator('.pane-rig').getByText('Away', { exact: true })).toHaveCount(0)
 })
+
+/* On a phone the instrument stacks, and a house's sensors bring their makers' long names. The column
+   under the dial once took its width from the longest of them, overflowed the pane on both sides and
+   was cut off there (28 December 2026, an iPhone 16 Pro Max and the Duo). */
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 440, height: 956 }, isMobile: true, hasTouch: true })
+
+test('a long sensor name wraps inside the pane, and nothing beside it is cut off', async ({ page }) => {
+  await page.route('**/home*', async (route) => {
+    const res = await route.fetch()
+    const home = await res.json()
+    home.rooms.find((r: any) => r.id === 'bedroom')?.devices.push(
+      { id: 'sensor.main_garage_ht', name: 'Main Garage HT Sensor Temperature', room_id: 'bedroom', capability: 'sensor.temperature', state: '61', attrs: { unit_of_measurement: '°F' } },
+      { id: 'sensor.shop_ht', name: 'Shop HT Sensor Temperature', room_id: 'bedroom', capability: 'sensor.temperature', state: '64', attrs: { unit_of_measurement: '°F' } })
+    await route.fulfill({ response: res, json: home })
+  })
+  await page.goto('/?room=living&at=19:40', { waitUntil: 'networkidle' })
+  await expect(page.locator('.tile.climate').first()).toBeVisible()
+  await page.waitForTimeout(600)
+  await page.locator('.tile.climate').first().click({ position: { x: 20, y: 20 }, delay: 700 })   // a hold opens the pane
+  await expect(page.locator('.rig-climate')).toHaveCount(1)
+
+  const out = await page.evaluate(() => {
+    const rig = document.querySelector('.pane-rig')!.getBoundingClientRect()
+    const all = [...document.querySelectorAll('.rig-side *')] as HTMLElement[]
+    return all.map(e => ({ e, r: e.getBoundingClientRect() }))
+      .filter(({ r }) => r.width > 0 && (r.left < rig.left - 0.5 || r.right > rig.right + 0.5))
+      .map(({ e }) => `${e.className || e.tagName}: ${e.textContent!.trim().slice(0, 40)}`)
+  })
+  expect(out, 'everything beside the dial stays inside the pane').toEqual([])
+  await expect(page.locator('.clim-keep-row', { hasText: 'Main Garage HT Sensor' })).toContainText('61°')
+})
+})

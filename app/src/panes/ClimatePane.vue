@@ -229,6 +229,13 @@ async function sense(id: string | null) {
   gap: 20px;
   justify-content: center;
 }
+/* Stacked under the dial, the column is as wide as the pane. The dial is centered, and a centered column
+   would otherwise size itself to its longest line, a sensor's name, and overflow the pane on both sides. */
+@media (max-width: 639px), (max-width: 860px) and (orientation: landscape) {
+  .rig-side {
+    align-self: stretch;
+  }
+}
 .rig-modes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -304,8 +311,8 @@ async function sense(id: string | null) {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 36px;
-  padding: 0 12px;
+  min-height: 36px;
+  padding: 6px 12px;
   border: 0;
   border-radius: 14px;
   background: none;
@@ -334,9 +341,7 @@ async function sense(id: string | null) {
 .clim-keep-name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   text-align: left;
 }
 .clim-keep-t {
