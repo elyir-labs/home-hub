@@ -38,14 +38,14 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>5303 entries</span><span>38 flagged</span><span>Twist at the end: 1</span><span>Describes by negation: 1</span><span>Vague amount or time: 19</span><span>Semicolon or dash: 6</span><span>Reassurance: 2</span><span>Intro over one sentence: 12</span></div>
+  <div class="sum"><span>5304 entries</span><span>38 flagged</span><span>Twist at the end: 1</span><span>Describes by negation: 1</span><span>Vague amount or time: 19</span><span>Semicolon or dash: 6</span><span>Reassurance: 2</span><span>Intro over one sentence: 12</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>146</span></a>
     <a href="#panel-devices">devices <span>376</span></a>
     <a href="#panel-why">why <span>113</span></a>
     <a href="#panel-weather">weather <span>18</span></a>
-    <a href="#panel-tiles">tiles <span>59</span></a>
+    <a href="#panel-tiles">tiles <span>60</span></a>
     <a href="#panel-garage">garage <span>39</span></a>
     <a href="#panel-power">power <span>60</span></a>
     <a href="#panel-music">music <span>71</span></a>
@@ -3591,6 +3591,11 @@
         <td class="where">Tooltip on the small pin in the corner of a card that this screen keeps on Home even when it is off</td>
       </tr>
       <tr>
+        <td class="key">machineMore</td>
+        <td><div class="text"><span class="hole">{n}</span> more</div></td>
+        <td class="where">Last row on a machine's card (a fridge, a dishwasher) when its features don't all fit; opens the machine; {n} is how many are not shown</td>
+      </tr>
+      <tr>
         <td class="key">holdToOpen</td>
         <td><div class="text">Hold to open <span class="hole">{name}</span></div></td>
         <td class="where">Tooltip on a feature row inside a card (a fridge's ice maker, the light in a ceiling fan); {name} is the feature's name<div class="note">A tap on the row switches the feature; a press and hold opens its own pane</div></td>
@@ -6086,13 +6091,13 @@
       </tr>
       <tr>
         <td class="key">nothingAddedSub</td>
-        <td><div class="text">Until you tap That’s the one, nothing of yours is on it.</div></td>
-        <td class="where">Under Nothing is added yet on the first screen of strip setup<div class="note">Names the button below it, strip.thatsTheOne; change both together</div></td>
+        <td><div class="text">Until you tap Add it, nothing of yours is on it.</div></td>
+        <td class="where">Under Nothing is added yet on the first screen of strip setup<div class="note">Names the button below it, strip.addIt; change both together</div></td>
       </tr>
       <tr>
-        <td class="key">thatsTheOne</td>
-        <td><div class="text">That’s the one</div></td>
-        <td class="where">Main button on the first screen of strip setup: this lit strip is mine, add it<div class="note">Same words as the bridge sheet and Add (design/adding/Words.dc.html)</div></td>
+        <td class="key">addIt</td>
+        <td><div class="text">Add it</div></td>
+        <td class="where">Main button on the first screen of strip setup (also a thermostat's or a garage box's): add what just turned up; pressing its button comes next<div class="note">Not That’s the one: the screen announces the thing rather than asking which it is, and the press after it is what proves it is yours (27 December 2026). Same words as the bridge sheet.</div></td>
       </tr>
       <tr>
         <td class="key">notMine</td>
@@ -7722,13 +7727,13 @@
       </tr>
       <tr>
         <td class="key">nothingAddedSub</td>
-        <td><div class="text">Until you say yes, nothing of yours is on it.</div></td>
-        <td class="where">Under Nothing is added yet on the first screen of bridge setup</td>
+        <td><div class="text">Until you tap Add it, nothing of yours is on it.</div></td>
+        <td class="where">Under Nothing is added yet on the first screen of bridge setup<div class="note">Names the button below it, bridge.addIt; change both together</div></td>
       </tr>
       <tr>
-        <td class="key">thatsTheOne</td>
-        <td><div class="text">That’s the one</div></td>
-        <td class="where">Main button on the first screen of bridge setup: this blinking bridge is mine, set it up<div class="note">Same words as strip setup and Add (design/adding/Words.dc.html)</div></td>
+        <td class="key">addIt</td>
+        <td><div class="text">Add it</div></td>
+        <td class="where">Main button on the first screen of bridge setup: add the bridge that was just plugged in<div class="note">Not That’s the one: the screen announces the bridge rather than asking which it is (27 December 2026). Same words as strip setup.</div></td>
       </tr>
       <tr>
         <td class="key">notMine</td>
@@ -21574,7 +21579,7 @@
       <tr>
         <td class="key">nothingKnocking</td>
         <td><div class="text">That bridge is no longer waiting to be added.</div></td>
-        <td class="where">Error toast if That's the one is tapped on the bridge setup sheet after the offer has gone (the bridge was unplugged)<div class="note">Knocking is one of our working words, not a product word (AGENTS.md §6).</div></td>
+        <td class="where">Error toast if Add it is tapped on the bridge setup sheet after the offer has gone (the bridge was unplugged)<div class="note">Knocking is one of our working words, not a product word (AGENTS.md §6).</div></td>
       </tr>
       <tr>
         <td class="key">wifiName</td>

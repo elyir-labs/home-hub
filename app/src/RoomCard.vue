@@ -136,9 +136,9 @@ const art = computed(() => { const pic = media.value?.attrs.entity_picture; retu
       :kind="draw" :state="{ on: lit, brightness: lamp ? pct(lamp) / 100 : 1, playing: !!media, live: filming }" fit="slot" />
 
     <div class="room-cell-top">
-      <span class="room-cell-chip live" v-if="print && size !== 'third'"><i class="room-cell-dot"></i>{{ t('rooms.cardPrinting') }}</span>
+      <span class="room-cell-chip live" v-if="print && size !== 'third'"><i class="room-cell-dot"></i><span>{{ t('rooms.cardPrinting') }}</span></span>
       <span class="room-cell-cap" v-else-if="size === 'full' && lit"><i class="room-cell-dot"></i>{{ t('rooms.cardOnNow') }}</span>
-      <span class="room-cell-chip live" v-else-if="filming"><i class="room-cell-dot rec"></i>{{ t('rooms.cardRecording') }}</span>
+      <span class="room-cell-chip live" v-else-if="filming"><i class="room-cell-dot rec"></i><span>{{ t('rooms.cardRecording') }}</span></span>
       <Icon v-else-if="mark" class="room-cell-mark" :name="mark" :size="20" />
       <span class="room-cell-chip" v-if="temp && size !== 'third'"><Icon name="sensor" :size="14" />{{ temp }}</span>
       <!-- the same act as the pill below, at the size that has no room for words -->

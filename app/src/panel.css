@@ -1083,13 +1083,15 @@ input:focus-visible {
 /* why the room is like this, and what it can tell you, on one line. Two stacked
    bands and a scene bar above them is three rows where one does, and between
    them they spent 400 of the stage's 618px before the first device. */
+/* It wraps onto a second line rather than squeezing: on one line a long reason was squeezed to a word a line and the
+   readings ran out of the side (27 December 2026). */
 .room-line {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px 10px;
   margin: 12px 0 0;
   min-width: 0;
-  overflow: hidden;
 }
 /* `.room-line > .why-line` and not `.room-line > *`: the chip carries
    `margin: -12px 0 26px` from the days when it was its own band, and a bare
@@ -1100,7 +1102,8 @@ input:focus-visible {
 .room-line > .why-line,
 .room-line > .reading,
 .room-line > * {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  max-width: 100%;
   margin: 0;
 }
 /* a sentence, so it is the one thing on the line that wraps rather than running past the edge */
@@ -1178,6 +1181,12 @@ input:focus-visible {
 }
 .tiles > .tile[data-size='third'] {
   grid-row: span 1;
+}
+/* A camera fills its place as every other card does. Held at 16:9, one two thirds of a wide column tall ran past its
+   place and over the card under it (27 December 2026); the picture is cropped to fit, as it is on Home. A phone's rows
+   grow to what is in them, so there it keeps 16:9. */
+.tiles > .tile.camera[data-size] {
+  aspect-ratio: auto;
 }
 /* Two corners, not one. A card that is 488 tall and one that is 152 do not read
    as the same radius: the board draws 28 on the big two and 24 on the small one,
@@ -1767,6 +1776,8 @@ input:focus-visible {
      under them Play something with the last two things again. */
   .tiles > .tile.media[data-size='half'] {
     grid-template-rows: auto minmax(0, 1fr) auto;
+    /* a narrow column gives the picture up before the name: the name keeps 150px */
+    grid-template-columns: clamp(58px, calc(100% - 166px), 96px) minmax(0, 1fr);
   }
   /* ...and the same card once it is playing, which it can be without changing size: the room is arranged for
      the state it was found in. Its transport along the foot, and under that the rooms it is playing in. */
@@ -1787,6 +1798,9 @@ input:focus-visible {
   }
   .tiles > .tile.media[data-size='half'] .media-art {
     grid-row: 1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
   }
   .tiles > .tile.media[data-size='half'] .music-start {
     grid-column: 1 / -1;
@@ -2021,10 +2035,11 @@ input:focus-visible {
 .machine-row-name {
   flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;   /* wraps rather than ending in "…" (design/polish/, Nothing cut off) */
   font-weight: 500;
+}
+.machine-more {
+  color: var(--ink-2);
 }
 .machine-row-state {
   color: var(--muted);
@@ -8578,6 +8593,9 @@ select.input {
     grid-column: 1 / -1;
     min-height: 200px;
   }
+  .tiles > .tile.camera[data-size] {
+    aspect-ratio: 16 / 9;
+  }
   .tiles > .tile.wide[data-size='half'],
   .tiles > .tile.wide[data-size='third'] {
     grid-column: auto;
@@ -10109,7 +10127,8 @@ select.input {
    control, so it is the one shape that is not one. */
 .wall-loz {
   position: absolute;
-  left: 46%;
+  /* 46%, but never past the weather's own edge, where the row starts on a 1024 wall */
+  left: clamp(0px, 46%, 100% - min(201px, 70%));
   bottom: 0;
   width: min(201px, 70%);
   height: 331px;
@@ -10241,6 +10260,14 @@ select.input {
    picked by eye. */
 .wall-stage .bento .tile.media {
   width: calc(var(--tall-card) * 0.606);
+  container: wall-media / size;
+}
+/* On a short wall (600 tall) the player's words and buttons reach the top of the card, and the kind of player in its
+   corner went under them (27 December 2026): there the corner is left empty. */
+@container wall-media (max-height: 300px) {
+  .wall-stage .bento .tile.media .media-which {
+    visibility: hidden;
+  }
 }
 .wall-stage .bento .tile.light {
   width: calc(var(--tall-card) * 0.715);
@@ -10260,6 +10287,18 @@ select.input {
 /* The row ends at the screen's edge (design/polish/, Cut-MoreC, chosen 4 December 2026). As many cards as fit
    whole, and the last of them gives its lower half to a card listing the rest, which opens Rooms. BentoRow
    measures where the edge falls. The card takes its column's width and adds none of its own. */
+/* The halved card and the rest card share a column, top and foot, and are packed in order. Packed densely, the halved
+   card fell back into the empty place under a thermostat with no camera beside it (or a camera with no thermostat), and
+   the rest card was left alone in a column of its own, 40px wide (27 December 2026). */
+.wall-stage .bento.halving {
+  grid-auto-flow: column;
+}
+.wall-stage .bento.halving .bento-card.halved {
+  grid-row: 1;
+}
+.wall-stage .bento.halving .bento-rest {
+  grid-row: 2;
+}
 .wall-stage .bento .bento-card.halved {
   grid-row: span 1;
   height: auto;
@@ -10588,7 +10627,7 @@ select.input {
   /* 548 of the board's 900, which is what there is room for once the greeting is
      gone: two rows and the gap between them, and taller than the Rail's by the
      whole height of the header it does not have */
-  --row: clamp(168px, calc((var(--app-h, 100dvh) - 332px) / 2), 264px);
+  --row: clamp(158px, calc((var(--app-h, 100dvh) - 332px) / 2), 264px);   /* 158, not 168: on a 600-tall screen the row ran up over the band (27 December 2026) */
 }
 
 /* On a phone there is no left third to give away: the screen is already a
@@ -11374,9 +11413,9 @@ select.input {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 52px;
-  max-width: 220px;
-  padding: 0 16px 0 8px;
+  min-height: 52px;
+  max-width: 260px;
+  padding: 6px 16px 6px 8px;
   border-radius: 999px;
   background: rgba(var(--wash-rgb), 0.06);
   text-align: left;
@@ -11395,12 +11434,11 @@ select.input {
 .dock-now-text {
   min-width: 0;
 }
+/* A long title or room wraps rather than ending in "…" (design/polish/, Nothing cut off) */
 .dock-now-text b,
 .dock-now-text small {
   display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.2;
 }
 .dock-now-text b {
   font-weight: 500;
@@ -11546,6 +11584,17 @@ select.input {
   }
   .bottombar.dock .say.open .say-box {
     width: calc(100vw - 32px);
+  }
+}
+/* A 360-wide phone: at the padding above, This house's door stood past the screen's edge (27 December 2026) */
+@media (max-width: 379px) {
+  .dock-places {
+    min-width: 0;
+    padding: 0 2px;
+  }
+  .dock-place {
+    min-width: 0;
+    padding: 0 4px;
   }
 }
 /* ---------- a phone's own column (design/duo/, A, chosen 21 December 2026) ----------
@@ -12382,6 +12431,14 @@ select.input {
   color: var(--card-ink-2, var(--ink-2));
   white-space: normal;
 }
+/* On a short screen (a 7-inch at 1024x600) two scenes with their lines are taller than the card, and the second was
+   cut off at its foot (27 December 2026). The card grows into the band's full height for them rather than dropping
+   the lines, which say what each scene does (design/room/Overflow.dc.html). */
+.bento .scene-card {
+  height: auto;
+  min-height: calc(var(--row) * 2 - 52px);
+  max-height: calc(var(--row) * 2 + 18px);
+}
 .bento .scene-card .scene.active .scene-icon,
 .bento .scene-card .scene.done .scene-icon {
   background: var(--lamp);
@@ -12462,6 +12519,10 @@ select.input {
     width: 100%;
     height: auto;
     align-self: auto;
+  }
+  .bento .scene-card {
+    min-height: 0;
+    max-height: none;
   }
   .bento .tile.camera {
     aspect-ratio: 16 / 9;
@@ -12569,7 +12630,26 @@ select.input {
 }
 
 /* ---------- the card ---------- */
+/* On a short screen (a 7-inch, 600 tall) a room's card has less height than what it lists: the room's lamps went
+   past the foot of the big card and a small card's corner ran into its name (27 December 2026). Each gives up what
+   the room's own page shows anyway: the big card its lamps, a small card its corner and its button. */
+@container room-cell (max-height: 420px) {
+  .room-cell .room-cell-lamp {
+    display: none;
+  }
+}
+/* A narrow card that has the off knob drops the chip's word; its line already says Recording or Printing. */
+@container room-cell (max-width: 230px) {
+  .room-cell-top:has(.room-cell-knob) .room-cell-chip.live > span { display: none; }
+}
+@container room-cell (max-height: 150px) {
+  .room-cell .room-cell-top,
+  .room-cell .room-cell-pill {
+    display: none;
+  }
+}
 .room-cell {
+  container: room-cell / size;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -12753,9 +12833,7 @@ select.input {
   margin-top: 4px;
   font-size: 13.5px;
   color: var(--card-ink-2, var(--ink-2));
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;   /* wraps rather than ending in "…" (design/polish/, Nothing cut off) */
 }
 .room-cell[data-size='half'] .room-cell-line,
 .room-cell[data-size='full'] .room-cell-line {
@@ -12922,17 +13000,13 @@ select.input {
 .room-cell-now-title {
   font-size: 16px;
   font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 .room-cell-now-sub {
   margin-top: 2px;
   font-size: 13px;
   color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;   /* wraps rather than ending in "…" (design/polish/, Nothing cut off) */
 }
 .room-cell-lamp {
   display: grid;
@@ -12948,9 +13022,7 @@ select.input {
 }
 .room-cell-lamp-name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;   /* wraps rather than ending in "…" (design/polish/, Nothing cut off) */
 }
 .room-cell-lamp-pct {
   font-variant-numeric: tabular-nums;
@@ -13060,6 +13132,7 @@ select.input {
   .rooms-bento > .room-cell[data-size] {
     grid-row: auto;
     min-height: 150px;
+    container-type: inline-size;   /* a phone's cards grow to what they hold, so they give nothing up */
   }
   .rooms-bento > .room-cell[data-size='full'] {
     grid-column: span 2;
@@ -15393,7 +15466,7 @@ button.reading[data-held] {
  * scroll on a wall. On a phone the frames go two across and the moments are a list, and the page scrolls. */
 .cameras.recorded .cameras-all {
   flex: 0 0 auto;
-  grid-auto-columns: calc((100% - 2 * 20px) / 3);
+  grid-auto-columns: var(--cam-col, calc((100% - 2 * 20px) / 3));
 }
 /* Offering to keep recordings (design/recording-on/, A): the frames are one row, four across as the board drew them, and
    the offer takes the place the clips will have. */
@@ -15556,6 +15629,10 @@ button.reading[data-held] {
 .moment-when b {
   font-weight: 500;
   color: var(--lamp);
+}
+@media (max-height: 660px) and (min-width: 640px) {
+  .moments { margin-top: 18px; }
+  .moment-pic { height: calc(108px - var(--moment-shrink, 0px)); }
 }
 .moment.new .moment-pic {
   border-color: rgba(var(--lamp-rgb), 0.75);

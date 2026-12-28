@@ -191,11 +191,11 @@ onUnmounted(() => window.removeEventListener('resize', fit))
         <h1>{{ here.name }}</h1>
         <p>{{ activity(here) }}</p>
       </div>
-      <div class="tv-view">
+      <div class="tv-view" data-scrolled>
         <div class="tv-rows" ref="rowsEl" :style="{ transform: `translateY(${-ride}px)` }">
           <section class="tv-row tv-here" :class="{ gone: rowAt > 0 }" v-if="music">
             <h2>{{ t('tv.playingHere') }}</h2>
-            <div class="tv-cards">
+            <div class="tv-cards" data-scrolled>
               <button class="tv-card tv-now" data-tv data-tv-start :data-hint="`OK|${music.state === 'playing' ? t('tv.pause') : t('tv.play')};▲ ▼|${t('tv.louderQuieter')};~${t('tv.hold')} OK|${t('tv.somethingElse')}`"
                       :data-thing="music.id" @click="playPause(music, here!)" @tv-level="volume" @tv-hold="pickMusic">
                 <span class="tv-art"><img v-if="music.attrs.entity_picture" :src="imageUrl(music.id)" alt="" /></span>
@@ -216,7 +216,7 @@ onUnmounted(() => window.removeEventListener('resize', fit))
           </section>
           <section class="tv-row tv-watch" :class="{ 'tv-here': leads[0] === 'watch', gone: rowAt > leads.indexOf('watch') }" v-if="box">
             <h2>{{ t('tv.watchOn', { box: shortName(box, here) }) }}</h2>
-            <div class="tv-cards">
+            <div class="tv-cards" data-scrolled>
               <button v-if="last" class="tv-card tv-last" data-tv :data-tv-start="leads[0] === 'watch' ? '' : null" :data-hint="`OK|${t('tv.backTo', { title: last.title })}`" @click="backToLast">
                 <span class="tv-still"><img v-if="box.state === 'playing' && box.attrs.entity_picture" :src="imageUrl(box.id)" alt="" /></span>
                 <span class="tv-last-body">
@@ -236,7 +236,7 @@ onUnmounted(() => window.removeEventListener('resize', fit))
           </section>
           <section class="tv-row" :class="{ 'tv-here': !lead, gone: rowAt > lead }" v-if="things.length">
             <h2>{{ t('tv.inThe', { room: here!.name.toLowerCase() }) }}</h2>
-            <div class="tv-cards">
+            <div class="tv-cards" data-scrolled>
               <button v-for="(d, i) in things" :key="d.id" class="tv-card tv-thing" :class="{ on: d.state === 'on' || d.state === 'playing' || d.state === 'open', dead: d.state === 'unavailable' }"
                       data-tv :data-tv-start="i === 0 && !lead ? '' : null" :data-hint="hintFor(d, false)" :data-thing="d.id"
                       :style="{ '--v': `${Math.round((levelOf(d) ?? 0) * 100)}%` }"
@@ -249,7 +249,7 @@ onUnmounted(() => window.removeEventListener('resize', fit))
           </section>
           <section class="tv-row" :class="{ gone: rowAt > lead + 1 }" v-if="scenes.length">
             <h2>{{ t('tv.scenesHere') }}</h2>
-            <div class="tv-cards">
+            <div class="tv-cards" data-scrolled>
               <button v-for="(s, i) in scenes" :key="s.id" class="tv-card tv-scene" data-tv :data-tv-start="!lead && !things.length && i === 0 ? '' : null"
                       :data-hint="`OK|${t('tv.startScene', { scene: s.label })}`" @click="scene(s)">
                 <span class="tv-ic"><Icon :name="s.icon" :size="26" /></span>
@@ -260,7 +260,7 @@ onUnmounted(() => window.removeEventListener('resize', fit))
           </section>
           <section class="tv-row" :class="{ gone: rowAt > lead + 2 }" v-if="others.length || away">
             <h2>{{ t('tv.otherRooms') }}</h2>
-            <div class="tv-cards">
+            <div class="tv-cards" data-scrolled>
               <button v-if="away" class="tv-card tv-room lit" data-tv :data-hint="`OK|${t('tv.backToTvRoom')}`" @click="emit('open', home)">
                 <span class="tv-nm">{{ rooms.find(r => r.id === home)?.name }}</span><span class="tv-st">{{ t('tv.whereTheTvIs') }}</span>
               </button>
@@ -272,7 +272,7 @@ onUnmounted(() => window.removeEventListener('resize', fit))
           </section>
           <section class="tv-row" :class="{ gone: rowAt > lead + 3 }" v-if="cameras.length">
             <h2>{{ t('tv.cameras') }}</h2>
-            <div class="tv-cards">
+            <div class="tv-cards" data-scrolled>
               <button v-for="c in cameras" :key="c.id" class="tv-card tv-cam" data-tv :data-hint="`OK|${t('tv.watchCamera', { camera: c.name.toLowerCase() })}`" @click="watchCam(c)">
                 <span class="tv-ic"><Icon name="camera" :size="26" /></span>
                 <span class="tv-nm">{{ c.name }}</span>
@@ -281,7 +281,7 @@ onUnmounted(() => window.removeEventListener('resize', fit))
           </section>
           <section class="tv-row">
             <h2>{{ t('tv.thisHouse') }}</h2>
-            <div class="tv-cards">
+            <div class="tv-cards" data-scrolled>
               <button class="tv-card tv-scene" data-tv :data-hint="`OK|${t('tv.addHint')}`" @click="store.sheet = 'add'">
                 <span class="tv-ic"><Icon name="plus" :size="26" /></span><span class="tv-nm">{{ t('tv.addToHouse') }}</span>
               </button>
@@ -334,7 +334,8 @@ onUnmounted(() => window.removeEventListener('resize', fit))
 .tv-card { position: relative; flex: none; display: flex; text-align: left; font: inherit; color: inherit; cursor: pointer;
   border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--edge); overflow: hidden; backdrop-filter: blur(24px); }
 .tv-nm { display: block; font-size: 28px; font-weight: 500; letter-spacing: -0.005em; }
-.tv-st { display: block; font-size: 22px; color: var(--ink-2); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a state line or a name wraps and the card grows with it, never "…" (design/polish/, Nothing cut off) */
+.tv-st { display: block; font-size: 22px; color: var(--ink-2); margin-top: 4px; overflow-wrap: break-word; }
 .tv-ic { width: 44px; height: 44px; border-radius: var(--r-sm); display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); flex: none; }
 .tv-now { width: 820px; height: 230px; padding: 24px; gap: 28px; align-items: stretch; }
 .tv-art { width: 182px; height: 182px; flex: none; border-radius: 18px; overflow: hidden;
@@ -352,7 +353,7 @@ onUnmounted(() => window.removeEventListener('resize', fit))
 .tv-lbl { display: block; font-size: 18px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--lamp); }
 .tv-last .tv-nm { font-size: 32px; }
 .tv-last-where { font-size: 20px; color: var(--muted); }
-.tv-app { width: 240px; height: 230px; padding: 24px; flex-direction: column; justify-content: flex-end;
+.tv-app { width: 240px; min-height: 230px; padding: 24px; flex-direction: column; justify-content: flex-end;
   background: linear-gradient(160deg, rgba(var(--t), 0.55), rgba(var(--t), 0.16) 70%, var(--surface)); border-color: rgba(var(--t), 0.4); }
 .tv-app .tv-nm { font-size: 30px; }
 .tv-app .tv-st { font-size: 20px; }
@@ -371,7 +372,7 @@ onUnmounted(() => window.removeEventListener('resize', fit))
 .tv-handover-bar { position: absolute; left: 32px; right: 32px; bottom: 12px; height: 4px; border-radius: 2px; background: var(--lamp);
   transform-origin: left; animation: tv-handover-bar linear both; }
 @keyframes tv-handover-bar { from { transform: scaleX(0); } }
-.tv-thing { width: 260px; height: 230px; padding: 24px 24px 44px; flex-direction: column; justify-content: space-between; }
+.tv-thing { width: 260px; min-height: 230px; padding: 24px 24px 44px; flex-direction: column; justify-content: space-between; }
 .tv-thing.on { background: linear-gradient(160deg, rgba(var(--lamp-rgb), 0.5), rgba(var(--lamp-rgb), 0.12) 60%, var(--surface)); border-color: rgba(var(--lamp-rgb), 0.5); }
 .tv-thing.on .tv-ic { background: var(--lamp); color: var(--lamp-ink); }
 .tv-thing.on .tv-st { color: var(--lamp); }
@@ -381,7 +382,7 @@ onUnmounted(() => window.removeEventListener('resize', fit))
 .tv-scene { width: 400px; height: 112px; padding: 0 28px; gap: 20px; align-items: center; }
 .tv-key { position: absolute; top: 16px; right: 16px; width: 18px; height: 18px; border-radius: 50%; }
 .tv-key.red { background: #e5484d; } .tv-key.green { background: #46a758; } .tv-key.yellow { background: #f5d90a; } .tv-key.blue { background: #3e63dd; }
-.tv-room { width: 260px; height: 190px; padding: 24px; flex-direction: column; }
+.tv-room { width: 260px; min-height: 190px; padding: 24px; flex-direction: column; }
 .tv-room.lit { background: linear-gradient(170deg, rgba(var(--lamp-rgb), 0.2), var(--surface) 70%); }
 .tv-cam { width: 400px; height: 225px; padding: 22px; flex-direction: column; justify-content: space-between; background: linear-gradient(#2b3444, #11151c); }
 .tv-hint { position: absolute; left: 0; right: 0; bottom: var(--safe-y); display: flex; gap: 28px; justify-content: center; align-items: center; font-size: 22px; color: var(--ink-2); white-space: nowrap; }

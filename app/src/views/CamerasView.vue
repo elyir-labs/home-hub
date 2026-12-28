@@ -105,6 +105,22 @@ const WIDEST = 4 / 3             // the squarest a 16:9 frame may be squeezed be
 const grid = ref<HTMLElement>()
 const rows = ref(1)
 const rowHeight = ref(0)
+const colWidth = ref(0)
+const FLOOR = 120
+const PIC_GIVES = 40
+const shrink = ref(0)
+const momentsEl = ref<HTMLElement>()
+function roomLeft(el: HTMLElement) {
+  const section = el.parentElement
+  if (!section) return Infinity
+  let used = 0
+  for (const child of Array.from(section.children) as HTMLElement[]) {
+    if (child === el) continue
+    const cs = getComputedStyle(child)
+    used += child.offsetHeight + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom)
+  }
+  return Math.floor(section.clientHeight - used)
+}
 function measure() {
   const el = grid.value
   const first = el?.firstElementChild as HTMLElement | undefined
@@ -112,7 +128,16 @@ function measure() {
   const cell = first.getBoundingClientRect().width || 340       // the column width CSS chose for this screen
   if (recorded.value || asking.value) {                          // one row along the top, each frame 16:9
     rows.value = 1
-    rowHeight.value = phone.value ? 0 : Math.round(cell * 9 / 16)
+    colWidth.value = 0
+    if (phone.value) { rowHeight.value = 0; return }
+    const three = recorded.value ? (el.clientWidth - 2 * GAP_X) / 3 : cell
+    const full = Math.round(three * 9 / 16)
+    // A short wall keeps the moments in view: the frames narrow, still 16:9, then the moments' pictures give up
+    // height, rather than push them under the dock. `room` is what the frames would have with no shrink applied.
+    const room = recorded.value ? roomLeft(el) - shrink.value : full
+    shrink.value = room >= FLOOR ? 0 : Math.min(PIC_GIVES, FLOOR - room)
+    rowHeight.value = Math.max(FLOOR, Math.min(full, room))
+    if (rowHeight.value < full) colWidth.value = Math.round(rowHeight.value * 16 / 9)
     return
   }
   const across = Math.max(1, Math.floor((el.clientWidth + GAP_X) / (cell + GAP_X)))
@@ -129,19 +154,21 @@ function measureRow() { if (row.value) rowWidth.value = row.value.clientWidth }
 onMounted(() => {
   measure(); watching = new ResizeObserver(() => { measure(); measureRow() })
   if (grid.value) watching.observe(grid.value)
+  if (grid.value?.parentElement) watching.observe(grid.value.parentElement)
 })
 onUnmounted(() => watching?.disconnect())
 watch(() => cameras.value.length, () => nextTick(measure))
 watch(recorded, () => nextTick(() => { measure(); if (row.value) { watching?.observe(row.value); measureRow() } }))
 watch(asking, () => nextTick(measure))
+watch(momentsEl, (now, was) => { if (was) watching?.unobserve(was); if (now) watching?.observe(now) })
 </script>
 
 <template>
-  <section class="cameras" :class="{ recorded, offering: asking, 'on-phone': phone }" :style="{ '--cam-across': across }">
+  <section class="cameras" :class="{ recorded, offering: asking, 'on-phone': phone }" :style="{ '--cam-across': across, '--moment-shrink': `${shrink}px` }">
     <header class="stage-head"><h1 class="display">{{ t('home.cameras') }}</h1></header>
     <div
       class="cameras-all" ref="grid" :class="flow" v-if="cameras.length"
-      :style="{ '--cam-rows': rows, '--cam-row': rowHeight ? `${rowHeight}px` : recorded || asking ? 'auto' : '1fr' }"
+      :style="{ '--cam-rows': rows, '--cam-row': rowHeight ? `${rowHeight}px` : recorded || asking ? 'auto' : '1fr', '--cam-col': colWidth ? `${colWidth}px` : undefined }"
     >
       <CameraTile v-for="(c, i) in cameras" :key="c.id" :device="c" :quiet="(recorded || asking) && phone" :style="{ '--flow-i': i }" v-hold="() => (store.opened = c)" />
     </div>
@@ -150,7 +177,7 @@ watch(asking, () => nextTick(measure))
     <RecordOffer v-if="asking && offer" :offer="offer" :phone="phone" @changed="started" @later="later" />
     <p class="moments-none" v-if="unplugged">{{ t('recordOn.unplugged', { model: offer?.drive?.model || t('recordOn.noModel') }) }}</p>
 
-    <section class="moments" v-if="recorded && cameras.length" :aria-label="t('cameras.section')">
+    <section class="moments" ref="momentsEl" v-if="recorded && cameras.length" :aria-label="t('cameras.section')">
       <header class="moments-head">
         <p class="moments-title">
           <span class="moments-h">{{ phone ? headingCount(store.cameraDay, list.length) : heading(store.cameraDay) }}</span>

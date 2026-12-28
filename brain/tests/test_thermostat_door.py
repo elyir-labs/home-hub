@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """A Nest on our software asking over the home network to join (design/thermostat-joins/, B).
 
-Answered only while somebody is on Add; That's the one on the wall makes it ask on its own screen; its Yes is
+Answered only while somebody is on Add; Add it on the wall makes it ask on its own screen; its Yes is
 the press, and only then does the hub's login leave, sealed to the thermostat's key. Then the takeover from
 design/matter-thermostat/ runs, or its question, or the room.
 

@@ -15,8 +15,8 @@ import { t } from './words'
  *
  * AN ARRIVAL, WHICH IS WHY IT IS A SHEET. Something you went looking for belongs on the Add page;
  * something that just happened in the room comes up over whatever you were doing, because it is
- * news. Both wear the same four beats and, more to the point, the same words: "That's the one" is
- * the identity check here exactly as it is under Add, and there is no OK button and no Cancel.
+ * news. Both wear the same four beats and, more to the point, the same words: "Add it" lets in what
+ * turned up, as on the strip's sheet, and there is no OK button and no Cancel.
  * design/adding/Words.dc.html.
  *
  * One sheet for the whole job because it IS one job, and the person is standing there for all of it.
@@ -154,7 +154,7 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
             <span class="bridge-text"><span class="bridge-name">{{ t('bridge.nothingAdded') }}</span><span class="bridge-sub">{{ t('bridge.nothingAddedSub') }}</span></span>
           </div>
           <div class="flow-actions">
-            <button class="button" :class="{ busy }" @click="adopt">{{ t('bridge.thatsTheOne') }}</button>
+            <button class="button" :class="{ busy }" @click="adopt">{{ t('bridge.addIt') }}</button>
             <button class="button ghost" @click="dismiss">{{ t('bridge.notMine') }}</button>
           </div>
         </template>
