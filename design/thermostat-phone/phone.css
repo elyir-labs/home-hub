@@ -1,0 +1,28 @@
+/* The phone frame and the dark Sky look these boards share: the panel's own values, 390 x 844. */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b0d12; font-family: 'Instrument Sans', system-ui, sans-serif; color: #f0f4f8; -webkit-font-smoothing: antialiased; }
+.screen { position: relative; width: 390px; height: 844px; overflow: hidden;
+  background: radial-gradient(120% 60% at 70% 100%, #3a2818 0%, #14161d 55%, #0d0f15 100%); }
+.status { position: absolute; top: 14px; left: 32px; right: 28px; display: flex; justify-content: space-between; font-weight: 600; font-size: 16px; }
+.island { position: absolute; top: 11px; left: 50%; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; }
+.sheet { position: absolute; left: 8px; right: 8px; top: 58px; bottom: 96px; border-radius: 30px;
+  background: #1b1e25; border: 1px solid rgba(240, 244, 248, .08); box-shadow: 0 -10px 40px rgba(0,0,0,.45); }
+.head { position: absolute; left: 22px; right: 22px; top: 18px; display: flex; align-items: flex-start; justify-content: space-between; }
+.head small { display: block; font-size: 14px; color: #aabacd; }
+.head h1 { margin: 2px 0 0; font-size: 26px; font-weight: 500; letter-spacing: -.01em; }
+.x { width: 40px; height: 40px; border-radius: 50%; background: rgba(240,244,248,.08); display: grid; place-items: center; color: #c9d6e5; }
+.said { font-size: 15px; color: #c9d6e5; }
+.said b { color: #f2c887; font-weight: 500; }
+.lbl { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #aabacd; }
+.seg { display: flex; height: 44px; padding: 4px; border-radius: 22px; background: rgba(240,244,248,.07); }
+.seg span { flex: 1; display: grid; place-items: center; border-radius: 18px; font-size: 15px; color: #c9d6e5; }
+.seg span.on { background: #f0f4f8; color: #14161d; font-weight: 500; }
+.round { width: 60px; height: 60px; border-radius: 50%; background: rgba(240,244,248,.09); display: grid; place-items: center; color: #f0f4f8; }
+.chip { height: 36px; padding: 0 15px; border-radius: 18px; background: rgba(240,244,248,.08); display: inline-flex; align-items: center; font-size: 14.5px; color: #c9d6e5; }
+.rule { height: 1px; background: rgba(240,244,248,.09); }
+.dock { position: absolute; left: 18px; right: 18px; bottom: 12px; height: 72px; border-radius: 36px; background: rgba(28,30,38,.92);
+  border: 1px solid rgba(240,244,248,.12); display: flex; align-items: center; padding: 0 8px; gap: 6px; font-size: 13px; color: #c9d6e5; }
+.orb { width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #c9c3ff, #4b3b8f 45%, #1a1530 75%); flex: none; }
+.dock .tab { flex: 1; text-align: center; white-space: nowrap; }
+.warm { color: #f2c887; }
+.num { font-variant-numeric: tabular-nums; }
