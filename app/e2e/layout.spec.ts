@@ -38,15 +38,10 @@ const ALL = !!process.env.LAYOUT_ALL
 const pick = (all: string[], ci: string[]) => (ALL ? all : ci)
 const HOME_SIZES = pick(Object.keys(SIZES).filter(s => s !== 'tv720'), ['wall', 'wall1280', 'laptop', 'fhd', 'rail7', 'tabletTall', 'phone', 'phoneSmall'])
 const HOME_SHAPES = Object.keys(SHAPES)
-const ROOM_SIZES = pick(Object.keys(SIZES).filter(s => s !== 'tv720'), ['wall', 'fhd', 'tabletTall', 'phone'])
+const ROOM_SIZES = pick(Object.keys(SIZES).filter(s => s !== 'tv720'), ['wall', 'fhd', 'rail7', 'tabletTall', 'phone'])
 const ROOM_SHAPES = pick(Object.keys(SHAPES), ['mock', 'longNames', 'crowded'])
 const SHEET_SIZES = pick(['wall', 'fhd', 'rail7', 'tabletTall', 'phone', 'phoneSmall'], ['wall', 'phone'])
 
-/* NOT YET: a room's own page on a 7-inch screen held wide (1024x600). Its small cards are about 90px tall, and a name,
-   a state and a control do not fit in that: they run into each other on most kinds of card. That wants a decision on
-   the room page's arrangement at that height, drawn first (AGENTS.md §1), not a fix per card; until it is made these
-   pages are left out here, by name, so nothing else is. */
-const NOT_YET = (what: string, size: string) => size === 'rail7' && what.startsWith('room ')
 
 async function shaped(page: Page, shape: string) {
   if (shape === 'mock') return
@@ -86,7 +81,6 @@ for (const shape of ROOM_SHAPES) for (const size of ROOM_SIZES) {
     await shaped(page, shape)
     const found: Record<string, string[]> = {}
     for (const room of ROOMS) {
-      if (NOT_YET(`room ${room}`, size)) continue
       const f = await judge(page, `/?room=${room}&at=19:40`)
       if (f.length) found[room] = f
     }

@@ -23,6 +23,7 @@ from .provision import Provision
 from .comfort import Comfort
 from .replaced import Replaced, ReplaceError
 from .thermostat_door import ThermostatDoor, DoorError
+from .outdoors import Outdoors
 from .rules import Engine
 from . import rooms as rooms_mod
 from .presence import Presence, WATCHED, word as presence_word
@@ -178,6 +179,8 @@ class Hub:
         self.bridge = Bridges(self)        # a puck on the cable, and the ones the house has
         self.strip = Strips(self)          # a light strip knocking over Bluetooth: hub/strip.py
         self.thermostat_door = ThermostatDoor(self)   # a Nest on our software asking over the network, through the same door
+        self.outdoors = Outdoors(self)                # and the weather outside, which its heat pump chooses by
+        self._outdoors_task = None
         self.door_sensor = DoorSensors(self)   # a door sensor of our own, asking and let in: hub/door_sensor.py
         self.garage = Garages(self)        # our garage door boards, as the broker shows them: hub/garage.py
         self.glow = Glow(self)             # the light behind the TV, following the picture (design/tv-glow/)
@@ -366,6 +369,7 @@ class Hub:
         asyncio.create_task(self.strip.listen())         # the strips the house already has
         asyncio.create_task(self.garage.listen())        # and the garage door boards, so a fix can reach them
         asyncio.create_task(self.thermostat_door.listen())   # and a thermostat coming online after its Yes
+        if not self._outdoors_task or self._outdoors_task.done(): self._outdoors_task = asyncio.create_task(self.outdoors.keep())
         asyncio.create_task(self.strip.watch())          # and any that start knocking
         if not getattr(self, "_elyir_task", None) or self._elyir_task.done(): self._elyir_task = asyncio.create_task(self.elyir.watch())
         self._broadcast(json.dumps({"type": "home", "home": self.home_dict()}))

@@ -1,0 +1,148 @@
+{
+  "name": "A room on the 7-inch wall",
+  "areas": [
+    "Wall screens"
+  ],
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "A room on the 7-inch wall",
+      "decided": {
+        "on": "2026-12-28",
+        "chose": "A",
+        "board": "TighterA-Kitchen.dc.html"
+      }
+    },
+    {
+      "id": "page-2",
+      "name": "A room on the 7-inch wall: not chosen"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today-Kitchen.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 600,
+      "title": "Today: the kitchen",
+      "page": "page-1"
+    },
+    {
+      "file": "TighterA-Kitchen.dc.html",
+      "x": 1144,
+      "y": 0,
+      "w": 1024,
+      "h": 600,
+      "title": "A: one line of head, two heights",
+      "page": "page-1"
+    },
+    {
+      "file": "SwitchesB-Kitchen.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 600,
+      "title": "B: every thing a switch (not chosen, 28 December)",
+      "page": "page-2"
+    },
+    {
+      "file": "WholeC-Kitchen.dc.html",
+      "x": 1144,
+      "y": 0,
+      "w": 1024,
+      "h": 600,
+      "title": "C: the room takes the whole screen (not chosen, 28 December)",
+      "page": "page-2"
+    },
+    {
+      "file": "Today-Living.dc.html",
+      "x": 0,
+      "y": 720,
+      "w": 1024,
+      "h": 600,
+      "title": "Today: the living room",
+      "page": "page-1"
+    },
+    {
+      "file": "TighterA-Living.dc.html",
+      "x": 1144,
+      "y": 720,
+      "w": 1024,
+      "h": 600,
+      "title": "A: the living room",
+      "page": "page-1"
+    },
+    {
+      "file": "SwitchesB-Living.dc.html",
+      "x": 0,
+      "y": 720,
+      "w": 1024,
+      "h": 600,
+      "title": "B: the living room (not chosen, 28 December)",
+      "page": "page-2"
+    },
+    {
+      "file": "WholeC-Living.dc.html",
+      "x": 1144,
+      "y": 720,
+      "w": 1024,
+      "h": 600,
+      "title": "C: the living room (not chosen, 28 December)",
+      "page": "page-2"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "page": "page-1",
+      "text": "THE QUESTION, 28 DECEMBER 2026: A ROOM DOESN'T FIT THE 7-INCH WALL\n\nThe 7-inch wall (1024x600, the size of the Rail and of small wall tablets) is the one screen where a room's page does not hold together. The layout check added on 28 December (app/e2e/layout.spec.ts) leaves room pages out at this size for that reason, and nowhere else.\n\nMeasured on the mock house: the clock line ends at about 80, the room's name, its line and its chips run to 273 in the kitchen, and the dock starts at 520. That leaves the cards about 240px of height, and the arrangement still splits it into three heights, so a third is about 60px. What breaks: names under their states (Blinds, Fan, Coffee maker, Under-cabinet strip, Dishwasher), the speaker's title under its Play button, the scenes card cutting off All off, the thermostat's number cut, and in the living room the last column off the right edge.\n\nThese are not separate bugs to patch one by one. The room asks a 600px-tall screen for what an 800px one has.\n\nTwo things decide it:\n\nWHERE THE HEIGHT COMES FROM: the head (A), the cards themselves (B), or the clock line and the dock (C).\n\nWHAT A CARD IS AT THIS SIZE: the same card at a smaller size (A, C) or a switch (B).\n\nEvery board is the mock house in Sky at night, 7:40 PM: the kitchen above (the most things and the longest line) and the living room below (the biggest cards: a TV, music, a thermostat). Only this screen changes. Bigger walls and phones keep today's room."
+    },
+    {
+      "id": "today",
+      "x": 0,
+      "y": 1440,
+      "w": 1024,
+      "page": "page-1",
+      "text": "TODAY, FROM THE SHIPPED PANEL\n\nKitchen: the head takes three rows (name, then what is on, then the routine line, the back door and the humidity, which wrap onto a third). The cards get what is left. The speaker's Again chips run over its title, the dishwasher's \"2 more\" sits on its name, Off sits on the strip's and the coffee maker's icons, and the scenes card is cut off after Guests.\n\nLiving room: the head is shorter, but the TV and the scenes card are full columns, and with four columns the floor lamp, blinds and thermostat are pushed past the right edge. Blinds' state is on its name, and the thermostat's 71 is cut at the edge."
+    },
+    {
+      "id": "a",
+      "x": 1144,
+      "y": 1440,
+      "w": 1024,
+      "page": "page-1",
+      "text": "A: ONE LINE OF HEAD, TWO HEIGHTS\n\nThe room's name shares its line with the scenes, as buttons, and the pencil. The second line is what is on, then the room's chips. The cards get 314px and come in two heights, full and half, with no third. Both rooms fit in four columns, every card 229 wide and at least 147 tall, which is about what a 1280x800 wall gives a half today. A room with more than eight halves' worth ends on the card that lists the rest, the small switches already on Home (design/more-on/, A).\n\nFOR: Home on this same screen already works this way: the scenes are buttons in the band, and as many whole cards as fit are followed by the one listing the rest. A gives the room the same rules. It keeps the pictures (the lamp, the cover, the TV), the dock and the clock line, and the cards are the room's own cards at a smaller size, so there is nothing new to learn.\n\nAGAINST: the scenes lose their hints (\"Lights low, screen on\"), as they already have on Home's band. A busy room shows its last few things small, on the rest card. The kitchen's routine line is long; a longer one would wrap and take a row from the cards."
+    },
+    {
+      "id": "b",
+      "x": 0,
+      "y": 1440,
+      "w": 1024,
+      "page": "page-2",
+      "text": "B: EVERY THING A SWITCH\n\nThe scenes are a row of four buttons, and everything in the room is a switch 317x76, three across: its kind (or its picture, for the TV and the music), its name, how it is, and a bar for how far on. A tap does what the big card's tap does, a hold opens its pane. Lit things are lit, as they are everywhere.\n\nFOR: it fits the most. Twelve things and the scenes fit on one screen without a rest card, and every row reads the same way in the same place, so a busy room is easy to scan. The thermostat still shows its number.\n\nAGAINST: the room stops looking like the room on every other screen: no lamp drawings, no poster, no cover. A big room and a small one look alike. A room with few things leaves an empty band above the dock (the kitchen). The speaker shrinks to one button; Again and the volume move into its pane."
+    },
+    {
+      "id": "c",
+      "x": 1144,
+      "y": 1440,
+      "w": 1024,
+      "page": "page-2",
+      "text": "C: THE ROOM TAKES THE WHOLE SCREEN\n\nInside a room on this screen, the clock line and the dock step aside, and the head moves to the top with the time beside the pencil. The cards get 444px instead of about 240, so the arrangement keeps its three heights and the scenes card keeps its hints. It looks like the room on a bigger wall.\n\nFOR: the room is the same design everywhere; nothing in the cards changes.\n\nAGAINST: inside a room the dock is gone, so Rooms, Cameras, Add and the command box are behind Back. Who is home goes too, and the band saying the screen can't reach the hub needs a new place. It still runs out: the living room needs five columns, so they narrow to 179px, under today's 200px floor, and the Sonos card's words wrap a word to a line. A busier room has nowhere left to go."
+    },
+    {
+      "id": "rec",
+      "x": 2288,
+      "y": 0,
+      "w": 520,
+      "page": "page-1",
+      "text": "DECIDED 28 DECEMBER 2026: A\n\nBuilt for this screen only: RoomView.vue (short) and panel.css, pinned by app/e2e/rail7-room.spec.ts and app/e2e/layout.spec.ts, which no longer leaves room pages out at 1024x600.\n\nThe case as it was made:\n\nIt gives the room Home's own rules on this screen (scenes as buttons in the head, whole cards, then the card listing the rest), keeps every picture, keeps the dock, and fits both of the mock house's busiest rooms with nothing cut. B is the one to take if seeing everything in a big room at once matters more than the room looking like itself. C changes how you get around for the sake of one screen size, and still runs out.\n\nWhatever is picked is built for this screen only (landscape, under about 660px tall, the same line Cameras already uses), then the layout check stops leaving room pages out at 1024x600 and holds the picked arrangement."
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

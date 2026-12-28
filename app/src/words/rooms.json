@@ -1,6 +1,8 @@
 {
   "about": "A room's own page, the room cards on the Rooms tab, New devices (placing things in rooms), and editing a room: renaming it, moving or removing its things, and removing the room itself.",
   "words": {
+    "restMore": { "text": "{n} more", "where": "Heading of the last card on a room's page on the 7-inch wall, listing the room's things that don't fit as whole cards; {n} is how many", "note": "design/rail7-room/, A" },
+    "restNext": { "text": "{n} more", "where": "Last small switch on that card when even it can't hold them all; shows the next ones; {n} is how many are not shown" },
     "openRoom": { "text": "Open {name}", "where": "Screen reader label for a room's card on the Rooms tab; {name} is the room" },
     "cardPrinting": { "text": "Printing", "where": "Chip in the top corner of a room's card while a 3D printer in it prints" },
     "cardOnNow": { "text": "On now", "where": "Small label in the top corner of the largest room card when something in the room is on" },
