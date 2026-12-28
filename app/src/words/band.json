@@ -13,7 +13,7 @@
     "needsLook": { "one": "1 thing needs a look", "other": "{n} things need a look", "where": "Title of the band line when devices have stopped answering or need signing in again; under it, the first one's own sentence. Opens Needs a look in This home" },
     "thingState": { "text": "{head}: {state}", "where": "The sentence beside N things need a look in the band, for the first thing that needs one; {head} is the thing (\"Google Nest\"), {state} its state with a small first letter (\"needs you to sign in\")", "note": "design/words-band-messages/, B" },
     "passcodeTitle": { "text": "Set a passcode", "where": "Title of a folded band line on a wall, once setup is done and the house has no passcode" },
-    "passcodeSub": { "text": "Anyone on your Wi‑Fi can change settings right now. With a passcode, only people who know it can. Lights, scenes and locks still work for everyone.", "where": "Under Set a passcode in the band", "note": "Lights, scenes and locks never need the passcode (passcode.lede)" },
+    "passcodeSub": { "text": "Anyone on your Wi‑Fi can change settings right now. A passcode stops that. Lights, scenes and locks still work for everyone.", "where": "Under Set a passcode in the band", "note": "Lights, scenes and locks never need the passcode (passcode.lede)" },
     "locationTitle": { "text": "Where is home?", "where": "Title of a folded band line on a wall, while the house has no location" },
     "locationSub": { "text": "Set a location once and the sky, sunrise and weather will follow it.", "where": "Under Where is home? in the band" },
     "updateTitle": { "text": "An update is ready", "where": "Title of the folded band line when a hub update is waiting; on a phone it opens The hub instead of installing" },
@@ -21,7 +21,7 @@
     "updateNew": { "text": "New for the hub.", "where": "Stands in for the release's title in the update line when it has none" },
     "whatsNew": { "text": "What's new", "where": "Title of the folded band line the morning after the hub updated itself; under it, the release notes. Opens The hub" },
     "moveTitle": { "text": "Open this home in Elyir Home", "where": "Title of the folded band line on a phone that should switch to the Elyir Home app, once the house works away from home" },
-    "moveSub": { "text": "Switch this phone to {host} once", "where": "Under Away from home is on; {host} is where to switch to, like home.elyir.com" },
+    "moveSub": { "text": "Switch this phone to {host} once", "where": "Under Open this home in Elyir Home; {host} is where to switch to, like home.elyir.com" },
     "moreLabel": { "text": "{n} more things waiting", "where": "Screen reader label for the chip that opens the folded band lines" },
     "more": { "text": "{n} more", "where": "The chip at the end of the band holding the folded lines", "note": "Opened, the lines stay open until the screen looks away." }
   }
