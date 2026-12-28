@@ -29,6 +29,11 @@
     "notMine": { "text": "Not mine", "where": "Second button on the first screen of strip setup: this strip is not ours, stop asking" },
 
     "pressCaption": { "text": "It is lit, steady, so you can see which one you have", "where": "Caption under the drawn strip while waiting for its button to be pressed" },
+    "waitingThermostat": { "text": "Waiting for the thermostat…", "where": "Under the press step on a thermostat's add sheet, while its own screen asks Join this home's hub?" },
+    "thermostatAsks": { "text": "Join this home’s hub?", "where": "The question drawn on the small picture of the thermostat's screen on its add sheet's press step, as the thermostat itself shows it" },
+    "thermostatYes": { "text": "Yes", "where": "The answer highlighted on the small picture of the thermostat's screen on its add sheet's press step" },
+    "workingThermostat": { "text": "It said yes, and it’s starting again to join. That takes a few seconds.", "where": "Lede of the thermostat's add sheet after Yes was pressed on the thermostat" },
+    "stepJoining": { "text": "Joining the home", "where": "The one step shown while a thermostat joins after its Yes" },
     "waitingPress": { "text": "Waiting for the press…", "where": "Line under the picture while a new light strip's controller waits for its button to be pressed" },
     "noButton": { "text": "It has no button I can reach", "where": "Button under Waiting for the press, for a controller whose button can't be reached; leads to counting flashes instead" },
     "rhythmLede": { "text": "Count the flashes in each of the 4 groups it repeats, and tap the numbers.", "where": "First line of the counting step, when a strip controller proves it is in reach by flashing", "note": "Four groups of 1 to 6 flashes (strip.py)" },

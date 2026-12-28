@@ -54,6 +54,7 @@ BASE = "strip"
 # PROV_GD_ (garage/firmware/main/way_in.h), is told the garage boards' own place on the broker, and
 # is asked none of a strip's questions.
 GARAGE = "garage"
+THERMOSTAT = "thermostat"   # a Nest on our software, asking over the network (hub/thermostat_door.py)
 
 
 def kind_of(s: dict | None) -> str | None:
@@ -490,6 +491,8 @@ class Strips:
         # Until when somebody is standing on Add. Monotonic, because it is a duration and not a time
         # of day, and a hub whose clock steps must not start scanning for an hour.
         self._looking_until = 0.0
+        # When Add was last opened after being shut, so a thermostat told Not now asks again only on another visit.
+        self.add_opened_at = 0.0
         # Rooms somebody chose that Home Assistant had not made a device for yet: strip id -> room.
         # Emptied as each one lands. See _place_later().
         self._owed: dict[str, str] = {}
@@ -560,6 +563,7 @@ class Strips:
         # Named rather than flagged, because the sentence on the wall wants the room's own name.
         if j.get("id") in self._owed:
             out["placing"] = self._room_name(self._owed[j["id"]])
+        if j.get("kind") == THERMOSTAT and (door := getattr(self.hub, "thermostat_door", None)): out.update(door.status(j))
         if j.get("text"): out["text"] = j["text"]
         if j.get("needs"): out["needs"] = j["needs"]
         # WHEN IT STARTED KNOCKING, in seconds since the epoch rather than "how long ago", because a
@@ -798,6 +802,7 @@ class Strips:
         was = self.being_watched()
         self._looking_until = time.monotonic() + LOOK_HOLD
         if not was:
+            self.add_opened_at = time.monotonic()
             log.info("strip: somebody is on Add; looking properly")
             # Do not wait out whatever is left of the slow sleep -- that is up to a minute of
             # somebody standing in front of a page that says it is listening and is not.
@@ -934,6 +939,8 @@ class Strips:
         household's code comes from is docs/strip.md item 1a and is not decided."""
         if not self.job or self.job["state"] != "knocking":
             raise StripError(wording("strip.noneWaiting"))
+        # A thermostat is on the Wi-Fi already and asks on its own screen (hub/thermostat_door.py).
+        if self.job.get("kind") == THERMOSTAT: return self.hub.thermostat_door.adopt()
         # OUR DOOR ASKS ONE MORE THING, and it is the only thing it ever asks: press the button on
         # the thing. The session opens straight away and gets as far as the Wi-Fi question, where the
         # STRIP refuses it until somebody in the room has touched it -- so nothing of the house's has
@@ -1732,6 +1739,7 @@ class Strips:
     async def put(self, room_id: str) -> dict:
         if not self.job or self.job["state"] != "room":
             raise StripError(wording("strip.noRoomWaiting"))
+        if self.job.get("kind") == THERMOSTAT: return await self.hub.thermostat_door.put(room_id)
         j = self.job
         if j.get("placing_run") == 2:
             # The second strip's own room, for a light of its own. Its colors and length are its own

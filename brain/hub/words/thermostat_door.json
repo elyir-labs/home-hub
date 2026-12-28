@@ -1,0 +1,37 @@
+{
+  "about": "A Nest running our own software asking over the home network to join the home (design/thermostat-joins/, B): what the knock is called before it has a name, why an ask failed on the wall, and the reasons a request from the thermostat is refused.",
+  "words": {
+    "aThermostat": {
+      "text": "A thermostat",
+      "where": "What a knocking thermostat is called on the add sheet and in the band before it has a name of its own"
+    },
+    "saidNotNow": {
+      "text": "Somebody chose Not now on the thermostat. It will ask again the next time this page is opened.",
+      "where": "Lede of the failure page on the thermostat's add sheet, when Not now was pressed on the thermostat's own screen"
+    },
+    "nobodyAnswered": {
+      "text": "Nobody pressed Yes on the thermostat. Its screen was asking for 2 minutes. Tap That’s the one again to start over.",
+      "where": "Lede of the failure page on the thermostat's add sheet, when two minutes passed with its question unanswered"
+    },
+    "neverArrived": {
+      "text": "It said yes but never reached the hub. Check it’s still on this Wi‑Fi, then open this page again.",
+      "where": "Lede of the failure page on the thermostat's add sheet, when the thermostat was given the hub's details and never came online"
+    },
+    "noBroker": {
+      "text": "The hub isn’t ready to take a thermostat yet. Try again in a minute.",
+      "where": "Lede of the failure page on the thermostat's add sheet, when the hub's own message service had no login to give; also the reason sent back to the thermostat"
+    },
+    "notAThermostat": {
+      "text": "That isn’t a thermostat asking to join.",
+      "where": "Reason sent back to a request to the thermostat door that names no thermostat; never shown on a screen of ours"
+    },
+    "notTheOneAsking": {
+      "text": "Another device is already asking as that thermostat.",
+      "where": "Reason sent back when a second device claims to be the thermostat that is asking; never shown on a screen of ours"
+    },
+    "notAsking": {
+      "text": "No thermostat is waiting for that.",
+      "where": "Reason sent back, or shown in an error toast, when an answer arrives for a thermostat ask that already ended"
+    }
+  }
+}

@@ -7,7 +7,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { finishSwitch, getSuggestions, keepBoth, moveDevice, renameDevice, takeOver, type Device } from './api'
 import { store, cap, notify, refreshFound, loadHealth, keepLooking, foundCount, deviceById } from './store'
 import { doors, FITS, SLOW_AFTER, SLOW_HOW_LONG, stagesOf, stripWaiting, unitKind, type Act, type Caught, type Door, type Proof, type Stopped, type Working, BY_CODE } from './adding'
-import { isGarageKnock, knockWords } from './knock'
+import { isGarageKnock, isThermostatKnock, knockWords } from './knock'
 import { switchStopped, switchWaiting } from './addingSwitch'
 import { partWord, unitsOf, type UnitRow } from './units'
 import { candidateSub, noteKept, noteReplaced, ticks, tookSentence, type Candidate, type TookOver } from './replaced'
@@ -362,7 +362,7 @@ if (props.resume) open_('signin', props.resume, store.resumeName || t('adding.si
                waits to be asked now, and this row is one of the two ways of asking. The other is
                the line in the band. -->
           <li v-if="waitingStrip">
-            <span class="found-icon"><Icon :name="isGarageKnock(store.strip?.kind) ? 'garage' : 'light'" :size="18" /></span>
+            <span class="found-icon"><Icon :name="isGarageKnock(store.strip?.kind) ? 'garage' : isThermostatKnock(store.strip?.kind) ? 'climate' : 'light'" :size="18" /></span>
             <span class="found-text">
               <span class="found-title">{{ knockWords(store.strip?.kind).row }}</span>
               <span class="found-kind">{{ heldUp ? t('adding.heldUp') : knockWords(store.strip?.kind).rowSub }}</span>
