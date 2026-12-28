@@ -255,7 +255,7 @@ say "4/5  Settings"
 chmod +x host/harden.sh
 RECREATE=""
 if host/harden.sh; then :; else
-  case $? in 10) RECREATE="--force-recreate" ;; *) echo "  (host hardening did not finish; the house starts anyway)" ;; esac
+  case $? in 10) RECREATE="--force-recreate" ;; *) echo "  (host hardening did not finish. The hub starts anyway.)" ;; esac
 fi
 # The key this hub checks releases against, copied out of the checkout once and never again: $DIR is
 # the thing being updated, so a key kept only there could be replaced by the same push it exists to
@@ -354,7 +354,7 @@ HOME_HUB_DIR="$DIR" ./host/network.sh >/dev/null 2>&1 || true
 # ...and ask once now, so a hub coming up after a hold was published knows about it before its first night.
 HOME_HUB_DIR="$DIR" ./host/channel.sh >/dev/null 2>&1 || true
 
-say "5/5  Starting the house"
+say "5/5  Starting the hub"
 # No internet yet, on a box that brought the brain and the front door with it: start those two and stop.
 # That is all the Wi-Fi step needs (docs/network.md, piece 5). host/network.sh runs this again once the
 # hub is online, and the rest of the house downloads then, behind "Getting things ready".
@@ -365,7 +365,7 @@ if [ "$(curl -s -m 8 -o /dev/null -w '%{http_code}' https://ghcr.io/v2/ 2>/dev/n
   splash starting
   docker compose up -d --no-deps brain caddy
   mkdir -p "$(dirname "$FINISH")" && echo "$CHANNEL" > "$FINISH"
-  say "Started without internet. The rest of the house downloads once the hub is online."
+  say "Started without internet. The rest of the hub downloads once it’s online."
   exit 0
 fi
 rm -f "$FINISH"
@@ -472,7 +472,7 @@ docker compose up -d --remove-orphans $RECREATE
 # the wall's next start; the wall is not restarted under somebody using it.
 SCREEN_PENDING=${HUB_SCREEN_PENDING:-/var/lib/home-hub/screen-pending}
 if [ -f /etc/systemd/system/elyir-wall.service ] && [ -x "$DIR/startup/install.sh" ]; then
-  HOME_HUB_DIR="$DIR" "$DIR/startup/install.sh" --if-changed >/dev/null 2>&1 || echo "  (the screen's startup could not be brought up to date; the house is unaffected)"
+  HOME_HUB_DIR="$DIR" "$DIR/startup/install.sh" --if-changed >/dev/null 2>&1 || echo "  (the screen's startup could not be brought up to date. The hub is unaffected.)"
 elif [ -f "$SCREEN_PENDING" ] && [ -x "$DIR/startup/install.sh" ]; then
   # First boot could not set the screen up, with no internet to fetch what it needs. Now it can, and it shows now:
   # nobody is using a screen that has only ever shown the startup.

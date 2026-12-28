@@ -134,6 +134,6 @@ const stripName = (id: string) => {
       </ul>
     </template>
 
-    <p class="page-foot"><Words k="signals.foot"><template #link><button class="linkish" @click="store.sheet = 'routines'">{{ t('signals.footLink') }}</button></template></Words></p>
+    <p class="page-foot" v-if="store.assistant?.configured || store.assistant?.available"><Words :k="store.assistant?.configured ? 'signals.foot' : 'signals.footConnect'"><template #link><button class="linkish" @click="store.sheet = 'routines'">{{ t('signals.footLink') }}</button></template></Words></p>
   </div>
 </template>

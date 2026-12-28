@@ -94,7 +94,7 @@ test('the arrangement is the board: the name on top, the pad filling the middle,
   expect(first.y).toBeGreaterThan(pad.y + pad.height)
   expect(last.y).toBeGreaterThan(first.y + first.height)
   expect(last.y + last.height).toBeLessThanOrEqual(PHONE.height)
-  await expect(page.getByRole('button', { name: 'Sound off' })).toHaveCount(0)    // an Apple TV's remote has no mute, so none is drawn
+  await expect(page.getByRole('button', { name: 'Mute' })).toHaveCount(0)    // an Apple TV's remote has no mute, so none is drawn
   await page.getByRole('button', { name: 'Back to the room' }).click()
   await expect(page.locator('.remote')).toHaveCount(0)
 })

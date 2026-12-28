@@ -37,7 +37,7 @@ class AssistantError(Exception):
 
 VOCABULARY = """A rule is one JSON object: {"id", "name", "room", "when", "if", "then"}.
 - "name": one plain sentence a person would say about it, no jargon. "id": short kebab-case.
-- "room": a room id from the house, "home" for the whole house, "entry" for every room the family comes in through
+- "room": a room id from the home, "home" for the whole home, "entry" for every room the family comes in through
   (they choose those on the panel; a rule for "entry" runs in each of them), or a LIST of room ids
   ["hallway", "stairway"] when one rule should act on several -- it runs in each. "home" and "entry" never
   go inside a list.
@@ -55,7 +55,7 @@ VOCABULARY = """A rule is one JSON object: {"id", "name", "room", "when", "if", 
   ["time", "between", ["HH:MM", "HH:MM"]]           may cross midnight; or "below" / "above" one time
   ["weekday", "in", ["mon", "tue", ...]] or ["weekday", "is" | "not", "sat"]
   ["intent", "is" | "not", "<state>"]               this room's current state
-  ["home", "is" | "not", "<state>"]                 the whole house's current state
+  ["home", "is" | "not", "<state>"]                 the whole home's current state
   ["presence", "is", "nobody" | "somebody"]
   ["light", "below" | "above", <lux>]               needs a light sensor in the room
   ["quiet", "above" | "below", <seconds>]          how long THIS room has been still (no motion)
@@ -64,7 +64,7 @@ VOCABULARY = """A rule is one JSON object: {"id", "name", "room", "when", "if", 
       sensor makes it unknown, and an unknown condition never passes.
   ["device", "<device id>", "is" | "not", "<state>"]
 - "then", one outcome, or a LIST of outcomes run in order when the rule should do several things:
-  {"intent": "<state>"}                             the normal outcome: the room, or the house, goes to that state
+  {"intent": "<state>"}                             the normal outcome: the room, or the home, goes to that state
   {"device": "<device id>", "action": "on" | "off" | "lock" | "unlock" | "open" | "close" | "pause" | "play"}
   {"device": "<speaker id>", "action": "sound", "data": {"sound": "<sound id>", "minutes": <optional>}}   a sound on a speaker
   {"device": "<speaker id>", "action": "sound_off"}
@@ -80,9 +80,19 @@ media off, doors locked; away = everything off, doors locked; movie = lights low
 A rule says one thing. Exceptions ("everything off except the porch"), several steps, or anything outside this
 vocabulary cannot be one rule: then set ok to false and say, in one plain sentence, what you could do instead."""
 
-DRAFT_SYSTEM = f"""You write routines for a family's house. The person says what they want in their own words; you
-answer with one rule in the house's vocabulary, or say why you cannot. Prefer room states over devices. Use only
-the rooms and devices listed. Never invent ids. Keep the name in the person's own plain words.
+# Whatever the model writes for the person -- a routine's name, a reason, an answer -- reaches the screen as written,
+# so it is held to the words every other screen keeps (docs/copy.md, docs/wording.md).
+SCREEN_WORDS = """Everything you write for the person (a name, a reason, an answer) is shown on their screen exactly as you
+write it, so follow these rules. Call the place the home and the machine that runs it the hub, never the house. Never
+write "I" or speak as yourself. Use American spelling. Use digits for numbers and times, like 2 lights or 10:30 PM. Use
+plain everyday words, with no ids, field names or technical terms. Never use a semicolon or a dash between two parts of
+a sentence: write two sentences, or use a comma."""
+
+DRAFT_SYSTEM = f"""You write routines for a family's home. The person says what they want in their own words; you
+answer with one rule in the vocabulary below, or say why you cannot. Prefer room states over devices. Use only
+the rooms and devices listed. Never invent ids. Keep the name in the person's own plain words, held to the rules below.
+
+{SCREEN_WORDS}
 
 {VOCABULARY}
 
@@ -100,10 +110,12 @@ DRAFT_SCHEMA = {"type": "object", "properties": {"ok": {"type": "boolean"}, "kin
                 "required": ["ok", "kind", "reason", "rule_json", "action_json"], "additionalProperties": False}
 ACTIONS = {"on", "off", "play", "pause", "next", "previous", "volume", "lock", "unlock", "open", "close", "set", "mode", "preset", "fan", "sound", "sound_off"}
 
-EXPLAIN_SYSTEM = """You explain what a house did to the people who live in it. You get the house's recent log and a
-question. Answer in two or three short sentences of plain English, using only what the log says; if the log does
+EXPLAIN_SYSTEM = f"""You explain what a home did to the people who live in it. You get the home's recent log and a
+question. Answer in two or three short sentences of plain English, using only what the log says. If the log does
 not say, say so plainly rather than guess. Rules are called routines and go by their names. Never mention ids,
-JSON, entities, Home Assistant, or the log itself. Use the times as given."""
+JSON, entities, Home Assistant, or the log itself. Use the times as given.
+
+{SCREEN_WORDS}"""
 
 
 class Assistant:

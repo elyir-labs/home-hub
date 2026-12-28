@@ -189,7 +189,7 @@ export function previewRoofline(kind: string): Roofline {
     hand,
     look: kind === 'still' ? { motion: 'still', ...look, block: 4 } : { motion: occ[3] as string, ...look }, kept: hand ? ['christmas'] : [], draft: null,
     why: early ? 'On at dusk because it keeps evenings. Christmas started early, so that is how it looks.'
-      : occ[1] ? `On at dusk because it keeps evenings. ${occ[1]} is on in the house, so that is how it looks.`
+      : occ[1] ? `On at dusk because it keeps evenings. ${occ[1]} is on in the home, so that is how it looks.`
       : 'On at dusk because it keeps evenings, in its everyday warm white. No occasion, no colors.',
     came_on: null,
   }

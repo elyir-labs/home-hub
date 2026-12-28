@@ -98,7 +98,7 @@ describe('over the direct connection', () => {
   const channel = (e: Error) => ({ fetch: vi.fn().mockRejectedValue(e), socket: vi.fn() }) as unknown as Channel
 
   it('takes a knock the house turned down for the house not knowing this phone, as it would say directly', async () => {
-    through(channel(new Unreached("The house didn't know this phone.", 'refused')))
+    through(channel(new Unreached('knock refused', 'refused')))
     try {
       await expect(request('/home')).rejects.toThrow('added to this home yet')
       expect(lock.unpaired).toBe(true)
@@ -106,7 +106,7 @@ describe('over the direct connection', () => {
   })
 
   it('says the hub is not answering when the connection could not be made', async () => {
-    through(channel(new Unreached('The hub could not be reached from here.', 'unanswered')))
+    through(channel(new Unreached('connection never opened', 'unanswered')))
     try {
       await expect(request('/home')).rejects.toMatchObject({ unreached: true })
       expect(lock.unpaired).toBe(false)

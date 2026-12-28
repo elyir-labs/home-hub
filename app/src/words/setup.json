@@ -45,7 +45,7 @@
     "codeMismatch": { "text": "The two do not match.", "where": "Error on the passcode step when the two fields differ" },
 
     "whereHead": { "text": "Where is home?", "where": "Heading of the location step of setup" },
-    "whereLede": { "text": "Sunrise, sunset and the weather follow it, and it never leaves the hub.", "where": "Under Where is home?" },
+    "whereLede": { "text": "The hub uses it for sunrise, sunset and the weather, and sends it to MET Norway for the forecast and to Open-Meteo and OpenStreetMap to find towns.", "where": "Under Where is home?", "note": "The same picker as the location sheet, so the same three services as location.lede: MET Norway for the weather, Open-Meteo for a typed town, OpenStreetMap for a point" },
     "skipForNow": { "text": "Skip for now", "where": "Button on the location step before a place is picked, and on the devices step when nothing is added yet" },
 
     "roomsHead": { "text": "Which rooms do you have?", "where": "Heading of the rooms step of setup" },

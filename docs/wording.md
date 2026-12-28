@@ -213,10 +213,12 @@ screen change, and so a board of its own, rather than a sentence.
 | Where | Says | Problem |
 | --- | --- | --- |
 | `SignalsPage.vue` / `brain/hub/signals.py` | "Choose the rooms you come in through, in Routines" | NOT WORDS: Routines only shows that picker once a house already has one -- a dead end for a new house |
-| `SignalsPage.vue` | "Ask for it in Routines, in your own words" | NOT WORDS: asking exists only once the assistant is connected |
-| `SharePage.vue`, `brain/hub/api.py` | "Running the installer again adds one" | NOT WORDS: not something a household can do, and the panel has no other way to add the key, so it needs one before the line can say it |
+| `SharePage.vue`, `brain/hub/api.py` | "Sharing stays off until the hub has a key." | NOT WORDS: the line no longer sends anybody to the installer, which a household can't run, but nothing on screen or in an update adds the key yet, so the line can't say what to do |
 | `brain/hub/health.py` | "Ring needs signing in again." | NOT WORDS: no button on Needs a look, while an account's sign-in has one |
 | `PowerPane.vue`, `app/src/power.ts` — the house's power | "5.8 kW from the sun", "24.6 kWh" | *kW* and *kWh*: what every solar household reads in the Tesla app, and units a new household member has never had to know. The band's lines avoid them; the pane does not |
+
+Fixed, 27 December 2026: the Signals page's "ask for it in Routines" says to connect the assistant first when it
+isn't connected, and says nothing on a hub that has no assistant to connect.
 
 Fixed, 23 December 2026, in the copy pass over the lines `npm run lint:words` had accepted as they were:
 the bridge's "the wall will say when it is done" now says "the wall screen will show the next step when

@@ -170,3 +170,14 @@ class AssistantTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ScreenWordsTests(unittest.TestCase):
+    def test_both_prompts_hold_the_model_to_the_screen_words(self):
+        """What the model writes is shown as written, so both prompts carry the screen's rules and call the place a home."""
+        from hub import assistant
+        for prompt in (assistant.DRAFT_SYSTEM, assistant.EXPLAIN_SYSTEM):
+            self.assertIn(assistant.SCREEN_WORDS, prompt)
+            self.assertNotIn("a house", prompt)
+        for rule in ("never the house", 'Never\nwrite "I"', "American spelling", "semicolon"):
+            self.assertIn(rule, assistant.SCREEN_WORDS)

@@ -24,6 +24,6 @@
     "playPause": { "text": "Play or pause", "where": "Screen reader label of the round play/pause button under the swipe pad" },
     "louder": { "text": "Louder", "where": "Screen reader label of the plus half of the volume buttons on the remote page" },
     "quieter": { "text": "Quieter", "where": "Screen reader label of the minus half of the volume buttons on the remote page" },
-    "mute": { "text": "Sound off", "where": "Screen reader label of the round mute button on the remote page" }
+    "mute": { "text": "Mute", "where": "Screen reader label of the round mute button on the remote page", "note": "The key toggles: on a TV that is already muted it brings the sound back, so it isn't Sound off" }
   }
 }
