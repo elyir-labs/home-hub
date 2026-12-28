@@ -10,7 +10,7 @@
       "where": "Lede of the failure page on the thermostat's add sheet, when Not now was pressed on the thermostat's own screen"
     },
     "nobodyAnswered": {
-      "text": "Nobody pressed Yes on the thermostat. Its screen was asking for two minutes. Tap That’s the one again to start over.",
+      "text": "Nobody pressed Yes on the thermostat. Its screen was asking for 2 minutes. Tap That’s the one again to start over.",
       "where": "Lede of the failure page on the thermostat's add sheet, when two minutes passed with its question unanswered"
     },
     "neverArrived": {

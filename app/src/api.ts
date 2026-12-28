@@ -270,6 +270,7 @@ export const blinkSwitch = (uuid: string, seconds = 5) => post<{ state: string; 
 /* A wall switch after it joins, set up by trying it on the light (design/switch-setup/, C). The switch is
    named by the address the house gave it; the bridge keeps what each answer means on the switch. */
 import type { SwitchRow } from './switchSetup'
+import type { Candidate, TookOver } from './replaced'
 export type SwitchSetup = { switch: string; light: boolean | null; dims: boolean | null; can_dim?: boolean | null; partner: string | null
                             walkin: 'nothing' | 'on' | 'on_off'; finished: boolean; device_id?: string | null; name?: string | null
                             switches?: SwitchRow[] }
@@ -339,7 +340,9 @@ export type Strip = {
     | 'door' | 'seen'
     /* and for one the house can move: seeing its safety sensors turn it back, then one open from here */
     | 'stop' | 'try'
-  /** What is knocking, when it is not a strip: 'garage' for a garage door board (knock.ts). */
+    /* a thermostat's: which of the house's thermostats it is instead of, when that isn't plain (design/matter-thermostat/) */
+    | 'replace'
+  /** What is knocking, when it is not a strip: 'garage' for a garage door board, 'thermostat' for a Nest on our software (knock.ts). */
   kind?: string
   name?: string
   /* Which strip on a controller with two the question is about, and what the second one is to be. */
@@ -349,7 +352,11 @@ export type Strip = {
   boxes?: number                            // how many boxes the Roofline already has, at "more of the Roofline?"
   /* A strip plugged into a controller's second socket after setup, one line each for the band. */
   plugged?: { id: string; since: number; text: string }[]
-  step?: 'letting'                         // one, where a bridge has three: commissioning does the Wi-Fi and the letting-in together
+  step?: 'letting' | 'joining'             // one, where a bridge has three: commissioning does the Wi-Fi and the letting-in together; a thermostat joins
+  /** A thermostat's end (design/thermostat-joins/): what it took over, or the ones it might be instead of, and its id. */
+  took?: TookOver
+  asks?: Candidate[]
+  device?: string
   /* `lit`: the controller could not tell how many wires the strip has, so it was sent its colors the
      other way and the household is asked once more (design/controller-panel/TryAgainA.dc.html). */
   asking?: 'red' | 'which' | 'lit'
@@ -441,6 +448,8 @@ export async function forgetStrip(id: string): Promise<{ forgotten: string; hear
   const r = await request(`/strip/${encodeURIComponent(id)}`, { method: 'DELETE' }); if (!r.ok) await fail(r); return r.json()
 }
 export const stripDone = () => post<Strip>('/strip/done')
+export const thermostatInstead = (from: string) => post<Strip>('/thermostats/instead', { from })
+export const thermostatAsWell = () => post<Strip>('/thermostats/as-well')
 /** Part of this light, or a light of its own (design/controller-panel/AskWhichC.dc.html). */
 export const stripSecond = (as: 'part' | 'own') => post<Strip>('/strip/second', { as })
 /** The band's "Something new is plugged into the controller", tapped: the same question, later. */

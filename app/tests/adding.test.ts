@@ -176,7 +176,7 @@ describe('the press, and the rung below it', () => {
     const press = beat('press')
     expect(press).toContain('Waiting for the press')
     expect(press).toContain('words.press')          // the sentence is knock.ts's, one for each thing that knocks
-    for (const kind of [undefined, 'garage']) expect(knockWords(kind).press).toMatch(/nothing to read, count or type/)
+    for (const kind of [undefined, 'garage', 'thermostat']) expect(knockWords(kind).press).toMatch(/nothing to read, count or type/)
     expect(press).not.toMatch(/rhythm-count|input|field/)
   })
 
@@ -189,9 +189,24 @@ describe('the press, and the rung below it', () => {
     for (const w of Object.values(DOOR)) if (typeof w === 'string') expect(w).not.toMatch(/strip|sensor|beam|broker|state/i)
   })
 
-  it('never draws a light strip while a garage door opener\'s box is being set up', () => {
-    for (const name of ['knocking', 'press', 'working'])
-      expect(beat(name), `the ${name} beat`).toMatch(/<div class="stage" v-if="!garage">\s*<StripArt/)
+  it('never draws a light strip while a garage door opener\'s box or a thermostat is being set up', () => {
+    expect(sheet).toMatch(/const notStrip = computed\(\(\) => garage\.value \|\| thermostat\.value\)/)
+    for (const name of ['knocking', 'press', 'working', 'room'])
+      expect(beat(name), `the ${name} beat`).toMatch(/<div class="stage" v-if="!notStrip">\s*<StripArt/)
+  })
+
+  it('shows a thermostat asking on its own screen, and waits for it rather than for a press', () => {
+    const press = beat('press')
+    expect(press).toContain('nest-face" v-if="thermostat"')
+    expect(press).toMatch(/v-if="thermostat"><span class="pulse-dot"><\/span>\{\{ 'Waiting for the thermostat…' \}\}/)
+    expect(knockWords('thermostat').press).toBe('Its screen is asking too. Press Yes on the thermostat, with nothing to read, count or type.')
+  })
+
+  it('ends a thermostat on the takeover, with Keep both, or asks which one it is instead of', () => {
+    expect(sheet).toContain("b.state === 'ready' && b.took && tookSaid")
+    expect(sheet).toContain('@click="bothStay"')
+    expect(beat('replace')).toContain('instead(c.id)')
+    expect(beat('replace')).toContain('@click="asWell"')
   })
 
   it('sees a door the house can move go there and back, turn back for a broom, and open once from here', () => {
@@ -380,6 +395,12 @@ describe('the line in the band', () => {
     expect(knockWords('garage').press).toContain('by the opener')
     expect(knockWords(undefined).row).toBe('A light strip is here')
     for (const w of Object.values(knockWords('garage'))) expect(String(w)).not.toMatch(/strip|lit,|controller/i)
+  })
+
+  it('says a thermostat is knocking, and never in the words of a strip or a radio', () => {
+    expect(waitingBand([], { ...knock(5 * 60 * 1000), kind: 'thermostat' }, now))
+      .toEqual([{ id: 'knock', opens: 'strip', title: 'A thermostat is here', sub: 'Tap to add it. Its own screen will ask too.' }])
+    for (const w of Object.values(knockWords('thermostat'))) expect(String(w)).not.toMatch(/strip|lit,|controller|MQTT|broker|Matter|Home Assistant/i)
   })
 
   it('does not take the other line away while it shouts', () => {

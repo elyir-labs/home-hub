@@ -9,6 +9,9 @@
  * and is nothing like a strip to look at: it is a small box by an opener, and what shows it is new
  * is its own light breathing white (design/garage-board-light/), not two meters of lit strip.
  *
+ * A Nest running our own software knocks at the same door over the home network, already on the Wi-Fi, and its
+ * press is a Yes on its own screen (design/thermostat-joins/, B).
+ *
  * The words for the garage door are design/garage-door-setup/'s. Which door it is for, and seeing
  * the door move, are the door's own setup and are not here yet: until they are, the last screen
  * says where the door has turned up and what to do with it.
@@ -90,5 +93,18 @@ const GARAGE: Knocks = {
   ready: t('adding.garageReady'),
 }
 
+const THERMOSTAT: Knocks = {
+  row: t('adding.thermostatKnockRow'), rowSub: t('adding.thermostatKnockRowSub'),
+  bandSub: t('adding.thermostatKnockBandSub'),
+  title: t('adding.thermostatKnockTitle'),
+  lede: t('adding.thermostatKnockLede'),
+  press: t('adding.thermostatKnockPress'),
+  folded: t('adding.foldedThermostat'),
+  ready: null,
+}
+
+const KNOCKS: Record<string, Knocks> = { garage: GARAGE, thermostat: THERMOSTAT }
+
 export const isGarageKnock = (kind?: string | null) => kind === 'garage'
-export const knockWords = (kind?: string | null): Knocks => isGarageKnock(kind) ? GARAGE : STRIP
+export const isThermostatKnock = (kind?: string | null) => kind === 'thermostat'
+export const knockWords = (kind?: string | null): Knocks => (kind && KNOCKS[kind]) || STRIP
