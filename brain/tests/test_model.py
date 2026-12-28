@@ -161,6 +161,62 @@ class ThermostatCompanionTests(unittest.TestCase):
         for k in ("own_sensors", "comfort", "air"): self.assertNotIn(k, a)
 
 
+class AThermostatChoosesItsOwnSensor(unittest.TestCase):
+    """A Nest on our software keeps right whichever of its own sensors it is told, by itself, with the hub off:
+    a select on the thermostat naming each sensor under it by serial, and a bare word for its own."""
+    OPTIONS = ["Living Room [18B430C2DFA47288]", "Office [18B430C8BC1FB536]", "Living Room [18B430CB0292653D]", "Backplate"]
+
+    def snap(self, picked="Living Room [18B430C2DFA47288]", options=None):
+        areas = [{"area_id": "living", "name": "Living room"}, {"area_id": "office", "name": "Office"}]
+        devices = [{"id": "nest", "area_id": "living", "name": "Living Room Thermostat"},
+                   {"id": "s1", "area_id": None, "name": "Living Room Temperature Sensor", "via_device_id": "nest", "serial_number": "18B430C2DFA47288"},
+                   {"id": "s2", "area_id": "office", "name": "Office Temperature Sensor", "via_device_id": "nest", "serial_number": "18B430C8BC1FB536"},
+                   {"id": "s3", "area_id": None, "name": "Living Room Temperature Sensor", "via_device_id": "nest", "serial_number": "18B430CB0292653D"}]
+        temp = lambda eid, dev, **more: {"entity_id": eid, "device_id": dev, "original_device_class": "temperature", **more}
+        entities = [{"entity_id": "climate.living_room_thermostat", "device_id": "nest"},
+                    {"entity_id": "select.living_room_paired_sensor", "device_id": "nest"},
+                    {"entity_id": "select.living_room_temperature_scale", "device_id": "nest", "entity_category": "config"},
+                    temp("sensor.living_room_backplate_temperature", "nest", entity_category="diagnostic"),
+                    temp("sensor.living_room_current_temperature", "nest"),
+                    temp("sensor.living_room_sensor_18b430c2dfa47288_temperature", "s1"),
+                    temp("sensor.living_room_sensor_18b430c8bc1fb536_temperature", "s2"),
+                    temp("sensor.living_room_sensor_18b430cb0292653d_temperature", "s3")]
+        reading = lambda eid, v: {"entity_id": eid, "state": v, "attributes": {"device_class": "temperature", "unit_of_measurement": "°F"}}
+        states = [{"entity_id": "climate.living_room_thermostat", "state": "heat", "attributes": {"friendly_name": "Living Room Thermostat", "temperature": 70, "current_temperature": 68}},
+                  {"entity_id": "select.living_room_paired_sensor", "state": picked, "attributes": {"options": options or self.OPTIONS}},
+                  {"entity_id": "select.living_room_temperature_scale", "state": "F", "attributes": {"options": ["C", "F"]}},
+                  reading("sensor.living_room_backplate_temperature", "69.008"), reading("sensor.living_room_current_temperature", "68.9"),
+                  reading("sensor.living_room_sensor_18b430c2dfa47288_temperature", "68.9"),
+                  reading("sensor.living_room_sensor_18b430c8bc1fb536_temperature", "64.04"),
+                  reading("sensor.living_room_sensor_18b430cb0292653d_temperature", "63.5")]
+        return areas, devices, entities, states
+
+    def test_it_is_told_its_sensors_with_their_readings_and_the_one_it_keeps(self):
+        a = Home().build(*self.snap()).devices["climate.living_room_thermostat"].attrs
+        self.assertEqual([(c["name"], c["temp"]) for c in a["own_pick"]],
+                         [("Living Room", 68.9), ("Office", 64.04), ("Living Room", 63.5), (None, 69.008)], "its own word is the thermostat itself, read at the backplate")
+        self.assertEqual(a["own_pick"][1]["unit"], "°F")
+        self.assertEqual(a["own_picked"], "Living Room [18B430C2DFA47288]")
+
+    def test_a_reading_or_a_new_choice_lands_on_the_thermostat(self):
+        home = Home().build(*self.snap())
+        office = "sensor.living_room_sensor_18b430c8bc1fb536_temperature"
+        self.assertIn(office, home.devices, "the office's sensor is still a thing in the office")
+        d = home.repick(office, {"state": "66", "attributes": {"unit_of_measurement": "°F"}})
+        self.assertEqual(d.id, "climate.living_room_thermostat")
+        self.assertEqual(d.attrs["own_pick"][1]["temp"], 66.0)
+        d = home.apply_state("select.living_room_paired_sensor", {"state": "Backplate", "attributes": {"options": self.OPTIONS}})
+        self.assertEqual(d.attrs["own_picked"], "Backplate")
+        self.assertNotIn("sensor.living_room_backplate_temperature", home.devices)
+        d = home.apply_state("sensor.living_room_backplate_temperature", {"state": "70.1", "attributes": {"unit_of_measurement": "°F"}})
+        self.assertEqual(d.attrs["own_pick"][3]["temp"], 70.1, "a reading that is no thing of its own is heard beside the thermostat")
+
+    def test_a_select_that_names_no_sensor_under_it_is_not_a_choice(self):
+        a = Home().build(*self.snap(options=["Backplate", "Elsewhere [AAAAAAAAAAAAAAAA]"], picked="Backplate")).devices["climate.living_room_thermostat"].attrs
+        self.assertNotIn("own_pick", a)
+        self.assertEqual(Home().build(*self.snap()).pick_for("climate.living_room_thermostat"), "select.living_room_paired_sensor")
+
+
 class ZigbeeSettingsAreNotSwitches(unittest.TestCase):
     """Reported 18 December 2026: every SONOFF plug came in as two switches, and only one worked the
     plug. The other was its overload lock, which Zigbee2MQTT does not mark as a setting."""

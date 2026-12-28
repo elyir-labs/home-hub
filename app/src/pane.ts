@@ -300,6 +300,22 @@ export function keepRows(d: Device, rooms: Room[], unit = '°'): KeepRow[] {
   return out
 }
 
+/** The sensors a thermostat chooses between itself (a Nest on our software), in its own order: its own reading
+ *  as At the thermostat, and a second sensor with the same name as another numbered, so two of them can be told
+ *  apart. `key` is the thermostat's own word for the choice, sent back as it is. */
+export interface OwnRow { key: string; label: string; temp: number | null; here: boolean; on: boolean; mine: boolean }
+export function ownRows(d: Device, unit = '°'): OwnRow[] {
+  const list = (d.attrs.own_pick ?? []) as { choice: string; name: string | null; temp: number | null; unit: string | null }[]
+  const f = ((unit || '°').replace(/[^°CF]/g, '') || '°').includes('F')
+  const seen: Record<string, number> = {}
+  return list.map(c => {
+    const n = c.name ? (seen[c.name] = (seen[c.name] ?? 0) + 1) : 0
+    const v = c.temp == null ? null : !c.unit || c.unit.includes('F') === f ? c.temp : f ? c.temp * 9 / 5 + 32 : (c.temp - 32) * 5 / 9
+    return { key: c.choice, label: !c.name ? t('devices.atTheThermostat') : n > 1 ? t('devices.sensorNth', { name: c.name, n }) : c.name,
+             temp: v == null ? null : Math.round(v), here: false, on: c.choice === d.attrs.own_picked, mine: !c.name }
+  })
+}
+
 /* ---------- the day a watcher has had ----------
    A motion sensor, a door contact and a thermometer have no verb, so the only instrument they can
    be given is what they have seen. Both shapes below are built from the same state rows the foot

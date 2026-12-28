@@ -657,6 +657,8 @@ class Hub:
                 if new["state"] != h["state"]: h.update(state=new["state"], since=time.time())
                 if new["state"] == "on": self._soon(self.pusher.look())     # smoke and water do not wait for the half-minute look
             return
+        if d["entity_id"] in self.home.pick_readings and (t := self.home.repick(d["entity_id"], d.get("new_state"))):
+            self._broadcast(json.dumps({"type": "device", "device": t.__dict__}))    # and on to the sensor's own card below
         if d["entity_id"] in self.home.companions:
             # Away, Sleep or the air, said beside a thermostat: news for the pane, and not a change in the
             # thermostat's own state for the log or the rules to read as one.
@@ -3134,10 +3136,17 @@ async def device_timer(device_id: str, body: dict | None = None):
 
 @app.post("/devices/{device_id}/sense")
 async def device_sense(device_id: str, body: dict | None = None):
-    """Sense a thermostat's room from another temperature sensor: {"sensor": "<id>"}; null goes back to its own."""
+    """Sense a thermostat's room from another temperature sensor: {"sensor": "<id>"}; null goes back to its own.
+    {"own": "<choice>"} is one of the thermostat's own sensors, chosen on the thermostat, which keeps it with the hub off."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
     if not dev or dev.capability != "climate": raise HTTPException(404, wording("api.unknownThermostat"))
+    if "own" in (body or {}):
+        choice, select = body["own"], hub.home.pick_for(dev.id)
+        if not select or choice not in [c["choice"] for c in dev.attrs.get("own_pick") or []]: raise HTTPException(400, wording("api.notItsSensor"))
+        if hub.comfort.sensing(dev.id): await hub.comfort.set_sensor(dev, None)
+        await hub.ha.call("select", "select_option", select, option=choice)
+        return {"ok": True, "own_picked": choice}
     try: await hub.comfort.set_sensor(dev, (body or {}).get("sensor") or None)
     except ValueError as e: raise HTTPException(400, str(e))
     return {"ok": True, **hub.comfort.describe(dev.id)}

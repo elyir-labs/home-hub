@@ -158,7 +158,7 @@ test('the thermostat ring is turned by dragging it, and says so while it turns',
 test('a thermostat can be set, told what to do, and pointed at another room\'s sensor', async ({ page }) => {
   const posts = await open(page, 'living', '.tile.climate', '.rig-climate')
   await page.locator('.rig-dial-btn.high').click()
-  await page.waitForTimeout(300)
+  await page.waitForTimeout(1000)                       // a tap is told once, a moment after the last one
   expect(posts[0]).toMatch(/^\/devices\/t1\/set \{"temperature":\d+\}$/)
   posts.length = 0
 

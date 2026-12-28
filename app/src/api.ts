@@ -711,6 +711,7 @@ export const setFan = (id: string, minutes: number) => post<{ ok: boolean; fan_u
 /** On now, off again in `minutes`; 0 cancels the timer and leaves it on. A plug, a lamp, a heater. */
 export const runFor = (id: string, minutes: number) => post<{ ok: boolean; off_at: number | null }>(`/devices/${encodeURIComponent(id)}/timer`, { minutes })
 export const setSense = (id: string, sensor: string | null) => post(`/devices/${encodeURIComponent(id)}/sense`, { sensor })
+export const setOwnSensor = (id: string, own: string) => post(`/devices/${encodeURIComponent(id)}/sense`, { own })
 /* Ask a thing that has gone quiet whether it is there, and say what came back. A thing that is genuinely
    unplugged is still quiet afterwards, and saying so is the point: that is when removing it is the answer. */
 export const checkDevice = (id: string) => post<{ ok: boolean; answering: boolean; text: string }>(`/devices/${encodeURIComponent(id)}/check`)

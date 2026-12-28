@@ -126,6 +126,31 @@ def changed_at(s) -> float:
     except (TypeError, ValueError): return time.time()
 
 
+# A thermostat that chooses for itself which of its sensors to keep right (a Nest on our software): a select on
+# the thermostat whose choices name the sensors hanging off it by serial ("Office [18B430C8BC1FB536]"), and a
+# bare word for its own ("Backplate"). Matched by serial against the devices under it, never by the select's
+# name, so a select of anything else is never taken for one.
+SERIAL_CHOICE = re.compile(r"^(.*?)\s*\[([0-9A-Fa-f]{8,})\]$")
+
+
+def own_pick(hw: str, select: dict, devices: list, entities: list) -> dict | None:
+    under = {str(d.get("serial_number") or "").upper(): d["id"] for d in devices if d.get("via_device_id") == hw and d.get("serial_number")}
+    def reading(device_id: str, word: str = "") -> str | None:
+        for e in entities:
+            if (e.get("device_id") == device_id and e["entity_id"].startswith("sensor.") and e.get("original_device_class") == "temperature"
+                    and word in e["entity_id"] and (word or not e.get("entity_category"))): return e["entity_id"]
+        return None
+    choices, matched = [], 0
+    for option in (select.get("attributes") or {}).get("options") or []:
+        m = SERIAL_CHOICE.match(str(option))
+        if m and m.group(2).upper() in under:
+            matched += 1
+            choices.append({"choice": option, "name": m.group(1) or None, "reading": reading(under[m.group(2).upper()])})
+        elif m: return None
+        else: choices.append({"choice": option, "name": None, "reading": reading(hw, str(option).lower().replace(" ", "_"))})
+    return {"choices": choices} if matched and len(choices) > 1 else None
+
+
 # What a thermostat that brings its own says beside its temperature: the Home, Away or Sleep it has
 # switched itself to, and the air it reads (an Ecobee over HomeKit; design/thermostat/, B). Read off
 # entities on the thermostat's own hardware, never guessed from a name.
@@ -315,7 +340,9 @@ class Home:
         # dark, and why (hub/controller.py). Merged into its attrs like `extras`, but never replaced by a
         # timer's: device id -> {"strip": {...}}. Written by hub/strip.py.
         self.reports: dict[str, dict] = {}
-        self.companions: dict[str, tuple[str, str]] = {}   # entity id -> (thermostat id, "comfort" | "air")
+        self.companions: dict[str, tuple[str, str]] = {}   # entity id -> (thermostat id, "comfort" | "air" | "pick")
+        self.picks: dict[str, dict] = {}                   # thermostat id -> its own sensor choice: {"select", "choices", "states"}
+        self.pick_readings: dict[str, str] = {}            # a sensor that is a device of its own -> the thermostat that can choose it
         self.boxes: set[str] = set()       # media players that are a streaming box, with apps to open (hub/boxes.py)
         self.box_remotes: dict[str, str] = {}   # a box that takes keys, and its remote
         self.box_platform: dict[str, str] = {}
@@ -575,10 +602,50 @@ class Home:
             if not kind: continue
             self.companions[e["entity_id"]] = (cid, kind)
             self.told[cid].update(told_by(kind, s))
+        self.picks, self.pick_readings = {}, {}
+        for hw, cid in thermostats.items():
+            for e in entities:
+                s = st.get(e["entity_id"])
+                if e.get("device_id") != hw or not e["entity_id"].startswith("select.") or e.get("disabled_by") or not s: continue
+                pick = own_pick(hw, s, ha_devices, entities)
+                if not pick: continue
+                watched = [e["entity_id"]] + [c["reading"] for c in pick["choices"] if c["reading"]]
+                self.picks[cid] = {**pick, "select": e["entity_id"], "states": {x: st.get(x) for x in watched}}
+                # A sensor that is also a thing of its own in a room keeps its own updates; the thermostat hears it beside them.
+                for x in watched:
+                    if x in self.devices: self.pick_readings[x] = cid
+                    else: self.companions[x] = (cid, "pick")
+                self.told[cid].update(self._picked(cid))
+                break
         for cid, told in self.told.items(): self.devices[cid].attrs.update(told)
         for rid in made_for_a_device(areas, ha_devices):
             if not self.rooms[rid].devices: del self.rooms[rid]
         return self
+
+    def _picked(self, cid: str) -> dict:
+        """The sensors a thermostat chooses between itself, each with its reading, and the one it keeps right."""
+        p = self.picks[cid]
+        def temp(eid):
+            s = p["states"].get(eid) or {}
+            try: return {"temp": float(s["state"]), "unit": (s.get("attributes") or {}).get("unit_of_measurement")}
+            except (KeyError, TypeError, ValueError): return {"temp": None, "unit": None}
+        now = (p["states"].get(p["select"]) or {}).get("state")
+        return {"own_pick": [{"choice": c["choice"], "name": c["name"], **temp(c["reading"])} for c in p["choices"]],
+                "own_picked": now if any(c["choice"] == now for c in p["choices"]) else None}
+
+    def repick(self, entity_id: str, new_state) -> Device | None:
+        """A reading the thermostat can choose changed: the thermostat, with its list said again."""
+        cid = self.pick_readings.get(entity_id)
+        if not cid or not new_state or cid not in self.devices: return None
+        self.picks[cid]["states"][entity_id] = new_state
+        more = self._picked(cid)
+        self.told.setdefault(cid, {}).update(more)
+        self.devices[cid].attrs.update(more)
+        return self.devices[cid]
+
+    def pick_for(self, cid: str) -> str | None:
+        """The select a thermostat chooses its own sensor with, where it has one."""
+        return (self.picks.get(cid) or {}).get("select")
 
     def lead_for(self, hw: str | None) -> str:
         """Which part of a fixture is the tile: the owner's word where they have given one, the fan otherwise --
@@ -728,7 +795,8 @@ class Home:
             cid, kind = self.companions[entity_id]
             d = self.devices.get(cid)
             if not d: return None
-            more = told_by(kind, new_state)
+            if kind == "pick": self.picks[cid]["states"][entity_id] = new_state
+            more = self._picked(cid) if kind == "pick" else told_by(kind, new_state)
             self.told.setdefault(cid, {}).update(more)
             d.attrs.update(more)
             return d     # the thermostat changed, as far as anybody looking at it is concerned
