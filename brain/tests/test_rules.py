@@ -120,6 +120,19 @@ class ValidateTests(unittest.TestCase):
         self.assertEqual(len(errors), 5)
         self.assertIn("duplicate", errors[-1])
 
+    def test_the_routines_page_names_what_cant_run_and_the_guards_stay_in_the_log(self):
+        raw = {"rules": [rule("ok", name="Hall on"), rule("no-room", room="attic", name="Attic light at dusk"), rule("nameless", room="attic"), "nonsense"]}
+        good, errors = rules.validate(raw, {"hall"})
+        self.assertEqual(len(errors), 3)
+        self.assertEqual(rules.unrunnable(raw, good), [{"name": "Attic light at dusk"}, {"n": 3}, {"n": 4}])
+        hub = FakeHub()
+        hub.engine.rules, hub.engine.errors = good, errors
+        hub.engine.broken = rules.unrunnable(raw, good)
+        hub.engine.load = lambda force=False: None
+        data = hub.engine.as_data()
+        self.assertEqual((data["unreadable"], data["broken"][0]), (False, {"name": "Attic light at dusk"}))
+        self.assertFalse(any("attic" in str(b) for b in data["broken"]), "the guard text never reaches the page")
+
     def test_a_wait_is_seconds_on_the_two_triggers_that_take_one(self):
         good, errors = rules.validate({"rules": [
             rule("held", when={"device": "lock.front", "state": "unlocked", "for": 10800}, then={"notify": "still unlocked"}),

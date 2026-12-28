@@ -772,7 +772,8 @@ export type Bedtime = { at: string; set: boolean }
    that names three rooms is not a shape each caller has to remember to handle. */
 export const roomsOf = (r: Routine): string[] => Array.isArray(r.room) ? r.room : [r.room]
 export const outcomesOf = (r: Routine): Outcome[] => Array.isArray(r.then) ? r.then : r.then ? [r.then] : []
-export type RoutineFile = { rules: Routine[]; drafts?: Routine[]; valid: boolean; errors: string[]; bedtime?: Bedtime }
+export type Unrunnable = { name?: string; n?: number }
+export type RoutineFile = { rules: Routine[]; drafts?: Routine[]; valid: boolean; errors: string[]; unreadable?: boolean; broken?: Unrunnable[]; bedtime?: Bedtime }
 type Kept = { routine: Omit<Routine, 'id'> & { id?: string }; bedtime?: string }
 export const addRoutine = (k: Kept) => post<Routine>('/rules/new', k)
 export async function changeRoutine(id: string, k: Kept): Promise<Routine> {

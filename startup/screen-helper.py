@@ -205,7 +205,7 @@ class Answer(BaseHTTPRequestHandler):
         if self.path == "/tv":
             show = b.get("show")
             if show not in ("house", "box"):
-                return self.reply(400, {"error": "The TV shows the house or the box."})
+                return self.reply(400, {"error": "show is house or box"})
             try:
                 ok = subprocess.run([os.path.join(HERE, "cec.sh"), "tv", "show" if show == "house" else "box"],
                                     capture_output=True, timeout=10).returncode == 0

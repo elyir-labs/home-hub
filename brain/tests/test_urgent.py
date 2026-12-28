@@ -95,9 +95,9 @@ class DoorTests(Case):
         self.hub.presence.somebody = True
         self.put("lock.front", "Front door", "lock", "unlocked")
         await self.later()
-        self.clock[0] = at(21, 59); await self.later(0)
+        self.clock[0] = at(22, 29); await self.later(0)
         self.assertEqual(self.sender.calls, [])
-        self.clock[0] = at(22); await self.later(0)
+        self.clock[0] = at(22, 30); await self.later(0)
         self.assertEqual(self.said(), ["Front door: unlocked since 5:00 PM."])
 
     async def test_shut_before_ten_minutes_are_up_nobody_hears_of_it(self):
@@ -127,7 +127,7 @@ class DoorTests(Case):
         for home in (False, True, False): self.hub.presence.somebody = home; await self.later(60)
         self.assertEqual(len(self.sender.calls), 1)
         self.hub.presence.somebody = True
-        self.clock[0] = at(22); await self.later(0)
+        self.clock[0] = at(22, 30); await self.later(0)
         self.assertEqual(len(self.sender.calls), 2)
 
     async def test_a_restart_neither_tells_it_again_nor_forgets_who_to_tell_it_was_shut(self):
@@ -164,12 +164,22 @@ class DoorTests(Case):
 
 
 class NightTests(unittest.TestCase):
-    def test_night_is_from_bedtime_or_ten_until_seven(self):
+    def test_night_is_from_bedtime_until_seven(self):
         n = lambda h, m=0, bed=None: urgent.is_night(at(h, m), CHICAGO, bed)
-        self.assertEqual([n(21, 59), n(22), n(3), n(6, 59), n(7)], [False, True, True, True, False])
+        self.assertEqual([n(22, 29), n(22, 30), n(3), n(6, 59), n(7)], [False, True, True, True, False])
         self.assertEqual([n(22, 30, "23:15"), n(23, 15, "23:15"), n(2, 0, "23:15")], [False, True, True])
         self.assertEqual([n(23, 0, "00:30"), n(0, 30, "00:30"), n(6, 0, "00:30"), n(7, 0, "00:30")], [False, True, True, False])
-        self.assertEqual([n(12, 0, "09:00"), n(22, 0, "09:00")], [False, True])             # a night worker's bedtime
+        self.assertEqual([n(12, 0, "09:00"), n(22, 30, "09:00")], [False, True])            # a night worker's bedtime
+
+    def test_night_starts_at_the_bedtime_routines_show(self):
+        """Routines show 10:30 PM as the home's bedtime before anybody sets one, so night starts there too, not at 10."""
+        from hub.rules import BEDTIME, bedtime_of
+        hub = NS(settings={}, tz=CHICAGO, presence=NS(somebody=True))
+        u = urgent.Urgent(hub)
+        self.assertEqual(bedtime_of(hub.settings), BEDTIME)
+        self.assertEqual([u.matters(at(22)), u.matters(at(22, 29)), u.matters(at(22, 30))], [False, False, True])
+        hub.settings["bedtime"] = "21:45"
+        self.assertEqual([u.matters(at(21, 44)), u.matters(at(21, 45))], [False, True])
 
     def test_since_is_a_clock_until_it_would_mislead(self):
         self.assertEqual(urgent.clock(at(23, 50), CHICAGO, at(2, 0, day=20)), "11:50 PM")

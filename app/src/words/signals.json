@@ -31,7 +31,8 @@
     "waitReal": { "text": "Wait for the real thing", "where": "The second of the two ways to try a signal" },
     "waitRealLine": { "text": "For 10 minutes the hub watches for it happening, and tells you each step it saw. Checks everything.", "where": "Line under Wait for the real thing", "note": "10 minutes is WATCH_FOR in brain/hub/signals.py; change both together" },
     "afterDark": { "text": "“After dark” is set aside while you try, so a test at noon does not fail for being at noon.", "where": "Small line under the two ways to try a signal" },
-    "foot": { "text": "To add another signal, ask for it in {link} in your own words, and it appears here once you approve it.", "where": "Foot of the What the lights tell you page; {link} is the Routines button" },
+    "foot": { "text": "To add another signal, ask for it in {link} in your own words, and it appears here once you approve it.", "where": "Foot of the What the lights tell you page when the assistant is connected; {link} is the Routines button", "note": "Asking works only with the assistant connected: footConnect says so when it isn't, and a hub with no assistant at all shows neither" },
+    "footConnect": { "text": "To add another signal, connect the assistant in {link}, then ask for it in your own words.", "where": "Foot of the What the lights tell you page when the assistant can be connected but isn't; {link} is the Routines button, where Connect the assistant is" },
     "footLink": { "text": "Routines", "where": "Link-style button inside the foot of What the lights tell you; opens Routines", "note": "Must match the name of the Routines page" },
 
     "doorLoading": { "text": "Arriving, leaving, a door left open", "where": "Line under the What the lights tell you row in This home, before the page's state has loaded" },

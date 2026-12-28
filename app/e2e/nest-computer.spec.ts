@@ -127,7 +127,7 @@ test.describe('on the wall and the phone', () => {
     await page.getByRole('button', { name: 'Ask someone to do it' }).click()
     await expect(page.locator('.flow-title')).toHaveText('Send this to whoever is helping')
     await expect(page.getByLabel('The link')).toHaveValue('http://hub.local/nest?h=abc')
-    await expect(page.getByText('Without a web address for this home it works only on your Wi‑Fi', { exact: false })).toBeVisible()
+    await expect(page.getByText('Away from home isn’t on for this home, so the link works only on your Wi‑Fi', { exact: false })).toBeVisible()
     await page.screenshot({ path: test.info().outputPath('helper-link.png') })
   })
 })

@@ -62,7 +62,7 @@
     "restored": { "text": "Restored. Welcome back.", "where": "Toast when the hub comes back after restoring from a backup" },
     "phoneJoined": { "text": "{name} was added.", "where": "Toast on every screen that can see it when a new phone or screen joins the house; {name} is its name" },
     "wallScreen": { "text": "Wall screen", "where": "The name used in the joined toast for a wall screen the hub calls This wall" },
-    "phoneMoved": { "text": "This phone has moved. Add it to your home screen, then remove the old icon.", "where": "Toast after a phone opens the house's new web address from the link it was given" },
+    "phoneMoved": { "text": "This phone can use the home here now.", "where": "Toast after a phone opens the house's new web address from the link it was given", "note": "Only a page opened with an old ?move= link says this; moves go into Elyir Home since 3 October, and an old Home Screen app is left where it is (design/home-move/, A), so nothing asks to add or remove an icon" },
     "notAnswering": { "text": "{name} isn’t answering", "where": "Error toast when a tap on a device fails; {name} is the device's short name" },
 
     "wxClear": { "text": "Clear", "where": "Weather condition, beside the temperature in the side list, on the resting screen and in the weather pane" },

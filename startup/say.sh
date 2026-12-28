@@ -150,7 +150,7 @@ if last:
         else "used in " + time.strftime("%B" if time.localtime(last).tm_year == time.localtime().tm_year else "%B %Y", time.localtime(last))
     rest += " · " + when
 files = f"{size(used)} of files" if used else ""
-if system and hub: lost = f"{system}, the hub on it with its house, and {files}" if files else f"{system} and the hub on it with its house"
+if system and hub: lost = f"{system}, the hub on it with its home, and {files}" if files else f"{system} and the hub on it with its home"
 elif system and files: lost = f"{system} and {files}"
 else: lost = system or files or "everything on it"
 if sys.argv[2:] == ["hub"]:

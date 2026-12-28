@@ -862,7 +862,7 @@ Do not reopen these, and do not propose around them.
   with B's list behind its Urgent row). Under a phone's Notifications switch are two: Urgent, which sounds at any hour and
   gets through a Focus in the store app, and Needs a look, which sounds from 7 AM to 10 PM and waits for morning otherwise.
   Both start on. Urgent is a door left open, a door unlocked or the garage left open for ten minutes, at night (from
-  Bedtime, or 10 PM, until 7 AM) or with nobody home; somebody at the door, off to start; and smoke, carbon monoxide or
+  the home's bedtime, 10:30 PM until somebody sets another, until 7 AM) or with nobody home; somebody at the door, off to start; and smoke, carbon monoxide or
   water, at once. Windows are not doors. One put right says so in the same notification, without a sound, and a thing that
   stops answering has not been put right. A kind nothing in the house reports says so. Not a critical alert: a silenced
   phone stays silent, and this never stands in for a smoke alarm. Adding to the list is a decision, not a call site.
