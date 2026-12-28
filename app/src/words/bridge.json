@@ -13,8 +13,8 @@
     "knockLede": { "text": "It was just plugged in nearby, and it connects the switches in your walls that have no Wi‑Fi of their own.", "where": "Under A bridge is here." },
     "blinkingNow": { "text": "It is blinking amber right now", "where": "Caption with a pulsing dot under the drawn bridge on the first screen" },
     "nothingAdded": { "text": "Nothing is added yet", "where": "Bold line beside a lock icon on the first screen of bridge setup" },
-    "nothingAddedSub": { "text": "Until you say yes, nothing of yours is on it.", "where": "Under Nothing is added yet on the first screen of bridge setup" },
-    "thatsTheOne": { "text": "That’s the one", "where": "Main button on the first screen of bridge setup: this blinking bridge is mine, set it up", "note": "Same words as strip setup and Add (design/adding/Words.dc.html)" },
+    "nothingAddedSub": { "text": "Until you tap Add it, nothing of yours is on it.", "where": "Under Nothing is added yet on the first screen of bridge setup", "note": "Names the button below it, bridge.addIt; change both together" },
+    "addIt": { "text": "Add it", "where": "Main button on the first screen of bridge setup: add the bridge that was just plugged in", "note": "Not That’s the one: the screen announces the bridge rather than asking which it is (27 December 2026). Same words as strip setup." },
     "notMine": { "text": "Not mine", "where": "Second button on the first screen of bridge setup: not ours, stop asking" },
 
     "workingCable": { "text": "Everything it needs is going on it over the hub’s cable, which takes about a minute. You can walk away, and the wall screen will show the next step when it’s done.", "where": "Under Setting up the bridge. when the bridge is plugged into the hub's own cable" },

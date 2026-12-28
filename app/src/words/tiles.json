@@ -3,6 +3,7 @@
   "words": {
     "notAnswering": { "text": "Not answering", "where": "State line on any device card (light, thermostat, plug, camera chip, machine row) when the device is unreachable", "note": "Shown when the device's state is unavailable: the hub can't reach it, usually power or signal" },
     "alwaysOnHome": { "text": "Always on Home", "where": "Tooltip on the small pin in the corner of a card that this screen keeps on Home even when it is off" },
+    "machineMore": { "text": "{n} more", "where": "Last row on a machine's card (a fridge, a dishwasher) when its features don't all fit; opens the machine; {n} is how many are not shown" },
     "holdToOpen": { "text": "Hold to open {name}", "where": "Tooltip on a feature row inside a card (a fridge's ice maker, the light in a ceiling fan); {name} is the feature's name", "note": "A tap on the row switches the feature; a press and hold opens its own pane" },
     "withMotion": { "text": "{state} · Motion", "where": "State line of a light or switch with a motion sensor built in, while it sees someone; {state} is On, Off or On, 40%" },
 

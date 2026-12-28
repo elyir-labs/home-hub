@@ -24,8 +24,8 @@
 
     "litNow": { "text": "It is lit right now", "where": "Caption under the drawn strip on the first screen, beside a pulsing dot" },
     "nothingAdded": { "text": "Nothing is added yet", "where": "Bold line beside a lock icon on the first screen of strip setup" },
-    "nothingAddedSub": { "text": "Until you tap That’s the one, nothing of yours is on it.", "where": "Under Nothing is added yet on the first screen of strip setup", "note": "Names the button below it, strip.thatsTheOne; change both together" },
-    "thatsTheOne": { "text": "That’s the one", "where": "Main button on the first screen of strip setup: this lit strip is mine, add it", "note": "Same words as the bridge sheet and Add (design/adding/Words.dc.html)" },
+    "nothingAddedSub": { "text": "Until you tap Add it, nothing of yours is on it.", "where": "Under Nothing is added yet on the first screen of strip setup", "note": "Names the button below it, strip.addIt; change both together" },
+    "addIt": { "text": "Add it", "where": "Main button on the first screen of strip setup (also a thermostat's or a garage box's): add what just turned up; pressing its button comes next", "note": "Not That’s the one: the screen announces the thing rather than asking which it is, and the press after it is what proves it is yours (27 December 2026). Same words as the bridge sheet." },
     "notMine": { "text": "Not mine", "where": "Second button on the first screen of strip setup: this strip is not ours, stop asking" },
 
     "pressCaption": { "text": "It is lit, steady, so you can see which one you have", "where": "Caption under the drawn strip while waiting for its button to be pressed" },

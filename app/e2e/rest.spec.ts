@@ -112,7 +112,7 @@ test('waking brings the knock back, because the bridge is still knocking', async
   /* NOT like a device pane, which the house leaves behind: that was only ever this screen's, and a
      knock is the house's. It is still true when the screen comes back, so it is still on it. */
   await expect(page.locator('.sheet-back')).toHaveCSS('opacity', '1')
-  await expect(page.getByRole('button', { name: 'That\u2019s the one' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add it' })).toBeVisible()
 })
 
 test('a bridge knocking wakes the wall, the way a phone at the door does', async ({ page }) => {

@@ -300,7 +300,7 @@ onUnmounted(() => clearTimeout(settle))
 
 <template>
   <!-- --flow-i is the card's place in the row: the entrance leans on it for the stagger -->
-  <div class="bento" ref="bento" v-if="!empty" :class="flow" role="group" :aria-label="t('home.onNow')">
+  <div class="bento" ref="bento" v-if="!empty" :class="[flow, { halving: edge && !beside && fitted.left.length > 0 }]" role="group" :aria-label="t('home.onNow')">
     <template v-for="(c, i) in fitted.shown" :key="c.key">
       <PrintCard v-if="c.kind === 'print'" class="bento-card" :style="{ '--flow-i': i }" :printer="c.printer!" />
       <component v-else-if="c.kind === 'device'" :is="tile(c.device!)" class="bento-card" :class="{ going: !!going[c.device!.id], gone: !!gone[c.device!.id], kept: !!keptLine(c.device!), halved: edge && !beside && fitted.left.length > 0 && i === fitted.shown.length - 1 }" :data-kept="keptLine(c.device!) || null" :style="{ '--flow-i': i }" :device="c.device!" :always="c.always || undefined" v-hold="() => (store.opened = c.device!)" />

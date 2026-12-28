@@ -31,7 +31,7 @@ const said = (p: { name: string; home: boolean | null }) =>
   <div class="household" :aria-label="t('people.householdLabel')">
     <span class="household-line" v-if="line">{{ line }}</span>
     <span class="household-label">{{ t('people.peopleLabel') }}</span>
-    <div class="household-people">
+    <div class="household-people" data-overlap>
       <button v-for="(p, i) in people" :key="p.name" class="person" :class="{ out: p.home === false, unknown: p.home === null }" :style="{ background: personTone(i) }"
               :title="said(p)"
               :aria-label="said(p)" @click="open">{{ initials(p.name) }}</button>

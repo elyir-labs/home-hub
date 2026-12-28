@@ -222,13 +222,14 @@ async function room(r: { id: string; on: boolean }) {
   gap: 12px;
   min-width: 0;
 }
+/* What it played before goes onto a second line rather than being cut at the card's edge (27 December 2026) */
 .music-again-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   max-width: 100%;
   min-width: 0;
-  overflow: hidden;
 }
 .music-play {
   height: 40px;
@@ -244,10 +245,10 @@ async function room(r: { id: string; on: boolean }) {
 .music-again {
   flex: 0 1 auto;
   min-width: 0;
+  max-width: 100%;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  max-width: 180px;
   text-align: left;
 }
 .music-again img {

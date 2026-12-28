@@ -19,8 +19,8 @@ import Words from './words/Words.vue'
  * Setting a light strip up, on the wall.
  *
  * AN ARRIVAL, SO IT IS A SHEET, and it is deliberately the same shell, the same beats and the same
- * words as BridgeSheet: "That's the one" is the identity check here exactly as it is there and under
- * Add (design/adding/Words.dc.html). design/strip/Spine.dc.html is mostly a demonstration that a
+ * words as BridgeSheet: "Add it" lets in what turned up, and the press after it is the identity check, as
+ * it is there (design/adding/Words.dc.html; "That's the one" stays where a screen asks which it is). design/strip/Spine.dc.html is mostly a demonstration that a
  * strip needs no new flow at all -- four of its six beats are this sheet, unchanged.
  *
  * The two that are new are both here because NOTHING CAN BE READ BACK OFF A STRIP. The data line is
@@ -295,7 +295,7 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
             <span class="bridge-text"><span class="bridge-name">{{ t('strip.nothingAdded') }}</span><span class="bridge-sub">{{ t('strip.nothingAddedSub') }}</span></span>
           </div>
           <div class="flow-actions">
-            <button class="button" :class="{ busy }" @click="adopt">{{ t('strip.thatsTheOne') }}</button>
+            <button class="button" :class="{ busy }" @click="adopt">{{ t('strip.addIt') }}</button>
             <button class="button ghost" @click="dismiss">{{ t('strip.notMine') }}</button>
           </div>
         </template>

@@ -36,7 +36,7 @@ test('it knocks as a line in the band, and That\'s the one makes its own screen 
   await expect(sheet(page).locator('h2')).toHaveText('A thermostat is here.')
   await expect(sheet(page)).toContainText('A Nest on this Wi‑Fi is asking to be added.')
   await expect(sheet(page).locator('.stage')).toHaveCount(0)
-  await sheet(page).getByRole('button', { name: 'That’s the one' }).click()
+  await sheet(page).getByRole('button', { name: 'Add it' }).click()
   expect(posted).toContain('adopt')
   await expect(sheet(page).locator('h2')).toHaveText('A thermostat is here.')   // the board's heading, not a strip's Press the button on it
   const face = sheet(page).locator('.nest-face')
