@@ -16,11 +16,9 @@ from datetime import datetime
 from .happened import lasted
 from .health import when as day_of
 from .messages import said
-from .rules import BEDTIME, bedtime_of
 
 LEFT = 600                 # a door open this long has been left open
-NIGHT = tuple(int(x) for x in BEDTIME.split(":"))   # night is from the home's bedtime until seven
-MORNING = (7, 0)
+NIGHT, MORNING = (22, 0), (7, 0)   # night is from Bedtime, or ten, until seven
 AGAIN = 12 * 3600          # the same door, still not seen to, is told again no sooner than this
 RING_EVERY = 60            # one press or five in a minute is one person at the door
 
@@ -98,7 +96,7 @@ class Urgent:
         return {k: k in kinds for k in KINDS}
 
     def matters(self, now: float) -> bool:
-        return self.hub.presence.somebody is False or is_night(now, self.hub.tz, bedtime_of(self.hub.settings))
+        return self.hub.presence.somebody is False or is_night(now, self.hub.tz, self.hub.settings.get("bedtime"))
 
     # ---- what is new ----
     def take(self, now: float) -> tuple[list[dict], list[dict]]:
