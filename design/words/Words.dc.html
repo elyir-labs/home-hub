@@ -38,7 +38,7 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>5279 entries</span><span>38 flagged</span><span>Twist at the end: 1</span><span>Describes by negation: 1</span><span>Vague amount or time: 19</span><span>Semicolon or dash: 6</span><span>Reassurance: 3</span><span>Intro over one sentence: 11</span></div>
+  <div class="sum"><span>5299 entries</span><span>38 flagged</span><span>Twist at the end: 1</span><span>Describes by negation: 1</span><span>Vague amount or time: 19</span><span>Semicolon or dash: 6</span><span>Reassurance: 3</span><span>Intro over one sentence: 11</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
     <a href="#panel-routines">routines <span>144</span></a>
@@ -52,11 +52,11 @@
     <a href="#panel-printers">printers <span>60</span></a>
     <a href="#panel-rooms">rooms <span>105</span></a>
     <a href="#panel-home">home <span>75</span></a>
-    <a href="#panel-strip">strip <span>106</span></a>
+    <a href="#panel-strip">strip <span>111</span></a>
     <a href="#panel-roofline">roofline <span>72</span></a>
     <a href="#panel-switches">switches <span>151</span></a>
     <a href="#panel-bridge">bridge <span>94</span></a>
-    <a href="#panel-adding">adding <span>287</span></a>
+    <a href="#panel-adding">adding <span>294</span></a>
     <a href="#panel-things">things <span>29</span></a>
     <a href="#panel-house">house <span>100</span></a>
     <a href="#panel-hub">hub <span>75</span></a>
@@ -144,6 +144,7 @@
     <a href="#hub-strip">Hub · strip <span>66</span></a>
     <a href="#hub-suggest">Hub · suggest <span>3</span></a>
     <a href="#hub-switch-reach">Hub · switch_reach <span>80</span></a>
+    <a href="#hub-thermostat-door">Hub · thermostat_door <span>8</span></a>
     <a href="#hub-things">Hub · things <span>25</span></a>
     <a href="#hub-updates">Hub · updates <span>20</span></a>
     <a href="#hub-wallswitch">Hub · wallswitch <span>25</span></a>
@@ -6094,6 +6095,31 @@
         <td class="where">Caption under the drawn strip while waiting for its button to be pressed</td>
       </tr>
       <tr>
+        <td class="key">waitingThermostat</td>
+        <td><div class="text">Waiting for the thermostat…</div></td>
+        <td class="where">Under the press step on a thermostat's add sheet, while its own screen asks Join this home's hub?</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatAsks</td>
+        <td><div class="text">Join this home’s hub?</div></td>
+        <td class="where">The question drawn on the small picture of the thermostat's screen on its add sheet's press step, as the thermostat itself shows it</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatYes</td>
+        <td><div class="text">Yes</div></td>
+        <td class="where">The answer highlighted on the small picture of the thermostat's screen on its add sheet's press step</td>
+      </tr>
+      <tr>
+        <td class="key">workingThermostat</td>
+        <td><div class="text">It said yes, and it’s starting again to join. That takes a few seconds.</div></td>
+        <td class="where">Lede of the thermostat's add sheet after Yes was pressed on the thermostat</td>
+      </tr>
+      <tr>
+        <td class="key">stepJoining</td>
+        <td><div class="text">Joining the home</div></td>
+        <td class="where">The one step shown while a thermostat joins after its Yes</td>
+      </tr>
+      <tr>
         <td class="key">waitingPress</td>
         <td><div class="text">Waiting for the press…</div></td>
         <td class="where">Line under the picture while a new light strip's controller waits for its button to be pressed</td>
@@ -8655,6 +8681,41 @@
         <td class="key">foldedGarage</td>
         <td><div class="text">a garage door opener’s box</div></td>
         <td class="where">In the list of names under the folded waiting line in the band, for one of our garage door boxes still asking</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatKnockRow</td>
+        <td><div class="text">A thermostat is here</div></td>
+        <td class="where">Title of the line in the band, and of the row under Found nearby on Add, when a Nest running our software found the hub on the Wi‑Fi and is asking to be added</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatKnockRowSub</td>
+        <td><div class="text">New, and not added yet</div></td>
+        <td class="where">Second line of the thermostat row under Found nearby on Add</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatKnockBandSub</td>
+        <td><div class="text">Tap to add it. Its own screen will ask too.</div></td>
+        <td class="where">Second line of the thermostat line in the band</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatKnockTitle</td>
+        <td><div class="text">A thermostat is here.</div></td>
+        <td class="where">Heading of the thermostat's add sheet, first step</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatKnockLede</td>
+        <td><div class="text">A Nest on this Wi‑Fi is asking to be added.</div></td>
+        <td class="where">Lede under the heading on the thermostat's add sheet</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatKnockPress</td>
+        <td><div class="text">Its screen is asking too. Press Yes on the thermostat, with nothing to read, count or type.</div></td>
+        <td class="where">The thermostat sheet's press step, above Waiting for the thermostat; the thermostat's own screen asks Join this home's hub? at the same time<div class="note">Pinned: must say &quot;nothing to read, count or type&quot; (app/tests/adding.test.ts).</div></td>
+      </tr>
+      <tr>
+        <td class="key">foldedThermostat</td>
+        <td><div class="text">a thermostat</div></td>
+        <td class="where">In the list of names under the folded waiting line in the band, for a thermostat still asking</td>
       </tr>
       <tr>
         <td class="key">stripRow</td>
@@ -26815,6 +26876,53 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td class="key">linksFailed</td>
         <td><div class="text">The hub could not finish finding which switches hear each other. Try again in a minute.</div></td>
         <td class="where">Summary line of the Light switches sheet after finding which switches hear each other did not finish, until the next check</td>
+      </tr>
+    </table>
+  </section>
+  <section id="hub-thermostat-door">
+    <h2>thermostat_door</h2>
+    <div class="cat">Hub</div>
+    <p class="lede">A Nest running our own software asking over the home network to join the home (design/thermostat-joins/, B): what the knock is called before it has a name, why an ask failed on the wall, and the reasons a request from the thermostat is refused.</p>
+    <table>
+      <tr>
+        <td class="key">aThermostat</td>
+        <td><div class="text">A thermostat</div></td>
+        <td class="where">What a knocking thermostat is called on the add sheet and in the band before it has a name of its own</td>
+      </tr>
+      <tr>
+        <td class="key">saidNotNow</td>
+        <td><div class="text">Somebody chose Not now on the thermostat. It will ask again the next time this page is opened.</div></td>
+        <td class="where">Lede of the failure page on the thermostat's add sheet, when Not now was pressed on the thermostat's own screen</td>
+      </tr>
+      <tr>
+        <td class="key">nobodyAnswered</td>
+        <td><div class="text">Nobody pressed Yes on the thermostat. Its screen was asking for 2 minutes. Tap That’s the one again to start over.</div></td>
+        <td class="where">Lede of the failure page on the thermostat's add sheet, when two minutes passed with its question unanswered</td>
+      </tr>
+      <tr>
+        <td class="key">neverArrived</td>
+        <td><div class="text">It said yes but never reached the hub. Check it’s still on this Wi‑Fi, then open this page again.</div></td>
+        <td class="where">Lede of the failure page on the thermostat's add sheet, when the thermostat was given the hub's details and never came online</td>
+      </tr>
+      <tr>
+        <td class="key">noBroker</td>
+        <td><div class="text">The hub isn’t ready to take a thermostat yet. Try again in a minute.</div></td>
+        <td class="where">Lede of the failure page on the thermostat's add sheet, when the hub's own message service had no login to give; also the reason sent back to the thermostat</td>
+      </tr>
+      <tr>
+        <td class="key">notAThermostat</td>
+        <td><div class="text">That isn’t a thermostat asking to join.</div></td>
+        <td class="where">Reason sent back to a request to the thermostat door that names no thermostat; never shown on a screen of ours</td>
+      </tr>
+      <tr>
+        <td class="key">notTheOneAsking</td>
+        <td><div class="text">Another device is already asking as that thermostat.</div></td>
+        <td class="where">Reason sent back when a second device claims to be the thermostat that is asking; never shown on a screen of ours</td>
+      </tr>
+      <tr>
+        <td class="key">notAsking</td>
+        <td><div class="text">No thermostat is waiting for that.</div></td>
+        <td class="where">Reason sent back, or shown in an error toast, when an answer arrives for a thermostat ask that already ended</td>
       </tr>
     </table>
   </section>

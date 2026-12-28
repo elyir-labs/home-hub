@@ -22,6 +22,7 @@ from .onboarding import Onboarding
 from .provision import Provision
 from .comfort import Comfort
 from .replaced import Replaced, ReplaceError
+from .thermostat_door import ThermostatDoor, DoorError
 from .rules import Engine
 from . import rooms as rooms_mod
 from .presence import Presence, WATCHED, word as presence_word
@@ -176,6 +177,7 @@ class Hub:
         self.errand = None                 # the one errand a bridge is running for us, if any: hub/errand.py
         self.bridge = Bridges(self)        # a puck on the cable, and the ones the house has
         self.strip = Strips(self)          # a light strip knocking over Bluetooth: hub/strip.py
+        self.thermostat_door = ThermostatDoor(self)   # a Nest on our software asking over the network, through the same door
         self.door_sensor = DoorSensors(self)   # a door sensor of our own, asking and let in: hub/door_sensor.py
         self.garage = Garages(self)        # our garage door boards, as the broker shows them: hub/garage.py
         self.glow = Glow(self)             # the light behind the TV, following the picture (design/tv-glow/)
@@ -363,6 +365,7 @@ class Hub:
         asyncio.create_task(self.bridge.firmware.watch())   # a build parked by tools/dev.sh puck
         asyncio.create_task(self.strip.listen())         # the strips the house already has
         asyncio.create_task(self.garage.listen())        # and the garage door boards, so a fix can reach them
+        asyncio.create_task(self.thermostat_door.listen())   # and a thermostat coming online after its Yes
         asyncio.create_task(self.strip.watch())          # and any that start knocking
         if not getattr(self, "_elyir_task", None) or self._elyir_task.done(): self._elyir_task = asyncio.create_task(self.elyir.watch())
         self._broadcast(json.dumps({"type": "home", "home": self.home_dict()}))
@@ -2017,6 +2020,7 @@ async def strip_room(body: dict):
     hub.ready()
     try: return await hub.strip.put(str(body.get("room") or ""))
     except StripError as e: raise HTTPException(400, str(e))
+    except DoorError as e: raise HTTPException(e.status, e.words)
 
 
 @app.post("/strip/door")
@@ -4323,6 +4327,39 @@ def developer_screen_update(unit: str, request: Request):
     if not _may_restart(request): raise HTTPException(403, wording("api.updateScreenPasscode"))
     try: return hub.developer.update_screen(unit)
     except KeyError: raise HTTPException(404, wording("api.screenNotHeard"))
+
+
+@app.post("/thermostats/ask")
+async def thermostats_ask(body: dict, request: Request):
+    """A Nest on our software, on this Wi-Fi, asking to join (hub/thermostat_door.py). Open, because it has no login yet;
+    it is answered only while somebody is on Add, never from away, and never before a Yes on its own screen."""
+    if request.state.away or request.state.setup: raise HTTPException(403)
+    try: return await hub.thermostat_door.ask(body.get("unit"), body.get("key"), str(body.get("model") or ""))
+    except DoorError as e: raise HTTPException(e.status, e.words)
+
+
+@app.post("/thermostats/answer")
+async def thermostats_answer(body: dict, request: Request):
+    """Yes or Not now, pressed on the thermostat's own screen. Yes is the press, and is answered with the login, sealed."""
+    if request.state.away or request.state.setup: raise HTTPException(403)
+    try: return await hub.thermostat_door.answer(body.get("unit"), body.get("key"), body.get("yes") is True)
+    except DoorError as e: raise HTTPException(e.status, e.words)
+
+
+@app.post("/thermostats/instead")
+async def thermostats_instead(body: dict):
+    """It is instead of this one: the takeover, from the knock's own sheet."""
+    hub.ready()
+    try: return await hub.thermostat_door.instead(str(body.get("from") or ""))
+    except (DoorError, ReplaceError) as e: raise HTTPException(e.status, e.words)
+
+
+@app.post("/thermostats/as-well")
+async def thermostats_as_well():
+    """It is a thermostat as well as the others: on to its room."""
+    hub.ready()
+    try: return await hub.thermostat_door.as_well()
+    except DoorError as e: raise HTTPException(e.status, e.words)
 
 
 @app.post("/screens/report")
