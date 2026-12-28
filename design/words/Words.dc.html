@@ -38,10 +38,10 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>5300 entries</span><span>38 flagged</span><span>Twist at the end: 1</span><span>Describes by negation: 1</span><span>Vague amount or time: 19</span><span>Semicolon or dash: 6</span><span>Reassurance: 3</span><span>Intro over one sentence: 11</span></div>
+  <div class="sum"><span>5304 entries</span><span>38 flagged</span><span>Twist at the end: 1</span><span>Describes by negation: 1</span><span>Vague amount or time: 19</span><span>Semicolon or dash: 6</span><span>Reassurance: 2</span><span>Intro over one sentence: 12</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
-    <a href="#panel-routines">routines <span>144</span></a>
+    <a href="#panel-routines">routines <span>146</span></a>
     <a href="#panel-devices">devices <span>376</span></a>
     <a href="#panel-why">why <span>113</span></a>
     <a href="#panel-weather">weather <span>18</span></a>
@@ -69,7 +69,7 @@
     <a href="#panel-location">location <span>18</span></a>
     <a href="#panel-look">look <span>97</span></a>
     <a href="#panel-screen">screen <span>79</span></a>
-    <a href="#panel-signals">signals <span>34</span></a>
+    <a href="#panel-signals">signals <span>35</span></a>
     <a href="#panel-notes">notes <span>54</span></a>
     <a href="#panel-history">history <span>14</span></a>
     <a href="#panel-photos">photos <span>54</span></a>
@@ -87,7 +87,7 @@
     <a href="#panel-tv">tv <span>109</span></a>
     <a href="#panel-rest">rest <span>87</span></a>
     <a href="#panel-scenes">scenes <span>24</span></a>
-    <a href="#panel-elyir">elyir <span>52</span></a>
+    <a href="#panel-elyir">elyir <span>53</span></a>
     <a href="#panel-cameras">cameras <span>38</span></a>
     <a href="#panel-recordon">recordOn <span>45</span></a>
     <a href="#panel-nest">nest <span>65</span></a>
@@ -437,10 +437,20 @@
         <td><div class="text">Couldn't be read</div></td>
         <td class="where">Section heading over routines the hub could not read</td>
       </tr>
-      <tr>
+      <tr class="flagged">
         <td class="key">errorsLede</td>
-        <td><div class="text">Some routines on the hub have a mistake in them and are skipped until it is fixed:</div></td>
-        <td class="where">Under Couldn't be read, above the list of broken routines</td>
+        <td><div class="text"><span class="form">one</span>1 routine can’t run, so the hub skips it. Set it up again with New routine.</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> routines can’t run, so the hub skips them. Set them up again with New routine.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
+        <td class="where">Under Couldn't be read, above the names of the routines that can't run; {n} is how many<div class="note">What is wrong with each goes to the hub's log (rules.json: ...), never here: those guards are written for whoever edits the file by hand</div></td>
+      </tr>
+      <tr>
+        <td class="key">errorsFile</td>
+        <td><div class="text">The hub can’t read its routines file, so it’s still running the routines it had before.</div></td>
+        <td class="where">The only line under Couldn't be read when the routines file itself can't be read<div class="note">Engine.load keeps the previous rules running when rules.json won't parse</div></td>
+      </tr>
+      <tr>
+        <td class="key">errorsNumber</td>
+        <td><div class="text">Routine <span class="hole">{n}</span>, with no name</div></td>
+        <td class="where">A row under Couldn't be read for a routine that has no name; {n} is its place in the routines file</td>
       </tr>
       <tr>
         <td class="key">footAssistant</td>
@@ -10048,8 +10058,8 @@
       </tr>
       <tr>
         <td class="key">happenedHint</td>
-        <td><div class="text">What changed while you were out</div></td>
-        <td class="where">Second line of What happened when the hub has not said anything more particular</td>
+        <td><div class="text">What changed recently</div></td>
+        <td class="where">Second line of What happened when the hub has not said anything more particular<div class="note">Shown before the hub has said anything more particular, whether or not anybody was out, so it never says while you were out (docs/wording.md)</div></td>
       </tr>
       <tr>
         <td class="key">pageChanges</td>
@@ -11477,7 +11487,7 @@
       <tr>
         <td class="key">awayPreview</td>
         <td><div class="text">This phone works on your home Wi‑Fi. Someone with the passcode can set it to Anywhere, in People.</div></td>
-        <td class="where">The same screen's sentence in the ?away=1 preview, standing in for the hub's</td>
+        <td class="where">The same screen's sentence in the ?away=1 preview, standing in for the hub's<div class="note">A preview of phones.homeOnly, which is only said through the relay, to a home with away from home on</div></td>
       </tr>
     </table>
   </section>
@@ -13191,7 +13201,12 @@
       <tr>
         <td class="key">foot</td>
         <td><div class="text">To add another signal, ask for it in <span class="hole">{link}</span> in your own words, and it appears here once you approve it.</div></td>
-        <td class="where">Foot of the What the lights tell you page; {link} is the Routines button</td>
+        <td class="where">Foot of the What the lights tell you page when the assistant is connected; {link} is the Routines button<div class="note">Asking works only with the assistant connected: footConnect says so when it isn't, and a hub with no assistant at all shows neither</div></td>
+      </tr>
+      <tr>
+        <td class="key">footConnect</td>
+        <td><div class="text">To add another signal, connect the assistant in <span class="hole">{link}</span>, then ask for it in your own words.</div></td>
+        <td class="where">Foot of the What the lights tell you page when the assistant can be connected but isn't; {link} is the Routines button, where Connect the assistant is</td>
       </tr>
       <tr>
         <td class="key">footLink</td>
@@ -14336,10 +14351,10 @@
         <td><div class="text">This hub was set up before sharing existed, so it has no key for it yet.</div></td>
         <td class="where">Row on Share this home, on a hub set up before sharing existed</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">shareNoKeySub</td>
-        <td><div class="text">Whoever set up the hub can add one by running its installer again. Nothing else changes.</div><div class="flags"><span class="flag">Reassurance</span></div></td>
-        <td class="where">Small line under the no-key row on Share this home</td>
+        <td><div class="text">Sharing stays off until the hub has a key.</div></td>
+        <td class="where">Small line under the no-key row on Share this home<div class="note">install.sh adds the key (HUB_SHARE_TOKEN); a household can't run it, and nothing on screen adds one yet (docs/wording.md, NOT WORDS), so this says what it means rather than what to do</div></td>
       </tr>
       <tr>
         <td class="key">shareHead</td>
@@ -14820,8 +14835,8 @@
       </tr>
       <tr>
         <td class="key">whereLede</td>
-        <td><div class="text">Sunrise, sunset and the weather follow it, and it never leaves the hub.</div></td>
-        <td class="where">Under Where is home?</td>
+        <td><div class="text">The hub uses it for sunrise, sunset and the weather, and sends it to MET Norway for the forecast and to Open-Meteo and OpenStreetMap to find towns.</div></td>
+        <td class="where">Under Where is home?<div class="note">The same picker as the location sheet, so the same three services as location.lede: MET Norway for the weather, Open-Meteo for a typed town, OpenStreetMap for a point</div></td>
       </tr>
       <tr>
         <td class="key">skipForNow</td>
@@ -16000,8 +16015,8 @@
       </tr>
       <tr>
         <td class="key">phoneMoved</td>
-        <td><div class="text">This phone has moved. Add it to your home screen, then remove the old icon.</div></td>
-        <td class="where">Toast after a phone opens the house's new web address from the link it was given</td>
+        <td><div class="text">This phone can use the home here now.</div></td>
+        <td class="where">Toast after a phone opens the house's new web address from the link it was given<div class="note">Only a page opened with an old ?move= link says this; moves go into Elyir Home since 3 October, and an old Home Screen app is left where it is (design/home-move/, A), so nothing asks to add or remove an icon</div></td>
       </tr>
       <tr>
         <td class="key">notAnswering</td>
@@ -16777,8 +16792,8 @@
       </tr>
       <tr>
         <td class="key">passcodeSub</td>
-        <td><div class="text">Anyone on your Wi‑Fi can change settings right now. With a passcode, only you can. Lights and scenes still work for everyone.</div></td>
-        <td class="where">Under Set a passcode in the band</td>
+        <td><div class="text">Anyone on your Wi‑Fi can change settings right now. A passcode stops that. Lights, scenes and locks still work for everyone.</div></td>
+        <td class="where">Under Set a passcode in the band<div class="note">Lights, scenes and locks never need the passcode (passcode.lede)</div></td>
       </tr>
       <tr>
         <td class="key">locationTitle</td>
@@ -16812,13 +16827,13 @@
       </tr>
       <tr>
         <td class="key">moveTitle</td>
-        <td><div class="text">Away from home is on</div></td>
+        <td><div class="text">Open this home in Elyir Home</div></td>
         <td class="where">Title of the folded band line on a phone that should switch to the Elyir Home app, once the house works away from home</td>
       </tr>
       <tr>
         <td class="key">moveSub</td>
         <td><div class="text">Switch this phone to <span class="hole">{host}</span> once</div></td>
-        <td class="where">Under Away from home is on; {host} is where to switch to, like home.elyir.com</td>
+        <td class="where">Under Open this home in Elyir Home; {host} is where to switch to, like home.elyir.com</td>
       </tr>
       <tr>
         <td class="key">moreLabel</td>
@@ -17076,8 +17091,8 @@
       </tr>
       <tr>
         <td class="key">talkInAppSub</td>
-        <td><div class="text">Switch this phone once. Elyir Home has everything this page has, at home and away.</div></td>
-        <td class="where">Under Talking to the house works in the Elyir Home app.</td>
+        <td><div class="text">Switch this phone once. Elyir Home has everything this page has, and it can use the microphone.</div></td>
+        <td class="where">Under Talking to the house works in the Elyir Home app.<div class="note">Shown only for a home with away from home set up (offerMove in app/src/move.ts), but it may be turned off, so this doesn't promise away</div></td>
       </tr>
       <tr>
         <td class="key">switchPhone</td>
@@ -18551,13 +18566,18 @@
       </tr>
       <tr>
         <td class="key">anywhereSub</td>
-        <td><div class="text">Through this home’s web address.</div></td>
-        <td class="where">Under Anywhere on the Invite someone sheet, when the house has a web address</td>
+        <td><div class="text">On any network, not only your home’s Wi‑Fi.</div></td>
+        <td class="where">Under Anywhere on the Invite someone sheet, when away from home is set up for the house</td>
       </tr>
       <tr>
         <td class="key">anywhereLater</td>
-        <td><div class="text">Once the home has a web address, on The hub.</div></td>
-        <td class="where">Under Anywhere on the Invite someone sheet, when the house has no web address yet and the choice is grayed out</td>
+        <td><div class="text">Away from home isn’t available yet.</div></td>
+        <td class="where">Under Anywhere on the Invite someone sheet, when away from home isn't set up and the service isn't offering it, so the choice is grayed out<div class="note">offersOutside() in app/src/address.ts is false: /offer is closed, or the store app's storefront has no offer</div></td>
+      </tr>
+      <tr>
+        <td class="key">anywhereFirst</td>
+        <td><div class="text">Once away from home is on. Set a phone to Anywhere on People to start it.</div></td>
+        <td class="where">Under Anywhere on the Invite someone sheet, when the service offers away from home but the house hasn't asked for it, so the choice is grayed out<div class="note">The first phone set to Anywhere on People asks for away from home (design/one-address/, B); there is no On button anywhere else</div></td>
       </tr>
       <tr>
         <td class="key">inviteSay</td>
@@ -19352,7 +19372,7 @@
       </tr>
       <tr>
         <td class="key">atHomeOnly</td>
-        <td><div class="text">Without a web address for this home it works only on your Wi‑Fi, so the helper has to be here.</div></td>
+        <td><div class="text">Away from home isn’t on for this home, so the link works only on your Wi‑Fi and the helper has to be here.</div></td>
         <td class="where">Under the helper's link, when the house has no web address</td>
       </tr>
       <tr>
@@ -19499,8 +19519,8 @@
       </tr>
       <tr>
         <td class="key">mute</td>
-        <td><div class="text">Sound off</div></td>
-        <td class="where">Screen reader label of the round mute button on the remote page</td>
+        <td><div class="text">Mute</div></td>
+        <td class="where">Screen reader label of the round mute button on the remote page<div class="note">The key toggles: on a TV that is already muted it brings the sound back, so it isn't Sound off</div></td>
       </tr>
     </table>
   </section>
@@ -19653,13 +19673,13 @@
       </tr>
       <tr>
         <td class="key">urgentSub</td>
-        <td><div class="text">Sounds at any hour. Smoke, water leaks, and doors left open or unlocked at night or with nobody home.</div></td>
-        <td class="where">Line under Urgent in a browser or a Home Screen app<div class="note">These can't get through a Focus, so this line doesn't say they do</div></td>
+        <td><div class="text">Sounds at any hour. Smoke, carbon monoxide, water leaks, the doorbell if you turn it on, and doors left open or unlocked or the garage left open, at night or with nobody home.</div></td>
+        <td class="where">Line under Urgent in a browser or a Home Screen app<div class="note">Every kind in KINDS in brain/hub/urgent.py. These can't get through a Focus, so this line doesn't say they do</div></td>
       </tr>
       <tr>
         <td class="key">urgentSubApp</td>
-        <td><div class="text">Sounds at any hour, even in a Focus. Smoke, water leaks, and doors left open or unlocked at night or with nobody home.</div></td>
-        <td class="where">Line under Urgent in the iOS app<div class="note">Focus is Apple's name for Do Not Disturb and its kin</div></td>
+        <td><div class="text">Sounds at any hour, even in a Focus. Smoke, carbon monoxide, water leaks, the doorbell if you turn it on, and doors left open or unlocked or the garage left open, at night or with nobody home.</div></td>
+        <td class="where">Line under Urgent in the iOS app<div class="note">Every kind in KINDS in brain/hub/urgent.py. Focus is Apple's name for Do Not Disturb and its kin</div></td>
       </tr>
       <tr>
         <td class="key">look</td>
@@ -20868,7 +20888,7 @@
       </tr>
       <tr>
         <td class="key">noSharingKey</td>
-        <td><div class="text">Sharing needs a key this hub doesn't have yet. Whoever set up the hub can add one by running its installer again.</div></td>
+        <td><div class="text">Sharing needs a key this hub doesn’t have. It was set up before sharing existed.</div></td>
         <td class="where">Error on Sharing (Apple Home, Google Home and Alexa) when the hub has no key for sharing<div class="note">Only a hub set up before sharing existed has no key; install.sh adds one and changes nothing else</div></td>
       </tr>
       <tr>
@@ -20978,12 +20998,12 @@
       </tr>
       <tr>
         <td class="key">moveFromInside</td>
-        <td><div class="text">A phone can switch to the web address only while it's on this home's Wi‑Fi.</div></td>
+        <td><div class="text">A phone can switch to Elyir Home only while it’s on this home’s Wi‑Fi.</div></td>
         <td class="where">Error when a phone away from home tries to move to the house's web address</td>
       </tr>
       <tr>
         <td class="key">notAPhoneMove</td>
-        <td><div class="text">Only a phone added to this home can switch to its web address.</div></td>
+        <td><div class="text">Only a phone added to this home can switch to Elyir Home.</div></td>
         <td class="where">Error when a phone that hasn't joined the house tries to move to its web address</td>
       </tr>
       <tr>
@@ -20993,7 +21013,7 @@
       </tr>
       <tr>
         <td class="key">noAddressYet</td>
-        <td><div class="text">This home has no web address of its own yet.</div></td>
+        <td><div class="text">Elyir Home needs away from home, which isn’t on for this home.</div></td>
         <td class="where">Error when a phone tries to move to the house's web address before the house has one</td>
       </tr>
       <tr>
@@ -24426,7 +24446,7 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       <tr>
         <td class="key">homeOnly</td>
         <td><div class="text">This phone works on your home Wi‑Fi. Someone with the passcode can set it to Anywhere, in People.</div></td>
-        <td class="where">Body of the screen a phone of the house sees when it opens the house away from home and isn't set to Anywhere<div class="note">The panel recognizes this message by its start, 'This phone works on your home' (waitsToBeLetOut in app/src/move.ts), to show the heading and the 'opens by itself' line. Change both together.</div></td>
+        <td class="where">Body of the screen a phone of the house sees when it opens the house away from home and isn't set to Anywhere<div class="note">Only ever sent through the relay, which carries only a home with away from home on, and People then shows the Anywhere switch (awayOn in PeoplePage.vue), so this holds while away from home isn't on sale. The panel recognizes this message by its start, 'This phone works on your home' (waitsToBeLetOut in app/src/move.ts), to show the heading and the 'opens by itself' line. Change both together.</div></td>
       </tr>
       <tr>
         <td class="key">notYours</td>
@@ -24783,8 +24803,8 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       </tr>
       <tr>
         <td class="key">needsAddress</td>
-        <td><div class="text">Notifications reach this phone once away from home is on.</div></td>
-        <td class="where">Note handed to a phone in the store app (as push_note on its own record) when it has notifications on but the house isn't set up for away from home, so nothing can reach it<div class="note">No panel screen reads push_note yet (December 2026); it is meant for the store app's Notifications setting.</div></td>
+        <td><div class="text">Notifications in the Elyir Home app need away from home, which isn’t on for this home.</div></td>
+        <td class="where">Note handed to a phone in the store app (as push_note on its own record) when it has notifications on but the house isn't set up for away from home, so nothing can reach it<div class="note">No panel screen reads push_note yet (December 2026); it is meant for the store app's Notifications setting. Not branched on the offer: /me is asked often and the offer is a call to the service, so the line holds whether or not away from home is on sale.</div></td>
       </tr>
       <tr>
         <td class="key">cannotReach</td>

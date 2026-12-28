@@ -74,7 +74,7 @@ class Healed(ApiTest):
         self.hub.healed.take()
         [n] = self.notes()
         self.assertEqual(n["text"], "The hub: lost power 3 times this week. Each time, Device messages didn’t start again by itself.")
-        self.assertIn("memory card", n["more"])
+        self.assertIn("the hub's storage", n["more"])
         self.assertEqual(n["acts"], [{"do": "Back up", "act": "backup", "to": None}])
 
     def test_twice_is_still_news(self):

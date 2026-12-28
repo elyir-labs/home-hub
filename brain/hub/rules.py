@@ -32,6 +32,11 @@ OPS = ("is", "not", "below", "above", "between", "in")
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 
 
+def bedtime_of(settings) -> str:
+    """The home's bedtime: the one somebody set, or BEDTIME. Routines and urgent.py's night read this one answer."""
+    return settings.get("bedtime") or BEDTIME
+
+
 def _hhmm(s):
     h, m = str(s).split(":")
     h, m = int(h), int(m)
@@ -228,10 +233,26 @@ def validate(raw, rooms: set) -> tuple[list, list]:
     return good, errors
 
 
+def unrunnable(raw, good: list) -> list[dict]:
+    """The routines validate() dropped, as a person knows them: {"name"} when the routine has one, else {"n"}, its place.
+
+    The guards validate() writes are for whoever edits the file or drafts a routine, and go to the log; the Routines page
+    names what can't run instead (design/words-history/: nothing raw reaches these pages).
+    """
+    kept = {id(r) for r in good}
+    out = []
+    for i, r in enumerate(raw["rules"]):
+        if id(r) in kept: continue
+        name = r.get("name") if isinstance(r, dict) else None
+        out.append({"name": name} if isinstance(name, str) and name.strip() else {"n": i + 1})
+    return out
+
+
 class Engine:
     def __init__(self, hub):
         self.hub = hub
         self.raw, self.rules, self.errors, self._mtime = {"rules": []}, [], [], None
+        self.unreadable, self.broken = False, []   # what the Routines page says of self.errors, in a person's words
         self._last_tick = None      # when the tick last ran, so time and sun triggers fire exactly once
         self._idle_done = {}        # (rule id, room id) -> the last-seen time an idle rule already fired for
         self._cleared = {}          # room id -> when a motion sensor there last stopped seeing somebody
@@ -253,22 +274,26 @@ class Engine:
             mtime = RULES_PATH.stat().st_mtime
         except FileNotFoundError:
             self.raw, self.rules, self.errors, self._mtime = {"rules": []}, [], [], None
+            self.unreadable, self.broken = False, []
             return
         if mtime == self._mtime and not force: return
         try:
             raw = json.loads(RULES_PATH.read_text())
         except Exception as e:
             self.errors = [wording("rules.notJson", error=e)]; self._mtime = mtime
+            self.unreadable, self.broken = True, []
             log.warning("rules.json is not usable (%s); keeping the previous rules", e); return
         self.raw = raw
         self.rules, self.errors = validate(raw, set(self.hub.home.rooms))
+        self.unreadable = not (isinstance(raw, dict) and isinstance(raw.get("rules"), list))
+        self.broken = [] if self.unreadable else unrunnable(raw, self.rules)
         self._mtime = mtime
         log.info("rules loaded: %d active, %d problems", len(self.rules), len(self.errors))
         for e in self.errors: log.warning("rules.json: %s", e)
 
     def save(self, raw):
         """Replace the file, but only with something every rule of which can run."""
-        raw = {k: v for k, v in raw.items() if k not in ("valid", "errors", "bedtime")}
+        raw = {k: v for k, v in raw.items() if k not in ("valid", "errors", "unreadable", "broken", "bedtime")}
         _, errors = validate(raw, set(self.hub.home.rooms))
         if errors: raise ValueError("; ".join(errors))
         tmp = RULES_PATH.with_suffix(".tmp")
@@ -278,11 +303,12 @@ class Engine:
 
     def as_data(self):
         self.load()
-        return {**self.raw, "valid": not self.errors, "errors": self.errors, "bedtime": self.bedtime_info()}
+        return {**self.raw, "valid": not self.errors, "errors": self.errors, "unreadable": self.unreadable, "broken": self.broken,
+                "bedtime": self.bedtime_info()}
 
     # ---- bedtime: one time for the house, which routines, the TV's night face and "off at bedtime" share ----
     def bedtime(self) -> str:
-        return self.hub.settings.get("bedtime") or BEDTIME
+        return bedtime_of(self.hub.settings)
 
     def bedtime_info(self) -> dict:
         return {"at": self.bedtime(), "set": bool(self.hub.settings.get("bedtime"))}
@@ -295,7 +321,7 @@ class Engine:
     # ---- one routine at a time: what the card keeps, changes and takes away ----
     def _file(self) -> dict:
         raw = self.as_data()
-        return {k: v for k, v in raw.items() if k not in ("valid", "errors", "bedtime")}
+        return {k: v for k, v in raw.items() if k not in ("valid", "errors", "unreadable", "broken", "bedtime")}
 
     def add(self, rule: dict) -> dict:
         raw = self._file()

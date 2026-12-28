@@ -214,7 +214,7 @@ async function putOnAccount() {
       </li>
     </ul>
     <HandOverSheet v-if="handing" @close="handing = false" />
-    <InviteSheet v-if="inviting || changing" :member="changing" @close="inviting = false; changing = null" />
+    <InviteSheet v-if="inviting || changing" :member="changing" :offered="offersOutside(away, shell)" @close="inviting = false; changing = null" />
   </div>
 </template>
 

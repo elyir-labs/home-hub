@@ -78,7 +78,7 @@ export const FIRST = {
   unpacking: { line: 'Unpacking what it came with' },
   setting: { line: 'Setting up the hub' },
   downloading: { line: 'Downloading the rest of the hub' },
-  starting: { line: 'Starting the house for the first time' },
+  starting: { line: 'Starting the hub for the first time' },
   trying: { line: 'Starting a try from the USB stick', quiet: 'The drive stays as it is. It restarts once, then carries on.' },
   unasked: { line: 'Starting a try from the USB stick', quiet: 'No answer, so the drive stays as it is. It restarts once, and your phone asks about the drive.' },
   clearing: { line: 'Starting over', quiet: 'Clearing the try from the USB stick. It restarts once.' },
@@ -135,7 +135,7 @@ export const ASK = {
       foot: 'With no answer in 30 seconds, it carries on trying.',
       options: [
         { key: 'C', text: 'Carry on trying', small: 'Everything as you left it, still on the USB stick.' },
-        { key: 'D', text: 'Put it on this computer’s drive', small: 'Your house comes too. Anything on the drive is erased.' },
+        { key: 'D', text: 'Put it on this computer’s drive', small: 'Your home comes too. Anything on the drive is erased.' },
         { key: 'S', text: 'Start over', small: 'Clears the try from the stick. The drive isn’t touched.' },
       ],
     },
@@ -144,7 +144,7 @@ export const ASK = {
       foot: 'With no answer in 2 minutes, nothing is cleared: the try carries on here.',
       options: [
         { key: 'N', text: 'Start a new hub on this computer', small: 'Clears the try from the stick first.' },
-        { key: 'B', text: 'Bring the try to this computer', small: 'The same house and devices, carrying on here.' },
+        { key: 'B', text: 'Bring the try to this computer', small: 'The same home and devices, carrying on here.' },
       ],
     },
     hub: {
@@ -153,7 +153,7 @@ export const ASK = {
       options: [
         { key: 'H', text: 'Start the hub on the drive', small: 'Restarts into it. The stick can stay in.' },
         { key: 'T', text: 'Try a new one from the USB stick', small: 'The drive and its hub stay as they are.' },
-        { key: 'R', text: 'Replace it with a new hub', small: 'Erases the drive and its house. You’ll type erase next.' },
+        { key: 'R', text: 'Replace it with a new hub', small: 'Erases the drive and the home on it. You’ll type erase next.' },
       ],
     },
     // A move that stopped partway (after-move: B, 21 November 2026), asked only of somebody who just typed erase.
@@ -177,7 +177,7 @@ export const ASK = {
   backKey: [{ cap: 'Backspace', text: 'Go back' }],
   over: {
     title: 'Start over?',
-    warn: 'The house you set up in the try is cleared from the stick.<br>The devices themselves keep working; you add them again to the new hub.',
+    warn: 'The home you set up in the try is cleared from the stick.<br>The devices keep working, and you add them again to the new hub.',
     keys: [
       { cap: 'Enter', text: 'Clear the try and start a new hub' },
       { cap: 'Backspace', text: 'Go back' },

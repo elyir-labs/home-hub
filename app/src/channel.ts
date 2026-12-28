@@ -91,12 +91,12 @@ export class Channel {
       r = await this.post(`${this.pin.api}/houses/${encodeURIComponent(this.pin.house)}/call`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, ts, proof }),
       })
-    } catch { throw new Unreached('The door did not answer.', 'unanswered') }
-    if (!r.ok) throw new Unreached(`The door said ${r.status}.`, 'unanswered')
+    } catch { throw new Unreached('door unanswered', 'unanswered') }
+    if (!r.ok) throw new Unreached(`door said ${r.status}`, 'unanswered')
     const got = await r.json() as { answer?: { ok?: boolean; door?: string; sdp?: string }; ice?: { iceServers: RTCIceServer[] } }
     if (!got.answer?.ok) {
-      if (body.kind === 'knock') throw new Unreached("The house didn't know this phone.", 'refused')
-      throw new Unreached('The hub could not take the connection.', 'unanswered')
+      if (body.kind === 'knock') throw new Unreached('knock refused', 'refused')
+      throw new Unreached('connection not taken', 'unanswered')
     }
     return got
   }
@@ -115,7 +115,7 @@ export class Channel {
     const knocked = await this.call({ kind: 'knock' })
     const shown = normal(knocked.answer?.door)
     const pinned = normal(this.pin.fingerprint)
-    if (!shown || (pinned && shown !== pinned)) throw new Unreached('Something other than the hub answered.', 'impostor')
+    if (!shown || (pinned && shown !== pinned)) throw new Unreached('impostor answered', 'impostor')
     if (!pinned) { this.pin.fingerprint = shown; this.onpinned?.(shown) }
     const pc = new this.rtc({ iceServers: knocked.ice?.iceServers ?? [] })
     try {
@@ -124,10 +124,10 @@ export class Channel {
       await waitFor(pc, 'icegatheringstatechange', GATHER, () => pc.iceGatheringState === 'complete')
       const offered = await this.call({ kind: 'offer', sdp: pc.localDescription!.sdp })
       const sdp = offered.answer?.sdp || ''
-      if (fingerprintIn(sdp) !== shown) throw new Unreached('Something other than the hub answered.', 'impostor')
+      if (fingerprintIn(sdp) !== shown) throw new Unreached('impostor answered', 'impostor')
       await pc.setRemoteDescription({ type: 'answer', sdp })
       if (!(await waitFor(pc, 'connectionstatechange', this.wait, () => pc.connectionState === 'connected')))
-        throw new Unreached('The hub could not be reached from here.', 'unanswered')
+        throw new Unreached('connection never opened', 'unanswered')
     } catch (e) { pc.close(); throw e }
     this.pc = pc
     return pc

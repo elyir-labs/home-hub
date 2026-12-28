@@ -106,7 +106,7 @@ TABLE = (
             head="The hub", state="Restarted itself at {when}"),
     Message("hub.power_lost", "attention", "Each time, {part} didn’t start again by itself.", "hub",
             head="The hub", state="Lost power {count} times this week",
-            back=BACK_UP, more="A power cut can wear out the hub's memory card. A backup now means nothing is lost if it goes.",
+            back=BACK_UP, more="A power cut can damage the hub's storage. A backup now means nothing is lost if it fails.",
             also={"several": {"text": "Each time, part of the hub didn’t start again by itself."}}),
     Message("hub.part_restarted", "attention", "The hub had to start it each time.", "hub",
             head="{part!u}", state="Didn’t start by itself {count} times this week",

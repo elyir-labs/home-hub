@@ -244,6 +244,15 @@ test('the privacy page is reachable from the waitlist, and says what it keeps', 
   for (const word of ['relay', 'brain', 'entity', 'integration']) assert.ok(!new RegExp(`\\b${word}`, 'i').test(privacy), `the privacy page says ${word}`)
 })
 
+test('the privacy page names every outside service a hub or the account uses, and says away from home is not on sale', () => {
+  const privacy = text(readFileSync(path.join(HERE, 'privacy.html'), 'utf8'))
+  for (const who of ['GitHub', 'Docker Hub', 'MET Norway', 'Hugging Face', 'Radio Browser', 'Let’s Encrypt', 'Stripe', 'Resend', 'Turnstile'])
+    assert.ok(privacy.includes(who), `the privacy page leaves out ${who}`)
+  assert.match(privacy, /3D printers, on every hub, whether or not you have one\./)
+  assert.match(privacy, /Away from home isn’t on sale yet\./)
+  assert.doesNotMatch(privacy, /Paying isn't set up yet/)
+})
+
 /* The width and height a JPEG says it is, from its first frame header. */
 const jpegSize = (buf) => {
   for (let i = 2; i < buf.length;) {

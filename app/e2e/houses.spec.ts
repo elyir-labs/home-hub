@@ -551,7 +551,7 @@ test('what this phone is told: two kinds, each with a switch, and the list behin
   await expect(part.locator('.hs-set')).toHaveCount(0)                      // nothing to choose while they are off
   await part.getByRole('switch', { name: 'Notifications' }).click()
   await expect(part.locator('.hs-set li')).toHaveText([
-    'UrgentSounds at any hour, even in a Focus. Smoke, water leaks, and doors left open or unlocked at night or with nobody home.',
+    'UrgentSounds at any hour, even in a Focus. Smoke, carbon monoxide, water leaks, the doorbell if you turn it on, and doors left open or unlocked or the garage left open, at night or with nobody home.',
     'Needs a lookSounds from 7 AM to 10 PM. At night, it waits until 7 AM.'])
   await expect(part.getByRole('switch', { checked: true })).toHaveCount(3)
 

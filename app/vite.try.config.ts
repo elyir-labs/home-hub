@@ -5,6 +5,10 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { fileURLToPath, URL } from 'node:url'
+import { readFileSync } from 'node:fs'
+
+const TITLE = 'Try Elyir Home Hub'
+const manifest = JSON.parse(readFileSync(new URL('./public/manifest.json', import.meta.url), 'utf8'))
 
 export default defineConfig({
   base: '/try/',
@@ -12,7 +16,20 @@ export default defineConfig({
     vue(),
     {
       name: 'enter-through-try',
-      transformIndexHtml: { order: 'pre', handler: html => html.replace('/src/main.ts', '/src/try.ts') },
+      transformIndexHtml: {
+        order: 'pre',
+        handler: html => html.replace('/src/main.ts', '/src/try.ts').replace('<title>Home</title>', `<title>${TITLE}</title>`)
+          .replace('href="/manifest.json"', 'href="/try/try.webmanifest"'),
+      },
+    },
+    {
+      // The hub's own manifest opens the hub's own front page. Here that is the website's, so a pretend home saved to a
+      // Home Screen gets a name and a start of its own, at /try/.
+      name: 'try-manifest',
+      generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'try.webmanifest', source: JSON.stringify({ ...manifest, name: TITLE, short_name: 'Try it',
+          start_url: '/try/', scope: '/try/', icons: manifest.icons.map((i: { src: string }) => ({ ...i, src: i.src.replace(/^\//, '') })) }) })
+      },
     },
   ],
   build: {

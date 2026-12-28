@@ -12,7 +12,7 @@ import { store, notify } from './store'
 import Icon from './Icon.vue'
 import { t } from './words'
 
-const props = defineProps<{ member?: Member | null }>()
+const props = defineProps<{ member?: Member | null; offered?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const editing = computed(() => !!props.member)
@@ -79,7 +79,7 @@ async function takeOff() {
         <p class="inv-cap">{{ t('elyir.whereCap') }}</p>
         <div class="inv-choice" role="radiogroup" :aria-label="t('elyir.whereCap')">
           <button role="radio" :aria-checked="place === 'home'" @click="place = 'home'"><span class="inv-radio"></span><span><span class="inv-t">{{ t('elyir.home') }}</span><span class="inv-s">{{ t('elyir.homeSub') }}</span></span></button>
-          <button role="radio" :aria-checked="place === 'anywhere'" :disabled="!hasAddress" @click="place = 'anywhere'"><span class="inv-radio"></span><span><span class="inv-t">{{ t('elyir.anywhere') }}</span><span class="inv-s">{{ hasAddress ? t('elyir.anywhereSub') : t('elyir.anywhereLater') }}</span></span></button>
+          <button role="radio" :aria-checked="place === 'anywhere'" :disabled="!hasAddress" @click="place = 'anywhere'"><span class="inv-radio"></span><span><span class="inv-t">{{ t('elyir.anywhere') }}</span><span class="inv-s">{{ hasAddress ? t('elyir.anywhereSub') : offered ? t('elyir.anywhereFirst') : t('elyir.anywhereLater') }}</span></span></button>
         </div>
 
         <p class="inv-say" v-if="!editing">{{ t('elyir.inviteSay', { house }) }}</p>

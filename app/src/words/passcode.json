@@ -23,6 +23,6 @@
     "canceled": { "text": "That needs the passcode.", "where": "Error when somebody closes the passcode prompt without typing it", "note": "Most screens recognize this one and show nothing, since the person chose to stop" },
     "notInHouse": { "text": "This phone hasn’t been added to this home yet.", "where": "Error when a phone that has not joined the house tries to change something; the join screen opens with it" },
     "notOpen": { "text": "This home isn’t open to this phone.", "where": "Screen shown instead of the house on a phone away from home, when the hub refused without saying why", "note": "Usually the hub sends its own sentence instead" },
-    "awayPreview": { "text": "This phone works on your home Wi‑Fi. Someone with the passcode can set it to Anywhere, in People.", "where": "The same screen's sentence in the ?away=1 preview, standing in for the hub's" }
+    "awayPreview": { "text": "This phone works on your home Wi‑Fi. Someone with the passcode can set it to Anywhere, in People.", "where": "The same screen's sentence in the ?away=1 preview, standing in for the hub's", "note": "A preview of phones.homeOnly, which is only said through the relay, to a home with away from home on" }
   }
 }
