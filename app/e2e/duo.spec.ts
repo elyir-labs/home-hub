@@ -34,18 +34,40 @@ const pastTheColumn = (page: Page, edge: number) => page.evaluate((edge) => {
 }, edge)
 
 test.describe('the Duo closed', () => {
-  test('the bar is on its side in the column, under the clock, in its order', async ({ page }) => {
-    await withInsets(page, CLOSED, { right: COLUMN })
+  /* the slim rail (design/duo/, slim rail A, 26 December 2026): icons only, low in the column under the thumb, the
+     places, Add and the menu, then the orb at the foot; the phone's clock and Wi-Fi keep the top of the column */
+  test('the bar is a slim rail of icons low in the column, the orb at its foot', async ({ page }) => {
+    await withInsets(page, CLOSED, { right: COLUMN, bottom: 30 })
     await page.goto('/?face=paper&at=19:40', { waitUntil: 'networkidle' })
     await expect(page.locator('.shell')).toHaveAttribute('data-column', 'right')
     const dock = (await page.locator('.dock-body').boundingBox())!
     expect(dock.x).toBeGreaterThanOrEqual(CLOSED.width - COLUMN)
     expect(dock.x + dock.width).toBeLessThanOrEqual(CLOSED.width)
+    expect(dock.width).toBeLessThanOrEqual(48)
     expect(dock.height).toBeGreaterThan(dock.width * 3)
-    expect(dock.y).toBeGreaterThan(150)                    // the phone's clock and Wi-Fi are above it
-    expect(dock.y + dock.height).toBeLessThan(CLOSED.height)
-    const got = await order(page)
-    expect(got).toEqual(['orb', 'places:Evening|Rooms|Cameras', 'add', 'house'])
+    expect(dock.y).toBeGreaterThan(CLOSED.height / 3)                       // well under the phone's clock and Wi-Fi
+    expect(CLOSED.height - (dock.y + dock.height)).toBeGreaterThanOrEqual(26) // and clear of the home bar
+    expect(CLOSED.height - (dock.y + dock.height)).toBeLessThanOrEqual(40)
+    expect(await order(page)).toEqual(['places:Evening|Rooms|Cameras', 'add', 'house', 'orb'])
+    const names = await page.locator('.dock-place span').evaluateAll(els => els.map(e => e.getBoundingClientRect().width))
+    for (const w of names) expect(w).toBeLessThanOrEqual(1)                  // icons only; the names are for a screen reader
+    const orb = (await page.locator('.bottombar .say-orb').boundingBox())!
+    expect(orb.x).toBeGreaterThanOrEqual(dock.x)
+    expect(orb.x + orb.width).toBeLessThanOrEqual(dock.x + dock.width)
+  })
+
+  test('the top right is only the person signed in on this phone, with no way to add somebody there', async ({ page }) => {
+    await page.route('**/phones/me', async route => {
+      const me = await (await route.fetch()).json()
+      await route.fulfill({ json: { ...me, phone: { ...(me.phone ?? { id: 'p1', name: 'iPhone', kind: 'phone', joined: 0, expires: null, remote: false, last_seen: null, how: 'account', me: true }), account: { email: 'jordan@example.com', role: 'owner' } } } })
+    })
+    await withInsets(page, CLOSED, { right: COLUMN })
+    await page.goto('/?face=paper&at=19:40', { waitUntil: 'networkidle' })
+    await expect(page.locator('.topbar-me')).toHaveText('J')
+    await expect(page.locator('.household')).toHaveCount(0)
+    await expect(page.locator('.person.add')).toHaveCount(0)
+    await page.locator('.topbar-me').click()
+    await expect(page.locator('.phones').first()).toBeVisible()   // People, where adding somebody now lives
   })
 
   test('the picture runs under the column and nothing else does', async ({ page }) => {
@@ -103,6 +125,21 @@ test.describe('the Duo open', () => {
     expect(await pastTheColumn(page, OPEN.width - COLUMN)).toEqual([])
   })
 
+  test('a card that needs more height than its row costs a row, never a card cut off at the foot', async ({ page }) => {
+    /* a playing TV's cover, buttons and volume do not shrink to a short row (26 December 2026); here every card is
+       made too tall for two rows, as on that phone, and the grid has to give a row back */
+    await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+      const s = document.createElement('style'); s.textContent = '.bento > * { min-height: 175px !important }'; document.head.appendChild(s)
+    }))
+    await withInsets(page, OPEN, { right: COLUMN, bottom: 30 })
+    await page.goto('/?face=glass&at=20:59', { waitUntil: 'networkidle' })
+    await expect(page.locator('.shell')).toHaveAttribute('data-column', 'right')
+    const foot = await page.locator('.bento').evaluate(el => el.parentElement!.getBoundingClientRect().bottom)
+    await expect.poll(() => page.locator('.bento > *').evaluateAll(els => Math.max(...els.map(e => e.getBoundingClientRect().bottom))))
+      .toBeLessThanOrEqual(foot + 1)
+    await expect(page.locator('.bento-card').filter({ hasText: /more/ })).toHaveCount(1)
+  })
+
   test('Rooms is the rooms down the left and the open room beside them', async ({ page }) => {
     await withInsets(page, OPEN, { right: COLUMN })
     await page.goto('/?face=paper&at=19:40', { waitUntil: 'networkidle' })
@@ -121,6 +158,34 @@ test.describe('the Duo open', () => {
     await expect(page.locator('.split-pane .back:not(.room-edit)')).toHaveCount(0)        // nothing to go back to: the list is beside it
     expect(await pastTheColumn(page, OPEN.width - COLUMN)).toEqual([])
   })
+
+  test('the panes run to the foot as drawn, and what scrolls ends clear of the home bar', async ({ page }) => {
+    await withInsets(page, OPEN, { right: COLUMN, bottom: 30 })
+    await page.goto('/?face=glass&at=19:40', { waitUntil: 'networkidle' })
+    await page.locator('.dock-place', { hasText: 'Rooms' }).click()
+    await expect(page.locator('.split-pane h1')).toBeVisible()
+    await expect.poll(() => page.evaluate(() => ['.split-rooms', '.split-pane'].map(s => Math.round(innerHeight - document.querySelector(s)!.getBoundingClientRect().bottom))))
+      .toEqual([18, 18])   // once the page has finished arriving
+    const ends = await page.evaluate(() => ['.split-rooms', '.split-scroll'].map(s => {
+      const e = document.querySelector(s)!; e.scrollTop = e.scrollHeight
+      const last = [...e.querySelectorAll('.split-room, .tile')].pop()!.getBoundingClientRect()
+      return Math.round(e.getBoundingClientRect().bottom - last.bottom)
+    }))
+    for (const gap of ends) expect(gap).toBeGreaterThanOrEqual(30)
+  })
+})
+
+/* An iPhone bringing an app back from the background says its column late, with no resize after it (26 December
+   2026): the panel looks again when it is shown, and for a few seconds after, so the bar finds its column. */
+test('the bar finds the column the phone says late, after the app is shown again', async ({ page }) => {
+  await withInsets(page, CLOSED, {})
+  await page.goto('/?face=paper&at=19:40', { waitUntil: 'networkidle' })
+  await expect(page.locator('.shell')).not.toHaveAttribute('data-column', /./)
+  const cdp = await page.context().newCDPSession(page)
+  const full = (right: number) => ({ insets: { top: 0, topMax: 0, left: 0, leftMax: 0, bottom: 0, bottomMax: 0, right, rightMax: right } })
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))   // shown again, the column not said yet
+  await cdp.send('Emulation.setSafeAreaInsetsOverride' as any, full(COLUMN))         // ...and said a moment later
+  await expect(page.locator('.shell')).toHaveAttribute('data-column', 'right', { timeout: 4000 })
 })
 
 test.describe('screens without a column are as they were', () => {

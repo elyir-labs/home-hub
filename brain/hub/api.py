@@ -21,6 +21,8 @@ from .intents import RoomState, SERVICE, plan, rules_as_data, holds
 from .onboarding import Onboarding
 from .provision import Provision
 from .comfort import Comfort
+from .replaced import Replaced, ReplaceError
+from .thermostat_door import ThermostatDoor, DoorError
 from .rules import Engine
 from . import rooms as rooms_mod
 from .presence import Presence, WATCHED, word as presence_word
@@ -175,6 +177,7 @@ class Hub:
         self.errand = None                 # the one errand a bridge is running for us, if any: hub/errand.py
         self.bridge = Bridges(self)        # a puck on the cable, and the ones the house has
         self.strip = Strips(self)          # a light strip knocking over Bluetooth: hub/strip.py
+        self.thermostat_door = ThermostatDoor(self)   # a Nest on our software asking over the network, through the same door
         self.door_sensor = DoorSensors(self)   # a door sensor of our own, asking and let in: hub/door_sensor.py
         self.garage = Garages(self)        # our garage door boards, as the broker shows them: hub/garage.py
         self.glow = Glow(self)             # the light behind the TV, following the picture (design/tv-glow/)
@@ -228,6 +231,7 @@ class Hub:
         self.suggest = Suggestions(self)               # names and rooms for things not placed yet; proposes, never moves
         self._timers: dict[str, asyncio.Task] = {}     # things the brain will do later for a device (switch a fan off)
         self.comfort = Comfort(self)                   # a thermostat sensing its room from another sensor
+        self.replaced = Replaced(self)                 # a new thermostat in place of the old one: design/matter-thermostat/
         self._comfort_task = None
         self.provision = Provision(self)               # connects the radios, Matter and MQTT to HA itself
         self.frames = camera.Frames()                  # when each camera's picture last changed, so the panel can date it
@@ -361,6 +365,7 @@ class Hub:
         asyncio.create_task(self.bridge.firmware.watch())   # a build parked by tools/dev.sh puck
         asyncio.create_task(self.strip.listen())         # the strips the house already has
         asyncio.create_task(self.garage.listen())        # and the garage door boards, so a fix can reach them
+        asyncio.create_task(self.thermostat_door.listen())   # and a thermostat coming online after its Yes
         asyncio.create_task(self.strip.watch())          # and any that start knocking
         if not getattr(self, "_elyir_task", None) or self._elyir_task.done(): self._elyir_task = asyncio.create_task(self.elyir.watch())
         self._broadcast(json.dumps({"type": "home", "home": self.home_dict()}))
@@ -858,8 +863,8 @@ class Hub:
         if dev.capability != "camera" and dev.room_id in self.home.rooms: self.hold(self.home.rooms[dev.room_id])
 
     async def press(self, dev, key: str):
-        """A key from a remote plugged into the hub, passed on to the box the TV is showing. Not logged and no hold on
-        the room: it is somebody finding their way around an app, not doing something to the house."""
+        """A key for a streaming box, from a remote plugged into the hub or the remote page on a phone. Not logged and no
+        hold on the room: it is somebody finding their way around an app, not doing something to the house."""
         remote = dev.attrs.get("keys") and self.home.box_remotes.get(dev.id)
         command = remote and boxes.command_for(self.home.box_platform.get(dev.id, ""), key)
         if not command: raise ValueError(wording("api.boxNoKey", name=dev.name, key=key))
@@ -2015,6 +2020,7 @@ async def strip_room(body: dict):
     hub.ready()
     try: return await hub.strip.put(str(body.get("room") or ""))
     except StripError as e: raise HTTPException(400, str(e))
+    except DoorError as e: raise HTTPException(e.status, e.words)
 
 
 @app.post("/strip/door")
@@ -3133,9 +3139,28 @@ async def device_sense(device_id: str, body: dict | None = None):
     return {"ok": True, **hub.comfort.describe(dev.id)}
 
 
+@app.post("/devices/{device_id}/take-over")
+async def take_over(device_id: str, body: dict | None = None):
+    """A thermostat just added takes the old one's place (design/matter-thermostat/, C). With no body the house
+    decides: one thermostat gone quiet is taken over, otherwise the answer asks which. {"from": id} is the answer."""
+    hub.ready()
+    try:
+        if (body or {}).get("from"): return {"took": await hub.replaced.take_over(device_id, body["from"])}
+        return await hub.replaced.look(device_id)
+    except ReplaceError as e: raise HTTPException(e.status, e.words)
+
+
+@app.post("/devices/{device_id}/keep-both")
+async def keep_both(device_id: str):
+    """Keep both: the undo of a takeover, while the hub remembers it."""
+    hub.ready()
+    try: return await hub.replaced.keep_both(device_id)
+    except ReplaceError as e: raise HTTPException(e.status, e.words)
+
+
 @app.post("/devices/{device_id}/key")
 async def device_key(device_id: str, body: dict | None = None):
-    """A remote's key for the streaming box on the TV: {"key": "up"}. The words are the panel's (hub/boxes.py KEYS)."""
+    """A remote's key for a streaming box: {"key": "up"}. The words are the panel's (hub/boxes.py KEYS)."""
     hub.ready()
     dev = hub.home.devices.get(device_id)
     if not dev: raise HTTPException(404, wording("api.unknownDevice"))
@@ -4302,6 +4327,39 @@ def developer_screen_update(unit: str, request: Request):
     if not _may_restart(request): raise HTTPException(403, wording("api.updateScreenPasscode"))
     try: return hub.developer.update_screen(unit)
     except KeyError: raise HTTPException(404, wording("api.screenNotHeard"))
+
+
+@app.post("/thermostats/ask")
+async def thermostats_ask(body: dict, request: Request):
+    """A Nest on our software, on this Wi-Fi, asking to join (hub/thermostat_door.py). Open, because it has no login yet;
+    it is answered only while somebody is on Add, never from away, and never before a Yes on its own screen."""
+    if request.state.away or request.state.setup: raise HTTPException(403)
+    try: return await hub.thermostat_door.ask(body.get("unit"), body.get("key"), str(body.get("model") or ""))
+    except DoorError as e: raise HTTPException(e.status, e.words)
+
+
+@app.post("/thermostats/answer")
+async def thermostats_answer(body: dict, request: Request):
+    """Yes or Not now, pressed on the thermostat's own screen. Yes is the press, and is answered with the login, sealed."""
+    if request.state.away or request.state.setup: raise HTTPException(403)
+    try: return await hub.thermostat_door.answer(body.get("unit"), body.get("key"), body.get("yes") is True)
+    except DoorError as e: raise HTTPException(e.status, e.words)
+
+
+@app.post("/thermostats/instead")
+async def thermostats_instead(body: dict):
+    """It is instead of this one: the takeover, from the knock's own sheet."""
+    hub.ready()
+    try: return await hub.thermostat_door.instead(str(body.get("from") or ""))
+    except (DoorError, ReplaceError) as e: raise HTTPException(e.status, e.words)
+
+
+@app.post("/thermostats/as-well")
+async def thermostats_as_well():
+    """It is a thermostat as well as the others: on to its room."""
+    hub.ready()
+    try: return await hub.thermostat_door.as_well()
+    except DoorError as e: raise HTTPException(e.status, e.words)
 
 
 @app.post("/screens/report")

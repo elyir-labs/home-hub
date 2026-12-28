@@ -22,6 +22,7 @@ import { reactive } from 'vue'
 import { Channel, DOORS, type Pin } from './channel'
 import { carry, through } from './door'
 import { t } from './words'
+import { onSettle } from './settle'
 
 /** The app at its own address and at the one it is moving from (design/one-app/, A), and its dev server on its
     developer's own machine. */
@@ -45,8 +46,8 @@ export const inApp = (() => {
    height; panel.css reads it wherever it would have used 100dvh, and keeps 100dvh everywhere else. */
 export function fitFrame(root = document.documentElement) {
   const fit = () => root.style.setProperty('--app-h', `${root.clientHeight}px`)
+  onSettle(fit)
   fit()
-  window.addEventListener('resize', fit)
   return fit
 }
 if (inApp) fitFrame()

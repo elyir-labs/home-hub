@@ -38,10 +38,10 @@
 <main>
   <h1>Every word on screen</h1>
   <p class="lede">Every entry in the word catalogs, by area, with where it shows and any pattern from docs/copy.md it matches. Change a line in its catalog file, then run <code>npm run words-sheet</code> in app/.</p>
-  <div class="sum"><span>5219 entries</span><span>38 flagged</span><span>Twist at the end: 1</span><span>Describes by negation: 1</span><span>Vague amount or time: 19</span><span>Semicolon or dash: 6</span><span>Reassurance: 3</span><span>Intro over one sentence: 11</span></div>
+  <div class="sum"><span>5303 entries</span><span>38 flagged</span><span>Twist at the end: 1</span><span>Describes by negation: 1</span><span>Vague amount or time: 19</span><span>Semicolon or dash: 6</span><span>Reassurance: 2</span><span>Intro over one sentence: 12</span></div>
   <nav>
     <a href="#panel-common">common <span>22</span></a>
-    <a href="#panel-routines">routines <span>144</span></a>
+    <a href="#panel-routines">routines <span>146</span></a>
     <a href="#panel-devices">devices <span>376</span></a>
     <a href="#panel-why">why <span>113</span></a>
     <a href="#panel-weather">weather <span>18</span></a>
@@ -50,13 +50,13 @@
     <a href="#panel-power">power <span>60</span></a>
     <a href="#panel-music">music <span>71</span></a>
     <a href="#panel-printers">printers <span>60</span></a>
-    <a href="#panel-rooms">rooms <span>102</span></a>
+    <a href="#panel-rooms">rooms <span>105</span></a>
     <a href="#panel-home">home <span>75</span></a>
-    <a href="#panel-strip">strip <span>106</span></a>
+    <a href="#panel-strip">strip <span>111</span></a>
     <a href="#panel-roofline">roofline <span>72</span></a>
     <a href="#panel-switches">switches <span>151</span></a>
     <a href="#panel-bridge">bridge <span>94</span></a>
-    <a href="#panel-adding">adding <span>259</span></a>
+    <a href="#panel-adding">adding <span>294</span></a>
     <a href="#panel-things">things <span>29</span></a>
     <a href="#panel-house">house <span>100</span></a>
     <a href="#panel-hub">hub <span>75</span></a>
@@ -69,7 +69,7 @@
     <a href="#panel-location">location <span>18</span></a>
     <a href="#panel-look">look <span>97</span></a>
     <a href="#panel-screen">screen <span>79</span></a>
-    <a href="#panel-signals">signals <span>34</span></a>
+    <a href="#panel-signals">signals <span>35</span></a>
     <a href="#panel-notes">notes <span>54</span></a>
     <a href="#panel-history">history <span>14</span></a>
     <a href="#panel-photos">photos <span>54</span></a>
@@ -87,10 +87,11 @@
     <a href="#panel-tv">tv <span>109</span></a>
     <a href="#panel-rest">rest <span>87</span></a>
     <a href="#panel-scenes">scenes <span>24</span></a>
-    <a href="#panel-elyir">elyir <span>52</span></a>
+    <a href="#panel-elyir">elyir <span>53</span></a>
     <a href="#panel-cameras">cameras <span>38</span></a>
     <a href="#panel-recordon">recordOn <span>45</span></a>
     <a href="#panel-nest">nest <span>65</span></a>
+    <a href="#panel-remote">remote <span>24</span></a>
     <a href="#houses-app-houses">Houses app · houses <span>16</span></a>
     <a href="#houses-app-notifications">Houses app · notifications <span>33</span></a>
     <a href="#houses-app-adding">Houses app · adding <span>51</span></a>
@@ -115,7 +116,7 @@
     <a href="#hub-glow">Hub · glow <span>4</span></a>
     <a href="#hub-ha-setup">Hub · ha_setup <span>1</span></a>
     <a href="#hub-handover">Hub · handover <span>1</span></a>
-    <a href="#hub-happened">Hub · happened <span>134</span></a>
+    <a href="#hub-happened">Hub · happened <span>136</span></a>
     <a href="#hub-healed">Hub · healed <span>25</span></a>
     <a href="#hub-health">Hub · health <span>15</span></a>
     <a href="#hub-lock">Hub · lock <span>1</span></a>
@@ -131,6 +132,7 @@
     <a href="#hub-provision">Hub · provision <span>18</span></a>
     <a href="#hub-pusher">Hub · pusher <span>4</span></a>
     <a href="#hub-recording">Hub · recording <span>21</span></a>
+    <a href="#hub-replaced">Hub · replaced <span>3</span></a>
     <a href="#hub-restart">Hub · restart <span>34</span></a>
     <a href="#hub-roofline">Hub · roofline <span>43</span></a>
     <a href="#hub-rooms">Hub · rooms <span>11</span></a>
@@ -142,6 +144,7 @@
     <a href="#hub-strip">Hub · strip <span>66</span></a>
     <a href="#hub-suggest">Hub · suggest <span>3</span></a>
     <a href="#hub-switch-reach">Hub · switch_reach <span>80</span></a>
+    <a href="#hub-thermostat-door">Hub · thermostat_door <span>8</span></a>
     <a href="#hub-things">Hub · things <span>25</span></a>
     <a href="#hub-updates">Hub · updates <span>20</span></a>
     <a href="#hub-wallswitch">Hub · wallswitch <span>25</span></a>
@@ -434,10 +437,20 @@
         <td><div class="text">Couldn't be read</div></td>
         <td class="where">Section heading over routines the hub could not read</td>
       </tr>
-      <tr>
+      <tr class="flagged">
         <td class="key">errorsLede</td>
-        <td><div class="text">Some routines on the hub have a mistake in them and are skipped until it is fixed:</div></td>
-        <td class="where">Under Couldn't be read, above the list of broken routines</td>
+        <td><div class="text"><span class="form">one</span>1 routine can’t run, so the hub skips it. Set it up again with New routine.</div><div class="text"><span class="form">other</span><span class="hole">{n}</span> routines can’t run, so the hub skips them. Set them up again with New routine.</div><div class="flags"><span class="flag">Intro over one sentence</span></div></td>
+        <td class="where">Under Couldn't be read, above the names of the routines that can't run; {n} is how many<div class="note">What is wrong with each goes to the hub's log (rules.json: ...), never here: those guards are written for whoever edits the file by hand</div></td>
+      </tr>
+      <tr>
+        <td class="key">errorsFile</td>
+        <td><div class="text">The hub can’t read its routines file, so it’s still running the routines it had before.</div></td>
+        <td class="where">The only line under Couldn't be read when the routines file itself can't be read<div class="note">Engine.load keeps the previous rules running when rules.json won't parse</div></td>
+      </tr>
+      <tr>
+        <td class="key">errorsNumber</td>
+        <td><div class="text">Routine <span class="hole">{n}</span>, with no name</div></td>
+        <td class="where">A row under Couldn't be read for a routine that has no name; {n} is its place in the routines file</td>
       </tr>
       <tr>
         <td class="key">footAssistant</td>
@@ -5553,6 +5566,21 @@
         <td class="where">Start of the error toast when Bring it back fails; {room} is like the Kitchen, and the reason follows</td>
       </tr>
       <tr>
+        <td class="key">replacedLine</td>
+        <td><div class="text"><span class="hole">{name}</span> was replaced</div></td>
+        <td class="where">Line under a room's name, after a new thermostat took the old one's place on the Added. screen; {name} is the old one's name; Keep both follows. It stays until the screen rests<div class="note">design/matter-thermostat/, C</div></td>
+      </tr>
+      <tr>
+        <td class="key">keepBoth</td>
+        <td><div class="text">Keep both</div></td>
+        <td class="where">After {name} was replaced, on a room's line: brings the old thermostat back beside the new one</td>
+      </tr>
+      <tr>
+        <td class="key">keptBothLine</td>
+        <td><div class="text"><span class="hole">{name}</span> is back</div></td>
+        <td class="where">The same line on a room after Keep both was tapped; {name} is the old thermostat's name</td>
+      </tr>
+      <tr>
         <td class="key">back</td>
         <td><div class="text"><span class="hole">{name}</span> is back.</div></td>
         <td class="where">Toast after Bring it back restores a removed room; {name} is the room</td>
@@ -6075,6 +6103,31 @@
         <td class="key">pressCaption</td>
         <td><div class="text">It is lit, steady, so you can see which one you have</div></td>
         <td class="where">Caption under the drawn strip while waiting for its button to be pressed</td>
+      </tr>
+      <tr>
+        <td class="key">waitingThermostat</td>
+        <td><div class="text">Waiting for the thermostat…</div></td>
+        <td class="where">Under the press step on a thermostat's add sheet, while its own screen asks Join this home's hub?</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatAsks</td>
+        <td><div class="text">Join this home’s hub?</div></td>
+        <td class="where">The question drawn on the small picture of the thermostat's screen on its add sheet's press step, as the thermostat itself shows it</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatYes</td>
+        <td><div class="text">Yes</div></td>
+        <td class="where">The answer highlighted on the small picture of the thermostat's screen on its add sheet's press step</td>
+      </tr>
+      <tr>
+        <td class="key">workingThermostat</td>
+        <td><div class="text">It said yes, and it’s starting again to join. That takes a few seconds.</div></td>
+        <td class="where">Lede of the thermostat's add sheet after Yes was pressed on the thermostat</td>
+      </tr>
+      <tr>
+        <td class="key">stepJoining</td>
+        <td><div class="text">Joining the home</div></td>
+        <td class="where">The one step shown while a thermostat joins after its Yes</td>
       </tr>
       <tr>
         <td class="key">waitingPress</td>
@@ -8365,6 +8418,146 @@
         <td class="where">Joins the kinds of thing one add brought, in the Added. screen's &quot;It brought …&quot; sentence<div class="note">Every kind is joined this way, so three read &quot;a light, and a plug, and a fan&quot;.</div></td>
       </tr>
       <tr>
+        <td class="key">tookOverQuiet</td>
+        <td><div class="text">It took over from <span class="hole">{name}</span>, which stopped answering at <span class="hole">{time}</span>.</div></td>
+        <td class="where">Sentence under the Added. heading when a thermostat just added took the place of one that had stopped answering; {name} is the old one's name in bold, {time} when it went quiet, like 9:40 AM<div class="note">design/matter-thermostat/, C. The room and name fields are not shown: it took the old one's.</div></td>
+      </tr>
+      <tr>
+        <td class="key">tookOver</td>
+        <td><div class="text">It took over from <span class="hole">{name}</span>.</div></td>
+        <td class="where">Sentence under the Added. heading when a thermostat just added took the old one's place by the person's answer, while the old one was still answering; {name} is the old one's name in bold</td>
+      </tr>
+      <tr>
+        <td class="key">tookNameRoom</td>
+        <td><div class="text">Its name and room</div></td>
+        <td class="where">First tick under the took-over sentence on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C)</td>
+      </tr>
+      <tr>
+        <td class="key">tookName</td>
+        <td><div class="text">Its name</div></td>
+        <td class="where">First tick under the took-over sentence on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C), when the old one was in no room</td>
+      </tr>
+      <tr>
+        <td class="key">tookRoutine</td>
+        <td><div class="text">The <span class="hole">{routine}</span> routine</div></td>
+        <td class="where">Tick under the took-over sentence on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C), when one routine moved; {routine} is its name</td>
+      </tr>
+      <tr>
+        <td class="key">tookTwoRoutines</td>
+        <td><div class="text"><span class="hole">{a}</span> and <span class="hole">{b}</span></div></td>
+        <td class="where">Tick under the took-over sentence on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C), when two routines moved; {a} and {b} are their names</td>
+      </tr>
+      <tr>
+        <td class="key">tookRoutines</td>
+        <td><div class="text"><span class="form">one</span><span class="hole">{first}</span> and 1 other routine</div><div class="text"><span class="form">other</span><span class="hole">{first}</span> and <span class="hole">{n}</span> other routines</div></td>
+        <td class="where">Tick under the took-over sentence on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C), when three or more routines moved; {first} is the first one's name, {n} how many more</td>
+      </tr>
+      <tr>
+        <td class="key">tookFollows</td>
+        <td><div class="text">Follows the temperature in <span class="hole">{room}</span></div></td>
+        <td class="where">Tick under the took-over sentence on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C), when the old one kept another room right by its sensor; {room} is that room's name, or the sensor's</td>
+      </tr>
+      <tr>
+        <td class="key">tookMissing</td>
+        <td><div class="text"><span class="hole">{routine}</span> sets <span class="hole">{what}</span>, which this one doesn’t have.</div></td>
+        <td class="where">Line under the ticks on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C), for a routine step the new one can't do; {routine} is the routine's name, {what} the mode as the thermostat names it, like eco; a Change link follows<div class="note">The step is kept, not dropped: the routine still runs the rest.</div></td>
+      </tr>
+      <tr>
+        <td class="key">keepBoth</td>
+        <td><div class="text">Keep both instead</div></td>
+        <td class="where">Button beside Done on the Added. screen when a thermostat just added took the old one's place (design/matter-thermostat/, C); the undo: the old one comes back and the new one keeps its own name</td>
+      </tr>
+      <tr>
+        <td class="key">keptBoth</td>
+        <td><div class="text"><span class="hole">{name}</span> is back, beside this one.</div></td>
+        <td class="where">Sentence on the Added. screen after Keep both instead; {name} is the old thermostat's name; the room and name fields follow</td>
+      </tr>
+      <tr>
+        <td class="key">askOne</td>
+        <td><div class="text">Is it instead of <span class="hole">{name}</span>?</div></td>
+        <td class="where">Heading over two choices on the Added. screen, when a thermostat joined and the home's other thermostat is still answering; {name} is that one's name<div class="note">B's question, which C falls back to (design/matter-thermostat/).</div></td>
+      </tr>
+      <tr>
+        <td class="key">askMany</td>
+        <td><div class="text">Is it instead of one of these?</div></td>
+        <td class="where">Heading over the home's other thermostats on the Added. screen, when a thermostat joined and more than one other could be the one it replaced</td>
+      </tr>
+      <tr>
+        <td class="key">askInstead</td>
+        <td><div class="text">Instead of it</div></td>
+        <td class="where">First choice under Is it instead of {name}? on the Added. screen</td>
+      </tr>
+      <tr>
+        <td class="key">askInsteadSub</td>
+        <td><div class="text">It takes its name, its room and its routines. The old one comes off the home.</div></td>
+        <td class="where">Second line of Instead of it on the Added. screen</td>
+      </tr>
+      <tr>
+        <td class="key">askAsWell</td>
+        <td><div class="text">As well as it</div></td>
+        <td class="where">Second choice under Is it instead of {name}? on the Added. screen; then the usual room and name</td>
+      </tr>
+      <tr>
+        <td class="key">askAsWellMany</td>
+        <td><div class="text">As well as them</div></td>
+        <td class="where">Last choice under Is it instead of one of these? on the Added. screen; then the usual room and name</td>
+      </tr>
+      <tr>
+        <td class="key">askAsWellSub</td>
+        <td><div class="text">Two thermostats in the home.</div></td>
+        <td class="where">Second line of As well as it, or As well as them, on the Added. screen</td>
+      </tr>
+      <tr>
+        <td class="key">askAnswering</td>
+        <td><div class="text">answering</div></td>
+        <td class="where">After a thermostat's room in its row under Is it instead of one of these?, when it still answers</td>
+      </tr>
+      <tr>
+        <td class="key">askQuietSince</td>
+        <td><div class="text">not answering since <span class="hole">{time}</span></div></td>
+        <td class="where">After a thermostat's room in its row under Is it instead of one of these?; {time} is like 9:40 AM</td>
+      </tr>
+      <tr>
+        <td class="key">askQuiet</td>
+        <td><div class="text">not answering</div></td>
+        <td class="where">After a thermostat's room in its row under Is it instead of one of these?, when the hub doesn't know since when</td>
+      </tr>
+      <tr>
+        <td class="key">takeOverFailed</td>
+        <td><div class="text">Couldn’t move it over from the old one</div></td>
+        <td class="where">Start of the error toast when Instead of it fails on the Added. screen; the reason follows</td>
+      </tr>
+      <tr>
+        <td class="key">keepBothFailed</td>
+        <td><div class="text">Couldn’t keep both</div></td>
+        <td class="where">Start of the error toast when Keep both fails, on the Added. screen or the room's line; the reason follows</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatCode</td>
+        <td><div class="text">A thermostat?</div></td>
+        <td class="where">Bold start of a line under the code field on the typed-code screen (A plug, bulb or sensor › It came with a QR code)<div class="note">design/matter-thermostat/, C: the one new line on this screen.</div></td>
+      </tr>
+      <tr>
+        <td class="key">thermostatCodeSub</td>
+        <td><div class="text">Put it up first. Its code is on its own screen, in its settings.</div></td>
+        <td class="where">Rest of the A thermostat? line under the code field on the typed-code screen</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatRow</td>
+        <td><div class="text">A thermostat with a code on its screen</div></td>
+        <td class="where">First result in the brand search under Something with its own app, when the search is a start of the word thermostat and the hub can add things by code; opens the typed-code screen</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatRowSub</td>
+        <td><div class="text">It talks to the hub directly, with no account</div></td>
+        <td class="where">Second line of A thermostat with a code on its screen in the brand search</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatWord</td>
+        <td><div class="text">thermostat</div></td>
+        <td class="where">Never shown: what the brand search matches against to offer A thermostat with a code on its screen<div class="note">Match, don't display. A translation is the word for thermostat in that language.</div></td>
+      </tr>
+      <tr>
         <td class="key">kindLight</td>
         <td><div class="text">a light</div></td>
         <td class="where">What a thing turned out to be, after &quot;It turned out to be&quot; or in the list after &quot;It brought&quot;</td>
@@ -8498,6 +8691,41 @@
         <td class="key">foldedGarage</td>
         <td><div class="text">a garage door opener’s box</div></td>
         <td class="where">In the list of names under the folded waiting line in the band, for one of our garage door boxes still asking</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatKnockRow</td>
+        <td><div class="text">A thermostat is here</div></td>
+        <td class="where">Title of the line in the band, and of the row under Found nearby on Add, when a Nest running our software found the hub on the Wi‑Fi and is asking to be added</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatKnockRowSub</td>
+        <td><div class="text">New, and not added yet</div></td>
+        <td class="where">Second line of the thermostat row under Found nearby on Add</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatKnockBandSub</td>
+        <td><div class="text">Tap to add it. Its own screen will ask too.</div></td>
+        <td class="where">Second line of the thermostat line in the band</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatKnockTitle</td>
+        <td><div class="text">A thermostat is here.</div></td>
+        <td class="where">Heading of the thermostat's add sheet, first step</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatKnockLede</td>
+        <td><div class="text">A Nest on this Wi‑Fi is asking to be added.</div></td>
+        <td class="where">Lede under the heading on the thermostat's add sheet</td>
+      </tr>
+      <tr>
+        <td class="key">thermostatKnockPress</td>
+        <td><div class="text">Its screen is asking too. Press Yes on the thermostat, with nothing to read, count or type.</div></td>
+        <td class="where">The thermostat sheet's press step, above Waiting for the thermostat; the thermostat's own screen asks Join this home's hub? at the same time<div class="note">Pinned: must say &quot;nothing to read, count or type&quot; (app/tests/adding.test.ts).</div></td>
+      </tr>
+      <tr>
+        <td class="key">foldedThermostat</td>
+        <td><div class="text">a thermostat</div></td>
+        <td class="where">In the list of names under the folded waiting line in the band, for a thermostat still asking</td>
       </tr>
       <tr>
         <td class="key">stripRow</td>
@@ -9825,8 +10053,8 @@
       </tr>
       <tr>
         <td class="key">happenedHint</td>
-        <td><div class="text">What changed while you were out</div></td>
-        <td class="where">Second line of What happened when the hub has not said anything more particular</td>
+        <td><div class="text">What changed recently</div></td>
+        <td class="where">Second line of What happened when the hub has not said anything more particular<div class="note">Shown before the hub has said anything more particular, whether or not anybody was out, so it never says while you were out (docs/wording.md)</div></td>
       </tr>
       <tr>
         <td class="key">pageChanges</td>
@@ -11254,7 +11482,7 @@
       <tr>
         <td class="key">awayPreview</td>
         <td><div class="text">This phone works on your home Wi‑Fi. Someone with the passcode can set it to Anywhere, in People.</div></td>
-        <td class="where">The same screen's sentence in the ?away=1 preview, standing in for the hub's</td>
+        <td class="where">The same screen's sentence in the ?away=1 preview, standing in for the hub's<div class="note">A preview of phones.homeOnly, which is only said through the relay, to a home with away from home on</div></td>
       </tr>
     </table>
   </section>
@@ -12968,7 +13196,12 @@
       <tr>
         <td class="key">foot</td>
         <td><div class="text">To add another signal, ask for it in <span class="hole">{link}</span> in your own words, and it appears here once you approve it.</div></td>
-        <td class="where">Foot of the What the lights tell you page; {link} is the Routines button</td>
+        <td class="where">Foot of the What the lights tell you page when the assistant is connected; {link} is the Routines button<div class="note">Asking works only with the assistant connected: footConnect says so when it isn't, and a hub with no assistant at all shows neither</div></td>
+      </tr>
+      <tr>
+        <td class="key">footConnect</td>
+        <td><div class="text">To add another signal, connect the assistant in <span class="hole">{link}</span>, then ask for it in your own words.</div></td>
+        <td class="where">Foot of the What the lights tell you page when the assistant can be connected but isn't; {link} is the Routines button, where Connect the assistant is</td>
       </tr>
       <tr>
         <td class="key">footLink</td>
@@ -13679,9 +13912,9 @@
         <td class="where">Tooltip and screen reader label on a person's initials circle in the bottom bar, when the house cannot tell whether they are in; {name} is their name</td>
       </tr>
       <tr>
-        <td class="key">addPerson</td>
-        <td><div class="text">Add a person</div></td>
-        <td class="where">Screen reader label on the round + after the people's initials in the bottom bar; it opens People</td>
+        <td class="key">meSignedIn</td>
+        <td><div class="text"><span class="hole">{email}</span>, signed in on this phone</div></td>
+        <td class="where">Screen reader label on the circle with the initial of the Elyir account this phone signed in with, at the top right of the iPhone Duo; it opens People</td>
       </tr>
       <tr>
         <td class="key">dockLabel</td>
@@ -14113,10 +14346,10 @@
         <td><div class="text">This hub was set up before sharing existed, so it has no key for it yet.</div></td>
         <td class="where">Row on Share this home, on a hub set up before sharing existed</td>
       </tr>
-      <tr class="flagged">
+      <tr>
         <td class="key">shareNoKeySub</td>
-        <td><div class="text">Whoever set up the hub can add one by running its installer again. Nothing else changes.</div><div class="flags"><span class="flag">Reassurance</span></div></td>
-        <td class="where">Small line under the no-key row on Share this home</td>
+        <td><div class="text">Sharing stays off until the hub has a key.</div></td>
+        <td class="where">Small line under the no-key row on Share this home<div class="note">install.sh adds the key (HUB_SHARE_TOKEN); a household can't run it, and nothing on screen adds one yet (docs/wording.md, NOT WORDS), so this says what it means rather than what to do</div></td>
       </tr>
       <tr>
         <td class="key">shareHead</td>
@@ -14597,8 +14830,8 @@
       </tr>
       <tr>
         <td class="key">whereLede</td>
-        <td><div class="text">Sunrise, sunset and the weather follow it, and it never leaves the hub.</div></td>
-        <td class="where">Under Where is home?</td>
+        <td><div class="text">The hub uses it for sunrise, sunset and the weather, and sends it to MET Norway for the forecast and to Open-Meteo and OpenStreetMap to find towns.</div></td>
+        <td class="where">Under Where is home?<div class="note">The same picker as the location sheet, so the same three services as location.lede: MET Norway for the weather, Open-Meteo for a typed town, OpenStreetMap for a point</div></td>
       </tr>
       <tr>
         <td class="key">skipForNow</td>
@@ -15777,8 +16010,8 @@
       </tr>
       <tr>
         <td class="key">phoneMoved</td>
-        <td><div class="text">This phone has moved. Add it to your home screen, then remove the old icon.</div></td>
-        <td class="where">Toast after a phone opens the house's new web address from the link it was given</td>
+        <td><div class="text">This phone can use the home here now.</div></td>
+        <td class="where">Toast after a phone opens the house's new web address from the link it was given<div class="note">Only a page opened with an old ?move= link says this; moves go into Elyir Home since 3 October, and an old Home Screen app is left where it is (design/home-move/, A), so nothing asks to add or remove an icon</div></td>
       </tr>
       <tr>
         <td class="key">notAnswering</td>
@@ -16554,8 +16787,8 @@
       </tr>
       <tr>
         <td class="key">passcodeSub</td>
-        <td><div class="text">Anyone on your Wi‑Fi can change settings right now. With a passcode, only you can. Lights and scenes still work for everyone.</div></td>
-        <td class="where">Under Set a passcode in the band</td>
+        <td><div class="text">Anyone on your Wi‑Fi can change settings right now. A passcode stops that. Lights, scenes and locks still work for everyone.</div></td>
+        <td class="where">Under Set a passcode in the band<div class="note">Lights, scenes and locks never need the passcode (passcode.lede)</div></td>
       </tr>
       <tr>
         <td class="key">locationTitle</td>
@@ -16589,13 +16822,13 @@
       </tr>
       <tr>
         <td class="key">moveTitle</td>
-        <td><div class="text">Away from home is on</div></td>
+        <td><div class="text">Open this home in Elyir Home</div></td>
         <td class="where">Title of the folded band line on a phone that should switch to the Elyir Home app, once the house works away from home</td>
       </tr>
       <tr>
         <td class="key">moveSub</td>
         <td><div class="text">Switch this phone to <span class="hole">{host}</span> once</div></td>
-        <td class="where">Under Away from home is on; {host} is where to switch to, like home.elyir.com</td>
+        <td class="where">Under Open this home in Elyir Home; {host} is where to switch to, like home.elyir.com</td>
       </tr>
       <tr>
         <td class="key">moreLabel</td>
@@ -16853,8 +17086,8 @@
       </tr>
       <tr>
         <td class="key">talkInAppSub</td>
-        <td><div class="text">Switch this phone once. Elyir Home has everything this page has, at home and away.</div></td>
-        <td class="where">Under Talking to the house works in the Elyir Home app.</td>
+        <td><div class="text">Switch this phone once. Elyir Home has everything this page has, and it can use the microphone.</div></td>
+        <td class="where">Under Talking to the house works in the Elyir Home app.<div class="note">Shown only for a home with away from home set up (offerMove in app/src/move.ts), but it may be turned off, so this doesn't promise away</div></td>
       </tr>
       <tr>
         <td class="key">switchPhone</td>
@@ -18328,13 +18561,18 @@
       </tr>
       <tr>
         <td class="key">anywhereSub</td>
-        <td><div class="text">Through this home’s web address.</div></td>
-        <td class="where">Under Anywhere on the Invite someone sheet, when the house has a web address</td>
+        <td><div class="text">On any network, not only your home’s Wi‑Fi.</div></td>
+        <td class="where">Under Anywhere on the Invite someone sheet, when away from home is set up for the house</td>
       </tr>
       <tr>
         <td class="key">anywhereLater</td>
-        <td><div class="text">Once the home has a web address, on The hub.</div></td>
-        <td class="where">Under Anywhere on the Invite someone sheet, when the house has no web address yet and the choice is grayed out</td>
+        <td><div class="text">Away from home isn’t available yet.</div></td>
+        <td class="where">Under Anywhere on the Invite someone sheet, when away from home isn't set up and the service isn't offering it, so the choice is grayed out<div class="note">offersOutside() in app/src/address.ts is false: /offer is closed, or the store app's storefront has no offer</div></td>
+      </tr>
+      <tr>
+        <td class="key">anywhereFirst</td>
+        <td><div class="text">Once away from home is on. Set a phone to Anywhere on People to start it.</div></td>
+        <td class="where">Under Anywhere on the Invite someone sheet, when the service offers away from home but the house hasn't asked for it, so the choice is grayed out<div class="note">The first phone set to Anywhere on People asks for away from home (design/one-address/, B); there is no On button anywhere else</div></td>
       </tr>
       <tr>
         <td class="key">inviteSay</td>
@@ -19129,7 +19367,7 @@
       </tr>
       <tr>
         <td class="key">atHomeOnly</td>
-        <td><div class="text">Without a web address for this home it works only on your Wi‑Fi, so the helper has to be here.</div></td>
+        <td><div class="text">Away from home isn’t on for this home, so the link works only on your Wi‑Fi and the helper has to be here.</div></td>
         <td class="where">Under the helper's link, when the house has no web address</td>
       </tr>
       <tr>
@@ -19151,6 +19389,133 @@
         <td class="key">stop</td>
         <td><div class="text">Stop</div></td>
         <td class="where">Button on the Google Nest row under Accounts that shuts a helper's link and the helper out at once</td>
+      </tr>
+    </table>
+  </section>
+  <section id="panel-remote">
+    <h2>remote</h2>
+    <div class="cat">Panel</div>
+    <p class="lede">The remote for a streaming box on a phone (design/phone-remote/, A): a page of its own, opened from Remote in the TV's pane, with Turn on while it is off, a swipe pad, and Back, Home, play or pause and the volume.</p>
+    <table>
+      <tr>
+        <td class="key">open</td>
+        <td><div class="text">Remote</div></td>
+        <td class="where">Round button at the end of the row in a streaming box's pane; its screen reader label. On a phone it opens the remote page; on a wall or tablet it turns the pane's right-hand panel into the remote, and lights while it is</td>
+      </tr>
+      <tr>
+        <td class="key">heading</td>
+        <td><div class="text">Remote</div></td>
+        <td class="where">Small heading over the column of keys beside the swipe pad, in the right-hand panel of a streaming box's pane on a wall or tablet</td>
+      </tr>
+      <tr>
+        <td class="key">close</td>
+        <td><div class="text">Back to the room</div></td>
+        <td class="where">Screen reader label of the remote page's close button, top right</td>
+      </tr>
+      <tr>
+        <td class="key">off</td>
+        <td><div class="text">Off</div></td>
+        <td class="where">Under the TV's name at the top of the remote page while the box is off or asleep</td>
+      </tr>
+      <tr>
+        <td class="key">onHome</td>
+        <td><div class="text">On · its home screen</div></td>
+        <td class="where">Under the TV's name at the top of the remote page while the box is on with nothing open</td>
+      </tr>
+      <tr>
+        <td class="key">onIn</td>
+        <td><div class="text">On · <span class="hole">{app}</span></div></td>
+        <td class="where">Under the TV's name at the top of the remote page while an app is open; {app} is the app's name, like Netflix</td>
+      </tr>
+      <tr>
+        <td class="key">playingIn</td>
+        <td><div class="text">Playing · <span class="hole">{app}</span></div></td>
+        <td class="where">Under the TV's name at the top of the remote page while something plays; {app} is the app's name</td>
+      </tr>
+      <tr>
+        <td class="key">pausedIn</td>
+        <td><div class="text">Paused · <span class="hole">{app}</span></div></td>
+        <td class="where">Under the TV's name at the top of the remote page while something is paused; {app} is the app's name</td>
+      </tr>
+      <tr>
+        <td class="key">notAnswering</td>
+        <td><div class="text">Not answering</div></td>
+        <td class="where">Under the TV's name at the top of the remote page when the box can't be reached</td>
+      </tr>
+      <tr>
+        <td class="key">turnOn</td>
+        <td><div class="text">Turn on</div></td>
+        <td class="where">Under the big power button in the middle of the remote page while the TV is off</td>
+      </tr>
+      <tr>
+        <td class="key">turnOnWhy</td>
+        <td><div class="text">The TV comes on with it and shows its own home screen.</div></td>
+        <td class="where">Under Turn on in the middle of the remote page while the TV is off</td>
+      </tr>
+      <tr>
+        <td class="key">turnOff</td>
+        <td><div class="text">Turn off</div></td>
+        <td class="where">Screen reader label of the round power button at the top of the remote page while the TV is on</td>
+      </tr>
+      <tr>
+        <td class="key">padHint</td>
+        <td><div class="text">Swipe to move · Tap to choose</div></td>
+        <td class="where">Quiet line at the foot of the remote page's swipe pad</td>
+      </tr>
+      <tr>
+        <td class="key">pad</td>
+        <td><div class="text">Swipe pad: swipe to move, tap to choose</div></td>
+        <td class="where">Screen reader label of the remote page's swipe pad</td>
+      </tr>
+      <tr>
+        <td class="key">up</td>
+        <td><div class="text">Up</div></td>
+        <td class="where">Screen reader label of the arrow at the top edge of the swipe pad</td>
+      </tr>
+      <tr>
+        <td class="key">down</td>
+        <td><div class="text">Down</div></td>
+        <td class="where">Screen reader label of the arrow at the bottom edge of the swipe pad</td>
+      </tr>
+      <tr>
+        <td class="key">left</td>
+        <td><div class="text">Left</div></td>
+        <td class="where">Screen reader label of the arrow at the left edge of the swipe pad</td>
+      </tr>
+      <tr>
+        <td class="key">right</td>
+        <td><div class="text">Right</div></td>
+        <td class="where">Screen reader label of the arrow at the right edge of the swipe pad</td>
+      </tr>
+      <tr>
+        <td class="key">back</td>
+        <td><div class="text">Back</div></td>
+        <td class="where">Button under the swipe pad: the box's back key</td>
+      </tr>
+      <tr>
+        <td class="key">home</td>
+        <td><div class="text">Home</div></td>
+        <td class="where">Button under the swipe pad: goes to the box's own home screen<div class="note">The TV's home screen, not the house's Home tab</div></td>
+      </tr>
+      <tr>
+        <td class="key">playPause</td>
+        <td><div class="text">Play or pause</div></td>
+        <td class="where">Screen reader label of the round play/pause button under the swipe pad</td>
+      </tr>
+      <tr>
+        <td class="key">louder</td>
+        <td><div class="text">Louder</div></td>
+        <td class="where">Screen reader label of the plus half of the volume buttons on the remote page</td>
+      </tr>
+      <tr>
+        <td class="key">quieter</td>
+        <td><div class="text">Quieter</div></td>
+        <td class="where">Screen reader label of the minus half of the volume buttons on the remote page</td>
+      </tr>
+      <tr>
+        <td class="key">mute</td>
+        <td><div class="text">Mute</div></td>
+        <td class="where">Screen reader label of the round mute button on the remote page<div class="note">The key toggles: on a TV that is already muted it brings the sound back, so it isn't Sound off</div></td>
       </tr>
     </table>
   </section>
@@ -19303,13 +19668,13 @@
       </tr>
       <tr>
         <td class="key">urgentSub</td>
-        <td><div class="text">Sounds at any hour. Smoke, water leaks, and doors left open or unlocked at night or with nobody home.</div></td>
-        <td class="where">Line under Urgent in a browser or a Home Screen app<div class="note">These can't get through a Focus, so this line doesn't say they do</div></td>
+        <td><div class="text">Sounds at any hour. Smoke, carbon monoxide, water leaks, the doorbell if you turn it on, and doors left open or unlocked or the garage left open, at night or with nobody home.</div></td>
+        <td class="where">Line under Urgent in a browser or a Home Screen app<div class="note">Every kind in KINDS in brain/hub/urgent.py. These can't get through a Focus, so this line doesn't say they do</div></td>
       </tr>
       <tr>
         <td class="key">urgentSubApp</td>
-        <td><div class="text">Sounds at any hour, even in a Focus. Smoke, water leaks, and doors left open or unlocked at night or with nobody home.</div></td>
-        <td class="where">Line under Urgent in the iOS app<div class="note">Focus is Apple's name for Do Not Disturb and its kin</div></td>
+        <td><div class="text">Sounds at any hour, even in a Focus. Smoke, carbon monoxide, water leaks, the doorbell if you turn it on, and doors left open or unlocked or the garage left open, at night or with nobody home.</div></td>
+        <td class="where">Line under Urgent in the iOS app<div class="note">Every kind in KINDS in brain/hub/urgent.py. Focus is Apple's name for Do Not Disturb and its kin</div></td>
       </tr>
       <tr>
         <td class="key">look</td>
@@ -20384,7 +20749,7 @@
       <tr>
         <td class="key">boxNoKey</td>
         <td><div class="text"><span class="hole">{name}</span> doesn't take <span class="hole">{key}</span> from here.</div></td>
-        <td class="where">Error toast when a key on a remote plugged into the hub has no match on the streaming box the TV is showing; {name} is the box, {key} the key's internal name (like 'up' or 'select')<div class="note"><span class="hole">{key}</span> is an internal key name, not what the remote's button says</div></td>
+        <td class="where">Error toast when a key, from a remote plugged into the hub or the remote page on a phone, has no match on the streaming box; {name} is the box, {key} the key's internal name (like 'up' or 'select')<div class="note"><span class="hole">{key}</span> is an internal key name, not what the remote's button says</div></td>
       </tr>
       <tr>
         <td class="key">cannotBlink</td>
@@ -20518,7 +20883,7 @@
       </tr>
       <tr>
         <td class="key">noSharingKey</td>
-        <td><div class="text">Sharing needs a key this hub doesn't have yet. Whoever set up the hub can add one by running its installer again.</div></td>
+        <td><div class="text">Sharing needs a key this hub doesn’t have. It was set up before sharing existed.</div></td>
         <td class="where">Error on Sharing (Apple Home, Google Home and Alexa) when the hub has no key for sharing<div class="note">Only a hub set up before sharing existed has no key; install.sh adds one and changes nothing else</div></td>
       </tr>
       <tr>
@@ -20628,12 +20993,12 @@
       </tr>
       <tr>
         <td class="key">moveFromInside</td>
-        <td><div class="text">A phone can switch to the web address only while it's on this home's Wi‑Fi.</div></td>
+        <td><div class="text">A phone can switch to Elyir Home only while it’s on this home’s Wi‑Fi.</div></td>
         <td class="where">Error when a phone away from home tries to move to the house's web address</td>
       </tr>
       <tr>
         <td class="key">notAPhoneMove</td>
-        <td><div class="text">Only a phone added to this home can switch to its web address.</div></td>
+        <td><div class="text">Only a phone added to this home can switch to Elyir Home.</div></td>
         <td class="where">Error when a phone that hasn't joined the house tries to move to its web address</td>
       </tr>
       <tr>
@@ -20643,7 +21008,7 @@
       </tr>
       <tr>
         <td class="key">noAddressYet</td>
-        <td><div class="text">This home has no web address of its own yet.</div></td>
+        <td><div class="text">Elyir Home needs away from home, which isn’t on for this home.</div></td>
         <td class="where">Error when a phone tries to move to the house's web address before the house has one</td>
       </tr>
       <tr>
@@ -23143,6 +23508,16 @@
         <td class="where">Who changed what row; {name} is the new thing</td>
       </tr>
       <tr>
+        <td class="key">replaced</td>
+        <td><div class="text">replaced <span class="hole">{name}</span> with a new one.</div></td>
+        <td class="where">Who changed what row, when a new thermostat took the old one's place (design/matter-thermostat/); {name} is the old one's name, which the new one now has</td>
+      </tr>
+      <tr>
+        <td class="key">keptBoth</td>
+        <td><div class="text">put <span class="hole">{name}</span> back beside the new one.</div></td>
+        <td class="where">Who changed what row, after Keep both undid a thermostat taking the old one's place; {name} is the old one's name</td>
+      </tr>
+      <tr>
         <td class="key">signedIn</td>
         <td><div class="text">signed in to <span class="hole">{service}</span>.</div></td>
         <td class="where">Who changed what row: the house signed in to a service; {service} is the service's name</td>
@@ -24066,7 +24441,7 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       <tr>
         <td class="key">homeOnly</td>
         <td><div class="text">This phone works on your home Wi‑Fi. Someone with the passcode can set it to Anywhere, in People.</div></td>
-        <td class="where">Body of the screen a phone of the house sees when it opens the house away from home and isn't set to Anywhere<div class="note">The panel recognizes this message by its start, 'This phone works on your home' (waitsToBeLetOut in app/src/move.ts), to show the heading and the 'opens by itself' line. Change both together.</div></td>
+        <td class="where">Body of the screen a phone of the house sees when it opens the house away from home and isn't set to Anywhere<div class="note">Only ever sent through the relay, which carries only a home with away from home on, and People then shows the Anywhere switch (awayOn in PeoplePage.vue), so this holds while away from home isn't on sale. The panel recognizes this message by its start, 'This phone works on your home' (waitsToBeLetOut in app/src/move.ts), to show the heading and the 'opens by itself' line. Change both together.</div></td>
       </tr>
       <tr>
         <td class="key">notYours</td>
@@ -24423,8 +24798,8 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
       </tr>
       <tr>
         <td class="key">needsAddress</td>
-        <td><div class="text">Notifications reach this phone once away from home is on.</div></td>
-        <td class="where">Note handed to a phone in the store app (as push_note on its own record) when it has notifications on but the house isn't set up for away from home, so nothing can reach it<div class="note">No panel screen reads push_note yet (December 2026); it is meant for the store app's Notifications setting.</div></td>
+        <td><div class="text">Notifications in the Elyir Home app need away from home, which isn’t on for this home.</div></td>
+        <td class="where">Note handed to a phone in the store app (as push_note on its own record) when it has notifications on but the house isn't set up for away from home, so nothing can reach it<div class="note">No panel screen reads push_note yet (December 2026); it is meant for the store app's Notifications setting. Not branched on the offer: /me is asked often and the offer is a call to the service, so the line holds whether or not away from home is on sale.</div></td>
       </tr>
       <tr>
         <td class="key">cannotReach</td>
@@ -24547,6 +24922,28 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td class="key">refusedUnplugged</td>
         <td><div class="text">The drive with the recordings isn’t plugged in.</div></td>
         <td class="where">Under Delete all clips on The hub's recording page, when the drive is unplugged</td>
+      </tr>
+    </table>
+  </section>
+  <section id="hub-replaced">
+    <h2>replaced</h2>
+    <div class="cat">Hub</div>
+    <p class="lede">A new thermostat taking the old one's place, and Keep both, its undo (design/matter-thermostat/, C): the reasons these fail, shown after the panel's own words in an error toast.</p>
+    <table>
+      <tr>
+        <td class="key">notAThermostat</td>
+        <td><div class="text">That isn’t a thermostat the home has.</div></td>
+        <td class="where">Reason in the error toast after the panel's 'Couldn’t move it over from the old one', when either thermostat was removed on another screen first</td>
+      </tr>
+      <tr>
+        <td class="key">itself</td>
+        <td><div class="text">A thermostat can’t replace itself.</div></td>
+        <td class="where">Reason in the error toast after the panel's 'Couldn’t move it over from the old one'; only a malformed request reaches it</td>
+      </tr>
+      <tr>
+        <td class="key">cannotKeepBoth</td>
+        <td><div class="text">The old one can’t be brought back now.</div></td>
+        <td class="where">Reason in the error toast after the panel's 'Couldn’t keep both', when the hub no longer remembers the takeover<div class="note">The hub keeps the last 8 takeovers in memory only, so a restart forgets them.</div></td>
       </tr>
     </table>
   </section>
@@ -26499,6 +26896,53 @@ After you sign in, a page may ask for this hub's address (it may call it a Home 
         <td class="key">linksFailed</td>
         <td><div class="text">The hub could not finish finding which switches hear each other. Try again in a minute.</div></td>
         <td class="where">Summary line of the Light switches sheet after finding which switches hear each other did not finish, until the next check</td>
+      </tr>
+    </table>
+  </section>
+  <section id="hub-thermostat-door">
+    <h2>thermostat_door</h2>
+    <div class="cat">Hub</div>
+    <p class="lede">A Nest running our own software asking over the home network to join the home (design/thermostat-joins/, B): what the knock is called before it has a name, why an ask failed on the wall, and the reasons a request from the thermostat is refused.</p>
+    <table>
+      <tr>
+        <td class="key">aThermostat</td>
+        <td><div class="text">A thermostat</div></td>
+        <td class="where">What a knocking thermostat is called on the add sheet and in the band before it has a name of its own</td>
+      </tr>
+      <tr>
+        <td class="key">saidNotNow</td>
+        <td><div class="text">Somebody chose Not now on the thermostat. It will ask again the next time this page is opened.</div></td>
+        <td class="where">Lede of the failure page on the thermostat's add sheet, when Not now was pressed on the thermostat's own screen</td>
+      </tr>
+      <tr>
+        <td class="key">nobodyAnswered</td>
+        <td><div class="text">Nobody pressed Yes on the thermostat. Its screen was asking for 2 minutes. Tap That’s the one again to start over.</div></td>
+        <td class="where">Lede of the failure page on the thermostat's add sheet, when two minutes passed with its question unanswered</td>
+      </tr>
+      <tr>
+        <td class="key">neverArrived</td>
+        <td><div class="text">It said yes but never reached the hub. Check it’s still on this Wi‑Fi, then open this page again.</div></td>
+        <td class="where">Lede of the failure page on the thermostat's add sheet, when the thermostat was given the hub's details and never came online</td>
+      </tr>
+      <tr>
+        <td class="key">noBroker</td>
+        <td><div class="text">The hub isn’t ready to take a thermostat yet. Try again in a minute.</div></td>
+        <td class="where">Lede of the failure page on the thermostat's add sheet, when the hub's own message service had no login to give; also the reason sent back to the thermostat</td>
+      </tr>
+      <tr>
+        <td class="key">notAThermostat</td>
+        <td><div class="text">That isn’t a thermostat asking to join.</div></td>
+        <td class="where">Reason sent back to a request to the thermostat door that names no thermostat; never shown on a screen of ours</td>
+      </tr>
+      <tr>
+        <td class="key">notTheOneAsking</td>
+        <td><div class="text">Another device is already asking as that thermostat.</div></td>
+        <td class="where">Reason sent back when a second device claims to be the thermostat that is asking; never shown on a screen of ours</td>
+      </tr>
+      <tr>
+        <td class="key">notAsking</td>
+        <td><div class="text">No thermostat is waiting for that.</div></td>
+        <td class="where">Reason sent back, or shown in an error toast, when an answer arrives for a thermostat ask that already ended</td>
       </tr>
     </table>
   </section>

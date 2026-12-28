@@ -61,7 +61,7 @@
     "sendLede": { "text": "It opens these steps and nothing else in the home, once, until this time tomorrow.", "where": "Under Send this to whoever is helping" },
     "linkLabel": { "text": "The link", "where": "Label over the helper's link" },
     "share": { "text": "Share", "where": "Button that opens the phone's share sheet with the helper's link" },
-    "atHomeOnly": { "text": "Without a web address for this home it works only on your Wi‑Fi, so the helper has to be here.", "where": "Under the helper's link, when the house has no web address" },
+    "atHomeOnly": { "text": "Away from home isn’t on for this home, so the link works only on your Wi‑Fi and the helper has to be here.", "where": "Under the helper's link, when the house has no web address" },
     "settingUp": { "text": "Being set up", "where": "The Google Nest row under Accounts while the Nest steps are under way" },
     "byHelper": { "text": "Being set up by your helper", "where": "The Google Nest row under Accounts while somebody asked to help can still do the steps" },
     "doneOf": { "text": "{done} of {of} done", "where": "After Being set up, on the Google Nest row under Accounts" },

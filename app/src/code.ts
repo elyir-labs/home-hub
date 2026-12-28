@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { reactive } from 'vue'
 import { send, withToken } from './door'
-import { carried, inApp } from './inapp'
+import { carried, inApp, tell } from './inapp'
 import { t } from './words'
 
 /* The code on the settings. Kept for this tab only; asked for the first time something needs it. */
@@ -42,14 +42,20 @@ export async function request(url: string, init: RequestInit = {}): Promise<Resp
     const code = saved()
     const headers = withToken(new Headers(init.headers ?? {}))
     if (code) headers.set('X-Hub-Code', code)
-    return send(url, { ...init, headers }).catch(() => { throw Object.assign(new Error(NOT_ANSWERING), { plain: true, unreached: true }) })   // the channel, the hub's name at home, or this page's own origin (door.ts)
+    return send(url, { ...init, headers }).catch((e) => {
+      // A knock the house turned down is the house not knowing this phone, as a 401 says when it is asked directly.
+      if (e?.why === 'refused') return Response.json({ detail: 'phone' }, { status: 401 })
+      throw Object.assign(new Error(NOT_ANSWERING), { plain: true, unreached: true })
+    })   // the channel, the hub's name at home, or this page's own origin (door.ts)
   }
   if (inApp) await carried()
   let r = await go(), wrong = false
   for (let tries = 0; r.status === 401 && tries < 4; tries++) {
     let detail = ''
     try { detail = (await r.clone().json()).detail } catch {}
-    if (detail === 'phone') { lock.unpaired = true; throw new Error(t('passcode.notInHouse')) }
+    /* The hub answered at this address and only won't let this phone in yet, so the app must not go looking for the house
+       the long way round while the join screen is up: no live link opens until the phone is in. */
+    if (detail === 'phone') { lock.unpaired = true; tell('houses:status', { connected: true }); throw new Error(t('passcode.notInHouse')) }
     if (detail !== 'code') break
     if (!(await askCode(wrong))) throw Object.assign(new Error(CANCELED), { canceled: true })
     wrong = true

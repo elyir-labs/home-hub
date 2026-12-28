@@ -86,6 +86,26 @@ class BoxTests(ApiTest):
         self.assertEqual([c[3]["command"] for c in sent], ["up", "select", "menu", "volume_up"])
         self.assertEqual(self.hub.log.recent(subject="media_player.apple_tv"), [])
 
+    def test_a_box_says_which_keys_it_takes_so_the_phone_offers_only_those(self):
+        keys = self.box().attrs["keys"]
+        for key in ("up", "down", "left", "right", "ok", "back", "home", "play_pause", "louder", "quieter"): self.assertIn(key, keys)
+        self.assertNotIn("mute", keys)      # an Apple TV's remote has no mute
+
+    def test_a_google_tv_and_a_roku_take_the_same_keys_in_their_own_names(self):
+        for platform, sent in (("androidtv_remote", ["DPAD_UP", "DPAD_CENTER", "BACK", "HOME", "VOLUME_MUTE"]),
+                               ("roku", ["up", "select", "back", "home", "volume_mute"])):
+            with self.subTest(platform):
+                self.ha.calls.clear()
+                areas, devices, entities, states = house()
+                devices += [hardware("hw-g", "living", "Box", manufacturer="Some maker")]
+                entities += [entity("media_player.box", "hw-g", platform=platform), entity("remote.box", "hw-g", platform=platform)]
+                states += [state("media_player.box", "on", friendly_name="Box", source_list=["Netflix", "YouTube"]), state("remote.box", "on")]
+                self.hub.home.build(areas, devices, entities, states)
+                self.assertIn("mute", self.hub.home.devices["media_player.box"].attrs["keys"])
+                for key in ("up", "ok", "back", "home", "mute"):
+                    self.assertEqual(self.client.post("/devices/media_player.box/key", json={"key": key}).status_code, 200)
+                self.assertEqual([c[3]["command"] for c in self.ha.called("remote", "send_command", entity_id="remote.box")], sent)
+
     def test_a_key_is_not_a_touch_on_the_room(self):
         self.client.post("/devices/media_player.apple_tv/key", json={"key": "ok"})
         self.assertIsNone(self.hub.home.rooms["living"].hold_until)

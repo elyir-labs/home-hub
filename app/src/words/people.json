@@ -10,7 +10,7 @@
     "personHome": { "text": "{name}, home", "where": "Tooltip and screen reader label on a person's initials circle in the bottom bar, when they are home; {name} is their name" },
     "personAway": { "text": "{name}, away", "where": "Tooltip and screen reader label on a person's initials circle in the bottom bar, when they are out; {name} is their name" },
     "personNotSure": { "text": "{name}, not sure", "where": "Tooltip and screen reader label on a person's initials circle in the bottom bar, when the house cannot tell whether they are in; {name} is their name" },
-    "addPerson": { "text": "Add a person", "where": "Screen reader label on the round + after the people's initials in the bottom bar; it opens People" },
+    "meSignedIn": { "text": "{email}, signed in on this phone", "where": "Screen reader label on the circle with the initial of the Elyir account this phone signed in with, at the top right of the iPhone Duo; it opens People" },
 
     "dockLabel": { "text": "Around the home", "where": "Screen reader label for the dock, the bar along the bottom of a wall screen or tablet" },
     "dockRooms": { "text": "Rooms", "where": "Tab in the dock along the bottom of the screen, opens the Rooms tab", "note": "The tabs are three: the time of day, Rooms and Cameras (AGENTS.md §5)" },
@@ -102,7 +102,7 @@
     "shareAnythingElse": { "text": "…and anything else that speaks Matter", "where": "Under Apple Home, Google Home and Alexa in the picture at the top of Share this home" },
     "shareNoKeyHead": { "text": "Sharing", "where": "Row label on Share this home, on a hub set up before sharing existed" },
     "shareNoKey": { "text": "This hub was set up before sharing existed, so it has no key for it yet.", "where": "Row on Share this home, on a hub set up before sharing existed" },
-    "shareNoKeySub": { "text": "Whoever set up the hub can add one by running its installer again. Nothing else changes.", "where": "Small line under the no-key row on Share this home" },
+    "shareNoKeySub": { "text": "Sharing stays off until the hub has a key.", "where": "Small line under the no-key row on Share this home", "note": "install.sh adds the key (HUB_SHARE_TOKEN); a household can't run it, and nothing on screen adds one yet (docs/wording.md, NOT WORDS), so this says what it means rather than what to do" },
     "shareHead": { "text": "Share", "where": "Row label beside the switch that turns sharing on" },
     "shareOff": { "text": "Off. Nothing about this home leaves it.", "where": "Row beside the sharing switch, while sharing is off" },
     "shareThings": { "one": "1 thing", "other": "{n} things", "where": "Start of the row beside the sharing switch while sharing is on; {n} is how many things are shared, and the words go into {things} in the two entries below" },

@@ -48,6 +48,30 @@ describe('the door', () => {
     hub.close()
   })
 
+  it('lets a page on a house\'s own name knock from a browser, and no other site', async () => {
+    const rig = new Rig()
+    const key = await rig.house('jordan')
+    const hub = await dial(rig, 'jordan', key)
+    answers(hub, () => ({ body: { ok: false } }))
+    for (const origin of ['https://jordan.elyir.app', 'https://192-168-1-53.jordan.home.elyir.app', 'https://home.elyir.com']) {
+      const pre = await rig.call('OPTIONS', '/houses/jordan/call', { headers: { Origin: origin, 'Access-Control-Request-Method': 'POST' } })
+      expect(pre.status).toBe(204)
+      expect(pre.headers.get('Access-Control-Allow-Origin')).toBe(origin)
+      expect(pre.headers.get('Access-Control-Allow-Headers')).toBe('Content-Type')
+      const r = await rig.call('POST', '/houses/jordan/call', { json: {}, headers: { Origin: origin } })
+      expect(r.body).toEqual({ answer: { ok: false } })
+      expect(r.headers.get('Access-Control-Allow-Origin')).toBe(origin)
+    }
+    const gone = await rig.call('POST', '/houses/nobody/call', { json: {}, headers: { Origin: 'https://jordan.elyir.app' } })
+    expect(gone.status).toBe(404)
+    expect(gone.headers.get('Access-Control-Allow-Origin')).toBe('https://jordan.elyir.app')
+    for (const origin of ['https://evil.test', 'https://elyir.app.evil.test', 'http://jordan.elyir.app']) {
+      expect((await rig.call('OPTIONS', '/houses/jordan/call', { headers: { Origin: origin } })).status).toBe(403)
+      expect((await rig.call('POST', '/houses/jordan/call', { json: {}, headers: { Origin: origin } })).headers.get('Access-Control-Allow-Origin')).toBeNull()
+    }
+    hub.close()
+  })
+
   it("says when nobody is home, when the hub doesn't answer, and that a house nobody carries has no door", async () => {
     const rig = new Rig()
     const key = await rig.house('jordan')

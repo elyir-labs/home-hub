@@ -1,0 +1,73 @@
+/* The remote on the wall (design/wall-remote/), at 1440x900. Each board is the shipped wall pane on the pretend house
+   at 8:10 PM with only the parts a direction changes drawn again in their exact places: the right-hand panel
+   (643,298, 748x489) and the end of the round buttons' row. The values are the shipped wall's: dark glass,
+   Plus Jakarta Sans, the lamp accent, 28px panel corners, 56px round buttons. */
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #07090d; }
+.shot { position: relative; width: 1440px; height: 900px; overflow: hidden; font-family: "Plus Jakarta Sans", system-ui, sans-serif; color: #f1eee8;
+  -webkit-font-smoothing: antialiased; --ink: #f1eee8; --ink-2: #b9b5ad; --muted: #7f7d77; --edge: rgba(255,255,255,.1); --chip: rgba(255,255,255,.08);
+  --lamp-rgb: 233, 184, 114; --lamp: rgb(var(--lamp-rgb)); --lamp-ink: #2a1c07; --lamp-text: var(--lamp); }
+.shot > img.shot-img { position: absolute; inset: 0; width: 1440px; height: 900px; }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg.i.f { fill: currentColor; stroke: none; }
+
+/* the round button Remote adds at the end of the row, and the right-hand panel it changes */
+.rd { position: absolute; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); color: var(--ink); cursor: pointer; z-index: 3; }
+.rd.at-row { left: 253px; top: 413px; }
+.rd.lit { background: rgba(var(--lamp-rgb), .18); color: var(--lamp); }   /* the row's own lit, as On its own is: solid lamp in that row is power */
+.rig { position: absolute; left: 643px; top: 298px; width: 748px; height: 489px; border-radius: 28px; z-index: 2; padding: 22px;
+  background: #1f2126; border: 1px solid rgba(255,255,255,.08); display: flex; gap: 18px; }
+.lbl { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--lamp); }
+
+/* keys */
+.key { height: 60px; border-radius: 30px; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; user-select: none;
+  background: rgba(255,255,255,.07); border: 1px solid var(--edge); font-size: 17px; font-weight: 500; color: var(--ink); }
+.key.round { width: 60px; flex: none; padding: 0; }
+.key.hit, .ar.hit, .ok.hit, .vol > div.hit { background: rgba(var(--lamp-rgb), .32); }
+.keys { display: flex; gap: 12px; } .keys > .key:not(.round) { flex: 1; }
+.col { display: flex; flex-direction: column; gap: 12px; }
+.vol { display: flex; height: 60px; border-radius: 30px; background: rgba(255,255,255,.07); border: 1px solid var(--edge); overflow: hidden; }
+.vol > div { flex: 1; display: grid; place-items: center; cursor: pointer; } .vol > div + div { border-left: 1px solid var(--edge); }
+.drained { opacity: .32; pointer-events: none; }
+
+/* the swipe pad */
+.pad { position: relative; border-radius: 26px; background: linear-gradient(160deg, #2a2c33, #1a1b20); border: 1px solid rgba(255,255,255,.09);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06); cursor: pointer; user-select: none; touch-action: none; overflow: hidden; }
+.pad .hint { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 14px; color: var(--muted); pointer-events: none; }
+.pad .edge { position: absolute; color: #6f6d74; display: grid; place-items: center; }
+.pad .edge.u { top: 12px; left: 50%; transform: translateX(-50%) rotate(90deg); }
+.pad .edge.d { bottom: 44px; left: 50%; transform: translateX(-50%) rotate(-90deg); }
+.pad .edge.l { left: 12px; top: 50%; transform: translateY(-50%); }
+.pad .edge.r { right: 12px; top: 50%; transform: translateY(-50%) rotate(180deg); }
+.pad .dot { position: absolute; width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle, rgba(var(--lamp-rgb), .5), rgba(var(--lamp-rgb), 0) 70%); transition: opacity .25s; }
+.wake { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+.wake .go { width: 112px; height: 112px; border-radius: 50%; background: var(--lamp); color: var(--lamp-ink); display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 10px 40px rgba(var(--lamp-rgb), .35); }
+.wake b { font-size: 22px; font-weight: 500; } .wake small { font-size: 15px; color: var(--muted); max-width: 300px; line-height: 1.4; }
+
+/* the ring: four arrows round OK */
+.ring { position: relative; width: 340px; height: 340px; border-radius: 50%; background: rgba(255,255,255,.05); border: 1px solid var(--edge); flex: none; user-select: none; }
+.ring .ar { position: absolute; width: 92px; height: 92px; display: grid; place-items: center; color: var(--ink-2); cursor: pointer; border-radius: 50%; }
+.ring .ar.u { top: 6px; left: 124px; } .ring .ar.d { bottom: 6px; left: 124px; } .ring .ar.l { left: 6px; top: 124px; } .ring .ar.r { right: 6px; top: 124px; }
+.ring .ar.u svg { transform: rotate(90deg); } .ring .ar.d svg { transform: rotate(-90deg); } .ring .ar.r svg { transform: rotate(180deg); }
+.ring .ok { position: absolute; left: 100px; top: 100px; width: 140px; height: 140px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  background: rgba(255,255,255,.08); border: 1px solid var(--edge); font-size: 22px; font-weight: 500; }
+
+/* A: the whole screen */
+.page { position: absolute; inset: 0; z-index: 4; background: radial-gradient(120% 90% at 20% 0%, #1d1f25, #0e0f12 70%); padding: 48px 49px 44px; display: flex; gap: 40px; }
+.page .left { width: 420px; flex: none; display: flex; flex-direction: column; }
+.page .where { font-size: 15px; color: var(--ink-2); }
+.page h1 { margin: 6px 0 0; font-size: 56px; font-weight: 400; letter-spacing: -.03em; line-height: 1.05; }
+.page .st { margin-top: 10px; font-size: 19px; color: var(--muted); } .page .st b { color: var(--lamp); font-weight: 500; }
+.page .x { position: absolute; right: 32px; top: 32px; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.08); cursor: pointer; }
+.page .pad { flex: 1; margin-top: 70px; }
+
+/* notes on a board, and what a tap says */
+.why-tag { position: absolute; z-index: 9; padding: 9px 13px; border-radius: 11px; font: 15px/1.35 "Instrument Sans", system-ui, sans-serif; color: #f1eee8;
+  background: rgba(10,12,16,.92); border: 1px solid rgba(var(--lamp-rgb), .6); max-width: 320px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+.why-tag b { color: var(--lamp); font-weight: 600; }
+.toast { position: absolute; z-index: 8; left: 50%; bottom: 40px; transform: translateX(-50%); padding: 10px 16px; border-radius: 14px; font: 15px "Instrument Sans", system-ui, sans-serif;
+  background: rgba(10,12,16,.92); color: #f1eee8; border: 1px solid rgba(255,255,255,.15); opacity: 0; transition: opacity .2s; white-space: nowrap; pointer-events: none; }
+.toast.on { opacity: 1; }
+.try { position: absolute; z-index: 9; right: 12px; top: 8px; font: 12px "Instrument Sans", system-ui, sans-serif; color: #9a978f; }

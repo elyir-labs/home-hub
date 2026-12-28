@@ -265,8 +265,11 @@ onMounted(() => { loadRoutines(); loadAssistant() })
     <p class="page-status" v-if="!store.routines.length && !store.routineErrors.length && !store.drafts.length">{{ t('routines.none') }}</p>
     <div class="add-block" v-if="store.routineErrors.length">
       <h3 class="label routines-head">{{ t('routines.errorsHead') }}</h3>
-      <p class="page-status">{{ t('routines.errorsLede') }}</p>
-      <ul class="routine-errors"><li v-for="e in store.routineErrors" :key="e">{{ e }}</li></ul>
+      <p class="page-status" v-if="store.routinesUnreadable">{{ t('routines.errorsFile') }}</p>
+      <template v-else>
+        <p class="page-status">{{ t('routines.errorsLede', { n: store.routinesBroken.length || store.routineErrors.length }) }}</p>
+        <ul class="routine-errors"><li v-for="(b, i) in store.routinesBroken" :key="i">{{ b.name ?? t('routines.errorsNumber', { n: b.n ?? i + 1 }) }}</li></ul>
+      </template>
     </div>
     <p class="page-foot" v-if="store.assistant?.configured">{{ t('routines.footAssistant') }}</p>
     <p class="page-foot" v-else>{{ t('routines.footNoAssistant') }}</p>

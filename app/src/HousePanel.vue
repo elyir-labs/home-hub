@@ -27,6 +27,8 @@ import { computed, onMounted, onUnmounted, ref, watch, type Component } from 'vu
 import { linkNow, store, updateReady, loadSignals } from './store'
 import { own, styleFrom } from './style'
 import Icon from './Icon.vue'
+import { useBack, swipe } from './back'
+import { column } from './column'
 import LocationPage from './LocationPage.vue'
 import LookPage from './LookPage.vue'
 import ScreenPage from './ScreenPage.vue'
@@ -81,6 +83,14 @@ function step(s: SetupStep) {
 function homeScreenDone() { phoneSteps.value = false; store.homeScreenDone = true; dismissHomeScreen() }
 
 const page = computed<PageId>(() => isPage(store.sheet) ? store.sheet : 'house')
+const main = ref<HTMLElement | null>(null)
+useBack({
+  go: () => go('house'),
+  when: () => narrow.value && page.value !== 'house',
+  page: () => main.value,
+  behind: 'doors',
+  blocks: true,
+})
 const PAGE: Record<Exclude<PageId, 'house'>, Component> = { location: LocationPage, look: LookPage, screen: ScreenPage, routines: RoutinesPage, signals: SignalsPage, photos: PhotosPage, people: PeoplePage, accounts: AccountsPage, things: ThingsPage, printers: PrintersPage, add: AddPage, share: SharePage, hub: HubPage, code: CodePage, notes: NotesPage, happened: HappenedPage, changes: ChangesPage, developer: DeveloperPage, heard: HeardPage }
 
 /* a conversation the house already has open (signing an account in again) is
@@ -235,7 +245,7 @@ onUnmounted(() => window.removeEventListener('keydown', key))
 </script>
 
 <template>
-  <div class="house" :class="{ 'at-doors': page === 'house', docked }" role="dialog" :aria-label="t('house.title')">
+  <div class="house" :class="{ 'at-doors': page === 'house', docked, 'swiping-back': swipe.way?.behind === 'doors' }" :style="swipe.way?.behind === 'doors' ? { '--swipe-dx': `${swipe.dx}px` } : undefined" role="dialog" :aria-label="t('house.title')">
     <div class="house-veil" @click="close"></div>
     <div class="house-panel">
       <aside class="house-doors">
@@ -282,9 +292,9 @@ onUnmounted(() => window.removeEventListener('keydown', key))
         <p class="house-foot"><span class="link" :class="linkNow().cls">{{ linkNow().word }}</span></p>
       </aside>
 
-      <section class="house-main">
+      <section class="house-main" ref="main">
         <header class="house-head">
-          <button class="round house-back" @click="go('house')" :aria-label="t('house.backLabel')"><Icon name="back" :size="20" /></button>
+          <button v-if="!column" class="round house-back" @click="go('house')" :aria-label="t('house.backLabel')"><Icon name="back" :size="20" /></button>
           <h2 class="display">{{ title }}</h2>
           <button class="round house-close" @click="close" :aria-label="t('common.close')"><Icon name="close" :size="20" /></button>
         </header>

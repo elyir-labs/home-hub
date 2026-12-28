@@ -5,14 +5,13 @@
 <script setup lang="ts">
 /*
  * Who the house knows, and who is in. Real presence from the brain, not decoration: a person keeps their color and
- * their initial but goes quiet when they are out. The last circle is always the + that adds one more, so a house
- * with nobody set up still shows where people go. Along the foot under the old bar, and in the top bar once the
- * dock has the foot (design/every-screen/, B).
+ * their initial but goes quiet when they are out. Adding a person is not a main action (26 December 2026): it is on
+ * People, which a tap on anybody here opens, and in the menu. Along the foot under the old bar, and in the top bar
+ * once the dock has the foot (design/every-screen/, B).
  */
 import { computed } from 'vue'
 import { store } from './store'
 import { initials, personTone } from './people'
-import Icon from './Icon.vue'
 import { t } from './words'
 
 const people = computed(() => store.presence?.people ?? [])
@@ -36,7 +35,6 @@ const said = (p: { name: string; home: boolean | null }) =>
       <button v-for="(p, i) in people" :key="p.name" class="person" :class="{ out: p.home === false, unknown: p.home === null }" :style="{ background: personTone(i) }"
               :title="said(p)"
               :aria-label="said(p)" @click="open">{{ initials(p.name) }}</button>
-      <button class="person add" @click="open" :aria-label="t('people.addPerson')"><Icon name="plus" :size="14" /></button>
     </div>
   </div>
 </template>

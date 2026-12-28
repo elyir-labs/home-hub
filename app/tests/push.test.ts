@@ -111,7 +111,7 @@ describe('the worker', () => {
   it('falls back to the house’s own name when it has no address, or this phone does not know it', () => {
     expect(titleFor(houses, { label: null, house: 'The Cabin' })).toBe('The Cabin')
     expect(titleFor(houses, { label: 'elsewhere', house: 'The Cabin' })).toBe('The Cabin')
-    expect(titleFor([], {})).toBe('Your house')
+    expect(titleFor([], {})).toBe('Your home')
   })
   it('opens that house, or the app when it cannot say which', () => {
     expect(targetFor({ label: 'lake' })).toBe('/?open=lake')

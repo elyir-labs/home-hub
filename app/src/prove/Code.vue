@@ -188,6 +188,7 @@ onUnmounted(() => { stop(); clearTimeout(poll); if (joining.value) stopPair().ca
       <input class="input" v-model="typed" :placeholder="t('adding.matterPlaceholder')" autocomplete="off" autocapitalize="characters" spellcheck="false" @keydown.enter="addTyped" />
     </label>
     <p class="error" v-if="error">{{ error }}</p>
+    <p class="shared-else"><b>{{ t('adding.thermostatCode') }}</b> {{ t('adding.thermostatCodeSub') }}</p>
   </template>
 
   <!-- a switch, on something you can hold -->

@@ -23,7 +23,7 @@ test.describe('on a phone', () => {
   test('a phone that has not moved gets one line, and it opens the move', async ({ page }) => {
     await withAddress(page)
     await page.goto('/')
-    const line = page.locator('.nudge', { hasText: 'Away from home is on' })
+    const line = page.locator('.nudge', { hasText: 'Open this home in Elyir Home' })
     await expect(line).toHaveCount(1)
     await expect(line).toContainText('Switch this phone to home.elyir.com once')   // into the app since 3 October (design/houses/, MoveToApp), at home.elyir.com since 22 December
     await line.click()
@@ -59,7 +59,7 @@ test.describe('on a phone', () => {
     await withAddress(page, { ...ME, phone: { ...ME.phone, moved: true, in_app: true } })
     await page.goto('/')
     await expect(page.locator('.nudge').first()).toBeVisible()            // the band is up, so an absence means something
-    await expect(page.locator('.nudge', { hasText: 'Away from home is on' })).toHaveCount(0)
+    await expect(page.locator('.nudge', { hasText: 'Open this home in Elyir Home' })).toHaveCount(0)
   })
 
   test('People on a phone puts the two answers under the name, with Remove still on the first line', async ({ page }) => {

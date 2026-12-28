@@ -4,6 +4,7 @@
 -->
 <script setup lang="ts">
 import { inApp } from './inapp'
+import { onSettle } from './settle'
 import { t } from './words'
 import { narrow } from './band'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -41,6 +42,7 @@ import HomeView from './views/HomeView.vue'
 import RoomView from './views/RoomView.vue'
 import Viewer from './Viewer.vue'
 import MomentViewer from './MomentViewer.vue'
+import Remote from './Remote.vue'
 import WhySheet from './WhySheet.vue'
 import SwitchSheet from './SwitchSheet.vue'
 import BridgeSheet from './BridgeSheet.vue'
@@ -71,6 +73,7 @@ import RoomsView from './views/RoomsView.vue'
 import CamerasView from './views/CamerasView.vue'
 import TopBar from './TopBar.vue'
 import Household from './Household.vue'
+import { backWay, swipe, swipeBack } from './back'
 import StartOverSheet from './StartOverSheet.vue'
 import { locale } from './lang'
 
@@ -210,6 +213,7 @@ const atRead = window.matchMedia(`(min-width: ${READ_AT}px)`)
 const atTall = window.matchMedia(`(min-width: ${TALL_AT}px) and (orientation: portrait)`)
 const width = ref(window.innerWidth), height = ref(window.innerHeight)
 const measure = () => { width.value = window.innerWidth; height.value = window.innerHeight }
+let stopMeasuring: (() => void) | undefined
 /* ...except that a wall screen narrower than 861 is a 7-inch hung tall, not a phone, and gets the home's
    grid two across rather than the phone's page (design/every-screen/, DockB-Tall7) */
 const place = computed(() => { const p = placeOf(width.value, height.value); return wall && p.layout === 'stack' ? { layout: 'rail' as LayoutName, nav: 'top' as NavName } : p })
@@ -225,6 +229,20 @@ const tall = computed(() => tallRow.value || wide.value)
    one picked beside it. A room opened from Home opens here too, with the list beside it as the way to another. */
 const split = computed(() => !!column.value && wide.value && nav.value === 'top' && (!!room.value || tab.value === 'rooms'))
 const shownRoom = computed(() => room.value ?? rooms.value.find(r => r.id !== 'unassigned' && roomActive(r)) ?? rooms.value.find(r => r.id !== 'unassigned') ?? null)
+
+/* Back, by the button above the rail or a swipe from the left edge (design/duo/, Back A with the swipe): nothing
+   under a pane or a sheet goes back while it is open, and a wall or a TV keeps its buttons. */
+const covered = computed(() => !!store.opened || !!store.printer || !!store.outside || !!store.musicPane || store.powerOpen
+  || !!store.remote || !!store.viewer || !!store.moment || asking.value || (!!store.sheet && !isPage(store.sheet))
+  || !!store.switchSettings || (!!store.bridge && store.bridge.state !== 'none'))
+const back = computed(() => covered.value ? null : backWay())
+const behindTab = computed(() => swipe.way?.behind === 'tab')
+const behindBox = computed(() => ({ left: `${swipe.left}px`, top: `${swipe.top}px`, width: `${swipe.width}px`, height: `${swipe.height}px`, '--swipe-dx': `${swipe.dx}px`, '--swipe-w': `${swipe.width}px` }))
+let unswipe: (() => void) | undefined
+/* a room opens at its own top, not at however far down the Rooms list was scrolled: a room's stage doesn't scroll, so
+   the list's offset would hide the room's name with no way to bring it back */
+const stageEl = ref<HTMLElement | null>(null)
+watch(() => room.value?.id, id => { if (id) nextTick(() => stageEl.value?.scrollTo({ top: 0 })) })
 
 /* Light or dark, the one part of the look that is this screen's own (shade.ts). It lands on <html>
    rather than the shell so a sheet or a toast drawn outside the shell takes it too, and it tells the
@@ -317,6 +335,9 @@ const IDLE_AFTER = 3 * 60 * 1000
 const idle = ref(new URLSearchParams(location.search).get('rest') === '1')   // ?rest=1 previews the resting screen
 let lastTouch = Date.now()
 const kiosk = window.matchMedia('(min-width: 861px)')
+/* Resting is for a screen on the wall or a TV: a phone or a tablet in somebody's hand never goes to the clock (said
+   26 December 2026), whatever its width. A computer's browser keeps resting as it did. */
+const rests = screen || wall || tv || !(inApp || window.matchMedia('(pointer: coarse)').matches)
 const woke = ref(0)   // counted so Home can arrive again on every wake, not only on the first load
 /* A TV at rest is sent to standby after SLEEP_AFTER with no key pressed (design/rest-tv/). Counted from when it
    started resting or from its last key, whichever is later, and sent once. */
@@ -413,7 +434,7 @@ function checkIdle() {
   // nor while a streaming box has the TV: the house is out of sight, and is what comes back when it is done
   const quiet = Date.now() - lastTouch
   const wait = restAfter(IDLE_AFTER, !!tvMusic.value, !!store.opened || !!store.musicPane || !!store.glowSetup)
-  if (!idle.value && kiosk.matches && !store.viewer && !store.sheet && !setup.value && !shut.value && !passTo.value && quiet > wait) idle.value = true
+  if (!idle.value && rests && kiosk.matches && !store.viewer && !store.sheet && !setup.value && !shut.value && !passTo.value && quiet > wait) idle.value = true
   if (idle.value && tvBand.value && tvMusic.value && quiet > RECORD_AFTER) tvBand.value = false
   forgetDone(idle.value)   // and the stale ones either way, for a screen that never rests
   if (idle.value) lastTurn.value = null   // This screen's Put it back, by the same rule
@@ -444,7 +465,8 @@ onMounted(() => {
   atTall.addEventListener('change', measure)
   atTallRow.addEventListener('change', onTallRow)
   watchColumn()
-  addEventListener('resize', measure)
+  stopMeasuring = onSettle(measure)
+  if (!wall && !tv && !screen) unswipe = swipeBack(() => back.value)
 })
 onUnmounted(() => {
   halt(); clearInterval(tick); clearInterval(idler); unremote?.()
@@ -456,7 +478,8 @@ onUnmounted(() => {
   atRead.removeEventListener('change', measure)
   atTall.removeEventListener('change', measure)
   atTallRow.removeEventListener('change', onTallRow)
-  removeEventListener('resize', measure)
+  stopMeasuring?.()
+  unswipe?.()
 })
 </script>
 
@@ -506,7 +529,16 @@ onUnmounted(() => {
       </div>
     </aside>
 
-    <main class="stage" :inert="previewingSetup || undefined" :class="{ hushed: band?.hushed }" v-if="showingHome && !shut && (!tv || offline)">
+    <div v-if="behindTab" class="stage swipe-behind" inert aria-hidden="true" :style="behindBox">
+      <div class="swipe-behind-page">
+        <RoomsView v-if="nav === 'top' && tab === 'rooms'" :rooms="rooms" :woke="woke" @open="open" />
+        <CamerasView v-else-if="nav === 'top' && tab === 'cameras'" :rooms="rooms" :woke="woke" />
+        <RailView v-else-if="layout === 'rail'" :rooms="rooms" :now="shown" :top-nav="nav === 'top'" :woke="woke" @open="open" @rooms="go('rooms')" />
+        <WallView v-else-if="layout === 'wall'" :rooms="rooms" :now="shown" :top-nav="nav === 'top'" :woke="woke" @open="open" @rooms="go('rooms')" />
+        <HomeView v-else :rooms="rooms" :now="shown" :top-nav="nav === 'top'" @open="open" />
+      </div>
+    </div>
+    <main ref="stageEl" class="stage" :inert="previewingSetup || undefined" :class="{ hushed: band?.hushed }" v-if="showingHome && !shut && (!tv || offline)">
 
       <div class="offline" v-if="offline">
         <!-- A restart is the one thing this panel does that destroys the thing doing it, and it is
@@ -568,7 +600,7 @@ onUnmounted(() => {
               <b>{{ r.name }}</b><small>{{ activity(r) }}</small>
             </button>
           </nav>
-          <div class="split-pane" v-if="shownRoom"><RoomView :key="shownRoom.id" :room="shownRoom" beside @back="open(null)" @open="open" /></div>
+          <div class="split-pane" v-if="shownRoom"><div class="split-scroll"><RoomView :key="shownRoom.id" :room="shownRoom" beside @back="open(null)" @open="open" /></div></div>
         </div>
         <RoomView v-else-if="room" :key="room.id" :room="room" @back="open(null)" @open="open" />
         <RoomsView v-else-if="nav === 'top' && tab === 'rooms'" key="rooms" :rooms="rooms" :woke="woke" @open="open" />
@@ -581,10 +613,11 @@ onUnmounted(() => {
     <StartOverSheet v-if="stuckStartOver" @close="stuckStartOver = false" />
     <TvView v-if="tv && !setup && !shut && !offline && !idle" :rooms="rooms" :here="tvRoom" :home="tvHome" :now="shown" @open="open" />
 
-    <Household :inert="previewingSetup || undefined" v-if="showingHome && !shut && !tv && nav === 'top'" :room="room?.id ?? null" :docked="docked" :tab="tab" :in-room="!!room" :now="shown" @go="go" />
+    <Household :inert="previewingSetup || undefined" v-if="showingHome && !shut && !tv && nav === 'top'" :room="room?.id ?? null" :docked="docked" :tab="tab" :in-room="!!room" :now="shown" :back="back && back.rail !== false ? back : null" @go="go" />
 
     <Viewer />
     <MomentViewer />
+    <Remote v-if="store.remote" />
     <Opened v-if="store.opened" :class="{ docked }" />
     <MusicPane v-if="store.musicPane" />
     <PrinterPane v-if="store.printer" />

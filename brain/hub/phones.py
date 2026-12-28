@@ -379,6 +379,7 @@ OPEN_PREFIXES = ("/phones/claim/", "/assets/", "/sounds/", "/icons/", "/bridge/f
 ROOM_PICTURE = re.compile(r"/rooms/(small/)?[a-z]+\.webp")
 OPEN_PATHS = {"/", "/nest", "/nest/setup/open", "/alive", "/phones/here", "/phones/me", "/phones/ask", "/phones/account", "/phones/code", "/phones/plugged-in", "/phones/move/claim", "/qr.svg", "/phone", "/index.html", "/manifest.webmanifest", "/sw.js", "/favicon.ico", "/favicon.svg", "/robots.txt",
               "/screens/report",
+              "/thermostats/ask", "/thermostats/answer",   # a Nest on our software, which has no login yet: hub/thermostat_door.py
               "/door/hello", "/door/knock"}   # `door` on this machine, which has no cookie: api.py's _from_door checks it is   # a screen's own unit, which has no cookie: hub/developer.py names it by a key of its own
 OPEN_SUFFIXES = (".js", ".css", ".svg", ".png", ".ico", ".woff2", ".webmanifest", ".json", ".html", ".txt", ".map")
 NOT_THE_APP = {"/openapi.json"}
@@ -429,7 +430,7 @@ SETUP_OPEN = {("GET", "/network"), ("POST", "/network/scan"), ("POST", "/network
 
 
 # ---- and what may pass from outside it ----
-JOIN_AT_HOME = ("/phones/ask", "/phones/code", "/phones/plugged-in", "/phones/claim/")
+JOIN_AT_HOME = ("/phones/ask", "/phones/code", "/phones/plugged-in", "/phones/claim/", "/thermostats/ask", "/thermostats/answer")
 HOME_ONLY = wording("phones.homeOnly")
 NOT_YOURS = wording("phones.notYours")
 

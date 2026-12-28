@@ -99,6 +99,8 @@
     "assistant": { "text": "connected the assistant.", "where": "Who changed what row: somebody gave the house a key for the assistant" },
     "credentials": { "text": "added sign-in details for {service}.", "where": "Who changed what row: sign-in details for a service were saved; {service} is the service, turned from an id into words" },
     "deviceAdded": { "text": "added {name} to the home.", "where": "Who changed what row; {name} is the new thing" },
+    "replaced": { "text": "replaced {name} with a new one.", "where": "Who changed what row, when a new thermostat took the old one's place (design/matter-thermostat/); {name} is the old one's name, which the new one now has" },
+    "keptBoth": { "text": "put {name} back beside the new one.", "where": "Who changed what row, after Keep both undid a thermostat taking the old one's place; {name} is the old one's name" },
     "signedIn": { "text": "signed in to {service}.", "where": "Who changed what row: the house signed in to a service; {service} is the service's name" },
     "connected": { "text": "connected {service}.", "where": "Who changed what row: the house connected a service or part of itself; {service} is its name" },
     "codeSet": { "text": "set the passcode.", "where": "Who changed what row" },

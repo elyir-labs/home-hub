@@ -36,6 +36,9 @@ const PATHS: Record<string, string> = {
   keyboard: 'M5 6h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zM7 10h.01M11 10h.01M15 10h.01M7 14h10',
   play: 'M8 5.5l10 6.5-10 6.5z',
   pause: 'M7.5 5h3.5v14H7.5zM13 5h3.5v14H13z',
+  /* play and pause in one, for a remote's key that does both (design/phone-remote/) */
+  playpause: 'M4 5.5l8 6.5-8 6.5zM14 5h2.6v14H14zM18.4 5H21v14h-2.6z',
+  remote: 'M8.5 2.5h7A1.5 1.5 0 0 1 17 4v16a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 20V4a1.5 1.5 0 0 1 1.5-1.5zM12 9.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM10 13h.01M14 13h.01M10 16.5h.01M14 16.5h.01',
   /* a 3D printer: its frame, the gantry, the nozzle, and the bed (design/printers/) */
   printer: 'M4 21V4h16v17M2.5 21h19M4 7.5h16M10 7.5h4v3.2l-2 1.8-2-1.8zM8.5 17.5h7',
   stop: 'M7.5 7.5h9v9h-9z',
@@ -93,7 +96,7 @@ const PATHS: Record<string, string> = {
   chevron: 'M9 5l7 7-7 7',
   turn: 'M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5',
 }
-const FILLED = new Set(['play', 'pause', 'next', 'prev'])
+const FILLED = new Set(['play', 'pause', 'next', 'prev', 'playpause'])
 defineProps<{ name: string; size?: number }>()
 </script>
 

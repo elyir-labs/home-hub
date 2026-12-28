@@ -5,12 +5,15 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { store, notify, refreshStrip } from './store'
-import { DOOR, MOVES, TWO, isGarageKnock, knockWords } from './knock'
-import { adoptStrip, stripCounted, dismissStrip, readStripOnce, stripAgain, stripDone, stripEnds, stripEvenings, stripReach, stripRoofline, stripRoom, stripDoor, stripNoBeam, stripOpen, stripSaw, stripSecond, stripWifi, type Evenings } from './api'
+import { DOOR, MOVES, TWO, isGarageKnock, isThermostatKnock, knockWords } from './knock'
+import { adoptStrip, stripCounted, dismissStrip, readStripOnce, stripAgain, stripDone, stripEnds, stripEvenings, stripReach, stripRoofline, stripRoom, stripDoor, stripNoBeam, stripOpen, stripSaw, stripSecond, stripWifi, keepBoth, thermostatAsWell, thermostatInstead, type Evenings } from './api'
 import Icon from './Icon.vue'
 import StripArt from './StripArt.vue'
 import { stripWaiting } from './adding'
+import { candidateSub, noteKept, noteReplaced, ticks, tookSentence } from './replaced'
+import { failed as failedWith } from './code'
 import { t } from './words'
+import Words from './words/Words.vue'
 
 /*
  * Setting a light strip up, on the wall.
@@ -38,6 +41,10 @@ const other = ref(false)
 
 const words = computed(() => knockWords(b.value?.kind))
 const garage = computed(() => isGarageKnock(b.value?.kind))
+/* A Nest on our software (design/thermostat-joins/, B): already on the Wi-Fi, so no Wi-Fi question; its press is a
+   Yes on its own screen, so nothing to count instead; and it ends on design/matter-thermostat/'s takeover. */
+const thermostat = computed(() => isThermostatKnock(b.value?.kind))
+const notStrip = computed(() => garage.value || thermostat.value)
 const TITLE: Record<string, string> = {
   knocking: t('strip.titleKnocking'),
   press: t('strip.titlePress'),
@@ -66,7 +73,9 @@ const TITLE: Record<string, string> = {
 }
 const title = computed(() =>
   b.value?.needs === 'wifi' ? TITLE.wifi
-  : garage.value && b.value?.state === 'knocking' ? words.value.title
+  : notStrip.value && b.value?.state === 'knocking' ? words.value.title
+  : thermostat.value && b.value?.state === 'press' ? words.value.title
+  : thermostat.value && b.value?.state === 'replace' ? ((b.value.asks?.length ?? 0) === 1 ? t('adding.askOne', { name: b.value.asks![0].name }) : t('adding.askMany'))
   : garage.value && b.value?.state === 'door' && b.value?.of ? (b.value.of[0] === 1 ? TWO.firstTitle : TWO.secondTitle)
   : garage.value && b.value?.state === 'door' ? DOOR.title
   : garage.value && b.value?.state === 'ready' && (b.value?.doors_done?.length ?? 0) > 1 ? MOVES.bothDone(b.value!.doors_done!)
@@ -105,10 +114,8 @@ const finished = computed(() =>
 /* ONE STEP, where a bridge has three. The hub does not hand over the Wi-Fi any more and never sees
    the password: commissioning carries it, encrypted, and does the letting-in at the same time. Two
    lines here would be a progress bar with nothing behind one of them. */
-const STEPS = { letting: t('strip.stepAdding') } as const
-const ORDER = ['letting'] as const
-const at = computed(() => ORDER.indexOf((b.value?.step ?? 'letting') as any))
-const steps = computed(() => ORDER.map((id, i) => ({ id, text: STEPS[id], done: i < at.value, live: i === at.value })))
+const STEPS = { letting: t('strip.stepAdding'), joining: t('strip.stepJoining') } as const
+const steps = computed(() => [{ id: b.value?.step ?? 'letting', text: STEPS[b.value?.step ?? 'letting'], done: false, live: true }])
 /* No progress bar. With one step it would sit at half for the whole wait and then vanish, which is
    a picture of progress rather than progress -- the very thing the one-step comment above objects to.
    The live dot says it is happening and does not claim to know how far along it is. */
@@ -143,6 +150,23 @@ async function run(fn: () => Promise<any>, after?: string) {
 /* No code passed: a development board's is public and the brain fills it in. When real units
    exist this is where the one off the label goes. */
 const adopt = () => run(() => adoptStrip())
+/* A thermostat's end: the takeover the brain already made, said as Add says it, with Keep both as its undo; or the
+   question, when which one it replaces isn't plain. The room then keeps its line until nobody is looking. */
+const tookSaid = computed(() => b.value?.took ? tookSentence(b.value.took) : null)
+const tickList = computed(() => b.value?.took ? ticks(b.value.took) : [])
+watch(() => b.value?.took, (k) => { if (k && b.value?.device) noteReplaced(b.value.device, k) })
+const kept = ref('')
+const instead = (from: string) => run(() => thermostatInstead(from))
+const asWell = () => run(thermostatAsWell)
+async function bothStay() {
+  const id = b.value?.device, k = b.value?.took
+  if (!id || !k || busy.value) return
+  busy.value = true
+  try { await keepBoth(id); noteKept(id); kept.value = k.name }
+  catch (e: any) { notify(failedWith(t('adding.keepBothFailed'), e), 'error') }
+  busy.value = false
+}
+function openRoutines() { close(); store.sheet = 'routines' }
 const reach = () => run(stripReach)
 const dismiss = () => run(dismissStrip)
 const saw = (what: string) => { other.value = false; run(() => stripSaw(what)) }
@@ -262,7 +286,7 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
              identity check is the object: it is two meters of lit strip and it is the only one lit. -->
         <template v-if="b.state === 'knocking'">
           <p class="sheet-lede">{{ words.lede }}</p>
-          <div class="stage" v-if="!garage">
+          <div class="stage" v-if="!notStrip">
             <StripArt show="lit" />
             <span class="caption"><span class="pulse-dot"></span>{{ t('strip.litNow') }}</span>
           </div>
@@ -280,14 +304,17 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
              on the controller of the thing just unpacked (design/strip/Press.dc.html). A strip that
              came through Matter's door never reaches this. -->
         <template v-else-if="b.state === 'press'">
+          <!-- the thermostat's own screen, asking the same thing at the same time -->
+          <div class="nest-face" v-if="thermostat" aria-hidden="true"><span class="nest-q">{{ t('strip.thermostatAsks') }}</span><span class="nest-yes">{{ t('strip.thermostatYes') }}</span></div>
           <p class="sheet-lede">{{ words.press }}</p>
-          <div class="stage" v-if="!garage">
+          <div class="stage" v-if="!notStrip">
             <StripArt show="lit" />
             <span class="caption">{{ t('strip.pressCaption') }}</span>
           </div>
-          <p class="waiting"><span class="pulse-dot"></span>{{ t('strip.waitingPress') }}</p>
-          <!-- a garage door's box has no flashes to count instead: its button is the only way in -->
-          <div class="flow-actions" v-if="!garage">
+          <p class="waiting" v-if="thermostat"><span class="pulse-dot"></span>{{ t('strip.waitingThermostat') }}</p>
+          <p class="waiting" v-else><span class="pulse-dot"></span>{{ t('strip.waitingPress') }}</p>
+          <!-- a garage door's box and a thermostat have no flashes to count instead: the press on the thing is the only way in -->
+          <div class="flow-actions" v-if="!notStrip">
             <button class="button ghost wide" :class="{ busy }" @click="reach">{{ t('strip.noButton') }}</button>
           </div>
         </template>
@@ -325,8 +352,8 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
 
         <!-- the hub is talking to it over Bluetooth. Nothing to do, so nothing to press. -->
         <template v-else-if="b.state === 'working'">
-          <p class="sheet-lede">{{ t('strip.workingLede') }}</p>
-          <div class="stage" v-if="!garage"><StripArt show="lit" /></div>
+          <p class="sheet-lede">{{ thermostat ? t('strip.workingThermostat') : t('strip.workingLede') }}</p>
+          <div class="stage" v-if="!notStrip"><StripArt show="lit" /></div>
           <ul class="bridge-steps">
             <li v-for="s in steps" :key="s.id" :class="{ done: s.done, live: s.live }">
               <span class="bridge-tick"><Icon v-if="s.done" name="check" :size="13" /><span v-else-if="s.live" class="pulse-dot"></span></span>
@@ -451,7 +478,7 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
         <!-- the ordinary room chips every other new device gets. Nothing here is invented. -->
         <template v-else-if="b.state === 'room'">
           <p class="sheet-lede">{{ b.placing_run === 2 ? t('strip.roomLede2') : t('strip.roomLede') }}</p>
-          <div class="stage"><StripArt show="lit" /></div>
+          <div class="stage" v-if="!notStrip"><StripArt show="lit" /></div>
           <div class="press-rooms">
             <button class="chip-btn" v-for="r in b.rooms ?? []" :key="r.id" :class="{ on: chose === r.id }"
                     :aria-pressed="chose === r.id" @click="room(r.id)">{{ r.name }}</button>
@@ -539,6 +566,47 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
           <div class="flow-actions"><button class="button" @click="close">{{ t('common.done') }}</button></div>
         </template>
 
+        <!-- WHICH ONE IT IS INSTEAD OF, when that isn't plain: design/matter-thermostat/'s question, here on the knock's sheet -->
+        <template v-else-if="b.state === 'replace'">
+          <div class="ways">
+            <template v-if="(b.asks?.length ?? 0) === 1">
+              <button class="way" :disabled="busy" @click="instead(b.asks![0].id)">
+                <span class="way-icon"><Icon name="climate" :size="21" /></span>
+                <span class="way-text"><span class="way-title">{{ t('adding.askInstead') }}</span><span class="way-sub">{{ t('adding.askInsteadSub') }}</span></span>
+              </button>
+            </template>
+            <button v-else v-for="c in b.asks ?? []" :key="c.id" class="way" :disabled="busy" @click="instead(c.id)">
+              <span class="way-icon"><Icon name="climate" :size="21" /></span>
+              <span class="way-text"><span class="way-title">{{ c.name }}</span><span class="way-sub">{{ candidateSub(c) }}</span></span>
+            </button>
+            <button class="way" :disabled="busy" @click="asWell">
+              <span class="way-icon"><Icon name="plus" :size="21" /></span>
+              <span class="way-text"><span class="way-title">{{ (b.asks?.length ?? 0) === 1 ? t('adding.askAsWell') : t('adding.askAsWellMany') }}</span><span class="way-sub">{{ t('adding.askAsWellSub') }}</span></span>
+            </button>
+          </div>
+        </template>
+
+        <!-- a thermostat that took over from the old one: what moved, and Keep both as the undo -->
+        <template v-else-if="b.state === 'ready' && b.took && tookSaid">
+          <p class="sheet-lede" v-if="kept">{{ t('adding.keptBoth', { name: kept }) }}</p>
+          <template v-else>
+            <p class="sheet-lede">
+              <Words v-if="tookSaid.time" k="adding.tookOverQuiet" :vars="{ time: tookSaid.time }"><template #name><b>{{ b.took.name }}</b></template></Words>
+              <Words v-else k="adding.tookOver"><template #name><b>{{ b.took.name }}</b></template></Words>
+            </p>
+            <ul class="bridge-steps">
+              <li v-for="k in tickList" :key="k.text" :class="k.missing ? 'waiting' : 'done'">
+                <span class="bridge-tick"><Icon v-if="!k.missing" name="check" :size="13" /></span>
+                <span>{{ k.text }} <button v-if="k.missing" type="button" class="linkish" @click="openRoutines">{{ t('common.change') }}</button></span>
+              </li>
+            </ul>
+          </template>
+          <div class="flow-actions">
+            <button class="button" @click="close">{{ t('common.done') }}</button>
+            <button class="button ghost" v-if="!kept" :class="{ busy }" @click="bothStay">{{ t('adding.keepBoth') }}</button>
+          </div>
+        </template>
+
         <template v-else-if="b.state === 'ready'">
           <p class="flow-done">
             <span class="done-icon"><Icon name="check" :size="20" /></span>
@@ -560,6 +628,19 @@ onUnmounted(() => window.removeEventListener('keydown', key, true))
 </template>
 
 <style scoped>
+/* the thermostat's own screen, small, saying what it is asking at the same time (design/thermostat-joins/AsksB) */
+.nest-face {
+  width: 150px; height: 150px; margin: 0 auto 18px; border-radius: 50%; padding: 8px;
+  background: linear-gradient(145deg, #e4e6ea, #8d9198 55%, #c7cace);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  position: relative; box-shadow: 0 14px 30px -14px rgba(0,0,0,.8);
+}
+.nest-face::before {
+  content: ''; position: absolute; inset: 8px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #15171b, #000 70%);
+}
+.nest-q, .nest-yes { position: relative; color: #fff; text-align: center; }
+.nest-q { font-size: 12px; line-height: 1.2; padding: 0 22px; }
+.nest-yes { font-size: 11px; padding: 2px 10px; border-radius: 999px; background: #fff; color: #000; font-weight: 500; }
 /* the second question on the which-door screen, set apart from the first one's answers */
 .door-where {
   margin-top: 18px;

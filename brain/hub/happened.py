@@ -386,6 +386,8 @@ class Changes:
         if subject == "assistant": return wording("happened.assistant")
         if subject == "credentials": return wording("happened.credentials", service=plainly(new))
         if subject == "device": return wording("happened.deviceAdded", name=new)
+        if subject == "replaced": return wording("happened.replaced", name=old)
+        if subject == "kept-both": return wording("happened.keptBoth", name=new)
         if subject == "driver":
             # The row's `new` is already a phrase ("Messages signed in"), which read as "The hub
             # Messages signed in." once a who was put in front of it.

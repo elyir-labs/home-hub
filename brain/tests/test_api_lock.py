@@ -582,7 +582,7 @@ class ApnsPushTests(PushTests):
         self.assertEqual(self.client.post("/phones/me/push", json=self.body()).status_code, 200)
         me = self.client.get("/phones/me").json()["phone"]
         self.assertTrue(me["push"])
-        self.assertEqual(me["push_note"], "Notifications reach this phone once away from home is on.")
+        self.assertEqual(me["push_note"], "Notifications in the Elyir Home app need away from home, which isn’t on for this home.")
         self.give_address()
         self.assertNotIn("push_note", self.client.get("/phones/me").json()["phone"])
 

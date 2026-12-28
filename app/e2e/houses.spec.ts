@@ -295,6 +295,25 @@ test('the store app\'s word about the phone\'s side column reaches the house it 
   await expect(shell).not.toHaveAttribute('data-column', /./)
 })
 
+/* The same in a browser or from the Home Screen, where no store app says it: the Houses app reads the column off
+   its own safe area (given to Chromium through CDP, as in duo.spec.ts) and keeps its own pages clear of it. */
+test('in a browser the Houses app reads the phone\'s side column itself and tells the house it frames', async ({ page }) => {
+  await fresh(page)
+  await page.setViewportSize({ width: 466, height: 678 })
+  const cdp = await page.context().newCDPSession(page)
+  const insets = (right: number) => ({ insets: { top: 0, topMax: 0, left: 0, leftMax: 0, bottom: 0, bottomMax: 0, right, rightMax: right } })
+  await cdp.send('Emulation.setSafeAreaInsetsOverride' as any, insets(84))
+  await page.goto(`${APP}/`)
+  await expect(page.locator('body')).toHaveCSS('padding-right', '84px')
+  await page.getByRole('button', { name: 'Try a pretend home' }).click()
+  const shell = page.frameLocator('.hs-frame').locator('.shell')
+  await expect(shell).toHaveAttribute('data-column', 'right')
+  await expect(shell).toHaveAttribute('style', /--column: 84px/)
+  await cdp.send('Emulation.setSafeAreaInsetsOverride' as any, insets(0))
+  await page.setViewportSize({ width: 467, height: 678 })
+  await expect(shell).not.toHaveAttribute('data-column', /./)
+})
+
 // ---- the store app around it (design/store-app/, C, chosen 19 October 2026) ------------------------
 
 test('the Houses app hands the store app\'s storefront on to the house it frames', async ({ page }) => {
@@ -379,6 +398,52 @@ async function addHouse(page: Page, label: string, name: string) {
   await page.getByRole('button', { name: `Open ${name}` }).click()
   await expect(page.frameLocator('.hs-frame').locator('.house-switch')).toContainText(name)
 }
+
+/* A house the app reaches by its Wi-Fi name, lake.test, played by the mock behind page routes: its files and /alive come
+   from the mock, and `api` says what its other routes answer. Its live link never opens (a route can't carry one), and its
+   own name on the internet is `origin`. */
+async function atHome(page: Page, origin: string, api: 'house' | 'not-in') {
+  const mock = (process.env.BASE || 'http://localhost:8399').replace(/\/$/, '')
+  await page.route('https://lake.test/**', async route => {
+    const u = new URL(route.request().url())
+    if (u.pathname === '/alive') return route.fulfill({ status: 200, headers: { 'Access-Control-Allow-Origin': '*' }, json: { ok: true } })
+    const file = u.pathname === '/' || u.pathname.startsWith('/assets/') || /\.\w+$/.test(u.pathname)
+    if (!file && api === 'not-in') return route.fulfill({ status: 401, headers: { 'Access-Control-Allow-Origin': '*' }, json: { detail: 'phone' } })
+    const r = await route.fetch({ url: mock + u.pathname + u.search })
+    return route.fulfill({ response: r })
+  })
+  await addHouse(page, 'maple-court', 'Lake house')
+  await page.evaluate(origin => new Promise(done => {
+    const q = indexedDB.open('houses', 1)
+    q.onsuccess = () => {
+      const s = q.result.transaction('houses', 'readwrite').objectStore('houses')
+      const all = s.getAll()
+      all.onsuccess = () => { for (const h of all.result) s.put({ ...h, lan: 'lake.test', origin }); s.transaction.oncomplete = () => done(null) }
+    }
+  }), origin)
+  await page.goto(`${APP}/`)
+  await expect(page.locator('.hs-frame')).toHaveAttribute('src', /^https:\/\/lake\.test\//)
+}
+
+test('a phone the house hasn\'t let in keeps its join screen at home, and is not sent the long way round', async ({ page }) => {
+  await fresh(page)
+  await atHome(page, (process.env.BASE || 'http://localhost:8399').replace(/\/$/, ''), 'not-in')
+  await expect(page.frameLocator('.hs-frame').getByRole('button', { name: 'I know the passcode' })).toBeVisible()
+  await page.waitForTimeout(9500)
+  await expect(page.locator('.hs-frame')).toHaveAttribute('src', /^https:\/\/lake\.test\//)
+  await expect(page.frameLocator('.hs-frame').getByRole('button', { name: 'I know the passcode' })).toBeVisible()
+})
+
+test('a house slow to go live at home is tried by its own name only when that name answers', async ({ page }) => {
+  await fresh(page)
+  await atHome(page, 'http://localhost:5199', 'house')      // nothing listens there
+  await page.waitForTimeout(13500)
+  await expect(page.locator('.hs-frame')).toHaveAttribute('src', /^https:\/\/lake\.test\//)
+
+  const mock = (process.env.BASE || 'http://localhost:8399').replace(/\/$/, '')
+  await atHome(page, mock, 'house')                          // the long way round, when it is there to take
+  await expect(page.locator('.hs-frame')).toHaveAttribute('src', new RegExp(`^${mock.replace(/[.]/g, '\\.')}/`), { timeout: 15000 })
+})
 
 async function houses(page: Page) {
   await page.frameLocator('.hs-frame').locator('.house-switch').click()
@@ -486,7 +551,7 @@ test('what this phone is told: two kinds, each with a switch, and the list behin
   await expect(part.locator('.hs-set')).toHaveCount(0)                      // nothing to choose while they are off
   await part.getByRole('switch', { name: 'Notifications' }).click()
   await expect(part.locator('.hs-set li')).toHaveText([
-    'UrgentSounds at any hour, even in a Focus. Smoke, water leaks, and doors left open or unlocked at night or with nobody home.',
+    'UrgentSounds at any hour, even in a Focus. Smoke, carbon monoxide, water leaks, the doorbell if you turn it on, and doors left open or unlocked or the garage left open, at night or with nobody home.',
     'Needs a lookSounds from 7 AM to 10 PM. At night, it waits until 7 AM.'])
   await expect(part.getByRole('switch', { checked: true })).toHaveCount(3)
 

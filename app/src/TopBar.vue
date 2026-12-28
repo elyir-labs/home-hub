@@ -22,7 +22,10 @@ import People from './People.vue'
 import { narrow, setupLeft, setupNow } from './band'
 import { app, inApp, openHouses } from './inapp'
 import { t } from './words'
+import { column } from './column'
+import { initialOf } from './elyir'
 
+const meInitial = computed(() => { const e = store.me?.phone?.account?.email; return e ? initialOf(e) : '' })
 const props = defineProps<{ clock: string; day: string; now: Date; tab: 'home' | 'rooms' | 'cameras'; inRoom: boolean; docked?: boolean }>()
 const emit = defineEmits<{ go: [tab: 'home' | 'rooms' | 'cameras'] }>()
 
@@ -76,7 +79,10 @@ const tabs = computed(() => [
       <!-- The dot is the quiet half of an arrival and it does not fold: a knock's line in the band
            stops shouting after an hour, and this stays for as long as the thing is knocking, so the
            house goes quiet without forgetting. design/knock/. -->
-      <People v-if="docked" />
+      <!-- On the Duo only the person signed in on this phone, never who is home or a way to add somebody
+           (design/duo/, slim rail A): a tap opens People. A phone that came in with a code shows nobody. -->
+      <button v-if="docked && column && meInitial" class="topbar-me" @click="store.sheet = 'people'" :aria-label="t('people.meSignedIn', { email: store.me!.phone!.account!.email })">{{ meInitial }}</button>
+      <People v-else-if="docked && !column" />
       <button v-if="!docked" class="topbar-add" :class="{ attention: waiting }" @click="store.sheet = 'add'" :aria-label="waiting ? t('app.addWaiting', { n: waiting }) : t('app.addToHouse')">
         <Icon name="plus" :size="18" />
       </button>

@@ -146,8 +146,22 @@ function measure() {
   bento.value?.style.setProperty('--across', String(across.value))
   /* a screen held wide is short: its cards are smaller so two rows of them fit (design/duo/, A) */
   const cell = wideBeside(window.innerWidth, column.value) ? WIDE_CELL : CELL
-  rows.value = Math.max(1, Math.floor((h + GAP) / (cell + GAP)))
-  bento.value?.style.setProperty('--cell', `${Math.floor((h - GAP * (rows.value - 1)) / rows.value)}px`)
+  setRows(Math.max(1, Math.floor((h + GAP) / (cell + GAP))), h)
+}
+function setRows(n: number, h: number) {
+  rows.value = n
+  bento.value?.style.setProperty('--cell', `${Math.floor((h - GAP * (n - 1)) / n)}px`)
+}
+/* A card can need more height than its share: a playing TV's cover, its buttons and its volume do not shrink to a
+   short row, so the row grows and the last one ran past the foot of the open Duo (26 December 2026). Once laid out,
+   a grid that overflows takes a row fewer, and what no longer fits joins the card listing the rest. */
+async function settleRows() {
+  await nextTick()
+  const el = bento.value, box = el?.parentElement
+  if (!el || !box || !tall.value || rows.value <= 1) return
+  const foot = box.getBoundingClientRect().bottom
+  const lowest = Math.max(...[...el.children].map(k => k.getBoundingClientRect().bottom))
+  if (lowest > foot + 1) setRows(rows.value - 1, box.clientHeight)
 }
 /* On a wall the row ends at the screen's edge: as many cards as fit whole, then a card listing the rest, in the
    room left before the edge or, when that is too narrow, under the last card, which gives it its lower half.
@@ -220,10 +234,11 @@ function chipTap(d: Device) {
   if (!act) { store.opened = d; return }
   perform(d, act[0], undefined, { state: act[1] })
 }
-watch(() => cards.value.map(c => c.key).join(), edgeFit, { flush: 'post' })
+watch(() => cards.value.map(c => c.key).join(), () => { edgeFit(); if (props.fit && tall.value) { measure(); settleRows() } }, { flush: 'post' })
+watch(() => [rows.value, fitted.value.shown.length].join(), settleRows, { flush: 'post' })
 onMounted(() => {
   tallMq.addEventListener('change', onTall)
-  sized = new ResizeObserver(() => { measure(); edgeFit() })
+  sized = new ResizeObserver(() => { measure(); edgeFit(); settleRows() })
   if (bento.value?.parentElement) sized.observe(bento.value.parentElement)
 })
 onUnmounted(() => { tallMq.removeEventListener('change', onTall); sized?.disconnect() })

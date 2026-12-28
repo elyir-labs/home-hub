@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Temitope Adeyeri
 // SPDX-License-Identifier: AGPL-3.0-or-later
-/* The Houses app's worker. Nothing is cached: every house is live or it is not, and an app that showed a
+/* The Elyir Home app's worker. Nothing is cached: every house is live or it is not, and an app that showed a
    house from yesterday would be worse than one that says it cannot reach it.
 
    It shows what a house tells this phone -- one notification key for every house (src/push.ts) -- under the
@@ -9,7 +9,7 @@
    something urgent was put right, which takes the first one's place without a sound; `label` is the house's own name in
    the zone, which is how this app keeps it, and a house with no address yet sends none. */
 
-const titleFor = (houses, data) => houses.find(h => data.label && h.id === data.label)?.name || data.house || 'Your house'
+const titleFor = (houses, data) => houses.find(h => data.label && h.id === data.label)?.name || data.house || 'Your home'
 const targetFor = data => (data.label ? `/?open=${encodeURIComponent(data.label)}` : '/')
 
 /* The houses as src/db.ts keeps them, opened the same way so a worker that wakes first makes the same store. */

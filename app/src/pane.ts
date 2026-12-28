@@ -26,7 +26,7 @@ import { t } from './words'
 
 export type Fact = { k: string; v: string }
 /* `own` is On its own's clock, added by the pane for a lamp or a plug in a room (Opened.vue) */
-export type Verb = { id: 'power' | 'own' | 'watch' | 'lamp' | 'fan' | 'why' | 'edit'; icon: string; label: string; primary?: boolean; on?: boolean }
+export type Verb = { id: 'power' | 'own' | 'watch' | 'lamp' | 'fan' | 'why' | 'edit' | 'remote'; icon: string; label: string; primary?: boolean; on?: boolean }
 export type Moment = { when: string; text: string }
 
 const cap1 = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace(/_/g, ' ')   // a device's own state word, never with its underscore

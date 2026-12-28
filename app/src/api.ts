@@ -270,6 +270,7 @@ export const blinkSwitch = (uuid: string, seconds = 5) => post<{ state: string; 
 /* A wall switch after it joins, set up by trying it on the light (design/switch-setup/, C). The switch is
    named by the address the house gave it; the bridge keeps what each answer means on the switch. */
 import type { SwitchRow } from './switchSetup'
+import type { Candidate, TookOver } from './replaced'
 export type SwitchSetup = { switch: string; light: boolean | null; dims: boolean | null; can_dim?: boolean | null; partner: string | null
                             walkin: 'nothing' | 'on' | 'on_off'; finished: boolean; device_id?: string | null; name?: string | null
                             switches?: SwitchRow[] }
@@ -339,7 +340,9 @@ export type Strip = {
     | 'door' | 'seen'
     /* and for one the house can move: seeing its safety sensors turn it back, then one open from here */
     | 'stop' | 'try'
-  /** What is knocking, when it is not a strip: 'garage' for a garage door board (knock.ts). */
+    /* a thermostat's: which of the house's thermostats it is instead of, when that isn't plain (design/matter-thermostat/) */
+    | 'replace'
+  /** What is knocking, when it is not a strip: 'garage' for a garage door board, 'thermostat' for a Nest on our software (knock.ts). */
   kind?: string
   name?: string
   /* Which strip on a controller with two the question is about, and what the second one is to be. */
@@ -349,7 +352,11 @@ export type Strip = {
   boxes?: number                            // how many boxes the Roofline already has, at "more of the Roofline?"
   /* A strip plugged into a controller's second socket after setup, one line each for the band. */
   plugged?: { id: string; since: number; text: string }[]
-  step?: 'letting'                         // one, where a bridge has three: commissioning does the Wi-Fi and the letting-in together
+  step?: 'letting' | 'joining'             // one, where a bridge has three: commissioning does the Wi-Fi and the letting-in together; a thermostat joins
+  /** A thermostat's end (design/thermostat-joins/): what it took over, or the ones it might be instead of, and its id. */
+  took?: TookOver
+  asks?: Candidate[]
+  device?: string
   /* `lit`: the controller could not tell how many wires the strip has, so it was sent its colors the
      other way and the household is asked once more (design/controller-panel/TryAgainA.dc.html). */
   asking?: 'red' | 'which' | 'lit'
@@ -441,6 +448,8 @@ export async function forgetStrip(id: string): Promise<{ forgotten: string; hear
   const r = await request(`/strip/${encodeURIComponent(id)}`, { method: 'DELETE' }); if (!r.ok) await fail(r); return r.json()
 }
 export const stripDone = () => post<Strip>('/strip/done')
+export const thermostatInstead = (from: string) => post<Strip>('/thermostats/instead', { from })
+export const thermostatAsWell = () => post<Strip>('/thermostats/as-well')
 /** Part of this light, or a light of its own (design/controller-panel/AskWhichC.dc.html). */
 export const stripSecond = (as: 'part' | 'own') => post<Strip>('/strip/second', { as })
 /** The band's "Something new is plugged into the controller", tapped: the same question, later. */
@@ -658,6 +667,11 @@ export const bringRoomBack = (id: string) => post<{ id: string; name: string }>(
 export const moveDevice = (id: string, room_id: string | null) => post(`/devices/${encodeURIComponent(id)}/move`, { room_id })
 /** `unit` names the hardware this is part of, and its parts follow (docs/units.md). */
 export const renameDevice = (id: string, name: string, unit = false) => post(`/devices/${encodeURIComponent(id)}/rename`, unit ? { name, unit } : { name })
+/** A thermostat just added takes the old one's place (design/matter-thermostat/, C). With no `from` the house
+    decides, and answers what it did or which to ask about; `from` is the person's answer. */
+export const takeOver = (id: string, from?: string) =>
+  post<{ took?: import('./replaced').TookOver; ask?: import('./replaced').Candidate[] }>(`/devices/${encodeURIComponent(id)}/take-over`, from ? { from } : {})
+export const keepBoth = (id: string) => post<{ ok: boolean; name: string }>(`/devices/${encodeURIComponent(id)}/keep-both`)
 /* Show this as. `offer` is what this thing may be shown as, its own kind included, computed by the brain
    from what the device can already serve -- a plug may be a lamp, and may not be a blind. It comes back
    empty where there is nothing to choose, and the pane then offers nothing at all. */
@@ -767,7 +781,8 @@ export type Bedtime = { at: string; set: boolean }
    that names three rooms is not a shape each caller has to remember to handle. */
 export const roomsOf = (r: Routine): string[] => Array.isArray(r.room) ? r.room : [r.room]
 export const outcomesOf = (r: Routine): Outcome[] => Array.isArray(r.then) ? r.then : r.then ? [r.then] : []
-export type RoutineFile = { rules: Routine[]; drafts?: Routine[]; valid: boolean; errors: string[]; bedtime?: Bedtime }
+export type Unrunnable = { name?: string; n?: number }
+export type RoutineFile = { rules: Routine[]; drafts?: Routine[]; valid: boolean; errors: string[]; unreadable?: boolean; broken?: Unrunnable[]; bedtime?: Bedtime }
 type Kept = { routine: Omit<Routine, 'id'> & { id?: string }; bedtime?: string }
 export const addRoutine = (k: Kept) => post<Routine>('/rules/new', k)
 export async function changeRoutine(id: string, k: Kept): Promise<Routine> {

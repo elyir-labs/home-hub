@@ -11567,7 +11567,10 @@ select.input {
 }
 .shell[data-column] .bottombar.dock {
   position: absolute;
-  top: calc(var(--column-top, 156px) + 12px); /* under the phone's clock and island, where the Duo's own apps put theirs */
+  /* low in the column, under the thumb, the way the Duo's own apps keep theirs: the phone's clock and Wi-Fi
+     have the top of the column to themselves (design/duo/, slim rail A) */
+  top: auto;
+  bottom: max(26px, calc(env(safe-area-inset-bottom) + 8px));
   width: var(--column);
   padding: 0;
   justify-content: center;
@@ -11581,41 +11584,76 @@ select.input {
 }
 .shell[data-column] .dock-body {
   flex-direction: column;
-  gap: 2px;
-  width: 60px;
-  padding: 6px 0;
-  border-radius: 30px;
+  gap: 4px;
+  width: 48px;
+  padding: 4px 0;
+  border-radius: 24px;
 }
 .shell[data-column] .dock-places {
   flex-direction: column;
-  gap: 2px;
-  margin: 4px 0;
-  padding: 4px 0;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 6px;
   border: 0;
-  border-top: 1px solid var(--edge);
   border-bottom: 1px solid var(--edge);
 }
 .shell[data-column] .dock-place {
-  flex-direction: column;
   justify-content: center;
-  gap: 3px;
-  width: 52px;
-  height: 54px;
+  width: 40px;
+  height: 40px;
   padding: 0;
-  border-radius: var(--r-lg);
-  font-size: 10px;
+  border-radius: 50%;
+}
+/* icons only, the way the Duo's own apps draw theirs; the name stays for whoever is listening */
+.shell[data-column] .dock-place span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .shell[data-column] .dock-door {
-  width: 52px;
-  height: 46px;
-  border-radius: var(--r-lg);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
 }
 .shell[data-column] .dock-door.attention::after {
-  top: 9px;
-  right: 10px;
+  top: 7px;
+  right: 7px;
 }
 .shell[data-column] .dock-now {
   display: none;
+}
+.shell[data-column] .dock-body > .say:not(.open) {
+  margin-top: 2px;
+  padding-top: 6px;
+  border-top: 1px solid var(--edge);
+}
+/* the orb at the foot, inside the rail's width */
+.shell[data-column] .bottombar.dock .say:not(.open) .say-box {
+  width: 48px;
+  padding: 0 0 0 4px;
+  justify-content: flex-start;
+  border-width: 0;
+}
+.shell[data-column] .bottombar.dock .say:not(.open) .say-orb {
+  width: 40px;
+  height: 40px;
+}
+/* only the person signed in on this phone, at the top right (design/duo/, slim rail A) */
+.topbar-me {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  background: rgba(var(--surface-rgb), 0.7);
+  border: 1px solid var(--edge-hi);
 }
 /* The command box, while somebody is in it, is too wide for a column: the dock comes down to the foot beside
    the column, the box across it, and goes back up the column when the box shuts. */
@@ -11675,6 +11713,72 @@ select.input {
 .shell[data-column='left'] .toast {
   margin-left: calc(var(--column) / 2);
 }
+/* Back stands on its own just above the rail while there is somewhere to go back to (design/duo/, Back A), and the
+   page's name starts at the left edge with nothing before it */
+.dock-back {
+  display: none;
+}
+.shell[data-column] .dock-back {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  translate: -50% 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  background: rgba(var(--surface-rgb), 0.72);
+  border: 1px solid var(--edge-hi);
+  backdrop-filter: var(--frost);
+  box-shadow: 0 24px 60px -18px rgba(0, 0, 0, 0.7);
+}
+.shell[data-column] .dock-back.lit {
+  background: var(--lamp);
+  color: var(--lamp-ink);
+  border-color: transparent;
+}
+.shell[data-column] .bottombar.dock:has(.say.open) .dock-back {
+  display: none;
+}
+.shell[data-column]:not([data-wide]) .room-head:not(:has(> .back:not(.room-edit))) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.shell[data-column]:not([data-wide]) .room-head:not(:has(> .back:not(.room-edit))) .room-line {
+  margin-left: 0;
+}
+
+/* A swipe from the left edge takes a page back (design/duo/, Back A with the swipe): the page follows the finger and
+   the one it came from shows in the space it leaves, drifting in a little behind it. back.ts moves the page. */
+.swipe-behind {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  clip-path: inset(0 calc(var(--swipe-w) - var(--swipe-dx)) 0 0);
+}
+.swipe-behind-page {
+  transform: translateX(calc((var(--swipe-dx) - var(--swipe-w)) * 0.3));
+}
+[data-swiping] .stage:not(.swipe-behind) {
+  position: relative;
+  z-index: 1;
+  box-shadow: -18px 0 36px -20px rgba(0, 0, 0, 0.5);
+}
+[data-swiping] :is(.view-enter-active, .view-leave-active) {
+  transition: none !important;
+}
+.house.swiping-back .house-panel > :is(.house-doors, .house-main) {
+  grid-area: 1 / 1;
+}
+.house.swiping-back:not(.at-doors) .house-doors {
+  display: flex;
+  clip-path: inset(0 calc(100% - var(--swipe-dx)) 0 0);
+}
+.house.swiping-back .house-main {
+  box-shadow: -18px 0 36px -20px rgba(0, 0, 0, 0.5);
+}
 
 /* The open Duo's Rooms (design/duo/, C): every room down the left with what is on in it, and the room picked
    beside it on a pane of its own. The list keeps its place while the room beside it changes. */
@@ -11685,13 +11789,20 @@ select.input {
   height: 100%;
   min-height: 0;
 }
+/* Both panes run to the board's 18px off the foot and scroll inside. What scrolls fades out at the pane's edges rather
+   than being sliced there, and ends clear of the phone's home bar once scrolled to the end. */
+.shell[data-column][data-nav='top'] .stage:has(> .split) {
+  padding-bottom: 18px;
+}
 .split-rooms {
   display: flex;
   flex-direction: column;
   gap: 6px;
   min-height: 0;
   overflow-y: auto;
-  padding: 2px 2px 12px;
+  margin-top: -10px;
+  padding: 12px 2px calc(28px + env(safe-area-inset-bottom));
+  mask-image: linear-gradient(to bottom, transparent, #000 12px, #000 calc(100% - 32px), transparent);
 }
 .split-room {
   display: flex;
@@ -11723,14 +11834,20 @@ select.input {
   background: var(--surface-press);
 }
 .split-pane {
+  display: grid;
   min-width: 0;
   min-height: 0;
-  overflow-y: auto;
-  padding: 18px 18px 12px;
+  overflow: hidden;
   border-radius: 26px;
   border: 1px solid var(--edge);
   background: rgba(var(--surface-rgb), 0.45);
   backdrop-filter: var(--frost);
+}
+.split-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 18px calc(28px + env(safe-area-inset-bottom));
+  mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 32px), transparent);
 }
 .split-pane .room-head {
   margin-bottom: 14px;
@@ -19343,4 +19460,277 @@ html[data-wall] [data-moving] *::after {
   .nest-card {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- the remote for a streaming box, a page of its own (design/phone-remote/PadAOn.dc.html) ---------- */
+.remote {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: calc(var(--safe-top) + 24px) 22px calc(env(safe-area-inset-bottom, 0px) + 28px);
+  background: var(--bg);
+  color: var(--ink);
+  animation: fade 0.2s var(--ease);
+}
+.remote-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.remote-title {
+  flex: 1;
+  min-width: 0;
+}
+.remote-where {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.remote-name {
+  margin: 2px 0 0;
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.remote-line {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.remote-line.lit {
+  color: var(--lamp-text);
+}
+.remote-x,
+.remote-power {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+}
+.remote-power {
+  border: 0;
+  background: var(--lamp);
+  color: var(--lamp-ink);
+}
+.remote-controls {
+  display: flex;
+  min-height: 0;
+}
+.remote-controls.page {
+  flex: 1;
+}
+.remote-controls.panel {
+  container-type: inline-size;
+}
+.panel .remote-pad {
+  min-height: 160px;
+}
+.remote-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+.remote-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+/* on a wall or tablet, in the pane's right-hand panel: the pad, and the keys in a column beside it (design/wall-remote/RigBOn) */
+@container (min-width: 600px) {
+  .panel .remote-body {
+    flex-direction: row;
+    gap: 18px;
+  }
+  .panel .remote-side {
+    width: 216px;
+    flex: none;
+  }
+  .panel .remote-heading {
+    display: block;
+  }
+  .panel .remote-keys.main {
+    flex-direction: column;
+  }
+  .panel .remote-key,
+  .panel .remote-vol,
+  .panel .remote-vol button {
+    flex: none;
+    height: 60px;
+  }
+  .panel .remote-key.round {
+    width: auto;
+  }
+  .panel .remote-keys.volume .remote-key.round {
+    width: 60px;
+  }
+  .panel .remote-vol {
+    flex: 1;
+    border-radius: 30px;
+  }
+  .panel .remote-vol button {
+    flex: 1;
+  }
+}
+.remote-heading {
+  display: none;
+  margin: 6px 0 4px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lamp-text);
+}
+.remote-pad {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  border-radius: 30px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.remote-edge {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.remote-edge.up {
+  top: 6px;
+  left: calc(50% - 24px);
+  transform: rotate(90deg);
+}
+.remote-edge.down {
+  bottom: 36px;
+  left: calc(50% - 24px);
+  transform: rotate(-90deg);
+}
+.remote-edge.left {
+  left: 6px;
+  top: calc(50% - 24px);
+}
+.remote-edge.right {
+  right: 6px;
+  top: calc(50% - 24px);
+  transform: rotate(180deg);
+}
+.remote-edge.lit {
+  background: rgba(var(--lamp-rgb), 0.3);
+}
+.remote-touch {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(var(--lamp-rgb), 0.5), rgba(var(--lamp-rgb), 0) 70%);
+}
+.remote-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.remote-wake {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+}
+.remote-go {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--lamp);
+  color: var(--lamp-ink);
+  box-shadow: 0 10px 30px rgba(var(--lamp-rgb), 0.45);
+}
+.remote-wake b {
+  font-size: 20px;
+  font-weight: 500;
+}
+.remote-wake small {
+  max-width: 240px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.remote-keys {
+  display: flex;
+  gap: 10px;
+}
+.remote-keys.drained {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.remote-key,
+.remote-vol button {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.remote-key {
+  flex: 1;
+  border-radius: 26px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+}
+.remote-key.round {
+  flex: none;
+  width: 52px;
+}
+.remote-vol {
+  flex: 1;
+  display: flex;
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+}
+.remote-vol button {
+  flex: 1;
+}
+.remote-vol button + button {
+  border-left: 1px solid var(--edge);
+}
+.remote-key.lit,
+.remote-vol button.lit,
+.remote-key:active,
+.remote-vol button:active {
+  background: rgba(var(--lamp-rgb), 0.3);
 }

@@ -333,3 +333,26 @@ class AGarageDoorTheHouseCanOnlyWatch(unittest.TestCase):
     def test_not_known_reaches_the_panel_as_it_is(self):
         d = self.door(state="unknown", watches=True)
         self.assertEqual((d.state, d.attrs.get("watches")), ("unknown", True))
+
+
+class RoomsTheEngineMadeForADevice(unittest.TestCase):
+    """An Apple TV or a HomePod arrives with a room of its own name, made the same second; once the device is put
+    in a real room, that empty room must not read as a device in the list of rooms."""
+    def build(self, atv_area="living_room", area_at=1795380103.360768):
+        areas = [{"area_id": "living_room", "name": "Living Room", "created_at": 1795330000.0},
+                 {"area_id": "atv", "name": "ATV", "created_at": area_at},
+                 {"area_id": "office", "name": "Office", "created_at": 1795330646.8}]
+        devices = [{"id": "d1", "name": "ATV", "name_by_user": None, "area_id": atv_area, "created_at": 1795380103.361228}]
+        entities = [{"entity_id": "media_player.atv", "device_id": "d1"}]
+        states = [{"entity_id": "media_player.atv", "state": "off", "attributes": {"friendly_name": "ATV"}}]
+        return Home().build(areas, devices, entities, states)
+
+    def test_the_empty_room_made_with_the_device_is_left_out(self):
+        self.assertEqual(set(self.build().rooms), {"living_room", "office", "unassigned"})
+
+    def test_a_room_somebody_made_stays_though_it_is_empty(self):
+        self.assertIn("office", self.build().rooms)
+        self.assertIn("atv", self.build(area_at=1795390000.0).rooms)
+
+    def test_it_stays_once_something_is_in_it(self):
+        self.assertEqual(self.build(atv_area="atv").rooms["atv"].devices[0].id, "media_player.atv")

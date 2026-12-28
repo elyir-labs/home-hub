@@ -1,0 +1,175 @@
+{
+  "name": "A remote for the TV, on the wall",
+  "areas": [
+    "Watching and listening",
+    "Wall screens"
+  ],
+  "pages": [
+    {
+      "id": "wall",
+      "name": "The remote on the wall",
+      "decided": {
+        "on": "2026-12-26",
+        "chose": "B"
+      }
+    },
+    {
+      "id": "wall-lost",
+      "name": "The remote on the wall: not chosen"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "TodayAsleep.dc.html",
+      "page": "wall",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: the TV asleep, on the wall"
+    },
+    {
+      "file": "TodayIdle.dc.html",
+      "page": "wall",
+      "x": 1560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: on, nothing playing"
+    },
+    {
+      "file": "PageAOff.dc.html",
+      "page": "wall-lost",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "A: the remote's own page, off",
+      "is_interactive": true
+    },
+    {
+      "file": "PageAOn.dc.html",
+      "page": "wall-lost",
+      "x": 1560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "A: on",
+      "is_interactive": true
+    },
+    {
+      "file": "RigBOff.dc.html",
+      "page": "wall",
+      "x": 0,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "B: the right-hand panel becomes the remote, off",
+      "is_interactive": true
+    },
+    {
+      "file": "RigBOn.dc.html",
+      "page": "wall",
+      "x": 1560,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "B: on",
+      "is_interactive": true
+    },
+    {
+      "file": "RingCOff.dc.html",
+      "page": "wall-lost",
+      "x": 0,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "C: arrows to press, off",
+      "is_interactive": true
+    },
+    {
+      "file": "RingCOn.dc.html",
+      "page": "wall-lost",
+      "x": 1560,
+      "y": 1100,
+      "w": 1440,
+      "h": 900,
+      "title": "C: on",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "page": "wall",
+      "x": -640,
+      "y": 0,
+      "w": 520,
+      "text": "WHY THIS EXISTS\n\nThe phone has a remote for the streaming box since 26 December (design/phone-remote/, A): Remote at the end of the TV pane's row opens a page with Turn on, a swipe pad and the keys. On the wall the button was held back, because the wall's pane is a different shape and nothing had been drawn for it. A wall screen in the TV's room, or a TV with the hub's own screen beside it, is where somebody reaches for one.\n\nThe brain needs nothing new: the same keys, from the same list of what each box takes (hub/boxes.py KEYS)."
+    },
+    {
+      "id": "today",
+      "page": "wall",
+      "x": 3120,
+      "y": 0,
+      "w": 520,
+      "text": "TODAY\n\nThe shipped wall pane on the pretend house at 8:10 PM, the living room TV held open. The left column is the TV: its name, the round buttons, what it is doing, its facts and its day. The right-hand panel is what it can do: asleep, the choice of apps; on, what is playing."
+    },
+    {
+      "id": "same",
+      "page": "wall",
+      "x": -640,
+      "y": 600,
+      "w": 520,
+      "text": "THE SAME IN EVERY DIRECTION\n\nRemote is the last round button in the TV's pane, as on the phone, whatever the box is doing, on every wall screen.\n\nThe keys are the phone's and only the ones the box takes: Back, Home, play or pause, louder and quieter for an Apple TV; mute too for a Google TV or a Roku. Off, Turn on comes first and the keys wait drained where they will be.\n\nNo Type: no box is known to take typing yet. On the wall the panel's own keyboard would be the way in when one does."
+    },
+    {
+      "id": "a",
+      "page": "wall-lost",
+      "x": -640,
+      "y": 0,
+      "w": 520,
+      "text": "A: THE REMOTE'S OWN PAGE\n\nThe phone's page at the wall's size: the name and state at the top left, the keys in a column under them, and a swipe pad filling everything to the right, over the house until it is closed.\n\nFOR: Exactly the phone's remote, so nothing to design or learn twice. The biggest pad there could be.\n\nAGAINST: A pad 900 wide is far more than a swipe needs, and the wall is a shared screen: for as long as it is open, everybody passing sees a remote instead of the house.\n\nTry it: Turn on, then swipe or tap the pad."
+    },
+    {
+      "id": "b",
+      "page": "wall",
+      "x": -640,
+      "y": 1100,
+      "w": 520,
+      "text": "B: THE RIGHT-HAND PANEL BECOMES THE REMOTE\n\nRemote lights at the end of the row and turns the pane's right-hand panel into the remote: the phone's swipe pad, 470 by 445, with Back, Home, play or pause and the volume in a column beside it. The left column stays the TV, saying what it is doing, and the room stays above the pane. Tapped again, the panel goes back to the apps or to what is playing.\n\nFOR: The wall's pane keeps its shape: the TV on the left, what you can do with it on the right, which is what that panel is for. The same gestures as the phone. Nothing covers the house.\n\nAGAINST: The pad is smaller than A's, though still bigger than the phone's. The panel does two jobs, so the apps are one tap away rather than in view.\n\nTry it: Turn on, then swipe or tap the pad."
+    },
+    {
+      "id": "c",
+      "page": "wall-lost",
+      "x": -640,
+      "y": 1100,
+      "w": 520,
+      "text": "C: ARROWS TO PRESS\n\nThe same place as B, but four arrows round OK, the shape of a plastic remote, with the keys beside it. Off, the OK in the middle is Turn on.\n\nFOR: One press is one step, which suits a screen pressed with a raised arm, often by somebody passing. Nothing to learn and nothing that misreads a hurried swipe.\n\nAGAINST: A different remote from the phone's, so a household learns two. Long rows of shows take many presses. The phone's board weighed this shape and chose the pad.\n\nTry it: Turn on, then the arrows."
+    },
+    {
+      "id": "recommend",
+      "page": "wall",
+      "x": -640,
+      "y": 2000,
+      "w": 520,
+      "text": "RECOMMENDED: B\n\nThe wall's pane already says what a thing is on the left and what you can do with it on the right; a remote is something you do with a TV, so it belongs in that panel, not over the house. It keeps the phone's pad and gestures, so a household learns one remote, and a pad of 470 by 445 is still bigger than the phone's. A covers the shared screen for a pad nobody needs that big. C's press-only ring is a real case for a wall, but it splits the remote in two; if swipes on the wall's own touch screen prove unreliable, the pad's edge steps already press one step at a time."
+    },
+    {
+      "id": "decided",
+      "page": "wall",
+      "x": -640,
+      "y": 2800,
+      "w": 520,
+      "text": "DECIDED 26 DECEMBER 2026 -- B\n\nOn a wall or tablet, Remote at the end of the TV pane's row turns the pane's right-hand panel into the remote: the phone's swipe pad, and Back, Home, play or pause and the volume in a column beside it under the heading Remote. The left column stays the TV. Remote is lit while the panel is the remote, in the row's own lit (a lamp tint, as On its own is), because solid lamp in that row means the power is on; tapped again, or on opening another device, the panel goes back. Off, the pad is Turn on and the keys wait drained. On a phone Remote still opens the remote's own page.\n\nA and C are kept on the page beside this one, with their cases."
+    },
+    {
+      "id": "lost",
+      "page": "wall-lost",
+      "x": -640,
+      "y": 2200,
+      "w": 500,
+      "text": "NOT CHOSEN\n\nA covered the shared screen with a pad far bigger than a swipe needs. C's press-only ring would have made the wall's remote different from the phone's; the pad's edge steps already press one step at a time."
+    }
+  ]
+}
