@@ -106,6 +106,9 @@ export async function layoutFaults(page: Page): Promise<string[]> {
       if (parseFloat(st.opacity) < 0.05 || st.visibility === 'hidden') return false
       if (/^(IMG|VIDEO|CANVAS|svg|INPUT|TEXTAREA|SELECT)$/.test(e.tagName) || ownText(e)) return true
       const bg = st.backgroundColor.match(/[\d.]+/g)
+      // An empty gradient over everything is a wash for legibility, not a cover; readable.spec judges the contrast.
+      const wash = !e.children.length && /gradient/.test(st.backgroundImage) && !/url\(/.test(st.backgroundImage)
+      if (wash && (!bg || (bg.length === 4 && parseFloat(bg[3]) <= 0.1))) return false
       return st.backgroundImage !== 'none' || (!!bg && (bg.length < 4 ? bg.length === 3 : parseFloat(bg[3]) > 0.1))
     }
     const layer = (e: Element) => e.closest('.sheet-back, [role="dialog"], .sheet, .pane')

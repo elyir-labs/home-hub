@@ -108,11 +108,14 @@ for (const shape of ['mock', 'longNames']) for (const size of SHEET_SIZES) {
 
 for (const shape of ['mock', 'longNames']) for (const size of ['fhd', 'tv720']) {
   test(`a TV holds together: ${shape} house, ${size}`, async ({ page }) => {
-    test.setTimeout(90_000)
+    test.setTimeout(180_000)
     await page.setViewportSize(SIZES[size])
     await shaped(page, shape)
     const found: Record<string, string[]> = {}
-    for (const [what, url] of [['awake', '/?tv=1&room=living&at=19:40'], ['resting', '/?tv=1&room=living&rest=1&at=19:40']]) { const f = await judge(page, url); if (f.length) found[what] = f }
+    const beats = ['note', 'count', 'day', 'fact', 'trivia', 'joke', 'quote', 'title', 'collage']
+    const pages = [['awake', '/?tv=1&room=living&at=19:40'], ['resting', '/?tv=1&room=living&rest=1&at=19:40'],
+      ...beats.map(b => [`resting on a ${b}`, `/?tv=1&room=living&rest=1&at=19:40&beat=${b}`])]
+    for (const [what, url] of pages) { const f = await judge(page, url); if (f.length) found[what] = f }
     expect(found).toEqual({})
   })
 }
