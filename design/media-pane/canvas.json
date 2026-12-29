@@ -1,0 +1,142 @@
+{
+  "name": "What is playing, on a speaker's or a TV's pane and card",
+  "areas": [
+    "Watching and listening",
+    "Wall screens",
+    "Phones"
+  ],
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "What is playing, on its pane and its card"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Today-Pane.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Today: a TV's pane on the wall",
+      "page": "page-1"
+    },
+    {
+      "file": "WordsA-Pane.dc.html",
+      "x": 1560,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "A: the title at the size of words, no box inside the pane",
+      "page": "page-1"
+    },
+    {
+      "file": "BesideB-Pane.dc.html",
+      "x": 3120,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "B: the title beside its picture",
+      "page": "page-1"
+    },
+    {
+      "file": "Today-Phone.dc.html",
+      "x": 0,
+      "y": 1020,
+      "w": 390,
+      "h": 844,
+      "title": "Today on a phone",
+      "page": "page-1"
+    },
+    {
+      "file": "WordsA-Phone.dc.html",
+      "x": 1560,
+      "y": 1020,
+      "w": 390,
+      "h": 844,
+      "title": "A on a phone",
+      "page": "page-1"
+    },
+    {
+      "file": "WordsA-PhoneControls.dc.html",
+      "x": 1990,
+      "y": 1020,
+      "w": 390,
+      "h": 844,
+      "title": "A on a phone, further down",
+      "page": "page-1"
+    },
+    {
+      "file": "BesideB-Phone.dc.html",
+      "x": 3120,
+      "y": 1020,
+      "w": 390,
+      "h": 844,
+      "title": "B on a phone",
+      "page": "page-1"
+    },
+    {
+      "file": "BesideB-PhoneControls.dc.html",
+      "x": 3550,
+      "y": 1020,
+      "w": 390,
+      "h": 844,
+      "title": "B on a phone, further down",
+      "page": "page-1"
+    },
+    {
+      "file": "WordsA-Cards.dc.html",
+      "x": 0,
+      "y": 1980,
+      "w": 1440,
+      "h": 900,
+      "title": "Home's card: today (left two) and without the plate (right two), for A and B alike",
+      "page": "page-1"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "why",
+      "x": -620,
+      "y": 0,
+      "w": 500,
+      "page": "page-1",
+      "text": "THE QUESTION, 28 DECEMBER 2026: \"THE TITLE IS TOO BIG, AND THE NESTED CONTAINERS SEEM UNNECESSARY\"\n\nSeen on a household's wall at 7:19 and 7:23 PM, and drawn here on the mock house.\n\nTHE TITLE. A pane says one reading, large, under its buttons: 35%, 74°, Locked. For a speaker or a TV that reading is what is playing, and a show's title is words, not a value. At the reading's size (up to 76px) \"Let's See How Far I Can Go\" takes two lines and the left half of the pane on the wall, and on a phone it pushes the picture and the controls below the fold.\n\nTHE BOXES. The pane is a sheet, and the controls sit in a second rounded box inside it. On Home, under the Sky, Warm and Glass styles, the card's words and buttons sit on a frosted plate inside the card: a box in a box in a box, even with no picture behind it. Two panes already lost that inner box for the same reason (the roofline's, and a thermostat's on a phone).\n\nALSO, NOT A LOOK BUT A BUG: the card says \"com.mediatek.wwtv.tvcenter\", the TV's own name for its home screen. In both directions an app whose name looks like that (a reversed web address) is not said at all.\n\nThe directions are drawn in the panel itself, on the mock house (Sky, dark, 7:19 PM), with only their change applied."
+    },
+    {
+      "id": "a",
+      "x": 1560,
+      "y": 2940,
+      "w": 1440,
+      "page": "page-1",
+      "text": "A: THE TITLE AT THE SIZE OF WORDS, AND NO BOX INSIDE THE PANE\n\nThe pane keeps its arrangement. What is playing is still the reading under the buttons, but set as words, not as a number: 26 to 34px, one line on the wall for most titles, wrapping when it has to. The instrument loses its frame and sits straight on the sheet, as the roofline's and the thermostat's already do. On Home the plate goes: the title, the app, the bar, the buttons and the volume sit straight on the card, and the TV's name loses its chip.\n\nFOR: the smallest change that answers both notes, and every pane still reads the same way: who it is, what you can do, what it is doing, then the control. A phone gets the picture and its controls a screen sooner.\n\nAGAINST: the title and its picture are still on opposite halves of the pane on the wall. Without the plate, a light cover under the words needs the card's own fade to keep them readable; readable.spec measures that."
+    },
+    {
+      "id": "b",
+      "x": 3120,
+      "y": 2940,
+      "w": 1440,
+      "page": "page-1",
+      "text": "B: THE TITLE BESIDE ITS PICTURE\n\nWhat is playing moves out of the reading and into the instrument, at the top beside the cover, with the app under it, then the progress, the buttons and the volume, as one block, with no frame. The left side keeps the TV's name, its buttons and the line saying when it started. Home's card is the same as A.\n\nFOR: it reads like what it is: a picture, its title and its controls together, the way every music and video app on a phone draws it. On a phone the title sits under the picture, where people look for it.\n\nAGAINST: a speaker's or a TV's pane is then the one pane whose reading isn't under its buttons, so a paused or quiet one needs its own rule for what the left side says. On the wall the left half gets emptier."
+    },
+    {
+      "id": "today",
+      "x": 0,
+      "y": 2940,
+      "w": 1440,
+      "page": "page-1",
+      "text": "TODAY\n\nThe pane: the title at 76px over two lines, then a second rounded box holding the picture and the controls, with the sounds along its foot. On a phone the title takes the first screen and the picture starts at its foot.\n\nHome: under the TV's name in a chip, a frosted plate holding \"Nothing playing\", the TV's internal name for its home screen, the buttons and the volume, inside the card."
+    },
+    {
+      "id": "rec",
+      "x": 4680,
+      "y": 0,
+      "w": 520,
+      "page": "page-1",
+      "text": "RECOMMENDED: A\n\nIt answers both notes with the least new rule: the title shrinks to the size words are set at everywhere else, the box inside the pane goes as it already has on two other panes, and Home's card loses its plate. B is the one to take if a speaker's pane should read like a music app, title with its cover; it costs a rule of its own for what the left side says when nothing plays.\n\nEither way the package name stops showing, on the card and in the pane."
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}
