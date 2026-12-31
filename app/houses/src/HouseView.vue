@@ -16,7 +16,7 @@
  */
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { baseOf, channelFor, glance, reach, save, state, type House } from './houses'
-import { fineFor, lineFor, look, pushShown, pushing, turnOff, turnOn } from './push'
+import { fineFor, lineFor, look, pushShown, pushing, tellNew, turnOff, turnOn } from './push'
 import { osOf, postToShell, shell, sideColumn } from './shell'
 import { linkCode } from './account'
 import { mine, signOut } from './mine'
@@ -51,6 +51,12 @@ function onMessage(ev: MessageEvent) {
   } else if (m?.type === 'houses:pinned') {
     // Only a house with no certificate kept takes the one its panel was first shown; the house's own word wins (reach).
     if (!house.value.door && typeof m.fingerprint === 'string') { house.value.door = m.fingerprint; save(house.value) }
+  } else if (m?.type === 'houses:pass') {
+    // Let in again from the house's own join screen: the pass kept here is one the house no longer knows.
+    if (typeof m.token !== 'string' || !m.token) return
+    house.value.token = m.token
+    if (typeof m.lan === 'string' && m.lan) house.value.lan = m.lan
+    save(house.value).then(() => tellNew(house.value.id))
   } else if (m?.type === 'houses:status') {
     connected.value = !!m.connected
   } else if (m?.type === 'houses:link') {

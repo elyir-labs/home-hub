@@ -97,6 +97,22 @@ class JoiningTests(ApiTest):
         self.assertIn(COOKIE, r.cookies)
         self.assertEqual(self.client.get("/home").status_code, 200)     # the cookie carries on
 
+    def test_a_phone_still_sending_a_pass_the_house_dropped_is_given_the_one_to_send_instead(self):
+        dead = {"Authorization": "Bearer dropped-when-the-sign-in-ended"}
+        for join in (self._by_code, self._by_ask):
+            got = join(dead)
+            self.assertEqual(self.client.get("/home", headers=dead).status_code, 401)   # the page's own pass outranks the cookie
+            self.assertEqual(self.client.get("/home", headers={"Authorization": f"Bearer {got['token']}"}).status_code, 200)
+            self.assertIn("lan", got)
+
+    def _by_code(self, headers):
+        return self.client.post("/phones/code", json={"code": self.code, "name": "Jordan's phone"}, headers=headers).json()
+
+    def _by_ask(self, headers):
+        ask = self.client.post("/phones/ask", json={"name": "Jordan's phone"}, headers=headers).json()
+        self.hub.phones.allow(ask["id"], "keep")
+        return self.client.get(f"/phones/claim/{ask['id']}", headers=headers).json()
+
     def test_the_cookie_is_not_readable_by_the_page_and_is_not_marked_secure_over_plain_http(self):
         r = self.client.post("/phones/code", json={"code": self.code, "name": "Jordan's phone"})
         set_cookie = r.headers["set-cookie"]

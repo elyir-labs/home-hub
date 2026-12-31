@@ -7,6 +7,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { getMe, askToJoin, claimJoin, joinPluggedIn, joinWithCode } from './api'
 import { lock, remember } from './code'
 import Icon from './Icon.vue'
+import { admitted } from './inapp'
 import { isScreen } from './screen'
 import TurnPill from './TurnPill.vue'
 import { hintParts, light, lit, onTV, typing } from './tv'
@@ -68,7 +69,7 @@ async function check() {
   if (!asked.value) return
   try {
     const c = await claimJoin(asked.value)
-    if (c.state === 'allowed') done()
+    if (c.state === 'allowed') { admitted(c); done() }
     else if (c.state === 'gone') { clearInterval(poll); asked.value = null; error.value = tv ? t('join.notThisTimeTv') : t('join.notThisTime') }
   } catch {}
 }
@@ -78,7 +79,7 @@ async function withCode() {
   error.value = ''
   if (!/^\d{4,8}$/.test(code.value)) { error.value = t('join.codeShort'); return }
   busy.value = true
-  try { await joinWithCode(code.value, name.value, screen ? 'screen' : undefined); remember(code.value); done() } catch (e: any) { error.value = e.message; if (tv) code.value = '' }
+  try { admitted(await joinWithCode(code.value, name.value, screen ? 'screen' : undefined)); remember(code.value); done() } catch (e: any) { error.value = e.message; if (tv) code.value = '' }
   busy.value = false
 }
 </script>
