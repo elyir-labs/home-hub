@@ -434,6 +434,36 @@ test('a phone the house hasn\'t let in keeps its join screen at home, and is not
   await expect(page.frameLocator('.hs-frame').getByRole('button', { name: 'I know the passcode' })).toBeVisible()
 })
 
+/* The hub drops a phone when its Elyir sign-in ends, and the app still holds that pass (31 December 2026): each join
+   was taken, and the next request was refused with the old pass, so the join screen never went. */
+for (const way of ['passcode', 'ask'] as const) {
+  test(`a phone the house dropped gets back in by ${way}, and is still in when the app opens again`, async ({ page }) => {
+    await fresh(page)
+    const mock = (process.env.BASE || 'http://localhost:8399').replace(/\/$/, '')
+    await atHome(page, mock, 'not-in')
+    const again = { ok: true, state: 'allowed', token: 'the-new-pass', lan: 'lake.test', phone: { id: 'p9', name: 'Jordan\'s iPhone', kind: 'phone' } }
+    await page.route('https://lake.test/**', async route => {
+      const u = new URL(route.request().url()), sent = route.request().headers()['authorization']
+      const answer = (json: unknown) => route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json })
+      if (u.pathname === '/phones/code' || u.pathname === '/phones/claim/a1') return answer(again)
+      if (u.pathname === '/phones/ask') return answer({ id: 'a1', name: 'An iPhone' })
+      if (sent !== 'Bearer the-new-pass') return route.fallback()
+      return route.fulfill({ response: await route.fetch({ url: mock + u.pathname + u.search }) })
+    })
+    const house = page.frameLocator('.hs-frame')
+    if (way === 'passcode') {
+      await house.getByRole('button', { name: 'I know the passcode' }).click()
+      await house.getByLabel('The passcode').fill('4821')
+      await house.getByRole('button', { name: 'Join', exact: true }).click()
+    } else await house.getByRole('button', { name: 'Ask to join' }).click()
+    await expect(house.locator('.house-switch')).toContainText('Lake house')
+
+    await page.goto(`${APP}/`)
+    await expect(house.locator('.house-switch')).toContainText('Lake house')
+    await expect(house.getByRole('button', { name: 'I know the passcode' })).toHaveCount(0)
+  })
+}
+
 test('a house slow to go live at home is tried by its own name only when that name answers', async ({ page }) => {
   await fresh(page)
   await atHome(page, 'http://localhost:5199', 'house')      // nothing listens there

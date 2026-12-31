@@ -20,7 +20,7 @@
  */
 import { reactive } from 'vue'
 import { Channel, DOORS, type Pin } from './channel'
-import { carry, through } from './door'
+import { carry, door, moved, through } from './door'
 import { t } from './words'
 import { onSettle } from './settle'
 
@@ -107,6 +107,16 @@ export function carried(): Promise<void> {
 /** Tell the app something. Only once it has spoken, and only to it. */
 export function tell(type: string, data: Record<string, unknown> = {}) {
   if (inApp && appOrigin) window.parent.postMessage({ type, ...data }, appOrigin)
+}
+
+/** The house let this phone in again while the page still held a pass the house had dropped. That one is sent ahead of
+    the new cookie, so it has to be replaced here and wherever it is kept, or the phone is refused forever. */
+export function admitted(got: { token?: string; lan?: string | null }) {
+  if (!got.token || !(inApp || door.token)) return
+  const lan = got.lan ?? (door.lan || null)
+  if (!inApp) return moved(got.token, lan)
+  carry(got.token, lan)
+  tell('houses:pass', { token: got.token, lan })
 }
 
 /** A code from the app to put this house on the Elyir account signed in there (design/account-signin/, B). The app

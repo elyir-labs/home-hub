@@ -1186,10 +1186,10 @@ export async function claimMove(code: string): Promise<{ token: string; phone: P
 export const letOut = (id: string, remote: boolean) => post<Phone>(`/phones/${encodeURIComponent(id)}/remote`, { remote })
 export async function getPhones(): Promise<{ phones: Phone[]; asks: Ask[] }> { const r = await request('/phones'); if (!r.ok) await fail(r); return r.json() }
 export const askToJoin = (name: string, kind?: 'screen') => post<Ask>('/phones/ask', { name, kind })
-export async function claimJoin(id: string): Promise<{ state: 'waiting' | 'allowed' | 'gone'; phone?: Phone }> { const r = await send(`/phones/claim/${encodeURIComponent(id)}`); if (!r.ok) await fail(r); return r.json() }
+export async function claimJoin(id: string): Promise<{ state: 'waiting' | 'allowed' | 'gone'; phone?: Phone; token?: string; lan?: string | null }> { const r = await send(`/phones/claim/${encodeURIComponent(id)}`); if (!r.ok) await fail(r); return r.json() }
 /** The screen plugged into the hub joins without the passcode (design/tv-join/, C). */
 export const joinPluggedIn = () => post<{ ok: boolean; phone: Phone }>('/phones/plugged-in')
-export const joinWithCode = (code: string, name: string, kind?: 'screen') => post<{ ok: boolean; phone: Phone }>('/phones/code', { code, name, kind })
+export const joinWithCode = (code: string, name: string, kind?: 'screen') => post<{ ok: boolean; phone: Phone; token?: string; lan?: string | null }>('/phones/code', { code, name, kind })
 /** The household's answer: two speakers playing the same song in a room are one pair, or two (design/speaker-pair/, B). */
 /** The light behind the TV (design/tv-glow/, A): the strips in a room that could follow the picture, and telling one to. */
 export type GlowTarget = { host: string; port: number; key: string; run: number }

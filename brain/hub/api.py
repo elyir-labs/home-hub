@@ -3604,14 +3604,16 @@ async def elyir_member_remove(email: str, request: Request):
 
 @app.post("/phones/code")
 def phones_code(body: dict, request: Request):
-    """The code, typed on the phone itself: the owner's way in. Wrong codes count against the address like anywhere else."""
+    """The code, typed on the phone itself: the owner's way in. Wrong codes count against the address like anywhere else.
+    The token is in the body too: a page inside Elyir Home sends its pass itself, and must replace the one it holds."""
     if not hub.lock.locked: raise HTTPException(409, wording("api.noPasscode"))
     who = request.client.host if request.client else ""
     wait = hub.lock.waiting(who)
     if wait > 0: raise HTTPException(429, wording("api.tooManyTries", n=int(wait) + 1))
     if not hub.lock.check(str(body.get("code") or ""), who): raise HTTPException(401, wording("api.wrongCode"))
     phone, token = hub.phones.with_code(str(body.get("name") or ""), _device_kind(request, body))
-    return _with_cookie({"ok": True, "phone": hub.phones._public(phone)}, request, phone, token)
+    return _with_cookie({"ok": True, "phone": hub.phones._public(phone), "token": token, "lan": hub.address.lan_name()},
+                        request, phone, token)
 
 
 @app.get("/glow")
