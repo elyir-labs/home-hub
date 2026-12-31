@@ -23,7 +23,7 @@ from tests.apptest import ApiTest, entity, hardware, house, state
 from tests.test_replaced import with_new_thermostat
 
 UNIT = "09TEST0000000001"
-BROKER = {"host": "192.168.1.9", "name": "hub", "port": 1883, "user": "hub", "pass": "pw"}
+BROKER = {"host": "192.168.1.9", "name": "hub", "port": 1883, "user": "hub", "pass": "never in base64"}   # spaces: sealed bytes are random base64, and could spell a short word
 
 
 def keypair():
@@ -102,7 +102,7 @@ class Asking(DoorTest):
         self.to_the_question()
         for got in (self.ask().json(), self.strip()):
             self.assertNotIn("box", got)
-            self.assertNotIn("pw", json.dumps(got))
+            self.assertNotIn(BROKER["pass"], json.dumps(got))
 
     def test_from_away_or_the_setup_wifi_it_is_refused(self):
         self.on_add()
@@ -126,7 +126,7 @@ class Answering(DoorTest):
         got = self.said_yes().json()
         self.assertEqual(got["state"], "go")
         self.assertEqual(opened(self.private, got), BROKER)
-        self.assertNotIn("pw", json.dumps(got))
+        self.assertNotIn(BROKER["pass"], json.dumps(got))
         s = self.strip()
         self.assertEqual((s["state"], s["step"]), ("working", "joining"))
 
